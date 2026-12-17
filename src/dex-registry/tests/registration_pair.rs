@@ -467,7 +467,7 @@ fn admission_before_metadata_for_staged_and_existing_pairs() {
 #[test]
 fn selected_keys_and_main_names_have_distinct_sources() {
     use dex_registry::registry::{
-        admission::{Admission, AssetRequest, RegistrationFailure},
+        admission::{AssetRequest, RegistrationFailure},
         asset::{AssetFailure, AssetMetadata, AssetRecord},
         oracle::{AppendError, Clearinghouse},
         tables::{IndexedMetadata, MarginTables},
@@ -516,16 +516,16 @@ fn selected_keys_and_main_names_have_distinct_sources() {
                 .unwrap();
             for key in [50, 51] {
                 let record = row(name.as_bytes(), key);
-                let request = AssetRequest {
-                    rules: Admission {
-                        prefix: "bad",
-                        kind: 0,
-                        require_flag: true,
-                    },
-                    record: &record,
-                    value: "0.42",
-                    stamp: [7; 12],
-                };
+                let mut exchange = vec![0; 0x42af];
+                exchange[0x42ae] = 0x80;
+                exchange[0x60..0x6c].copy_from_slice(&[7 + i as u8; 12]);
+                assert!(
+                    AssetRequest::from_exchange(&exchange[..0x42ae], "bad", &record, "0.42")
+                        .is_none()
+                );
+                let request =
+                    AssetRequest::from_exchange(&exchange, "bad", &record, "0.42").unwrap();
+                exchange.fill(0);
                 let mut step = request.indexed_step(
                     |_| {
                         assert_eq!(key, 51);
@@ -555,6 +555,11 @@ fn selected_keys_and_main_names_have_distinct_sources() {
                 if n > 0 {
                     let slot = reg.get(Pdi(1)).unwrap();
                     let c = &slot.clearinghouse;
+                    for (index, lanes) in c.oracle.iter().enumerate() {
+                        assert_eq!(lanes[0].stamp, [7 + index as u8; 12]);
+                        assert_eq!(lanes[1].stamp, lanes[0].stamp);
+                        assert_ne!(lanes[2].stamp, lanes[0].stamp);
+                    }
                     assert_eq!(
                         [
                             slot.asset_entries.len(),

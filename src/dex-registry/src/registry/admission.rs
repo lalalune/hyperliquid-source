@@ -171,6 +171,27 @@ impl<M: std::borrow::Borrow<AssetMetadata>> super::oracle::AssetCheck<M, Registr
 }
 
 impl<'a> AssetRequest<'a> {
+    /// Snapshot the registration fields read together at #115 0x2c46bc7.
+    /// A truncated exchange view has no projection. The native code
+    /// assumes a complete object. Registry steps supply the live prefix.
+    pub fn from_exchange(
+        exchange: &[u8],
+        prefix: &'a str,
+        record: &'a AssetRecord,
+        value: &'a str,
+    ) -> Option<Self> {
+        Some(Self {
+            rules: Admission {
+                require_flag: *exchange.get(0x42ae)? != 0,
+                kind: *exchange.get(0xb9a)?,
+                prefix,
+            },
+            record,
+            value,
+            stamp: exchange.get(0x60..0x6c)?.try_into().ok()?,
+        })
+    }
+
     /// Adapt a text request for DexRegistry::register_after_stake. The
     /// untracked pointer token is unused by the oracle and represented by zero.
     pub fn step(
