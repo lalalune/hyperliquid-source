@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-005-node115-serialization-mapped-inventory",
+  "component": "serialization",
+  "issue": 3907,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "source_counts": {
+    "registered_serialization_windows": 181,
+    "registered_serialization_bytes": 61291,
+    "bincode_fork_cgu_fdes": 19,
+    "bincode_fork_cgu_bytes": 7575,
+    "varint_slow_path_fdes": 4,
+    "varint_wave2_fdes": 1,
+    "u64x4_excluded_fdes": 2,
+    "cross_cgu_partition_fdes": 100,
+    "cross_cgu_partition_serialization_owned": 11,
+    "cross_cgu_partition_caller_crate_composite": 89,
+    "cross_cgu_matched_windows": 26,
+    "ownership_location_only_fdes": 91,
+    "src_cited_fdes": 49,
+    "bracketed_residual_fdes": 2,
+    "serialization_owned_distinct_fdes": 234,
+    "serialization_owned_total_bytes": 96717,
+    "caller_crate_composite_boundary_fdes": 9,
+    "caller_crate_composite_boundary_bytes": 14459,
+    "unified_distinct_fdes": 243,
+    "unified_total_bytes": 111176
+  },
+  "readiness_residuals_registered": {
+    "0x5821720": true,
+    "0x5821940": true,
+    "0x5821aa0": true
+  },
+  "data_tables": {
+    "integer_type_names": [
+      "U8",
+      "U16",
+      "U32",
+      "U64",
+      "U128",
+      "Usize",
+      "I8",
+      "I16",
+      "I32",
+      "I64",
+      "I128",
+      "Isize",
+      "Reserved"
+    ],
+    "integer_type_ptrs_va": "0x6403308",
+    "integer_type_lens_va": "0x46aa30",
+    "decode_error_jump_table_va": "0x46a86c",
+    "decode_error_arms": [
+      "0x16087c8",
+      "0x1608b9e",
+      "0x1608a2a",
+      "0x1608aba",
+      "0x1608902",
+      "0x1608c29",
+      "0x1608d13",
+      "0x1608b37",
+      "0x1608e22",
+      "0x16089bd",
+      "0x1608dba",
+      "0x16088b3",
+      "0x1608950",
+      "0x1608cc7",
+      "0x1608873",
+      "0x1608a46",
+      "0x1608817",
+      "0x1608bc4"
+    ],
+    "relative_relocations": {
+      "0x64032c8": "0x1609960",
+      "0x64df4a0": "0x635de30"
+    }
+  },
+  "call_graph_summary": {
+    "internal_e8_edges": 281,
+    "outbound_e8_edges_by_registered_component": {
+      "consensus": 78,
+      "foundation": 81,
+      "node-runtime": 7,
+      "transport": 7
+    },
+    "outbound_e8_distinct_uncompared_callees": 23,
+    "note": "Unifies the 19-FDE bincode_fork CGU, the varint slow-path/wave-2/u64x4 FDEs, the 100 cross-CGU bincode_fork Location FDEs, all registered serialization windows, RE-001 location-only serialization FDEs, source-cited FDEs and strictly serialization-bracketed residual FDEs. The 89 caller-crate composite FDEs are listed as boundary rows. total_function_windows for identity stays null pending uncompared outbound callee attribution."
+  },
+  "inventory_tsv_sha256": "dd5c5baeb2147ad4e20b01c3320cf1f5c52bc32791579f28be335fd0955e2a57"
+}

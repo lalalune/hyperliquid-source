@@ -1,0 +1,45 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Two locked offline builds with Rust 1.95.0, ThinLTO and v0 mangling
+Build 1
+    Finished `release` profile [optimized] target(s) in 2m 22s
+139
+40c83e074174b8cbb1a6aae92d9e234669bb9c061cada8e42e8cafd87d2593d9  -
+2403 any_inner e392edcabd999022d83747e09290756119bfa9e396c40aa82cb6cf9097a3de79 rmp_message_readers-55962e7d8d4d9998.rmp_message_readers.6259e86edf0d9cdc-cgu.01.rcgu.o
+1311 visit_bytes 85a779e2bcbdc1ce706719689538a22da863d159a6585c41da4f75b84d929f98 rmp_message_readers-55962e7d8d4d9998.rmp_message_readers.6259e86edf0d9cdc-cgu.07.rcgu.o
+1895 visit_newtype_struct 85a779e2bcbdc1ce706719689538a22da863d159a6585c41da4f75b84d929f98 rmp_message_readers-55962e7d8d4d9998.rmp_message_readers.6259e86edf0d9cdc-cgu.07.rcgu.o
+1222 visit_str 85a779e2bcbdc1ce706719689538a22da863d159a6585c41da4f75b84d929f98 rmp_message_readers-55962e7d8d4d9998.rmp_message_readers.6259e86edf0d9cdc-cgu.07.rcgu.o
+251 any_num 1b3ca1289bcd3163cac38f90afbf76c8bb601cba39d0c624293cf4bce0df481d rmp_message_readers-55962e7d8d4d9998.types-9a22f75b4e3a8563.types.5e789e3403d4c9a2-cgu.00.rcgu.o.rcgu.o
+visit_bytes qualified at ['0x283f770', '0x43e6d70', '0x4d46900'] trials 53
+visit_newtype_struct qualified at ['0x284eb40', '0x43ec900', '0x4d48c90'] trials 34
+visit_str qualified at ['0x285a340', '0x441dce0', '0x4d51140'] trials 53
+any_num qualified at ['0x348f240'] trials 2
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+4 qualified FDEs {'before': 958, 'after': 963, 'bytes': 1069, 'literal': 945, 'raw_exact': 0}
+22fb2529ab3528149fb21a50f8b3daf09fe530ce20e6cf40c534f97b1ce523d3 comparison.json
+Build 2
+    Finished `release` profile [optimized] target(s) in 3m 45s
+139
+40c83e074174b8cbb1a6aae92d9e234669bb9c061cada8e42e8cafd87d2593d9  -
+2403 any_inner e392edcabd999022d83747e09290756119bfa9e396c40aa82cb6cf9097a3de79 rmp_message_readers-55962e7d8d4d9998.rmp_message_readers.6259e86edf0d9cdc-cgu.01.rcgu.o
+1311 visit_bytes 85a779e2bcbdc1ce706719689538a22da863d159a6585c41da4f75b84d929f98 rmp_message_readers-55962e7d8d4d9998.rmp_message_readers.6259e86edf0d9cdc-cgu.07.rcgu.o
+1895 visit_newtype_struct 85a779e2bcbdc1ce706719689538a22da863d159a6585c41da4f75b84d929f98 rmp_message_readers-55962e7d8d4d9998.rmp_message_readers.6259e86edf0d9cdc-cgu.07.rcgu.o
+1222 visit_str 85a779e2bcbdc1ce706719689538a22da863d159a6585c41da4f75b84d929f98 rmp_message_readers-55962e7d8d4d9998.rmp_message_readers.6259e86edf0d9cdc-cgu.07.rcgu.o
+251 any_num 1b3ca1289bcd3163cac38f90afbf76c8bb601cba39d0c624293cf4bce0df481d rmp_message_readers-55962e7d8d4d9998.types-9a22f75b4e3a8563.types.5e789e3403d4c9a2-cgu.00.rcgu.o.rcgu.o
+visit_bytes qualified at ['0x283f770', '0x43e6d70', '0x4d46900'] trials 53
+visit_newtype_struct qualified at ['0x284eb40', '0x43ec900', '0x4d48c90'] trials 34
+visit_str qualified at ['0x285a340', '0x441dce0', '0x4d51140'] trials 53
+any_num qualified at ['0x348f240'] trials 2
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+4 qualified FDEs {'before': 958, 'after': 963, 'bytes': 1069, 'literal': 945, 'raw_exact': 0}
+22fb2529ab3528149fb21a50f8b3daf09fe530ce20e6cf40c534f97b1ce523d3 comparison.json
+Full upstream replay with pyelftools 0.33
+RE-002-node115-elf-rmp-message-readers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+records 2827 bytes 1028698 outside relocations 936362 raw equal 941308 support 2070
+called functions 4136 with one target 3891
