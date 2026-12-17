@@ -116,6 +116,24 @@ impl Hip3DeployAction {
         (self as u8) <= 7
     }
 
+    /// Decode one of the eight `Hip3Star` sub-variant names (`0..=7`),
+    /// matching node #115 `0x2ba41c0` (RMP) and `0x2ba4030` (JSON).
+    pub fn from_hip3_star_name(name: &str) -> Option<Self> {
+        match name {
+            "modifyApproval" => Some(Self::Hip3StarModifyApproval),
+            "modifyBackstopLiquidatorApproval" => {
+                Some(Self::Hip3StarModifyBackstopLiquidatorApproval)
+            }
+            "setReduceOnly" => Some(Self::Hip3StarSetReduceOnly),
+            "cancel" => Some(Self::Hip3StarCancel),
+            "cancelAll" => Some(Self::Hip3StarCancelAll),
+            "order" => Some(Self::Hip3StarOrder),
+            "sendAsset" => Some(Self::Hip3StarSendAsset),
+            "setOracle" => Some(Self::Hip3StarSetOracle),
+            _ => None,
+        }
+    }
+
     /// Exact variant wire string observed in `dex-registry-sub-deployers-115/name-table.tsv`.
     pub const fn wire_name(self) -> &'static str {
         match self {
