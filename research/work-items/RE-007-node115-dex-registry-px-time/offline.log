@@ -1,0 +1,52 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -c "import rebuild as r; f=r.load_fde_map(); print(hex(0x29debe0), hex(f[0x29debe0]), f[0x29debe0]-0x29debe0)"
+0x29debe0 0x29deddd 509
+
+$ python3 rebuild.py --write --self-test --source-negatives --write-delta /tmp/pxtime-delta.json 2>/dev/null
+neg_shared_addr negative node115-fp-dexreg-px-time-29debe0: compiled lengths [506] vs target 509, qualified=0
+neg_naive_and_utc negative node115-fp-dexreg-px-time-29debe0: compiled lengths [515] vs target 509, qualified=0
+PASS: 1/1 dex-registry px-time FDE verified (509 B first-party; raw_equal=465/509 B, reloc=44 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 1/1 dex-registry px-time FDE verified (509 B first-party; raw_equal=465/509 B, reloc=44 B, negative_controls=6/6)
+$ objdump -d -M intel --start-address=0x29debe0 --stop-address=0x29deddd ../../../artifacts/node/115/hl-node | grep -E "r13|call|divsd|cvtsi2sd|cmovg|0x156|r12 \+ 0x"
+29debe5:	41 55                	push   r13
+29debf4:	4c 8b 28             	mov    r13,QWORD PTR [rax]
+29debfb:	41 8b 45 10          	mov    eax,DWORD PTR [r13+0x10]
+29dec03:	41 0f 10 45 00       	movups xmm0,XMMWORD PTR [r13+0x0]
+29dec2c:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+29dec38:	e8 d3 1b b0 01       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+29dec66:	ff 15 04 64 b0 03    	call   QWORD PTR [rip+0x3b06404]        # 64e5070 <__register_atfork@plt+0xf34e0>
+29dec7b:	f2 48 0f 2a c0       	cvtsi2sd xmm0,rax
+29dec80:	f2 0f 5e 05 18 ad a7 	divsd  xmm0,QWORD PTR [rip+0xfffffffffda7ad18]        # 4599a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58eea90>
+29dec8e:	41 8b 45 10          	mov    eax,DWORD PTR [r13+0x10]
+29dec96:	41 0f 10 45 00       	movups xmm0,XMMWORD PTR [r13+0x0]
+29decab:	ff 15 df 81 b0 03    	call   QWORD PTR [rip+0x3b081df]        # 64e6e90 <__register_atfork@plt+0xf5300>
+29ded54:	48 0f 4f c1          	cmovg  rax,rcx
+29ded8c:	41 5d                	pop    r13
+29ded94:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+29dedba:	ff 15 e0 08 b0 03    	call   QWORD PTR [rip+0x3b008e0]        # 64df6a0 <__register_atfork@plt+0xedb10>
+29dedca:	e8 41 1a b0 01       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+29dedd2:	e8 79 1c a1 03       	call   63f0a50 <_Unwind_Resume@plt>
+29dedd7:	ff 15 e3 06 b0 03    	call   QWORD PTR [rip+0x3b006e3]        # 64df4c0 <__register_atfork@plt+0xed930>
+
+$ readelf -SW ../../../artifacts/node/115/hl-node | grep " .rodata "
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+
+$ python3 -c "import struct; d=open(\"../../../artifacts/node/115/hl-node\", \"rb\").read(); print(struct.unpack(\"<d\", d[0x4599a0:0x4599a8])[0])"  # .rodata VA == file offset
+1000000.0
+
+$ python3 - <<EOF  (twin scan, run in this directory)
+import rebuild as r
+d = r.BINARY_PATH.read_bytes(); va, off = r.read_target_text_info(d)
+t = lambda a, n: d[off + a - va: off + a - va + n]
+tgt = t(0x29debe0, 509)
+hits = [(hex(s), sum(x == y for x, y in zip(t(s, 509), tgt))) for s, e in r.load_fde_map().items() if e - s == 509]
+print(len(hits), 'FDEs of 509 B;', 'with >380 equal bytes:', [h for h in hits if h[1] > 380])
+EOF
+75 FDEs of 509 B; with >380 equal bytes: [('0x29debe0', 509)]
