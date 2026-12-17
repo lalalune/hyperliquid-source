@@ -50,7 +50,8 @@ MIT texts were added; the [packet](../RE-011-node115-l1-block-number-precompile/
 The same was done for 13 [storage packages](../RE-009-node115-storage-offline-locks/README.md). `librocksdb-sys`,
 `zstd-sys`, `bzip2-sys`, `libz-sys` and `lz4-sys` bundle C and C++ sources under their own retained terms.
 `tikv-jemalloc-sys` also bundles jemalloc, which is BSD-2-Clause; its `COPYING` is retained. `audit.py` reads only
-the package license, so it does not check bundled C sources.
+the package license. The [native source packet](../RE-002-i3929-native-source-licenses/README.md) checks the bundled C and
+C++ files that the builds compile. It also records that the runtime image ships no third-party notices.
 
 ## Controls and limits
 
