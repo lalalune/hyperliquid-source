@@ -1,0 +1,72 @@
++ p=research/work-items/RE-009-i3923-abci-root-maps-wave2-115
++ for d in work/maps-a work/maps-b
++ bash research/work-items/RE-009-i3923-abci-root-maps-wave2-115/build.sh work/maps-a
++ for d in work/maps-a work/maps-b
++ bash research/work-items/RE-009-i3923-abci-root-maps-wave2-115/build.sh work/maps-b
++ work/maps-a/maps-test
+
+running 1 test
+test tests::keys_then_values_then_length ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B research/work-items/RE-009-i3923-abci-root-maps-wave2-115/replay.py work/maps-a work/maps-b
+RE-009-i3923-abci-root-maps-wave2-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+FDEs of a model length 283 matched earlier 129 models 28 matches 45
+bytes 42892 relocation 2876 raw equal 40064
+lengths [(946, 1), (951, 38), (967, 4), (970, 2)]
+0x2d4fc80 951 model 0 leaves [[32, 8], [32, 1], [8, 8]] direct ['0x282bec4']
+0x2d50400 970 model 1 leaves [[240, 8], [64, 8], [8, 8]] direct ['0x285f08a']
+0x2d52210 951 model 16 leaves [[32, 1], [64, 8], [8, 8]] direct ['0x285f174']
+0x2d525d0 951 model 17 leaves [[32, 1], [0, 1], [8, 8]] direct ['0x285e788']
+0x2d54010 951 model 16 leaves [[32, 1], [64, 8], [8, 8]] direct ['0x285f264']
+0x2d543d0 951 model 18 leaves [[20, 1], [0, 1], [8, 8]] direct ['0x285e7c3']
+0x2d54b50 951 model 19 leaves [[32, 1], [72, 8], [8, 8]] direct ['0x285e838']
+0x2d552d0 967 model 2 leaves [[8, 8], [128, 8], [8, 8]] direct ['0x23923ef', '0x239248b']
+0x3c4e4b0 951 model 23 leaves [[20, 1], [8, 8], [8, 8]] direct ['0x451d180']
+0x3c4eff0 951 model 3 leaves [[24, 8], [32, 8], [8, 8]] direct ['0x451d130']
+0x3c51580 951 model 4 leaves [[20, 1], [1, 1], [8, 8]] direct ['0x451d160']
+0x3c52480 951 model 5 leaves [[24, 8], [16, 8], [8, 8]] direct ['0x451d0c0']
+0x3c55910 951 model 6 leaves [[24, 8], [8, 8], [8, 8]] direct ['0x451d0e0']
+0x3c56090 951 model 7 leaves [[20, 1], [21, 1], [8, 8]] direct ['0x472eace']
+0x3c56810 951 model 8 leaves [[24, 8], [24, 8], [8, 8]] direct ['0x451d140']
+0x3c57350 951 model 9 leaves [[24, 8], [128, 8], [8, 8]] direct ['0x44284ee']
+0x3c57ad0 946 model 27 leaves [[20, 1], [8, 8]] descriptor []
+0x3c59520 967 model 2 leaves [[8, 8], [128, 8], [8, 8]] direct ['0x391792e']
+0x3c59cb0 951 model 24 leaves [[24, 8], [1, 1], [8, 8]] direct ['0x451d1b0']
+0x3c5a430 951 model 24 leaves [[24, 8], [1, 1], [8, 8]] direct ['0x43d41d0']
+0x3c5d4f0 951 model 8 leaves [[24, 8], [24, 8], [8, 8]] direct ['0x43d5b30']
+0x3c5eb70 951 model 10 leaves [[1, 1], [48, 8], [8, 8]] direct ['0x451d0d0']
+0x3c5f2f0 951 model 8 leaves [[24, 8], [24, 8], [8, 8]] direct ['0x451d1a0']
+0x3c5fa70 951 model 11 leaves [[24, 8], [4, 4], [8, 8]] direct ['0x451d120']
+0x3c5fe30 951 model 25 leaves [[8, 8], [1, 1], [8, 8]] direct ['0x451d110']
+0x3c605b0 951 model 20 leaves [[20, 1], [32, 8], [8, 8]] direct ['0x3d2a66c']
+0x3c61ff0 951 model 12 leaves [[24, 8], [48, 8], [8, 8]] direct ['0x451d100']
+0x3c62b30 951 model 13 leaves [[1, 1], [24, 8], [8, 8]] direct ['0x47192f0']
+0x3c63a30 951 model 24 leaves [[24, 8], [1, 1], [8, 8]] direct ['0x451d0b0']
+0x3c65830 951 model 26 leaves [[4, 4], [16, 8], [8, 8]] direct ['0x37b9d20']
+0x3c66370 951 model 13 leaves [[1, 1], [24, 8], [8, 8]] direct ['0x47192e0']
+0x3c66af0 951 model 14 leaves [[16, 8], [32, 8], [8, 8]] direct ['0x4320520']
+0x3c66eb0 951 model 24 leaves [[24, 8], [1, 1], [8, 8]] direct ['0x451d190']
+0x3c67630 967 model 15 leaves [[32, 1], [1, 1], [8, 8]] direct ['0x451d0f0']
+0x3c67a00 951 model 8 leaves [[24, 8], [24, 8], [8, 8]] direct ['0x451d0a0']
+0x3c69bc0 951 model 21 leaves [[8, 8], [72, 8], [8, 8]] direct ['0x430a330']
+0x3c6b600 951 model 22 leaves [[20, 1], [24, 8], [8, 8]] direct ['0x451d170']
+0x4d9dbc0 951 model 19 leaves [[32, 1], [72, 8], [8, 8]] direct ['0x534b748']
+0x4d9e340 967 model 2 leaves [[8, 8], [128, 8], [8, 8]] direct ['0x5869f5f', '0x5869ffb']
+0x4d9ead0 970 model 1 leaves [[240, 8], [64, 8], [8, 8]] direct ['0x534ba5a']
+0x4d9f620 951 model 16 leaves [[32, 1], [64, 8], [8, 8]] direct ['0x534b964']
+0x4d9f9e0 951 model 16 leaves [[32, 1], [64, 8], [8, 8]] direct ['0x534bb44']
+0x4da08e0 951 model 0 leaves [[32, 8], [32, 1], [8, 8]] direct ['0x5209244']
+0x4da1f60 951 model 18 leaves [[20, 1], [0, 1], [8, 8]] direct ['0x534b6d3']
+0x4da3220 951 model 17 leaves [[32, 1], [0, 1], [8, 8]] direct ['0x534b698']
++ python3 -B -m unittest -v tests/test_i3923_root_maps_wave2_115.py
+test_call_sites_reach_the_visitor (tests.test_i3923_root_maps_wave2_115.RootMapsWave2Tests.test_call_sites_reach_the_visitor) ... ok
+test_population (tests.test_i3923_root_maps_wave2_115.RootMapsWave2Tests.test_population) ... ok
+test_reject_body_changes (tests.test_i3923_root_maps_wave2_115.RootMapsWave2Tests.test_reject_body_changes) ... ok
+test_reject_wrong_leaf_or_node_sizes (tests.test_i3923_root_maps_wave2_115.RootMapsWave2Tests.test_reject_wrong_leaf_or_node_sizes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 7.826s
+
+OK

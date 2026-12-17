@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 80,690 | 192 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 299,766 | 757 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 183,304 | 589 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 653,690 | 1,809 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 704,636 | 1,876 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,364,478 | 3,198 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 553,133 | 573 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 387,576 | 447 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8939 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8941 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,481,252/83,719,936 | 66.27006% |
-| Target .text bytes raw-equal | 53,432,325/83,719,936 | 63.82270% |
-| Target .text bytes relocation-qualified | 55,272,808/83,719,936 | 66.02108% |
-| Whole-ELF bytes compared | 55,481,252/105,896,032 | 52.39219% |
-| Whole-ELF bytes raw-equal | 53,432,325/105,896,032 | 50.45734% |
-| First-party .text bytes compared | 13,173,223/83,719,936 | 15.73487% |
-| Indexed unwind starts with a comparison window at the same address | 112,714/135,313 | 83.29872% |
+| Target .text bytes compared | 55,532,198/83,719,936 | 66.33091% |
+| Target .text bytes raw-equal | 53,479,702/83,719,936 | 63.87929% |
+| Target .text bytes relocation-qualified | 55,323,754/83,719,936 | 66.08194% |
+| Whole-ELF bytes compared | 55,532,198/105,896,032 | 52.44030% |
+| Whole-ELF bytes raw-equal | 53,479,702/105,896,032 | 50.50208% |
+| First-party .text bytes compared | 13,224,169/83,719,936 | 15.79572% |
+| Indexed unwind starts with a comparison window at the same address | 112,781/135,313 | 83.34824% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,824/8,939 | 98.71% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,826/8,941 | 98.71% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,481,252/83,719,936 bytes (66.27006%). Raw-equal positions: 53,432,325/83,719,936 (63.82270%). Whole ELF reproduced: no.
+Compared .text: 55,532,198/83,719,936 bytes (66.33091%). Raw-equal positions: 53,479,702/83,719,936 (63.87929%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 112,714 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 112,781 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -108016,6 +108016,73 @@ Of 135,313 node #115 unwind-index entries, 112,714 start at the address of a com
 | [exact copy of node115-anyhow-storage-scan-4302f70 (0x4302f70); every callee and data referent is equivalent. Source window: anyhow 1.0.86 checkpoint object_ref (0x4302f70)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x4ecdc50..0x4ecdc5c` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 8/12 (66.67%) |
 | [exact copy of node115-foundation-modified-time-14cb610 (0x14cb610); every callee and data referent is equivalent. Source window: foundation anyhow TryFromIntError object_ref (0x14cb610)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x4ecdc60..0x4ecdc6c` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 8/12 (66.67%) |
 | [exact copy of node115-foundation-record-writer-14cb600 (0x14cb600); every callee and data referent is equivalent. Source window: foundation object_ref (0x14cb600)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x4ecdcb0..0x4ecdcbc` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 8/12 (66.67%) |
+| [Root map visitor, keys then values then length (0x2d4fc80)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x2d4fc80..0x2d50037` | Independent Rust 1.95.0 layout model | 887/951 (93.27%) |
+| [Root map visitor, keys then values then length (0x2d50400)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x2d50400..0x2d507ca` | Independent Rust 1.95.0 layout model | 906/970 (93.40%) |
+| [Root map visitor, keys then values then length (0x2d52210)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x2d52210..0x2d525c7` | Independent Rust 1.95.0 layout model | 887/951 (93.27%) |
+| [Root map visitor, keys then values then length (0x2d525d0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x2d525d0..0x2d52987` | Independent Rust 1.95.0 layout model | 887/951 (93.27%) |
+| [Root map visitor, keys then values then length (0x2d54010)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x2d54010..0x2d543c7` | Independent Rust 1.95.0 layout model | 887/951 (93.27%) |
+| [Root map visitor, keys then values then length (0x2d543d0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x2d543d0..0x2d54787` | Independent Rust 1.95.0 layout model | 887/951 (93.27%) |
+| [Root map visitor, keys then values then length (0x2d54b50)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x2d54b50..0x2d54f07` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x2d552d0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x2d552d0..0x2d55697` | Independent Rust 1.95.0 layout model | 903/967 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c4eff0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c4eff0..0x3c4f3a7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c51580)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c51580..0x3c51937` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c52480)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c52480..0x3c52837` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c55910)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c55910..0x3c55cc7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c56090)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c56090..0x3c56447` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c56810)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c56810..0x3c56bc7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c57350)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c57350..0x3c57707` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c57ad0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c57ad0..0x3c57e82` | Independent Rust 1.95.0 layout model | 887/946 (93.76%) |
+| [Root map visitor, keys then values then length (0x3c59520)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c59520..0x3c598e7` | Independent Rust 1.95.0 layout model | 904/967 (93.49%) |
+| [Root map visitor, keys then values then length (0x3c59cb0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c59cb0..0x3c5a067` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c5d4f0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c5d4f0..0x3c5d8a7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c5eb70)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c5eb70..0x3c5ef27` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c5f2f0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c5f2f0..0x3c5f6a7` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
+| [Root map visitor, keys then values then length (0x3c5fa70)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c5fa70..0x3c5fe27` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c5fe30)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c5fe30..0x3c601e7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c605b0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c605b0..0x3c60967` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
+| [Root map visitor, keys then values then length (0x3c61ff0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c61ff0..0x3c623a7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c62b30)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c62b30..0x3c62ee7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c63a30)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c63a30..0x3c63de7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c65830)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c65830..0x3c65be7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c66370)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c66370..0x3c66727` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c66af0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c66af0..0x3c66ea7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c66eb0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c66eb0..0x3c67267` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c67630)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c67630..0x3c679f7` | Independent Rust 1.95.0 layout model | 904/967 (93.49%) |
+| [Root map visitor, keys then values then length (0x3c67a00)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c67a00..0x3c67db7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c69bc0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c69bc0..0x3c69f77` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root map visitor, keys then values then length (0x3c6b600)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x3c6b600..0x3c6b9b7` | Independent Rust 1.95.0 layout model | 888/951 (93.38%) |
+| [Root list or index visitor (0x3d66e80)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d66e80..0x3d67010` | Independent Rust 1.95.0 layout model | 365/400 (91.25%) |
+| [Root list or index visitor (0x3d67350)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d67350..0x3d674e2` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d67690)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d67690..0x3d67828` | Independent Rust 1.95.0 layout model | 373/408 (91.42%) |
+| [Root list or index visitor (0x3d67b70)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d67b70..0x3d67d02` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d67eb0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d67eb0..0x3d68042` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d68050)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d68050..0x3d681e2` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d681f0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d681f0..0x3d68388` | Independent Rust 1.95.0 layout model | 373/408 (91.42%) |
+| [Root list or index visitor (0x3d68520)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d68520..0x3d686b2` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d686c0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d686c0..0x3d68850` | Independent Rust 1.95.0 layout model | 366/400 (91.50%) |
+| [Root list or index visitor (0x3d689f0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d689f0..0x3d68b88` | Independent Rust 1.95.0 layout model | 373/408 (91.42%) |
+| [Root list or index visitor (0x3d68b90)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d68b90..0x3d68d40` | Independent Rust 1.95.0 layout model | 393/432 (90.97%) |
+| [Root list or index visitor (0x3d68ee0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d68ee0..0x3d69072` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d693c0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d693c0..0x3d69552` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d69560)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d69560..0x3d696f2` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d69700)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d69700..0x3d69892` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d69be0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d69be0..0x3d69d72` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d69d80)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d69d80..0x3d69f12` | Independent Rust 1.95.0 layout model | 368/402 (91.54%) |
+| [Root list or index visitor (0x3d69f20)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d69f20..0x3d6a0b0` | Independent Rust 1.95.0 layout model | 365/400 (91.25%) |
+| [Root list or index visitor (0x3d6a250)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d6a250..0x3d6a3e8` | Independent Rust 1.95.0 layout model | 373/408 (91.42%) |
+| [Root list or index visitor (0x3d6a8d0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d6a8d0..0x3d6aa62` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d6b0e0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d6b0e0..0x3d6b272` | Independent Rust 1.95.0 layout model | 367/402 (91.29%) |
+| [Root list or index visitor (0x3d6b280)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d6b280..0x3d6b413` | Independent Rust 1.95.0 layout model | 368/403 (91.32%) |
+| [Root list or index visitor (0x3d6b5c0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x3d6b5c0..0x3d6b758` | Independent Rust 1.95.0 layout model | 373/408 (91.42%) |
+| [Root list or index visitor (0x46a43e0)](../research/work-items/RE-009-i3923-abci-root-lists-wave2-115/records.json) | `0x46a43e0..0x46a466f` | Independent Rust 1.95.0 layout model | 595/655 (90.84%) |
+| [Root map visitor, keys then values then length (0x4d9dbc0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x4d9dbc0..0x4d9df77` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
+| [Root map visitor, keys then values then length (0x4d9e340)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x4d9e340..0x4d9e707` | Independent Rust 1.95.0 layout model | 905/967 (93.59%) |
+| [Root map visitor, keys then values then length (0x4d9ead0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x4d9ead0..0x4d9ee9a` | Independent Rust 1.95.0 layout model | 908/970 (93.61%) |
+| [Root map visitor, keys then values then length (0x4d9f620)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x4d9f620..0x4d9f9d7` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
+| [Root map visitor, keys then values then length (0x4d9f9e0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x4d9f9e0..0x4d9fd97` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
+| [Root map visitor, keys then values then length (0x4da08e0)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x4da08e0..0x4da0c97` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
+| [Root map visitor, keys then values then length (0x4da1f60)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x4da1f60..0x4da2317` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
+| [Root map visitor, keys then values then length (0x4da3220)](../research/work-items/RE-009-i3923-abci-root-maps-wave2-115/records.json) | `0x4da3220..0x4da35d7` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
