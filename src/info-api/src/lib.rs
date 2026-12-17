@@ -11,6 +11,7 @@
 //! schema, and HTTP handler / snapshot-guard invariants statically observed in #115.
 
 pub mod handler;
+pub mod named_request;
 pub mod position;
 pub mod request;
 pub mod response;

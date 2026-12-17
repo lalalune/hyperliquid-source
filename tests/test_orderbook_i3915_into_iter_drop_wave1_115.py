@@ -102,7 +102,7 @@ class TestOrderbookIntoIterDropWave1115(unittest.TestCase):
                 "relocations": (
                     None if not rem else {
                         "path": "research/work-items/RE-006-i3915-orderbook-into-iter-drop-wave1/comparison.json",
-                        "pointer": ["records", idx, "relocations"],
+                        "pointer": ["records", idx, "remaining_relocations"],
                     }
                 ),
             })

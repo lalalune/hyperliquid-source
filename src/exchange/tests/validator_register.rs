@@ -500,24 +500,41 @@ fn models() -> (ValidatorLifecycleState, DelegationState) {
     };
     delegation.user_balances.insert(USER, 150_000);
     delegation.pending_withdrawals.insert(USER, 20_000);
-    // Premise: the rows registration leaves for 0x3c34fd0 ([state+0x10] is
-    // inserted as zero by 0x4225b80); node115-staking keeps them in this struct.
-    delegation.active_stakes.insert(
-        USER,
+    // No registration rows are supplied: registration itself creates the
+    // [state+0x10] and +0x288 rows 0x3c34fd0 reads (registration-rows packet).
+    (lifecycle, delegation)
+}
+
+/// The rows the register arm of 0x3c3d480 leaves for 0x3c34fd0, as observed in
+/// research/work-items/RE-010-node115-validator-registration-rows/rows.tsv:
+/// the +0x10 row holds two zero words and the +0x288 row carries `now` with its
+/// flag clear; the +0xd0 profile keeps the action's disable flag.
+fn assert_registration_rows(delegation: &DelegationState, current_stake: u64) {
+    assert_eq!(
+        delegation.active_stakes[&USER],
         ActiveValidatorStake {
             epoch_min_stake: 0,
-            current_stake: 0,
-        },
+            current_stake,
+        }
     );
-    delegation.validators.insert(
-        USER,
+    assert_eq!(
+        delegation.validators[&USER],
         ValidatorDelegationInfo {
             profile_disabled: false,
             delegations_disabled: false,
             registered_at: NOW,
-        },
+        }
     );
-    (lifecycle, delegation)
+}
+
+/// The ledger rows a self-delegation writes; registration leaves them alone.
+fn ledger(delegation: &DelegationState) -> impl PartialEq + std::fmt::Debug {
+    (
+        delegation.user_balances.clone(),
+        delegation.user_delegations.clone(),
+        delegation.validator_total_delegated.clone(),
+        delegation.validator_delegators.clone(),
+    )
 }
 
 fn request(initial_wei: u64) -> RegisterRequest {
@@ -556,6 +573,7 @@ fn self_delegation_is_the_first_ledger_mutation() {
         RegisterOutcome::Registered(SelfDelegation::Applied)
     );
     assert!(lifecycle.validators.contains_key(&USER));
+    assert_registration_rows(&delegation, 100_000);
     assert_eq!(delegation.user_balances[&USER], 50_000);
     assert_eq!(delegation.available_to_delegate(&USER), 30_000);
     let row = delegation.user_delegations[&USER][&USER];
@@ -577,7 +595,7 @@ fn self_delegation_is_the_first_ledger_mutation() {
 fn a_failed_self_delegation_keeps_registration_and_writes_no_ledger_row() {
     let (mut lifecycle, mut delegation) = models();
     delegation.current_epoch = None;
-    let before = delegation.clone();
+    let before = ledger(&delegation);
     let outcome = run(&mut lifecycle, &mut delegation, 100_000);
     assert_eq!(
         outcome,
@@ -585,19 +603,55 @@ fn a_failed_self_delegation_keeps_registration_and_writes_no_ledger_row() {
     );
     assert_eq!(outcome.native_tag(), 0x1a2);
     assert!(lifecycle.validators.contains_key(&USER));
-    assert_eq!(delegation, before);
+    // The registration rows survive the dropped refusal; no ledger row moves.
+    assert_registration_rows(&delegation, 0);
+    assert_eq!(ledger(&delegation), before);
+}
 
-    // Without the [state+0x10] row the callee refuses first (0x95); the action
-    // still succeeds.
+#[test]
+fn registration_replaces_a_runtime_row_and_clears_its_flag() {
+    // rows.tsv `ring_hit_flag_set`, `ring_hit_wrapped`, `tree_32_hit`: an
+    // existing +0x288 row is replaced, so a set flag no longer refuses 0x10c.
     let (mut lifecycle, mut delegation) = models();
-    delegation.active_stakes.clear();
-    let before = delegation.clone();
+    delegation.validators.insert(
+        USER,
+        ValidatorDelegationInfo {
+            profile_disabled: true,
+            delegations_disabled: true,
+            registered_at: JailingTime::new(0x11, 0x22, 0x33),
+        },
+    );
     let outcome = run(&mut lifecycle, &mut delegation, 100_000);
     assert_eq!(
         outcome,
-        RegisterOutcome::Registered(SelfDelegation::Discarded(0x95))
+        RegisterOutcome::Registered(SelfDelegation::Applied)
     );
-    assert_eq!(delegation, before);
+    assert_registration_rows(&delegation, 100_000);
+
+    // Without the registration rows 0x3c34fd0 refuses 0x95 (the earlier
+    // premise); registration now creates them, so the refusal needs a row
+    // removed after registration and before the self-delegation.
+    let (mut lifecycle, mut delegation) = models();
+    let mut staking = StakingModels {
+        lifecycle: &mut lifecycle,
+        delegation: &mut delegation,
+        profile: profile(false),
+        skip_jail: true,
+    };
+    assert_eq!(staking.register(&request(100_000)), Ok(()));
+    staking.delegation.active_stakes.clear();
+    let before = ledger(staking.delegation);
+    let call = DelegationCall {
+        mode: 2,
+        flag: 0,
+        amount: 100_000,
+        now: NOW,
+        from: USER,
+        to: USER,
+        chain: StakingChain::Mainnet,
+    };
+    assert_eq!(staking.delegate(&call), Err(0x95));
+    assert_eq!(ledger(staking.delegation), before);
 }
 
 #[test]

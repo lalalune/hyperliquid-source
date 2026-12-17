@@ -67,7 +67,7 @@ MUTATIONS = [
     ("tag 11 keeps the code reference (0x5be34b2)",
      [("            account.code = None;\n", "")]),
 ]
-TESTS = 18
+TESTS = 19
 
 
 def run_tests(cargo, crate, target):

@@ -16,7 +16,7 @@
 - Claim status: **observation** for the byte comparisons, arm table,
   relocation bindings, call sites, codegen-unit placements and noop vectors.
   **Inference** for the payload type shapes and for the reading of the
-  `0x41b1ac0` build context, both noted below. **Unresolved** for the 86
+  `0x41b1ac0` and `0x46d72c0` build contexts, all noted below. **Unresolved** for the 86
   payload serializers and `0x46d72c0`.
 - Scope included: the complete FDEs `0x36b1600..0x36b3f7d` (10,621 B),
   `0x36ab7f0..0x36ab90c` (284 B), `0x471c040..0x471c15b` (283 B, with its
@@ -345,6 +345,24 @@ sharing per copy.
   before the error payload. The rebuild merges the two tag stores into one.
   `records.json` keeps this negative result. It also keeps the 222 B
   16-CGU `0x41b1ac0`.
+- The 198 B stand-in body does occur in node #115. Outside its four call
+  fields it equals `0x2917f90..0x2918056` and `0x53cd190..0x53cd256`, and no
+  other FDE. Both are index-64 (`reassessFees`) payload serializers of other
+  Action serializer copies: the only callers are `0x2bcf696` in `0x2bce570`
+  and `0x4d85526` in `0x4d84400`. `RE-010-action-serialize-tag-dispatch-115`
+  `insns.tsv` and `RE-005-node115-l1-action-bodies` `layouts.tsv` attribute
+  the same calls to index 64. Each copy calls its own three functions in
+  the `write_map_len`, `write_array_len` and `write_str` positions
+  (`0x25e7670`, `0x25e7940`, `0x25e8750`; `0x57ce100`, `0x57ceba0`,
+  `0x57cf860`). The verifier recomputes this list
+  from the committed 198 B body, and a single flipped byte matches no FDE.
+  Inference: the empty-struct payload is right, and the 201 B form at
+  `0x46d72c0` comes from its build context, as with `0x41b1ac0`. These two
+  FDEs are not claimed here; they belong with the per-variant serializer
+  work. No diagnostic build gave 201 B. The entry-context source at 2-9,
+  12 and 16 codegen units gave 80, 177 or 198 B. With the payload moved to
+  its own module or into `action`, 8, 16 and 32 units gave 195, 198 or
+  341 B.
 - For noop, every function on the path to the Keccak helper is now
   byte-matched: `0x36aa9a0 -> 0x36b1600 -> 0x471c040 -> {0x3d4f6d0,
   0x41b1ac0 -> 0x41c6110, 0x41aba50}`. `0x41c6110`, `0x3d4f6d0` and
@@ -359,7 +377,8 @@ sharing per copy.
   serializer pairs share a body.
 - No progress gate is requested. The action-wire identity gate stays false.
 
-Next question: what makes `0x46d72c0` store its result tag before the
-error payload, and separately on each path (201 B)? Candidates are a
-`ReassessFees` payload with a skipped field and a different codegen-unit
-context.
+Next question: which codegen-unit context makes `0x46d72c0` copy the
+error result whole (tag first) instead of building it in place, so that
+the two tag stores stay separate (201 B)? Comparing the IR of its
+`serialize_struct`/`serialize_field` inlining with the 198 B build should
+show where the store order is fixed.

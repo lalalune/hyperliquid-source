@@ -13,7 +13,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import digest, require
+from byte_progress import digest, load_registry, require
 from elf_index import sections
 from fde_extents import eh_frame_records
 
@@ -106,7 +106,7 @@ def target():
     check_order(read, relative)
     frames = sorted((r for r in eh_frame_records(data)[1] if r["start"] < HI and LO < r["end"]),
                     key=lambda r: r["start"])
-    windows = json.loads((ROOT / "research/byte-windows.json").read_bytes())["windows"]
+    windows = load_registry(ROOT)["windows"]
     rows = sorted((r for r in windows if r["target"] == "node115" and
                    r["start"] < HI and LO < r["end"]), key=lambda r: r["start"])
     require(len(frames) == len(rows) == 40, "incomplete span")
