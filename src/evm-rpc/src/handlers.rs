@@ -489,7 +489,21 @@ impl EvmRpcServer {
             _ => return Err(invalid()),
         };
         // 0x1707b30 exits on a bad first value before scanning another key.
-        let raw = forward_bytes(value).ok_or_else(invalid)?;
+        let raw = match forward_bytes(value) {
+            Some(bytes) => bytes,
+            None => {
+                let JsonVal::Str(text) = value else {
+                    return Err(invalid());
+                };
+                // 0x16ef3e8 retains the decoded string, even on odd length.
+                let detail = format!("invalid value: string {text:?}, expected a valid hex string");
+                let error = node115_raw_response_translation::invalid_params_at(
+                    &detail,
+                    source.argument_prefix,
+                );
+                return Ok(Self::forward_response(id, error));
+            }
+        };
         if let Some(prefix) = source.duplicate {
             let error = node115_raw_response_translation::invalid_params_at(
                 "duplicate field `bytes`",
@@ -1195,6 +1209,7 @@ pub fn parse_json(input: &str) -> Result<JsonVal, ()> {
 struct ParamsSource<'a> {
     raw: &'a [u8],
     duplicate: Option<&'a [u8]>,
+    argument_prefix: &'a [u8],
 }
 
 // Keep lexical information for the last params key of each request.
@@ -1254,7 +1269,7 @@ impl<'a> JsonParser<'a> {
             b't' => self.expect_lit(b"true", JsonVal::Bool(true)),
             b'f' => self.expect_lit(b"false", JsonVal::Bool(false)),
             b'"' => self.parse_str().map(JsonVal::Str),
-            b'[' => self.parse_array(),
+            b'[' => self.parse_array(is_params),
             b'{' => self.parse_object(is_params),
             b'-' | b'0'..=b'9' => self.parse_number(),
             _ => Err(()),
@@ -1358,7 +1373,9 @@ impl<'a> JsonParser<'a> {
         Ok(JsonVal::Number(s.to_string()))
     }
 
-    fn parse_array(&mut self) -> Result<JsonVal, ()> {
+    fn parse_array(&mut self, is_params: bool) -> Result<JsonVal, ()> {
+        // 0x173f5b8 advances the positional parser base past '['.
+        let argument_base = self.pos + 1;
         self.pos += 1;
         self.depth += 1;
         self.skip_ws();
@@ -1373,6 +1390,10 @@ impl<'a> JsonParser<'a> {
                 self.params_source.push(ParamsSource::default());
             }
             items.push(self.parse_val(false)?);
+            if is_params && items.len() == 1 {
+                self.params_source.last_mut().ok_or(())?.argument_prefix =
+                    &self.bytes[argument_base..self.pos];
+            }
             self.skip_ws();
             match self.peek().ok_or(())? {
                 b',' => self.pos += 1,
@@ -1405,6 +1426,7 @@ impl<'a> JsonParser<'a> {
             if self.peek() != Some(b':') {
                 return Err(());
             }
+            let first_bytes = is_params && k == "bytes" && !seen_bytes;
             if is_params && k == "bytes" {
                 if seen_bytes {
                     // 0x1700a47 skips whitespace after the key but leaves the
@@ -1424,6 +1446,10 @@ impl<'a> JsonParser<'a> {
                 *self.params_source.last_mut().ok_or(())? = ParamsSource::default();
             }
             let v = self.parse_val(capture)?;
+            if first_bytes {
+                self.params_source.last_mut().ok_or(())?.argument_prefix =
+                    &self.bytes[object_start..self.pos];
+            }
             if capture {
                 self.params_source.last_mut().ok_or(())?.raw = &self.bytes[start..self.pos];
             }
