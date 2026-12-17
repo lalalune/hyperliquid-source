@@ -218,8 +218,15 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 15 / 15 registered windows are relocation-qualified; 0 unmatched attempts are recorded in
-  `windows.json` for this revision.
+- 17 / 17 registered windows are relocation-qualified; 1 unmatched attempt is recorded in
+  `windows.json` for this revision (below).
+- Unmatched, localized only: `0x2360700` (307 B, `l1/src/books.rs:14:16` bounds check through the
+  RELATIVE-relocated `Location` at `0x6437528`) collects a slice of book indices into
+  `Vec<(usize, &Book)>` (16-byte elements, `books[i]` stride `0x120`, iterator `{begin, end,
+  &Vec<Book>}` passed by reference, exact-size allocation through the jem shim). The `bookrefs`
+  module builds 315 B with 45 changed normalized lines (`census.py --diff 0x2360700`): register
+  assignment and block placement of the empty-capacity path only; the loop body, allocation calls
+  and unwind cleanup agree. No window is claimed; spellings and flags tried are in `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.
