@@ -491,19 +491,23 @@ impl EvmRpcServer {
                 .unwrap_or_else(|err| error_envelope(&id_json, err.code, &err.message));
         }
 
-        let params: &[JsonVal] = match supplied {
-            None | Some(JsonVal::Null) => &[],
-            Some(JsonVal::Array(arr)) => arr.as_slice(),
-            Some(_) => {
-                return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS);
-            }
+        let result = if matches!(method, Ok("eth_feeHistory")) {
+            self.handle_fee_history(supplied)
+        } else {
+            let params: &[JsonVal] = match supplied {
+                None | Some(JsonVal::Null) => &[],
+                Some(JsonVal::Array(arr)) => arr.as_slice(),
+                Some(_) => {
+                    return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS);
+                }
+            };
+            let Ok(canonical_method) = method else {
+                return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
+            };
+            self.dispatch_method(canonical_method, params)
         };
 
-        let Ok(canonical_method) = method else {
-            return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
-        };
-
-        match self.dispatch_method(canonical_method, params) {
+        match result {
             Ok(result_json) => format!(r#"{{"jsonrpc":"2.0","id":{id_json},"result":{result_json}}}"#),
             Err(err) => error_envelope(&id_json, err.code, &err.message),
         }
@@ -803,7 +807,6 @@ impl EvmRpcServer {
                 };
                 Ok(format_system_transactions(blk))
             }
-            "eth_feeHistory" => self.handle_fee_history(params),
             "eth_call" => self.handle_eth_call(params),
             "eth_estimateGas" => self.handle_eth_estimate_gas(params),
             "eth_getLogs" => self.handle_eth_get_logs(params),
@@ -811,30 +814,44 @@ impl EvmRpcServer {
         }
     }
 
-    fn handle_fee_history(&self, params: &[JsonVal]) -> Result<String, RpcError> {
-        let block_count = params
-            .first()
-            .and_then(fee_history_count)
-            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-        let Some(newest_str) = params.get(1).and_then(JsonVal::as_str) else {
-            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+    fn handle_fee_history(&self, params: Option<&JsonVal>) -> Result<String, RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let [count, newest, rewards] = match params {
+            Some(JsonVal::Array(args)) => [args.first(), args.get(1), args.get(2)],
+            Some(JsonVal::Object(fields)) => {
+                // #115 0x1e52a73 checks for a duplicate before 0x1e52d54 folds
+                // missing rewards into null. Keep Some(Null) until the map ends.
+                let mut args = [None; 3];
+                for (key, value) in fields {
+                    let index = match key.as_str() {
+                        "block_count" | "blockCount" => 0,
+                        "newest_block" | "newestBlock" => 1,
+                        "reward_percentiles" | "rewardPercentiles" => 2,
+                        _ => continue,
+                    };
+                    if args[index].replace(value).is_some() {
+                        return Err(invalid());
+                    }
+                }
+                args
+            }
+            _ => return Err(invalid()),
         };
+        let block_count = count.and_then(fee_history_count).ok_or_else(invalid)?;
+        let newest_str = newest.and_then(JsonVal::as_str).ok_or_else(invalid)?;
         // #115 0x143e0ed folds ASCII case before matching both tags and the 0x prefix.
-        let newest_sel = parse_number_text(&newest_str.to_ascii_lowercase())
-            .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-        let percentiles: Option<Vec<f64>> = match params.get(2) {
+        let newest_sel =
+            parse_number_text(&newest_str.to_ascii_lowercase()).map_err(|_| invalid())?;
+        let percentiles: Option<Vec<f64>> = match rewards {
             None | Some(JsonVal::Null) => None,
             Some(JsonVal::Array(arr)) => {
                 let mut out = Vec::with_capacity(arr.len());
                 for item in arr {
-                    out.push(
-                        item.as_f64_strict()
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
-                    );
+                    out.push(item.as_f64_strict().ok_or_else(invalid)?);
                 }
                 Some(out)
             }
-            Some(_) => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+            Some(_) => return Err(invalid()),
         };
 
         // #115 0x2a1fe6b: after decoding, zero skips validation and returns no reward field.
