@@ -1,5 +1,6 @@
-//! The trackers' two-form map: removal (0x3ce4f30, 0x3ce8580) and entry
-//! lookup (0x3ccc690, 0x3cd0480).
+//! The trackers' two-form map: removal (0x3ce4f30, 0x3ce8580), entry
+//! lookup (0x3ccc690, 0x3cd0480, 0x3ccbbb0), retain (0x3cea1d0, 0x3cea540),
+//! and insertion.
 
 use bridge::small_map::{
     Entry, OccupiedEntry, SmallMap, VacantEntry, FLAT_MAX_ROWS, TREE_MIN_ROWS,
@@ -159,4 +160,27 @@ fn retain_filters_flat_and_tree_and_flattens_small_tree() {
     assert!(matches!(shrunk, SmallMap::Flat(_)));
     let kept_shrunk: Vec<_> = shrunk.iter().map(|(&k, &v)| (k, v)).collect();
     assert_eq!(kept_shrunk, vec![(0, 5), (1, 15), (2, 25)]);
+}
+
+#[test]
+fn insert_and_entry_promote_replace_and_shrink() {
+    let mut map = flat(&[2, 6]);
+    assert_eq!(map.insert(4, 40), None);
+    assert_eq!(map.insert(4, 44), Some(40));
+    assert!(matches!(map, SmallMap::Flat(_)));
+    let rows: Vec<_> = map.iter().map(|(&k, &v)| (k, v)).collect();
+    assert_eq!(rows, vec![(2, 20), (4, 44), (6, 60)]);
+
+    let mut full = full_flat();
+    assert_eq!(full.insert(8, 88), Some(80));
+    assert!(matches!(full, SmallMap::Flat(_)));
+    assert_eq!(full.insert(9, 99), None);
+    assert!(matches!(full, SmallMap::Tree(_)));
+    assert_eq!(full.len(), FLAT_MAX_ROWS + 1);
+    assert_eq!(full.insert(9, 909), Some(99));
+
+    let mut small_tree = tree(TREE_MIN_ROWS - 1);
+    assert_eq!(small_tree.insert(100, 1000), None);
+    assert!(matches!(small_tree, SmallMap::Flat(_)));
+    assert_eq!(small_tree.len(), TREE_MIN_ROWS);
 }
