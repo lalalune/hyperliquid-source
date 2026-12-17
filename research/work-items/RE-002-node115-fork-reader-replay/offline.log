@@ -1,0 +1,42 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+JSON alternate feature builds 1 and 2, release, locked, offline
+    Finished `release` profile [optimized] target(s) in 4m 42s
+    Finished `release` profile [optimized] target(s) in 3m 47s
+verified 198 windows 155181 bytes 139911 raw-equal
+ValueError: Relocation record belongs to another window
+MATCH node115-zforks-w5-2355610 (z_forks/reth-rpc-eth-types src/fee_history.rs:34:28): 0x2355610..0x23558f1 737 B, 701/701 non-reloc equal outside 9 relocs
+MATCH node115-zforks-w5-5bda990 (z_forks/reth-rpc-server-types src/result.rs:143:18): 0x5bda990..0x5bdaabd 301 B, 245/245 non-reloc equal outside 14 relocs
+MATCH node115-zforks-w5-5bee150 (z_forks/revm-precompile src/kzg_point_evaluation/blst.rs:80:17): 0x5bee150..0x5bee22e 222 B, 190/190 non-reloc equal outside 8 relocs
+MATCH node115-zforks-w5-5bee3b0 (z_forks/revm-precompile src/kzg_point_evaluation/blst.rs:80:17): 0x5bee3b0..0x5bee48e 222 B, 190/190 non-reloc equal outside 8 relocs
+BYTE CONTROLS OK: 4/4 single-byte flips rejected
+SOURCE CONTROL OK: rpc_err ('"serializing String can\'t fail"' -> '"serializing String can\'t fail!"') broke match
+SOURCE CONTROL OK: kzg_g2_init_closure ('"Failed to deserialize trusted setup G2 point"' -> '"Failed to deserialize trusted setup G2 point!"') broke match
+SOURCE CONTROL OK: fee_history_collect ('if self.tag >= 2 {' -> 'if self.tag >= 3 {') broke match
+ALL CHECKS PASSED: 4/4 z_forks FDEs (1482 B, 1326/1326 non-reloc equal), 2x deterministic rebuild, 4/4 byte controls, 3/3 source controls
+MATCH node115-zforks-w6-35bdb30 (alloc::collections::btree::search alloc::collections::btree::search::<&str, ForkCondition>): 0x35bdb30..0x35bdc20 240 B, 236/236 non-reloc equal outside 1 relocs
+MATCH node115-zforks-w6-5bd51a0 (z_forks/reth-ethereum-forks src/hardforks/mod.rs:150:20): 0x5bd51a0..0x5bd5668 1224 B, 1152/1152 non-reloc equal outside 18 relocs
+BYTE CONTROLS OK: 2/2 single-byte flips rejected
+SOURCE CONTROL OK: chain_hardforks_insert ('.position(|(_, c)| *c > condition)' -> '.position(|(_, c)| *c >= condition)') broke match
+SOURCE CONTROL OK: chain_hardforks_insert ('        if acc == 0 {' -> '        if acc != 0 {') broke match
+ALL CHECKS PASSED: 2/2 FDEs (1464 B, 1388/1388 non-reloc equal), 2x deterministic rebuild, 2/2 byte controls, 2/2 source controls
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+('restored', 'rust-core') Counter({'bytes': 13125, 'equal': 11384, 'literal': 11269, 'fields': 464, 'n': 50})
+('restored', 'vendored-crates') Counter({'bytes': 121274, 'equal': 109370, 'literal': 108878, 'fields': 3099, 'n': 112})
+('paired', 'vendored-crates') Counter({'bytes': 838, 'equal': 734, 'literal': 730, 'fields': 27, 'n': 1})
+('restored', 'rust-alloc') Counter({'bytes': 1348, 'equal': 1329, 'literal': 1328, 'fields': 5, 'n': 3})
+('paired', 'component') Counter({'bytes': 13964, 'equal': 12813, 'literal': 12748, 'fields': 304, 'n': 24})
+('restored', 'component') Counter({'bytes': 7578, 'equal': 7036, 'literal': 6994, 'fields': 146, 'n': 14})
+('existing', 'rust-core') Counter({'bytes': 1406, 'equal': 1190, 'literal': 1166, 'fields': 60, 'n': 30})
+total 234 179
+raw archive 829cc9f9032c200ed51aacaff2963452ae30bd85cca1e9719e2fc526da886c5a
+reloaded 111297
+.                                                                        [100%]
+1 passed in 3.43s

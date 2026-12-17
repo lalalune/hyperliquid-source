@@ -258,6 +258,8 @@ def main(argv: list[str]) -> int:
             'end_hex': hex(t['end']),
             'offset': offset,
             'length': len(code1),
+            'source_offset': offset,
+            'source_body_sha256': sha256(code1),
             'body_sha256': sha256(code1),
             'target_body_sha256': sha256(tbytes),
             'relocations': rels1,
