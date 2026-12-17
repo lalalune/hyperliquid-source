@@ -29,7 +29,7 @@ def main():
                 try: hits.append((name, o, sx) + b4.check(t, defs, o, sx, start, size, body))
                 except ValueError as e: errs.add(str(e))
         bp.require(hits and len({h[3] for h in hits}) == 1, f'{start:#x} no single match: {errs}')
-        name, o, sx, src, rels, stats = min(hits, key=lambda h: h[0])
+        name, o, sx, src, rels, stats = min(hits, key=b4.order)
         for n, j in [(size + 1, None), (size, 0)] + [(size, r['offset']) for r in rels]:
             d = bytearray(body)
             if j is not None: d[j] ^= 1
@@ -41,7 +41,7 @@ def main():
                          source_body_sha256=digest(src), target_body_sha256=digest(body), relocations=rels, **stats))
         blob.extend(src)
     result = dict(work_item=HERE.name, target_sha256=b4.SHA, records=rows, totals=bp.summarize(rows))
-    for path, data in [(HERE / 'records.json', (json.dumps(result, indent=1) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
+    for path, data in [(HERE / 'records.json', b4.stable(json.dumps(result, indent=1) + '\n').encode()), (HERE / 'bodies.bin', bytes(blob))]:
         if '--write' in sys.argv: path.write_bytes(data)
         else: bp.require(path.read_bytes() == data, 'stale ' + path.name)
     print(HERE.name, result['totals'], controls, 'controls rejected')

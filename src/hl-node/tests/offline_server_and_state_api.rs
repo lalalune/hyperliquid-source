@@ -55,8 +55,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
             .expect("credit spot");
         eng.record_user_nonce(user, 42);
         eng.credit_staking_balance(user, 123_456);
-        eng.approve_builder_fee(user, builder, 0.0005)
-            .expect("approve builder");
+        eng.approve_builder_fee(user, builder, 50);
         eng.apply_block(NodeBlock {
             height: 1,
             round: 2,
@@ -89,7 +88,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         assert_eq!(eng.spot_tokens().len(), 2);
         assert_eq!(eng.user_nonce(&user), Some(42));
         assert_eq!(eng.staking_user_balance(&user), 123_456);
-        assert_eq!(eng.approved_builder_fee(&user, &builder), Some(0.0005));
+        assert_eq!(eng.approved_builder_fee(&user, &builder), Some(50));
         assert_eq!(eng.evm_storage_slot(contract, slot), Some(slot_val));
         assert_eq!(eng.evm_code(contract), Some(bytecode.as_slice()));
         assert_eq!(eng.abci_state_root_hex(), root_hex);

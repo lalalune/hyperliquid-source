@@ -114,8 +114,8 @@ pub struct RawMarginTable {
 
 #[derive(Serialize)]
 pub enum Side {
-    U,
     D,
+    U,
 }
 
 #[derive(Serialize)]
@@ -134,9 +134,9 @@ pub struct VaultChange {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum MarginMode {
-    StrictIsolated,
-    NoCross,
     Normal,
+    NoCross,
+    StrictIsolated,
 }
 
 #[derive(Serialize)]
@@ -168,9 +168,9 @@ pub enum BridgeChange {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Hip3CrossMarginTradingMode {
-    Enabled,
-    ReduceOnly,
     Disabled,
+    ReduceOnly,
+    Enabled,
 }
 
 #[derive(Serialize)]

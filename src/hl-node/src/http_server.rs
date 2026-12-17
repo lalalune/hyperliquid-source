@@ -474,7 +474,7 @@ fn handle_info_request(
         }
         InfoRequest::ApprovedBuilders { user: User(user) } => {
             let builders = eng.approved_builders_for_user(user);
-            let rows: Vec<_> = builders.iter().map(|(builder, _)| format_hex_20(builder)).collect();
+            let rows: Vec<_> = builders.iter().map(format_hex_20).collect();
             serde_json::json!(rows).to_string()
         }
         InfoRequest::WebData2 { user: Some(User(user)) } => {
@@ -521,8 +521,7 @@ fn handle_info_request(
         }
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
-            let rate = eng.approved_builder_fee(user, builder).unwrap_or(0.0);
-            ((rate * 100_000.0).round() as u64).to_string()
+            eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
         InfoRequest::FileSnapshot { .. } => format!(
             "{{\"type\":\"fileSnapshot\",\"height\":{},\"abciStateRoot\":\"{}\",\"accountsHashChecksum\":\"{}\",\"storageHashChecksum\":\"{}\",\"restoredFrom\":{}}}",

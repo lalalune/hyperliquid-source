@@ -3,6 +3,7 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +40,23 @@ class ActionSerializers(unittest.TestCase):
             forged = dict(record, source_body_sha256=packet.digest(changed[at:at + record['end'] - record['start']]))
             self.rejects([forged], changed, 'differs')
             self.rejects([dict(record, end=record['end'] - 1)], self.data, 'not a whole function')
+
+    def test_enum_order_is_the_targets(self):
+        # Arrays of variant names that the target's own Deserialize code refers to.
+        arrays = {('vote_global', 'MarginMode'): (0x643e188, 3), ('vote_global', 'Side'): (0x643e0e0, 2),
+                  ('vote_global', 'Hip3CrossMarginTradingMode'): (0x644d270, 3),
+                  ('outcome', 'TemplateRole'): (0x643ff78, 3), ('types', 'LiquidateRequest'): (0x6432bb8, 2)}
+        wanted = {start + 16 * i for start, count in arrays.values() for i in range(count)}
+        section = next(s for s in self.image.sections if s['name'] == '.rela.dyn')
+        table = self.image.data[section['offset']:section['offset'] + section['size']]
+        text = {at: value for at, _, value in packet.rows(table) if at in wanted}
+        for (module, name), (start, count) in arrays.items():
+            names = [self.image.at(text[at], int.from_bytes(self.image.at(at + 8, 8), 'little')).decode()
+                     for at in range(start, start + 16 * count, 16)]
+            source = (ROOT / f'src/node115-alt-trading-action-serialize/src/{module}.rs').read_text()
+            body = re.search(rf'pub enum {name} {{\n(.*?)\n}}', source, re.S)[1]
+            variants = re.findall(r'^    (\w+)', body, re.M)
+            self.assertEqual([v.lower() for v in variants], [n.lower() for n in names], name)
 
     def test_other_literal_or_jump_table_is_rejected(self):
         for kind in ('bytes', 'table'):

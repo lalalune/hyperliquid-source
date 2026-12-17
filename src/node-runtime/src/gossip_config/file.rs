@@ -89,7 +89,7 @@ impl GossipConfigFile {
             .collect();
         let mut runtime = GossipConfigInner::for_roots(self.chain, roots);
         runtime.try_new_peers = self.try_new_peers;
-        runtime.reserved_peer_ips = self.reserved_peer_ips.into_iter().collect();
+        runtime.reserved_peer_ips = self.reserved_peer_ips;
         if let Some(limit) = self.n_gossip_peers {
             runtime.n_gossip_peers = limit;
         }

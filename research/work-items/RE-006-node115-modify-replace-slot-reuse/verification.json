@@ -5,18 +5,18 @@
   "fdes": 11,
   "fde_bytes": 41547,
   "counts": {
-    "calls": 13,
+    "calls": 14,
     "slot_calls": 0,
-    "insns": 44,
+    "insns": 46,
     "census": 5,
-    "paths": 5,
-    "reaching": 10,
+    "paths": 6,
+    "reaching": 13,
     "import_calls": 1,
     "frame_slots": 1,
     "incoming": 2,
     "dominators": 2,
     "regions": 9,
-    "guards": 2
+    "guards": 4
   },
   "incoming": [
     [
@@ -214,6 +214,34 @@
       "label": "unlink writes the freed index to +0x18 instead of the free head +0x20",
       "rejected_by": [
         "insns: instruction free head = freed index"
+      ]
+    },
+    {
+      "label": "ring append == 1 arm reloads [rsp+0x18] ([book+0x110]) as the journal (0x5911a2e mov rcx,[rsp+0x18]; review finding 1 overlay)",
+      "rejected_by": [
+        "insns: instruction journal reload rcx, == 1 arm (no outgoing-area sub on this arm)"
+      ]
+    },
+    {
+      "label": "ring append == 1 arm clobbers the journal register before the call (0x5911a33 mov r8,rbp -> mov rcx,rbp)",
+      "rejected_by": [
+        "paths: path register write ring append == 1 arm: journal reload to shared insert 0x5911a33",
+        "reaching: reaching ring append == 1 arm: journal register at the shared-insert call"
+      ]
+    },
+    {
+      "label": "ring append == 1 arm journal spill written again before the reload (0x5911985 mov [rsp+0x28],r15 -> mov [rsp+0x20],r15)",
+      "rejected_by": [
+        "reaching: reaching ring append == 1 arm: journal spill at the reload",
+        "frame_slots: frame slot writes ring append journal spill"
+      ]
+    },
+    {
+      "label": "ring append arm test falls through to the == 1 arm unconditionally (0x5911937 jne -> 2-byte nop)",
+      "rejected_by": [
+        "reaching: reaching ring append: journal spill at the outgoing-area sub",
+        "regions: region target unreachable 0x5911890",
+        "guards: guard shape ring append == 1 arm"
       ]
     }
   ],

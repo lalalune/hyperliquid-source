@@ -479,7 +479,9 @@ fn indexed_users_get_no_records_before_selection() {
 /// The scan cases `selection_emu.py` interprets through `0x54c2af0` and `0x54c4510`. VIP and MM
 /// rows are searched from the last row (a forward first match picks factor 0.9 and add -1e-6),
 /// and a stake threshold equal to the level keeps its row (an inclusive stop gives 0.05 at level
-/// 100 and 0.0 at level 10).
+/// 100 and 0.0 at level 10). Each tier lane keeps the lower value (`minsd` blends at
+/// `0x54c4360..0x54c44c1` and `0x54c34e3`/`0x54c351f`): replacement gives lanes 1 and 3 of
+/// `(4e-4, 2e-4, 6e-4, 5e-4)` and `-1e-4`.
 #[test]
 fn scans_follow_the_interpreted_selection() {
     let default = FeeState::default_for(BASE);
@@ -536,6 +538,39 @@ fn scans_follow_the_interpreted_selection() {
     };
     let below = select_state(&t, (999_999, 0), exchange, 0.0, &default, &mut sink).unwrap();
     assert!(!map.update(USER, below));
+
+    // VIP lanes 1 and 3 above the base keep the base; an MM add above the VIP add keeps it.
+    let vip_row = |rates| VipRow {
+        rates,
+        ntl_cutoff: 0,
+        staking_keep_frac_for_referrer: 0.9,
+    };
+    let mixed = [vip_row([0.0004, 0.0002, 0.0006, 0.0005])];
+    let low_add = [vip_row([0.0004, -0.0002, 0.0006, -0.0002])];
+    let mm_above = [MmRow {
+        maker_fraction_cutoff: 0.005,
+        add: -0.0001,
+    }];
+    for (vip, mm, lanes, exchange, rates) in [
+        (
+            &mixed,
+            &[][..],
+            (300_000_000, 200_000_000),
+            0,
+            [0.0004, BASE[1], 0.0006, BASE[3]],
+        ),
+        (
+            &low_add,
+            &mm_above[..],
+            (6_000_000, 0),
+            exchange,
+            low_add[0].rates,
+        ),
+    ] {
+        let t = tables(vip, mm, &[]);
+        let state = select_state(&t, lanes, exchange, 0.0, &default, &mut sink).unwrap();
+        assert_eq!((state.rates, state.level, state.factor), (rates, 0.0, 0.9));
+    }
 
     let rows = |pairs: &[(f64, f64)]| -> Vec<StakeRow> {
         pairs
@@ -744,13 +779,15 @@ fn trial_gate_matches_the_interpreted_0x3c18390_cases() {
             other => panic!("unknown row {other}"),
         }
     }
-    assert_eq!(cases.len(), 22);
-    // The review boundary: the record already holds the requested VIP tuple at level 0.
+    assert_eq!(cases.len(), 23);
+    // The review boundary: the record already holds the requested VIP tuple at level 0. Lane 1
+    // alone passing pins `shufps 0x88` at `0x3c187d9` (immediate 0x80 drops lane 1).
     let pinned = [
         ("equal rates at level 0 refuse", "14b"),
         ("lane 0 one ulp above passes", "1a2"),
         ("lane 3 one ulp above passes", "1a2"),
         ("lane 1 one ulp below refuses", "14b"),
+        ("lane 1 one ulp above passes", "1a2"),
         ("NaN current rates refuse", "14b"),
     ];
     for (label, status) in pinned {

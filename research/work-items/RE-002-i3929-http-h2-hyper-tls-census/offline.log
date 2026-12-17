@@ -9,3 +9,23 @@ Generated 105 pure-vendor FDEs (34,885 B, 29,614 raw-equal, 0 raw-equal FDEs, 8 
   slab                :    4 FDEs,    1,124 B
   tokio               :   54 FDEs,   22,602 B
 Wrote delta: work/i3929/delta-batch5-http-h2-hyper-tls-census.json (105 windows)
+
+== 2026-12-17T07:43:26Z verify after registry supersession (registry at 5ff687c20) ==
+Some census windows left the registry: another packet now holds the same exact extent. verify() now accepts a record only if its id is registered with the same extent, or if its extent is held by another registered node115 window.
+$ python3 -B research/work-items/RE-002-i3929-http-h2-hyper-tls-census/census.py --verify
+VERIFIED: 105 FDEs, 34,885 B (29,614 raw-equal), 0 overlaps, 0 first-party leaks; 15 superseded by same-extent windows.
+superseded node115-i3929-h2-1454020 -> node115-fde-twin-1454020
+superseded node115-i3929-h2-15009a0 -> node115-fde-twin-15009a0
+superseded node115-i3929-h2-16035a0 -> node115-fde-twin-16035a0
+superseded node115-i3929-h2-169b730 -> node115-fde-twin-169b730
+superseded node115-i3929-h2-26a1990 -> node115-fde-twin-26a1990
+superseded node115-i3929-h2-2e6dcd0 -> node115-fde-twin-2e6dcd0
+superseded node115-i3929-h2-3f14650 -> node115-fde-twin-3f14650
+superseded node115-i3929-h2-4301af0 -> node115-fde-twin-4301af0
+superseded node115-i3929-h2-44e5c20 -> node115-fde-twin-44e5c20
+superseded node115-i3929-h2-44e61c0 -> node115-fde-twin-44e61c0
+superseded node115-i3929-h2-457cee0 -> node115-fde-twin-457cee0
+superseded node115-i3929-h2-46f3b70 -> node115-fde-twin-46f3b70
+superseded node115-i3929-h2-4e39690 -> node115-fde-twin-4e39690
+superseded node115-i3929-h2-581fe40 -> node115-fde-twin-581fe40
+superseded node115-i3929-h2-5c4e060 -> node115-fde-twin-5c4e060

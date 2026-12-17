@@ -1,0 +1,227 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x2bdb920",
+  "end": "0x2bdba96",
+  "target_body_sha256": "60499175fbaa6bd9c15ea105f6d39225d9fe6c1be69c5dcb06057c8d2e17f50a",
+  "table": "0x60a1f0",
+  "table_entries": 92,
+  "arm_blocks": {
+    "0x2bdb945": [
+      52
+    ],
+    "0x2bdb961": [
+      1,
+      5,
+      6,
+      8,
+      9,
+      11,
+      15,
+      16,
+      17,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      40,
+      41,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      73,
+      75,
+      76,
+      77,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      90,
+      91
+    ],
+    "0x2bdb973": [
+      0,
+      18,
+      28,
+      72,
+      74,
+      78,
+      79
+    ],
+    "0x2bdb995": [
+      35,
+      37
+    ],
+    "0x2bdb99d": [
+      14
+    ],
+    "0x2bdb9ae": [
+      10
+    ],
+    "0x2bdb9bf": [
+      12
+    ],
+    "0x2bdb9c7": [
+      4
+    ],
+    "0x2bdb9d8": [
+      2
+    ],
+    "0x2bdb9f6": [
+      36
+    ],
+    "0x2bdb9fb": [
+      13
+    ],
+    "0x2bdba17": [
+      42
+    ],
+    "0x2bdba28": [
+      7
+    ],
+    "0x2bdba39": [
+      3
+    ],
+    "0x2bdba4a": [
+      43
+    ],
+    "0x2bdba5b": [
+      38
+    ],
+    "0x2bdba60": [
+      44
+    ],
+    "0x2bdba71": [
+      39
+    ],
+    "0x2bdba76": [
+      89
+    ]
+  },
+  "flags": [
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "--edition",
+    "2021",
+    "-Ccodegen-units=1"
+  ],
+  "compiler": "rustc 1.95.0",
+  "capstone": "5.0.7",
+  "main_rs_sha256": "c9489585076d0408ad2f86e9d75c8bcde06bf707dccae3d94e2cdc7a0449cf84",
+  "probe": {
+    "bytes": 377,
+    "target_bytes": 374,
+    "instructions": 115,
+    "target_instructions": 115,
+    "sequence_unmatched": 54,
+    "only_target": {
+      "jb L": 1
+    },
+    "only_rebuilt": {
+      "jae L": 1
+    },
+    "source_body_sha256": "103af463ef951e95fb7dd287614dceb217c2bdb2afee35222d162a7c0850ffcf",
+    "byte_identical": false
+  },
+  "relocations": [
+    {
+      "offset": 23,
+      "kind": 2,
+      "symbol": ".rodata._ZN4main5check"
+    },
+    {
+      "offset": 149,
+      "kind": 4,
+      "symbol": ".text._ZN4main12create_vault"
+    },
+    {
+      "offset": 166,
+      "kind": 4,
+      "symbol": ".text._ZN4main12vault_modify"
+    },
+    {
+      "offset": 196,
+      "kind": 4,
+      "symbol": ".text._ZN4main3net"
+    },
+    {
+      "offset": 213,
+      "kind": 4,
+      "symbol": ".text._ZN4main6cancel"
+    },
+    {
+      "offset": 230,
+      "kind": 4,
+      "symbol": ".text._ZN4main5order"
+    },
+    {
+      "offset": 247,
+      "kind": 4,
+      "symbol": ".text._ZN4main15cancel_by_cloid"
+    },
+    {
+      "offset": 287,
+      "kind": 4,
+      "symbol": ".text._ZN4main5batch"
+    },
+    {
+      "offset": 318,
+      "kind": 4,
+      "symbol": ".text._ZN4main16vault_distribute"
+    },
+    {
+      "offset": 335,
+      "kind": 4,
+      "symbol": ".text._ZN4main9liquidate"
+    },
+    {
+      "offset": 351,
+      "kind": 4,
+      "symbol": ".text._ZN4main5asset"
+    },
+    {
+      "offset": 368,
+      "kind": 4,
+      "symbol": ".text._ZN4main14vault_transfer"
+    }
+  ]
+}

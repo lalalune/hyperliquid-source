@@ -94,6 +94,8 @@ class TestEvmRpcI3922AsyncRpcPolls115(unittest.TestCase):
             (PACKET_DIR / "records.json").read_bytes()
         ).hexdigest()
         existing_ids = {w["id"] for w in bw["windows"]}
+        for shard in sorted((REPO_ROOT / "research" / "byte-windows").glob("*.json")):
+            existing_ids.update(w["id"] for w in json.loads(shard.read_text(encoding="utf-8")).get("windows", []))
         added = 0
         for idx, r in enumerate(rec["records"]):
             if r["id"] not in existing_ids:

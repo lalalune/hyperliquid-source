@@ -1,5 +1,5 @@
 [workspace]
-members = ["ext", "l1", "bin"]
+members = ["ext", "book", "l1", "bin"]
 resolver = "2"
 
 [profile.release]
@@ -11,3 +11,7 @@ lto = "thin"
 # as in the large `l1` crate of node #115, and are inlined only by ThinLTO.
 [profile.release.package.hl_re006_ob_l1]
 codegen-units = 256
+
+# Few units: the std tree iterator shares a unit with its range helper and stays out of line.
+[profile.release.package.hl_re006_ob_book]
+codegen-units = 8

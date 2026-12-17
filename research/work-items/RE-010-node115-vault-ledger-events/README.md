@@ -28,6 +28,8 @@
 d=research/work-items/RE-010-node115-vault-ledger-events
 python3 $d/verify.py          # ~1 s; recomputes everything and must equal records.json byte for byte
 (cd $d && sha256sum -c MANIFEST.sha256)
+cargo test --offline --locked --manifest-path src/vaults/Cargo.toml --target-dir work/vaults --test ledger_events_115
+python3 $d/rust_mutants.py --outdir work/ledger-mutants   # new directory; 15/15 mutants must be caught
 ```
 
 Python 3.12.3 with Capstone 5.0.7 and `tools/x86_115.py` (SHA-256 `9bcfa733…a0f`, unchanged). `--write`
@@ -189,7 +191,9 @@ It calls `0x51ca4e0` with:
 - `&row`;
 - a copy of the 24 bytes at `self+0xb50`.
 
-`0x51ca4e0` dispatches on the word at `rec+0xb0` (state `+0x1008`):
+`0x51ca4e0` dispatches on the word at `rec+0xb0` (state `+0x1008`). `0x51ca4f4`..`0x51ca51d` compute
+`index = word ^ 2^63` for a negative word and 1 otherwise; index 0 takes the writer path, index 1 the vector
+path (so `2^63+1` would also append, an encoding the niche never stores), and every other index the timed path:
 
 - **Non-negative (vector mode).** The row is appended at `ptr + len*0xf8` and `len` is incremented. When
   `len == cap`, growth through slot `0x64ebbd8` runs first. Earlier rows are untouched. `now` is not stored in
@@ -209,8 +213,33 @@ Coverage of the bodies run:
 
 ## Implementation and comparison
 
-Not yet implemented in Rust. This packet adds no code and no byte window. Controls change one byte of the real
-code each. Every control must fail its own check, and 9/9 are detected:
+Rust (MIT): [`src/vaults/src/ledger_events.rs`](../../../src/vaults/src/ledger_events.rs). It holds:
+
+- `VaultDeposit`, `VaultWithdraw` and `VaultLeaderCommission` as `LedgerDelta` variants with their exact 0xb0-byte
+  images: heads `2^63+4`, `2^63+5`, `2^63+7` and the serializer's field offsets. `write_image` writes only the
+  head and fields (0x24, 0x58 and 0x24 bytes) and keeps the rest of the buffer, because A forwards the result
+  buffers verbatim. `from_image` reads them back;
+- A's emission order, at the byte level (`deposit_sink_calls` and `withdraw_sink_calls` on the result buffers)
+  and typed (`deposit_events` from `deposit::MoveOutcome`, `withdraw_events` from `split::SplitOutcome`): the
+  leader event before the withdrawal, and nothing for head `2^63+0x19`;
+- `context_hash`: the state dword gate and `node115_event_context_id::event_context(mode, [+0x28], [+8], 0)`;
+- `LedgerSink::record`: discard with no clock read for `None`, otherwise one clock read and a vector append, the
+  writer hand-off (mode 0), or a drop for a timed mode with length 0. The row image (`LedgerRow::image`) is
+  the 0xf4 bytes `0x51fb310` writes.
+
+`src/vaults/tests/ledger_events_115.rs` replays `records.json` (std-only JSON reader, 8 tests). It checks the
+six A runs (sites, users, time, hash and delta of every sink call, at the byte level and from typed outcomes),
+the hash against the real `0x421dc00` output (swapping `a` and `b` changes it), the field offsets against the
+serializer rows for indices 4, 5 and 7, and the nine sink runs (row images with the run's key pointer, mode 0's
+`now` and row, mode 2's drop). `rust_mutants.py` copies the crate to a new directory and applies 15 mutants of
+the module (argument order, gate, field offsets, tag, option offset, users order, emission order, row layout,
+clock order, timed length, dispatch index). All 15 fail at least one test.
+
+Not modelled in Rust: the writers `0x4e3c5a0`/`0x4e3be20`, Vec growth policy, allocation failure, and the
+callers that would feed `LedgerSink::record` (A's frame provenance).
+
+Byte controls change one byte of the real code each. Every control must fail its own check, and 9/9 are
+detected:
 
 1. serializer `vault` field `+0x10` → `+0x18` at `0x53d3f82`;
 2. sink receiver `+0x7c0` → `+0x7c8` at `0x5595fab`;
@@ -230,7 +259,8 @@ The original byte at each site is asserted before patching.
   - variants: 22/25 named, 10 with complete field lists;
   - inner A: 6 runs (two deposits, the move-core Err, withdrawals with and without commission, the empty split);
   - sink: 9 runs (vector, full vector, None, mode 0, mode 2 unset);
-  - controls: 9/9.
+  - controls: 9/9;
+  - Rust: 8/8 replay tests pass; 15/15 mutants caught.
 - Not established:
   - the meaning of the state dword `+0`, the words `+8` and `+0x28` and the mode byte `+0x170a` that feed
     `0x421dc00` (the 32-byte value follows `RE-005-node115-event-context-id`; only its arithmetic branch ran here);
@@ -243,6 +273,7 @@ The original byte at each site is asserted before patching.
   and drop them; that is an inference.
 - No progress gate is requested.
 
-Next question: implement these three event constructions and the recorder rule in Rust (the src/vaults ledger
-edge) against `records.json`. Then interpret the create-vault body `0x44ae320`, which reaches the same move core
-with `r9d = 1`, to see whether it records a `vaultCreate` or a `vaultDeposit`.
+Next question: interpret the create-vault body `0x44ae320`, which reaches the same move core with `r9d = 1`,
+to see whether it records a `vaultCreate` or a `vaultDeposit`, and through which sink. Answered by
+`RE-010-node115-vault-create-ledger-event`: `Vault::new` drops the move core's `vaultDeposit`, and the recording
+create body `0x559ac10` records a `vaultCreate` through `0x51fb310`.

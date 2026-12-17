@@ -1,0 +1,18 @@
+$ python3 -B research/work-items/RE-007-node115-dex-registry-limit-integer-types/verify.py
+total_oi_cap2 0x1f17f2f u64
+oi_sz_cap_per_perp 0x1f1801d u64
+max_transfer_ntl2 0x1f180b3 u64
+max_under_initial_margin_transfer_ntl2 0x1f18875 u64
+daily_px_range 0x1f189b6 a nonzero u64
+max_n_users_with_positions 0x1f18a23 usize
+Hip3State integer reader: usize
+$ python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-2/verify.py
+RE-007-node115-dex-registry-identity-batch-2 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 6075, 'raw_equal_bytes': 5833, 'relocation_bytes': 268, 'non_relocation_bytes': 5807, 'equal_non_relocation_bytes': 5807, 'windows': 17, 'raw_equal_windows': 2, 'relocation_qualified_windows': 17} 101 controls rejected
+$ python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-4/verify.py
+RE-007-node115-dex-registry-identity-batch-4 45 FDEs {'bytes': 48342, 'raw_equal_bytes': 43632, 'relocation_bytes': 5008, 'non_relocation_bytes': 43334, 'equal_non_relocation_bytes': 43334, 'windows': 45, 'raw_equal_windows': 0, 'relocation_qualified_windows': 45} 1342 controls rejected
+$ python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-5/verify.py
+RE-007-node115-dex-registry-identity-batch-5 all {'bytes': 10901, 'raw_equal_bytes': 9743, 'relocation_bytes': 1224, 'non_relocation_bytes': 9677, 'equal_non_relocation_bytes': 9677, 'windows': 33, 'raw_equal_windows': 0, 'relocation_qualified_windows': 33} first-party {'bytes': 5117, 'raw_equal_bytes': 4547, 'relocation_bytes': 596, 'non_relocation_bytes': 4521, 'equal_non_relocation_bytes': 4521, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} 372 controls rejected
+$ cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+34 passed, 0 failed
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml
+163 passed, 0 failed

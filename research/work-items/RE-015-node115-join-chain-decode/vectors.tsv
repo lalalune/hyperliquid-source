@@ -1,0 +1,129 @@
+# decoder	case	input_hex	tag	value	consumed	note
+0x478c610	fixstr Local	a54c6f63616c	9	0	6	-
+0x478c610	str8 Local	d9054c6f63616c	9	0	7	-
+0x478c610	str16 Local	da00054c6f63616c	9	0	8	-
+0x478c610	str32 Local	db000000054c6f63616c	9	0	10	-
+0x478c610	bin8 Local	c4054c6f63616c	9	0	7	-
+0x478c610	fixmap1 Local:nil	81a54c6f63616cc0	9	0	8	-
+0x478c610	map16 Local:nil	de0001a54c6f63616cc0	9	0	10	-
+0x478c610	fixmap1 Local:0	81a54c6f63616c00	2	-	8	marker 0x00 payload 0
+0x478c610	fixmap1 Local:true	81a54c6f63616cc3	2	-	8	marker 0xc3
+0x478c610	fixint 0	00	9	0	1	-
+0x478c610	uint8 0	cc00	9	0	2	-
+0x478c610	uint16 0	cd0000	9	0	3	-
+0x478c610	uint32 0	ce00000000	9	0	5	-
+0x478c610	uint64 0	cf0000000000000000	9	0	9	-
+0x478c610	fixmap1 0:nil	8100c0	9	0	3	-
+0x478c610	fixstr Sandbox	a753616e64626f78	9	1	8	-
+0x478c610	str8 Sandbox	d90753616e64626f78	9	1	9	-
+0x478c610	str16 Sandbox	da000753616e64626f78	9	1	10	-
+0x478c610	str32 Sandbox	db0000000753616e64626f78	9	1	12	-
+0x478c610	bin8 Sandbox	c40753616e64626f78	9	1	9	-
+0x478c610	fixmap1 Sandbox:nil	81a753616e64626f78c0	9	1	10	-
+0x478c610	map16 Sandbox:nil	de0001a753616e64626f78c0	9	1	12	-
+0x478c610	fixmap1 Sandbox:0	81a753616e64626f7800	2	-	10	marker 0x00 payload 0
+0x478c610	fixmap1 Sandbox:true	81a753616e64626f78c3	2	-	10	marker 0xc3
+0x478c610	fixint 1	01	9	1	1	-
+0x478c610	uint8 1	cc01	9	1	2	-
+0x478c610	uint16 1	cd0001	9	1	3	-
+0x478c610	uint32 1	ce00000001	9	1	5	-
+0x478c610	uint64 1	cf0000000000000001	9	1	9	-
+0x478c610	fixmap1 1:nil	8101c0	9	1	3	-
+0x478c610	fixstr Testnet	a7546573746e6574	9	2	8	-
+0x478c610	str8 Testnet	d907546573746e6574	9	2	9	-
+0x478c610	str16 Testnet	da0007546573746e6574	9	2	10	-
+0x478c610	str32 Testnet	db00000007546573746e6574	9	2	12	-
+0x478c610	bin8 Testnet	c407546573746e6574	9	2	9	-
+0x478c610	fixmap1 Testnet:nil	81a7546573746e6574c0	9	2	10	-
+0x478c610	map16 Testnet:nil	de0001a7546573746e6574c0	9	2	12	-
+0x478c610	fixmap1 Testnet:0	81a7546573746e657400	2	-	10	marker 0x00 payload 0
+0x478c610	fixmap1 Testnet:true	81a7546573746e6574c3	2	-	10	marker 0xc3
+0x478c610	fixint 2	02	9	2	1	-
+0x478c610	uint8 2	cc02	9	2	2	-
+0x478c610	uint16 2	cd0002	9	2	3	-
+0x478c610	uint32 2	ce00000002	9	2	5	-
+0x478c610	uint64 2	cf0000000000000002	9	2	9	-
+0x478c610	fixmap1 2:nil	8102c0	9	2	3	-
+0x478c610	fixstr Mainnet	a74d61696e6e6574	9	3	8	-
+0x478c610	str8 Mainnet	d9074d61696e6e6574	9	3	9	-
+0x478c610	str16 Mainnet	da00074d61696e6e6574	9	3	10	-
+0x478c610	str32 Mainnet	db000000074d61696e6e6574	9	3	12	-
+0x478c610	bin8 Mainnet	c4074d61696e6e6574	9	3	9	-
+0x478c610	fixmap1 Mainnet:nil	81a74d61696e6e6574c0	9	3	10	-
+0x478c610	map16 Mainnet:nil	de0001a74d61696e6e6574c0	9	3	12	-
+0x478c610	fixmap1 Mainnet:0	81a74d61696e6e657400	2	-	10	marker 0x00 payload 0
+0x478c610	fixmap1 Mainnet:true	81a74d61696e6e6574c3	2	-	10	marker 0xc3
+0x478c610	fixint 3	03	9	3	1	-
+0x478c610	uint8 3	cc03	9	3	2	-
+0x478c610	uint16 3	cd0003	9	3	3	-
+0x478c610	uint32 3	ce00000003	9	3	5	-
+0x478c610	uint64 3	cf0000000000000003	9	3	9	-
+0x478c610	fixmap1 3:nil	8103c0	9	3	3	-
+0x478c610	fixstr b'Main'	a44d61696e	6	-	5	unknown variant `{}`, expected {} | name 4d61696e
+0x478c610	fixstr b'mainnet'	a76d61696e6e6574	6	-	8	unknown variant `{}`, expected {} | name 6d61696e6e6574
+0x478c610	fixstr b'MAINNET'	a74d41494e4e4554	6	-	8	unknown variant `{}`, expected {} | name 4d41494e4e4554
+0x478c610	fixstr b'Mainnet '	a84d61696e6e657420	6	-	9	unknown variant `{}`, expected {} | name 4d61696e6e657420
+0x478c610	fixstr b'Localx'	a64c6f63616c78	6	-	7	unknown variant `{}`, expected {} | name 4c6f63616c78
+0x478c610	fixstr b'Loca'	a44c6f6361	6	-	5	unknown variant `{}`, expected {} | name 4c6f6361
+0x478c610	fixstr b''	a0	6	-	1	unknown variant `{}`, expected {} | name -
+0x478c610	fixstr b'Testnex'	a7546573746e6578	6	-	8	unknown variant `{}`, expected {} | name 546573746e6578
+0x478c610	fixstr b'Sandbo\x00'	a753616e64626f00	6	-	8	unknown variant `{}`, expected {} | name 53616e64626f00
+0x478c610	fixstr invalid-utf8	a2fffe	7	-	3	utf8 valid_up_to 0 error_len 1
+0x478c610	fixstr Local+invalid	a64c6f63616cff	7	-	7	utf8 valid_up_to 5 error_len 1
+0x478c610	bin8 invalid-utf8	c402fffe	6	-	4	unknown variant `{}`, expected {} | name efbfbdefbfbd
+0x478c610	bin8 Mainnet-1	c4064d61696e6e65	6	-	8	unknown variant `{}`, expected {} | name 4d61696e6e65
+0x478c610	bin16 Mainnet	c500074d61696e6e6574	9	3	10	-
+0x478c610	bin32 Local	c6000000054c6f63616c	9	0	10	-
+0x478c610	fixint 4	04	6	-	1	invalid value: {}, expected {} | unsigned 4
+0x478c610	fixint 5	05	6	-	1	invalid value: {}, expected {} | unsigned 5
+0x478c610	fixint 127	7f	6	-	1	invalid value: {}, expected {} | unsigned 127
+0x478c610	uint8 4	cc04	6	-	2	invalid value: {}, expected {} | unsigned 4
+0x478c610	uint8 255	ccff	6	-	2	invalid value: {}, expected {} | unsigned 255
+0x478c610	uint16 256	cd0100	6	-	3	invalid value: {}, expected {} | unsigned 256
+0x478c610	uint64 max	cfffffffffffffffff	6	-	9	invalid value: {}, expected {} | unsigned 18446744073709551615
+0x478c610	fixmap1 4:nil	8104c0	6	-	2	invalid value: {}, expected {} | unsigned 4
+0x478c610	fixmap1 7:7	810707	6	-	2	invalid value: {}, expected {} | unsigned 7
+0x478c610	negfixint -1	ff	6	-	1	invalid type: {}, expected {} | signed -1
+0x478c610	int8 0	d000	6	-	2	invalid type: {}, expected {} | signed 0
+0x478c610	nil	c0	6	-	1	invalid type: {}, expected {} | unit
+0x478c610	true	c3	6	-	1	invalid type: {}, expected {} | bool 1
+0x478c610	float32 0	ca00000000	6	-	5	invalid type: {}, expected {} | float 0.0
+0x478c610	float64 0	cb0000000000000000	6	-	9	invalid type: {}, expected {} | float 0.0
+0x478c610	fixarray1 [Mainnet]	91a74d61696e6e6574	6	-	1	invalid type: {}, expected {} | seq
+0x478c610	fixmap0	80	4	-	1	length 0
+0x478c610	fixmap2	82a54c6f63616cc0a74d61696e6e6574c0	4	-	1	length 2
+0x478c610	map16 len2	de0002	4	-	3	length 2
+0x478c610	map32 len1 Testnet:nil	df00000001a7546573746e6574c0	9	2	14	-
+0x478c610	map16 truncated	de00	1	-	2	io kind 37 "failed to fill whole buffer"
+0x478c610	empty	-	0	-	0	io kind 37 "failed to fill whole buffer"
+0x478c610	fixstr truncated	a74d61696e	1	-	1	io kind 37
+0x478c610	str8 no length	d9	1	-	1	io kind 37 "failed to fill whole buffer"
+0x478c610	fixstr Mainnet + trailing	a74d61696e6e6574c0	9	3	8	-
+0x478c610	str8 truncated body	d9074d61	1	-	2	io kind 37
+0x478c610	int64 3	d30000000000000003	6	-	9	invalid type: {}, expected {} | signed 3
+0x478c610	fixmap1 {}:nil	8180c0	6	-	2	invalid type: {}, expected {} | map
+0x478c610	fixmap1 Mainnet:false	81a74d61696e6e6574c2	2	-	10	marker 0xc2
+0x478c610	fixmap1 Mainnet:fixstr0	81a74d61696e6e6574a0	2	-	10	marker 0xa0 payload 0
+0x478c610	fixmap1 Mainnet:-1	81a74d61696e6e6574ff	2	-	10	marker 0xe0 payload 255
+0x478c610	fixmap1 Mainnet:fixmap1	81a74d61696e6e657481	2	-	10	marker 0x80 payload 1
+0x478c610	fixmap1 Mainnet:uint8	81a74d61696e6e6574cc00	2	-	10	marker 0xcc
+0x478c610	fixmap1 Mainnet:<end>	81a74d61696e6e6574	0	-	9	io kind 37 "failed to fill whole buffer"
+0x478c610	fixext1	d40100	6	-	1	invalid type: {}, expected {} | newtype_struct
+0x478c610	fixext4	d60100000000	6	-	1	invalid type: {}, expected {} | newtype_struct
+0x478c610	fixext16	d80100000000000000000000000000000000	6	-	1	invalid type: {}, expected {} | newtype_struct
+0x478c610	ext8	c7010500	6	-	2	invalid type: {}, expected {} | newtype_struct
+0x478c610	ext16	c800010500	6	-	3	invalid type: {}, expected {} | newtype_struct
+0x478c610	ext32	c9000000010500	6	-	5	invalid type: {}, expected {} | newtype_struct
+0x478c610	reserved	c1	2	-	1	marker 0xc1
+0x478c610	false	c2	6	-	1	invalid type: {}, expected {} | bool 0
+0x478c610	array16 len0	dc0000	6	-	3	invalid type: {}, expected {} | seq
+0x478c610	array32 len1	dd00000001a74d61696e6e6574	6	-	5	invalid type: {}, expected {} | seq
+0x478c610	fixmap1 map16:nil	81de0000c0	6	-	4	invalid type: {}, expected {} | map
+0x478c610	int16 -2	d1fffe	6	-	3	invalid type: {}, expected {} | signed -2
+0x478c610	int32 0	d200000000	6	-	5	invalid type: {}, expected {} | signed 0
+0x478c610	uint32 4	ce00000004	6	-	5	invalid value: {}, expected {} | unsigned 4
+0x478c610	float32 1.5	ca3fc00000	6	-	5	invalid type: {}, expected {} | float 1.5
+0x478c610	bin16 truncated length	c500	1	-	2	io kind 37 "failed to fill whole buffer"
+0x478c610	fixmap1 reserved:nil	81c1c0	2	-	2	marker 0xc1
+0x478c610	fixmap1 Mainnet:fixarray2	81a74d61696e6e657492	2	-	10	marker 0x90 payload 2
+0x478c610	fixmap1 Mainnet:reserved	81a74d61696e6e6574c1	2	-	10	marker 0xc1

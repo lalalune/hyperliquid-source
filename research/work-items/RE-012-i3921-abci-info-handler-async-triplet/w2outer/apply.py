@@ -11,6 +11,10 @@
 #  5. mylib (additive, unused unless a variant names them): enum R128RO (u128-tagged A([u64; 14]) / B(RO), the
 #     128-byte result of the 0x2968470 outer) and macro def_wa_str_sc_k, a copy of def_wa_str_sc whose outer fn is
 #     inlinable and whose params and bindings are ordered (arg, this, ctx).
+#  6. mylib (additive, unused unless a variant names them): CtxM (a 16-byte array context with a no-op Drop, so it has
+#     aggregate/memory ABI and is copied as one 16-byte block), CtxA2 (Copy array context), into_a2 (CtxM -> CtxA2) and
+#     a2_pp (CtxA2 -> ReqCtxPP), plus macros def_wa_str_pp_m / def_wa_str_sc_m: copies of def_wa_str_pp_i / def_wa_str_sc_k
+#     whose outer (wa) fn takes the aggregate ctx and converts it to the scalar-pair ReqCtxPP only when calling the inner fn.
 import sys
 from pathlib import Path
 
@@ -74,6 +78,35 @@ m = m.replace(old_lets, "let arg = arg;\n                let __self = this;\n   
 assert m.count("Self::$inner(arg, ctx, this)") == 1
 m = m.replace("Self::$inner(arg, ctx, this)", "Self::$inner(arg, this, ctx)")
 s = s[:j] + m + s[j:]
+
+extra6 = (
+    "pub struct CtxM(pub [&" + Q + "static u8; 2]);\n"
+    "impl Default for CtxM { fn default() -> Self { Self([&DUMMY_CTX, &DUMMY_CTX]) } }\n"
+    "impl Drop for CtxM { " + H + "[inline(always)] fn drop(&mut self) {} }\n"
+    + H + "[derive(Clone, Copy)]\npub struct CtxA2(pub [&" + Q + "static u8; 2]);\n"
+    "pub fn into_a2(c: CtxM) -> CtxA2 { CtxA2(c.0) }\n"
+    "pub fn a2_pp(c: CtxA2) -> ReqCtxPP { ReqCtxPP(c.0[0], c.0[1]) }\n"
+)
+anchor6 = "macro_rules! def_enum_419"
+assert s.count(anchor6) == 1
+s = s.replace(anchor6, extra6 + anchor6)
+for src, dst, old_sig, new_sig, old_ctx, new_ctx, old_call, new_call in (
+    ("def_wa_str_pp_i", "def_wa_str_pp_m", "$C:ty) =>", "$C:ty, $CO:ty, $conv:path) =>", "ctx: $C,", "ctx: $CO,",
+     "Self::$inner(arg, __self, ctx).await", "Self::$inner(arg, __self, $conv(ctx)).await"),
+    ("def_wa_str_sc_k", "def_wa_str_sc_m", None, None, "ctx: ReqCtxPP,", "ctx: CtxA2,",
+     "Self::$inner(arg, this, ctx)", "Self::$inner(arg, this, a2_pp(ctx))"),
+):
+    i = s.index("macro_rules! " + src + " {")
+    j = s.index("\n}\n", i) + 3
+    m = s[i:j].replace("macro_rules! " + src + " {", "macro_rules! " + dst + " {")
+    if old_sig:
+        assert m.count(old_sig) == 1
+        m = m.replace(old_sig, new_sig)
+    k = m.index("pub fn $name")
+    t = m[k:]
+    assert t.count(old_ctx) == 1 and t.count(old_call) == 1
+    t = t.replace(old_ctx, new_ctx).replace(old_call, new_call)
+    s = s[:j] + m[:k] + t + s[j:]
 
 inst = "    def_wa_str_pp!(wa_str_r112t419, qa_str_r112t419, String, R112T419, 50);\n"
 assert s.count(inst) == 1

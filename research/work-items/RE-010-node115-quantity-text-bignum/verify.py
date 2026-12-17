@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""RE-010 #3924. Node #115 quantity text for values whose Dragon scale needs nine
-or more 32-bit digits.
+"""RE-010 #3924. Node #115 quantity text for values whose Dragon bignums reach
+nine or more 32-bit digits before a shift.
 
 The quantity helper 0x44a61d0 (`{:.10}` plus the trim rules, see
 RE-010-node115-order-cancel-replies) is interpreted with tools/x86_115.py for
-binary64 values from 9.263e77 up to f64::MAX. Those values reach the SSE shift
-loop of Big32x40::mul_pow2 0x167de30, whose four register forms (movss
+binary64 values from 9.263e77 up to f64::MAX, and for values below 5.05e-88
+whose Grisu attempt gives up (subnormals included). Both reach the SSE shift
+loop of Big32x40::mul_pow2 0x167de30, whose three register forms (movss
 xmm, xmm; psrld xmm, xmm; pslld xmm, xmm) the shared decoder refuses. They are
 decoded and executed locally here; the shared interpreter is not changed.
 
 Each emulated text must equal Python's correctly rounded '%.10f' with the same
 trim rules, the run with the scalar loop forced must give the same texts, the
 shared decoder alone must stop at 0x167df48 on exactly the rows that reach the
-vector loop, and every corruption control must change a text or stop the run.
+vector loop, and every corruption control must change a text or stop the run
+on the large rows. The tiny rows print 0.0 whatever the loop computes; the
+controls are run on them too and their unchanged texts are reported.
 The ELF is read as data and interpreted; it is never executed.
 
     python3 -B research/work-items/RE-010-node115-quantity-text-bignum/verify.py
@@ -41,6 +44,7 @@ FDES = {  # start -> (exclusive end, role); RE-002 source matches name the std o
     0x44a61d0: (0x44a6312, 'quantity helper'),
     0x167bc20: (0x167c039, 'float_to_decimal_common_exact (RE-002-node115-binary64-exact-format-source)'),
     0x167de30: (0x167e026, 'Big32x40::mul_pow2 (RE-002-node115-big32-shift-source)'),
+    0x1682ee0: (0x16832e8, 'grisu format_exact_opt (RE-002-node115-grisu-render-kernels)'),
     0x1683960: (0x16848e3, 'exact fallback called by 0x167bc20 through slot 0x64e1e80'),
     0x1685bd0: (0x1686057, 'Dragon scaling body (RE-002-node115-dragon-powers-source)'),
 }
@@ -71,11 +75,37 @@ LOOP_BODY, GATE = 0x167df50, 0x167df18
 SCALAR_FORCED = {GATE + i: b for i, b in enumerate(bytes.fromhex('e98300000090'))}  # jmp 0x167dfa0; nop
 # Return address -> (call instruction, caller FDE) of every call into mul_pow2 that
 # the runs reach. All go through slot 0x64e1eb8, directly or through r14.
+# 0x1683ae5 was missing before the round-2 review of this packet.
 SLOT_MUL_POW2, SLOT_FALLBACK, R14_LOAD = 0x64e1eb8, 0x64e1e80, 0x1683eaf
 CALL_SITES = {
-    0x1683ac1: (0x1683abb, 0x1683960), 0x1683ec1: (0x1683ebe, 0x1683960), 0x1683ee5: (0x1683ee2, 0x1683960),
-    0x1683f09: (0x1683f06, 0x1683960), 0x1685dc3: (0x1685dbd, 0x1685bd0),
+    0x1683ac1: (0x1683abb, 0x1683960), 0x1683aeb: (0x1683ae5, 0x1683960), 0x1683ec1: (0x1683ebe, 0x1683960),
+    0x1683ee5: (0x1683ee2, 0x1683960), 0x1683f09: (0x1683f06, 0x1683960), 0x1685dc3: (0x1685dbd, 0x1685bd0),
 }
+# Every instruction of the two callers that names slot 0x64e1eb8.
+SLOT_REFERENCES = {0x1683abb, 0x1683ae5, R14_LOAD, 0x1685dbd}
+# 0x1683960: the sign of the binary exponent selects which bignum mul_pow2 shifts
+# (rbp-0x108 at 0x1683abb, rbp-0x1b0 at 0x1683ae5), and the sign of k which one
+# the call through slot 0x64e1f50 (0x1685bd0) multiplies by 10^|k|.
+SLOT_MUL_POW10 = 0x64e1f50
+K_MUL = 0x4d104d42  # k = (exp + nbits) * K_MUL >> 32, with nbits from bsr(mant - 1)
+DRAGON_BRANCH = [
+    (0x16839ba, 'movsx rsi, word ptr [rsi + 0x18]'), (0x16839bf, 'lea rcx, [rax - 1]'), (0x16839c8, 'bsr rdx, rcx'),
+    (0x16839cc, 'xor rdx, 0x3f'), (0x16839d3, 'sub rcx, rdx'), (0x16839d6, 'imul rcx, rcx, 0x4d104d42'),
+    (0x16839dd, 'movabs r12, 0x1344135080'), (0x16839e7, 'add r12, rcx'), (0x16839ea, 'shr r12, 0x20'),
+    (0x1683aaf, 'test rsi, rsi'), (0x1683ab2, 'js 0x1683ad8'), (0x1683ab4, 'lea rdi, [rbp - 0x108]'),
+    (0x1683ac4, 'test si, si'), (0x1683ac7, 'js 0x1683af3'), (0x1683acf, 'lea rdi, [rbp - 0x1b0]'),
+    (0x1683ad8, 'neg esi'), (0x1683ade, 'lea rdi, [rbp - 0x1b0]'), (0x1683aee, 'test si, si'),
+    (0x1683af1, 'jns 0x1683ac9'), (0x1683af5, 'neg eax'), (0x1683afa, 'lea rdi, [rbp - 0x108]'),
+]
+# 0x1682ee0: the vfrac == 0 early exit stores None at 0x1682ff6; the other
+# results come from possibly_round 0x1686300 (RE-002-node115-grisu-render-kernels).
+GRISU, POSSIBLY_ROUND = 0x1682ee0, 0x1686300
+GRISU_EXITS = [
+    (0x1682fb7, 'and r13, rax'), (0x1682fba, 'je 0x1682fde'), (0x1682fde, 'cmp r15, 0xa'),
+    (0x1682fe2, 'ja 0x1682ff2'), (0x1682ff6, 'mov qword ptr [rax], 0'), (0x1683246, 'call 0x1686300'),
+]
+VFRAC_ZERO, NONE_STORE, DRAGON, NEG_EXP = 0x1682fde, 0x1682ff6, 0x1683960, 0x1683ad8
+MARKS = (VFRAC_ZERO, NONE_STORE, POSSIBLY_ROUND, DRAGON, NEG_EXP)
 HELPER, HELPER_CALL, FORMAT_SLOT, FORMAT = 0x44a61d0, 0x44a6207, 0x64df6e8, 0x141e3a0
 DISPLAY_SLOT, DISPLAY = 0x64e0a78, 0x1688740
 TEMPLATE, TEMPLATE_BYTES = 0x459898, bytes.fromhex('c5200000700a0000')
@@ -124,12 +154,38 @@ def rows():
     out += [('max', 0x7fefffffffffffff), ('max-ulp', 0x7feffffffffffffe)]
     out += [('-' + name, bits | 1 << 63) for name, bits in (('1e78', as_bits(1e78)), ('pow2-259+ulp', POW2_259 + 1),
                                                            ('1e300', as_bits(1e300)), ('max', 0x7fefffffffffffff))]
+    out += TINY + [('5e-%d' % k, as_bits(float('5e-%d' % k))) for k in FIVES]
+    out += [('1e-300', as_bits(1e-300)), ('5e-324', 1)]
+    out += [('-' + name, bits | 1 << 63) for name, bits in out if name in ('5e-88', '5e-323', 'v0-sub-2.92e-310')]
     need(len({b for _, b in out}) == len(out), 'duplicate vector')
     return out
 
 
+# Values below 1 added after the round-2 review. v0-*: bit patterns from the
+# review whose Grisu product has vfrac == 0; below-v0-*: the predecessor of
+# the first one. FIVES: 5e-k, which Grisu leaves undecided.
+TINY = [('v0-1.1008e-88', 0x2dac0794d9d40e96), ('below-v0-1.1008e-88', 0x2dac0794d9d40e95),
+        ('v0-4.75e-88', 0x2dce3cbc9907fdc8), ('v0-4.35e-308', 0x001f48593f5930ef),
+        ('v0-sub-2.92e-310', 0x000035ba0d41e3e5), ('v0-sub-8.89e-310', 0x0000a3af39f3d8f1)]
+FIVES = (87, 88, 96, 100, 200, 300, 308, 320, 323)
+# Rows without vector rounds: below the positive-exponent boundary, Grisu
+# successes (no Dragon call), 8 digits at 0x1685dbd (5e-87), and shifts that are
+# multiples of 32 (5e-96, 5e-320), whose bit count of 0 skips the bit-shift loop.
+ZERO_ROUNDS = {'pow2-259', '1e77', '9e77', 'below-v0-1.1008e-88', '1e-300', '5e-324', '5e-87', '5e-96', '5e-320'}
+NO_DRAGON = {'below-v0-1.1008e-88', '1e-300', '5e-324'}
+
+
 CONTROL_ROWS = ('pow2-259+ulp', '1e78', '1e111', '1e117', '1e126', '1e133', '1e150', '1e159', '1e200', '1e255',
                 '1e300', '1e308', 'pow2-1023', 'hash-00', 'max', '-max')
+
+
+def k_estimate(bits):
+    """k of 0x16839ba..0x16839ea for a finite nonzero binary64. The mantissa and
+    exponent follow the decode rule of the RE-002 source match (an inference that
+    the emulated 0x1685dbd shifts test on every Dragon row)."""
+    e, f = bits >> 52 & 0x7ff, bits & (1 << 52) - 1
+    mant, exp = (f << 1, -1075) if e == 0 else (1 << 54, e - 1077) if f == 0 else ((1 << 52 | f) << 1, e - 1076)
+    return ((mant - 1).bit_length() + exp) * K_MUL >> 32
 
 
 def oracle(bits):
@@ -178,8 +234,30 @@ def static_facts(img):
 
     def via(at, row, slot):
         return row[1] == 'call qword ptr [rip + %#x]' % (slot - at - len(row[0]) // 2)
+
+    def names(at, row, slot):
+        return '[rip + %#x]' % (slot - at - len(row[0]) // 2) in row[1]
     exact = sweep(img, 0x167bc20, FDES[0x167bc20][0])
     need(sum(via(at, row, SLOT_FALLBACK) for at, row in exact.items()) == 1, '0x167bc20 calls the fallback once')
+    dragon = sweep(img, DRAGON, FDES[DRAGON][0])
+    scaling = sweep(img, 0x1685bd0, FDES[0x1685bd0][0])
+    refs = {at for body_ in (dragon, scaling) for at, row in body_.items() if names(at, row, SLOT_MUL_POW2)}
+    need(refs == SLOT_REFERENCES, 'instructions naming slot %#x: %s' % (SLOT_MUL_POW2, sorted(map(hex, refs))))
+    for va, text in DRAGON_BRANCH:
+        need(dragon.get(va, (None, None))[1] == text, 'Dragon at %#x is %s' % (va, dragon.get(va)))
+    need(via(0x1683b01, dragon[0x1683b01], SLOT_MUL_POW10) and rel.get(SLOT_MUL_POW10) == 0x1685bd0, 'mul_pow10 call')
+    grisu = sweep(img, GRISU, FDES[GRISU][0])
+    for va, text in GRISU_EXITS:
+        need(grisu.get(va, (None, None))[1] == text, 'Grisu at %#x is %s' % (va, grisu.get(va)))
+    need([va for va, row in grisu.items() if row[1].startswith('mov qword ptr [') and row[1].endswith('], 0')]
+         == [NONE_STORE], 'Grisu None stores')
+    need(rel.get(0x64e1e70) == GRISU, 'Grisu slot')
+    facts['slot_0x64e1eb8_references'] = sorted('%#x' % va for va in refs)
+    need(0x1344135080 == 64 * K_MUL, 'k estimate bias')
+    edge = max(t for t in range(-1200, 0) if t * K_MUL >> 32 <= -88)
+    need(edge == -290 and -289 * K_MUL >> 32 == -87, 'k estimate edge %d' % edge)
+    need(k_estimate(as_bits(2.0 ** -290)) == -88 and k_estimate(as_bits(2.0 ** -290) + 1) == -87, '2^-290')
+    facts['k_estimate'] = 'k = (exp + nbits) * %#x >> 32 at 0x16839d6; k <= -88 iff exp + nbits <= %d' % (K_MUL, edge)
     for ret, (site, caller) in CALL_SITES.items():
         body_ = sweep(img, caller, FDES[caller][0])
         row = body_.get(site)
@@ -235,6 +313,8 @@ class LocalMachine(X.Machine):
         elif row.va == MUL_POW2:
             self.entries.append((self.memory.read(self.regs[X.RSP], 8),
                                  self.memory.read(self.regs[X.RDI] + 0xa0, 8), self.regs[X.RSI]))
+        elif row.va in MARKS:
+            self.marks.add(row.va)
         if row.op in ('movss_xx', 'psrld_xx', 'pslld_xx'):
             self.local.add(row.va)
         return super().step(row)
@@ -344,7 +424,7 @@ def run_one(m, heap, bits):
     """Text of 0x44a61d0 for one bit pattern; the returned String must be the only live block."""
     m.memory.reset()
     heap.reset()
-    m.rounds, m.entries, m.local = 0, [], set()
+    m.rounds, m.entries, m.local, m.marks = 0, [], set(), set()
     m.xmm[0] = bits
     try:
         rax = m.run(HELPER, {X.RDI: OUT})
@@ -365,16 +445,45 @@ def emulate(img, vectors, patches=None, variant=None, local=True):
             try:
                 text = run_one(m, heap, bits)
             except Fail as e:
-                out.append((name, bits, None, str(e), [], set()))
+                out.append((name, bits, None, str(e), [], set(), set()))
                 continue
-            out.append((name, bits, m.rounds, text, list(m.entries), set(m.local)))
+            out.append((name, bits, m.rounds, text, list(m.entries), set(m.local), set(m.marks)))
     finally:
         X.decode = SHARED_DECODE
     return out, dict(sorted(heap.calls.items())), m.steps
 
 
 def table(results):
-    return 'name\tbits\trounds\ttext\n' + ''.join('%s\t%016x\t%d\t%s\n' % (n, b, r, t) for n, b, r, t, _, _ in results)
+    return 'name\tbits\trounds\ttext\n' + ''.join('%s\t%016x\t%d\t%s\n' % row[:4] for row in results)
+
+
+def negative_path(results):
+    """Rows below 1: which Grisu exit sends them to Dragon, and what 0x1685dbd shifts."""
+    out = {}
+    for name, bits, rounds, _, entries, _, marks in results:
+        if abs(as_float(bits)) >= 1:
+            continue
+        if name in NO_DRAGON:
+            need(not entries and DRAGON not in marks, '%s calls Dragon' % name)
+            out[name] = 'Grisu result, no Dragon call'
+            continue
+        need({DRAGON, NEG_EXP} <= marks, '%s: Dragon with a negative exponent' % name)
+        need([site for site, _, _ in entries] == [0x1683aeb, 0x1685dc3] and entries[0][1] == 1,
+             '%s: mul_pow2 calls %s' % (name, entries))
+        if NONE_STORE in marks:
+            need(VFRAC_ZERO in marks, '%s: None store without vfrac == 0' % name)
+            way = 'vfrac == 0 exit'
+        else:
+            need(POSSIBLY_ROUND in marks, '%s: no Grisu exit' % name)
+            way = 'possibly_round'
+        need(name.lstrip('-').startswith('v0-') == (way == 'vfrac == 0 exit'), '%s: Grisu exit %s' % (name, way))
+        _, size, shift = entries[1]
+        out[name] = '%s, mul_pow10 shift %d on %d digits, vector rounds %d' % (way, shift, size, rounds)
+    need(len(out) == len(TINY) + len(FIVES) + 2 + 3, 'rows below 1: %d' % len(out))
+    entries = {row[0]: row[4] for row in results}
+    pick = {n: entries[n][1][1:] for n in ('5e-87', '5e-88', '5e-96')}
+    need(pick == {'5e-87': (8, 87), '5e-88': (9, 88), '5e-96': (9, 96)}, 'negative-exponent boundary %s' % pick)
+    return out
 
 
 def derive(img):
@@ -382,7 +491,7 @@ def derive(img):
     vectors = rows()
     results, calls, steps = emulate(img, vectors)
     loop_rows, shifts, sizes, callers, gated, first = 0, set(), set(), collections.Counter(), collections.Counter(), {}
-    for name, bits, rounds, text, entries, local in results:
+    for name, bits, rounds, text, entries, local, _ in results:
         need(rounds is not None, text)
         need(text == oracle(bits), '%s: emulated %s differs from the oracle' % (name, text[:40]))
         need(local == (set(LOCAL_SITES) if rounds else set()), '%s: local sites %s' % (name, sorted(map(hex, local))))
@@ -391,6 +500,8 @@ def derive(img):
             need(site in CALL_SITES, '%s: mul_pow2 returns to %#x' % (name, site))
             call = CALL_SITES[site][0]
             callers[call] += 1
+            if call == 0x1685dbd:  # the 2^|k| half of mul_pow10
+                need(shift == abs(k_estimate(bits)), '%s: shift %d, k %d' % (name, shift, k_estimate(bits)))
             # The gate: at least nine digits before the shift and a nonzero bit count.
             if size >= 9 and shift & 31:
                 shifts.add(shift & 31)
@@ -400,15 +511,16 @@ def derive(img):
                 first.setdefault(call, name)
         need(rounds == expected_rounds, '%s: %d vector rounds, the gate predicts %d' % (name, rounds, expected_rounds))
         loop_rows += rounds > 0
-    by_name = {n: r for n, _, r, _, _, _ in results}
+    by_name = {row[0]: row[2] for row in results}
     need(by_name['pow2-259'] == 0 and by_name['9e77'] == 0 and by_name['1e77'] == 0, 'rows below the boundary')
     need(by_name['pow2-259+ulp'] > 0 and by_name['9.3e77'] > 0, 'rows at the boundary')
-    need(loop_rows == len(results) - 3, 'rows that reach the vector loop: %d' % loop_rows)
-    entries = {n: e for n, _, _, _, e, _ in results}
+    need({n for n, r in by_name.items() if r == 0} == ZERO_ROUNDS, 'rows without vector rounds')
+    entries = {row[0]: row[4] for row in results}
     facts['boundary_mul_pow10_shift'] = {n: [s for site, _, s in entries[n] if site == 0x1685dc3]
                                          for n in ('pow2-259', 'pow2-259+ulp')}
+    facts['negative_exponent_rows'] = negative_path(results)
     facts['vectors'] = '%d rows, %d reach the vector loop, %d rounds in all' % (
-        len(results), loop_rows, sum(r for _, _, r, _, _, _ in results))
+        len(results), loop_rows, sum(row[2] for row in results))
     facts['vector_loop_bit_counts'] = '%d of 31: %s' % (len(shifts), sorted(shifts))
     facts['vector_loop_bignum_sizes'] = '%d..%d (32-bit digits)' % (min(sizes), max(sizes))
     facts['mul_pow2_calls_by_site'] = {'%#x' % k: v for k, v in sorted(callers.items())}
@@ -421,21 +533,24 @@ def derive(img):
 
 def checks(img, results):
     """Consistency runs that must agree and corruption controls that must not."""
-    expected = {n: (r, t) for n, _, r, t, _, _ in results}
+    expected = {row[0]: (row[2], row[3]) for row in results}
+    vectors = [row[:2] for row in results]
     log = []
-    scalar, _, _ = emulate(img, [(n, b) for n, b, _, _, _, _ in results], patches=SCALAR_FORCED)
-    need(all(t == expected[n][1] and r == 0 for n, _, r, t, _, _ in scalar), 'forced scalar loop changes a text')
+    scalar, _, _ = emulate(img, vectors, patches=SCALAR_FORCED)
+    need(all(t == expected[n][1] and r == 0 for n, _, r, t, *_ in scalar), 'forced scalar loop changes a text')
     log.append(('consistency scalar loop forced at %#x' % GATE, 'all %d texts equal, 0 vector rounds' % len(scalar)))
-    shared, _, _ = emulate(img, [(n, b) for n, b, _, _, _, _ in results], local=False)
-    stops = [n for n, _, r, t, _, _ in shared if r is None]
-    need(all('movss between registers at 0x167df48' in t for n, _, r, t, _, _ in shared if r is None)
+    shared, _, _ = emulate(img, vectors, local=False)
+    stops = [n for n, _, r, t, *_ in shared if r is None]
+    need(all('movss between registers at 0x167df48' in t for n, _, r, t, *_ in shared if r is None)
          and set(stops) == {n for n, (r, _) in expected.items() if r}
-         and all(t == expected[n][1] for n, _, r, t, _, _ in shared if r is not None),
+         and all(t == expected[n][1] for n, _, r, t, *_ in shared if r is not None),
          'shared decoder runs')
     log.append(('consistency shared decoder only', '%d rows stop at 0x167df48, %d equal' % (
         len(stops), len(shared) - len(stops))))
-    subset = [(n, b) for n, b, _, _, _, _ in results if n in CONTROL_ROWS]
+    subset = [(n, b) for n, b in vectors if n in CONTROL_ROWS]
     need(len(subset) == len(CONTROL_ROWS), 'control rows')
+    # Loop rows below 1: their texts cannot show the loop's digits (k < limit).
+    tiny = [(n, b) for n, b in vectors if abs(as_float(b)) < 1 and expected[n][0]]
     controls = [
         ('movss xmm1, xmm2 at 0x167df48', {0x167df4b: 0xca}, None),
         ('psrld xmm4, xmm0 at 0x167df6b', {0x167df6e: 0xe0}, None),
@@ -446,9 +561,12 @@ def checks(img, results):
     ]
     for name, patches, variant in controls:
         got, _, _ = emulate(img, subset, patches=patches, variant=variant)
-        changed = [n for n, _, r, t, _, _ in got if r is None or t != expected[n][1]]
+        changed = [n for n, _, r, t, *_ in got if r is None or t != expected[n][1]]
         log.append(('control ' + name, 'rejected: %d of %d rows differ or stop' % (len(changed), len(got))
                     if changed else 'ACCEPTED'))
+        got, _, _ = emulate(img, tiny, patches=patches, variant=variant)
+        same = [n for n, _, r, t, *_ in got if r == expected[n][0] and t == expected[n][1]]
+        log.append(('rows below 1 under ' + name, '%d of %d texts and round counts unchanged' % (len(same), len(got))))
     return log
 
 
