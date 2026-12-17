@@ -1,0 +1,46 @@
+# user	A	1010101010101010101010101010101010101010
+# user	B	2020202020202020202020202020202020202020
+# user	C	3030303030303030303030303030303030303030
+# user	D	4040404040404040404040404040404040404040
+# user	E	1010101010101010101010101010101010101011
+# user	Z	7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f
+# user	u0	6000000000000000000000000000000000000000
+# user	u1	6001000000000000000000000000000000000000
+# user	u10	600a000000000000000000000000000000000000
+# user	u11	600b000000000000000000000000000000000000
+# user	u2	6002000000000000000000000000000000000000
+# user	u3	6003000000000000000000000000000000000000
+# user	u4	6004000000000000000000000000000000000000
+# user	u5	6005000000000000000000000000000000000000
+# user	u6	6006000000000000000000000000000000000000
+# user	u7	6007000000000000000000000000000000000000
+# user	u8	6008000000000000000000000000000000000000
+# user	u9	6009000000000000000000000000000000000000
+# deployer of every row (schema+0x70)	Z
+# vector	rows (Main, then name state=byte +0x468 map)	caller	DEX name	items	result (+0 [: +0x10 status [: 0x158 word +0x28 | 0xf0 message]])	HIP-3 maps after, in row order
+ok-grant	main; abc state=0 9:{A}	Z	abc	+9:B	0xe	9:{A,B}
+ok-no-items	main; abc state=0 9:{A}	Z	abc	-	0xe	9:{A}
+revoke-to-empty	main; abc state=0 9:{A}	Z	abc	-9:A	0xe	empty
+items-100	main; abc state=0 9:{A}	Z	abc	refuse*100	0xe	9:{A}
+items-101	main; abc state=0 9:{A}	Z	abc	refuse*101	0xf:0x158:101	unchanged
+items-101-stranger	main; abc state=0 9:{A}	B	abc	refuse*101	0xf:0xf3	unchanged
+items-101-unknown-dex	main; abc state=0 9:{A}	Z	qqq	refuse*101	0xf:0x156	unchanged
+items-101-disabled	main; abc state=1 9:{A}	Z	abc	refuse*101	0xf:0x178	unchanged
+name-100	main; N*100 state=0 empty	Z	N*100	+9:B	0xe	9:{B}
+name-101	main; N*101 state=0 empty	Z	N*101	+9:B	0xf:0x158:11	unchanged
+name-101-items-102	main; N*101 state=0 empty	Z	N*101	refuse*102	0xf:0x158:11	unchanged
+name-101-stranger	main; N*101 state=0 empty	B	N*101	+9:B	0xf:0x158:11	unchanged
+name-101-unregistered	main; abc state=0 9:{A}	Z	N*101	+9:B	0xf:0x158:11	unchanged
+unknown-dex	main; abc state=0 9:{A}	Z	qqq	+9:B	0xf:0x156	unchanged
+prefix-name	main; abc state=0 9:{A}	Z	ab	+9:B	0xf:0x156	unchanged
+empty-name	main; abc state=0 9:{A}	Z	""	+9:B	0xf:0xf3	unchanged
+user-disabled	main; abc state=1 9:{A}	Z	abc	+9:B	0xf:0x178	unchanged
+validator-disabled	main; abc state=2 9:{A}	Z	abc	+9:B	0xf:0x178	unchanged
+migrated	main; abc state=3 9:{A}	Z	abc	+9:B	0xf:0x178	unchanged
+disabled-stranger	main; abc state=1 9:{A}	B	abc	+9:B	0xf:0x178	unchanged
+stranger	main; abc state=0 9:{A}	B	abc	+9:B	0xf:0xf3	unchanged
+sub-deployer-caller	main; abc state=0 9:{A}	A	abc	+9:B	0xf:0xf3	unchanged
+deployer-item	main; abc state=0 9:{A}	Z	abc	+9:Z	0xf:0xf0:cannot set deployer as sub-deployer	unchanged
+too-many	main; abc state=0 9:{A}	Z	abc	+9:B +9:C +9:D	0xf:0xf0:too many sub-deployers	unchanged
+duplicate	main; abc state=0 9:{A}	Z	abc	+9:B -9:B	0xf:0xf0:duplicate sub-deployer	unchanged
+second-row	main; abc state=0 9:{A}; xyz state=0 10:{B}	Z	xyz	+10:C	0xe	9:{A}; 10:{B,C}
