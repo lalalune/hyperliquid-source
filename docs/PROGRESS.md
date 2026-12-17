@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 187,708 | 581 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 183,939 | 593 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 705,248 | 1,875 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,403,725 | 3,237 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,402,965 | 3,233 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 519,483 | 547 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 434,343 | 455 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 296,912 | 643 |
@@ -48,13 +48,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,702,967/83,719,936 | 66.53489% |
-| Target .text bytes raw-equal | 53,640,535/83,719,936 | 64.07140% |
-| Target .text bytes relocation-qualified | 55,497,165/83,719,936 | 66.28907% |
-| Whole-ELF bytes compared | 55,702,967/105,896,032 | 52.60156% |
-| Whole-ELF bytes raw-equal | 53,640,535/105,896,032 | 50.65396% |
-| First-party .text bytes compared | 13,376,233/83,719,936 | 15.97736% |
-| Indexed unwind starts with a comparison window at the same address | 112,968/135,313 | 83.48644% |
+| Target .text bytes compared | 55,702,207/83,719,936 | 66.53398% |
+| Target .text bytes raw-equal | 53,639,823/83,719,936 | 64.07055% |
+| Target .text bytes relocation-qualified | 55,496,405/83,719,936 | 66.28816% |
+| Whole-ELF bytes compared | 55,702,207/105,896,032 | 52.60084% |
+| Whole-ELF bytes raw-equal | 53,639,823/105,896,032 | 50.65329% |
+| First-party .text bytes compared | 13,375,473/83,719,936 | 15.97645% |
+| Indexed unwind starts with a comparison window at the same address | 112,964/135,313 | 83.48348% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 366/366 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,105/9,221 | 98.74% |
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,702,967/83,719,936 bytes (66.53489%). Raw-equal positions: 53,640,535/83,719,936 (64.07140%). Whole ELF reproduced: no.
+Compared .text: 55,702,207/83,719,936 bytes (66.53398%). Raw-equal positions: 53,639,823/83,719,936 (64.07055%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 112,968 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 112,964 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96578,10 +96578,6 @@ Of 135,313 node #115 unwind-index entries, 112,968 start at the address of a com
 | [Hip3BackstopLiquidatorMode MessagePack content visitor](../research/work-items/RE-005-node115-wire-high-hip3-mode/records.json) | `0x546d410..0x546d5ff` | first-party clean-room rebuild | 451/495 (91.11%) |
 | [core::ptr::drop_in_place<OwnedSendToEvmWithData> (0x44e2cd0)](../research/work-items/RE-005-node115-wire-high-evm-data-drop/records.json) | `0x44e2cd0..0x44e2d41` | rustc 1.95.0 sysroot instantiated for Action payload | 97/113 (85.84%) |
 | [core::ptr::drop_in_place<OwnedSendToEvmWithData> (0x57ad040)](../research/work-items/RE-005-node115-wire-high-evm-data-drop/records.json) | `0x57ad040..0x57ad0b1` | rustc 1.95.0 sysroot instantiated for Action payload (reused for an additional target copy) | 101/113 (89.38%) |
-| [action-wire HIP-3 star proxy operation drop (0x21da710)](../research/work-items/RE-005-node115-wire-low-proxy/records.json) | `0x21da710..0x21da7ce` | first-party clean-room rebuild | 178/190 (93.68%) |
-| [action-wire HIP-3 star proxy operation drop (0x2c9f730)](../research/work-items/RE-005-node115-wire-low-proxy/records.json) | `0x2c9f730..0x2c9f7ee` | first-party clean-room rebuild | 178/190 (93.68%) |
-| [action-wire HIP-3 star proxy operation drop (0x36ded40)](../research/work-items/RE-005-node115-wire-low-proxy/records.json) | `0x36ded40..0x36dedfe` | first-party clean-room rebuild | 178/190 (93.68%) |
-| [action-wire HIP-3 star proxy operation drop (0x3b63e90)](../research/work-items/RE-005-node115-wire-low-proxy/records.json) | `0x3b63e90..0x3b63f4e` | first-party clean-room rebuild | 178/190 (93.68%) |
 | [action-wire Order grouping Content serializer (0x241bba0)](../research/work-items/RE-005-node115-wire-low-grouping/records.json) | `0x241bba0..0x241bc97` | first-party clean-room rebuild | 207/247 (83.81%) |
 | [action-wire Order grouping Content serializer (0x241bca0)](../research/work-items/RE-005-node115-wire-low-grouping/records.json) | `0x241bca0..0x241bd97` | first-party clean-room rebuild | 207/247 (83.81%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
