@@ -1,4 +1,4 @@
-// Stand-in for #115 action types serialized as JSON (MIT). Nonce: a derived u64 newtype field in a pretty-printed struct.
+// Stand-in for #115 action types serialized as JSON (MIT). Nonce: a derived u64 newtype field, T32: a transparent u32 newtype field, in a pretty-printed struct.
 // Newtype variants wrapping structs make serde call TaggedSerializer::serialize_struct;
 // struct variants add callers of the tag SerializeMap::serialize_entry in the same CGU.
 use serde::Serialize;
@@ -21,7 +21,7 @@ pub struct S0_2 { pub f0: bool, pub f1: Vec<u64>, pub f2: u64 }
 pub struct S0_3 { pub f0: Vec<u64>, pub f1: u64, pub f2: String, pub f3: bool }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct S0_4 { pub f0: u64, pub nonce: Nonce }
+pub struct S0_4 { pub f0: u64, pub nonce: Nonce, pub t32: T32 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct S0_5 { pub f0: String, pub f1: bool }
@@ -145,6 +145,9 @@ pub fn serp1(x: &E1) -> Vec<u8> { serde_json::to_vec_pretty(x).unwrap() }
 
 #[derive(Serialize)]
 pub struct Nonce(pub u64);
+#[derive(Serialize)]
+#[serde(transparent)]
+pub struct T32(pub u32);
 pub struct Hx(pub u64);
 impl Serialize for Hx {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.collect_str(&format_args!("0x{:x}", self.0)) }
