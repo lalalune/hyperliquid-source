@@ -48,5 +48,36 @@ class TestNode115StakingGovernanceAndRequirements(unittest.TestCase):
         self.assertIn("4/4 negative controls rejected", proc.stdout)
 
 
+
+class Node115StakingGovernanceAndRequirementsExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-staking-governance-and-requirements', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.parse_elf_sections(_B(bytes(100)))
+        with self.assertRaises(ValueError):
+            tool.slice_va(_B(b'abcd'), (0, 0, 4), True, 3)
+        with self.assertRaisesRegex(ValueError, 'must be an exact integer'):
+            tool.slice_va(b'abcd', (0, 0, 4), True, 3)
+        with self.assertRaises(ValueError):
+            tool.build_records(_B(b'abcd'), {}, {})
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.verify_records(_D(), b'', {}, {})
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.run_negative_controls(_D(), b'', {}, {})
+        self.assertEqual(tool.slice_va(b'abcd', (0, 0, 4), 1, 3), b'bc')
+
+
+
 if __name__ == "__main__":
     unittest.main()
