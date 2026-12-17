@@ -26,6 +26,45 @@ pub struct FrameSender {
     failed: bool,
 }
 
+/// A deadline belongs to one wire chunk. Drop it before the buffers
+/// on cancellation, as in #115 0x5a595a7 -> 0x5a47750.
+pub struct TimedSender<F, T> {
+    timer: Option<T>,
+    sender: FrameSender,
+    arm: F,
+}
+
+impl<F, T> TimedSender<F, T>
+where
+    F: FnMut(usize) -> T,
+    T: FnMut() -> std::task::Poll<()>,
+{
+    /// Arm just before each chunk's first write. The factory receives
+    /// the zero-based ordinal and returns a pollable deadline.
+    pub fn from_selected(payload: Cow<'_, [u8]>, arm: F) -> io::Result<Self> {
+        Ok(Self {
+            timer: None,
+            sender: FrameSender::from_selected(payload)?,
+            arm,
+        })
+    }
+
+    pub fn charged(&self) -> u64 {
+        self.sender.charged()
+    }
+
+    pub fn is_released(&self) -> bool {
+        self.sender.is_released()
+    }
+
+    pub fn poll<W: Write>(&mut self, writer: &mut W) -> io::Result<Poll> {
+        self.sender
+            .drive(writer, false, &mut self.timer, &mut self.arm, |timer| {
+                timer()
+            })
+    }
+}
+
 impl FrameSender {
     /// `marker` and already-selected payload are inputs; no compression is performed.
     pub fn new(payload: &[u8], marker: u8) -> io::Result<Self> {
@@ -79,24 +118,32 @@ impl FrameSender {
     pub fn poll_with_deadline<W: Write>(
         &mut self,
         writer: &mut W,
-        deadline: impl FnMut(usize) -> std::task::Poll<()>,
+        mut deadline: impl FnMut(usize) -> std::task::Poll<()>,
     ) -> io::Result<Poll> {
-        self.drive(writer, false, deadline)
+        self.drive(
+            writer,
+            false,
+            &mut None,
+            |index| index,
+            |index| deadline(*index),
+        )
     }
 
     /// Blocking adapter for the remaining frame. Preserve the original
     /// WouldBlock error and retry interruptions as Write::write_all does.
     /// The caller owns flushing.
     pub fn write_all<W: Write>(mut self, writer: &mut W) -> io::Result<u64> {
-        self.drive(writer, true, |_| unreachable!())?;
+        self.drive(writer, true, &mut None, |_| (), |_| unreachable!())?;
         Ok(self.charged)
     }
 
-    fn drive<W: Write>(
+    fn drive<W: Write, T>(
         &mut self,
         writer: &mut W,
         blocking: bool,
-        mut deadline: impl FnMut(usize) -> std::task::Poll<()>,
+        timer: &mut Option<T>,
+        mut arm: impl FnMut(usize) -> T,
+        mut deadline: impl FnMut(&mut T) -> std::task::Poll<()>,
     ) -> io::Result<Poll> {
         loop {
             let Some(frame) = self.frame.as_ref() else {
@@ -114,6 +161,7 @@ impl FrameSender {
                 self.frame = None;
                 return Ok(Poll::Complete);
             }
+            let current = timer.get_or_insert_with(|| arm(self.offset / CHUNK_BYTES as usize));
             if self.chunk_remaining == 0 {
                 self.chunk_remaining = (frame.len() - self.offset).min(CHUNK_BYTES as usize);
                 self.charged = charge(self.charged, self.chunk_remaining as u64);
@@ -122,14 +170,16 @@ impl FrameSender {
             match writer.write(&frame[self.offset..end]) {
                 Err(e) if blocking && e.kind() == io::ErrorKind::Interrupted => continue,
                 Err(e) if !blocking && e.kind() == io::ErrorKind::WouldBlock => {
-                    if deadline(self.offset / CHUNK_BYTES as usize).is_pending() {
+                    if deadline(current).is_pending() {
                         return Ok(Poll::Pending);
                     }
+                    *timer = None;
                     self.frame = None;
                     self.failed = true;
                     return Err(io::ErrorKind::TimedOut.into());
                 }
                 Err(e) => {
+                    *timer = None;
                     self.frame = None;
                     self.failed = true;
                     return Err(e);
@@ -142,6 +192,7 @@ impl FrameSender {
                         count as u64,
                     );
                     if next.route == BOUNDS_FAILURE || next.route == TRANSFORM {
+                        *timer = None;
                         self.frame = None;
                         self.failed = true;
                         return Err(io::Error::new(
@@ -152,6 +203,9 @@ impl FrameSender {
                     debug_assert_eq!(next.route, CONTINUE);
                     self.offset = next.pointer as usize;
                     self.chunk_remaining = next.remaining as usize;
+                    if self.chunk_remaining == 0 {
+                        *timer = None;
+                    }
                 }
             }
         }
