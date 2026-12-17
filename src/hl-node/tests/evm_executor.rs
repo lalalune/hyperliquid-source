@@ -1,7 +1,7 @@
 //! Integration test verifying that `hl-node`'s `NodeEngine` executes HyperEVM small and big
 //! blocks (`build_small_evm_block_and_apply_l1_effects` / `build_big_evm_block_and_apply_l1_effects`),
 //! commits through the `EvmDatabase`/`EvmDatabaseCommit` adapter, updates `abci_state_root`,
-//! and extracts L1 effects from real node #115 system contract runtime bytecode.
+//! and extracts L1 effects from clean-room HyperEVM system contract runtime bytecode.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 

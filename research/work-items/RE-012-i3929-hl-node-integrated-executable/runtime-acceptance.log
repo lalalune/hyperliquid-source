@@ -1,0 +1,25 @@
+=== RR-06 Integrated Executable Acceptance Run ===
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuilt_sha256=6e286336608d1d830f9da1a39076063a2591cf6a840dda7e39cc4f17bfae73bf size=8610248 text_bytes=4750647
+offline_locked_packages=385 remote_sources=0 build_seconds=33 test_seconds=47 test_binaries=54 tests_passed=301 tests_failed=0
+comments_rebuilt=['rustc version 1.95.0 (59807616e 2026-04-14)', 'Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)', 'GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0']
+dt_needed_rebuilt=['libgcc_s.so.1', 'libc.so.6', 'ld-linux-x86-64.so.2']
+dt_needed_target=['libstdc++.so.6', 'libssl.so.3', 'libcrypto.so.3', 'libgcc_s.so.1', 'libm.so.6', 'libc.so.6', 'ld-linux-x86-64.so.2']
+CLI --version: rc=0 out=hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false
+CLI subcommands verified: 14/14 (--help and --version all rc=0)
+NEG_CLI unknown_flag: rc=2 err=error: unknown option: --bogus-unknown-flag
+NEG_CLI invalid_chain: rc=2 err=error: Matching variant not found for --chain: "InvalidChain"
+NEG_CLI invalid_replica_style: rc=2 err=error: Matching variant not found for --replica-cmds-style: "invalid"
+NEG_CLI missing_required_abci_fln: rc=2 err=error: missing required option: --abci-state-fln
+NEG_CLI malformed_gossip_config: rc=4 err=error: gossip configuration failed: Invalid config file (override_gossip_config.json): serde_json::from_str: override_gossip_config.json: key must be a string at line 1 column 2
+NEG_CLI gossip_chain_mismatch: rc=4 err=error: gossip configuration failed: config error: override_gossip_config.json specifies chain Testnet, expected Local
+GOSSIP_OVERRIDE_VALID: rc=0 out=gossip override loaded: chain=Testnet roots=1 reserved=1
+DRY_RUN: rc=0 out=gossip built-in roots=2
+hl-node 0.1.0 dry-run ok: chain=Testnet subcommand=run-non-validator replica_style=recent-actions serve_evm_rpc=true serve_info=true subsystems=26 height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
+BOOT_1_INITIAL: health=200 exchangeStatus=200 meta=500 chState=500 evm=200({"jsonrpc":"2.0","id":1,"result":"0x3e6"}) batch=200 oversized=413 shutdown_http=200 exit_code=0
+  BOOT_1_INITIAL stdout: hl-node 0.1.0 serving: bind=127.0.0.1:41475 chain=Testnet subcommand=run-non-validator height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee serve_info=true serve_evm_rpc=true live_peers=disabled loopback_peers=0
+  BOOT_1_INITIAL stdout: hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
+BOOT_2_RESTART: health=200 exchangeStatus=200 meta=500 chState=500 evm=200({"jsonrpc":"2.0","id":1,"result":"0x3e6"}) batch=200 oversized=413 shutdown_http=200 exit_code=0
+  BOOT_2_RESTART stdout: hl-node 0.1.0 serving: bind=127.0.0.1:41271 chain=Testnet subcommand=run-non-validator height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee serve_info=true serve_evm_rpc=true live_peers=disabled loopback_peers=0
+  BOOT_2_RESTART stdout: hl-node 0.1.0 shutdown complete: height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
+BOOT_3_CORRUPT_STATE_NEG_CONTROL: exit_code=4 stderr=gossip built-in roots=2
