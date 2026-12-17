@@ -30,7 +30,7 @@ mod retention;
 pub use retention::checkpoint_removal_paths;
 
 mod restore;
-pub use restore::{COPY_HEIGHT_FILE, RestoreWrites};
+pub use restore::{COPY_HEIGHT_FILE, RestoreCopyOutcome, RestoreWrites};
 
 pub mod publish;
 pub use publish::Staging;
