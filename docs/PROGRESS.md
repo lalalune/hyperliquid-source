@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,353 | 390 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 144,563 | 476 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 158,582 | 595 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 131,897 | 388 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 132,415 | 389 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 63,759 | 193 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,479 | 181 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 103,303 | 225 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 43,219,404/83,719,936 bytes (51.62379%). Raw-equal positions: 41,977,528/83,719,936 (50.14042%). Whole ELF reproduced: no.
+Compared .text: 43,219,922/83,719,936 bytes (51.62441%). Raw-equal positions: 41,978,019/83,719,936 (50.14101%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 99,251 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 99,252 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -99352,5 +99352,6 @@ Of 135,313 node #115 unwind-index entries, 99,251 start at the address of a comp
 | [action-wire vaultTransfer arm serializer (rmp, 0x44c3970)](../research/work-items/RE-005-i3912-tagged-arm-vault-transfer/records.json) | `0x44c3970..0x44c3c1a` | first-party clean-room rebuild | 619/682 (90.76%) |
 | [UserState::available_margin (0x3beb700), unmatched same-extent candidate](../research/work-items/RE-007-node115-risk-available-margin/records.json) | `0x3beb700..0x3beb972` | first-party clean-room rebuild | 569/626 (90.89%) |
 | [action-wire evmUserModify arm serializer (rmp, 0x46ca4a0)](../research/work-items/RE-005-i3912-tagged-arm-evm-user-modify/records.json) | `0x46ca4a0..0x46ca716` | first-party clean-room rebuild | 586/630 (93.02%) |
+| [Map<Map<Range<u64>, F1>, F2>::fold for Vec<u64>::extend (F1: asset id meta.dex * 10000 + i; F2: book.get(&id).copied().unwrap_or(0)): Map state {&meta, start, end, &st}, checked mul/add (l1/src/asset/pdi.rs:32:14); book at st+0xf0 = enum {Small(VecDeque<(u64, u64)>) via out-of-line binary_search_by, Large(BTreeMap<u64, u64>) with search_tree inlined}, niche = deque cap isize::MIN; writes through SetLenOnDrop (RE-004 reconstruction; names inferred)](../research/work-items/RE-004-node115-book-amount-extend/README.md) | `0x37bfc90..0x37bfe96` | first-party clean-room rebuild | 491/518 (94.79%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
