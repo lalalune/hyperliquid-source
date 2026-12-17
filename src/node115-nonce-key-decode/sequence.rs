@@ -167,3 +167,102 @@ mod array_tests {
         );
     }
 }
+
+/// State of the selected object member in 0x1ed1180. An explicit empty
+/// collection still marks this field as seen.
+#[derive(Debug, Default)]
+pub struct NonceField(Option<Vec<Record>>);
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum MemberError {
+    Name(u64),
+    DuplicateField,
+    ExhaustedBeforeColon,
+    ExpectedColon,
+    Value(ArrayError),
+}
+
+impl NonceField {
+    /// Start immediately after the opening name quote, at object-interior
+    /// depth. Some(n) consumes the name through the array close. None leaves
+    /// other members to the caller using the original slice. Scratch may
+    /// change on any path. A failed value never commits records.
+    pub fn read_member(
+        &mut self,
+        input: &[u8],
+        mode: u8,
+        depth: u8,
+        scratch: &mut Vec<u8>,
+    ) -> Result<Option<usize>, MemberError> {
+        use node115_json_string_scanner::{scan, Output};
+        use MemberError::*;
+        let mut pos = 0;
+        scratch.clear();
+        let (Output::Borrowed(name) | Output::Scratch(name)) =
+            scan(input, &mut pos, scratch).map_err(|err| Name(err.code))?;
+        if name != b"address_to_nonce_set" {
+            return Ok(None);
+        }
+        if self.0.is_some() {
+            return Err(DuplicateField);
+        }
+        skip(input, &mut pos);
+        match input.get(pos) {
+            None => return Err(ExhaustedBeforeColon),
+            Some(b':') => pos += 1,
+            _ => return Err(ExpectedColon),
+        }
+        let (records, consumed) = read_array(&input[pos..], mode, depth, scratch).map_err(Value)?;
+        self.0 = Some(records);
+        Ok(Some(pos + consumed))
+    }
+
+    /// Logical records at successful object finalization.
+    pub fn into_records(self) -> Vec<Record> {
+        self.0.unwrap_or_default()
+    }
+}
+
+#[cfg(test)]
+mod member_tests {
+    use super::*;
+    use MemberError::*;
+
+    #[test]
+    fn selected_field_dispatch_and_commit() {
+        let mut field = NonceField::default();
+        let mut scratch = alloc::vec![17];
+        let mut read = |s: &str| field.read_member(s.as_bytes(), 0, 4, &mut scratch);
+        assert!(matches!(read(r#"address\q""#), Err(Name(_))));
+        assert_eq!(read(r#"user_to_extra_agents":[]"#), Ok(None));
+        assert_eq!(read(r#"address_to_nonce_set" "#), Err(ExhaustedBeforeColon));
+        assert_eq!(read(r#"address_to_nonce_set"="#), Err(ExpectedColon));
+        assert_eq!(
+            read(r#"address_to_nonce_set":"#),
+            Err(Value(ArrayError::Exhausted))
+        );
+        let input = r#"address_to_\u006eonce_set" : [["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",[1,9]]],next"#;
+        let end = read(input).unwrap().unwrap();
+        assert_eq!(&input[end..], ",next");
+        assert_eq!(read(r#"address_to_nonce_set""#), Err(DuplicateField));
+        let records = field.into_records();
+        assert_eq!(records[0].key, [170; 20]);
+        assert_eq!(records[0].values, [1, 9]);
+    }
+
+    #[test]
+    fn empty_value_still_blocks_duplicate() {
+        let mut field = NonceField::default();
+        let mut scratch = Vec::new();
+        assert!(NonceField::default().into_records().is_empty());
+        assert_eq!(
+            field.read_member(br#"address_to_nonce_set":[]"#, 0, 2, &mut scratch),
+            Ok(Some(24))
+        );
+        assert_eq!(
+            field.read_member(br#"address_to_nonce_\u0073et":null"#, 0, 2, &mut scratch),
+            Err(DuplicateField)
+        );
+        assert!(field.into_records().is_empty());
+    }
+}
