@@ -45,6 +45,34 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xd6 {
+        // 0x29156b9 compares only the low dword. Ignore padding and
+        // leave the payload unread for None, which still emits a field.
+        let gas = match u32::from_le_bytes(record.get(8..12)?.try_into().ok()?) {
+            0 => None,
+            1 => Some(word(16)?),
+            _ => return None,
+        };
+        let slot = word(48)?;
+        let ip = span(24)?;
+        let mut out = prefix.to_vec();
+        out.push(if mode == ContainerMode::Map {
+            0x84
+        } else {
+            0x94
+        });
+        field_str(&mut out, mode, "type", b"gossipPriorityBid");
+        field_u64(&mut out, mode, "slotId", slot);
+        field_str(&mut out, mode, "ip", ip);
+        if mode == ContainerMode::Map {
+            write_str(&mut out, b"maxGas");
+        }
+        match gas {
+            Some(value) => super::write_u64(&mut out, value),
+            None => out.push(0xc0),
+        }
+        return Some(out);
+    }
     if matches!(action, 0xdc | 0xdd) {
         // 0x28ff2d0 and 0x29aba80 put height first on the wire.
         // Only the digest preserves storage order and leading zeroes.
@@ -642,6 +670,24 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn priority_bid_retains_absent_gas_position() {
+        let mut r = [0; 56];
+        r[0] = 0xd6;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        r[12..24].fill(0xff);
+        assert_eq!(encode(&r).unwrap(), b"\x94\xb1gossipPriorityBid\0\xa0\xc0");
+        r[8] = 1;
+        r[16..24].copy_from_slice(&256u64.to_le_bytes());
+        assert_eq!(
+            encode(&r).unwrap(),
+            b"\x94\xb1gossipPriorityBid\0\xa0\xcd\x01\0"
+        );
+        assert!(encode(&r[..55]).is_none());
+        r[8] = 2;
+        assert!(encode(&r).is_none());
+    }
 
     #[test]
     fn vote_digest_and_signature_have_different_hex_rules() {
