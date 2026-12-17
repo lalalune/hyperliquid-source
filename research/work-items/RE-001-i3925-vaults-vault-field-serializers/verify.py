@@ -29,6 +29,7 @@ CLONES = [
     ("leader_commission-vec", 400, "leader_commission", [0x293E6C0, 0x44FAF30, 0x4E0C400]),
     ("f64-vec-immediate-key", 391, "", [0x293D950, 0x44F9E90, 0x4E0B9B0]),
     ("relationship-vec", 1882, "childAddresses", [0x293C870, 0x44F5FB0, 0x4E0E590]),
+    ("s-vec-immediate-key", 500, "", [0x2940DF0, 0x44FA3C0, 0x4E0E390]),
 ]
 
 

@@ -1,4 +1,4 @@
-RE-001-i3925-vaults-vault-field-serializers: node 115 Vault serialize_field clones (18 FDEs)
+RE-001-i3925-vaults-vault-field-serializers: node 115 Vault serialize_field clones (21 FDEs)
 ==========================================================================================
 
 - Component: `vaults` (issue 3925). Target: Linux x86-64 hl-node 115, `artifacts/node/115/hl-node`,
@@ -10,8 +10,8 @@ RE-001-i3925-vaults-vault-field-serializers: node 115 Vault serialize_field clon
 Result
 ------
 
-18 complete `.text` FDEs, 11,208 B, newly registered (no registered window overlapped them before this
-packet). **Relocation-qualified, not raw-equal**: 816 relocation bytes in total, 0 non-relocation
+21 complete `.text` FDEs, 12,708 B, newly registered (no registered window overlapped them before this
+packet). **Relocation-qualified, not raw-equal**: 888 relocation bytes in total, 0 non-relocation
 differences. They are the key-specialised `<Compound as SerializeStruct>::serialize_field` clones the
 Vault serializers call, in three regions (around `0x293c870`, `0x44f5fb0` and `0x4e0b9b0`).
 
@@ -24,6 +24,7 @@ Vault serializers call, in three regions (around `0x293c870`, `0x44f5fb0` and `0
 | leader_commission-vec (f64) | 400 B | `leader_commission` | `0x293e6c0`, `0x44faf30`, `0x4e0c400` |
 | f64-vec-immediate-key | 391 B | none (no `.rodata` relocation) | `0x293d950`, `0x44f9e90`, `0x4e0b9b0` |
 | relationship-vec | 1882 B | `childAddresses` | `0x293c870`, `0x44f5fb0`, `0x4e0e590` |
+| s-vec-immediate-key (two-variant unit enum, Vec writer) | 500 B | none; key and `D`/`U` bytes are immediates | `0x2940df0`, `0x44fa3c0`, `0x4e0e390` |
 
 "direct" clones call `rmp::encode` writers; "vec" clones write into a `Vec<u8>` and call
 `RawVecInner::reserve::do_reserve_and_handle`.
@@ -37,7 +38,8 @@ Evidence (observations; numbers in `offline.log`)
   `.rodata` relocation points at target bytes equal to the referenced literal of the rebuilt object.
 - That literal check found one semantic difference: with `enum S { U, D }` the `s` clone pointed at
   `D` where the target points at `U`. The harness now declares `enum S { D, U }`; the masked bytes were
-  equal both ways, so only the literal check distinguishes the variant order.
+  equal both ways for that clone. The Vec-writer `s` clone stores `D`/`U` as immediates, and it
+  matches only with `{D, U}` (with `{U, D}` its two immediates differ from the target).
 - Negative controls: all single-bit flips outside relocation fields and all relocation fields shifted by
   +8 are rejected; a truncated body is rejected (per-record counts in `records.json`).
 

@@ -10,6 +10,7 @@ $ python3 research/work-items/RE-001-i3925-vaults-vault-field-serializers/verify
   leader_commission-vec 400 B masked occurrences in .text: ['0x293e6c0', '0x44faf30', '0x4e0c400']
   f64-vec-immediate-key 391 B masked occurrences in .text: ['0x293d950', '0x44f9e90', '0x4e0b9b0']
   relationship-vec 1882 B masked occurrences in .text: ['0x293c870', '0x44f5fb0', '0x4e0e590']
+  s-vec-immediate-key 500 B masked occurrences in .text: ['0x2940df0', '0x44fa3c0', '0x4e0e390']
 0x293d5d0 126 B leader_commission-direct relocs 3 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 114, 'bit_flip_sites': 114, 'reloc_shifts_rejected': 3, 'truncation_rejected': 1}
 0x2940ae0 126 B lockup_duration-direct relocs 3 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 114, 'bit_flip_sites': 114, 'reloc_shifts_rejected': 3, 'truncation_rejected': 1}
 0x4e0dab0 126 B lockup_duration-direct relocs 3 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 114, 'bit_flip_sites': 114, 'reloc_shifts_rejected': 3, 'truncation_rejected': 1}
@@ -28,8 +29,11 @@ $ python3 research/work-items/RE-001-i3925-vaults-vault-field-serializers/verify
 0x293c870 1882 B relationship-vec relocs 24 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 1786, 'bit_flip_sites': 1786, 'reloc_shifts_rejected': 24, 'truncation_rejected': 1}
 0x44f5fb0 1882 B relationship-vec relocs 24 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 1786, 'bit_flip_sites': 1786, 'reloc_shifts_rejected': 24, 'truncation_rejected': 1}
 0x4e0e590 1882 B relationship-vec relocs 24 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 1786, 'bit_flip_sites': 1786, 'reloc_shifts_rejected': 24, 'truncation_rejected': 1}
+0x2940df0 500 B s-vec-immediate-key relocs 6 rodata literals equal 0 raw_equal False negative {'bit_flips_rejected': 476, 'bit_flip_sites': 476, 'reloc_shifts_rejected': 6, 'truncation_rejected': 1}
+0x44fa3c0 500 B s-vec-immediate-key relocs 6 rodata literals equal 0 raw_equal False negative {'bit_flips_rejected': 476, 'bit_flip_sites': 476, 'reloc_shifts_rejected': 6, 'truncation_rejected': 1}
+0x4e0e390 500 B s-vec-immediate-key relocs 6 rodata literals equal 0 raw_equal False negative {'bit_flips_rejected': 476, 'bit_flip_sites': 476, 'reloc_shifts_rejected': 6, 'truncation_rejected': 1}
 rebuild reproduces committed bodies and relocations
-VERIFIED research/work-items/RE-001-i3925-vaults-vault-field-serializers: 18 FDEs relocation-qualified, 11208 B, 0 raw-equal, 816 relocation bytes, 0 non-relocation differences
+VERIFIED research/work-items/RE-001-i3925-vaults-vault-field-serializers: 21 FDEs relocation-qualified, 12708 B, 0 raw-equal, 888 relocation bytes, 0 non-relocation differences
 $ python3 research/work-items/RE-001-i3925-vaults-vault-field-serializers/register.py
-18 unclaimed of 18 records: 18 added, 0 replaced
+21 unclaimed of 21 records: 3 added, 18 replaced
 $ python3 overlaps.py (repo-wide node115 overlap check; prints nothing when clean)
