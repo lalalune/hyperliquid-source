@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,572,490/5,660,503 (98.45%) | 9,440/14,513 (65.05%) | 14,217/14,513 (97.96%) |
 | node115 | rust-std | 473,448/489,957 (96.63%) | 593/1,159 (51.16%) | 1,150/1,159 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 16,599,014/17,256,622 (96.19%) | 36,501/50,984 (71.59%) | 50,476/50,984 (99.00%) |
+| node115 | vendored-crates | 16,600,000/17,257,668 (96.19%) | 36,501/50,986 (71.59%) | 50,478/50,986 (99.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 44,156,380/83,719,936 bytes (52.74297%). Raw-equal positions: 42,820,895/83,719,936 (51.14779%). Whole ELF reproduced: no.
+Compared .text: 44,157,426/83,719,936 bytes (52.74422%). Raw-equal positions: 42,821,881/83,719,936 (51.14897%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 100,405 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 100,407 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91021,6 +91021,8 @@ Of 135,313 node #115 unwind-index entries, 100,405 start at the address of a com
 | [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter (0x5827760)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x5827760..0x582792d` | independent model of vendored-crate code (bincode-fork encoder) | 451/461 (97.83%) |
 | [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter, outlined array encoder, byte order as argument (0x24e84c0)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x24e84c0..0x24e8689` | independent model of vendored-crate code (bincode-fork encoder) | 448/457 (98.03%) |
 | [bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter, outlined array encoder, byte order as argument (0x24e8690)](../research/work-items/RE-005-node115-serialization-signed-deque-encoders/records.json) | `0x24e8690..0x24e8859` | independent model of vendored-crate code (bincode-fork encoder) | 448/457 (98.03%) |
+| [alloy-sol-types validated Transfer(address,address,uint256) log decoder (0x3897340)](../research/work-items/RE-011-node115-evm-identity-batch-7/records.json) | `0x3897340..0x3897558` | first-party clean-room rebuild | 506/536 (94.40%) |
+| [alloy-sol-types validated Received(address,uint256) log decoder (0x3897560)](../research/work-items/RE-011-node115-evm-identity-batch-7/records.json) | `0x3897560..0x389775e` | first-party clean-room rebuild | 480/510 (94.12%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
 | [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
