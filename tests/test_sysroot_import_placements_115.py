@@ -73,18 +73,6 @@ class SysrootImportPlacements(unittest.TestCase):
                 self.assertIsNone(w["relocations"])
                 w = w.copy()
                 w.update(w.pop("prior_candidate"))
-            elif w["start"] in {0x246e590, 0x2470e10, 0x2474870}:
-                self.assertEqual(w["evidence"], "research/work-items/RE-001-node115-upper-l1map-drop-variants/"
-                                 "tail-bindings/child-order/offline.log")
-                self.assertIsNone(w["relocations"])
-                self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])
-                source = w["source"]
-                data = (ROOT / source["path"]).read_bytes()
-                start = source["offset"]
-                body = data[start:start+source["length"]]
-                self.assertEqual(sha(body), r["target_body_sha256"])
-                self.assertEqual(w["prior_candidate"]["id"], r["id"])
-                w = w["prior_candidate"]
             elif w["evidence"] in {
                 "research/work-items/RE-002-node115-hashbrown-residual-splits-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-cleanup-splits-link/linked-comparison.json",
@@ -127,6 +115,16 @@ class SysrootImportPlacements(unittest.TestCase):
             unresolved = [f for f in src["relocations"] if f["offset"] not in used]
             self.assertEqual(unresolved, r["relocations"])
             target = node[a+shift:b+shift]
+            if a in {0x246E590, 0x2470E10, 0x2474870}:
+                # The adjacent FDEs predict a Location, but rustc left the PC32 field blank.
+                field, = unresolved
+                at = field["offset"]
+                self.assertEqual((field["kind"], at), (2, 831 if a == 0x2474870 else 835))
+                self.assertEqual(copied[at:at+4], bytes(4))
+                self.assertNotEqual(target[at:at+4], copied[at:at+4])
+                self.assertEqual(copied[:at] + copied[at+4:], target[:at] + target[at+4:])
+                self.assertEqual(w["relocations"]["pointer"], ["records", index, "relocations"])
+                self.assertNotEqual(ref["body_sha256"], sha(target))
             self.assertEqual(sha(raw), r["unlinked_sha256"])
             self.assertEqual(sha(target), r["target_body_sha256"])
             self.assertEqual(w["target_body_sha256"], sha(target))
