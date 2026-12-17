@@ -10,6 +10,8 @@ use node115_varint_buffer_writer::write_u64;
 
 mod packed_time;
 mod replay;
+mod retained;
+pub use retained::RetainedRow;
 pub use replay::replay_caller;
 mod size;
 pub use size::{count_timeout_bytes, variant_zero_size};
