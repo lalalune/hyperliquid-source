@@ -1,0 +1,40 @@
+   Compiling node115-staking-weight-comparison v0.1.0 (/var/tmp/hl115/part-abci-03/tree/src/node115-staking-weight-comparison)
+   Compiling node115-startup-admission v0.1.0 (/var/tmp/hl115/part-abci-03/tree/src/node115-startup-admission)
+   Compiling node115-digest-support-gate v0.1.0 (/var/tmp/hl115/part-abci-03/tree/src/node115-digest-support-gate)
+   Compiling node115-digest-reference-handoff v0.1.0 (/var/tmp/hl115/part-abci-03/tree/src/node115-digest-reference-handoff)
+   Compiling node115-checkpoint-discovery v0.1.0 (/var/tmp/hl115/part-abci-03/tree/src/node115-checkpoint-discovery)
+   Compiling node115-digest-vote-admission v0.1.0 (/var/tmp/hl115/part-abci-03/tree/src/node115-digest-vote-admission)
+   Compiling node115-raw-history-retention v0.1.0 (/var/tmp/hl115/part-abci-03/tree/src/node115-raw-history-retention)
+   Compiling node115-abci-checkpoint-replay-fixture v0.1.0 (/var/tmp/hl115/part-abci-03/tree/src/node115-abci-checkpoint-replay-fixture)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.54s
+     Running tests/fixture_contract.rs (work/part03/debug/deps/fixture_contract-275b8dbeea04782a)
+
+running 2 tests
+test fallback_carries_and_overwrites_all_cached_words ... FAILED
+test root_selector_all_four_arms_fallback_word_distinction_and_repeated_reads ... FAILED
+
+failures:
+
+---- fallback_carries_and_overwrites_all_cached_words stdout ----
+
+thread 'fallback_carries_and_overwrites_all_cached_words' (88739) panicked at tests/fixture_contract.rs:547:5:
+assertion `left == right` failed
+  left: [9223372036854775808, 9223372036854775808, 9223372036854775808]
+ right: [9223372036854775808, 1, 2]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- root_selector_all_four_arms_fallback_word_distinction_and_repeated_reads stdout ----
+
+thread 'root_selector_all_four_arms_fallback_word_distinction_and_repeated_reads' (88740) panicked at tests/fixture_contract.rs:414:5:
+assertion `left == right` failed
+  left: 581293
+ right: 33668442
+
+
+failures:
+    fallback_carries_and_overwrites_all_cached_words
+    root_selector_all_four_arms_fallback_word_distinction_and_repeated_reads
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test fixture_contract`

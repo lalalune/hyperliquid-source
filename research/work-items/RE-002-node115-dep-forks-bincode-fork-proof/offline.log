@@ -1,0 +1,52 @@
+b7afab26968638c5f50e58fd5f8796fe725a398a
+Linux x86_64
+make doctor and make verify (baseline exit codes)
+0
+0
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9673 evidence-packet manifests and 70687 entries (2651 grandfathered rows reference no committed file).
+original allocator lock offline build
+error: failed to download `cc v1.13.0`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+bash research/work-items/RE-002-node115-dep-forks-bincode-fork-proof/build.sh
+    Finished `release` profile [optimized] target(s) in 0.01s
+rustc 1.95.0 (59807616e 2026-04-14)
+Rebuilt key/value cases passed for both fields, five widths/boundaries, truncation, budget and remaining input
+python3 -B research/work-items/RE-002-node115-dep-forks-bincode-fork-proof/verify.py
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+src/de/decoder.rs 0x434850 locations,line,col (3, 93, 13)
+src/de/impls.rs 0x437b43 locations,line,col (2, 499, 20)
+src/enc/write.rs 0x439c31 locations,line,col (6, 78, 9)
+src/lib.rs 0x444056 locations,line,col (2, 171, 22)
+FDE 0x130080c 0x4e04cc0 0x4e04e89 130 instructions
+FDE 0xf25568 0x4e04fc0 0x4e05019 28 instructions
+FDE 0xf9c43c 0x5821250 0x5821335 69 instructions
+FDE 0x137ea60 0x5821940 0x5821a96 80 instructions
+FDE 0xf9c800 0x5824b60 0x5824c59 77 instructions
+FDE 0x137f0c4 0x5825670 0x58258e9 166 instructions
+EvmKvsMsg tag0 5821993 -> rdx -> 5825670 -> r14 at 58257a0 -> 4e04cc0
+RE-008 wave3 +26 u64 -> 0x5821250, 249/249; limit tag 2, truncated payload tag 1
+u8 callback 89/89; fresh bytes::bytes rejected, equal bytes 127 /249; +44 0x41 != 0x49
++023 type=2 _ZN43_$LT$u8$u20$as$u20$bincode_fork..Decode$GT$6decode17h3d47af07d1c8858cE -> 0x4e04fc0
++033 type=4 _ZN5bytes5bytes17h9fa9a584e1d7ac01E -> 0x5824b60
++079 type=9 _rjem_realloc -> 0x64df588
++101 type=9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498
++172 type=9 _rjem_sdallocx -> 0x64df4a0
++185 type=2 _ZN43_$LT$u8$u20$as$u20$bincode_fork..Decode$GT$6decode17h3d47af07d1c8858cE -> 0x4e04fc0
++198 type=4 _ZN5bytes5bytes17h9fa9a584e1d7ac01E -> 0x5824b60
++244 type=9 _rjem_realloc -> 0x64df588
++263 type=9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498
++326 type=9 _rjem_sdallocx -> 0x64df4a0
++347 type=9 _rjem_sdallocx -> 0x64df4a0
++410 type=9 _rjem_sdallocx -> 0x64df4a0
++445 type=9 _rjem_sdallocx -> 0x64df4a0
++453 type=4 _Unwind_Resume -> 0x63f0a50
+row raw 407 linked 457/457 mask=0 5999c732098ee18675f7a9d939d81f71b375a4fdbf11b23b0587a9abb11a1025
+rejected sibling reader and 457 single-byte corruptions

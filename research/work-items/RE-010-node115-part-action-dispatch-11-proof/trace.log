@@ -1,0 +1,36 @@
+RE-010 #3924 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x57cdcf0..0x57cddd3 64 instructions a006465d41a458b449e43edc228cdc66e6d65e6cc76d01296b94980cea91cc43
+57cdd05 call [0x64e5bd8] -> 0x44a61d0
+57cdd39 call 0x50a3510
+57cdd56 mov rsi, qword ptr [rsp + 8]
+57cdd65 call [0x64df4a0] -> 0x635de30
+57cddc5 call [0x64df4a0] -> 0x635de30
+FDE 0x44a61d0..0x44a6312 79 instructions 5755053649d020f6910130a3c8545f3ea7be8487550b0344e144816e504a75d0
+44a6207 call [0x64df6e8] -> 0x141e3a0
+44a6259 cmp rcx, 4
+44a625f cmp dword ptr [r14], 0x302e302d
+44a6268 mov edi, 3
+44a626d call [0x64df480] -> 0x6355830
+44a6278 mov byte ptr [rax + 2], 0x30
+44a627c mov word ptr [rax], 0x2e30
+44a6281 mov qword ptr [rbx], 3
+44a6288 mov qword ptr [rbx + 8], rax
+44a628c mov qword ptr [rbx + 0x10], 3
+44a6294 mov rsi, qword ptr [rsp + 8]
+44a62a3 call [0x64df4a0] -> 0x635de30
+44a62c9 mov qword ptr [rbx + 0x10], rax
+44a62ea call [0x64df498] -> 0x141e264
+44a6304 call [0x64df4a0] -> 0x635de30
+0000000000000000 "0.0" [('alloc', 8), ('resize', 16), ('free', 16)]
+8000000000000000 "0.0" [('alloc', 8), ('resize', 16), ('alloc', 3), ('free', 16), ('free', 3)]
+0000000000000001 "0.0" [('alloc', 8), ('resize', 16), ('free', 16)]
+8000000000000001 "0.0" [('alloc', 8), ('resize', 16), ('alloc', 3), ('free', 16), ('free', 3)]
+0010000000000000 "0.0" [('alloc', 8), ('resize', 16), ('free', 16)]
+8010000000000000 "0.0" [('alloc', 8), ('resize', 16), ('alloc', 3), ('free', 16), ('free', 3)]
+3dcb7cdfd9d7bdba "0.0" [('alloc', 8), ('resize', 16), ('free', 16)]
+bdcb7cdfd9d7bdba "0.0" [('alloc', 8), ('resize', 16), ('alloc', 3), ('free', 16), ('free', 3)]
+3dcb7cdfd9d7bdbb "0.0000000001" [('alloc', 8), ('resize', 16), ('free', 16)]
+bdcb7cdfd9d7bdbb "-0.0000000001" [('alloc', 8), ('resize', 16), ('free', 16)]
+3dcb7cdfd9d7bdbc "0.0000000001" [('alloc', 8), ('resize', 16), ('free', 16)]
+bdcb7cdfd9d7bdbc "-0.0000000001" [('alloc', 8), ('resize', 16), ('free', 16)]
+REJECT 0x44a6284 capacity 3 -> 4: sized free disagrees with allocation

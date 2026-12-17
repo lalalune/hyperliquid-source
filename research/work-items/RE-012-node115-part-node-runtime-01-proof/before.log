@@ -1,0 +1,21 @@
+running 2 tests
+test later_display_letters_do_not_override_an_unknown_first_name ... ok
+test short_display_returns_before_the_next_character ... FAILED
+
+failures:
+
+---- short_display_returns_before_the_next_character stdout ----
+
+thread 'short_display_returns_before_the_next_character' (88630) panicked at tests/short_display.rs:6:9:
+assertion `left == right` failed
+  left: Err(UnknownOption("-hV"))
+ right: Ok(Help)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    short_display_returns_before_the_next_character
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test short_display`

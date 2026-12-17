@@ -52,6 +52,25 @@ class TestFactoryGate(unittest.TestCase):
         self.assertEqual(outcome, "gate-error")
         self.assertEqual(holder.cipher.ptr, "old-cipher")
 
+    def test_null_qword_cipher_ptr_is_not_occupied(self):
+        # The cipher ptr at +0x20 is a qword: a plain 0 (or
+        # 2**64 wrapping to it) is a null shared_ptr, so the
+        # gate must not refuse the build/delegate.
+        for ptr in (0, 1 << 64):
+            holder = Holder(SharedPtr(ptr, None))
+            self.assertTrue(holder.cipher.is_null())
+            status, outcome = dispatch("CTR", 32, holder)
+            self.assertEqual(status.code, K_OK)
+            self.assertEqual(outcome, ("delegate", "CTR", 32))
+
+    def test_null_qword_control_is_not_released(self):
+        # The control qword at +0x28 spelled plain 0 is null:
+        # storing a replacement skips the release instead of
+        # dereferencing it.
+        holder = Holder(SharedPtr("old", 0))
+        holder.store_cipher(SharedPtr("new", ControlBlock()))
+        self.assertEqual(holder.cipher.ptr, "new")
+
     def test_gate_message_is_40_bytes(self):
         self.assertEqual(len(GATE_MESSAGE), 40)
 

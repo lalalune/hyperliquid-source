@@ -1,0 +1,21 @@
+running 2 tests
+test skipped_clawback_reports_the_untrimmed_remainder ... FAILED
+test fraction_is_unused_without_an_excess ... ok
+
+failures:
+
+---- skipped_clawback_reports_the_untrimmed_remainder stdout ----
+
+thread 'skipped_clawback_reports_the_untrimmed_remainder' (53114) panicked at tests/spot_clawback_115.rs:20:13:
+assertion `left == right` failed: fraction=-0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000022250738585072014
+  left: Err(RatioOutOfBounds)
+ right: Err(DistributionInvariant("could not distribute remainder=1 to match exactly"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    skipped_clawback_reports_the_untrimmed_remainder
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test spot_clawback_115`

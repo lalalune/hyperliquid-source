@@ -45,6 +45,26 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xbd {
+        // 0x2bce074 advances past the tag. 0x24096e0 writes four
+        // consecutive String descriptors, with no chain or nonce fields.
+        let mut out = prefix.to_vec();
+        out.push(if mode == ContainerMode::Map {
+            0x85
+        } else {
+            0x95
+        });
+        field_str(&mut out, mode, "type", b"startFeeTrial");
+        for (at, key) in [
+            (8, "perpAddBaseRate"),
+            (32, "perpCrossBaseRate"),
+            (56, "spotAddBaseRate"),
+            (80, "spotCrossBaseRate"),
+        ] {
+            field_str(&mut out, mode, key, span(at)?);
+        }
+        return Some(out);
+    }
     if action == 0xdf {
         // 0x2916104 compares a dword, leaving padding before the string.
         let key = match u32::from_le_bytes(record.get(8..12)?.try_into().ok()?) {
@@ -702,6 +722,31 @@ fn fixed_hex<const N: usize>(bytes: &[u8]) -> [u8; N] {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn fee_trial_preserves_four_rates_and_requires_the_last_length() {
+        let mut record = [0xff; 104];
+        record[..8].copy_from_slice(&0xbdu64.to_le_bytes());
+        for (at, offset, len) in [(8, 3u64, 1u64), (32, 0, 2), (56, 2, 1), (80, 4, 0)] {
+            record[at + 8..at + 16].copy_from_slice(&(100 + offset).to_le_bytes());
+            record[at + 16..at + 24].copy_from_slice(&len.to_le_bytes());
+        }
+        let encode = |bytes: &[u8]| {
+            crate::encode_action_record(b"!", ContainerMode::Array, bytes, 100, b"abcd")
+        };
+        assert_eq!(
+            encode(&record).as_deref(),
+            Some(&b"!\x95\xadstartFeeTrial\xa1d\xa2ab\xa1c\xa0"[..])
+        );
+        for end in 0..104 {
+            assert!(encode(&record[..end]).is_none());
+        }
+        record[96] = 1;
+        assert!(encode(&record).is_none());
+        record[96] = 0;
+        record[7] = 1;
+        assert!(encode(&record).is_none());
+    }
+
     #[test]
     fn twap_order_absent_details_skip_both_poisoned_spans() {
         let mut r = [0xff; 87];

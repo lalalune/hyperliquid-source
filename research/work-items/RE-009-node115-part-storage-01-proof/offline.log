@@ -1,0 +1,108 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+src/node115-snapshot-selectors/lib.rs 4bf8e0ee6b7e07cd5cf9d7bf0c6b1e6c5153920a59de55102afec4d0daaef2f8
+src/node115-snapshot-selectors/Cargo.toml b41b84ead67a11350756cdd4bdfb52963f0ced32c7f3f13f114dc331c41e9c69
+src/node115-snapshot-selectors/Cargo.lock 56316d60c8f989338d04877acbc5d4920869bb011b12aae0b0b991d0902ce4eb
+FDE 11366b4 [273bb10,273bd19) 137 instructions 9bd527546352439ca2f8ce1c75c9881c077464767849a70168e75dc277f33ae7
+273bb33 48b80000000000000080     movabs rax, 0x8000000000000000
+273bb3d 48ffc0                   inc rax
+273bb40 483907                   cmp qword ptr [rdi], rax
+273bb43 746d                     je 0x273bbb2
+273bba0 48b80000000000000080     movabs rax, 0x8000000000000000
+273bbaa 48ffc0                   inc rax
+273bbad 483907                   cmp qword ptr [rdi], rax
+273bbb0 7593                     jne 0x273bb45
+273bbb7 0f108670090000           movups xmm0, xmmword ptr [rsi + 0x970]
+273bbdd e84e33beff               call 0x231ef30
+FDE 10f6ee0 [231ef30,231f23b) 188 instructions 2b96dcd972d0e45ed03ca03e624975fbcc0aeca83ea3ba030e947ac64bf616b8
+231efc4 4883ec08                 sub rsp, 8
+231efc8 488d7c2470               lea rdi, [rsp + 0x70]
+231efcd 41b801000000             mov r8d, 1
+231efd3 4c89f6                   mov rsi, r14
+231efd6 31d2                     xor edx, edx
+231efd8 4d89f9                   mov r9, r15
+231efdb 4153                     push r11
+231efdd 4152                     push r10
+231efdf 4156                     push r14
+231efe1 e8aac16d00               call 0x29fb190
+231efe6 4883c420                 add rsp, 0x20
+231efea 488b4c2468               mov rcx, qword ptr [rsp + 0x68]
+231efef 488b442478               mov rax, qword ptr [rsp + 0x78]
+231eff4 48898c2480000000         mov qword ptr [rsp + 0x80], rcx
+231effc 488d8c2480000000         lea rcx, [rsp + 0x80]
+231f004 31d2                     xor edx, edx
+231f006 662e0f1f840000000000     nop word ptr cs:[rax + rax]
+231f010 4883e801                 sub rax, 1
+231f014 7221                     jb 0x231f037
+231f016 488b31                   mov rsi, qword ptr [rcx]
+231f019 4885f6                   test rsi, rsi
+231f01c 7419                     je 0x231f037
+231f01e 488d4e18                 lea rcx, [rsi + 0x18]
+231f022 48035610                 add rdx, qword ptr [rsi + 0x10]
+231f026 73e8                     jae 0x231f010
+231f028 488d3df9e61004           lea rdi, [rip + 0x410e6f9]
+231f02f ff15eb041c04             call qword ptr [rip + 0x41c04eb]
+231f035 0f0b                     ud2
+231f037 4885d2                   test rdx, rdx
+231f03a 0f8585010000             jne 0x231f1c5
+231f1c5 488d7c2428               lea rdi, [rsp + 0x28]
+231f1ca b908000000               mov ecx, 8
+231f1cf 41b850000000             mov r8d, 0x50
+231f1d5 31f6                     xor esi, esi
+231f1d7 e874eeffff               call 0x231e050
+231f1dc e95ffeffff               jmp 0x231f040
+FDE 113675c [273bd20,273bf29) 137 instructions 44fddfe155ef47d92d8f26e3774298c1f203dddd053df4a0ed9988cd193243de
+273bd43 48b80000000000000080     movabs rax, 0x8000000000000000
+273bd4d 48ffc0                   inc rax
+273bd50 483907                   cmp qword ptr [rdi], rax
+273bd53 746d                     je 0x273bdc2
+273bdb0 48b80000000000000080     movabs rax, 0x8000000000000000
+273bdba 48ffc0                   inc rax
+273bdbd 483907                   cmp qword ptr [rdi], rax
+273bdc0 7593                     jne 0x273bd55
+273bdc7 0f1086e0140000           movups xmm0, xmmword ptr [rsi + 0x14e0]
+273bded e88e2abeff               call 0x231e880
+FDE 10f6da0 [231e880,231eb8b) 188 instructions fcce7e0d6260f52f85ef72ca1c28070e6f1e5e53509f95911b887e17de702084
+231e914 4883ec08                 sub rsp, 8
+231e918 488d7c2470               lea rdi, [rsp + 0x70]
+231e91d 41b801000000             mov r8d, 1
+231e923 4c89f6                   mov rsi, r14
+231e926 31d2                     xor edx, edx
+231e928 4d89f9                   mov r9, r15
+231e92b 4153                     push r11
+231e92d 4152                     push r10
+231e92f 4156                     push r14
+231e931 e82ab76d00               call 0x29fa060
+231e936 4883c420                 add rsp, 0x20
+231e93a 488b4c2468               mov rcx, qword ptr [rsp + 0x68]
+231e93f 488b442478               mov rax, qword ptr [rsp + 0x78]
+231e944 48898c2480000000         mov qword ptr [rsp + 0x80], rcx
+231e94c 488d8c2480000000         lea rcx, [rsp + 0x80]
+231e954 31d2                     xor edx, edx
+231e956 662e0f1f840000000000     nop word ptr cs:[rax + rax]
+231e960 4883e801                 sub rax, 1
+231e964 7221                     jb 0x231e987
+231e966 488b31                   mov rsi, qword ptr [rcx]
+231e969 4885f6                   test rsi, rsi
+231e96c 7419                     je 0x231e987
+231e96e 488d4e18                 lea rcx, [rsi + 0x18]
+231e972 48035610                 add rdx, qword ptr [rsi + 0x10]
+231e976 73e8                     jae 0x231e960
+231e978 488d3da9ed1004           lea rdi, [rip + 0x410eda9]
+231e97f ff159b0b1c04             call qword ptr [rip + 0x41c0b9b]
+231e985 0f0b                     ud2
+231e987 4885d2                   test rdx, rdx
+231e98a 0f8585010000             jne 0x231eb15
+231eb15 488d7c2428               lea rdi, [rsp + 0x28]
+231eb1a b908000000               mov ecx, 8
+231eb1f 41b850000000             mov r8d, 0x50
+231eb25 31f6                     xor esi, esi
+231eb27 e824f5ffff               call 0x231e050
+231eb2c e95ffeffff               jmp 0x231e990
+opt=0 900 identical traces sha256=3c05b43d346f78b65bf39733a4f6ced5bfb12c5b0748b03cb1c1c777f6911739
+opt=3 900 identical traces sha256=3c05b43d346f78b65bf39733a4f6ced5bfb12c5b0748b03cb1c1c777f6911739
+(0, 9223372036854775809, 4096, 1, 18446744073709551615, 8192, 1) 970 231ef30 reserve 231e050 18446744073709551615 8 80 1010
+(1, 9223372036854775809, 4096, 2, 18446744073709551615, 8192, 1) 14e0 231e880 overflow 642d728 64df520 1010 1018 2010
+(1, 9223372036854775809, 4096, 2, 0, 0, 1) 14e0 231e880 skip 1010 1018
+REJECT 231f022 48035610->48035618 176 mismatches; first (0, 9223372036854775809, 4096, 1, 0, 0, 0)
+REJECT 231e972 48035610->48035618 176 mismatches; first (1, 9223372036854775809, 4096, 1, 0, 0, 0)

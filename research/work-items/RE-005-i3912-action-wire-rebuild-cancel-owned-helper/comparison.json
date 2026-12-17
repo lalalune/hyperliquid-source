@@ -1,0 +1,763 @@
+{
+  "abi": {
+    "anchors": [
+      {
+        "address": 74104878,
+        "mnemonic": "mov",
+        "operands": "r15, rsi"
+      },
+      {
+        "address": 74104884,
+        "mnemonic": "mov",
+        "operands": "r14, qword ptr [rdx + 0x40]"
+      },
+      {
+        "address": 74105066,
+        "mnemonic": "mov",
+        "operands": "edx, dword ptr [r15 + 8]"
+      },
+      {
+        "address": 74105070,
+        "mnemonic": "lea",
+        "operands": "rdi, [rsp + 8]"
+      },
+      {
+        "address": 74105075,
+        "mnemonic": "mov",
+        "operands": "rsi, r14"
+      },
+      {
+        "address": 74105083,
+        "mnemonic": "mov",
+        "operands": "rax, qword ptr [rsp + 8]"
+      },
+      {
+        "address": 74105088,
+        "mnemonic": "cmp",
+        "operands": "rax, 2"
+      },
+      {
+        "address": 74105152,
+        "mnemonic": "mov",
+        "operands": "rdx, qword ptr [r15]"
+      },
+      {
+        "address": 74105155,
+        "mnemonic": "lea",
+        "operands": "rdi, [rsp + 8]"
+      },
+      {
+        "address": 74105160,
+        "mnemonic": "mov",
+        "operands": "rsi, r14"
+      },
+      {
+        "address": 64296021,
+        "mnemonic": "mov",
+        "operands": "rax, rdi"
+      },
+      {
+        "address": 64296024,
+        "mnemonic": "cmp",
+        "operands": "rdx, 0x100"
+      },
+      {
+        "address": 64296033,
+        "mnemonic": "test",
+        "operands": "dl, dl"
+      },
+      {
+        "address": 64296079,
+        "mnemonic": "cmp",
+        "operands": "rdx, 0x10000"
+      },
+      {
+        "address": 64296167,
+        "mnemonic": "mov",
+        "operands": "rcx, rdx"
+      },
+      {
+        "address": 64296170,
+        "mnemonic": "shr",
+        "operands": "rcx, 0x20"
+      },
+      {
+        "address": 64296313,
+        "mnemonic": "mov",
+        "operands": "qword ptr [rax], 2"
+      }
+    ],
+    "rejected_anchor_changes": 17
+  },
+  "controls": {
+    "destination_shift": 9,
+    "nonrelocation_bit": 1,
+    "truncated_extent": 1,
+    "wrong_callee_extent": 9,
+    "wrong_opcode": 9
+  },
+  "helpers": [
+    {
+      "compiler_sha256": "dc8918fbe8e02b3456f1663569bb1376cd87c9339cf052c90294fdb54262871d",
+      "end": 64296917,
+      "evidence": "research/work-items/RE-002-node115-rmp-encode-link",
+      "fields": [
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h473895c493697cbaE",
+          "offset": 419,
+          "outside_reference": 64294663
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h473895c493697cbaE",
+          "offset": 473,
+          "outside_reference": 64294663
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h473895c493697cbaE",
+          "offset": 530,
+          "outside_reference": 64294663
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h473895c493697cbaE",
+          "offset": 588,
+          "outside_reference": 64294663
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h473895c493697cbaE",
+          "offset": 645,
+          "outside_reference": 64294663
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h473895c493697cbaE",
+          "offset": 703,
+          "outside_reference": 64294663
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h473895c493697cbaE",
+          "offset": 760,
+          "outside_reference": 64294663
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h473895c493697cbaE",
+          "offset": 818,
+          "outside_reference": 64294663
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h473895c493697cbaE",
+          "offset": 875,
+          "outside_reference": 64294663
+        }
+      ],
+      "inherited": true,
+      "role": "write_uint",
+      "sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "start": 64296016
+    },
+    {
+      "compiler_sha256": "0399da40396d4f451ad5b43af87e42c34b7c93e70c7c125069412fb165823c42",
+      "end": 68970532,
+      "evidence": "research/work-items/RE-002-node115-rmp-encode-link",
+      "fields": [
+        {
+          "addend": -4,
+          "candidates": 4,
+          "control_destination": 92080928,
+          "destination": 64299792,
+          "initial": 64299792,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817hb5cd97a0a4bc0fd1E",
+          "offset": 54,
+          "outside_reference": null
+        },
+        {
+          "addend": -4,
+          "candidates": 1,
+          "control_destination": 105772304,
+          "destination": 105772296,
+          "initial": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 241,
+          "outside_reference": null
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h332b10a0e801700eE",
+          "offset": 325,
+          "outside_reference": 68966259
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h332b10a0e801700eE",
+          "offset": 359,
+          "outside_reference": 68966259
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h332b10a0e801700eE",
+          "offset": 399,
+          "outside_reference": 68966259
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h332b10a0e801700eE",
+          "offset": 439,
+          "outside_reference": 68966259
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h332b10a0e801700eE",
+          "offset": 479,
+          "outside_reference": 68966259
+        },
+        {
+          "addend": -4,
+          "candidates": 35,
+          "control_destination": 74793456,
+          "destination": 71031056,
+          "initial": 71031056,
+          "kind": 4,
+          "name": "unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h332b10a0e801700eE",
+          "offset": 515,
+          "outside_reference": 68966259
+        }
+      ],
+      "inherited": true,
+      "role": "write_str",
+      "sha256": "12a2f7238376a185f77e1dff69f6ca4baaf4df4b5accdb48a69dd596d97fc2bd",
+      "start": 68970000
+    },
+    {
+      "end": 71031198,
+      "evidence": "research/work-items/RE-002-node115-sort-reverse-link",
+      "inherited": true,
+      "role": "do_reserve_and_handle",
+      "sha256": "4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503",
+      "start": 71031056
+    }
+  ],
+  "masks": [],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "totals": {
+    "bytes": 562,
+    "raw_equal_after": 562,
+    "raw_equal_before": 527,
+    "relocations": 9,
+    "windows": 1
+  },
+  "windows": [
+    {
+      "calls": [
+        {
+          "destination": 68970000,
+          "offset": 106,
+          "witnesses": [
+            "46ab2f0+6a",
+            "469d570+a0"
+          ]
+        },
+        {
+          "destination": 68970000,
+          "offset": 130,
+          "witnesses": [
+            "46ab2f0+6a",
+            "469d570+a0"
+          ]
+        },
+        {
+          "destination": 64296016,
+          "offset": 215,
+          "witnesses": [
+            "46ab2f0+da",
+            "46cbc90+172",
+            "46ccac0+115",
+            "46d5450+e3",
+            "46d6060+210",
+            "46d7870+143",
+            "46d9cd0+105",
+            "44cf570+16d",
+            "44ce0e0+ea",
+            "44cd0e0+e2",
+            "44c47b0+16d",
+            "44c3ea0+209",
+            "3c234f0+e4",
+            "3c22f60+e4",
+            "3c22210+e4",
+            "36ae930+12a"
+          ]
+        },
+        {
+          "destination": 64296016,
+          "offset": 300,
+          "witnesses": [
+            "46ab2f0+da",
+            "46cbc90+172",
+            "46ccac0+115",
+            "46d5450+e3",
+            "46d6060+210",
+            "46d7870+143",
+            "46d9cd0+105",
+            "44cf570+16d",
+            "44ce0e0+ea",
+            "44cd0e0+e2",
+            "44c47b0+16d",
+            "44c3ea0+209",
+            "3c234f0+e4",
+            "3c22f60+e4",
+            "3c22210+e4",
+            "36ae930+12a"
+          ]
+        },
+        {
+          "destination": 71031056,
+          "offset": 394,
+          "witnesses": [
+            "46ab2f0+138",
+            "469d570+16d"
+          ]
+        },
+        {
+          "destination": 71031056,
+          "offset": 430,
+          "witnesses": [
+            "46ab2f0+138",
+            "469d570+16d"
+          ]
+        },
+        {
+          "destination": 71031056,
+          "offset": 469,
+          "witnesses": [
+            "46ab2f0+138",
+            "469d570+16d"
+          ]
+        },
+        {
+          "destination": 71031056,
+          "offset": 506,
+          "witnesses": [
+            "46ab2f0+138",
+            "469d570+16d"
+          ]
+        },
+        {
+          "destination": 71031056,
+          "offset": 545,
+          "witnesses": [
+            "46ab2f0+138",
+            "469d570+16d"
+          ]
+        }
+      ],
+      "end": 74105426,
+      "instructions": 145,
+      "length": 562,
+      "local_branches": [
+        [
+          74104912,
+          74105235
+        ],
+        [
+          74104956,
+          74104984
+        ],
+        [
+          74104978,
+          74105188
+        ],
+        [
+          74105002,
+          74105188
+        ],
+        [
+          74105013,
+          74105066
+        ],
+        [
+          74105025,
+          74105274
+        ],
+        [
+          74105049,
+          74105310
+        ],
+        [
+          74105092,
+          74105201
+        ],
+        [
+          74105099,
+          74105152
+        ],
+        [
+          74105111,
+          74105350
+        ],
+        [
+          74105135,
+          74105386
+        ],
+        [
+          74105177,
+          74105201
+        ],
+        [
+          74105186,
+          74105217
+        ],
+        [
+          74105199,
+          74105217
+        ],
+        [
+          74105269,
+          74104918
+        ],
+        [
+          74105305,
+          74105031
+        ],
+        [
+          74105345,
+          74105055
+        ],
+        [
+          74105381,
+          74105117
+        ],
+        [
+          74105421,
+          74105141
+        ]
+      ],
+      "offset": 0,
+      "placed_sha256": "6cf87d2bfceefec3733260eb8fc8d9f45358e9cf16ccdde2d816516664688dbf",
+      "raw_equal_after": 562,
+      "raw_equal_before": 527,
+      "source": 108,
+      "start": 74104864,
+      "unlinked_sha256": "1d5b283e9d545e0162cb7c23746a106f14be0309165f08ebc73c18faff39cfbf"
+    }
+  ],
+  "witnesses": {
+    "36ae930+12a": {
+      "body_sha256": "f7dd81729e48eff85d2e254788a96df8f017b39bb0aea0dfbe90f5f37b6e661a",
+      "call_hex": "e8f2296a00",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 57338874,
+      "offset": 298,
+      "source": 57,
+      "start": 57338160,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "3c22210+e4": {
+      "body_sha256": "78f595681a8e0e1042c10ed645b308f55e74b341e364959194464c97317bae9b",
+      "call_hex": "e858f11200",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 63055186,
+      "offset": 228,
+      "source": 59,
+      "start": 63054352,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "3c22f60+e4": {
+      "body_sha256": "a80b83d03086bab026e9dffacc0b78973a91124d027a60dbe57e54c33c110b11",
+      "call_hex": "e808e41200",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 63058585,
+      "offset": 228,
+      "source": 60,
+      "start": 63057760,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "3c234f0+e4": {
+      "body_sha256": "246799aaad10beccda9ff404e822eb1fb343df8c291afbe6d911e31f59cc3c61",
+      "call_hex": "e878de1200",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 63059763,
+      "offset": 228,
+      "source": 61,
+      "start": 63059184,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "44c3ea0+209": {
+      "body_sha256": "e54f35d79323101d752fc4dea75d35d840b9463cb236e68139a01c1c6f3d3f23",
+      "call_hex": "e8a3d388ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 72106518,
+      "offset": 521,
+      "source": 83,
+      "start": 72105632,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "44c47b0+16d": {
+      "body_sha256": "e8154ba59e135993fa17d96b56ccfcf4af86b8cc0b6d8db9d170094e2a579156",
+      "call_hex": "e82fcb88ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 72108584,
+      "offset": 365,
+      "source": 85,
+      "start": 72107952,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "44cd0e0+e2": {
+      "body_sha256": "1e263bc9867ff748d80d2f7fe2507d65ce9b1ffb1dc1a4b2418524629c5f5407",
+      "call_hex": "e88a4288ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 72143720,
+      "offset": 226,
+      "source": 94,
+      "start": 72143072,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "44ce0e0+ea": {
+      "body_sha256": "1f55966308d467de80835f78c30e7467de730c99f3aa3c3ab628e623d2347602",
+      "call_hex": "e8823288ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 72147798,
+      "offset": 234,
+      "source": 95,
+      "start": 72147168,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "44cf570+16d": {
+      "body_sha256": "2f0ca2540e895054e7e11b4943a8b05d8cf154da7a6733244c0d117c6400d5b6",
+      "call_hex": "e86f1d88ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 72153064,
+      "offset": 365,
+      "source": 96,
+      "start": 72152432,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "469d570+16d": {
+      "body_sha256": "48fe7378485b7c9c263ea3282547b822a5a5c6b002bf238e82a170285a2f632b",
+      "call_hex": "e82f02d2ff",
+      "callee_end": 71031198,
+      "callee_sha256": "4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503",
+      "destination": 71031056,
+      "end": 74045312,
+      "offset": 365,
+      "source": 101,
+      "start": 74044784,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfa039ab5155198d1E"
+    },
+    "469d570+a0": {
+      "body_sha256": "48fe7378485b7c9c263ea3282547b822a5a5c6b002bf238e82a170285a2f632b",
+      "call_hex": "e8fc8fb2ff",
+      "callee_end": 68970532,
+      "callee_sha256": "12a2f7238376a185f77e1dff69f6ca4baaf4df4b5accdb48a69dd596d97fc2bd",
+      "destination": 68970000,
+      "end": 74045312,
+      "offset": 160,
+      "source": 101,
+      "start": 74044784,
+      "symbol": "_ZN3rmp6encode3str9write_str17h2860a7d169261a42E"
+    },
+    "46ab2f0+138": {
+      "body_sha256": "de985d42e7ef8cebc6b9996a153649064d946afdab9913958a5867421b7562fe",
+      "call_hex": "e8e424d1ff",
+      "callee_end": 71031198,
+      "callee_sha256": "4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503",
+      "destination": 71031056,
+      "end": 74101889,
+      "offset": 312,
+      "source": 103,
+      "start": 74101488,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfa039ab5155198d1E"
+    },
+    "46ab2f0+6a": {
+      "body_sha256": "de985d42e7ef8cebc6b9996a153649064d946afdab9913958a5867421b7562fe",
+      "call_hex": "e8b2b2b1ff",
+      "callee_end": 68970532,
+      "callee_sha256": "12a2f7238376a185f77e1dff69f6ca4baaf4df4b5accdb48a69dd596d97fc2bd",
+      "destination": 68970000,
+      "end": 74101889,
+      "offset": 106,
+      "source": 103,
+      "start": 74101488,
+      "symbol": "_ZN3rmp6encode3str9write_str17h2860a7d169261a42E"
+    },
+    "46ab2f0+da": {
+      "body_sha256": "de985d42e7ef8cebc6b9996a153649064d946afdab9913958a5867421b7562fe",
+      "call_hex": "e882606aff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 74101889,
+      "offset": 218,
+      "source": 103,
+      "start": 74101488,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "46cbc90+172": {
+      "body_sha256": "8f8fee742d426c8f22e498b2c20fbe245330ca02abf308bbf4a528c4321ec20e",
+      "call_hex": "e84a5668ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 74235833,
+      "offset": 370,
+      "source": 121,
+      "start": 74235024,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "46ccac0+115": {
+      "body_sha256": "2b2770114722e83e7bbc0a8caf0ed2f8f3751abe6eafabc3644bcdc681ab3a29",
+      "call_hex": "e8774868ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 74239382,
+      "offset": 277,
+      "source": 122,
+      "start": 74238656,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "46d5450+e3": {
+      "body_sha256": "2d6be64ae686b1d6b824c9eab7143af1fac1bc01f3f0ac261c7a2fb770b4bc8d",
+      "call_hex": "e819bf67ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 74274717,
+      "offset": 227,
+      "source": 125,
+      "start": 74273872,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "46d6060+210": {
+      "body_sha256": "b671e61e38a1380dc61661b74b7039fc3fb733288bb97d5e040ddba3911572bf",
+      "call_hex": "e8dcb167ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 74277853,
+      "offset": 528,
+      "source": 126,
+      "start": 74276960,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "46d7870+143": {
+      "body_sha256": "0e692f7677523e8eff85321e769c6721b9e786d3882ae237debe5faefe46d7d3",
+      "call_hex": "e8999a67ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 74283942,
+      "offset": 323,
+      "source": 127,
+      "start": 74283120,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    },
+    "46d9cd0+105": {
+      "body_sha256": "3e938cbc66d3fdb4e4a46491eb1bf569639f7619605b616ed2cfe4fb741748b8",
+      "call_hex": "e8777667ff",
+      "callee_end": 64296917,
+      "callee_sha256": "a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96",
+      "destination": 64296016,
+      "end": 74293200,
+      "offset": 261,
+      "source": 128,
+      "start": 74292432,
+      "symbol": "_ZN3rmp6encode4uint10write_uint17h2c3fdaf83ad14156E"
+    }
+  }
+}

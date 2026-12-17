@@ -1,0 +1,201 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+probe poll 500fb6461085c0751748c707030000000f10060f114708c64610014889f859c3488d3d0000000083f8017506ff1500000000ff1500000000 Display 4889f7488d3500000000ba24000000ff2500000000
+0x2e9a640 prior 25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca raw differences [14, 15, 16, 17]
+Display mismatch 21 vs 25 488b3e488b4608488b4018488d355aa178fdba24000000ffe0 0x6247ac b'https required but URI was not https'
+caller 0x15d0660 882 2ca9f336bcb3d4849ed02104a211ae8b4829c3268e41a4e057dbfff59fc76f66
+15d0683 movzx eax, byte ptr [rsi]
+15d0686 test eax, eax
+15d0688 jne 0x15d06b5
+15d068a cmp byte ptr [r14 + 0x18], 0
+15d068f jne 0x15d06f5
+15d0691 xor ebp, ebp
+15d0693 mov rsi, qword ptr [rbx + 0x20]
+15d0697 test rsi, rsi
+15d069a je 0x15d075b
+15d06a0 mov rdi, qword ptr [rbx + 0x18]
+15d06a4 call qword ptr [rip + 0x4f10bfe]
+15d06aa mov rdi, rax
+15d06ad mov rsi, rdx
+15d06b0 jmp 0x15d0762
+15d06b5 cmp eax, 1
+15d06b8 je 0x15d06cb
+15d06ba mov rax, qword ptr [rbx + 8]
+15d06be cmp qword ptr [rax + 0x10], 5
+15d06c3 jne 0x15d068a
+15d06c5 mov rax, qword ptr [rax + 8]
+15d06c9 jmp 0x15d06d8
+15d06cb cmp byte ptr [rbx + 1], 0
+15d06cf je 0x15d068a
+15d06d1 lea rax, [rip - 0x1166bc9]
+15d06d8 mov ecx, 0x70747468
+15d06dd xor ecx, dword ptr [rax]
+15d06df movzx eax, byte ptr [rax + 4]
+15d06e3 xor eax, 0x73
+15d06e6 or eax, ecx
+15d06e8 sete bpl
+15d06ec je 0x15d0693
+15d06ee cmp byte ptr [r14 + 0x18], 0
+15d06f3 je 0x15d0693
+15d06f5 mov qword ptr [rsp + 0x180], 1
+15d0701 lea rax, [rip + 0x4e308b8]
+15d0708 mov qword ptr [rsp + 0x188], rax
+15d0710 mov byte ptr [rsp + 0x190], 0
+15d0718 mov edi, 0x18
+15d071d call qword ptr [rip + 0x4f0ed5d]
+15d0723 test rax, rax
+15d0726 je 0x15d091b
+15d072c mov r14, rax
+15d072f mov rax, qword ptr [rsp + 0x190]
+15d0737 mov qword ptr [r14 + 0x10], rax
+15d073b movups xmm0, xmmword ptr [rsp + 0x180]
+15d0743 movups xmmword ptr [r14], xmm0
+15d0747 mov rdi, rbx
+15d074a call 0x15dd2a0
+15d074f lea rdx, [rip + 0x4e308c2]
+15d0756 jmp 0x15d0906
+15d08ff lea rdx, [rip + 0x4e3067a]
+15d0906 mov rax, r14
+error vtable 0x6400fc0 Display 0x2e9a640
+vtable 0x6401018 24 drop 0x15d8d50 poll 0x15e92e0 56
+0x15e9300 Location 0x6401bc0 142
+0x15e92e0 prior 297c88ed1dc06dce6059afabe8355c20af2ab3a593fd4ba1f3177cda709e5ed1 raw differences [35, 36, 37, 38, 46, 47, 48, 49, 52, 53, 54, 55]
+0x15e930c 0x64e1368 0x1681e60 `async fn` resumed after completion
+0x15e9312 0x64e1360 0x1681e80 `async fn` resumed after panicking
+rejected redirected completion call
+vtable 0x6400f80 296 drop 0x15dbe70 poll 0x15d09e0 2827
+0x15d134b Location 0x6401038 127
+0x15d1358 Location 0x6401038 127
+caller 0x16d7df0 1223 1ad3c998cf44f2567218a219afd0085639c03d8b8581549038cea743e04330ba
+16d7e13 movzx eax, byte ptr [rsi]
+16d7e16 test eax, eax
+16d7e18 jne 0x16d7e46
+16d7e1a cmp byte ptr [r14 + 0x18], 0
+16d7e1f jne 0x16d7e86
+16d7e21 xor ebp, ebp
+16d7e23 mov rsi, qword ptr [rbx + 0x20]
+16d7e27 test rsi, rsi
+16d7e2a mov dword ptr [rsp + 0xc], ebp
+16d7e2e je 0x16d7eec
+16d7e34 mov rdi, qword ptr [rbx + 0x18]
+16d7e38 call qword ptr [rip + 0x4e0946a]
+16d7e3e mov r15, rax
+16d7e41 jmp 0x16d7ef4
+16d7e46 cmp eax, 1
+16d7e49 je 0x16d7e5c
+16d7e4b mov rax, qword ptr [rbx + 8]
+16d7e4f cmp qword ptr [rax + 0x10], 5
+16d7e54 jne 0x16d7e1a
+16d7e56 mov rax, qword ptr [rax + 8]
+16d7e5a jmp 0x16d7e69
+16d7e5c cmp byte ptr [rbx + 1], 0
+16d7e60 je 0x16d7e1a
+16d7e62 lea rax, [rip - 0x125ae37]
+16d7e69 mov ecx, 0x70747468
+16d7e6e xor ecx, dword ptr [rax]
+16d7e70 movzx eax, byte ptr [rax + 4]
+16d7e74 xor eax, 0x73
+16d7e77 or eax, ecx
+16d7e79 sete bpl
+16d7e7d je 0x16d7e23
+16d7e7f cmp byte ptr [r14 + 0x18], 0
+16d7e84 je 0x16d7e23
+16d7e86 mov qword ptr [rsp + 0x190], 1
+16d7e92 lea rax, [rip + 0x4d327c7]
+16d7e99 mov qword ptr [rsp + 0x198], rax
+16d7ea1 mov byte ptr [rsp + 0x1a0], 0
+16d7ea9 mov edi, 0x18
+16d7eae call qword ptr [rip + 0x4e075cc]
+16d7eb4 test rax, rax
+16d7eb7 je 0x16d81ff
+16d7ebd mov r14, rax
+16d7ec0 mov rax, qword ptr [rsp + 0x1a0]
+16d7ec8 mov qword ptr [r14 + 0x10], rax
+16d7ecc movups xmm0, xmmword ptr [rsp + 0x190]
+16d7ed4 movups xmmword ptr [r14], xmm0
+16d7ed8 mov rdi, rbx
+16d7edb call 0x16dd090
+16d7ee0 lea rdx, [rip + 0x4d327d1]
+16d7ee7 jmp 0x16d81ea
+16d81e3 lea rdx, [rip + 0x4d32436]
+16d81ea mov rax, r14
+error vtable 0x640a660 Display 0x2e9a640
+vtable 0x640a6b8 24 drop 0x16d9b60 poll 0x16e4b40 56
+0x16e4b60 Location 0x640b030 142
+0x16e4b40 prior 297c88ed1dc06dce6059afabe8355c20af2ab3a593fd4ba1f3177cda709e5ed1 raw differences [35, 36, 37, 38, 46, 47, 48, 49, 52, 53, 54, 55]
+0x16e4b6c 0x64e1368 0x1681e60 `async fn` resumed after completion
+0x16e4b72 0x64e1360 0x1681e80 `async fn` resumed after panicking
+rejected redirected completion call
+vtable 0x640a620 296 drop 0x16dc0f0 poll 0x16d82c0 2065
+0x16d88ee Location 0x640a6d8 127
+0x16d88fb Location 0x640a6d8 127
+caller 0x294f1a0 882 da9eccbdf747db8ff8e770e72808ebffbd675c81b6d2c41ceef624bd804c4353
+294f1c3 movzx eax, byte ptr [rsi]
+294f1c6 test eax, eax
+294f1c8 jne 0x294f1f5
+294f1ca cmp byte ptr [r14 + 0x18], 0
+294f1cf jne 0x294f235
+294f1d1 xor ebp, ebp
+294f1d3 mov rsi, qword ptr [rbx + 0x20]
+294f1d7 test rsi, rsi
+294f1da je 0x294f29b
+294f1e0 mov rdi, qword ptr [rbx + 0x18]
+294f1e4 call qword ptr [rip + 0x3b920be]
+294f1ea mov rdi, rax
+294f1ed mov rsi, rdx
+294f1f0 jmp 0x294f2a2
+294f1f5 cmp eax, 1
+294f1f8 je 0x294f20b
+294f1fa mov rax, qword ptr [rbx + 8]
+294f1fe cmp qword ptr [rax + 0x10], 5
+294f203 jne 0x294f1ca
+294f205 mov rax, qword ptr [rax + 8]
+294f209 jmp 0x294f218
+294f20b cmp byte ptr [rbx + 1], 0
+294f20f je 0x294f1ca
+294f211 lea rax, [rip - 0x234db81]
+294f218 mov ecx, 0x70747468
+294f21d xor ecx, dword ptr [rax]
+294f21f movzx eax, byte ptr [rax + 4]
+294f223 xor eax, 0x73
+294f226 or eax, ecx
+294f228 sete bpl
+294f22c je 0x294f1d3
+294f22e cmp byte ptr [r14 + 0x18], 0
+294f233 je 0x294f1d3
+294f235 mov qword ptr [rsp + 0x180], 1
+294f241 lea rax, [rip + 0x3af1b60]
+294f248 mov qword ptr [rsp + 0x188], rax
+294f250 mov byte ptr [rsp + 0x190], 0
+294f258 mov edi, 0x18
+294f25d call qword ptr [rip + 0x3b9021d]
+294f263 test rax, rax
+294f266 je 0x294f45b
+294f26c mov r14, rax
+294f26f mov rax, qword ptr [rsp + 0x190]
+294f277 mov qword ptr [r14 + 0x10], rax
+294f27b movups xmm0, xmmword ptr [rsp + 0x180]
+294f283 movups xmmword ptr [r14], xmm0
+294f287 mov rdi, rbx
+294f28a call 0x29ec1b0
+294f28f lea rdx, [rip + 0x3af1b6a]
+294f296 jmp 0x294f446
+294f43f lea rdx, [rip + 0x3af1922]
+294f446 mov rax, r14
+error vtable 0x6440da8 Display 0x2e9a640
+vtable 0x6440e00 24 drop 0x29e1dd0 poll 0x2a35030 56
+0x2a35050 Location 0x6445a10 142
+0x2a35030 prior 297c88ed1dc06dce6059afabe8355c20af2ab3a593fd4ba1f3177cda709e5ed1 raw differences [35, 36, 37, 38, 46, 47, 48, 49, 52, 53, 54, 55]
+0x2a3505c 0x64e1368 0x1681e60 `async fn` resumed after completion
+0x2a35062 0x64e1360 0x1681e80 `async fn` resumed after panicking
+rejected redirected completion call
+vtable 0x6440d68 296 drop 0x29e74c0 poll 0x294f520 2216
+0x294fbd0 Location 0x6440e20 127
+0x294fbdd Location 0x6440e20 127
+normal 0x16d82c0 32a73b3b8ae46443382840cad33f486f51aa4afd4f991e64b9c29ee33a728dff 486cb4fb1e9d558664ed48796a35180b85acf53548779a334c1ef7e4ab694ba7 raw differences 189 masked bytes 212 remaining [567, 578, 1112, 1216, 1311]
+0x16d84f5 49bf0700000000000080 movabs r15, 0x8000000000000007 -> 49bf0600000000000080 movabs r15, 0x8000000000000006
+0x16d84ff 498d4ffd lea rcx, [r15 - 3] -> 498d4ffe lea rcx, [r15 - 2]
+0x16d8716 49be0700000000000080 movabs r14, 0x8000000000000007 -> 49be0600000000000080 movabs r14, 0x8000000000000006
+0x16d877d 4983c6fc add r14, -4 -> 4983c6fd add r14, -3
+0x16d87dd 48b80700000000000080 movabs rax, 0x8000000000000007 -> 48b80600000000000080 movabs rax, 0x8000000000000006
+PASS inventory and provenance

@@ -1,0 +1,35 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32 rustc 1.95.0 (59807616e 2026-04-14)
+RELATIVE 0x64e69e0 -> 0x3c068c0
+RELATIVE 0x64df830 -> 0x1680c10
+RELATIVE 0x64df620 -> 0x1680cbf
+0x64768d8 -> 0x432b6f l1/src/spot_meta.rs:119:33
+0x6492f08 -> 0x432b6f l1/src/spot_meta.rs:590:25
+caller 0x283b5b0 site=0x283b766 error=0x283b777 ok=0x283bea2
+caller 0x567c830 site=0x567c9e6 error=0x567c9f7 ok=0x567d122
+caller 0x567d220 site=0x567d3d6 error=0x567d3e7 ok=0x567db12
+rejected caller error code
+0x3c049a0 object=534883ec204889fb4889e7e800000000803c24017507488d442401eb0c807c2410017518488d4424110fb600884301b00188034889d84883c4205bc3488b442408483b44241875084889430831c0ebe1c643010febd9
+target_sha256=2eaf8216b424597e8e521bc2229bf95a44b0bba66149ef3566b17123484d4ba9 diff=[13, 14]
+raw=84/86 placed=86/86 CFI=00410e10440e308302750e10410e08410e30 +12:0x46dfab0
+rejected target+12
+rejected target+19
+rejected target+83
+0x46dfab0 object=50488b46184c8b52284c39d00f83940000004c8b4a204869c05801000049837c01600175254c01c8488b4058488b00488b4a104839c8737b488b4a0848c1e005488b4c01084531c0eb0341b001488b46384c39d073504869c05801000049837c01600175244901c1498b4158488b00488b72104839f0734e488b520848c1e005488b44020831d2eb02b201448807c647010048894f08885710c6471100488947184889f859c3488d3d00000000ff1500000000488d15000000004889c74889ceff1500000000488d15000000004889c7ff1500000000
+target_sha256=9df2ce489e1e111955c554114ceb8ec8af8031dd75d1e9da74627c5d788165bb diff=[169, 170, 171, 172, 175, 176, 177, 178, 182, 183, 184, 185, 194, 195, 196, 197, 201, 202, 203, 204, 210, 211, 212, 213]
+raw=190/214 placed=214/214 CFI=00410e1002a40e08410e10 +169:0x64768d8 +175:0x64df830 +182:0x6492f08 +194:0x64df620 +201:0x6492f08 +210:0x64df620
+
+running 1 test
+test both_sides ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mapped exact spans 812 Counter({('risk', None): 651, 'no aligned window': 142, ('risk', 'rust-alloc'): 9, ('risk', 'vendored-crates'): 4, ('action-wire', None): 4, ('dex-registry', None): 2})
+extent mismatches [('0x24e5d00', 647), ('0x29f9d30', 808), ('0x2951bf0', 1618), ('0x2a15d80', 554), ('0x2a17750', 432)]
+0x283b5b0 action-wire UserOutcome executor (0x283b5b0)
+0x567c830 action-wire UserOutcome executor (0x567c830)
+0x567d220 action-wire UserOutcome executor (0x567d220)
+0x46dfab0 assets assets SpotMeta::pair_unique_quote_tokens (RE-004-node115-stream-e1-orderbook-assets-
+0x3c068c0 risk IndexMap<u64, V>::get(&key).ok_or(E 0x04) returning Result<&V, E> (u8 error) (0x3c068
+0x1680c10 foundation rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x1680cbf foundation rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+candidate overlaps []

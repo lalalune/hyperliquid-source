@@ -1,0 +1,39 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7 pyelftools 0.33
+
+FAILED fresh build (exit 101):
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$PWD/work/worker42/time-helper-a" RUSTFLAGS="-C save-temps" cargo +1.95.0 build --offline --locked --release -j 2 --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-001-i3925-vaults-json-u64-entry/harness/Cargo.toml
+error: failed to download `cc v1.14.0`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified
+
+PASS: make doctor verify > work/worker42-doctor-verify.log 2>&1
+OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9665 evidence-packet manifests and 70632 entries (1 grandfathered rows reference no committed file).
+
+PASS: make reproduce > work/worker42/time-reproduce.log 2>&1
+/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Controller heredoc failed once: zsh: can’t create temp file for here document: no space left on device. Retried using ./run with a single quoted command; remote checkout had 205G available. No controller files altered.
+
+PASS: python3 -B research/work-items/RE-012-i3921-info-api-rebuild-time-helper/replay.py work/worker42/time-final
+PASS 396/396 raw bytes; 9 relocations; 3 prior helpers raw-equal; code/data/boundary controls passed
+PASS: cmp for comparison.json, linked.bin, observations.txt against independently repeated replay.
+
+PASS: bash research/work-items/RE-012-i3921-info-api-rebuild-time-helper/reproduce.sh (repeat output comparisons and all nine manifest entries)
+PASS: make verify > work/worker42/time-final-verify.log 2>&1
+Verified 9666 evidence-packet manifests and 70641 entries (1 grandfathered rows reference no committed file).
+PASS: git diff --cached --check
+Freshness: one authorized git fetch origin main succeeded; FETCH_HEAD/main a3b36188d87ce1d2586de20425b261b58850664f. No changes in the referenced u64 packet or owned position crate relative to fetched main.

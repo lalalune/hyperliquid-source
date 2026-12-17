@@ -253,12 +253,14 @@ fn required_options_for(sub: Subcommand) -> &'static [&'static str] {
 }
 
 // The long flag dispatcher gets only the name before '=' (0x1631b37,
-// 0x1631e19). Short help and version use separate checks at 0x163048a.
+// 0x1631e19). Short display flags return at 0x16304f8 before the
+// character loop at 0x16305a4 can inspect the rest of the cluster.
 fn display_action(token: &str, sub: Option<Subcommand>) -> Option<CliAction> {
-    let name = if token.starts_with("--") {
-        token.split_once('=').map_or(token, |(name, _)| name)
-    } else {
-        token
+    let name = match token.as_bytes() {
+        [b'-', b'-', ..] => token.split_once('=').map_or(token, |(name, _)| name),
+        [b'-', b'h', ..] => "-h",
+        [b'-', b'V', ..] => "-V",
+        _ => return None,
     };
     match name {
         "--help" | "-h" => Some(sub.map_or(CliAction::Help, CliAction::CommandHelp)),

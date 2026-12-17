@@ -59,7 +59,7 @@ where
         let level_sz = orders
             .into_iter()
             .fold(Sz::ZERO, |sum, size| sum.sat_add(size, sink));
-        if px.raw() == 0 || level_sz.is_zero() {
+        if level_sz.is_zero() {
             return None;
         }
         let level_ntl_u128 = u128::from(px.raw()) * u128::from(level_sz.raw());
@@ -73,7 +73,9 @@ where
             running_fill_sz = running_fill_sz.sat_add(level_sz, sink);
         } else {
             let remaining_ntl = target_ntl.raw().saturating_sub(running_ntl.raw());
-            let q = remaining_ntl / px.raw();
+            // A zero key still contributes size below target (0x46a6609).
+            // Map the native zero-divisor fault at partial fill to None.
+            let q = remaining_ntl.checked_div(px.raw())?;
             let partial_ntl_u128 = u128::from(px.raw()) * u128::from(q);
             if partial_ntl_u128 > u128::from(MAX_IMPACT_NOTIONAL_PRODUCT) {
                 return None;

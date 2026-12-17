@@ -1,0 +1,94 @@
+RE-008 #3928 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 capstone 5.0.7 pyelftools 0.32
+FDE 11eec70 [368b9d0,368c5ab) instructions=648 direct_jumps=96 a05465fd288b630820c0037848b98d4e7e55eff9d2a1052ca3e07457a7eeea8a
+FDE e9e37c [4352850,4352bc9) instructions=224 direct_jumps=39 717f57eda590ca6c203c6b140fba04547f402ca76a470e5c9a29cd756bfa88ae
+368bf36 7529 jne 0x368bf61
+368bf61 488b542410 mov rdx, qword ptr [rsp + 0x10]
+368bf66 488b4a30 mov rcx, qword ptr [rdx + 0x30]
+368bf6a 4885c9 test rcx, rcx
+368bf6d 7429 je 0x368bf98
+368bf6f 488b5228 mov rdx, qword ptr [rdx + 0x28]
+368bf73 4839c2 cmp rdx, rax
+368bf76 be00000000 mov esi, 0
+368bf7b 480f43f0 cmovae rsi, rax
+368bf7f 4829f2 sub rdx, rsi
+368bf82 4889c7 mov rdi, rax
+368bf85 4829d7 sub rdi, rdx
+368bf88 4889ce mov rsi, rcx
+368bf8b 4829fe sub rsi, rdi
+368bf8e 770e ja 0x368bf9e
+368bf90 4801d1 add rcx, rdx
+368bf93 4889c8 mov rax, rcx
+368bf96 eb04 jmp 0x368bf9c
+368bf98 31d2 xor edx, edx
+368bf9a 31c0 xor eax, eax
+368bf9c 31f6 xor esi, esi
+368bf9e 488b4c2410 mov rcx, qword ptr [rsp + 0x10]
+368bfa3 488b4920 mov rcx, qword ptr [rcx + 0x20]
+368bfa7 488d3c52 lea rdi, [rdx + rdx*2]
+368bfab 48c1e704 shl rdi, 4
+368bfaf 4801cf add rdi, rcx
+368bfb2 488d0440 lea rax, [rax + rax*2]
+368bfb6 48c1e004 shl rax, 4
+368bfba 4801c8 add rax, rcx
+368bfbd 488d1476 lea rdx, [rsi + rsi*2]
+368bfc1 48c1e204 shl rdx, 4
+368bfc5 4801ca add rdx, rcx
+368c012 488d7c2440 lea rdi, [rsp + 0x40]
+368c017 488d351acbdd02 lea rsi, [rip + 0x2ddcb1a]
+368c01e e82d68cc00 call 0x4352850
+368c023 483d97080000 cmp rax, 0x897
+368c029 0f8792faffff ja 0x368bac1
+4352909 488d4830 lea rcx, [rax + 0x30]
+4352943 807a2000 cmp byte ptr [rdx + 0x20], 0
+435295b 7533 jne 0x4352990
+4352990 488b4a18 mov rcx, qword ptr [rdx + 0x18]
+4352994 4885c9 test rcx, rcx
+4352997 7429 je 0x43529c2
+4352999 488b7210 mov rsi, qword ptr [rdx + 0x10]
+435299d 4c39f6 cmp rsi, r14
+43529a0 bf00000000 mov edi, 0
+43529a5 490f43fe cmovae rdi, r14
+43529a9 4829fe sub rsi, rdi
+43529ac 4c89f7 mov rdi, r14
+43529af 4829f7 sub rdi, rsi
+43529b2 4989c9 mov r9, rcx
+43529b5 4929f9 sub r9, rdi
+43529b8 7710 ja 0x43529ca
+43529ba 4801f1 add rcx, rsi
+43529bd 4989ce mov r14, rcx
+43529c0 eb05 jmp 0x43529c7
+43529c2 31f6 xor esi, esi
+43529c4 4531f6 xor r14d, r14d
+43529c7 4531c9 xor r9d, r9d
+43529ca 488b5208 mov rdx, qword ptr [rdx + 8]
+43529ce 4889f7 mov rdi, rsi
+43529d1 48c1e706 shl rdi, 6
+43529d5 4801d7 add rdi, rdx
+43529d8 4c89f1 mov rcx, r14
+43529db 48c1e106 shl rcx, 6
+43529df 4801d1 add rcx, rdx
+43529e2 4d89c8 mov r8, r9
+43529e5 49c1e006 shl r8, 6
+43529e9 4901d0 add r8, rdx
+43529ec 4929f6 sub r14, rsi
+43529ef 4d01ce add r14, r9
+4352ab6 e8b5fc1f00 call 0x4552770
+4352abe 0f94c0 sete al
+4352ac4 4801c3 add rbx, rax
+4352b4e e81daa26ff call 0x35bd570
+0x368bf7b nonempty spans 408
+0x368bf7b 480f42f0 rejected noncanonical start (1, 0, 1, -1)
+0x43529a5 nonempty spans 408
+0x43529a5 490f42fe rejected noncanonical start (1, 0, 1, -1)
+src/node115-staking-projection/src/profiles/vote/store/count.rs 88a5d7da38ab904cf24cabdde7f369d94270e44d98b01eb1ff4bbd40394d6e84
+src/node115-staking-projection/tests/pending_heads.rs e01fabea3428dafa0700b0ef373962adc84eb858e1adf0cc28f48fa30fe9d7c6
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test -j2 --locked --offline --manifest-path src/node115-staking-projection/Cargo.toml
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test pending_ring_spans ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

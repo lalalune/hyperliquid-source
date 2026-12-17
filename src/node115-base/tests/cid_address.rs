@@ -43,3 +43,39 @@ fn row_failure_preserves_the_existing_key_order() {
     assert_eq!(cache.key_for(name).path, Path::Hit);
     assert_eq!(cache.key_for(later).path, Path::MissInserted);
 }
+
+#[test]
+fn address_errors_follow_byte_width_then_boundary_then_padding() {
+    let zeros = "0".repeat(40);
+    for prefix in ["", "0x"] {
+        for len in [0, 1, 38, 39] {
+            assert_eq!(
+                parse_address20(&format!("{prefix}{}", &zeros[..len])),
+                Err("string too short to be Address")
+            );
+        }
+        for ch in ['\u{80}', 'ÿ', '€', '🦀'] {
+            for inside in 1..ch.len_utf8() {
+                // Even bad padding must lose to a split inside a code point.
+                let tail = &zeros[ch.len_utf8() - inside..];
+                for pad in ["0", "1"] {
+                    let text = format!("{prefix}{pad}{ch}{tail}");
+                    assert_eq!(parse_address20(&text), Err("invalid Address"));
+                }
+            }
+            assert_eq!(
+                parse_address20(&format!("{prefix}{ch}{zeros}")),
+                Err("leading characters of Address string must be '0'")
+            );
+            let aligned = format!("{prefix}0{ch}{}", &zeros[ch.len_utf8()..]);
+            assert_eq!(parse_address20(&aligned), Err("invalid hex nibble"));
+        }
+    }
+}
+
+#[test]
+fn cid_row_retains_the_boundary_error() {
+    let text = format!("0xé{}", "0".repeat(39));
+    let err = build_address_rows(&mut KeyCache::new(), [("row", text.as_str())]).unwrap_err();
+    assert_eq!((err.index, err.source), (0, "invalid Address"));
+}
