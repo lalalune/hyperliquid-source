@@ -1,0 +1,52 @@
+# RE-001 #3929 · Partial: JSON readers of vendored-crates part 5
+
+Target: Linux x86-64 node #115,
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Question: which of the 215 functions (427,716 bytes) in [scope.tsv](scope.tsv) follow from
+serde 1.0.229, serde_json 1.0.154 and the record types already recovered in other packets?
+
+## Result
+
+**51 functions, 45,573 bytes match** (41,274 bytes raw-equal), from 29 compiled bodies. The rest of the list is open.
+The functions are in [census.json](census.json), the compiled bodies in [bodies.bin](bodies.bin).
+
+## What made them match
+
+* `SeqAccess::next_element::<T>` stays a separate function when `T` is read by the reader of its real parent. In a first
+  build that read the records only from lists, pairs and maps, LLVM inlined it. The harness therefore also
+  reads one nested record, `Parts` in [access.rs](harness/l/src/access.rs), that holds each record.
+* The target inlines `BTreeMap::drop` of an `L1Map` into readers such as `TwapTracker`, `Half` and `UniqueKeyState`, and
+  calls a separate `IntoIter::drop`. The harness gives the same code once something else also iterates these maps
+  by value. Feature `walk` adds that use for every map. Which #115 function does so is not established.
+* `UsdcNtlScaleSerde` has two elements: a float and an unsigned integer.
+* `OrderCore.sz` (key `S` or `sz`) is an optional size. The target initialises its slot to tag 2, "not read", and
+  reads it with `Option<T>::deserialize`. The earlier harnesses declared a plain size with a default.
+  With the option, the 184-byte record and the functions that move it match. The
+  `OrderCore` reader itself (0x1eb2650, 7,590 bytes) is still 2 bytes longer in the harness and is not registered.
+
+## Observed, inferred, unknown
+
+* Observed: equal length and equal bytes outside relocation fields for every registered function. Called
+  functions are unwind-table starts. Strings, constants, jump tables and relocated data are compared.
+* Inferred: the record types. They come from the packets named below. `Parts`, its field names and its field order are ours.
+* The compiler shares one body between readers with equal layout, so a symbol in the census does not name the record.
+* Not checked: that each called function is the matching reader of the named record, LSDA contents, vtable entries.
+* Relocation fields are masked. Their values were not produced by a link. No gate changes.
+
+## Sources
+
+The harness extends [the JSON trackers packet](../RE-010-alt-trading-state-json-trackers-and-value/README.md) with the modules
+of [the spot packet](../RE-008-alt-spot-evm-outcome/README.md). All crates are vendored in this repository.
+The comparison code is imported from [the trading-state packet](../RE-010-alt-trading-state-json-decoders/README.md).
+
+## Reproduce
+
+```sh
+p=research/work-items/RE-001-node115-vendored-p05-json-access
+d=$(mktemp -d); bash $p/build.sh $d
+python3 -B $p/census.py --verify --rebuild $d/release/deps
+python3 -B -m unittest tests/test_vendored_p05_json_access_115.py
+(cd $p && sha256sum -c MANIFEST.sha256)
+```
+
+[offline.log](offline.log) holds the output of these commands. No captured code was run.
