@@ -8,7 +8,9 @@ import re
 from struct import pack, unpack_from
 import sys
 
-assert __debug__
+if not __debug__:
+    raise SystemExit("Assertions required")
+
 T = (0x2772fb0, 0x36cd3f0, 0x5616890)
 msg = b'tuple struct FeeRateMapSerde'
 image = Path('artifacts/node/115/hl-node').read_bytes()

@@ -4,6 +4,9 @@ import struct
 import subprocess
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit("Assertions required")
+
 node = Path("artifacts/node/115/hl-node")
 data = node.read_bytes()
 digest = hashlib.sha256(data).hexdigest()

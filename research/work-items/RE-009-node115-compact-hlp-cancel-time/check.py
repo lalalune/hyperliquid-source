@@ -1,6 +1,9 @@
 """RE-009 slot 15. Compare the pinned visitor arithmetic to Euclidean days."""
 from struct import pack
 
+if not __debug__:
+    raise SystemExit("Assertions required")
+
 
 def days(year):
     # ELF VA 0x141b202..0x141b271, excluding additive ordinal.
