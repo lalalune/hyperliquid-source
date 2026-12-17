@@ -65,7 +65,7 @@ fn rejection_sampling_and_reshuffle_precede_every_pop() {
 #[test]
 fn append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap() {
     let mut cfg = config(vec![A, B]);
-    cfg.n_gossip_peers = 1;
+    cfg.n_gossip_peers = Some(1);
     cfg.reserved_peer_ips = [C].into();
     let mut search = NvStreamCandidates::new(&cfg);
     let first = fail(

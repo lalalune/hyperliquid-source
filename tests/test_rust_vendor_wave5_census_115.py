@@ -107,7 +107,35 @@ class RustVendorWave5Census115Tests(unittest.TestCase):
             for w in bw['windows']
             if w['target'] == 'node115' and not w['id'].startswith(self.mod.WINDOW_PREFIX)
         ]
-        other.extend(self.mod.collect_peer_intervals())
+        peers = self.mod.collect_peer_intervals()
+        # RE-006 separately compiled this allocator method and recorded
+        # its destinations. It has no second owner in the registry.
+        p = PACKET.parent / 'RE-006-node115-btree-helper-byte-matches' / 'records.json'
+        peer = json.loads(p.read_bytes())
+        self.assertEqual(peer['target_sha256'], bw['targets']['node115']['sha256'])
+        start = 0x1cc54f0
+        row, = [w for w in bw['windows'] if w['target'] == 'node115' and w['start'] == start]
+        self.assertEqual(row['id'], 'node115-rust-vendor-w5-rust-alloc-1cc54f0')
+        original, = [w for w in self.census['records'] if w['start'] == start]
+        dup, = [w for w in peer['windows'] if int(w['start'], 16) == start]
+        self.assertEqual(dup['compiled_symbol'].split('17h')[0], original['symbol'].split('17h')[0])
+        self.assertEqual(int(dup['end'], 16), row['end'])
+        self.assertEqual((dup['size'], dup['relocations'], dup['masked_bytes']), (895, 15, 60))
+        self.assertEqual(dup['sha256'], row['target_body_sha256'])
+        link = row['source']
+        off = link['offset']
+        body = (ROOT / link['path']).read_bytes()[off:off+dup['size']]
+        self.assertEqual(hashlib.sha256(body).hexdigest(), dup['sha256'])
+        self.assertEqual(len(original['relocations']), dup['relocations'])
+        destinations = set()
+        for field in original['relocations']:
+            i = field['offset']
+            disp = int.from_bytes(body[i:i + 4], 'little', signed=True)
+            destinations.add(hex(start + i + disp - field['addend']))
+        self.assertEqual(destinations, set(dup['resolved_targets']))
+        self.assertEqual(peers.count((start, row['end'])), 1)
+        peers.remove((start, row['end']))
+        other.extend(peers)
         merged, starts = self.mod._build_merged(other)
         for rec in self.census['records']:
             self.assertFalse(

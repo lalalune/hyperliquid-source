@@ -55,8 +55,8 @@ impl NvStreamCandidates {
 
     pub fn new(config: &GossipConfigInner) -> Self {
         Self {
-            roots: config.root_node_ips.clone(),
-            queue: config.root_node_ips.iter().copied().collect(),
+            roots: config.root_ips().collect(),
+            queue: config.root_ips().collect(),
             chain: config.chain,
             greeting: TcpGreeting {
                 send_abci: false,

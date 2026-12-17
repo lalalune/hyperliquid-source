@@ -59,7 +59,7 @@ fn gossip_file_reload_gates_the_parser_and_preserves_the_last_success() {
     assert_eq!(loader.current(), &initial);
 
     let mut replacement = initial;
-    replacement.n_gossip_peers += 1;
+    replacement.n_gossip_peers = Some(9);
     assert!(
         loader
             .try_reload_from_path(&link, |_| Ok(replacement.clone()))

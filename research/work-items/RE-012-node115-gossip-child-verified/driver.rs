@@ -20,7 +20,7 @@ fn main() {
     let mut out = io::stdout().lock();
     let mut config =
         GossipConfigInner::default_for_chain(Chain::Local, vec![Ipv4Addr::LOCALHOST]).unwrap();
-    config.n_gossip_peers = 100;
+    config.n_gossip_peers = Some(100);
     for row in io::stdin().lock().lines() {
         let row = row.unwrap();
         let mut parts = row.split_ascii_whitespace();
