@@ -89,3 +89,77 @@ mod tests {
         );
     }
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UpdateError {
+    InvalidImage,
+    NeedsRoot,
+    NeedsSplit,
+}
+
+/// Physical tree arm of 0x3cd9410, for valid disjoint rebased allocations.
+/// Returns the old 64-byte position on a hit and None for the vacant marker.
+/// Leaves the image untouched when allocation or splitting would be needed.
+/// This layer updates the tree length only, independent of the active count.
+pub fn upsert(
+    image: &mut [u8],
+    header: usize,
+    key: u64,
+    row: [u8; 64],
+) -> Result<Option<[u8; 64]>, UpdateError> {
+    use UpdateError::*;
+    match search(image, header, key).ok_or(InvalidImage)? {
+        Entry::NoRoot => Err(NeedsRoot),
+        Entry::Occupied { node, slot, .. } => {
+            let offset = node + slot * 64;
+            let target = image[offset..]
+                .first_chunk_mut::<64>()
+                .ok_or(InvalidImage)?;
+            Ok(Some(std::mem::replace(target, row)))
+        }
+        Entry::Vacant { leaf, slot } => {
+            let total = word(&image[header..], 16).ok_or(InvalidImage)?;
+            let data = image[leaf..]
+                .first_chunk_mut::<CHILDREN>()
+                .ok_or(InvalidImage)?;
+            let n = length(data).ok_or(InvalidImage)?;
+            if n == CAPACITY {
+                return Err(NeedsSplit);
+            }
+            let k = KEYS + slot * 8;
+            data.copy_within(k..KEYS + n * 8, k + 8);
+            data[k..k + 8].copy_from_slice(&key.to_le_bytes());
+            let pos = slot * 64;
+            data.copy_within(pos..n * 64, pos + 64);
+            data[pos..pos + 64].copy_from_slice(&row);
+            data[COUNT..COUNT + 2].copy_from_slice(&((n + 1) as u16).to_le_bytes());
+            image[header + 16..header + 24].copy_from_slice(&total.wrapping_add(1).to_le_bytes());
+            Ok(None)
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn full_leaf_still_permits_replacement() {
+    let mut image = [0; 1024];
+    assert_eq!(
+        upsert(&mut image, 8, 7, [1; 64]),
+        Err(UpdateError::NeedsRoot)
+    );
+    image[8] = 64;
+    image[24] = 11;
+    image[64 + COUNT] = 11;
+    for i in 0..11 {
+        image[64 + KEYS + i * 8] = i as u8;
+    }
+    let before = image;
+    assert_eq!(
+        upsert(&mut image, 8, 11, [1; 64]),
+        Err(UpdateError::NeedsSplit)
+    );
+    assert_eq!(image, before);
+    assert_eq!(upsert(&mut image, 8, 10, [1; 64]), Ok(Some([0; 64])));
+    assert_eq!(image[24], 11);
+    assert_eq!(&image[704..768], &[1; 64]);
+}
