@@ -58,3 +58,8 @@ CARGO_TARGET_DIR="$build/$h" RUSTFLAGS="-C save-temps" cargo +1.95.0 build \
     --target x86_64-unknown-linux-gnu
 python3 -B "$d/rebuild.py" "$build"
 ```
+
+
+## Registry note (audit, landing)
+
+Main registered seven of these twelve FDE extents in `research/byte-windows/dep-vendored-crates-06.json` (Wave 14, 5331b798ae) before this packet landed: 0x2b95970, 0x432dae0, 0x4334ac0, 0x4334b30, 0x546b310, 0x546b380 and 0x5ae5820. To keep the registry free of overlaps, those seven `node115-revm-raw-*` entries (581 B) were dropped at merge. This packet registers the other five and adds no credit for the seven, which are already registered.
