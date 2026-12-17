@@ -746,8 +746,15 @@ impl Planned {
                 let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let (spot, native) = (&*state.staking.spot, state.staking.native_token);
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
-                usd::send(&mut dex.clearinghouse, spot, state.usd_sends, native, (signer, unpaid), &request)?
-                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+                match usd::send(&mut dex.clearinghouse, spot, state.usd_sends, native, (signer, unpaid), &request)? {
+                    Err(tag) => ActionResult::Rejected(tag),
+                    Ok(0) => ActionResult::Applied,
+                    Ok(fee) => {
+                        state.venue.pay_fee(fee, state.l1_validators.epoch().as_ref())?;
+                        state.l1_validators.unpaid.remove(&signer);
+                        ActionResult::Applied
+                    }
+                }
             }
             Step::SpotSend(request) => {
                 let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
