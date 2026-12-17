@@ -25451,6 +25451,24 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-retired-37c1f00",
+      "component": "staking",
+      "target": "node115",
+      "label": "Protected retirement owner conflict (0x37c1f00)",
+      "start": 58466048,
+      "end": 58466538,
+      "target_body_sha256": "a744c2a903e42de532e83db53c3b44a76454404c287449fa794d203428dce203",
+      "source": {
+        "path": "research/work-items/RE-008-staking-retired-37c1f00/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "a744c2a903e42de532e83db53c3b44a76454404c287449fa794d203428dce203"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Complete #115 FDE and rustc 1.95.0 section, two fields placed from alloc peer and memcmp GOT",
+      "evidence": "research/work-items/RE-008-staking-retired-37c1f00/census.json"
     }
   ]
 }
