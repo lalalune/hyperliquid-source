@@ -1,8 +1,8 @@
-//! Incremental staking discount at #115 0x3c154d0. The discount selected by
-//! the first address is reduced by the second address's own discount, then
-//! scaled by the second address's fee scale. A nonzero market byte has no
-//! result.
-use super::referral_volume::TokenVolumes;
+//! Differences between two addresses' staking discounts at #115 0x3c154d0
+//! and 0x3c15810. The discount selected by the first address is reduced by
+//! the second address's own discount and scaled by the second address's fee
+//! scale. The two callers differ in their volume cutoff and spot behavior.
+use super::referral_volume::{Rows, TokenVolumes};
 use super::volume_fold::report_overflow;
 use std::collections::HashMap;
 
@@ -52,7 +52,10 @@ pub struct StakeTracker {
     before: [u64; 6],
     /// Ascending (minimum stake, discount) rows.
     pub tiers: Vec<(f64, f64)>,
-    between: [u64; 13],
+    between: [u64; 9],
+    /// Returned unscaled for a nonzero market byte by `referrer_fraction`.
+    pub spot_fraction: f64,
+    after: [u64; 3],
     pub users: HashMap<Address, StakeUser>,
 }
 
@@ -67,22 +70,17 @@ struct Activity {
     scale: f64,
 }
 
-impl StakeUser {
-    /// The caller discards this total. Its carry report is still observable.
-    /// Folding, rather than a loop, fixes the register holding the row.
-    fn volume(&self) -> u64 {
-        self.volumes
-            .entries_by_call()
-            .fold(0u64, |volume, (_, value)| {
-                match volume.checked_add(value.cumulative) {
-                    Some(sum) => sum,
-                    None => {
-                        report_overflow(0);
-                        volume.saturating_add(value.cumulative)
-                    }
-                }
-            })
-    }
+/// Summing with a fold, rather than a loop, fixes the register holding the row.
+fn total(rows: Rows<'_>) -> u64 {
+    rows.fold(0u64, |volume, (_, value)| {
+        match volume.checked_add(value.cumulative) {
+            Some(sum) => sum,
+            None => {
+                report_overflow(0);
+                volume.saturating_add(value.cumulative)
+            }
+        }
+    })
 }
 
 impl StakeTracker {
@@ -109,7 +107,7 @@ impl StakeTracker {
         }
     }
 
-    fn activity(&self, address: &Address) -> Activity {
+    fn activity(&self, address: &Address, volume: impl FnOnce(&TokenVolumes) -> u64) -> Activity {
         let Some(user) = lookup(&self.users, address) else {
             return Activity {
                 volume: 0,
@@ -117,7 +115,7 @@ impl StakeTracker {
                 scale: 1.0,
             };
         };
-        let volume = user.volume();
+        let volume = volume(&user.volumes);
         let (staked, scale) = match &user.state {
             Some(s) => (s.staked, s.scale),
             None => (0.0, 1.0),
@@ -132,6 +130,7 @@ impl StakeTracker {
     fn user_discount(&self, address: &Address) -> f64 {
         self.discount(self.staked(address))
     }
+
     /// #115 0x3c154d0. None when the market byte is nonzero or the first
     /// address has no discount. Otherwise a nonnegative scaled difference.
     pub fn incremental_discount(
@@ -147,10 +146,29 @@ impl StakeTracker {
         if discount == 0.0 {
             return None;
         }
-        let activity = self.activity(user);
+        // The total is discarded. Its carry report is still observable.
+        let activity = self.activity(user, |v| total(v.entries_by_call()));
         let _ = activity.volume;
         let own = self.discount(activity.staked);
         Some(activity.scale * (discount - own).max(0.0))
+    }
+
+    /// #115 0x3c15810. Zero once the second address's ledger total reaches
+    /// the cutoff, on either market.
+    pub fn referrer_fraction(&self, referrer: &Address, user: &Address, market: u8) -> f64 {
+        let activity = self.activity(user, |v| total(v.entries_in_place()));
+        if activity.volume >= 100_000_000_000 {
+            return 0.0;
+        }
+        if market != 0 {
+            return self.spot_fraction;
+        }
+        let discount = self.user_discount(referrer);
+        if discount > 0.0 {
+            (activity.scale * (discount - self.discount(activity.staked))).max(0.0)
+        } else {
+            0.0
+        }
     }
 }
 
@@ -181,6 +199,7 @@ mod tests {
     #[test]
     fn offsets() {
         assert_eq!(offset_of!(StakeTracker, tiers), 0x30);
+        assert_eq!(offset_of!(StakeTracker, spot_fraction), 0x90);
         assert_eq!(offset_of!(StakeTracker, users), 0xb0);
         assert_eq!(offset_of!(StakeUser, volumes), 0xa0);
         assert_eq!(8 + offset_of!(StakeState, staked), 0x28);
@@ -240,9 +259,54 @@ mod tests {
         ] {
             let mut t = tracker(Some(StakeState::new(100.0, 1.0)), None);
             let user = StakeUser::new(Some(StakeState::new(10.0, 2.0)), volumes);
-            assert_eq!(user.volume(), u64::MAX);
+            assert_eq!(total(user.volumes.entries_in_place()), u64::MAX);
             t.users.insert(B, user);
             assert_eq!(t.incremental_discount(&A, &B, 0), Some(2.0 * (0.1 - 0.05)));
+        }
+    }
+
+    #[test]
+    fn fraction_cutoff_precedes_market_selection() {
+        for (sum, open) in [
+            (99_999_999_999, true),
+            (100_000_000_000, false),
+            (100_000_000_001, false),
+            (u64::MAX, false),
+        ] {
+            let rows = [(1, sum - 1), (2, 1)].map(|(k, v)| (k, TokenVolume::new(v)));
+            for volumes in [
+                TokenVolumes::Deque(VecDeque::from(rows)),
+                TokenVolumes::Tree(BTreeMap::from(rows)),
+            ] {
+                let mut t = tracker(Some(StakeState::new(100.0, 1.0)), None);
+                t.spot_fraction = 0.3;
+                let user = StakeUser::new(Some(StakeState::new(10.0, 2.0)), volumes);
+                t.users.insert(B, user);
+                let perp = 2.0 * (0.1 - 0.05);
+                assert_eq!(
+                    t.referrer_fraction(&A, &B, 0),
+                    if open { perp } else { 0.0 }
+                );
+                assert_eq!(t.referrer_fraction(&A, &B, 1), if open { 0.3 } else { 0.0 });
+            }
+        }
+    }
+
+    #[test]
+    fn fraction_defaults_and_nonpositive_discounts() {
+        let mut t = tracker(Some(StakeState::new(100.0, 0.25)), None);
+        t.spot_fraction = -1.0;
+        assert_eq!(t.referrer_fraction(&A, &[3; 20], 0), 0.1);
+        assert_eq!(t.referrer_fraction(&[3; 20], &[4; 20], 255), -1.0);
+        assert_eq!(t.referrer_fraction(&[3; 20], &A, 0), 0.0);
+        for byte in [0xfe, 0xff] {
+            t.users
+                .insert([byte; 20], row(Some(StakeState::new(1e9, 1.0))));
+            assert_eq!(t.referrer_fraction(&[byte; 20], &B, 0), 0.0);
+        }
+        for discount in [-0.5, f64::NAN] {
+            t.tiers = vec![(0.0, discount)];
+            assert_eq!(t.referrer_fraction(&A, &B, 0), 0.0);
         }
     }
 }

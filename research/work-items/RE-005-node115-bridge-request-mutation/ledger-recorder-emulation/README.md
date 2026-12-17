@@ -67,7 +67,8 @@ memcpy GLOB_DAT relocation, f64 0.1 at `0x4593e0` and the 12-byte constant
 at `0x4679d0` (262142-12-31 23:59:59.999999999, chrono's maximum). It then
 derives `oracle.tsv`: 140 rows, the 7 delta rows times 20 recorder states,
 with 0 halts. No row writes any recorder-state byte except the three
-vector words.
+vector words. It also derives `clock_sweep.tsv` (653 rows, described after
+the clock rows below).
 
 Collector `0x51fb310` (RDI self, RSI users, RDX time, RCX hash, R8 delta):
 
@@ -125,6 +126,53 @@ columns of `event_line_shift` and `buffer_room_shift` to equal those of
 their byte-0 counterparts, and `block_line_shift_0x80` to equal
 `block_line_shift`.
 
+Clock sweep (`clock_sweep.tsv`, added as a review fix). The 8 rows above
+did not pin the shift's boundaries. Each has a clock-2 sub-second of 0.95 s
+or more, or a leap second, and only one year rollover. Seven one-token
+mutants of `shifted_local_time` passed the test. The sweep reruns the
+`decide` row in the `block_line_shift` state, with clock 2 replaced by 653
+readings, through the same interpreted collector, recorder and chrono
+helpers. `verify.py` requires every sweep row to match the base row except
+`local_time`: the same two clock reads, event sequence, block number, block
+time and record lanes. The readings are:
+- `subsec`: 136 rows. The dates are 2026-07-01 (ordinal 182) and
+  2026-12-31, at 06:30:15, 06:30:59, 23:59:58 and 23:59:59. There are 17
+  sub-seconds: 0, 1, 0.123456789, 0.5, 0.899999999, 0.9, 0.900000001,
+  0.987654321, 0.999999999, 1.0, 1.000000001, 1.5, 1.899999999, 1.9,
+  1.900000001, 1.95 and 1.999999999 (in 1e9 ns).
+- `year_class`: 497 rows. These are the last day of every year 2000..2399,
+  plus day 365 of each of the 97 leap years, at 23:59:59.95. Together they
+  cover all 400 year classes that chrono's flag table distinguishes.
+- `limit`: 20 rows. They are years 1, 0, -1, -100, -101, -400, -401, 1699,
+  1899 and 1999, the last day of 262141, the last two days of 262142 at
+  several sub-seconds, and -262143.
+
+Native results (observations): 0.9e9 carries into the next second, while
+0.899999999 gives 0.999999999. Exactly 1e9 is a leap second and gives
+1.1e9 in the same second. 1.899999999e9 gives 1.999999999e9. 1.9e9 and
+above leave the leap second: 2026-12-31 23:59:59 + 1.9e9 gives
+`1b60fd000000000000000000`, 2027-01-01 00:00:00. 2099-12-31 gives 2100
+with common-year flags (`1b800601…`). 2100-12-31 (day 365, common) gives
+2101 (`1ca00601…`). 2028 day 365 gives day 366, and day 366 gives 2029.
+262141-12-31 gives 262142-01-01 (word `0x7fffc01e`). 262142-12-31 at
+23:59:59.95, or with 1.95e9 ns, saturates to `0x4679d0`. At 1.5e9 ns it
+stays at 23:59:59 + 1.6e9 ns. The 400 flag bytes of chrono's
+`YEAR_TO_FLAGS` at `0x46be3b` are read by `0x16290d0` at `0x1629270`.
+`verify.py` checks that they equal the flags `date_word` computes for
+1 January of each class: 303 common years and 97 leap years.
+
+Sweep byte controls. Each patches the binary and must change the sweep:
+
+| Control | Patch | Sweep rows changed |
+|---|---|---|
+| leap-second test `cmp esi, 1e9+1` | `0x162a9cb` 0x00 to 0x01 | 8 (first: 06:30:15 + 1e9) |
+| leave bound `setl` to `setle` | `0x162a9e9` 0x9c to 0x9e | 8 (first: + 1.9e9) |
+| carry bound `cmp esi, 1e9` | `0x162aa27/8` 0xff,0xc9 to 0x00,0xca | 16 (first: 0.9e9) |
+| carry `jbe` to `jb` | `0x162aa2b` 0x76 to 0x72 | 8 (first: 0.899999999) |
+| day-366 flag from bit 2 | `0x16290f4` 0x1c to 0x1d | 143 |
+| last year 262141 | `0x162925b` 0x01 to 0x02 | 1 (262141-12-31) |
+| `YEAR_TO_FLAGS[100]` marked leap | data `0x46be9f` 0x0b to 0x03 | 2 (1699 and 2099 rollovers) |
+
 Byte controls (each patch must change the oracle):
 
 | Control | Patch | Rows changed |
@@ -152,16 +200,19 @@ python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-record
 (cd research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-emulation && sha256sum -c MANIFEST.sha256)
 ~~~
 
-Pass `--write` to `verify.py` to regenerate `oracle.tsv` and `records.json`.
+Pass `--write` to `verify.py` to regenerate `oracle.tsv`, `clock_sweep.tsv`
+and `records.json`. `verify.py` takes about 40 s.
 
 ## Evidence
 
 - Change types: non-ui
-- Test results: `verify.py` PASS with 9/9 byte controls. The oracle test
-  passes in debug and release, and the oracle test alone kills 14/14 Rust
-  mutants. See `offline.log`.
-- Proof of change: the packet (added in `bb5875348`, extended here with
-  the day-366 and leap-second rows), `RecordingLedger` and
+- Test results: `verify.py` PASS with 9/9 byte controls and 7/7 sweep
+  controls. The oracle test passes in debug and release. The oracle test
+  alone kills 22/22 Rust mutants. Before the sweep, 7 of them survived:
+  B1-B5 and M1-M4 of the round-1 review. See `offline.log`.
+- Proof of change: the packet (added in `bb5875348`, extended in
+  `17950ed71` with the day-366 and leap-second rows, and here with the
+  clock sweep), `RecordingLedger` and
   `src/bridge/tests/ledger_recorder_emulated.rs`.
 - Runtime logs: static interpretation only. There was no captured
   execution, networking, keys or datasets.
@@ -199,12 +250,16 @@ oracle's output columns:
 
 Results:
 - 140/140 rows are equal.
-- A second test checks the 8 shifted `local_time` rows.
+- A second test checks the 8 shifted `local_time` rows and all 653 sweep
+  rows. Each sweep row's whole block line must equal the base row's line
+  with the native `local_time`.
 - A composed test runs `vote_eth_finalized_withdrawal` on the `decide` row
   of `0x54f2840` with an event-line `RecordingLedger`. The writer receives
   exactly the oracle's sink lanes.
-- `rust_mutants.py` applies 14 mutants and runs only this test. All 14 are
-  killed.
+- `rust_mutants.py` applies 22 mutants and runs only this test. All 22 are
+  killed. The 8 boundary mutants added in the review fix each name the
+  native instruction or table their boundary corresponds to, and only the
+  sweep kills 7 of them.
 
 ## Results and limitations
 
@@ -214,14 +269,17 @@ The metrics:
 - 7/7 delta rows
 - 7/7 serializer keys bound to their field offsets
 - 9/9 byte controls detected
+- 653/653 sweep rows derived on the base path, 7/7 sweep controls detected
+- 400/400 `YEAR_TO_FLAGS` bytes equal to the modelled flags
 - 1 local decode (`0x15eda7e`)
-- 140/140 rows match `RecordingLedger`
-- 14/14 Rust mutants killed
+- 140/140 rows and 653/653 sweep rows match `RecordingLedger`
+- 22/22 Rust mutants killed
 
 This is interpretation of target bytes under stubbed callees. It is not
 native execution and not binary equivalence. These remain open:
 - the line writers' file handling and the JSON shape of `inner`/`events`
-- the clock itself
+- the clock itself, and whether it can return a leap second (the sweep's
+  leap-second readings come from the stub)
 - what writes the recorder state at state `+0xf58..+0x1329`, and which
   configuration chooses each mode
 - whether the buffered records are drained elsewhere

@@ -1,4 +1,4 @@
-"""Rebuild #115 0x3c154d0 offline and compare every byte outside its relocations."""
+"""Rebuild #115 0x3c154d0 and 0x3c15810 offline and compare every byte outside relocations."""
 import json
 from pathlib import Path
 import struct
@@ -14,30 +14,31 @@ from elf_index import sections
 from fde_extents import fde_extents
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-START, END = 0x3c154d0, 0x3c15802
 RING, RING_END = 0x4561f70, 0x4561fd6
 SOURCES = ['src/node115-fees/src/stake_delta.rs', 'src/node115-fees/src/referral_volume.rs']
 FLAGS = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', '-Coverflow-checks=on',
-         '--crate-type=lib', '--crate-name=fees_probe', '--emit=obj', '-Ccodegen-units=16',
-         '-Cllvm-args=-import-instr-limit=40']
+         '--crate-type=lib', '--crate-name=fees_probe', '--emit=obj', '-Ccodegen-units=2']
 # offset, RELA kind, linked address, symbol label, constant size (0 for code and Location)
-BINDINGS = [
-    (0x2a, 2, 0x453b70, '.rodata.cst16', 16),
-    (0x4e, 2, 0x455bb0, '.rodata.cst16', 16),
-    (0x56, 2, 0x4543c0, '.rodata.cst16', 16),
-    (0x77, 4, 0x4716f00, 'stake_delta6lookup17h', 0),
-    (0x119, 4, 0x4716f00, 'stake_delta6lookup17h', 0),
-    (0x121, 2, 0x4592b0, '.rodata.cst8', 8),
-    (0x1a2, 4, 0x4561f70, 'vec_deque21VecDeque$LT$T$C$A$GT$4iter17h', 0),
-    (0x1aa, 2, 0x4592b0, '.rodata.cst8', 8),
-    (0x254, 4, 0x37c6220, 'btree..map..Iter', 0),
-    (0x25c, 2, 0x4592b0, '.rodata.cst8', 8),
-    (0x289, 2, 0x646e990, '.data.rel.ro.', 0),
-    (0x28f, 9, 0x64e4ea8, 'report_overflow17h', 0),
-    (0x297, 2, 0x4592b0, '.rodata.cst8', 8),
+ONE, FF, FE_HEAD, FE_TAIL = [(va, '.rodata.cst%d' % n, n) for va, n in
+                             [(0x4592b0, 8), (0x453b70, 16), (0x4543c0, 16), (0x455bb0, 16)]]
+LOOKUP = (0x4716f00, 'stake_delta6lookup17h', 0)
+TREE = (0x37c6220, 'tree_next17h', 0)
+LOCATION = (0x646e990, '.data.rel.ro.', 0)
+REPORT = (0x64e4ea8, 'report_overflow17h', 0)
+FUNCTIONS = [
+    dict(start=0x3c154d0, end=0x3c15802, label='20incremental_discount17h', slot=0x64e9638,
+         callers={0x3c160c5: 0x3c15ba0, 0x3c16d3f: 0x3c16680},
+         bindings=[(0x2a, 2, *FF), (0x4e, 2, *FE_TAIL), (0x56, 2, *FE_HEAD), (0x77, 4, *LOOKUP),
+                   (0x119, 4, *LOOKUP), (0x121, 2, *ONE), (0x1a2, 4, RING, 'vec_deque21VecDeque$LT$T$C$A$GT$4iter17h', 0),
+                   (0x1aa, 2, *ONE), (0x254, 4, *TREE), (0x25c, 2, *ONE), (0x289, 2, *LOCATION),
+                   (0x28f, 9, *REPORT), (0x297, 2, *ONE)]),
+    dict(start=0x3c15810, end=0x3c15b93, label='17referrer_fraction17h', slot=0x64e9640,
+         callers={0x3c16362: 0x3c15ba0, 0x3c1708a: 0x3c16680},
+         bindings=[(0x21, 4, *LOOKUP), (0x79, 2, *ONE), (0x184, 4, *TREE), (0x1ba, 2, *LOCATION),
+                   (0x1c0, 9, *REPORT), (0x1f6, 2, *ONE), (0x24a, 2, *FF), (0x274, 2, *FE_TAIL),
+                   (0x27c, 2, *FE_HEAD), (0x2a5, 4, *LOOKUP)]),
 ]
-CALLERS = {0x3c160c5: 0x3c15ba0, 0x3c16d3f: 0x3c16680}
-SLOTS = {0x64e9638: START, 0x64e4ea8: 0x4524e40, 0x646e990: 0x43df4b}
+SLOTS = {0x64e9638: 0x3c154d0, 0x64e9640: 0x3c15810, 0x64e4ea8: 0x4524e40, 0x646e990: 0x43df4b}
 
 
 def build():
@@ -46,7 +47,7 @@ def build():
         return [f.read_bytes() for f in sorted(Path(out).glob('*.o'))]
 
 
-def extract(obj, read):
+def extract(obj, read, function):
     secs = sections(obj)
     content = [b'' if s['type'] == 8 else obj[s['offset']:s['offset']+s['size']] for s in secs]
     by = {s['name']: c for s, c in zip(secs, content)}
@@ -58,13 +59,14 @@ def extract(obj, read):
         if 0 < idx < len(secs) and (info & 15 == 3 or name.startswith('.L')):
             name = secs[idx]['name']
         syms.append((name, info & 15, idx, value, size))
-    (symbol, _, idx, value, size), = [s for s in syms if s[1] == 2 and '20incremental_discount17h' in s[0]]
+    (symbol, _, idx, value, size), = [s for s in syms if s[1] == 2 and function['label'] in s[0]]
     section = '.text.' + symbol
     body = by[section]
-    require(secs[idx]['name'] == section and value == 0 and size == len(body) == END - START, 'source extent')
+    require(secs[idx]['name'] == section and value == 0
+            and size == len(body) == function['end'] - function['start'], 'source extent')
     rels = []
     rows = struct.iter_unpack('<QQq', by['.rela' + section])
-    for (off, info, addend), (pos, kind, va, label, width) in zip(rows, BINDINGS, strict=True):
+    for (off, info, addend), (pos, kind, va, label, width) in zip(rows, function['bindings'], strict=True):
         name, _, at, value, _ = syms[info >> 32]
         require((off, info & 0xffffffff, addend) == (pos, kind, -4) and label in name
                 and body[off:off+4] == bytes(4), f'relocation at {off:#x}')
@@ -87,11 +89,11 @@ def ring_body(objects):
     return symbol, body
 
 
-def validate(body, target, rels):
+def validate(body, target, rels, function):
     result = compare(body, target, rels)
     require(result['relocation_qualified'], 'non-relocation difference')
-    for off, _, va, _, _ in BINDINGS:
-        require(START + off + 4 + struct.unpack_from('<i', target, off)[0] == va, 'linked destination')
+    for off, _, va, _, _ in function['bindings']:
+        require(function['start'] + off + 4 + struct.unpack_from('<i', target, off)[0] == va, 'linked destination')
     return result
 
 
@@ -109,50 +111,55 @@ def main():
         return image[off:off+length]
 
     _, frames, _ = fde_extents(image)
-    frame, = [f for f in frames if f['start'] == START]
-    require(frame['end'] == END and frame['section'] == '.text' and frame['lsda'] is None, 'target extent')
     rela, = [s for s in secs if s['name'] == '.rela.dyn']
     rows = [r for r in struct.iter_unpack('<QQq', read(rela['address'], rela['size'])) if r[0] in SLOTS]
     require(sorted(rows) == sorted((a, 8, v) for a, v in SLOTS.items()), 'relative slots')
     require(read(0x43df4b, 23) == b'l1/src/qtys/impl_ntl.rs'
             and struct.unpack('<QII', read(0x646e998, 16)) == (23, 682, 1), 'diagnostic Location')
-    for site, owner in CALLERS.items():
-        raw = read(site, 6)
-        require(raw[:2] == b'\xff\x15' and site + 6 + struct.unpack_from('<i', raw, 2)[0] == 0x64e9638, 'caller')
-        require([f['start'] for f in frames if f['start'] <= site < f['end']] == [owner], 'caller extent')
-    target = read(START, END - START)
     objects = build()
     require(objects == build(), 'inconsistent ET_REL objects')
-    obj, = [b for b in objects if b'.text._ZN10fees_probe11stake_delta12StakeTracker20incremental_discount' in b]
-    body, symbol, rels = extract(obj, read)
+    out, files = [], {}
+    print('RE-004 #115', SHA)
+    for f in FUNCTIONS:
+        start, end = f['start'], f['end']
+        frame, = [x for x in frames if x['start'] == start]
+        require(frame['end'] == end and frame['section'] == '.text' and frame['lsda'] is None, 'target extent')
+        for site, owner in f['callers'].items():
+            raw = read(site, 6)
+            require(raw[:2] == b'\xff\x15' and site + 6 + struct.unpack_from('<i', raw, 2)[0] == f['slot'], 'caller')
+            require([x['start'] for x in frames if x['start'] <= site < x['end']] == [owner], 'caller extent')
+        target = read(start, end - start)
+        obj, = [b for b in objects if any(s['name'].startswith('.text.') and f['label'] in s['name'] for s in sections(b))]
+        body, symbol, rels = extract(obj, read, f)
+        result = validate(body, target, rels, f)
+        for i in range(len(target)):
+            changed = bytearray(target)
+            changed[i] ^= 1
+            try:
+                validate(body, changed, rels, f)
+            except ValueError:
+                continue
+            raise ValueError(f'surviving mutation at {i:#x}')
+        out.append(dict(start=start, end=end, fde=frame['fde'], slot=hex(f['slot']),
+                        callers={hex(k): hex(v) for k, v in f['callers'].items()},
+                        target_body_sha256=digest(target), source_body_sha256=digest(body), target_hex=target.hex(),
+                        symbol=symbol, relocations=rels, comparison=result, rejected_bit_flips=len(target)))
+        files[f'{start:x}.hex'] = body.hex() + '\n'
+        print(f'{start:#x}..{end:#x}', {k: v for k, v in result.items() if not k.endswith('offsets')})
     ring_symbol, ring = ring_body(objects)
-    ring_frame, = [f for f in frames if f['start'] == RING]
-    require(ring_frame['end'] == RING_END and ring == read(RING, RING_END - RING), 'ring iterator body')
-    result = validate(body, target, rels)
-    for i in range(len(target)):
-        changed = bytearray(target)
-        changed[i] ^= 1
-        try:
-            validate(body, changed, rels)
-        except ValueError:
-            continue
-        raise ValueError(f'surviving mutation at {i:#x}')
-    record = dict(target_sha256=SHA, start=START, end=END, fde=frame['fde'],
-                  callers={hex(k): hex(v) for k, v in CALLERS.items()},
-                  relative_slots={hex(k): hex(v) for k, v in SLOTS.items()},
-                  sources={s: digest((ROOT / s).read_bytes()) for s in SOURCES},
-                  target_body_sha256=digest(target), source_body_sha256=digest(body), target_hex=target.hex(),
-                  symbol=symbol, relocations=rels, comparison=result, rejected_bit_flips=len(target),
-                  ring=dict(start=RING, end=RING_END, fde=ring_frame['fde'], symbol=ring_symbol,
+    frame, = [x for x in frames if x['start'] == RING]
+    require(frame['end'] == RING_END and ring == read(RING, RING_END - RING), 'ring iterator body')
+    files['ring.hex'] = ring.hex() + '\n'
+    record = dict(target_sha256=SHA, flags=FLAGS[2:], relative_slots={hex(k): hex(v) for k, v in SLOTS.items()},
+                  sources={s: digest((ROOT / s).read_bytes()) for s in SOURCES}, functions=out,
+                  ring=dict(start=RING, end=RING_END, fde=frame['fde'], symbol=ring_symbol,
                             body_sha256=digest(ring), raw_equal=True))
-    for name, text in [('rebuilt.hex', body.hex() + '\n'), ('ring.hex', ring.hex() + '\n'),
-                       ('records.json', json.dumps(record, indent=2) + '\n')]:
+    files['records.json'] = json.dumps(record, indent=2) + '\n'
+    for name, text in files.items():
         if sys.argv[1:] == ['--write']:
             (HERE / name).write_text(text)
         require((HERE / name).read_text() == text, name + ' drift')
-    print('RE-004 #115', SHA, f'{START:#x}..{END:#x}')
-    print(result)
-    print('Two identical builds, seven constants equal, 818 single-byte mutations rejected')
+    print('Two identical builds, every constant equal, every single-byte mutation rejected')
     print('Ring iterator 0x4561f70..0x4561fd6 raw equal, no relocations')
 
 

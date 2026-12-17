@@ -11,7 +11,14 @@ behind slot 0x64e0990 (0x1629690), the two line writers 0x4e3c5a0 and 0x4e3be20,
 0x64ebbd8 (0x5962a80), dealloc and memcpy are recording stubs. The recorder state is varied over the
 encodings the code distinguishes. Byte patches of the interpreted code must each change the derived oracle.
 
-Without --write the derived oracle must equal oracle.tsv and the record must equal records.json.
+The clock sweep (clock_sweep.tsv) reruns the `decide` row in the `block_line_shift` state with clock 2 replaced by
+each reading of a grid: sub-second values around the carry (0.9e9) and leap-second (1e9, 1.9e9) bounds, the last
+day(s) of every year class 2000..2399 (all 400 entries of chrono's YEAR_TO_FLAGS at 0x46be3b) and the year limits.
+Only local_time may differ from the base row. Its byte controls patch the compares of 0x162a9a0 and 0x16290d0 and
+one YEAR_TO_FLAGS byte; each must change the sweep.
+
+Without --write the derived oracle and sweep must equal oracle.tsv and clock_sweep.tsv, and the record must equal
+records.json.
 
     python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-emulation/verify.py [--write]
 """
@@ -34,6 +41,7 @@ from x86_115 import (  # noqa: E402
 
 DELTAS = HERE.parent / "finalized-withdrawal-emulation" / "oracle.tsv"
 ORACLE = HERE / "oracle.tsv"
+SWEEP = HERE / "clock_sweep.tsv"
 RECORDS = HERE / "records.json"
 
 COLLECTOR, RECORDER, RECORD_DROP, DELTA_DROP = 0x51FB310, 0x51CA4E0, 0x51C15A0, 0x51C1890
@@ -72,11 +80,14 @@ def days_before(year):
     return 365 * p + p // 4 - p // 100 + p // 400
 
 
+def is_common(year):
+    return year % 4 != 0 or (year % 100 == 0 and year % 400 != 0)
+
+
 def date_word(year, ordinal):
     """chrono's packed NaiveDate: year << 13 | ordinal << 4 | flags (common-year bit, weekday code)."""
-    common = year % 4 != 0 or (year % 100 == 0 and year % 400 != 0)
     weekday = ((days_before(year) - 1) % 7 + 6) % 7 + 1
-    return (year << 13 | ordinal << 4 | int(common) << 3 | weekday) & 0xFFFFFFFF
+    return (year << 13 | ordinal << 4 | int(is_common(year)) << 3 | weekday) & 0xFFFFFFFF
 
 
 def clock(year, ordinal, seconds, nanos):
@@ -143,6 +154,59 @@ CONTROLS = (
     ("recorder_block_number_lane_0x120", 0x51CA746, 0x28, 0x20),
 )
 
+# Clock sweep: the decide row in this state, clock 2 replaced by each reading below.
+SWEEP_DELTA, SWEEP_BASE = "decide", "block_line_shift"
+SWEEP_COLUMNS = ("case", "clock", "local_time", "reading")
+# Sub-second values: no carry, the carry bound (0.9e9 + 0.1e9 = 1e9), the leap-second test (frac >= 1e9) and the
+# leave bound (frac >= 2e9 - 0.1e9).
+SWEEP_NANOS = (0, 1, 123456789, 500000000, 899999999, 900000000, 900000001, 987654321, 999999999, 1000000000,
+               1000000001, 1500000000, 1899999999, 1900000000, 1900000001, 1950000000, 1999999999)
+# (year, ordinal, seconds, nanos) beyond the year classes 2000..2399: before year 1, centuries outside the grid and
+# both year limits (chrono keeps years -262143..262142; 0x4679d0 is the maximum).
+SWEEP_LIMITS = (
+    (1, 365, 86399, 950000000), (0, 366, 86399, 950000000), (0, 365, 86399, 950000000),
+    (-1, 365, 86399, 950000000), (-100, 365, 86399, 950000000), (-101, 365, 86399, 950000000),
+    (-400, 366, 86399, 950000000), (-401, 365, 86399, 950000000), (1699, 365, 86399, 950000000),
+    (1899, 365, 86399, 950000000), (1999, 365, 86399, 950000000), (262141, 365, 86399, 950000000),
+    (262142, 364, 86399, 950000000), (262142, 365, 86398, 950000000), (262142, 365, 86399, 850000000),
+    (262142, 365, 86399, 950000000), (262142, 365, 86399, 1500000000), (262142, 365, 86399, 1950000000),
+    (-262143, 1, 0, 0), (-262143, 365, 86399, 950000000),
+)
+YEAR_TO_FLAGS = 0x46BE3B            # chrono YEAR_TO_FLAGS[year mod 400], read by 0x16290d0 at 0x1629270
+
+# (name, code patches, data patches): each must change clock_sweep.tsv.
+SWEEP_CONTROLS = (
+    ("leap_test_cmp_1e9_plus_1", {0x162A9CB: 0x01}, {}),            # cmp esi, 0x3b9aca00 -> 0x3b9aca01
+    ("leap_leave_setl_to_setle", {0x162A9E9: 0x9E}, {}),            # frac < 2e9 - 0.1e9 -> <=
+    ("carry_cmp_1e9", {0x162AA27: 0x00, 0x162AA28: 0xCA}, {}),       # cmp esi, 0x3b9ac9ff -> 0x3b9aca00
+    ("carry_jbe_to_jb", {0x162AA2B: 0x72}, {}),                     # carry from 999999999 on
+    ("day_366_flag_bit_2", {0x16290F4: 0x1D}, {}),                  # shl edx, 0x1c -> 0x1d (bit 2, not 3)
+    ("max_year_262141", {0x162925B: 0x02}, {}),                     # add esi, 0xfffc0001 -> 0xfffc0002
+    ("year_flags_2100_leap", {}, {YEAR_TO_FLAGS + 100: 0x0B ^ 0x08}),  # 2100 marked leap
+)
+
+
+def sweep_cases():
+    """(case, clock) pairs of the sweep, in file order."""
+    cases = []
+    for year, ordinal in ((2026, 182), (2026, 365)):
+        for seconds in (23415, 23459, 86398, 86399):
+            for nanos in SWEEP_NANOS:
+                cases.append(("subsec", year, ordinal, seconds, nanos))
+    for year in range(2000, 2400):
+        if not is_common(year):
+            cases.append(("year_class", year, 365, 86399, 950000000))
+        cases.append(("year_class", year, 365 if is_common(year) else 366, 86399, 950000000))
+    cases.extend(("limit",) + case for case in SWEEP_LIMITS)
+    return [("%s:%d-%03d:%05d+%d" % case, clock(*case[1:])) for case in cases]
+
+
+def show_clock(text):
+    """A packed reading as year-ordinal/flags seconds+nanos."""
+    word, seconds, nanos = struct.unpack("<III", bytes.fromhex(text))
+    year = word >> 13 if word < 1 << 31 else (word >> 13) - (1 << 19)
+    return "%d-%03d/%x %05d+%d" % (year, word >> 4 & 0x1FF, word & 0xF, seconds, nanos)
+
 
 class Failure(Exception):
     pass
@@ -194,7 +258,7 @@ def record_lanes(mem, at):
         mem.bytes_at(at + 0xC8, 32).hex(), mem.bytes_at(at + 0xE8, 12).hex(), mem.bytes_at(at + 0xF4, 4).hex())
 
 
-def run(image_, relative, source, state, patches=None):
+def run(image_, relative, source, state, patches=None, data=None):
     name, word0, (kind, cap, length), since, shift, clocks = state
     m = Machine(image_, patches)
     m.memory.reset()
@@ -202,6 +266,8 @@ def run(image_, relative, source, state, patches=None):
     for slot, target in RELATIVE_SLOTS.items():
         mem.statics[slot] = relative[slot]
     mem.statics[MEMCPY_SLOT] = MEMCPY_MARK
+    for va, value in (data or {}).items():      # one-byte data patches (sweep controls); Memory.bytes_at serves them
+        mem.statics[va] = value
     users = bytes.fromhex(source["users"])
     mem.put_bytes(USERS, users)
     mem.write(USERS_HDR, 8, int(source["cap"]))
@@ -319,6 +385,25 @@ def derive(image_, relative, patches=None):
     return "\n".join(lines) + "\n", rows
 
 
+def derive_sweep(image_, relative, patches=None, data=None):
+    """Rerun the SWEEP_DELTA row in the SWEEP_BASE state for each sweep reading as clock 2."""
+    source = next(row for row in delta_rows() if row["name"] == SWEEP_DELTA)
+    name, word0, mode, since, shift, clocks = next(state for state in STATES if state[0] == SWEEP_BASE)
+    rows, lines = [], ["\t".join(SWEEP_COLUMNS)]
+    for case, reading in sweep_cases():
+        try:
+            result = run(image_, relative, source, (case, word0, mode, since, shift, (clocks[0], reading)),
+                         patches, data)
+            stamp, rest = result["block_line"].split(";", 1)
+            local = stamp.split("=", 1)[1] if stamp.startswith("local_time=") else "missing"
+            rest = "%s|%s|%s" % (result["now_calls"], ">".join(result["events"]), rest)
+        except Halt as error:
+            local, rest = "halt", str(error)
+        rows.append(dict(case=case, clock=reading.hex(), local_time=local, rest=rest))
+        lines.append("\t".join((case, reading.hex(), local, show_clock(local) if len(local) == 24 else "-")))
+    return "\n".join(lines) + "\n", rows
+
+
 def calls_of(image_, start):
     return {row.target for row in decode_range(image_, start, image_.exact_fde(start)[1]) if row.op == "call"}
 
@@ -376,6 +461,17 @@ def check_static(image_, relative):
     for name, va, original, _ in CONTROLS:
         if image_.blob[image_.offset(va)] != original:
             raise Failure("control %s expects %#x at %#x" % (name, original, va))
+    # The 400 flag bytes at 0x46be3b are the flags date_word gives 1 January of each year class (2000 + index).
+    flags = image_.blob[image_.offset(YEAR_TO_FLAGS):image_.offset(YEAR_TO_FLAGS) + 400]
+    if list(flags) != [date_word(2000 + index, 1) & 0xF for index in range(400)]:
+        raise Failure("YEAR_TO_FLAGS at %#x differs from date_word" % YEAR_TO_FLAGS)
+    facts["year_to_flags"] = dict(address="%#x" % YEAR_TO_FLAGS, entries=400, common=sum(f >> 3 & 1 for f in flags))
+    for name, code, data in SWEEP_CONTROLS:
+        for va in list(code) + list(data):
+            owner = TIME_ADD if TIME_ADD <= va < FDE_ENDS[TIME_ADD] else DATE_ADD if DATE_ADD <= va < FDE_ENDS[DATE_ADD] \
+                else YEAR_TO_FLAGS if YEAR_TO_FLAGS <= va < YEAR_TO_FLAGS + 400 else None
+            if owner is None:
+                raise Failure("sweep control %s patches %#x outside 0x162a9a0, 0x16290d0 and the flag table" % (name, va))
     return facts
 
 
@@ -408,23 +504,52 @@ def main():
             controls.append(dict(name=name, address="%#x" % va, original="%#04x" % original,
                                  patched="%#04x" % patched, rows_changed=changed))
             print("control %-28s %#x %#04x -> %#04x: %d rows changed" % (name, va, original, patched, changed))
+        # Clock sweep: only local_time may differ from the base row (same clock reads, events and line lanes).
+        base = next(row for row in rows if row["delta_row"] == SWEEP_DELTA and row["state"] == SWEEP_BASE)
+        base_rest = "%s|%s|%s" % (base["now_calls"], ">".join(base["events"]), base["block_line"].split(";", 1)[1])
+        sweep_text, sweep_rows = derive_sweep(image_, relative)
+        odd = [row["case"] for row in sweep_rows if row["rest"] != base_rest or len(row["local_time"]) != 24]
+        if odd:
+            raise Failure("sweep rows leave the base path: %s" % odd[:3])
+        sweep_controls = []
+        for name, code, data in SWEEP_CONTROLS:
+            _, mutated = derive_sweep(image_, relative, code, data)
+            changed = [b["case"] for a, b in zip(sweep_rows, mutated) if (a["local_time"], a["rest"]) != (b["local_time"], b["rest"])]
+            if not changed:
+                raise Failure("sweep control %s left the sweep unchanged" % name)
+            patches = {"%#x" % va: "%#04x->%#04x" % (image_.blob[image_.offset(va)], value)
+                       for va, value in sorted({**code, **data}.items())}
+            sweep_controls.append(dict(name=name, patches=patches, rows_changed=len(changed), first=changed[0]))
+            print("sweep control %-26s %s: %d rows changed, first %s" % (
+                name, ",".join("%s %s" % item for item in patches.items()), len(changed), changed[0]))
     finally:
         x.decode = SHARED_DECODE
+    classes = {}
+    for row in sweep_rows:
+        kind = row["case"].split(":")[0]
+        classes[kind] = classes.get(kind, 0) + 1
     record = dict(
-        target=SHA256, instructions={k: v for k, v in facts.items() if k not in ("clock_max", "keys")},
+        target=SHA256, instructions={k: v for k, v in facts.items() if k not in ("clock_max", "keys", "year_to_flags")},
         serializer_keys=facts["keys"],
         clock_max=facts["clock_max"], local_decodes={"%#x" % va: raw for va, raw in sorted(LOCAL_SITES.items())},
         delta_rows=len(rows) // len(STATES), states=len(STATES), rows=len(rows),
         sequences=sorted({"%s:%s" % (row["state"], ">".join(row["events"])) for row in rows}),
         controls=controls,
+        clock_sweep=dict(base="%s/%s" % (SWEEP_DELTA, SWEEP_BASE), rows=len(sweep_rows), classes=classes,
+                         year_to_flags=facts["year_to_flags"],
+                         saturated=sum(1 for row in sweep_rows if row["local_time"] == facts["clock_max"]),
+                         controls=sweep_controls),
     )
     record_text = json.dumps(record, indent=1, sort_keys=True) + "\n"
     if args.write:
         ORACLE.write_text(text)
+        SWEEP.write_text(sweep_text)
         RECORDS.write_text(record_text)
     else:
         if ORACLE.read_text() != text:
             raise Failure("oracle.tsv differs from the derived oracle")
+        if SWEEP.read_text() != sweep_text:
+            raise Failure("clock_sweep.tsv differs from the derived sweep")
         if RECORDS.read_text() != record_text:
             raise Failure("records.json differs from the derived record")
     print("target %s" % SHA256)
@@ -434,7 +559,9 @@ def main():
         len(rows), record["delta_rows"], len(STATES), len(controls), len(CONTROLS)))
     for sequence in record["sequences"]:
         print("  " + sequence)
-    print("oracle.tsv %s" % ("written" if args.write else "matches"))
+    print("clock sweep %d rows %s, %d saturated, YEAR_TO_FLAGS 400/400 entries, sweep controls detected %d/%d" % (
+        len(sweep_rows), classes, record["clock_sweep"]["saturated"], len(sweep_controls), len(SWEEP_CONTROLS)))
+    print("oracle.tsv and clock_sweep.tsv %s" % ("written" if args.write else "match"))
     print("PASS")
 
 

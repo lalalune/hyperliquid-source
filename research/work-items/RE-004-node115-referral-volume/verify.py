@@ -105,7 +105,7 @@ def main():
     require((source, fields, symbol, obj_hash) == build(), 'build drift')
     require(len(source) == len(target) == 512, "unexpected extent")
     bindings = [(0x19, 4, 'lookup17', 0x18, b'\xe8', 0x4716f00),
-                (0x184, 4, 'btree..map..Iter', 0x183, b'\xe8', 0x37c6220),
+                (0x184, 4, 'tree_next17h', 0x183, b'\xe8', 0x37c6220),
                 (0x1ba, 2, '.data.rel.ro.', 0x1b7, b'\x48\x8d\x35', 0x646e990),
                 (0x1c0, 9, 'report_overflow17', 0x1be, b'\xff\x15', 0x64e4ea8)]
     rels = []

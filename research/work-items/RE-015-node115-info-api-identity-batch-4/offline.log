@@ -16,6 +16,6 @@ rejected: separate destructor for one wrapper
 11 negative controls rejected
 PASS: 4 FDEs, 3343 B compared, 3059 raw-equal, 292 relocation bytes, 0 other differences
 $ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml named_request
-test named_request::tests::limit_is_inclusive_and_counts_bytes ... ok
-test named_request::tests::rejected_names_never_reach_the_inner_request ... ok
 test named_request::tests::inner_replies_pass_through ... ok
+test named_request::tests::rejected_names_never_reach_the_inner_request ... ok
+test named_request::tests::limit_is_inclusive_and_counts_bytes ... ok

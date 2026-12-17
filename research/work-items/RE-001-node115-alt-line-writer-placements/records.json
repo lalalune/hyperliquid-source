@@ -1,0 +1,5678 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "totals": {
+  "windows": 81,
+  "bytes": 35260,
+  "raw_before": 31935,
+  "raw_after": 34970,
+  "raw_equal": 2,
+  "placed": 797,
+  "open": 90,
+  "second_copy_rejected": 78
+ },
+ "rules": {
+  "held-out": 91,
+  "identity": 537,
+  "import": 91,
+  "nearest": 78
+ },
+ "records": [
+  {
+   "start": 21772272,
+   "end": 21772443,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "line",
+   "source_offset": 0,
+   "source_body_sha256": "30439e99cf721fa9f9acaa706a5f074c8f7cecd17a68088e672e09ec10798afa",
+   "prior_body_sha256": "bb5c73a60e9eaa7a0b86ed4f3de88748886d198e3e2de49d9a6d2be588072fc3",
+   "target_body_sha256": "30439e99cf721fa9f9acaa706a5f074c8f7cecd17a68088e672e09ec10798afa",
+   "placements": [
+    {
+     "offset": 24,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 61,
+     "rule": "import",
+     "destination": 105772296
+    },
+    {
+     "offset": 81,
+     "rule": "identity",
+     "destination": 105775112
+    },
+    {
+     "offset": 93,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 101,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 118,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 148,
+     "rule": "identity",
+     "destination": 105775120
+    },
+    {
+     "offset": 165,
+     "rule": "identity",
+     "destination": 21777664
+    }
+   ],
+   "relocations": []
+  },
+  {
+   "start": 22309488,
+   "end": 22309536,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "flush",
+   "source_offset": 171,
+   "source_body_sha256": "e872768b8ad09d69d256e8bd9daed524ad12c722d304a98a0fa5c58421eefa60",
+   "prior_body_sha256": "b4b9f345fabcf22ea515654799c7a48ccabf62f48c2dd1ef31bd5fc475c78329",
+   "target_body_sha256": "e872768b8ad09d69d256e8bd9daed524ad12c722d304a98a0fa5c58421eefa60",
+   "placements": [
+    {
+     "offset": 14,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 22,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 39,
+     "rule": "identity",
+     "destination": 21777664
+    }
+   ],
+   "relocations": []
+  },
+  {
+   "start": 39786928,
+   "end": 39787316,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 219,
+   "source_body_sha256": "595b2b015426647e0d465ccdc656b5abb194e96c7c4469b0a91abeede68b82cd",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "6134543380c28acb463418daff9b18e29fb6c9b748a584907763475eb35f75b5",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 39820272
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 39799776,
+   "end": 39800164,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 607,
+   "source_body_sha256": "78437256b8aaf111f5187a02f451a5128e74bafdfbb5ce308bc850d534c99cd8",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "8dda6caed755bdeeec9369da33f387f277c6c693ef02f20dbf2e7f8e32ca3e02",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 39820272
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 47499840,
+   "end": 47500317,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 995,
+   "source_body_sha256": "f749d164a0ffef8a633147a1681a2a28080a3fd0f56cbf835e9a419577e02683",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "c9e33d8828c71eed0d208b2a3bd0d83a7357b95cfe9025065214887129ad4417",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 48195904
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 48195904,
+   "end": 48196117,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "drop",
+   "source_offset": 1472,
+   "source_body_sha256": "a9169c92c5be093e7e62b33a12b6a889fc1de53be8b202b015181d12093cc14d",
+   "prior_body_sha256": "1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a",
+   "target_body_sha256": "38f782e5f6d7609074a8f0e4cb6ef6e4e3cd29f1a514a17eb426703039b2e590",
+   "placements": [
+    {
+     "offset": 13,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 21,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 41,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 81,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 90,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 119,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 152,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 161,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 175,
+     "rule": "nearest",
+     "destination": 48077184
+    },
+    {
+     "offset": 195,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 203,
+     "rule": "import",
+     "destination": 104794704
+    },
+    {
+     "offset": 209,
+     "rule": "identity",
+     "destination": 105772224
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 61,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+    }
+   ]
+  },
+  {
+   "start": 72524288,
+   "end": 72524765,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 1685,
+   "source_body_sha256": "b65a59ec625d9f913cdf494710856e8ee8c36500277c19403109ba20d110b9a3",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "4b63495d19adaab3a1e03105e0213af1b8007eb09b2cb81bd975fd0c9f0c60a7",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 72564544
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 72524768,
+   "end": 72525245,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 2162,
+   "source_body_sha256": "65d88e6b0b836a8ccf9f12863a31eb9e62bb154b05ff5a81d4d8711b0d28a5b1",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "7f4a10238c829d4d9ad06df0ad0ef8c587c6bf4490198c6bd491d00cb8c54d19",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 72564544
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 72525248,
+   "end": 72525725,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 2639,
+   "source_body_sha256": "602bdd32adab74359598236887780b338138d0ddcc79fa0882f2d6a2e4e62f87",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "7c843d125258a816417594e7179ac276d9eed79afcf4e8927db3cef067a55bf0",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 72564544
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 72564544,
+   "end": 72564757,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "drop",
+   "source_offset": 3116,
+   "source_body_sha256": "de0c2583b738b1a5d8a271ec1eea2ac6c37164531d51d8f3bd55456c279872a5",
+   "prior_body_sha256": "1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a",
+   "target_body_sha256": "2f104cccf575f588af330124b29c4c9a06dafe742786484d73e5b3806c78abc6",
+   "placements": [
+    {
+     "offset": 13,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 21,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 41,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 81,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 90,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 119,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 152,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 161,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 175,
+     "rule": "nearest",
+     "destination": 72532912
+    },
+    {
+     "offset": 195,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 203,
+     "rule": "import",
+     "destination": 104794704
+    },
+    {
+     "offset": 209,
+     "rule": "identity",
+     "destination": 105772224
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 61,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+    }
+   ]
+  },
+  {
+   "start": 74909040,
+   "end": 74909253,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "drop",
+   "source_offset": 3329,
+   "source_body_sha256": "7958fbf4f1545f9cb4c80f12509a0eb8d28e8f92debc352847c16fa6c537feed",
+   "prior_body_sha256": "1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a",
+   "target_body_sha256": "cca48e5df0777f8b11e7510332a5201dd91697b162bd1f3eb4df42be255fac31",
+   "placements": [
+    {
+     "offset": 13,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 21,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 41,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 81,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 90,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 119,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 152,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 161,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 175,
+     "rule": "nearest",
+     "destination": 74907696
+    },
+    {
+     "offset": 195,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 203,
+     "rule": "import",
+     "destination": 104794704
+    },
+    {
+     "offset": 209,
+     "rule": "identity",
+     "destination": 105772224
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 61,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+    }
+   ]
+  },
+  {
+   "start": 82024608,
+   "end": 82025085,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 3542,
+   "source_body_sha256": "f427bd46cfa622652ee154cdf54499a23ae51716b28e447e2bbe56458361da1e",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "a0e53f4ec3ef607685cc483ccee9d8d664f23ef5675297441ab0cc9f00fc130c",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82025088,
+   "end": 82025565,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 4019,
+   "source_body_sha256": "e7fc2392c4dcb0b9db719e9daafcad45e30542d5c1296696b5cd67b435078843",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "af8a23cfe56025052b15185d41caf9719a9810bec5835479762df9d2919e60f9",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82025568,
+   "end": 82026045,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 4496,
+   "source_body_sha256": "f50796457e13b5738142521f0ced5f250f45303a2ea808935ce03f6bd398a30b",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "06178ce6336f9ff7dd548581a8fe6b785c313b25d554ffb538063d1fb12f3923",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82026048,
+   "end": 82026525,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 4973,
+   "source_body_sha256": "48a6d8cabdc4428bc8783f248b3969c3406439dfcf04dcf292013934796d1507",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "0e593e5fa682242de50e2de6845f5e481aab4dfa43e8ced1f43c121e113868bb",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82026528,
+   "end": 82027005,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 5450,
+   "source_body_sha256": "13db6e4d7e3d3733adf81c957838c7ab5e21aadfccaf9b989a1c8f753ba36c1e",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "ff44c014294b6edc02abdc5823dfd720caf2c425bf5a0ba095b3d6c4053119be",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82027008,
+   "end": 82027485,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 5927,
+   "source_body_sha256": "af23a32d0fa3515b9c6d1676861953098b0b9dc09d443e55a1d7fa48524398d5",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "cf3804c99df6428c00fe0229549a8dfaf022fc859221afd0a266d0754b7ce587",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82027488,
+   "end": 82027965,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 6404,
+   "source_body_sha256": "ece42b5bd135eb8b6ae3f6fbffc6357c0e2d7f29ca642be933ca55049795ae27",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "95a6b4e7e017ceb9736387f487a0b6d26fc23ec2ee98d0ffd9e67bf42896f96d",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82027968,
+   "end": 82028445,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 6881,
+   "source_body_sha256": "8b841ee5f1c420fef4c1f525aa00198982ee56b3fc9720c8b518031aca383bb1",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "125e094e3a6f602a2781c1b7c492d05b39c72f8bcc9b93e5921314c93d1d27a6",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82028448,
+   "end": 82028925,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 7358,
+   "source_body_sha256": "491b14f56e05547a689ff2fdef4bf00c6db64953c42c7ae28670df284b9c3546",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "b4394a45fca195eeb2ee382a3480419031ce99f202d486c52e5cfd7f554cd077",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82028928,
+   "end": 82029405,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 7835,
+   "source_body_sha256": "325fb1b95ce969eca84d4cba600c5ed39eaf2d972fd4b5e9cf5dfbe589b5a19e",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "f0063fd5a4d4cba9a0f07a0a91ce6ad5d2ba9bbbbe2fc333053dba4913e67ae7",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82029408,
+   "end": 82029885,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 8312,
+   "source_body_sha256": "8f271817d64a0fe3eb4087c266c800464220821c94a3c16e09ef5f602758f0f1",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "7397aa370646ec88c0f7a875e4cb465de94dd22cf0458fb095495da9401e04dd",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82029888,
+   "end": 82030365,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 8789,
+   "source_body_sha256": "53da8d0fd3bd2485cdf565d778fc573781cb5e9415f9228f60b74ee85a2788b3",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "5cef9312aed04c8222f71abac399d3ffae6daa1a4601a26fc3ce4ffb8754efdf",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82030368,
+   "end": 82030845,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 9266,
+   "source_body_sha256": "ad685a0c2ef9db806087baccef7f851c9bb5ad89e1be349f0b4601bc694172b8",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "cfdad72cac32997ea9df6cb00c3a47d813553bb89c9c101db60d4390f8855eb7",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82030848,
+   "end": 82031325,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 9743,
+   "source_body_sha256": "07840e7a6303ff6911542b8e3868b45fb31159e9ef0cf77516f4233060554d40",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "c7a3ac85bf0dc76eb061e951f2186788ea6a8873c198a62da5568b7f93a05097",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82031328,
+   "end": 82031805,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 10220,
+   "source_body_sha256": "f90a3abc8f5f8d2e9ccbf22b03068926eec06d30a2d00899d3671c70b8dd2d5f",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "260653d6cbfbbfe9afef6f4239068b58461851345fb195becc5fc6e62298d13e",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82031808,
+   "end": 82032285,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 10697,
+   "source_body_sha256": "56ed9856c7b8eec398fadabd1bfc1945378eccf0e185c124fff65ee2c60976ec",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "4a35fadbf215b143c7ced4ce1bbb978f0080e4c98f493951aedaeab9d01160e0",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82032288,
+   "end": 82032765,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 11174,
+   "source_body_sha256": "277cf7ac97fd33af27643c300ae5e0473d83efa79d7585d2414a76708161475c",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "e26cd4c7612cc8f36a0c76120442f9868431d59350c33b1137740c6b3161d1c3",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82032768,
+   "end": 82033245,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 11651,
+   "source_body_sha256": "ef8d26f9943edff5889f00c1247643a443af531daf2d8c0feb8e64621a91ce4b",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "a626a49d9a8af1850e9a60abcd52c121ee7dc84d444251d25a0d2079cc5242b8",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82033248,
+   "end": 82033725,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 12128,
+   "source_body_sha256": "4c157c74791c2f54045467ce1ba6044be4a2c6f7d68d18103eedee6e3668ba40",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "f673c7026559e2d3a9b1009b0bcfbae21b49d8c786acd4f9f8549614d7314542",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82033728,
+   "end": 82034205,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 12605,
+   "source_body_sha256": "6fdcd585961fdb03dc0e84c94ef5a1df233263cf172dc48cce0b88897e14e36a",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "b7f028381a58f6c61f16a7a860fef95f8444e20b2f7c5d08d2ffa2bdeda040b5",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82034208,
+   "end": 82034685,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 13082,
+   "source_body_sha256": "0be8bfe1a87d4ddece4ea054d84cb82f293ce8f1465477e085740dbe5a787f2c",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "c1debcf54e25f971fab66267e877b086590ecc4455301c6d3b9fd0c9a18e3521",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82034688,
+   "end": 82035165,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 13559,
+   "source_body_sha256": "bd978116b771f2be0a75b0b5438d3cabcde8783944e414661c95f97b0da13c8d",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "5030de473d909f767acc4fb1cb79573a88d4ad13314d877be4d85193affd7a07",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82035168,
+   "end": 82035645,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 14036,
+   "source_body_sha256": "32e05ee0299937d4fa57bc051626bca2fe1a42a327d6082a7297d4dfe63dded8",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "17db999fa5acd243f5ac0cb20bfbc7f80ca49e6b45b4af573427bf19fbac4211",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82035648,
+   "end": 82036125,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 14513,
+   "source_body_sha256": "5d96e3cabbf4b2b979cc0e3908984c0a80af4e463ba916bd7ac1502a3292de31",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "da65e3aa3faa79e0f91c5f4c0201ea7347b81e32cbab236c5d177048ca5a44b8",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82036128,
+   "end": 82036605,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 14990,
+   "source_body_sha256": "da9484272a66e63dcbf0899c963b8c61d08982dd8ec485fc78d240cc6525ce47",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "d7c37032a09c3055a1d58c03fefc6f4a877a42a52af94df6ea3f63f36291647f",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82036608,
+   "end": 82037085,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 15467,
+   "source_body_sha256": "0e275817482daa35f3946c331a0767fb56001db4291193b9a661d1fb76e286bb",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "b864c5c6c724011023db3d144c8ff03418f89b8817854e9d31e950d9100f0308",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82037088,
+   "end": 82037565,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 15944,
+   "source_body_sha256": "fe0e06a77fc983069ba79b3c38cb3b5ee6b966d85f6583aec28cf86aad5b434a",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "112f3be9a29807e524f57cba7d7149b565d021233e44698489ad794db8eff84d",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82037568,
+   "end": 82038045,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 16421,
+   "source_body_sha256": "47cbd7f0b09844cad80608f31624b95cb2f577ac1fb2309fa04eeb75c054cacc",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "5318c64d84d27494da71b235e7190dc2f835d5fe12005191644e0255bec998ba",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82038048,
+   "end": 82038525,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 16898,
+   "source_body_sha256": "6b75c86fd4d7154430c4f11b0f8650b50fab21a084a5eaeb1a6c1bee7b3eb2ec",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "a0a6c70613420ce21d54bd3182212a6fcda81ad201a8f1247a4565a8ff3f1ae3",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82038528,
+   "end": 82039005,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 17375,
+   "source_body_sha256": "55c902e64c86162e837e6d7064f61f408593a5357e37d794108a83dcfffaa837",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "e11846da9ef0c4267b9e22cf9f29055a9004a6d270f282cdde748368d48bc487",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82039008,
+   "end": 82039485,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 17852,
+   "source_body_sha256": "574f1825f809957e853caa42b977332d66fc7551a56e0187206c8f7ce5198276",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "8b70a43f18efa189a5823b12fc17ce59debf3678990ed2c61a8e0d904142922b",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82039488,
+   "end": 82039965,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 18329,
+   "source_body_sha256": "f0500df2d2744a917b1c225fbbbb671344bdb101c136d9214ceb40e5d7c4dbd2",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "8630ef9764c18e95c3133fdd3bfac8d6e24013c21b4b4776eac8cffefcf330b5",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82039968,
+   "end": 82040445,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "write",
+   "source_offset": 18806,
+   "source_body_sha256": "886dddab2093807761fc3d985558ca0d502cc7b62c60a0cfc70239c134020283",
+   "prior_body_sha256": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+   "target_body_sha256": "373f327d546daac0ecb94217354b1fe81b07e1376d0d7d18f8ce1293579e5c90",
+   "placements": [
+    {
+     "offset": 66,
+     "rule": "identity",
+     "destination": 105779072
+    },
+    {
+     "offset": 110,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 197,
+     "rule": "identity",
+     "destination": 105775136
+    },
+    {
+     "offset": 205,
+     "rule": "nearest",
+     "destination": 82118576
+    },
+    {
+     "offset": 355,
+     "rule": "held-out",
+     "destination": 105779080
+    },
+    {
+     "offset": 375,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 383,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 403,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 473,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records3put"
+    }
+   ]
+  },
+  {
+   "start": 82118576,
+   "end": 82118789,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "drop",
+   "source_offset": 19283,
+   "source_body_sha256": "ee7bb76a672ffbc77ad0069e16b681395d17115429787ffd6f785bc112384042",
+   "prior_body_sha256": "1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a",
+   "target_body_sha256": "c5dedf002eeb304875404ee2329639510dc2036184dcf6d57bd6c4aba61c6ef4",
+   "placements": [
+    {
+     "offset": 13,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 21,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 41,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 81,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 90,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 119,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 152,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 161,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 175,
+     "rule": "nearest",
+     "destination": 82108272
+    },
+    {
+     "offset": 195,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 203,
+     "rule": "import",
+     "destination": 104794704
+    },
+    {
+     "offset": 209,
+     "rule": "identity",
+     "destination": 105772224
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 61,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+    }
+   ]
+  },
+  {
+   "start": 84802080,
+   "end": 84802899,
+   "packet": "RE-012-node115-tuple-line-writers",
+   "function": "counted",
+   "source_offset": 19496,
+   "source_body_sha256": "547b17f423b607164b21b9140e290b3e4f0813344ca183ffe87bb92ef95cfe2b",
+   "prior_body_sha256": "8a3e701fe0c70edfab682f1db605501d23965936537966190d98de786a2039c7",
+   "target_body_sha256": "e4e4037c4516957bf5d953e812f843f78763a315277dec1e5c0382a623a4cc7f",
+   "placements": [
+    {
+     "offset": 30,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 120,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 255,
+     "rule": "held-out",
+     "destination": 84918288
+    },
+    {
+     "offset": 304,
+     "rule": "import",
+     "destination": 105772296
+    },
+    {
+     "offset": 396,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 407,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 423,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 513,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 549,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 582,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 615,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 649,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 682,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 717,
+     "rule": "identity",
+     "destination": 21802064
+    },
+    {
+     "offset": 748,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 807,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 815,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 85,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN64_$LT$node..pairs..Hash$u20$as$u20$serde_core..ser..Serialize$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84802912,
+   "end": 84803300,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 20315,
+   "source_body_sha256": "6c20b3e58e54e5b96983f6e3555965b754ae59a8defc638c826fcd6de327e98d",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "e32bcc8e12d834cc09a448207d3182e9a7ffe30caeacb9df65c5a7f37005975f",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84804656,
+   "end": 84805044,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 20703,
+   "source_body_sha256": "c1f3f12abdf40505b61273fc4811b44f4d4e6572341dcd7d5744448ce2dc132d",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "069a320206ac1dc2055702812a1e3e5e782198c68a8301702ab495d1b8cd458e",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84809504,
+   "end": 84809892,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 21091,
+   "source_body_sha256": "8e3f12fc174f9e00d6389f1eace538432a64adb6ec13c790bc670bde30ac6a5c",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "7e6faf9e7add9772ff63db05d83882b224a58a392403e3abd5432384e4e4d510",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84809904,
+   "end": 84810292,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 21479,
+   "source_body_sha256": "d32af26442a212a1b1b6ec30324588d8e7d5b92bdc8b7f9f5cc8c9bddefb70e9",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "da8a39bfb0e785201bfa295b9dd0df4ca38be463b4a8ee1599564bff3fb5d546",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84810304,
+   "end": 84810692,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 21867,
+   "source_body_sha256": "93e872f633895552e47584f6ccab4cdf84380973b739e91223fc933c18ebbcd6",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "4d2cccacdfb52430d4dbc8573970392919052e2a59b4b4b07749d61aaeb97651",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84810704,
+   "end": 84811092,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 22255,
+   "source_body_sha256": "e835daa2a33e3453fed9cef2f51d5a86b4c503de26e740a0a52399e2aff7e0e1",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "791ddddc69737c339ac436136310137ab502a5ff24a9175f9b5de8a9500b3628",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84811104,
+   "end": 84811492,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 22643,
+   "source_body_sha256": "ab82f06fd1418e033ca8ddf7f38a9fec7a5adc80fae698d58c6724d84294bb13",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "b81f2479c303ac6f7e933138ee1d11bfa7c7da60b9845e02f0797542a7af4f40",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84813040,
+   "end": 84813428,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 23031,
+   "source_body_sha256": "6037a71c86ebfddc1ddd91e847c7f3f03f62e8625f13e03f85bbfe59639cdaea",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "242294e4cfe0f503d4691bd0b2a851ee399add02b0274907c082c9fb6c379be7",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84813440,
+   "end": 84813828,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 23419,
+   "source_body_sha256": "c81c7f5dec028aebd6eb74ae7a2a32f94c940d85a09dbcc47aa48226e2474de5",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "88f7622d1b6affe27453483673b5c537dbe7b76f40c53b9b11e6187838536625",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84813840,
+   "end": 84814228,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 23807,
+   "source_body_sha256": "608e762ec5b4658c42881f6c0ac058d95088b6b88df3118215a46c00553ef48b",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "12ff13dac6bb1fccfaae5902cfdcc6adc1db87f9f916b945af24e7b8e0bdab21",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84815344,
+   "end": 84815732,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 24195,
+   "source_body_sha256": "ee494f069492953346ab9ac3eed18b82fe789953cf5a94a1431f1574c108233e",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "978aefa3dcfa90eabf8415d82fbfcde282ce7130a7ac0050bccab54d88008d59",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84815744,
+   "end": 84816132,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 24583,
+   "source_body_sha256": "258a998f1599a88cffc51b5cb2263af3f23d13aca41dffc39a9010d59925b551",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "48f9c2cb17d198ae43e5f8cb57509431b5128fc5d006c659b31e40326723d3c0",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84816144,
+   "end": 84816532,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 24971,
+   "source_body_sha256": "3e841c4aaec56fc662b8c4e74f077b936b6ebf3e08b4e15770fe18cba12dac1c",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "60df73ebeda37198cb0214f066a95aea0086c10950a79af80d6fbef10e7760d5",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84816544,
+   "end": 84817256,
+   "packet": "RE-012-node115-tuple-line-writers",
+   "function": "placed",
+   "source_offset": 25359,
+   "source_body_sha256": "7da82be22e7620098a90d7db5b196f2e84df7be80a2bae414d6b194dcc4f542b",
+   "prior_body_sha256": "10c6f6ecd8e4bafb3df157b6602373ec6f5e163b159358ba12a582bffdb758c6",
+   "target_body_sha256": "d42c1ed7ee15b2797fedcbce57e1c5485e94d5645e6611b87f9328c2f80f8eec",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 256,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 291,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 302,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 318,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 454,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 496,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 529,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 562,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 596,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 629,
+     "rule": "identity",
+     "destination": 21802064
+    },
+    {
+     "offset": 660,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 700,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 708,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 82,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN64_$LT$node..pairs..Hash$u20$as$u20$serde_core..ser..Serialize$GT$9serialize"
+    },
+    {
+     "offset": 226,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node5pairs1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..pairs..Place$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84818400,
+   "end": 84818978,
+   "packet": "RE-012-node115-tuple-line-writers",
+   "function": "timed",
+   "source_offset": 26071,
+   "source_body_sha256": "4c157f772aab4c170d7f105e596ba27d97f82f4ba8b9288d4afc151f78285161",
+   "prior_body_sha256": "6d571468d3c331d36246d14ff294063866baf414e3385f46718eb46ae3d7139d",
+   "target_body_sha256": "0ea5cb1fd21772ad25d4fbdc66438e44d21e52e6335530a97bab6c3a6177d797",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 99,
+     "rule": "held-out",
+     "destination": 83679328
+    },
+    {
+     "offset": 192,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 227,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 238,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 254,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 386,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 428,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 462,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 495,
+     "rule": "identity",
+     "destination": 21802064
+    },
+    {
+     "offset": 526,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 566,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 574,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 162,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node5pairs1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..pairs..Block$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84818992,
+   "end": 84819380,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 26649,
+   "source_body_sha256": "5cd8db283e308abffb23265c2167a34b8a9813fc3a457269e2057e5fd85cea1d",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "8bab5a15858e3f6395e1c4bd07d525f3beeedfc1247b465857b733cc7d7acbcb",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84821712,
+   "end": 84822100,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 27037,
+   "source_body_sha256": "f89f5219ff7eb55b02384fdb6f836fc6e02ccfe4f6ff274c88de99d9f13124db",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "cc1e62a6661fca299f96496c71bd93b3adf9b4a01e44a93642e3ee8a75a89a2b",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84823152,
+   "end": 84823831,
+   "packet": "RE-012-node115-tuple-line-writers",
+   "function": "numbered",
+   "source_offset": 27425,
+   "source_body_sha256": "12baf04a0c0e4dc08f1052f656f1188293b2d1a2fe86c83ad8a2c0ca7dc5c7c5",
+   "prior_body_sha256": "68d2ad1ac57630d17f3c69d3722f5867b658fec59ce80d459a088a24f72c6042",
+   "target_body_sha256": "d6884815ea0b39bb4835464fd406252d972b9a7684dcf4687224f2927031cf09",
+   "placements": [
+    {
+     "offset": 34,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 100,
+     "rule": "held-out",
+     "destination": 84918288
+    },
+    {
+     "offset": 155,
+     "rule": "import",
+     "destination": 105772296
+    },
+    {
+     "offset": 237,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 324,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 335,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 351,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 438,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 475,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 509,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 543,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 578,
+     "rule": "identity",
+     "destination": 21802064
+    },
+    {
+     "offset": 609,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 667,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 675,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 207,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node5pairs1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..pairs..Block$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84823840,
+   "end": 84824228,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 28104,
+   "source_body_sha256": "33f82d6f0aad3c05d52280ec3e67b5a887e60d4ad0297a75fd55b50515b0d3ec",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "a3ada8da4666c363b1a46bd77b1ab5ab37dafd370a8311c8cd239ad178804766",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84824240,
+   "end": 84824818,
+   "packet": "RE-012-node115-tuple-line-writers",
+   "function": "timed",
+   "source_offset": 28492,
+   "source_body_sha256": "04a997131279daa073ba13f9be279bcd61e75edf25ff00bd5aab094eda548064",
+   "prior_body_sha256": "6d571468d3c331d36246d14ff294063866baf414e3385f46718eb46ae3d7139d",
+   "target_body_sha256": "108ddf8237bd035c80b4a1720f6b760d38859819fea35345030d34230998e765",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 99,
+     "rule": "held-out",
+     "destination": 83679328
+    },
+    {
+     "offset": 192,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 227,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 238,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 254,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 386,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 428,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 462,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 495,
+     "rule": "identity",
+     "destination": 21802064
+    },
+    {
+     "offset": 526,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 566,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 574,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 162,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node5pairs1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..pairs..Block$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84824832,
+   "end": 84825580,
+   "packet": "RE-012-node115-tuple-line-writers",
+   "function": "filled",
+   "source_offset": 29070,
+   "source_body_sha256": "f1a5d5619b5e6d9c738da9cdb43e67b9c19a26d6db9108f92c0cd95a40be12ac",
+   "prior_body_sha256": "792f98331059d783ab0cf538203d1ba6fe2f701bbd9559d57b50c079bf3963f0",
+   "target_body_sha256": "cd69d62220e46c3a85acd69673485ccbbe74a88fe8ace1a5ff391a0cb123c55c",
+   "placements": [
+    {
+     "offset": 29,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 168,
+     "rule": "identity",
+     "destination": 84555024
+    },
+    {
+     "offset": 274,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 361,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 372,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 388,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 474,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 510,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 544,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 578,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 612,
+     "rule": "held-out",
+     "destination": 93731344
+    },
+    {
+     "offset": 647,
+     "rule": "identity",
+     "destination": 21802064
+    },
+    {
+     "offset": 678,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 736,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 744,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 116,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base6to_hex"
+    },
+    {
+     "offset": 244,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node5pairs1_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..pairs..Fill$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84828096,
+   "end": 84828484,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 29818,
+   "source_body_sha256": "19e7585a7129c1189e59acb6322359f6484ec50b88fd36fb6cba6a82e8167551",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "92731e1ebfb1e2825be70afbe9a15b09137e32aaf026c617b5dd8c3a89c171e2",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84828496,
+   "end": 84828884,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 30206,
+   "source_body_sha256": "2701798ec00cb2e5fca6a5f77146517c8a564eed8c5205cb23d75aa354c995ef",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "3683521b3aa3c50453305c2622e74bc16fbba3f5a2d12bcd7ceec50043a73d72",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84830624,
+   "end": 84831012,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 30594,
+   "source_body_sha256": "ec6678f2a5bc5d0420497ee34f306b2cf2461e1776b132def89204c57d7c2ca5",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "e1f2bf6818800be546ea5eefe430bc463f49340705579ed0647bd6223d4ac06b",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84831024,
+   "end": 84831412,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 30982,
+   "source_body_sha256": "b179ce0f44b085d7a360dbd9f0af616951071805f3e394467adb95b69dd95019",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "67021287fa23674c6a541d5b69d445657ea07781abc11de3874c74ebdfc69c39",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84831424,
+   "end": 84831812,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 31370,
+   "source_body_sha256": "8c3121d852fae9a7908a5c30e953b0f2a6957635d03e0ef05ff01df78927913b",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "d3fc6872f15cf7a7eeb0aeae4006377302c8ebac46b409fc2e69cb53af2e17b3",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84831824,
+   "end": 84832212,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 31758,
+   "source_body_sha256": "47d6051c7131771cbe2b8314f7e69506eadb8c0117af0e2b13da909b8517fc71",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "bf333b40eb23db9c4ef9edf11cab933c72e0198ac4e0880b7da12fdd9abd6baa",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84832224,
+   "end": 84832612,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 32146,
+   "source_body_sha256": "4e9a8b5eeb4937a060bfaf0974e9e585660e7bf0351c8a4757755162d231ad90",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "c5c5067308cc12801df6e5d3d4373ba18ebf50241ce7035851832bab50c7ced8",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84833872,
+   "end": 84834260,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 32534,
+   "source_body_sha256": "dd9bc897af73d2c1b79eca1e4914443bed7c06e2cefb6e4dc46908f2ae95c378",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "6730ceaf233f66f8875a107dfe025140666d6a55489b8d5455564d6f2546d820",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84834272,
+   "end": 84834660,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 32922,
+   "source_body_sha256": "3be8f948b6fefed65fb85f2261749654e44aebedc43fc382a1275cd6ef4c0cc6",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "45d55ca0e7303f6f6d15032e61b79c4e3e83b1798f1657897c707a4c35293f49",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84834672,
+   "end": 84835060,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 33310,
+   "source_body_sha256": "1b5e99cce674c8f3dedba5fdf4064c92e5252ca81ddd43cb4162ea0eea370d84",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "f42f8edf1912e263f2af358fb66fcb945758766e6c962392bbc9c18a28ed9837",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84835072,
+   "end": 84835460,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 33698,
+   "source_body_sha256": "e064f98369e047b0fcfa9bb79c55a410589bd70f2105ec0d78c9efae75a5a3e3",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "fbde954bf1b83ee070ee6cf5336869794326b0e9a3e5f2246765d4b80b1bf68d",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 84840880,
+   "end": 84841268,
+   "packet": "RE-012-node115-json-line-writer",
+   "function": "put",
+   "source_offset": 34086,
+   "source_body_sha256": "6f962f6a1fba89e51d7f51c8f32d182f026d28774a8392b3920c37350cf976ce",
+   "prior_body_sha256": "ecf607d244f1aba7a9e0ad7c1fba7c6c390388720e1ff0ef181362c507ca2b7a",
+   "target_body_sha256": "3a9e1ef97ac7d1d853a2d50eea831dfe5971e62ff524c8fee88592e4849a1447",
+   "placements": [
+    {
+     "offset": 27,
+     "rule": "identity",
+     "destination": 105772160
+    },
+    {
+     "offset": 109,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 163,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 174,
+     "rule": "nearest",
+     "destination": 84870528
+    },
+    {
+     "offset": 190,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 273,
+     "rule": "identity",
+     "destination": 21772272
+    },
+    {
+     "offset": 308,
+     "rule": "held-out",
+     "destination": 21802064
+    },
+    {
+     "offset": 336,
+     "rule": "identity",
+     "destination": 105772184
+    },
+    {
+     "offset": 376,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 384,
+     "rule": "import",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 79,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4node20abci_latency_sampler1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..abci_latency_sampler..Record$GT$9serialize"
+    }
+   ]
+  },
+  {
+   "start": 85760624,
+   "end": 85761197,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "finish",
+   "source_offset": 34474,
+   "source_body_sha256": "97a2e8642966d255f148f84b3da14705037b9616e64bdea68613b847bf04fe6f",
+   "prior_body_sha256": "74a6296a41747c942d0a883400612b71beb40166ded22bffd6936171faa36a7a",
+   "target_body_sha256": "a426a545391855818dae5d702ed7e0001862df9cd4e40da48f4591fe53607e58",
+   "placements": [
+    {
+     "offset": 43,
+     "rule": "identity",
+     "destination": 105777552
+    },
+    {
+     "offset": 178,
+     "rule": "identity",
+     "destination": 105779136
+    },
+    {
+     "offset": 295,
+     "rule": "identity",
+     "destination": 105779136
+    },
+    {
+     "offset": 526,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 534,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 554,
+     "rule": "identity",
+     "destination": 21777664
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 231,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "data"
+    },
+    {
+     "offset": 251,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "data"
+    },
+    {
+     "offset": 264,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "data"
+    },
+    {
+     "offset": 278,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base7metrics9Histogram7observe"
+    },
+    {
+     "offset": 351,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "data"
+    },
+    {
+     "offset": 371,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "data"
+    },
+    {
+     "offset": 398,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "data"
+    },
+    {
+     "offset": 409,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "data"
+    },
+    {
+     "offset": 420,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base7metrics9Histogram7observe"
+    },
+    {
+     "offset": 500,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records6Writer5write"
+    }
+   ]
+  },
+  {
+   "start": 93656576,
+   "end": 93656789,
+   "packet": "RE-012-node115-abci-latency-record",
+   "function": "drop",
+   "source_offset": 35047,
+   "source_body_sha256": "f2e30e3b7c17ab4fec8150ce0ec187ad238b5b523c9dae94d7a68c95475d5188",
+   "prior_body_sha256": "1f5208e71774412cf383586bc3174d930dd8027f643a2bc90f5920459c37f09a",
+   "target_body_sha256": "8a793c33b12cf1a574f106c01774d76ec0c56a0634ab16ed588a62612e43dce2",
+   "placements": [
+    {
+     "offset": 13,
+     "rule": "identity",
+     "destination": 21772624
+    },
+    {
+     "offset": 21,
+     "rule": "identity",
+     "destination": 22232704
+    },
+    {
+     "offset": 41,
+     "rule": "identity",
+     "destination": 21777664
+    },
+    {
+     "offset": 81,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 90,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 119,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 152,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 161,
+     "rule": "import",
+     "destination": 105774712
+    },
+    {
+     "offset": 175,
+     "rule": "nearest",
+     "destination": 93609680
+    },
+    {
+     "offset": 195,
+     "rule": "identity",
+     "destination": 105772192
+    },
+    {
+     "offset": 203,
+     "rule": "import",
+     "destination": 104794704
+    },
+    {
+     "offset": 209,
+     "rule": "identity",
+     "destination": 105772224
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 61,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+    }
+   ]
+  }
+ ]
+}

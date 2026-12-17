@@ -81,6 +81,12 @@ VIP_TWO = ((0.0004, 0.00012, 0.0006, 0.0003, 0, 0.9), (0.0003, 0.00006, 0.0005, 
 MM_TWO = ((0.001, -1e-6), (0.005, -1e-5))
 STAKE_THREE = ((10.0, 0.05), (100.0, 0.1), (1000.0, 0.2))
 STAKE_NAN = ((10.0, 0.05), (math.nan, 0.07), (100.0, 0.1), (1000.0, 0.2))
+# Review vectors (findings 2 and 3 on 88a9e0b58): every tier lane keeps the lower of the current
+# and the tier value. VIP lanes 1 and 3 above the base keep the base; an MM add above the VIP add
+# keeps the VIP add. Replacement would give (4e-4, 2e-4, 6e-4, 5e-4) and -1e-4 on lanes 1 and 3.
+VIP_MIXED = ((0.0004, 0.0002, 0.0006, 0.0005, 0, 0.9),)
+VIP_LOW_ADD = ((0.0004, -0.0002, 0.0006, -0.0002, 0, 0.9),)
+MM_ABOVE = ((0.005, -0.0001),)
 
 
 def discounted(discount):
@@ -104,6 +110,10 @@ SCAN_CASES = [
      [(discounted(0.1), 100.0, 1.0)], "staked"),
     ("stake NaN row never stops, level equal to the first threshold", (), (), (), STAKE_NAN, (0, 0), 0, (10, 10_000),
      [(discounted(0.07), 10.0, 1.0)], "staked"),
+    ("VIP lanes above the base keep the base", (), VIP_MIXED, (), (), (300_000_000, 200_000_000), 0, None,
+     [((0.0004, 0.00015, 0.0006, 0.0004), 0.0, 0.9)], "selected"),
+    ("an MM add above the VIP add keeps the VIP add", (), VIP_LOW_ADD, MM_ABOVE, (), (6_000_000, 0), 1_000_000_000,
+     None, [((0.0004, -0.0002, 0.0006, -0.0002), 0.0, 0.9)], "selected"),
 ]
 CASES += SCAN_CASES
 
@@ -367,6 +377,8 @@ CONTROLS = [
     (0x54C3498, 0x73, 0x72, "MM scan stops on the first row above lane 0"),
     (0x54C3CB0, 0x77, 0x73, "stake first-row test inclusive"),
     (0x54C3CD8, 0x76, 0x72, "stake scan stops on an equal threshold"),
+    (0x54C43EC, 0xC8, 0xC9, "VIP lane 1 blend takes the row value (minsd xmm1, xmm1)"),
+    (0x54C34E6, 0xD0, 0xD2, "MM lane 1 blend takes the add (minsd xmm2, xmm2)"),
 ]
 
 

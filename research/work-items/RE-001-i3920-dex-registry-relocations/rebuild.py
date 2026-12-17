@@ -481,9 +481,11 @@ def decode_bc_visit_str_arm_literals(
 
 
 def load_original_dex_window(w: dict) -> dict:
+    # Later upgrades may store only the replaced evidence, source and relocations;
+    # the address range and label are then those of the window itself.
     cur = w
     while "prior_candidate" in cur:
-        cur = cur["prior_candidate"]
+        cur = {**{k: v for k, v in cur.items() if k != "prior_candidate"}, **cur["prior_candidate"]}
     return cur
 
 

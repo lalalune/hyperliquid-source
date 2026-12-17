@@ -51,6 +51,17 @@ The real large enum (the 0x2308120 type), the payload types, and what begin-bloc
 vectors are not identified. Big, P, Y1 and Y2 in probe/exch/src/lib.rs are stand-ins. The
 315-byte callers 0x231ad80 and 0x231c0c0 are not matched.
 
+Relation to RE-007 row requests (inference)
+-------------------------------------------
+
+0x231ad80, the caller of 0x2300e30, is the 315-byte collector that RE-007-node115-row-requests
+(risk lane) leaves unmatched. On unwind it drops its result vector through 0x2300e30, so T1 is
+most likely that packet's 0xa0-byte Outcome, and the u16 tag at +0 is the reply tag that its
+guards compare with 0x1a2. The drop glue says more than that packet's source: when the tag
+is 0x1a2 it still drops a payload at +8 (0x22fc050). So the reply's niche variant (Ok) carries a
+value with drop glue, and Reply is not Result<(), Error> as that source states. This packet does
+not change RE-007; attribution here follows the begin-block caller chain only.
+
 Reproduction
 ------------
 

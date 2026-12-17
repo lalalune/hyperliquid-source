@@ -3,7 +3,8 @@
 
   a) serde field order u before D (the u64 entry is emitted second)
   b) no serde renames (keys name/description/fallback/outcomes change the length immediates)
-  c) the +0x50 field serialized too (a fifth serialize_entry call)
+  c) Question without its so field (compares Question 0x3c0c1e0)
+  d) Question key s instead of so (the length immediate becomes 1)
 Each variant is built in a temporary copy of the crate and compared with the target FDE.
 """
 import re
@@ -22,7 +23,7 @@ CRATE = ROOT / "src" / "node115-risk-question-json"
 START = 0x3C03C10
 
 
-def variant(name, edit_src, edit_toml, args, func="..Question$GT$9serialize", start=None):
+def variant(name, edit_src, edit_toml, args, func="..QuestionSpec$GT$9serialize", start=None):
     start = START if start is None else start
     with tempfile.TemporaryDirectory(prefix="qj-neg-") as temp:
         crate = Path(temp) / "crate"
@@ -70,8 +71,12 @@ def main():
         variant("b) no serde renames",
                 edit("    " + d + "[serde(rename = \"N\")]\n", "", "    " + d + "[serde(rename = \"D\")]\n", "",
                      "    " + d + "[serde(rename = \"u\")]\n", "", "    " + d + "[serde(rename = \"o\")]\n", ""), same, temps),
-        variant("c) +0x50 field serialized",
-                edit("    " + d + "[serde(skip)]\n", "    " + d + "[serde(rename = \"s\")]\n"), same, temps),
+        variant("c) Question without so",
+                edit("    " + d + "[serde(rename = \"so\")]\n    pub settled: BTreeSet<(u64, u64)>,\n", ""), same, temps,
+                func="..Question$GT$9serialize", start=0x3C0C1E0),
+        variant("d) Question key s",
+                edit("rename = \"so\"", "rename = \"s\""), same, temps,
+                func="..Question$GT$9serialize", start=0x3C0C1E0),
     ]
     if any(results):
         raise SystemExit("a negative variant unexpectedly qualifies")

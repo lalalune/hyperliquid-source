@@ -180,7 +180,7 @@ fn pair<C>(ts: Timestamp, clearinghouse: C) -> NewPair<C> {
             oi_sz_cap_per_perp: 2,
             max_transfer_ntl2: 3,
             max_under_initial_margin_transfer_ntl2: 4,
-            daily_px_range: 5,
+            daily_px_range: std::num::NonZeroU64::new(5).unwrap(),
             max_n_users_with_positions: 6,
         },
         state: Hip3State {

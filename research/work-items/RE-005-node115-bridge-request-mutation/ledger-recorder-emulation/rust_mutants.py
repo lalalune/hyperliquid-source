@@ -45,6 +45,27 @@ MUTANTS = [
     ("overflow keeps the clock (0x4679d0)", "            return CLOCK_MAX;\n", "            return clock;\n"),
     ("block number byte-swapped (0x51ca742)", "block_number: self.block_number,",
      "block_number: self.block_number.swap_bytes(),"),
+    # Review round 1 (bytes reviewer B1-B5, evidence reviewer M1-M4): boundaries the 8 shifted rows did not pin.
+    # Each is killed only by clock_sweep.tsv, whose rows come from the same interpreted path.
+    ("leap second kept at exactly 1.9e9 (B1/M2, setl 0x162a9e7)",
+     "if nanos < 2 * NANOS - LOCAL_TIME_SHIFT_NANOS {", "if nanos <= 2 * NANOS - LOCAL_TIME_SHIFT_NANOS {"),
+    ("carry only above 1e9 (B2, cmp 0x162aa25)",
+     "    nanos += LOCAL_TIME_SHIFT_NANOS;\n    if nanos >= NANOS {\n",
+     "    nanos += LOCAL_TIME_SHIFT_NANOS;\n    if nanos > NANOS {\n"),
+    ("carry always taken (M1, jbe 0x162aa2b)",
+     "    nanos += LOCAL_TIME_SHIFT_NANOS;\n    if nanos >= NANOS {\n",
+     "    nanos += LOCAL_TIME_SHIFT_NANOS;\n    if nanos >= 0 {\n"),
+    ("no century rule in the new year's flags (B3/M3, table 0x46be3b)",
+     "let common = year % 4 != 0 || (year % 100 == 0 && year % 400 != 0);", "let common = year % 4 != 0;"),
+    ("last year 262141 (B4, add 0x1629259)", "} else if year < 262_142 {", "} else if year < 262_141 {"),
+    ("leap second only above 1e9 (B5, cmp 0x162a9c9)",
+     "    if nanos >= NANOS {\n        if nanos < 2",
+     "    if nanos > NANOS {\n        if nanos < 2"),
+    ("day 366 by year % 4 instead of the flag bit (M4, shl 0x16290f2)",
+     "let leap = date & 8 == 0;", "let leap = (date as i32 >> 13) % 4 == 0;"),
+    ("weekday code of the new year off by one day (table 0x46be3b)",
+     "let weekday = ((days_before(year) - 1).rem_euclid(7) + 6) % 7 + 1;",
+     "let weekday = (days_before(year).rem_euclid(7) + 6) % 7 + 1;"),
 ]
 
 

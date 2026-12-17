@@ -7,6 +7,8 @@
 //! - `src/node115-hip3-disabled-record` (`0x2bc06a0`)
 //! - `src/node115-hip3-disabled-state-codec`
 
+use std::num::NonZeroU64;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use node115_hip3_disabled_record::{
@@ -15,7 +17,11 @@ use node115_hip3_disabled_record::{
 };
 use node115_hip3_disabled_state_codec::DisabledState;
 
-use crate::{format_address_hex, msgpack, sub_deployers::SubDeployers, Address};
+use crate::{
+    format_address_hex, msgpack,
+    sub_deployers::{SetSubDeployersError, SubDeployerChange, SubDeployers},
+    Address,
+};
 
 /// Serialization layout flag (`+0x1b` on the rmp-serde writer):
 /// `false` (`0`) = compact array, `true` (`1`) = named map.
@@ -76,7 +82,8 @@ pub struct Hip3Limits {
     pub oi_sz_cap_per_perp: u64,
     pub max_transfer_ntl2: u64,
     pub max_under_initial_margin_transfer_ntl2: u64,
-    pub daily_px_range: u64,
+    /// The #115 JSON decoder rejects zero (`0x1e3e440`, "a nonzero u64").
+    pub daily_px_range: NonZeroU64,
     pub max_n_users_with_positions: u64,
 }
 
@@ -104,7 +111,7 @@ impl Hip3Limits {
         if map {
             msgpack::write_str(out, b"daily_px_range");
         }
-        msgpack::write_u64(out, self.daily_px_range);
+        msgpack::write_u64(out, self.daily_px_range.get());
         if map {
             msgpack::write_str(out, b"max_n_users_with_positions");
         }
@@ -402,6 +409,26 @@ impl DexMetadata {
                     + usize::from(ss.is_some())
                     + usize::from(df.is_some()),
             ),
+        }
+    }
+
+    /// The `setSubDeployers` apply step on one row, as #115 `0x448cad0`
+    /// (raw 11 body, through GOT `0x64e7c68`): Main fails, and a HIP-3 row
+    /// takes the table [`SubDeployers::apply_changes`] builds from its
+    /// deployer, or keeps its table on a rejection
+    /// (RE-010-node115-sub-deployer-table-insert).
+    pub fn set_sub_deployers(
+        &mut self,
+        changes: &[SubDeployerChange],
+    ) -> Result<(), SetSubDeployersError> {
+        match self {
+            Self::Main { .. } => Err(SetSubDeployersError::MainDex),
+            Self::Hip3 { schema, .. } => {
+                schema.sub_deployers = schema
+                    .sub_deployers
+                    .apply_changes(&schema.deployer, changes)?;
+                Ok(())
+            }
         }
     }
 

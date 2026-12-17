@@ -61,6 +61,9 @@ fields, user map implementation, ledger conversion policy, helper bodies,
 diagnostic text and unwind equivalence remain unresolved. The probe uses
 16 codegen units and an experimental LLVM import limit of 40 to keep the
 tree iterator call out of line. Neither setting establishes build provenance.
+The tree call now goes through `tree_next`, a private forwarder to the public
+iterator shared with the [staking differences](../RE-004-node115-stake-delta/README.md).
+The target calls 0x37c6220 directly. The 496 compared bytes are unchanged.
 
 ## Historical mismatch at 42f0c1d3b
 

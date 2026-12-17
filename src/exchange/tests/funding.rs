@@ -42,7 +42,7 @@ fn setup() -> (Exchange, Bucket) {
             oi_sz_cap_per_perp: 0,
             max_transfer_ntl2: 0,
             max_under_initial_margin_transfer_ntl2: 0,
-            daily_px_range: 0,
+            daily_px_range: std::num::NonZeroU64::MIN,
             max_n_users_with_positions: 0,
         },
         schema: Box::new(Hip3Schema {
