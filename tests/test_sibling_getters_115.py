@@ -158,6 +158,23 @@ def test_pointers_and_fields_at_qword_width():
     except ValueError:
         pass
 
+
+def test_bool_base_refused_before_per_element_callbacks():
+    # A malformed base spelling refuses before the walk: the
+    # per-element callback must not run for a refused getter call,
+    # even when the list is non-empty.
+    header = {"first": 0x1000}
+    nodes = {0x1000: {"payload": 0x5000, "next": HEADER}}
+    seen = []
+    try:
+        getter_list_sum(True, header, nodes,
+                        lambda payload: seen.append(payload) or 7)
+        raise AssertionError("bool base did not raise")
+    except ValueError:
+        pass
+    assert seen == []
+
+
 TESTS = [
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
@@ -172,6 +189,7 @@ TESTS = [
     test_field_getter_addition_wraps,
     test_packet_records,
     test_pointers_and_fields_at_qword_width,
+    test_bool_base_refused_before_per_element_callbacks,
 ]
 
 
