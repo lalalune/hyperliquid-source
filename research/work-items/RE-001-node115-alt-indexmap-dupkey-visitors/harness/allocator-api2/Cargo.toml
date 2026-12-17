@@ -1,0 +1,11 @@
+[package]
+name = "allocator-api2"
+version = "0.2.22"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[features]
+default = ["alloc"]
+alloc = []
+std = ["alloc"]

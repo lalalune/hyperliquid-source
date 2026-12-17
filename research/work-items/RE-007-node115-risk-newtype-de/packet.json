@@ -1,0 +1,34 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-newtype-de",
+ "windows": [
+  {
+   "id": "node115-risk-newtype-de-3c04a00",
+   "function": "..Outcome$GT$11deserialize",
+   "start": "0x3c04a00",
+   "name_literal": "Outcome",
+   "name_literal_address": "0x7bb1d0",
+   "role": "serde-derived <Outcome as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct(\"Outcome\", 7) of the registered rmp-serde monomorph 0x2f48380",
+   "attribution": "The newtype name literal \"Outcome\" (0x7bb1d0) passed to rmp-serde deserialize_newtype_struct; Outcome, SettledOutcome and Question are the risk question-book id types of the registered risk packets (question-template/settle/add). Placement among the risk book functions is the only other attribution."
+  },
+  {
+   "id": "node115-risk-newtype-de-3c05340",
+   "function": "..SettledOutcome$GT$11deserialize",
+   "start": "0x3c05340",
+   "name_literal": "SettledOutcome",
+   "name_literal_address": "0x7bb1d7",
+   "role": "serde-derived <SettledOutcome as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct(\"SettledOutcome\", 14) of the registered rmp-serde monomorph 0x2f48380",
+   "attribution": "The newtype name literal \"SettledOutcome\" (0x7bb1d7) passed to rmp-serde deserialize_newtype_struct; Outcome, SettledOutcome and Question are the risk question-book id types of the registered risk packets (question-template/settle/add). Placement among the risk book functions is the only other attribution."
+  },
+  {
+   "id": "node115-risk-newtype-de-3c0bf40",
+   "function": "..Question$GT$11deserialize",
+   "start": "0x3c0bf40",
+   "name_literal": "Question",
+   "name_literal_address": "0x4596a8",
+   "role": "serde-derived <Question as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct(\"Question\", 8) of the registered rmp-serde monomorph 0x2f48380",
+   "attribution": "The newtype name literal \"Question\" (0x4596a8) passed to rmp-serde deserialize_newtype_struct; Outcome, SettledOutcome and Question are the risk question-book id types of the registered risk packets (question-template/settle/add). Placement among the risk book functions is the only other attribution."
+  }
+ ]
+}

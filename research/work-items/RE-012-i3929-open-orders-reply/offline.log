@@ -1,0 +1,57 @@
+$ python3 -B research/work-items/RE-012-i3929-open-orders-reply/check.py
+57 anchors match, and each rejects a changed byte
+
+$ cargo +1.95.0 test --offline --locked (src/hl-node)
+133 0 (passed failed)
+test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... ok
+test orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards ... ok
+test a_snapshot_of_a_checkpoint_has_the_json_of_node_115 ... ok
+test open_orders_are_answered_in_the_json_of_node_115 ... ok
+
+Deliberate faults, each restored afterwards (last line: passed failed)
+FAULT: Reverse((row.timestamp, row.oid)) -> Reverse((row.oid, row.timestamp))
+test open_orders_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+8 1
+FAULT: Reverse((row.timestamp, row.oid)) -> (row.timestamp, row.oid)
+test open_orders_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+8 1
+FAULT:     #[serde(skip_serializing_if = "std::ops::Not::not")] -> 
+test open_orders_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+8 1
+FAULT:     #[serde(skip_serializing_if = "Option::is_none")] -> 
+test open_orders_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+8 1
+FAULT: "" | "ALL_DEXS" -> _
+test open_orders_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+8 1
+FAULT: if !engine.trigger_orders_for_user(user).is_empty() -> if false
+test open_orders_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+8 1
+FAULT: Some(_) => extract_json_string_field(body, b"dex"), -> Some(_) => extract_json_string_field(body, b"dex").or(Some(String::new())),
+test open_orders_are_answered_in_the_json_of_node_115 ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+8 1
+
+$ acceptance.sh of RE-012-i3929-container-sync, image built with --network none
+image sha256:b990550086cceca77f926f5c91755a5c52d6264257c317bce86880efa6db8264 linux/amd64 user=hluser
+interfaces: lo
+== follower starts before its peer
+port 3002: height 1 root 0xa944069f7042eb2b6d2545623403a4ecddfce385e3f2a7a10cfa1010ea8f900b
+port 3002: open order ids: 1 2
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+== seed starts: the follower fetches block 2 with the signed cancel
+port 3002: height 2 root 0x1b42282e6f7be866c444323b59e881698eba005b9d7cc37c19be2cda07e1c168
+port 3002: open order ids: 2
+== both killed; the follower restarts alone
+port 3002: height 2 root 0x1b42282e6f7be866c444323b59e881698eba005b9d7cc37c19be2cda07e1c168
+port 3002: open order ids: 2
+== negative control: one byte of every stored ledgers.bin changed
+error: checkpoint restore failed: checkpoint load error: /home/hluser/hl/data/checkpoint/2/ledgers.bin: UnexpectedEnd { additional: 20 }
+exit 4
+PASS

@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-008-node115-consensus-mapped-inventory",
+  "component": "consensus",
+  "issue": 3926,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "source_counts": {
+    "consensus_source_files": 17,
+    "panic_locations_verified": 115,
+    "closure_location_fdes": 54,
+    "closure_business_fdes": 27,
+    "closure_unique_fdes": 68,
+    "crate_map_core_fdes": 8,
+    "registered_consensus_windows": 625,
+    "registered_consensus_bytes": 209706,
+    "registered_extent_mismatches": 0,
+    "implementation_paths_verified": 21,
+    "src_cited_consensus_fdes": 89,
+    "consensus_bracketed_residual_fdes": 160,
+    "consensus_bracketed_residual_bytes": 168981,
+    "unified_distinct_fdes": 850,
+    "unified_total_bytes": 615455
+  },
+  "implementation_paths": [
+    "src/node115-weighted-fastfold",
+    "src/node115-tree-next",
+    "src/node115-rpc-flat-materializer",
+    "src/node115-stake-predicate",
+    "src/node115-adjacent-last",
+    "src/node115-indirect-triplet-insert",
+    "src/node115-execution-history-selection",
+    "src/node115-certificate-caller",
+    "src/node115-certificate-long-sort",
+    "src/node115-consensus-batch-floor",
+    "src/node115-consensus-timer-conversion",
+    "src/node115-execution-order",
+    "src/node115-execution-projection",
+    "src/node115-execution-publication",
+    "src/node115-nested-certificate-decision",
+    "src/node115-peer-address-admission",
+    "src/node115-validator-snapshot-publication",
+    "src/node115-vote-eligibility",
+    "src/node115-consensus",
+    "src/node115-alt-chain-visitors",
+    "src/node115-stake-count-gate"
+  ],
+  "consensus_source_files": [
+    "node/src/consensus/config.rs",
+    "node/src/consensus/execution_state.rs",
+    "node/src/consensus/heartbeat_tracker.rs",
+    "node/src/consensus/latency_samplers.rs",
+    "node/src/consensus/liner.rs",
+    "node/src/consensus/mempool.rs",
+    "node/src/consensus/network.rs",
+    "node/src/consensus/node_ips.rs",
+    "node/src/consensus/rpc.rs",
+    "node/src/consensus/server.rs",
+    "node/src/consensus/signature_tracker.rs",
+    "node/src/consensus/signed.rs",
+    "node/src/consensus/state.rs",
+    "node/src/consensus/timer.rs",
+    "node/src/consensus/types.rs",
+    "node/src/consensus/validator_set.rs",
+    "node/src/consensus/validator_stakes.rs"
+  ],
+  "core_hotstuff_checks": {
+    "0x4d3e1a0:strict_two_thirds_quorum_u128": true,
+    "0x2e07a00:hotstuff_try_vote": true,
+    "0x2e08b90:vote_to_qc_aggregator": true,
+    "0x2e13ea0:try_propose_guards": true,
+    "0x595cb30:select_proposer": true,
+    "0x2e157c0:two_chain_commit_process_qc": true,
+    "0x2e19920:advance_round": true,
+    "0x2e112f0:timeout_quorum_and_amplify": true,
+    "0x2e154e0:local_timeout_broadcast": true,
+    "0x5960010:tc_high_qc_select": true,
+    "0x5960390:verify_tc_outer": true,
+    "0x564b510:verify_tc_inner": true,
+    "0x5823db0:signed_msg_serialize": true,
+    "0x5967060:var0_block_serialize": true,
+    "0x5966b90:var1_vote_serialize": true,
+    "0x5967d90:var2_timeout_serialize": true,
+    "0x5b561e0:var3_status_serialize": true,
+    "0x5b5b360:var4_peer_serialize": true,
+    "0x595c3a0:jailed_validators_lookup": true,
+    "0x59d6b80:verify_block_rules": true,
+    "0x2e1da10:register_block": true,
+    "0x2cdca20:poll_timer_arms": true,
+    "0x2e098e0:server_event_loop_timeout_counter": true,
+    "0x5a71e20:heartbeat_record_bucket": true,
+    "0x5a71ee0:heartbeat_latency_ema_180s": true
+  },
+  "rodata_jump_tables": [
+    {
+      "name": "jt_msg_size",
+      "va": "0x935c44",
+      "entry_count": 5,
+      "targets": [
+        "0x5823df8",
+        "0x5823f00",
+        "0x5823e67",
+        "0x5823e86",
+        "0x5823e1b"
+      ]
+    },
+    {
+      "name": "jt_msg_ser",
+      "va": "0x935c58",
+      "entry_count": 5,
+      "targets": [
+        "0x5823f82",
+        "0x5824031",
+        "0x5823fdb",
+        "0x5824006",
+        "0x5823fb0"
+      ]
+    }
+  ],
+  "rodata_str_anchors": [
+    {
+      "name": "validator_latency_ema",
+      "va": "0x93b1d7",
+      "length": 21,
+      "text": "validator_latency_ema"
+    },
+    {
+      "name": "qc_type_name",
+      "va": "0x938507",
+      "length": 2,
+      "text": "Qc"
+    },
+    {
+      "name": "tc_type_name",
+      "va": "0x938509",
+      "length": 2,
+      "text": "Tc"
+    },
+    {
+      "name": "tc_has_bad_qc",
+      "va": "0x93bf95",
+      "length": 13,
+      "text": "Tc has bad qc"
+    },
+    {
+      "name": "failed_verify_qc_sig",
+      "va": "0x93bee8",
+      "length": 29,
+      "text": "Failed to verify qc signature"
+    }
+  ],
+  "text_anchors": [
+    {
+      "name": "heartbeat_180s_window_0xb4",
+      "start_va": "0x5a71f08",
+      "end_va": "0x5a71f20",
+      "size": 24,
+      "bytes_hex": "4c8dbc2400010000bab40000004c89ff31c9ff1558f0a600"
+    },
+    {
+      "name": "heartbeat_validator_latency_ema_lea",
+      "start_va": "0x5a7203c",
+      "end_va": "0x5a72056",
+      "size": 26,
+      "bytes_hex": "488d359491ecfa488dbc24a0020000ba15000000ff1542efa600"
+    },
+    {
+      "name": "quorum_128bit_3x_gt_2x",
+      "start_va": "0x4d3e2d0",
+      "end_va": "0x4d3e30d",
+      "size": 61,
+      "bytes_hex": "7c2450488d357eea7501488d7c2410e80c2410004889c14889c648c1ee3fba030000004889d848f7e24801c94839c14819d60f92c04883c4685b415ec3"
+    },
+    {
+      "name": "two_chain_simd_genesis_guard",
+      "start_va": "0x2e15b9b",
+      "end_va": "0x2e15bbd",
+      "size": 34,
+      "bytes_hex": "f30f6f4048f30f6f4858660febc8660fefc0660f76c10f50c083f00f0f846d0a0000"
+    },
+    {
+      "name": "two_chain_consecutive_round_check",
+      "start_va": "0x2e15d12",
+      "end_va": "0x2e15d50",
+      "size": 62,
+      "bytes_hex": "488b0048ffc048c7c1ffffffff480f44c1498d9c24a00000004d8d7c24504d397424184889da490f44d7488b124883c202480f42d14839d00f85da080000"
+    },
+    {
+      "name": "register_block_stale_tag3",
+      "start_va": "0x2e1da72",
+      "end_va": "0x2e1da88",
+      "size": 22,
+      "bytes_hex": "498b85c8020000b1034839c50f827a010000498dbd08"
+    }
+  ],
+  "location_sample_digest_sha256": "a9ba734761e18043be9edb06d905d41abef1d705ff39bced4d0f61021de40069",
+  "call_graph_summary": {
+    "internal_e8_edges": 475,
+    "outbound_e8_edges_by_registered_component": {
+      "abci": 8,
+      "action-wire": 1,
+      "bridge": 1,
+      "dex-registry": 1,
+      "evm": 33,
+      "foundation": 1627,
+      "info-api": 1,
+      "l1-shared": 3,
+      "node-runtime": 45,
+      "serialization": 107,
+      "storage": 13,
+      "transport": 81
+    },
+    "outbound_e8_distinct_uncompared_callees": 489,
+    "note": "Unifies all 17/17 node/src/consensus/*.rs files, 115/115 .data.rel.ro core::panic::Location structs, all 68 closure FDEs, all 8 crate-map signing/proposer FDEs + both 5-entry .rodata jump tables, all 625+ registered consensus byte-windows (0 extent mismatches), all non-panicking FDEs cited across all 21 consensus implementation_paths, and all strictly consensus-bracketed residual .eh_frame FDEs directly against raw #115 ELF. total_function_windows for identity stays null pending uncompared outbound callee attribution."
+  },
+  "inventory_tsv_sha256": "0d2b01c3ae58e5fc4e7ac2201dc181e25e7cf248c0f87f3ab10bd7088b678a3f"
+}

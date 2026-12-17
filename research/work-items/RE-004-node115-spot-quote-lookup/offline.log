@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-quote-lookup/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 40.96s
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/compare.py <tmp>/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN8hl_sl_l12sl6lookup17h591306600f41babcE
+== target 0x420e860 compiled size 561 target size 561
+relocation_qualified True raw_equal_bytes 534 non_relocation_difference_bytes 0
+instructions target 140 compiled 140
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --generate <tmp>/x86_64-unknown-linux-gnu/release/deps
+Generated 1 windows (561 B, raw_equal=534 B, unique_bodies=1, bodies.bin=561 B)
+$ TWIN SCAN: committed bodies.bin vs every 561-byte .text FDE (relocation-masked, tools/byte_progress.compare)
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/checks.py twins
+561-byte FDEs scanned 42 relocation-qualified ['0x420e860']
+$ NEGATIVE CONTROL: harness copy with the literal Out { spot: b, x: v.x / 100, f1: v.f1, f2: v.f2 } (no early x read, source field order)
+$ CARGO_TARGET_DIR=<tmp> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path <copy>/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 31.54s
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/checks.py neg <tmp>/x86_64-unknown-linux-gnu/release/deps
+lookup body 561 B (target 561 B) relocation_qualified False raw_equal_bytes 507 non_relocation_difference_bytes 27
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --verify --rebuild 2>&1 | tail -2
+    Finished `release` profile [optimized] target(s) in 39.51s
+Verified 1 complete first-party assets FDE(s) (561 B, raw_equal=534 B / 95.19%)

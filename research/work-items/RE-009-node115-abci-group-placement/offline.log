@@ -1,0 +1,28 @@
+$ place.py --rebuild
+RUSTFLAGS='-C save-temps' cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-009-node115-abci-hash-batch-identity/live/Cargo.toml --target-dir work/tmpe3ocvers -- -Cllvm-args=-import-instr-limit=250
+    Finished `release` profile [optimized] target(s) in 27.11s
+capture --cfg inspect -Ccodegen-units=11 -Cllvm-args=-import-instr-limit=250
+live --cfg outer -Ccodegen-units=256 -Cllvm-args=-import-instr-limit=65
+owned --cfg outer -Ccodegen-units=4 -Cllvm-args=-import-instr-limit=250
+mixed --cfg outer -Ccodegen-units=6 -Cllvm-args=-import-instr-limit=180
+
+running 2 tests
+test check_parallel_rows ... ok
+test both_length_mismatches_precede_check ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+live objects contain all 61 archived units
+{"windows": 61, "accepted": 35, "accepted_bytes": 7579, "raw_before": 6840, "fields": 542, "rules": {"nearest_body": {"right": 5, "wrong": 0}, "nearest_caller": {"right": 407, "wrong": 30}, "none": {"right": 0, "wrong": 23}, "plt_import": {"right": 64, "wrong": 0}, "unique_body": {"right": 11, "wrong": 2}}}
+
+$ python3 -B -m unittest -v tests/test_abci_group_placement_115.py
+test_complete_replay_keeps_failures (tests.test_abci_group_placement_115.GroupPlacement.test_complete_replay_keeps_failures) ... ok
+test_every_shifted_destination_and_opcode_fails (tests.test_abci_group_placement_115.GroupPlacement.test_every_shifted_destination_and_opcode_fails) ... ok
+test_own_bytes_do_not_reach_predictions (tests.test_abci_group_placement_115.GroupPlacement.test_own_bytes_do_not_reach_predictions) ... ok
+test_registry_keeps_ownership_and_prior_candidate (tests.test_abci_group_placement_115.GroupPlacement.test_registry_keeps_ownership_and_prior_candidate) ... ok
+test_reject_dirty_or_missing_fields (tests.test_abci_group_placement_115.GroupPlacement.test_reject_dirty_or_missing_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.343s
+
+OK

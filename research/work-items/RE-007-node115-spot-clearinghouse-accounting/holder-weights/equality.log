@@ -1,0 +1,24 @@
+artifacts/node/115/hl-node: OK
+     Running tests/integration.rs (work/target/worker4/debug/deps/integration-383d669d963aae3b)
+
+running 2 tests
+test existing_holder_weight_skips_only_the_exact_system_address ... ok
+test existing_holder_weight_uses_only_wei_above_dust ... FAILED
+
+failures:
+
+---- existing_holder_weight_uses_only_wei_above_dust stdout ----
+
+thread 'existing_holder_weight_uses_only_wei_above_dust' (64906) panicked at tests/integration.rs:894:5:
+assertion `left == right` failed
+  left: Ok([([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 10), ([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 0)])
+ right: Ok([([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 10)])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    existing_holder_weight_uses_only_wei_above_dust
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`

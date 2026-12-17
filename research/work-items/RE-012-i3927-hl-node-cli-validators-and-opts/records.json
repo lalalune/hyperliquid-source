@@ -1,0 +1,1540 @@
+{
+  "work_item": "RE-012-i3927-hl-node-cli-validators-and-opts",
+  "issue": 3927,
+  "component": "node-runtime",
+  "target": {
+    "artifact": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "text_vaddr": "0x1419300",
+    "text_file_offset": "0x1418300"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "python": "3.14.10",
+    "commands": [
+      "rustc +1.95.0 --edition=2024 --crate-type=rlib --crate-name=jem_shim -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C relocation-model=pic -C embed-bitcode=yes research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/jem_shim.rs -o <OUT>/libjem_shim.rlib",
+      "rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=hl_deps -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C relocation-model=pic -C embed-bitcode=yes research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/hl_deps.rs -o <OUT>/libhl_deps.rlib",
+      "rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=node_lib -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C relocation-model=pie -C embed-bitcode=yes -L <OUT> --extern hl_deps=<OUT>/libhl_deps.rlib research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs -o <OUT>/libnode_lib.rlib",
+      "rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=driver -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C lto=thin -C save-temps -L <OUT> --extern hl_deps=<OUT>/libhl_deps.rlib --extern node_lib=<OUT>/libnode_lib.rlib --extern jem_shim=<OUT>/libjem_shim.rlib research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/driver.rs -o <OUT>/driver"
+    ]
+  },
+  "bodies_sha256": "281d6b1bd3cc6c46c6165c019cf7b178368a3183599b394ebf016e9d21b85164",
+  "summary": {
+    "fdes": 9,
+    "total_bytes": 3301,
+    "raw_equal_bytes": 2896,
+    "relocation_count": 119,
+    "relocation_bytes": 476,
+    "non_relocation_bytes": 2825,
+    "equal_non_relocation_bytes": 2825,
+    "all_relocation_qualified": true,
+    "negative_controls": {
+      "NC1_bitflip_non_reloc_byte_rejected": true,
+      "NC2_truncated_body_rejected": true,
+      "NC3_shifted_target_va_rejected": true,
+      "NC4_corrupted_relocation_offset_rejected": true
+    },
+    "negative_controls_checked": 36
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3927-hl-node-parse-non-validator-opts-564d390",
+      "label": "node/src/hl_node.rs parse_non_validator_opts (0x564d390)",
+      "component": "node-runtime",
+      "mangled_symbol": "_ZN8node_lib24parse_non_validator_opts17h4098e6b63bec43bfE",
+      "source_file": "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs",
+      "start": 90493840,
+      "end": 90494680,
+      "start_hex": "0x564d390",
+      "end_hex": "0x564d6d8",
+      "file_offset": 90489744,
+      "file_offset_hex": "0x564c390",
+      "length": 840,
+      "source_offset": 0,
+      "source_body_sha256": "fc7188819dc9125bad6372f62dab7916335d460c81965efdd5a7c51b7bb608ff",
+      "target_body_sha256": "67c2f23fbee5aae4002666e123be679dda3551d15f7a7d2f53c06a4a898d8557",
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.34",
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.35",
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.36",
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.37",
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.38",
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.39",
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.40",
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib8value_of17hc25f3f4a20238eb7E",
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_malloc",
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "type": 9,
+          "symbol": "memcpy",
+          "addend": -4
+        },
+        {
+          "offset": 284,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.41",
+          "addend": -4
+        },
+        {
+          "offset": 297,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.42",
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.43",
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.44",
+          "addend": -4
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 379,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.45",
+          "addend": -4
+        },
+        {
+          "offset": 392,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 401,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.46",
+          "addend": -4
+        },
+        {
+          "offset": 414,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib10is_present17h123cd4bc389350c1E",
+          "addend": -4
+        },
+        {
+          "offset": 424,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.47",
+          "addend": -4
+        },
+        {
+          "offset": 437,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN8node_lib8value_of17hc25f3f4a20238eb7E",
+          "addend": -4
+        },
+        {
+          "offset": 695,
+          "width": 4,
+          "type": 2,
+          "symbol": ".LCPI38_0",
+          "addend": -4
+        },
+        {
+          "offset": 703,
+          "width": 4,
+          "type": 2,
+          "symbol": ".LCPI38_1",
+          "addend": -4
+        },
+        {
+          "offset": 732,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.9",
+          "addend": -4
+        },
+        {
+          "offset": 739,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.8",
+          "addend": -4
+        },
+        {
+          "offset": 746,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.49",
+          "addend": -4
+        },
+        {
+          "offset": 762,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "addend": -4
+        },
+        {
+          "offset": 771,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.48",
+          "addend": -4
+        },
+        {
+          "offset": 777,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "addend": -4
+        },
+        {
+          "offset": 793,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "addend": -4
+        },
+        {
+          "offset": 825,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 836,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "relocation_count": 42,
+      "relocation_bytes": 168,
+      "raw_equal_bytes": 683,
+      "raw_difference_offsets": [
+        23,
+        24,
+        25,
+        26,
+        36,
+        37,
+        38,
+        39,
+        47,
+        48,
+        49,
+        50,
+        60,
+        61,
+        62,
+        63,
+        71,
+        72,
+        73,
+        74,
+        84,
+        85,
+        86,
+        87,
+        95,
+        96,
+        97,
+        98,
+        108,
+        109,
+        110,
+        111,
+        119,
+        120,
+        121,
+        122,
+        132,
+        133,
+        134,
+        135,
+        143,
+        144,
+        145,
+        146,
+        156,
+        157,
+        158,
+        159,
+        167,
+        168,
+        169,
+        170,
+        180,
+        181,
+        182,
+        183,
+        204,
+        205,
+        206,
+        233,
+        234,
+        235,
+        262,
+        263,
+        264,
+        284,
+        285,
+        286,
+        287,
+        297,
+        298,
+        299,
+        300,
+        308,
+        309,
+        310,
+        311,
+        321,
+        322,
+        323,
+        324,
+        332,
+        333,
+        334,
+        335,
+        345,
+        346,
+        347,
+        348,
+        356,
+        357,
+        358,
+        359,
+        369,
+        370,
+        371,
+        372,
+        379,
+        380,
+        381,
+        382,
+        392,
+        393,
+        394,
+        395,
+        401,
+        402,
+        403,
+        404,
+        414,
+        415,
+        416,
+        417,
+        424,
+        425,
+        426,
+        427,
+        437,
+        438,
+        439,
+        440,
+        695,
+        696,
+        697,
+        698,
+        703,
+        704,
+        705,
+        706,
+        732,
+        733,
+        734,
+        735,
+        739,
+        740,
+        741,
+        746,
+        747,
+        748,
+        762,
+        763,
+        764,
+        771,
+        772,
+        773,
+        777,
+        778,
+        779,
+        793,
+        794,
+        795,
+        825,
+        826,
+        827,
+        836,
+        837,
+        838
+      ],
+      "non_relocation_bytes": 672,
+      "equal_non_relocation_bytes": 672,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "description": "CLI parser for run-non-validator boolean flags, optional write-user-clearinghouse-states path, and replica-cmds-style (hl_node.rs:57..58)"
+    },
+    {
+      "id": "node115-fp-i3927-hl-node-validator-chain-564df90",
+      "label": "node/src/hl_node.rs clap validator closure for Chain (0x564df90)",
+      "component": "node-runtime",
+      "mangled_symbol": "_ZN8node_lib15validator_chain28_$u7b$$u7b$closure$u7d$$u7d$17h5b9b33287dd7b9d2E",
+      "source_file": "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs",
+      "start": 90496912,
+      "end": 90497257,
+      "start_hex": "0x564df90",
+      "end_hex": "0x564e0e9",
+      "file_offset": 90492816,
+      "file_offset_hex": "0x564cf90",
+      "length": 345,
+      "source_offset": 840,
+      "source_body_sha256": "571875c475768858748e15307bcf5890ce1ef8280fb446be5266b15ed180e68b",
+      "target_body_sha256": "4c48056597b8b254c5ea1c7e705fcd535c1d2ea9c7d82c6afb97adf69195432e",
+      "relocations": [
+        {
+          "offset": 178,
+          "width": 4,
+          "type": 4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h603fad0040e61d33E",
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.18",
+          "addend": 6
+        },
+        {
+          "offset": 207,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.18",
+          "addend": -4
+        },
+        {
+          "offset": 252,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "relocation_count": 7,
+      "relocation_bytes": 28,
+      "raw_equal_bytes": 322,
+      "raw_difference_offsets": [
+        178,
+        179,
+        180,
+        195,
+        196,
+        197,
+        198,
+        207,
+        208,
+        209,
+        210,
+        252,
+        253,
+        254,
+        314,
+        315,
+        316,
+        333,
+        334,
+        335,
+        341,
+        342,
+        343
+      ],
+      "non_relocation_bytes": 317,
+      "equal_non_relocation_bytes": 317,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "description": "clap Arg::validator closure validating Local/Sandbox/Testnet/Mainnet chain names with strum VariantNotFound Display error"
+    },
+    {
+      "id": "node115-fp-i3927-hl-node-validator-string-564e0f0",
+      "label": "node/src/hl_node.rs clap validator closure for String (0x564e0f0)",
+      "component": "node-runtime",
+      "mangled_symbol": "_ZN8node_lib16validator_string28_$u7b$$u7b$closure$u7d$$u7d$17hdcf57cbc9352c442E",
+      "source_file": "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs",
+      "start": 90497264,
+      "end": 90497435,
+      "start_hex": "0x564e0f0",
+      "end_hex": "0x564e19b",
+      "file_offset": 90493168,
+      "file_offset_hex": "0x564d0f0",
+      "length": 171,
+      "source_offset": 1185,
+      "source_body_sha256": "c9db0b406cb9bf7214a30b89b976cc33235d78d1a3a197101d9d8928f75dee5e",
+      "target_body_sha256": "97921dff697637b5926cccd8834a7c152aa239fc023d9fa25daf5906b01f39e5",
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_malloc",
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "type": 9,
+          "symbol": "memcpy",
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "relocation_count": 7,
+      "relocation_bytes": 28,
+      "raw_equal_bytes": 150,
+      "raw_difference_offsets": [
+        32,
+        33,
+        34,
+        48,
+        49,
+        50,
+        71,
+        72,
+        73,
+        85,
+        86,
+        87,
+        117,
+        118,
+        119,
+        159,
+        160,
+        161,
+        167,
+        168,
+        169
+      ],
+      "non_relocation_bytes": 143,
+      "equal_non_relocation_bytes": 143,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "description": "clap Arg::validator closure validating String arguments via FromStr (alloc+copy+drop round-trip returning Ok(()))"
+    },
+    {
+      "id": "node115-fp-i3927-hl-node-validator-u64-56544b0",
+      "label": "node/src/hl_node.rs clap validator closure for u64 (0x56544b0)",
+      "component": "node-runtime",
+      "mangled_symbol": "_ZN8node_lib13validator_u6428_$u7b$$u7b$closure$u7d$$u7d$17h8fc387d7de1d5197E",
+      "source_file": "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs",
+      "start": 90522800,
+      "end": 90523328,
+      "start_hex": "0x56544b0",
+      "end_hex": "0x56546c0",
+      "file_offset": 90518704,
+      "file_offset_hex": "0x56534b0",
+      "length": 528,
+      "source_offset": 1356,
+      "source_body_sha256": "e98fa1f14fe8e13f75d24e9cf9047d6d11baac3e7331f27b180dc71429d3a4bf",
+      "target_body_sha256": "14c5f483f02e5efa9bc3fcbbd5363badadd799a229712a1bac538a447fa8b17b",
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 2,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.311.llvm.5844774155465566772",
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 2,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.310.llvm.5844774155465566772",
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 2,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.311.llvm.5844774155465566772",
+          "addend": -4
+        },
+        {
+          "offset": 214,
+          "width": 4,
+          "type": 2,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.311.llvm.5844774155465566772",
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.3",
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+          "addend": -4
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 422,
+          "width": 4,
+          "type": 2,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.312.llvm.5844774155465566772",
+          "addend": -4
+        },
+        {
+          "offset": 439,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.4",
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.7",
+          "addend": -4
+        },
+        {
+          "offset": 453,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.6",
+          "addend": -4
+        },
+        {
+          "offset": 469,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "addend": -4
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 516,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 524,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "relocation_count": 15,
+      "relocation_bytes": 60,
+      "raw_equal_bytes": 477,
+      "raw_difference_offsets": [
+        45,
+        46,
+        47,
+        48,
+        77,
+        78,
+        79,
+        80,
+        134,
+        135,
+        136,
+        137,
+        214,
+        215,
+        216,
+        217,
+        326,
+        327,
+        328,
+        342,
+        343,
+        344,
+        383,
+        384,
+        385,
+        422,
+        423,
+        424,
+        425,
+        439,
+        440,
+        441,
+        442,
+        446,
+        447,
+        448,
+        453,
+        454,
+        455,
+        469,
+        470,
+        471,
+        497,
+        498,
+        499,
+        516,
+        517,
+        518,
+        524,
+        525,
+        526
+      ],
+      "non_relocation_bytes": 468,
+      "equal_non_relocation_bytes": 468,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "description": "clap Arg::validator closure validating decimal u64 arguments with ParseIntError Display formatting"
+    },
+    {
+      "id": "node115-fp-i3927-hl-node-validator-node-ip-56546c0",
+      "label": "node/src/hl_node.rs clap validator closure for NodeIp (0x56546c0)",
+      "component": "node-runtime",
+      "mangled_symbol": "_ZN8node_lib17validator_node_ip28_$u7b$$u7b$closure$u7d$$u7d$17hdec89944c3525628E",
+      "source_file": "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs",
+      "start": 90523328,
+      "end": 90523596,
+      "start_hex": "0x56546c0",
+      "end_hex": "0x56547cc",
+      "file_offset": 90519232,
+      "file_offset_hex": "0x56536c0",
+      "length": 268,
+      "source_offset": 1884,
+      "source_body_sha256": "f345e6f090e01821b79cde64612cb44f3ee939714e3e48ca8ae8d2f261b14920",
+      "target_body_sha256": "cace8bccdefdbcf82d4e88deee5bf5156ccd2de036f457bf6c100ee9a27f8600",
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "symbol": "_RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr.llvm.5844774155465566772",
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "type": 4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h603fad0040e61d33E",
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "type": 2,
+          "symbol": ".Lanon.640f7ef811d85ea68a3c6006248debb0.19",
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "relocation_count": 7,
+      "relocation_bytes": 28,
+      "raw_equal_bytes": 245,
+      "raw_difference_offsets": [
+        45,
+        46,
+        47,
+        48,
+        136,
+        137,
+        138,
+        153,
+        154,
+        155,
+        156,
+        198,
+        199,
+        200,
+        237,
+        238,
+        239,
+        256,
+        257,
+        258,
+        264,
+        265,
+        266
+      ],
+      "non_relocation_bytes": 240,
+      "equal_non_relocation_bytes": 240,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "description": "clap Arg::validator closure validating IPv4 NodeIp strings with NodeIpParseError formatting"
+    },
+    {
+      "id": "node115-fp-i3927-hl-node-validator-bool-56547d0",
+      "label": "node/src/hl_node.rs clap validator closure for bool (0x56547d0)",
+      "component": "node-runtime",
+      "mangled_symbol": "_ZN8node_lib14validator_bool28_$u7b$$u7b$closure$u7d$$u7d$17ha1bd7d0bdeaeb1bcE",
+      "source_file": "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs",
+      "start": 90523600,
+      "end": 90523923,
+      "start_hex": "0x56547d0",
+      "end_hex": "0x5654913",
+      "file_offset": 90519504,
+      "file_offset_hex": "0x56537d0",
+      "length": 323,
+      "source_offset": 2152,
+      "source_body_sha256": "348bc793dcd831b1fbfa085bdfc639539151a864c2595416bf36de364f36e2c9",
+      "target_body_sha256": "f3eef70afe5e66ba2916be215304a30aae829b57ab5eb33d0f9968f236d724a3",
+      "relocations": [
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.3",
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "width": 4,
+          "type": 2,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.297.llvm.5844774155465566772",
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.4",
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.7",
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.6",
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "relocation_count": 11,
+      "relocation_bytes": 44,
+      "raw_equal_bytes": 288,
+      "raw_difference_offsets": [
+        100,
+        101,
+        102,
+        112,
+        113,
+        114,
+        115,
+        128,
+        129,
+        130,
+        169,
+        170,
+        171,
+        234,
+        235,
+        236,
+        237,
+        241,
+        242,
+        243,
+        248,
+        249,
+        250,
+        264,
+        265,
+        266,
+        292,
+        293,
+        294,
+        311,
+        312,
+        313,
+        319,
+        320,
+        321
+      ],
+      "non_relocation_bytes": 279,
+      "equal_non_relocation_bytes": 279,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "description": "clap Arg::validator closure validating lowercase true/false bool strings with ParseBoolError formatting"
+    },
+    {
+      "id": "node115-fp-i3927-hl-node-validator-user-5654920",
+      "label": "node/src/hl_node.rs clap validator closure for User (0x5654920)",
+      "component": "node-runtime",
+      "mangled_symbol": "_ZN8node_lib14validator_user28_$u7b$$u7b$closure$u7d$$u7d$17h686b688a98f24e30E",
+      "source_file": "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs",
+      "start": 90523936,
+      "end": 90524301,
+      "start_hex": "0x5654920",
+      "end_hex": "0x5654a8d",
+      "file_offset": 90519840,
+      "file_offset_hex": "0x5653920",
+      "length": 365,
+      "source_offset": 2475,
+      "source_body_sha256": "98e7c55eb96ccf7b8a3c9bbd8ca5879296816a855a147479961f29226752f60d",
+      "target_body_sha256": "8bdd4a24a6cdbaa48193f60f9998d87d387bdb6cfb336d7c406c1b45780ca226",
+      "relocations": [
+        {
+          "offset": 36,
+          "width": 4,
+          "type": 9,
+          "symbol": "_ZN63_$LT$hl_deps..Address$u20$as$u20$core..str..traits..FromStr$GT$8from_str17hf62ca48a9701f640E",
+          "addend": -4
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.3",
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "type": 9,
+          "symbol": "_ZN7hl_deps14fmt_core_error17h2543748262d0bab6E",
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "type": 4,
+          "symbol": "_ZN61_$LT$node_lib..CoreError$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1add2a59d086c101E",
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.4",
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.7",
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.6",
+          "addend": -4
+        },
+        {
+          "offset": 285,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 328,
+          "width": 4,
+          "type": 4,
+          "symbol": "_ZN61_$LT$node_lib..CoreError$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1add2a59d086c101E",
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4
+        }
+      ],
+      "relocation_count": 14,
+      "relocation_bytes": 56,
+      "raw_equal_bytes": 320,
+      "raw_difference_offsets": [
+        36,
+        37,
+        38,
+        117,
+        118,
+        119,
+        138,
+        139,
+        140,
+        172,
+        173,
+        174,
+        175,
+        232,
+        233,
+        234,
+        255,
+        256,
+        257,
+        258,
+        262,
+        263,
+        264,
+        269,
+        270,
+        271,
+        285,
+        286,
+        287,
+        318,
+        319,
+        320,
+        328,
+        329,
+        330,
+        331,
+        347,
+        348,
+        349,
+        355,
+        356,
+        357,
+        361,
+        362,
+        363
+      ],
+      "non_relocation_bytes": 309,
+      "equal_non_relocation_bytes": 309,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "description": "clap Arg::validator closure validating User hex addresses mapping parse failure to CoreError variant 0xb3 Display formatting"
+    },
+    {
+      "id": "node115-fp-i3927-hl-node-validator-address-5654a90",
+      "label": "node/src/hl_node.rs clap validator closure for Address (0x5654a90)",
+      "component": "node-runtime",
+      "mangled_symbol": "_ZN8node_lib17validator_address28_$u7b$$u7b$closure$u7d$$u7d$17h15c491ab796861a6E",
+      "source_file": "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs",
+      "start": 90524304,
+      "end": 90524650,
+      "start_hex": "0x5654a90",
+      "end_hex": "0x5654bea",
+      "file_offset": 90520208,
+      "file_offset_hex": "0x5653a90",
+      "length": 346,
+      "source_offset": 2840,
+      "source_body_sha256": "24ab3ca164365c4e6f2ddae232814ba9eb5c544201e1fe50091b29c60364ff6a",
+      "target_body_sha256": "14133d44f346fb5a350533e51ce3fb062449c3143a87e790f98e10332ac6073a",
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "type": 9,
+          "symbol": "_ZN63_$LT$hl_deps..Address$u20$as$u20$core..str..traits..FromStr$GT$8from_str17hf62ca48a9701f640E",
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.3",
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "type": 4,
+          "symbol": "_ZN8node_lib16fmt_anyhow_inner17hb3983b48e6bc74aaE",
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata..Lanon.640f7ef811d85ea68a3c6006248debb0.4",
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.7",
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.640f7ef811d85ea68a3c6006248debb0.6",
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 328,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 336,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4
+        }
+      ],
+      "relocation_count": 12,
+      "relocation_bytes": 48,
+      "raw_equal_bytes": 308,
+      "raw_difference_offsets": [
+        35,
+        36,
+        37,
+        104,
+        105,
+        106,
+        122,
+        123,
+        124,
+        125,
+        215,
+        216,
+        217,
+        237,
+        238,
+        239,
+        240,
+        244,
+        245,
+        246,
+        251,
+        252,
+        253,
+        267,
+        268,
+        269,
+        300,
+        301,
+        302,
+        328,
+        329,
+        330,
+        336,
+        337,
+        338,
+        342,
+        343,
+        344
+      ],
+      "non_relocation_bytes": 298,
+      "equal_non_relocation_bytes": 298,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "description": "clap Arg::validator closure validating hex Address strings with anyhow::Error Display formatting and vtable drop"
+    },
+    {
+      "id": "node115-fp-i3927-hl-node-str-to-owned-5655d60",
+      "label": "node/src/hl_node.rs str_to_owned helper for parse_subcommand (0x5655d60)",
+      "component": "node-runtime",
+      "mangled_symbol": "_ZN8node_lib17str_to_owned_priv17hcbd7fac32c6b7b7cE.llvm.795092057360926753",
+      "source_file": "research/work-items/RE-012-i3927-hl-node-cli-validators-and-opts/node_lib.rs",
+      "start": 90529120,
+      "end": 90529235,
+      "start_hex": "0x5655d60",
+      "end_hex": "0x5655dd3",
+      "file_offset": 90525024,
+      "file_offset_hex": "0x5654d60",
+      "length": 115,
+      "source_offset": 3186,
+      "source_body_sha256": "6644eb662f2d98aa4a9901f4439c5ad05eaec0e85b25776895cbe00703176a48",
+      "target_body_sha256": "41618639e7c14627df42a0b915aa8bd2a9f30b22eacd5e9e126494eda939ed23",
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "addend": -4
+        },
+        {
+          "offset": 40,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_je_malloc",
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "type": 9,
+          "symbol": "memcpy",
+          "addend": -4
+        },
+        {
+          "offset": 111,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "relocation_bytes": 16,
+      "raw_equal_bytes": 103,
+      "raw_difference_offsets": [
+        23,
+        24,
+        25,
+        40,
+        41,
+        42,
+        63,
+        64,
+        65,
+        111,
+        112,
+        113
+      ],
+      "non_relocation_bytes": 99,
+      "equal_non_relocation_bytes": 99,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "description": "Private str::to_owned helper called at 0x5654df2, 0x5654eed, and 0x5654f17 inside parse_subcommand (0x5654bf0)"
+    }
+  ]
+}

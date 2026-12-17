@@ -1,0 +1,216 @@
+RE-006 #3915 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+0132e5abb73e60fac41d66265ae485c019d2a64092f1fa30136b724e1ccafc42  probe.patch
+01e5d8580c7686012b50597a78c4baba5f1fc1138f7d5d207fcdc2160108785a  cancel.patch
+baseline-modify_builder_3915
+running 1 test
+absent cross=false old_fee=None live_fee=None quotes=[] later=[(1, None), (3, None)]
+absent cross=true old_fee=None live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+zero cross=false old_fee=Some(0) live_fee=None quotes=[] later=[(1, None), (3, None)]
+zero cross=true old_fee=Some(0) live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+split cross=false old_fee=Some(13) live_fee=None quotes=[] later=[(1, None), (3, None)]
+split cross=true old_fee=Some(13) live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+retention differences 4/6
+
+thread 'modify_builder_3915' (2139881) panicked at tests/probe3915.rs:1189:5:
+assertion `left == right` failed: ordinary live replacements should retain the old builder
+  left: 4
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test modify_builder_3915 ... FAILED
+
+failures:
+
+failures:
+    modify_builder_3915
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test probe3915`
+baseline-explicit_reinsertion_3915
+running 1 test
+absent cross=false old_fee=None live_fee=None quotes=[] later=[(1, None), (3, None)]
+absent cross=true old_fee=None live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+zero cross=false old_fee=Some(0) live_fee=Some(0) quotes=[] later=[(1, Some(0)), (3, None)]
+zero cross=true old_fee=Some(0) live_fee=Some(0) quotes=[(2, None), (1, Some(0))] later=[(1, Some(0)), (3, None)]
+split cross=false old_fee=Some(13) live_fee=Some(13) quotes=[] later=[(1, Some(13)), (3, None)]
+split cross=true old_fee=Some(13) live_fee=Some(13) quotes=[(2, None), (1, Some(13))] later=[(1, Some(13)), (3, None)]
+retention differences 0/6
+test explicit_reinsertion_3915 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+new-red
+running 1 test
+test modify_keeps_builder_for_both_roles_and_clears_priority ... FAILED
+
+failures:
+
+---- modify_keeps_builder_for_both_roles_and_clears_priority stdout ----
+
+thread 'modify_keeps_builder_for_both_roles_and_clears_priority' (2164253) panicked at tests/integration.rs:1114:13:
+assertion `left == right` failed
+  left: None
+ right: Some(OrderBuilder { recipient: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], fee: 0, shares: [] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    modify_keeps_builder_for_both_roles_and_clears_priority
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+zero
+running 1 test
+test modify_keeps_builder_for_both_roles_and_clears_priority ... FAILED
+
+failures:
+
+---- modify_keeps_builder_for_both_roles_and_clears_priority stdout ----
+
+thread 'modify_keeps_builder_for_both_roles_and_clears_priority' (2175286) panicked at tests/integration.rs:1114:13:
+assertion `left == right` failed
+  left: None
+ right: Some(OrderBuilder { recipient: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], fee: 0, shares: [] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    modify_keeps_builder_for_both_roles_and_clears_priority
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+shares
+running 1 test
+test modify_keeps_builder_for_both_roles_and_clears_priority ... FAILED
+
+failures:
+
+---- modify_keeps_builder_for_both_roles_and_clears_priority stdout ----
+
+thread 'modify_keeps_builder_for_both_roles_and_clears_priority' (2176115) panicked at tests/integration.rs:1114:13:
+assertion `left == right` failed
+  left: Some(OrderBuilder { recipient: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], fee: 13, shares: [([10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10], 750), ([9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], 500)] })
+ right: Some(OrderBuilder { recipient: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], fee: 13, shares: [([9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], 500), ([10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10], 750)] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    modify_keeps_builder_for_both_roles_and_clears_priority
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+priority
+running 1 test
+test modify_keeps_builder_for_both_roles_and_clears_priority ... FAILED
+
+failures:
+
+---- modify_keeps_builder_for_both_roles_and_clears_priority stdout ----
+
+thread 'modify_keeps_builder_for_both_roles_and_clears_priority' (2177079) panicked at tests/integration.rs:1116:13:
+assertion `left == right` failed
+  left: Some(7)
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    modify_keeps_builder_for_both_roles_and_clears_priority
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+fixed-modify_builder_3915
+running 1 test
+absent cross=false old_fee=None live_fee=None quotes=[] later=[(1, None), (3, None)]
+absent cross=true old_fee=None live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+zero cross=false old_fee=Some(0) live_fee=Some(0) quotes=[] later=[(1, Some(0)), (3, None)]
+zero cross=true old_fee=Some(0) live_fee=Some(0) quotes=[(2, None), (1, Some(0))] later=[(1, Some(0)), (3, None)]
+split cross=false old_fee=Some(13) live_fee=Some(13) quotes=[] later=[(1, Some(13)), (3, None)]
+split cross=true old_fee=Some(13) live_fee=Some(13) quotes=[(2, None), (1, Some(13))] later=[(1, Some(13)), (3, None)]
+retention differences 0/6
+test modify_builder_3915 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+fixed-explicit_reinsertion_3915
+running 1 test
+absent cross=false old_fee=None live_fee=None quotes=[] later=[(1, None), (3, None)]
+absent cross=true old_fee=None live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+zero cross=false old_fee=Some(0) live_fee=Some(0) quotes=[] later=[(1, Some(0)), (3, None)]
+zero cross=true old_fee=Some(0) live_fee=Some(0) quotes=[(2, None), (1, Some(0))] later=[(1, Some(0)), (3, None)]
+split cross=false old_fee=Some(13) live_fee=Some(13) quotes=[] later=[(1, Some(13)), (3, None)]
+split cross=true old_fee=Some(13) live_fee=Some(13) quotes=[(2, None), (1, Some(13))] later=[(1, Some(13)), (3, None)]
+retention differences 0/6
+test explicit_reinsertion_3915 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+Standalone orderbook suite
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.14s
+Orderbook suite with priority cancellation
+test priority_level::default_priority_window_expires_at_400_ms ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test deterministic_open_orders_books_iter_and_modify_cloid_lifecycle ... ok
+test impact_walk_0x46a6370_overflow_zero_and_exact_cap_boundaries ... ok
+test l2_bucketing_floors_bids_and_ceils_asks_deterministically ... ok
+test matching_alo_ioc_stp_oi_cap_and_zero_validation ... ok
+test trigger_book_oco_peer_isolation_and_deterministic_queries ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test maker_and_taker_quote_their_own_builder_across_a_crossing_remainder ... ok
+test modify_keeps_builder_for_both_roles_and_clears_priority ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test absent_level_checks_sign_after_record_diff_and_total ... ok
+test present_level_bypasses_sign_check_even_on_total_borrow ... ok
+test unchanged_size_skips_sign_check_and_arithmetic_without_level ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_native_tick_helpers_agree_with_the_market_cap_path ... ok
+test price_shape_uses_the_moved_side_price_to_select_the_tick ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test cancel_ages_ordinary_cursor_before_unlink_but_size_change_does_not ... ok
+test cancel_at_deadline_protects_fresh_predecessor_across_ordinary_replacement ... ok
+test cancel_checks_slot_and_price_before_aging ... ok
+test cancelled_key_does_not_drain_live_prefix ... ok
+test cursor_advance_resets_even_fresh_priority_without_unlinking ... ok
+test deadline_does_not_wrap_and_nonfinite_window_is_zero ... ok
+test insertion_expires_before_splicing_and_keeps_both_samples ... ok
+test later_bid_cannot_jump_expired_prefix ... ok
+test rejected_price_does_not_expire_the_level ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+test missing_reference_reschedules_then_finishes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

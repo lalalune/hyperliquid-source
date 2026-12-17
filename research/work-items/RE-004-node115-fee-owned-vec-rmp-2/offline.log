@@ -1,0 +1,75 @@
+$ python3 verify.py
+#115 callee do_reserve_and_handle 0x5963a10 142 B
+#115 callee finish_grow 0x5963650 233 B
+#115 callee to_u8 0x57d0b20 78 B
+#115 callee write_array_len 0x57ceba0 735 B
+#115 callee write_array_len 0x57cee80 291 B
+#115 callee write_map_len 0x57cdfd0 291 B
+#115 callee write_map_len 0x57ce100 735 B
+#115 callee write_sint 0x4e38270 1115 B
+#115 callee write_str 0x57cf860 1201 B
+#115 callee write_uint 0x57cfd20 901 B
+node115-fees-skip-zero-quad-owned-rmp-547aa70 0x547aa70 {'bytes': 863, 'raw_equal_bytes': 819, 'relocation_qualified': True} 14 relocations bound, 863 one-bit corruptions rejected
+  twin 0x2bae250 raw-equal 809 of 863 callees canonical->twin 0x4e38270 1115 B -> 0x25e8e80 1127 B, 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x57cfd20 901 B -> 0x25e9f10 901 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+  twin 0x3befd50 raw-equal 819 of 863 callees canonical->twin 0x4e38270 1115 B -> 0x3d50f20 1127 B, 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x57cfd20 901 B -> 0x3d51450 901 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+node115-fees-skip-zero-pair-owned-rmp-548e970 0x548e970 {'bytes': 477, 'raw_equal_bytes': 453, 'relocation_qualified': True} 8 relocations bound, 477 one-bit corruptions rejected
+  twin 0x2bb4540 raw-equal 445 of 477 callees canonical->twin 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x57cfd20 901 B -> 0x25e9f10 901 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+  twin 0x3692960 raw-equal 453 of 477 callees canonical->twin 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x57cfd20 901 B -> 0x3d51450 901 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+node115-fees-flags-rmp-549fb90 0x549fb90 {'bytes': 640, 'raw_equal_bytes': 596, 'relocation_qualified': True} 14 relocations bound, 640 one-bit corruptions rejected
+  twin 0x2bc5410 raw-equal 584 of 640 callees canonical->twin 0x57ce100 735 B -> 0x25e7670 713 B, 0x57ceba0 735 B -> 0x25e7940 713 B, 0x57cf860 1201 B -> 0x25e8750 1184 B, 0x57d0b20 78 B -> 0x25eab50 78 B, 0x5963650 233 B -> 0x231dc90 233 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+  twin 0x44a1fc0 raw-equal 584 of 640 callees canonical->twin 0x57ce100 735 B -> 0x3d4f6d0 713 B, 0x57ceba0 735 B -> 0x3d50270 713 B, 0x57cf860 1201 B -> 0x41c6110 1270 B, 0x57d0b20 78 B -> 0x3d52310 78 B, 0x5963650 233 B -> 0x43bd550 233 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+node115-fees-flags-owned-rmp-54a00e0 0x54a00e0 {'bytes': 566, 'raw_equal_bytes': 536, 'relocation_qualified': True} 10 relocations bound, 566 one-bit corruptions rejected
+  twin 0x2bc5690 raw-equal 526 of 566 callees canonical->twin 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x57d0b20 78 B -> 0x25eab50 78 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+  twin 0x44a1d80 raw-equal 526 of 566 callees canonical->twin 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x57d0b20 78 B -> 0x3d52310 78 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4 window(s), 2546 bytes relocation-qualified
+[exit 0]
+$ python3 verify.py --build
+#115 callee do_reserve_and_handle 0x5963a10 142 B
+#115 callee finish_grow 0x5963650 233 B
+#115 callee to_u8 0x57d0b20 78 B
+#115 callee write_array_len 0x57ceba0 735 B
+#115 callee write_array_len 0x57cee80 291 B
+#115 callee write_map_len 0x57cdfd0 291 B
+#115 callee write_map_len 0x57ce100 735 B
+#115 callee write_sint 0x4e38270 1115 B
+#115 callee write_str 0x57cf860 1201 B
+#115 callee write_uint 0x57cfd20 901 B
+rebuilt callee write_map_len 291 B
+rebuilt callee write_map_len 735 B
+rebuilt callee write_array_len 735 B
+rebuilt callee write_array_len 291 B
+rebuilt callee write_str 1201 B
+rebuilt callee write_sint 1145 B
+rebuilt callee write_uint 926 B
+rebuilt callee to_u8 78 B
+rebuilt callee finish_grow 233 B
+rebuilt callee do_reserve_and_handle 142 B
+built l$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..Quad$GT$9serialize17h7a75e59500d4a7cdE 863 bytes
+built 20$serde_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..BuySell$GT$9serialize17h132c6de9ff3fa94fE 477 bytes
+built $u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..Flags$GT$9serialize17h29ce341f20eea49bE 640 bytes
+built $u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..Flags$GT$9serialize17hfc52812de8995050E 566 bytes
+negative controls (A: borrowed &mut Vec writer in ser_rmp_owned; B: Flags fields as plain bool) serialize sizes: {'borrowed-writer:Quad': [489], 'borrowed-writer:BuySell': [287, 291], 'borrowed-writer:Flags': [393, 640], 'plain-bool-flags:Quad': [489, 863], 'plain-bool-flags:BuySell': [287, 477], 'plain-bool-flags:Flags': [536, 583]}
+node115-fees-skip-zero-quad-owned-rmp-547aa70 0x547aa70 {'bytes': 863, 'raw_equal_bytes': 819, 'relocation_qualified': True} 14 relocations bound, 863 one-bit corruptions rejected
+  twin 0x2bae250 raw-equal 809 of 863 callees canonical->twin 0x4e38270 1115 B -> 0x25e8e80 1127 B, 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x57cfd20 901 B -> 0x25e9f10 901 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+  twin 0x3befd50 raw-equal 819 of 863 callees canonical->twin 0x4e38270 1115 B -> 0x3d50f20 1127 B, 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x57cfd20 901 B -> 0x3d51450 901 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+node115-fees-skip-zero-pair-owned-rmp-548e970 0x548e970 {'bytes': 477, 'raw_equal_bytes': 453, 'relocation_qualified': True} 8 relocations bound, 477 one-bit corruptions rejected
+  twin 0x2bb4540 raw-equal 445 of 477 callees canonical->twin 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x57cfd20 901 B -> 0x25e9f10 901 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+  twin 0x3692960 raw-equal 453 of 477 callees canonical->twin 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x57cfd20 901 B -> 0x3d51450 901 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+node115-fees-flags-rmp-549fb90 0x549fb90 {'bytes': 640, 'raw_equal_bytes': 596, 'relocation_qualified': True} 14 relocations bound, 640 one-bit corruptions rejected
+  twin 0x2bc5410 raw-equal 584 of 640 callees canonical->twin 0x57ce100 735 B -> 0x25e7670 713 B, 0x57ceba0 735 B -> 0x25e7940 713 B, 0x57cf860 1201 B -> 0x25e8750 1184 B, 0x57d0b20 78 B -> 0x25eab50 78 B, 0x5963650 233 B -> 0x231dc90 233 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+  twin 0x44a1fc0 raw-equal 584 of 640 callees canonical->twin 0x57ce100 735 B -> 0x3d4f6d0 713 B, 0x57ceba0 735 B -> 0x3d50270 713 B, 0x57cf860 1201 B -> 0x41c6110 1270 B, 0x57d0b20 78 B -> 0x3d52310 78 B, 0x5963650 233 B -> 0x43bd550 233 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+node115-fees-flags-owned-rmp-54a00e0 0x54a00e0 {'bytes': 566, 'raw_equal_bytes': 536, 'relocation_qualified': True} 10 relocations bound, 566 one-bit corruptions rejected
+  twin 0x2bc5690 raw-equal 526 of 566 callees canonical->twin 0x57cdfd0 291 B -> 0x25e7540 291 B, 0x57cee80 291 B -> 0x25e7c10 291 B, 0x57d0b20 78 B -> 0x25eab50 78 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+  twin 0x44a1d80 raw-equal 526 of 566 callees canonical->twin 0x57cdfd0 291 B -> 0x3d4f9a0 291 B, 0x57cee80 291 B -> 0x3d50540 291 B, 0x57d0b20 78 B -> 0x3d52310 78 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4 window(s), 2546 bytes relocation-qualified
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs
+4bb25f46d17170dc1a4b3e1f3355f5b9c6dde9464b0178b82cfe164b67a59de5  harness/Cargo.lock
+eab6b40a5ff4bb20f0e4144b46f1e7aa9e5c113955de7d9f2bd28ea7097d5508  harness/Cargo.toml
+e2ed48b041ef60fb36207ad5aa66a80f9f5b207045ff8ee7c1892bf9e98773e9  harness/src/main.rs
+[exit 0]
+$ python3 tools/byte_window_overlaps.py   (from the repository root, after registering the windows)
+[exit 0, no output = no overlapping node115 windows]

@@ -3,6 +3,17 @@
 version = 4
 
 [[package]]
+name = "node115-event-context-id"
+version = "0.1.0"
+dependencies = [
+ "node115-event-context-permutation",
+]
+
+[[package]]
+name = "node115-event-context-permutation"
+version = "0.1.0"
+
+[[package]]
 name = "node115-vault-address"
 version = "0.1.0"
 dependencies = [
@@ -33,6 +44,7 @@ version = "0.1.0"
 name = "vaults"
 version = "0.1.0"
 dependencies = [
+ "node115-event-context-id",
  "node115-vault-address",
  "node115-vault-create-context",
  "node115-vault-identity-guards",

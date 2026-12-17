@@ -1,0 +1,12 @@
+[package]
+name = "evm-cache"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[lib]
+path = "cache.rs"
+
+[dependencies]
+rocksdb = "=0.21.0"

@@ -1,0 +1,166 @@
+$ python3 research/work-items/RE-010-i3929-agents/check.py
+36 anchors match, and each rejects a changed byte
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test agents --test block_actions
+running 33 tests
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... ok
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+running 1 test
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 10 tests
+test an_approval_without_a_perpetual_dex_refuses_the_block ... ok
+test an_altered_signature_does_not_reach_the_order ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+test a_block_cancels_only_orders_of_the_signer ... ok
+test nonces_and_expiry_hold_across_a_restart ... ok
+test a_user_with_more_than_ten_approvals_can_only_remove ... ok
+test approvals_are_refused_with_the_tags_of_node_115 ... ok
+test a_signed_approval_sets_the_fee_that_info_reports ... ok
+test exchange_status_has_the_clock_of_the_blocks ... ok
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+Deliberate faults, each put in the source alone and then taken out:
+FAULT: ring: replay.rings.entry(key).or_default(), -> ring: replay.rings.entry(signer).or_default(),
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... FAILED
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... FAILED
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... FAILED
+test result: FAILED. 30 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+FAULT: replay.usage.insert(signer, usage); -> replay.usage.insert(key, usage);
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+FAULT: let account = if !known_user { signer } else if let -> let account = if let
+test block_actions::tests::a_display_name_belongs_to_one_user ... FAILED
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... FAILED
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... FAILED
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... FAILED
+test result: FAILED. 29 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+test an_approval_without_a_perpetual_dex_refuses_the_block ... FAILED
+test approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test a_signed_approval_sets_the_fee_that_info_reports ... FAILED
+test a_user_with_more_than_ten_approvals_can_only_remove ... FAILED
+test result: FAILED. 6 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+FAULT: } else if let Some(owner) = ledgers.agents.owner(&signer) { owner -> } else if ledgers.agents.owner(&signer).is_some() { signer
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... FAILED
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... FAILED
+test result: FAILED. 31 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+FAULT: return Err(STATUS_UNKNOWN_USER); -> signer
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... FAILED
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... FAILED
+test block_actions::tests::agents_expire_when_the_hour_changes ... FAILED
+test result: FAILED. 30 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: ledgers.perps.balances.contains_key(user) || ledgers.spot.user_states.contains_key(user) -> ledgers.spot.user_states.contains_key(user)
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+FAULT: ledgers.perps.balances.contains_key(user) || ledgers.spot.user_states.contains_key(user) -> ledgers.perps.balances.contains_key(user)
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test an_altered_signature_does_not_reach_the_order ... FAILED
+test blocks_that_cannot_be_executed_in_full_change_nothing ... FAILED
+test nonces_and_expiry_hold_across_a_restart ... FAILED
+test a_block_cancels_only_orders_of_the_signer ... FAILED
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... FAILED
+test result: FAILED. 5 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+FAULT: Ok(dex.clearinghouse.funding.accounts.contains_key(user) || self -> let _ = dex; Ok(self
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+FAULT: == Some(SignerClass::KnownUser) -> == Some(SignerClass::AnySigner)
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test an_approval_without_a_perpetual_dex_refuses_the_block ... FAILED
+test a_signed_approval_sets_the_fee_that_info_reports ... FAILED
+test approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test a_user_with_more_than_ten_approvals_can_only_remove ... FAILED
+test result: FAILED. 6 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+FAULT: ledgers.replay.rings.remove(&agent); -> (removed)
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+FAULT: ("approveAgent", _) if ledgers.begin_block.bucket_millis != 0 => -> ("approveAgent", _) =>
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: ledgers.agents.begin_block(previous_ms, ledgers -> ledgers.agents.begin_block(ledgers.replay.time_ms, ledgers
+test block_actions::tests::agents_expire_when_the_hour_changes ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+FAULT: TimeDelta::seconds(10) -> TimeDelta::seconds(9)
+test block_actions::tests::agents_expire_when_the_hour_changes ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+FAULT: if hour(previous) != hour(time) { -> if true {
+test block_actions::tests::agents_expire_when_the_hour_changes ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+FAULT: consume_pending(&mut self.0, now, &BTreeSet::new()); -> (removed)
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... FAILED
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... FAILED
+test block_actions::tests::agents_expire_when_the_hour_changes ... FAILED
+test result: FAILED. 30 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+FAULT: agents.linked.agent_to_user = take(input)?; -> let _: Vec<(Address, Address)> = take(input)?;
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... FAILED
+test block_actions::tests::agents_expire_when_the_hour_changes ... FAILED
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 30 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+FAULT: agents.linked.state.pending.push((user, rows)); -> let _: (Address, BTreeSet<(Address, Words)>) = (user, rows);
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... FAILED
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 31 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+FAULT: rows.sort_unstable(); -> (removed)
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+FAULT: out.agents = Agents::decode(input)?; -> Agents::decode(input)?;
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: row.agent.valid_until.and_then(millis) -> None
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: find(|(user, _)| user == owner) -> next()
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... FAILED
+test result: FAILED. 32 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: #[serde(rename_all = "camelCase")] -> (removed)
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+22 of 22 faults fail a test

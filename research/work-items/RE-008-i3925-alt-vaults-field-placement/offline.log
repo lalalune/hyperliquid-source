@@ -1,0 +1,20 @@
+$ python3 research/work-items/RE-008-i3925-alt-vaults-field-placement/replay.py --write
+(run once to produce records.json, linked.bin and the registry entries; output identical to the check below)
+$ python3 research/work-items/RE-008-i3925-alt-vaults-field-placement/replay.py
+RE-008-i3925-alt-vaults-field-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"windows": 8, "bytes": 7842, "gain": 112, "placed": {"switch": 8, "simd": 20}}
+All field shifts and opcode mutations rejected
+$ python3 -c (print kind, destination and hits of every field in records.json)
+0x285fdf0 [('switch', '0x5f7a54', 1)]
+0x2860430 [('switch', '0x5f7ab4', 1), ('simd', '0x456080', 1), ('simd', '0x454a20', 9), ('simd', '0x4523c0', 9), ('simd', '0x456760', 3)]
+0x28606a0 [('switch', '0x5f7b14', 1), ('simd', '0x456080', 1), ('simd', '0x454a20', 9), ('simd', '0x4523c0', 9), ('simd', '0x456760', 3)]
+0x443ddc0 [('switch', '0x7cbef4', 1)]
+0x443e420 [('switch', '0x7cbf54', 1), ('simd', '0x456080', 1), ('simd', '0x454a20', 9), ('simd', '0x4523c0', 9), ('simd', '0x456760', 3)]
+0x443e690 [('switch', '0x7cbfb4', 1), ('simd', '0x456080', 1), ('simd', '0x454a20', 9), ('simd', '0x4523c0', 9), ('simd', '0x456760', 3)]
+0x4d60650 [('switch', '0x913828', 1)]
+0x4d60c90 [('switch', '0x913888', 1), ('simd', '0x456080', 1), ('simd', '0x454a20', 9), ('simd', '0x4523c0', 9), ('simd', '0x456760', 3)]
+$ python3 -c (all and 16-byte aligned occurrences in .rodata 0x430400..0xb9ea40 of each compiler constant vector)
+77697468647261770000000000000000 all 1 aligned ['0x456080']
+616c776179735f636c6f73655f6f6e5f all 9 aligned ['0x454a20', '0x90e410']
+6c65616465725f636f6d6d697373696f all 9 aligned ['0x4523c0']
+6e000000000000000000000000000000 all 3 aligned ['0x456760', '0x48df90']

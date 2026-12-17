@@ -1,0 +1,61 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU c++filt (GNU Binutils) 2.47
+capstone 5.0.7
+Two separate locked offline release builds
+Build 1
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.229
+   Compiling rmp v0.8.15
+   Compiling byteorder v1.5.0
+   Compiling rmp-serde v1.3.0
+   Compiling rmp_fee_trials v0.0.0
+    Finished `release` profile [optimized] target(s) in 16.92s
+Object count and SHA256 of sorted object manifest
+94
+0262fb21b6a4362e48048f08dbfd3c03a3128a5096012a60153d173917e0750a  -
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 specializations, 44 equal-length FDEs, 2 unique matches
+1326/1426 raw, 1298/1298 literals, 32 unresolved fields, previous raw 1322
+66 marker arms, 2 short-read descriptors, 28 calls, 24 visitors and 2 formatters
+Six native callers corroborate the types. Probe caller extents differ.
+Rejected 1298 corruptions, 32 omitted fields, 4 shifts, 2 wrong types
+30a8113dea375e9f587684ea68e13981e345632d9592802dffbadfc7866f779f comparison.json
+c27836088aa5f32d5a9d13f2639eea644e15a76300b9e455b77a170e394ba034 bodies.bin
+Build 2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling rmp v0.8.15
+   Compiling byteorder v1.5.0
+   Compiling rmp-serde v1.3.0
+   Compiling rmp_fee_trials v0.0.0
+    Finished `release` profile [optimized] target(s) in 9.19s
+Object count and SHA256 of sorted object manifest
+94
+0262fb21b6a4362e48048f08dbfd3c03a3128a5096012a60153d173917e0750a  -
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 specializations, 44 equal-length FDEs, 2 unique matches
+1326/1426 raw, 1298/1298 literals, 32 unresolved fields, previous raw 1322
+66 marker arms, 2 short-read descriptors, 28 calls, 24 visitors and 2 formatters
+Six native callers corroborate the types. Probe caller extents differ.
+Rejected 1298 corruptions, 32 omitted fields, 4 shifts, 2 wrong types
+30a8113dea375e9f587684ea68e13981e345632d9592802dffbadfc7866f779f comparison.json
+c27836088aa5f32d5a9d13f2639eea644e15a76300b9e455b77a170e394ba034 bodies.bin

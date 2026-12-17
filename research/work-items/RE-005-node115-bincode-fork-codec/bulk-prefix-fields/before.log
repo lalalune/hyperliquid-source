@@ -1,0 +1,21 @@
+   Compiling bincode-fork v0.1.0 (<root>/src/bincode-fork)
+error[E0599]: no function or associated item named `decode` found for struct `bincode_fork::wire_compat::node115_bulk_record_decoder::Record` in the current scope
+  --> tests/bulk_prefix.rs:27:29
+   |
+27 |                     Record::decode(&mut d).unwrap_err(),
+   |                             ^^^^^^ function or associated item not found in `bincode_fork::wire_compat::node115_bulk_record_decoder::Record`
+
+error[E0599]: no function or associated item named `decode` found for struct `bincode_fork::wire_compat::node115_bulk_record_decoder::Record` in the current scope
+  --> tests/bulk_prefix.rs:59:28
+   |
+59 |         assert_eq!(Record::decode(&mut d), Err(DecodeError::LimitExceeded));
+   |                            ^^^^^^ function or associated item not found in `bincode_fork::wire_compat::node115_bulk_record_decoder::Record`
+
+error[E0599]: no function or associated item named `decode` found for struct `bincode_fork::wire_compat::node115_bulk_record_decoder::Record` in the current scope
+  --> tests/bulk_prefix.rs:69:26
+   |
+69 |     let record = Record::decode(&mut d).unwrap();
+   |                          ^^^^^^ function or associated item not found in `bincode_fork::wire_compat::node115_bulk_record_decoder::Record`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `bincode-fork` (test "bulk_prefix") due to 3 previous errors

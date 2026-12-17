@@ -1,0 +1,133 @@
+RE-009 #3910 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+794e01e1fb799cca3d6b077e69935ec011fe472ab385698cb87fe37beffcd2c1  src/node115-db/Cargo.lock
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cd src/node115-db
+export CARGO_TARGET_DIR=../../work/re009-move/target
+cargo +stable test --offline --locked --test file_publication -- --test-threads=1
+[before]
+running 12 tests
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test blocked_runner_parent_preserves_old_height_and_staged_decimal ... FAILED
+test created_directories_use_mode_0777_under_the_umask ... ok
+test generated_names_follow_the_native_display_shape ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_configured_base_holds_the_staged_files ... FAILED
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+
+failures:
+
+---- blocked_runner_parent_preserves_old_height_and_staged_decimal stdout ----
+
+thread 'blocked_runner_parent_preserves_old_height_and_staged_decimal' (63278) panicked at tests/file_publication.rs:140:5:
+assertion `left == right` failed
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- the_configured_base_holds_the_staged_files stdout ----
+
+thread 'the_configured_base_holds_the_staged_files' (63283) panicked at tests/file_publication.rs:87:5:
+assertion `left == right` failed
+  left: [["/tmp/file-publication-63270-8/base/tmp/fu_write_string_to_file_tmp/first", "/tmp/file-publication-63270-8/base/hyperliquid_data/evm_db_hub_slow/checkpoint/12/CHECKPOINT_COMPLETE_EVMSTATE"], ["/tmp/file-publication-63270-8/base/tmp/fu_write_string_to_file_tmp/marker-out", "/tmp/file-publication-63270-8/base/hyperliquid_data/evm_db_hub_slow/cp_checkpoint_height"]]
+ right: [["/tmp/file-publication-63270-8/base/tmp/fu_write_string_to_file_tmp/first", "/tmp/file-publication-63270-8/base/hyperliquid_data/evm_db_hub_slow/checkpoint/12/CHECKPOINT_COMPLETE_EVMSTATE"], ["/tmp/file-publication-63270-8/base/tmp/fu_write_string_to_file_tmp/second", "/tmp/file-publication-63270-8/base/hyperliquid_data/evm_db_hub_slow/cp_checkpoint_height"]]
+
+
+failures:
+    blocked_runner_parent_preserves_old_height_and_staged_decimal
+    the_configured_base_holds_the_staged_files
+
+test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test file_publication`
+[mutant]
+running 12 tests
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test blocked_runner_parent_preserves_old_height_and_staged_decimal ... FAILED
+test created_directories_use_mode_0777_under_the_umask ... ok
+test generated_names_follow_the_native_display_shape ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+
+failures:
+
+---- blocked_runner_parent_preserves_old_height_and_staged_decimal stdout ----
+
+thread 'blocked_runner_parent_preserves_old_height_and_staged_decimal' (63613) panicked at tests/file_publication.rs:140:5:
+assertion `left == right` failed
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    blocked_runner_parent_preserves_old_height_and_staged_decimal
+
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test file_publication`
+[after]
+running 12 tests
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test blocked_runner_parent_preserves_old_height_and_staged_decimal ... ok
+test created_directories_use_mode_0777_under_the_umask ... ok
+test generated_names_follow_the_native_display_shape ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+cargo +stable test --offline --locked --test restore --test restore_publication --test typed_marker_retry
+running 10 tests
+test copy_status_tests_the_entire_wait_word ... ok
+test copy_runner_failures_reach_the_parent_before_publication ... ok
+test both_directory_failures_stop_before_publication ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/restore_publication.rs (../../work/re009-move/target/debug/deps/restore_publication-794921848098224e)
+
+running 5 tests
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/typed_marker_retry.rs (../../work/re009-move/target/debug/deps/typed_marker_retry-ec4cc342314e396f)
+
+running 2 tests
+test checkpoint_retry_preserves_an_existing_typed_marker_file ... ok
+test completed_evm_retry_does_not_recopy_live_data_or_publish_a_global_marker ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+cargo +stable test --offline --locked
+41 suites 129 passed 0 failed 0 ignored

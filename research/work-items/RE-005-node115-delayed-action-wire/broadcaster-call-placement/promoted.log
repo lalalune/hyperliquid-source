@@ -1,0 +1,42 @@
+0000000000000000 <broadcaster>:
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	41 54                	push   %r12
+   6:	53                   	push   %rbx
+   7:	50                   	push   %rax
+   8:	48 89 d3             	mov    %rdx,%rbx
+   b:	49 89 f7             	mov    %rsi,%r15
+   e:	4c 8b 36             	mov    (%rsi),%r14
+  11:	80 7e 0b 00          	cmpb   $0x0,0xb(%rsi)
+  15:	74 20                	je     37 <broadcaster+0x37>
+  17:	48 8d 35 00 00 00 00 	lea    0x0(%rip),%rsi        # 1e <broadcaster+0x1e>
+			1a: R_X86_64_PC32	.rodata..Lanon.d33ec6f19215c601692052ab8d42fb41.0-0x4
+  1e:	ba 0b 00 00 00       	mov    $0xb,%edx
+  23:	49 89 fc             	mov    %rdi,%r12
+  26:	4c 89 f7             	mov    %r14,%rdi
+  29:	e8 00 00 00 00       	call   2e <broadcaster+0x2e>
+			2a: R_X86_64_PLT32	.text._ZN6bridge3key17h54eeafe93dbf6b7cE-0x4
+  2e:	4c 89 e7             	mov    %r12,%rdi
+  31:	48 83 f8 02          	cmp    $0x2,%rax
+  35:	75 1b                	jne    52 <broadcaster+0x52>
+  37:	41 0f b6 4f 0a       	movzbl 0xa(%r15),%ecx
+  3c:	48 89 de             	mov    %rbx,%rsi
+  3f:	4c 89 f2             	mov    %r14,%rdx
+  42:	48 83 c4 08          	add    $0x8,%rsp
+  46:	5b                   	pop    %rbx
+  47:	41 5c                	pop    %r12
+  49:	41 5e                	pop    %r14
+  4b:	41 5f                	pop    %r15
+  4d:	e9 00 00 00 00       	jmp    52 <broadcaster+0x52>
+			4e: R_X86_64_PLT32	.text._ZN6bridge7variant17h48db60e9136094b7E-0x4
+  52:	48 b9 00 00 00 00 00 	movabs $0x8000000000000000,%rcx
+  59:	00 00 80
+  5c:	48 89 0f             	mov    %rcx,(%rdi)
+  5f:	48 89 47 08          	mov    %rax,0x8(%rdi)
+  63:	48 89 57 10          	mov    %rdx,0x10(%rdi)
+  67:	48 83 c4 08          	add    $0x8,%rsp
+  6b:	5b                   	pop    %rbx
+  6c:	41 5c                	pop    %r12
+  6e:	41 5e                	pop    %r14
+  70:	41 5f                	pop    %r15
+  72:	c3                   	ret

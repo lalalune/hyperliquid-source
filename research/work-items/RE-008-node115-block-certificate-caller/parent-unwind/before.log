@@ -1,0 +1,11 @@
+assertion `left == right` failed
+  left: [(CertificateTree { offset: 56 }, false)]
+ right: [(CertificateTree { offset: 56 }, false), (Storage { address: 999, size: 32 }, true), (Storage { address: 424, size: 192 }, true), (Storage { address: 768, size: 192 }, true)]
+
+
+failures:
+    interrupted_tree_resumes_after_all_later_fields
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test parent_unwind`

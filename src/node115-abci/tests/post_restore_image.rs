@@ -26,6 +26,7 @@ fn pinned_post_restore_image_supplies_first_replay_state_without_rewriting_the_p
     ] {
         source[offset..offset + 8].copy_from_slice(&word.to_le_bytes());
     }
+    source[0xb9a] = 3;
     source[0x10e8..0x10ec].copy_from_slice(&1_u32.to_le_bytes());
 
     assert_eq!(

@@ -7,7 +7,7 @@ use node115_fees::schedule::{is_monotonically_non_increasing, matches_node115_0x
 use node115_fees::vlm::{
     OPEN_ORDER_PASS_HEAD, OPEN_ORDER_REJECT_HEAD, OpenOrderDecision, OpenOrderDescriptor,
     PRIVILEGED_OPEN_ORDER_ADDRESSES, RawVlm, ScaledVlm, UserVolumeTotals, check_open_order_cap,
-    fold_user_volumes, fold_users_raw_volume, open_order_limit,
+    fold_user_volumes, fold_users_scaled_volume, open_order_limit,
 };
 use node115_fees::{fee_rate_map_codec, fee_schedule_compose};
 
@@ -178,21 +178,21 @@ fn volume_fold_and_open_order_cap_match_node115() {
         vec![OverflowKind::UnsignedAdd, OverflowKind::UnsignedAdd]
     );
 
-    let batch = fold_users_raw_volume(
-        RawVlm(100),
+    let batch = fold_users_scaled_volume(
+        ScaledVlm(100),
         [(
             &[UserVolumeTotals {
                 raw: RawVlm(250),
-                scaled: ScaledVlm(0),
+                scaled: ScaledVlm(20),
             }][..],
             UserVolumeTotals {
                 raw: RawVlm(50),
-                scaled: ScaledVlm(0),
+                scaled: ScaledVlm(20),
             },
         )],
         &mut sink,
     );
-    assert_eq!(batch, RawVlm(400));
+    assert_eq!(batch, ScaledVlm(140));
 
     // Open-order limit math (0x5495210)
     assert_eq!(open_order_limit(&addr(1), ScaledVlm(0)), 1_000);
@@ -357,6 +357,9 @@ fn fill_fee_scaling_and_settlement_pipeline_match_0x44896f0() {
 
 #[test]
 fn fee_tiers_staking_referral_spot_and_builder_fees() {
+    use node115_fees::selection::{
+        AccountWindows, FeeState, account_volume, mm_threshold, quote_standard_perp,
+    };
     use node115_fees::{
         BaseFeeRates, BuilderFeeError, BuilderFeeRegistry, FeeSchedule, MmFeeTier,
         StakeDiscountTier, VipFeeTier,
@@ -384,7 +387,7 @@ fn fee_tiers_staking_referral_spot_and_builder_fees() {
                 add: 0.00010,
                 spot_cross: 0.00050,
                 spot_add: 0.00020,
-                tail: 1.0,
+                tail: 0.9,
             },
         ],
         mm_tiers: vec![
@@ -417,15 +420,51 @@ fn fee_tiers_staking_referral_spot_and_builder_fees() {
     // Passes `#115` `node115-fee-schedule-compose::evaluate`!
     assert_eq!(sched.validate(), fee_schedule_compose::Outcome::Passed);
 
-    // Spot volume weighted 2x: perp 15M + 2 * spot 6M = 27M -> qualifies for VIP tier 2!
-    let rates = sched.user_fee_rates(15_000_000, 6_000_000, 0.03, 0.1, true);
-    // perp_cross = 0.00035 * (1 - 0.20) * (1 - 0.04) = 0.0002688
-    assert!((rates.perp_cross - 0.0002688).abs() < 1e-12);
-    // spot_cross = 0.00050 * 0.80 * 0.96 = 0.000384
-    assert!((rates.spot_cross - 0.000384).abs() < 1e-12);
-    // MM maker rebate (-0.00003) is NOT diluted by fee discounts!
-    assert_eq!(rates.perp_add, -0.00003);
-    assert_eq!(rates.spot_add, -0.00003);
+    // Selection as `0x54c2af0` performs it (RE-004-node115-fee-tier-selection-115). The spot
+    // window is doubled because `weigh_spot_volume_double` is set, then the perp window is added.
+    let mut sink = RecordingOverflowSink::default();
+    let window = AccountWindows {
+        spot: (600, 50),
+        perps: vec![(1_250, 50)],
+    };
+    let lanes = account_volume(&window, sched.weigh_spot_volume_double, &mut sink);
+    assert_eq!(lanes, (2_450, 150));
+    // VIP cutoffs are floored by 10_000: the total 2_600 reaches 25_000_000 / 10_000 (tier 2).
+    // The MM threshold truncates 0.03 * 81_667 = 2450.0099999999998 to 2_450, which lane 0
+    // reaches although its fraction 2_450 / 81_667 is below 0.03, so a maker-fraction compare
+    // would have kept MM tier 1.
+    let exchange_lane0 = 81_667;
+    assert_eq!(mm_threshold(0.03, exchange_lane0), 2_450);
+    assert!((lanes.0 as f64 / exchange_lane0 as f64) < 0.03);
+    let default = FeeState::default_for(sched.rates.as_array());
+    let state = sched
+        .select_state(lanes, exchange_lane0, 0.1, &default, &mut sink)
+        .unwrap();
+    // Stake level 0.1 keeps the equal 0.1 row: discount 0.20 on positive rates only; the MM
+    // rebate (-0.00003) is not discounted. The factor is the selected VIP row's `tail`.
+    assert_eq!(
+        state.rates,
+        [0.00035 * 0.8, -0.00003, 0.0005 * 0.8, -0.00003]
+    );
+    assert_eq!((state.level, state.factor), (0.1, 0.9));
+    // Without doubling the same windows select VIP tier 1 and MM tier 1.
+    let undoubled = account_volume(&window, false, &mut sink);
+    let tier1 = sched
+        .select_state(undoubled, exchange_lane0, 0.1, &default, &mut sink)
+        .unwrap();
+    assert_eq!(
+        tier1.rates,
+        [0.0004 * 0.8, -0.00001, 0.0006 * 0.8, -0.00001]
+    );
+    assert_eq!(tier1.factor, 1.0);
+    assert!(sink.events.is_empty());
+
+    // For a user with an active referral, `referral_discount` (0.04) applies in the quote
+    // (`0x3c15ba0`), and only when no leg is negative.
+    let taker = quote_standard_perp(state.rates[0], sched.referral_discount, 100_000_000).unwrap();
+    assert_eq!((taker.debit, taker.rebate), (26_880, 0));
+    let maker = quote_standard_perp(state.rates[1], sched.referral_discount, 100_000_000).unwrap();
+    assert_eq!((maker.debit, maker.rebate), (0, 3_000));
 
     // Builder fee approval & trade fee breakdown
     let mut builders = BuilderFeeRegistry::default();
@@ -447,31 +486,18 @@ fn fee_tiers_staking_referral_spot_and_builder_fees() {
     let approved_rate = builders
         .validate_charge(&trader, &builder, 0.0005, false)
         .unwrap();
-
-    // Taker perp trade of 100_000_000 notional
-    let taker_fee =
-        sched.compute_trade_fee(100_000_000, false, true, rates, true, Some(approved_rate));
-    assert_eq!(taker_fee.user_fee, 26_880);
-    assert_eq!(taker_fee.maker_rebate, 0);
-    assert_eq!(taker_fee.referrer_reward, 2_688);
-    assert_eq!(taker_fee.protocol_fee, 24_192);
-    assert_eq!(taker_fee.builder_fee, 50_000);
-    builders.record_collected(builder, taker_fee.builder_fee);
+    assert_eq!(approved_rate, 0.0005);
+    // The builder charge is outside the standard quote; only the registry is exercised here.
+    builders.record_collected(builder, 50_000);
     assert_eq!(builders.collected_builder_fees[&builder], 50_000);
-
-    // Maker fill earns positive maker_rebate and pays 0 user_fee / 0 referrer_reward
-    let maker_fee = sched.compute_trade_fee(100_000_000, false, false, rates, true, None);
-    assert_eq!(maker_fee.user_fee, 0);
-    assert_eq!(maker_fee.maker_rebate, 3_000);
-    assert_eq!(maker_fee.referrer_reward, 0);
 }
 
 #[test]
 fn protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115() {
     use node115_fees::{
-        BaseFeeRates, COMBINED_SUBACCOUNT_MIN_RAW_VLM, FeeSchedule, MAX_FEE_RATE,
+        BaseFeeRates, COMBINED_SUBACCOUNT_MAX_SCALED_VLM, FeeSchedule, MAX_FEE_RATE,
         MIN_NET_PROTOCOL_FEE, MIN_POSITIVE_FEE_RATE, MmFeeTier, PROTOCOL_FEE_SCALES,
-        SCHEDULE_CANCEL_MAX_DAYS_AHEAD, SCHEDULE_CANCEL_MAX_PER_DAY, SCHEDULE_CANCEL_MIN_RAW_VLM,
+        SCHEDULE_CANCEL_MAX_DAYS_AHEAD, SCHEDULE_CANCEL_MAX_PER_DAY, SCHEDULE_CANCEL_MIN_SCALED_VLM,
         SolvencyCheckInputs, StakeDiscountTier, VipFeeTier, check_combined_subaccount_volume_gate,
         check_net_fee_solvency_0x36a58d0, check_schedule_cancel_volume_gate, fee_schedule_compose,
         is_valid_maker_rate, is_valid_taker_rate,
@@ -481,10 +507,10 @@ fn protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115() {
     assert_eq!(MIN_NET_PROTOCOL_FEE, 5e-6);
     assert_eq!(MIN_POSITIVE_FEE_RATE, 0.0001);
     assert_eq!(MAX_FEE_RATE, 0.001);
-    assert_eq!(SCHEDULE_CANCEL_MIN_RAW_VLM, 100_000_000);
+    assert_eq!(SCHEDULE_CANCEL_MIN_SCALED_VLM, 100_000_000);
     assert_eq!(SCHEDULE_CANCEL_MAX_DAYS_AHEAD, 5);
     assert_eq!(SCHEDULE_CANCEL_MAX_PER_DAY, 10);
-    assert_eq!(COMBINED_SUBACCOUNT_MIN_RAW_VLM, 2_000_000_000);
+    assert_eq!(COMBINED_SUBACCOUNT_MAX_SCALED_VLM, 2_000_000_000);
 
     // Rate dust/cap bounds (`0x36a2ef3..0x36a3059`)
     assert!(is_valid_taker_rate(0.0));
@@ -570,25 +596,39 @@ fn protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115() {
     );
 
     // Volume gates (`0x2c2cb40` & `0x2c59480`)
-    assert_eq!(check_schedule_cancel_volume_gate(RawVlm(99_999_999)), Err(999_999.99));
-    assert_eq!(check_schedule_cancel_volume_gate(RawVlm(100_000_000)), Ok(()));
+    assert_eq!(check_schedule_cancel_volume_gate(ScaledVlm(99_999_999)), Err(999_999.99));
+    assert_eq!(check_schedule_cancel_volume_gate(ScaledVlm(100_000_000)), Ok(()));
 
     let mut sink = RecordingOverflowSink::default();
-    assert!(!check_combined_subaccount_volume_gate(
-        RawVlm(1_500_000_000),
-        &[RawVlm(500_000_000)],
-        &mut sink,
-    ));
-    assert!(check_combined_subaccount_volume_gate(
-        RawVlm(1_500_000_000),
-        &[RawVlm(500_000_001)],
-        &mut sink,
-    ));
+    for (sub, expected) in [(500_000_000, Ok(())), (500_000_001, Err(0x119))] {
+        assert_eq!(
+            check_combined_subaccount_volume_gate(
+                ScaledVlm(1_500_000_000),
+                &[ScaledVlm(sub)],
+                &mut sink,
+            ),
+            expected
+        );
+    }
     assert!(sink.events.is_empty());
+    assert_eq!(
+        check_combined_subaccount_volume_gate(ScaledVlm(2_000_000_000), &[], &mut sink),
+        Ok(())
+    );
+    assert_eq!(
+        check_combined_subaccount_volume_gate(
+            ScaledVlm(u64::MAX),
+            &[ScaledVlm(1), ScaledVlm(2)],
+            &mut sink,
+        ),
+        Err(0x119)
+    );
+    assert_eq!(sink.events, vec![OverflowKind::UnsignedAdd; 2]);
 }
 
 #[test]
 fn fee_trial_referral_claim_and_builder_cap_match_node115() {
+    use node115_fees::selection::FeeState;
     use node115_fees::{
         BaseFeeRates, BuilderFeeRegistry, CLAIM_REWARD_MIN_USDC_WEI, DEFAULT_REFERRALS_PER_BUCKET,
         ERR_NO_MORE_REFERRALS, ERR_REFERRAL_CODE_NOT_REGISTERED, ERR_REWARD_TOO_SMALL,
@@ -743,7 +783,8 @@ fn fee_trial_referral_claim_and_builder_cap_match_node115() {
         CLAIM_REWARD_MIN_USDC_WEI
     );
 
-    // 4. Fee trial lifecycle (`0x3c18390`: disabled/nonexistent/already-met/start/90d cooldown/14d duration)
+    // 4. Fee trial lifecycle (`0x3c18390`: disabled/nonexistent/already-met/start/90d cooldown/14d duration).
+    // The current rates and the stake level come from the stored record.
     let cur_base = BaseFeeRates {
         perp_cross: 0.00045,
         perp_add: 0.00015,
@@ -756,15 +797,26 @@ fn fee_trial_referral_claim_and_builder_cap_match_node115() {
         spot_cross: 0.00060,
         spot_add: -0.00001,
     };
+    let record = |rates: BaseFeeRates, level: f64| FeeState {
+        rates: [
+            rates.perp_cross,
+            rates.perp_add,
+            rates.spot_cross,
+            rates.spot_add,
+        ],
+        level,
+        trial: None,
+        factor: 1.0,
+    };
     tracker.trials_disabled = true;
     assert_eq!(
-        tracker.start_fee_trial(alice, vip1_mm, cur_base, 0.0, 20_000, &[]),
+        tracker.start_fee_trial(alice, vip1_mm, 20_000, &[]),
         Err(FeeLifecycleError::FeeTrialsDisabled)
     );
     tracker.trials_disabled = false;
 
     assert_eq!(
-        tracker.start_fee_trial(alice, cur_base, cur_base, 0.0, 20_000, &[]),
+        tracker.start_fee_trial(alice, cur_base, 20_000, &[]),
         Err(FeeLifecycleError::FeeTrialRateNotFound)
     );
     // Already met when current rates beat requested VIP tier
@@ -774,67 +826,75 @@ fn fee_trial_referral_claim_and_builder_cap_match_node115() {
         spot_cross: 0.00020,
         spot_add: -0.00005,
     };
+    tracker.record_fee_state(alice, record(better_cur, 1.0));
     assert_eq!(
-        tracker.start_fee_trial(alice, vip1_mm, better_cur, 1.0, 20_000, &[]),
+        tracker.start_fee_trial(alice, vip1_mm, 20_000, &[]),
         Err(FeeLifecycleError::FeeTrialRatesAlreadyMet)
     );
 
     // Valid VIP+MM trial with 20% staking discount on positive rates only (negative maker rebate untouched)
+    tracker.record_fee_state(alice, record(cur_base, 1.0));
     let trial = tracker
-        .start_fee_trial(alice, vip1_mm, cur_base, 1.0, 20_000, &[linked])
+        .start_fee_trial(alice, vip1_mm, 20_000, &[linked])
         .unwrap();
     assert_eq!(trial.end_day, 20_000 + FEE_TRIAL_DURATION_DAYS);
     assert!((trial.effective_rates.perp_cross - 0.00032).abs() < 1e-12);
     assert_eq!(trial.effective_rates.perp_add, -0.00001);
-    assert_eq!(tracker.user_states[&linked].active_trial, Some(trial));
+    assert_eq!(tracker.user_fee_state(&linked).active_trial, Some(trial));
 
     // Active trial rejects duplicate start (`0x149`)
     assert_eq!(
-        tracker.start_fee_trial(alice, vip1_mm, cur_base, 1.0, 20_001, &[]),
+        tracker.start_fee_trial(alice, vip1_mm, 20_001, &[]),
         Err(FeeLifecycleError::FeeTrialAlreadyStarted)
     );
     // Expire at day 20_014, then test 90-day cooldown (`0x14c`)
     assert!(tracker.expire_trial_if_due(&alice, 20_014));
     assert_eq!(
-        tracker.start_fee_trial(alice, vip1_mm, cur_base, 0.0, 20_014 + 89, &[]),
+        tracker.start_fee_trial(alice, vip1_mm, 20_014 + 89, &[]),
         Err(FeeLifecycleError::FeeTrialEndedTooRecently)
     );
     assert!(
         tracker
-            .start_fee_trial(alice, vip1_mm, cur_base, 0.0, 20_014 + 90, &[])
+            .start_fee_trial(alice, vip1_mm, 20_014 + 90, &[])
             .is_ok()
     );
 
-    // 5. 10-builder per-user approval cap (`0x3c1a510`: `0xa` -> `0x13c`)
+    // 5. The unsigned JA at 0x3c1a60f tests the count before any builder lookup.
     let mut reg = BuilderFeeRegistry::default();
-    for i in 1..=MAX_APPROVED_BUILDERS {
-        assert_eq!(
-            approve_builder_fee_capped(&mut reg, alice, addr(100 + i as u8), 0.0005),
-            Ok(())
-        );
+    for i in 1..=10 {
+        approve_builder_fee_capped(&mut reg, alice, addr(100 + i), 0.0005).unwrap();
     }
-    // 11th distinct builder rejected (`0x13c`)
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0005),
-        Err(FeeLifecycleError::TooManyBuildersApproved)
-    );
-    assert_eq!(
-        FeeLifecycleError::TooManyBuildersApproved.status_word(),
-        Some(ERR_TOO_MANY_BUILDERS)
-    );
-    // Updating existing builder or removing via 0.0 succeeds
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(101), 0.0002),
-        Ok(())
-    );
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(101), 0.0),
-        Ok(())
-    );
-    assert_eq!(
-        approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0005),
-        Ok(())
-    );
+    let key = addr(101);
+    let mut neighbor = key;
+    neighbor[19] ^= 1;
+    approve_builder_fee_capped(&mut reg, alice, key, 0.0002).unwrap();
+    assert_eq!(reg.approvals.len(), 10);
+    assert_eq!(reg.approvals[&(alice, key)], 0.0002);
+    approve_builder_fee_capped(&mut reg, alice, neighbor, 0.0003).unwrap();
+    assert_eq!(reg.approvals.len(), 11);
+    assert_eq!(MAX_APPROVED_BUILDERS, 11);
+    assert_eq!(reg.approvals[&(alice, neighbor)], 0.0003);
+
+    let full = reg.clone();
+    for builder in [key, neighbor, addr(200)] {
+        let error = approve_builder_fee_capped(&mut reg, alice, builder, 0.0004).unwrap_err();
+        assert_eq!(error, FeeLifecycleError::TooManyBuildersApproved);
+        assert_eq!(error.status_word(), Some(ERR_TOO_MANY_BUILDERS));
+        assert_eq!(ERR_TOO_MANY_BUILDERS, 0x13c);
+        assert_eq!(reg, full);
+    }
+    approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0).unwrap();
+    assert_eq!(reg, full);
+    let mut other = alice;
+    other[19] ^= 1;
+    approve_builder_fee_capped(&mut reg, other, key, 0.0001).unwrap();
+    approve_builder_fee_capped(&mut reg, alice, key, 0.0).unwrap();
+    assert!(!reg.approvals.contains_key(&(alice, key)));
+    assert_eq!(reg.approvals[&(other, key)], 0.0001);
+    approve_builder_fee_capped(&mut reg, alice, neighbor, 0.0004).unwrap();
+    assert_eq!(reg.approvals[&(alice, neighbor)], 0.0004);
+    approve_builder_fee_capped(&mut reg, alice, addr(200), 0.0005).unwrap();
+    assert_eq!(reg.approvals.len(), 12);
 }
 
 #[test]

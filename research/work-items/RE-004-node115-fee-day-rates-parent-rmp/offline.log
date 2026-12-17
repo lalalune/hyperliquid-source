@@ -1,0 +1,24 @@
+$ python3 verify.py
+twin 0x28b84f0 raw-equal 684 of 739 same strings True same callees False
+twin not credited: strings or callees differ (audit rule h)
+node115-fees-day-rates-parent-rmp-549a430 0x549a430 {'bytes': 739, 'raw_equal_bytes': 685, 'relocation_qualified': True} 15 relocations bound, 739 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 739 bytes relocation-qualified
+[exit 0]
+$ timeout 580 python3 verify.py --build
+built _ZN20hl_node115_stake_rmp3vip1_93_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..DayParent$GT$9serialize17hc3321bd594444ba3E 739 bytes 15 relocations
+negative control (no skip_serializing_if on b and t) DayParent::serialize sizes: [869]
+twin 0x28b84f0 raw-equal 684 of 739 same strings True same callees False
+twin not credited: strings or callees differ (audit rule h)
+node115-fees-day-rates-parent-rmp-549a430 0x549a430 {'bytes': 739, 'raw_equal_bytes': 685, 'relocation_qualified': True} 15 relocations bound, 739 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 739 bytes relocation-qualified
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs
+e25f9b5cfde91f11a132a59475cf62816bccb1e72ecf7f602fa5bb65a96e138a  harness/Cargo.lock
+047178fe9f32851174116ca811fa685a5bcd96585758d2f4193b85927e5668c2  harness/Cargo.toml
+14855d48578521b8ba49014f154401b808e5e9f783bcbc32297160ceb5038266  harness/src/main.rs
+[exit 0]
+$ python3 tools/byte_window_overlaps.py   (from the repository root, after registering the window)
+[exit 0, no output = no overlapping node115 windows]

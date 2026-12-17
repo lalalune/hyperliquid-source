@@ -1,0 +1,70 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "exchange_ok_or_forward",
+      "start": 46578384,
+      "end": 46578669,
+      "source_offset": 0,
+      "source_body_sha256": "4ba850d2bea3330971971c41acd60a5b0b69a81c7b388d90deb943585c7d969e",
+      "target_body_sha256": "58c82119f0bc49e29c2882eec099319cca854b463c07d3b8fe8fca6deae76e89",
+      "target_hex": "4157415641554154534881ecc00000004889fb8b868000000066c74424500a0183f8010f85920000004d89c64989cf4989d44989f5488d7c2450e8f1930200498db5880d0000410fb6859a0b0000418b4d68894c2420498b4d6048894c24188844244c410f1004240f11442424418b44241089442434410f10070f11442438418b4710894424484c8974241048c704240200000048c744240800000000488d7c24504889e2ff15f5c2870366817c2450a201750e66c703a201eb5166c7030a01eb4a0f288424b00000000f2943600f288424a00000000f2943500f288424900000000f2943400f284424500f284c24600f285424700f289c24800000000f295b300f2953200f294b100f29034881c4c00000005b415c415d415e415fc3",
+      "relocations": [
+        {
+          "offset": 59,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 167,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 59,
+          "role": "drop_error",
+          "address": "0x2c94f00"
+        },
+        {
+          "offset": 167,
+          "role": "forward_call",
+          "address": "0x64e7e70",
+          "slot_value": "0x3c34fd0"
+        }
+      ],
+      "comparison": {
+        "bytes": 285,
+        "raw_equal_bytes": 278,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 277,
+        "equal_non_relocation_bytes": 277,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          59,
+          60,
+          61,
+          167,
+          168,
+          169,
+          170
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 277,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x2c77af7"
+      ]
+    }
+  ],
+  "unclaimed_controls": []
+}

@@ -13,7 +13,8 @@
 //!   pro-rata delegator distribution (`0.0 <= share <= 1.01` guard)
 //! - `0x422a630..0x422abe5` (1,461 B): asymmetric `0.99` staking-tier decay
 
-use std::collections::BTreeMap;
+use crate::snapshot::{history::StakeHistory, membership::StakeRow};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// `.rodata 0x459058` (`0x417e187e00000000`): 365.25 days in seconds (`31,557,600.0`).
 pub const SECONDS_PER_YEAR: f64 = 31_557_600.0;
@@ -46,12 +47,28 @@ pub fn clamp_f64_to_u64(v: f64) -> u64 {
     v as u64
 }
 
+/// Checked sum of the epoch validator stakes (`0x434f110..0x434f28c`).
+///
+/// The native fold walks every row of the epoch snapshot's map, in either the
+/// VecDeque form (40-byte rows, stake at row `+0x20`) or the B-tree form (value
+/// `+0x8`, through the iterator `0x37c2ef0`), and adds with `add`/`jb`. An overflow
+/// returns `None` (`0x434f288`); an empty map returns `Some(0)` (`0x434f276`).
+#[must_use]
+pub fn checked_epoch_stake_total<I: IntoIterator<Item = u64>>(stakes: I) -> Option<u64> {
+    stakes.into_iter().try_fold(0_u64, u64::checked_add)
+}
+
 /// Exact node #115 inverse-square-root quadratic staking emission rate per reward step
 /// (`0x3c38360..0x3c3854e`).
 ///
+/// `total_staked_wei` is the checked stake sum of `0x434f110`
+/// ([`checked_epoch_stake_total`]); `None` means that sum overflowed `u64`.
+///
 /// - Returns `None` when the epoch snapshot has no validator stakes entry.
-/// - Returns `Some(0.0)` when `rewards_enabled == false`, `reference_supply_wei == 0`, or
-///   `total_staked_wei == 0` / inactive.
+/// - Returns `Some(0.0)` when `rewards_enabled == false` (tested before the sum), or when
+///   `reference_supply_wei == 0` or the stake sum overflowed (`and cl, al` at `0x3c3846b`).
+/// - A zero or empty stake total is not a zero-rate case: `ratio = 0` takes the `0.015`
+///   floor, so `x = 1` and the result is `0.5 / steps_per_year`.
 /// - Otherwise:
 ///   - `step_secs = (reward_period_ms as f64) / 1000.0`
 ///   - `steps_per_year = if step_secs == inf { 0.0 } else { let s = 31_557_600.0 / step_secs; if s == inf { 0.0 } else { s } }`
@@ -63,16 +80,17 @@ pub fn clamp_f64_to_u64(v: f64) -> u64 {
 pub fn reward_rate_per_step(
     has_epoch_stakes: bool,
     rewards_enabled: bool,
-    total_staked_wei: u64,
+    total_staked_wei: Option<u64>,
     reference_supply_wei: u64,
     reward_period_ms: u64,
 ) -> Option<f64> {
     if !has_epoch_stakes {
         return None;
     }
-    if !rewards_enabled || total_staked_wei == 0 || reference_supply_wei == 0 {
-        return Some(0.0);
-    }
+    let total_staked_wei = match total_staked_wei {
+        Some(total) if rewards_enabled && reference_supply_wei != 0 => total,
+        _ => return Some(0.0),
+    };
     let step_secs = (reward_period_ms as f64) / MS_PER_SECOND;
     let raw_steps_per_year = if step_secs == f64::INFINITY {
         f64::INFINITY
@@ -148,32 +166,62 @@ fn advance_bucket(time_ms: u64, period_ms: u64, last_bucket: &mut u64) -> bool {
     }
 }
 
-/// Reserve-capped per-validator reward staging (`0x3d66500..0x3d66a5d`).
+/// State read by the reward step `0x3d66500`, as `0x422c320` passes it.
+#[derive(Debug, Clone, Copy)]
+pub struct RewardEligibility<'a> {
+    /// Signer of each validator profile (`[self + 0xd0]`, record `+0x3c`).
+    pub signers: &'a BTreeMap<[u8; 20], [u8; 20]>,
+    /// Active signers, built by `0x4224b30`.
+    pub active: &'a BTreeSet<[u8; 20]>,
+    /// Jailed signers (`[self + 0x180]`).
+    pub jailed: &'a BTreeSet<[u8; 20]>,
+}
+
+impl RewardEligibility<'_> {
+    fn allows(&self, validator: &[u8; 20]) -> bool {
+        self.signers
+            .get(validator)
+            .is_some_and(|signer| self.active.contains(signer) && !self.jailed.contains(signer))
+    }
+}
+
+/// Per-validator reward staging (`0x3d66500..0x3d66a5d`).
 ///
-/// For each `(validator, stake_wei)` in ascending validator order:
-/// - Computes `raw_reward = clamp_f64_to_u64((stake_wei as f64) * step_rate)`.
-/// - If `raw_reward == 0`, does not touch the reserve or staged balance.
-/// - Otherwise caps the transfer by the remaining `reserve_wei` (`actual = reserve - reserve.saturating_sub(raw_reward)`),
-///   deducts `actual` from `reserve_wei`, and saturating-adds `actual` into `staged_rewards[validator]`.
+/// A validator without a profile, or whose signer is inactive or jailed, gets
+/// `None` and changes nothing. Any other validator gets its requested reward,
+/// `stake * step_rate`, or zero when the rate is outside `0.0..=1.01`.
 ///
-/// Returns per-validator `(validator, requested_reward_wei)` records matching `0x3d66a19`.
+/// With a reserve, the reward moves from it into `staged_rewards`, capped by
+/// what is left. Without one, the reward is reported but nothing is staged.
 pub fn stage_validator_rewards(
     validator_stakes: &BTreeMap<[u8; 20], u64>,
     step_rate: f64,
-    reserve_wei: &mut u64,
+    eligibility: RewardEligibility<'_>,
+    reserve_wei: &mut Option<u64>,
     staged_rewards: &mut BTreeMap<[u8; 20], u64>,
-) -> Vec<([u8; 20], u64)> {
+) -> Vec<([u8; 20], Option<u64>)> {
+    let rate_allowed = (0.0..=REWARD_FRACTION_CEILING).contains(&step_rate);
     let mut staged_log = Vec::with_capacity(validator_stakes.len());
     for (&validator, &stake_wei) in validator_stakes {
-        let requested = clamp_f64_to_u64((stake_wei as f64) * step_rate);
-        if requested > 0 {
-            let remaining = reserve_wei.saturating_sub(requested);
-            let actual = *reserve_wei - remaining;
-            *reserve_wei = remaining;
+        if !eligibility.allows(&validator) {
+            staged_log.push((validator, None));
+            continue;
+        }
+        let requested = if rate_allowed {
+            clamp_f64_to_u64((stake_wei as f64) * step_rate)
+        } else {
+            0
+        };
+        if requested > 0
+            && let Some(reserve) = reserve_wei
+        {
+            let remaining = reserve.saturating_sub(requested);
+            let actual = *reserve - remaining;
+            *reserve = remaining;
             let entry = staged_rewards.entry(validator).or_insert(0);
             *entry = entry.saturating_add(actual);
         }
-        staged_log.push((validator, requested));
+        staged_log.push((validator, Some(requested)));
     }
     staged_log
 }
@@ -240,6 +288,47 @@ pub fn distribute_validator_staged_reward(
     }
 }
 
+/// A decoded 56-byte reward row from 0x422b256 or 0x422b648.
+/// The byte at +48 distinguishes aggregate keys, not delegation modes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RewardDelegation {
+    pub amount: u64,
+    pub user: crate::Address,
+    pub validator: crate::Address,
+    pub flag: bool,
+}
+
+impl crate::DelegationState {
+    /// 0x422bd14 -> 0x3c37ae0. Supply ordered rows up to the end marker
+    /// and balances as they stand after distribution. Each amount enters
+    /// the returned totals even when the no-lockup attempt is refused.
+    pub fn delegate_rewards(
+        &mut self,
+        chain: crate::StakingChain,
+        now: crate::JailingTime,
+        rows: impl IntoIterator<Item = RewardDelegation>,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> BTreeMap<(crate::Address, bool), u64> {
+        let mut totals = BTreeMap::new();
+        for row in rows {
+            let total = totals.entry((row.user, row.flag)).or_insert(0_u64);
+            *total = total.saturating_add(row.amount);
+            // Both 0x3c381ff and the returning error path at 0x3c38279
+            // advance to the next row. Never retry with the accumulated sum.
+            let _ = self.delegate_or_undelegate_at(
+                chain,
+                now,
+                row.user,
+                row.validator,
+                row.amount,
+                crate::DelegationMode::Delegate { no_lockup: true },
+                history,
+            );
+        }
+        totals
+    }
+}
+
 /// Asymmetric `0.99` staking-tier decay entry (`0x422a7a0..0x422a804`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DecayedStakeEntry {
@@ -272,21 +361,28 @@ mod tests {
     #[test]
     fn reward_rate_matches_inverse_sqrt_quadratic_curve_and_floor() {
         // Missing epoch stakes -> None
-        assert_eq!(reward_rate_per_step(false, true, 100, 1000, 60_000), None);
-        // Disabled or zero stake/supply -> Some(0.0)
-        assert_eq!(reward_rate_per_step(true, false, 100, 1000, 60_000), Some(0.0));
-        assert_eq!(reward_rate_per_step(true, true, 0, 1000, 60_000), Some(0.0));
-        assert_eq!(reward_rate_per_step(true, true, 100, 0, 60_000), Some(0.0));
+        assert_eq!(reward_rate_per_step(false, true, Some(100), 1000, 60_000), None);
+        // Disabled, zero supply or an overflowed stake sum -> Some(0.0)
+        assert_eq!(reward_rate_per_step(true, false, Some(100), 1000, 60_000), Some(0.0));
+        assert_eq!(reward_rate_per_step(true, true, Some(100), 0, 60_000), Some(0.0));
+        assert_eq!(reward_rate_per_step(true, true, None, 1000, 60_000), Some(0.0));
+        // A zero stake total takes the 0.015 floor (x = 1, annual 0.5), as 0x3c38360 does.
+        assert_eq!(
+            reward_rate_per_step(true, true, Some(0), 1000, 60_000),
+            Some(0.5 / (31_557_600.0 / 60.0))
+        );
+        assert_eq!(checked_epoch_stake_total([]), Some(0));
+        assert_eq!(checked_epoch_stake_total([u64::MAX, 1]), None);
 
         // 36% staked (sqrt = 0.6 > 0.015), 1-minute step (60_000 ms = 60s):
         // x = 0.015 / 0.6 = 0.025; annual = 0.025 - 0.5 * 0.000625 = 0.0246875
         // steps_per_year = 31_557_600 / 60 = 525_960
-        let r = reward_rate_per_step(true, true, 360_000, 1_000_000, 60_000).unwrap();
+        let r = reward_rate_per_step(true, true, Some(360_000), 1_000_000, 60_000).unwrap();
         let expected = (0.025 - 0.5 * 0.025 * 0.025) / (31_557_600.0 / 60.0);
         assert!((r - expected).abs() < 1e-18);
 
         // Floor clamp: ratio = 1e-6 -> sqrt = 0.001 < 0.015 -> denom = 0.015 -> x = 1.0 -> annual = 0.5
-        let r_floor = reward_rate_per_step(true, true, 1, 1_000_000, 31_557_600_000).unwrap();
+        let r_floor = reward_rate_per_step(true, true, Some(1), 1_000_000, 31_557_600_000).unwrap();
         assert!((r_floor - 0.5).abs() < 1e-15);
     }
 
@@ -321,11 +417,19 @@ mod tests {
         let mut stakes = BTreeMap::new();
         stakes.insert(v1, 10_000);
         stakes.insert(v2, 10_000);
-        let mut reserve = 150u64;
+        let signers = BTreeMap::from([(v1, [0xa1; 20]), (v2, [0xa2; 20])]);
+        let active = BTreeSet::from([[0xa1; 20], [0xa2; 20]]);
+        let jailed = BTreeSet::new();
+        let eligibility = RewardEligibility {
+            signers: &signers,
+            active: &active,
+            jailed: &jailed,
+        };
+        let mut reserve = Some(150u64);
         let mut staged = BTreeMap::new();
-        let log = stage_validator_rewards(&stakes, 0.01, &mut reserve, &mut staged);
-        assert_eq!(log, vec![(v1, 100), (v2, 100)]);
-        assert_eq!(reserve, 0);
+        let log = stage_validator_rewards(&stakes, 0.01, eligibility, &mut reserve, &mut staged);
+        assert_eq!(log, vec![(v1, Some(100)), (v2, Some(100))]);
+        assert_eq!(reserve, Some(0));
         assert_eq!(staged[&v1], 100);
         assert_eq!(staged[&v2], 50); // capped by remaining reserve
 
@@ -356,5 +460,74 @@ mod tests {
         entry.raw_wei = 1_000;
         apply_decay_staking_step(&mut entry);
         assert_eq!(entry.decayed_wei, 1_000);
+    }
+
+    #[test]
+    fn rewards_skip_unknown_inactive_and_jailed_validators() {
+        let stakes: BTreeMap<_, _> = (1..=4u8).map(|n| ([n; 20], 10_000)).collect();
+        // Validator 1 has no profile, 2 is inactive, 3 is jailed, 4 is eligible.
+        let signers = BTreeMap::from([
+            ([2; 20], [0xa2; 20]),
+            ([3; 20], [0xa3; 20]),
+            ([4; 20], [0xa4; 20]),
+        ]);
+        let active = BTreeSet::from([[0xa3; 20], [0xa4; 20]]);
+        let jailed = BTreeSet::from([[0xa3; 20]]);
+        let eligibility = RewardEligibility {
+            signers: &signers,
+            active: &active,
+            jailed: &jailed,
+        };
+        let mut reserve = Some(1_000);
+        let mut staged = BTreeMap::new();
+        let log = stage_validator_rewards(&stakes, 0.01, eligibility, &mut reserve, &mut staged);
+        assert_eq!(
+            log,
+            vec![
+                ([1; 20], None),
+                ([2; 20], None),
+                ([3; 20], None),
+                ([4; 20], Some(100))
+            ]
+        );
+        assert_eq!(reserve, Some(900));
+        assert_eq!(staged, BTreeMap::from([([4; 20], 100)]));
+
+        // Jailing is by signer, not by validator address.
+        let jailed = BTreeSet::from([[4; 20]]);
+        let eligibility = RewardEligibility {
+            jailed: &jailed,
+            ..eligibility
+        };
+        let log = stage_validator_rewards(&stakes, 0.01, eligibility, &mut reserve, &mut staged);
+        assert_eq!(log[2..], [([3; 20], Some(100)), ([4; 20], Some(100))]);
+    }
+
+    #[test]
+    fn rewards_need_a_rate_in_range_and_a_reserve_to_stage() {
+        let stakes = BTreeMap::from([([1; 20], 100)]);
+        let signers = BTreeMap::from([([1; 20], [0xa1; 20])]);
+        let active = BTreeSet::from([[0xa1; 20]]);
+        let jailed = BTreeSet::new();
+        let eligibility = RewardEligibility {
+            signers: &signers,
+            active: &active,
+            jailed: &jailed,
+        };
+        let run = |rate, reserve: &mut Option<u64>| {
+            let mut staged = BTreeMap::new();
+            let log = stage_validator_rewards(&stakes, rate, eligibility, reserve, &mut staged);
+            (log[0].1, staged.len())
+        };
+        let mut reserve = Some(1_000);
+        for rate in [-0.1, 1.02, f64::NAN, f64::INFINITY] {
+            assert_eq!(run(rate, &mut reserve), (Some(0), 0), "{rate}");
+        }
+        assert_eq!(reserve, Some(1_000));
+        assert_eq!(run(1.01, &mut reserve), (Some(101), 1));
+        assert_eq!(reserve, Some(899));
+
+        // No reserve: reported, not staged.
+        assert_eq!(run(0.5, &mut None), (Some(50), 0));
     }
 }

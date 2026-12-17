@@ -1,0 +1,93 @@
+RE-012 #3921 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+004e7678 0000000000000050 00150f50 FDE cie=0039672c pc=0000000002c7fd80..0000000002c80666
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064df498  0000000000000008 R_X86_64_RELATIVE                         141e264
+00000000064df830  0000000000000008 R_X86_64_RELATIVE                         1680c10
+5.0.7
+0x2c7ffc4 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x2c7ffc9 493b4e50 cmp rcx, qword ptr [r14 + 0x50]
+0x2c7ffcd 0f84ba000000 je 0x2c8008d
+0x2c7ffd3 e985050000 jmp 0x2c8055d
+0x2c8007e 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x2c80083 493b4e50 cmp rcx, qword ptr [r14 + 0x50]
+0x2c80087 0f85d0040000 jne 0x2c8055d
+0x2c8008d 4d3b6610 cmp r12, qword ptr [r14 + 0x10]
+0x2c80091 0f83c6040000 jae 0x2c8055d
+0x2c80097 498b4e08 mov rcx, qword ptr [r14 + 8]
+0x2c8009b 4c89e2 mov rdx, r12
+0x2c8009e 48c1e205 shl rdx, 5
+0x2c800a2 0fb64c111d movzx ecx, byte ptr [rcx + rdx + 0x1d]
+0x2c800a7 4883f907 cmp rcx, 7
+0x2c800ab 0f836a050000 jae 0x2c8061b
+0x2c802d5 488b442428 mov rax, qword ptr [rsp + 0x28]
+0x2c802da 493b4650 cmp rax, qword ptr [r14 + 0x50]
+0x2c802de 0f8506020000 jne 0x2c804ea
+0x2c802e4 41bd01000000 mov r13d, 1
+0x2c802ea 4d3b6610 cmp r12, qword ptr [r14 + 0x10]
+0x2c802ee 7361 jae 0x2c80351
+0x2c802f0 498b4608 mov rax, qword ptr [r14 + 8]
+0x2c802f4 4c89e1 mov rcx, r12
+0x2c802f7 48c1e105 shl rcx, 5
+0x2c802fb 4c8b7c0810 mov r15, qword ptr [rax + rcx + 0x10]
+0x2c80300 4d85ff test r15, r15
+0x2c80303 0f84c5010000 je 0x2c804ce
+0x2c80309 89d5 mov ebp, edx
+0x2c8030b 488b440808 mov rax, qword ptr [rax + rcx + 8]
+0x2c80310 4889442460 mov qword ptr [rsp + 0x60], rax
+0x2c80315 4c89ff mov rdi, r15
+0x2c80318 ff1562f18503 call qword ptr [rip + 0x385f162]
+0x2c8031e 4885c0 test rax, rax
+0x2c80321 0f84e6020000 je 0x2c8060d
+0x2c80327 4989c5 mov r13, rax
+0x2c8032a 4889c7 mov rdi, rax
+0x2c8032d 488b742460 mov rsi, qword ptr [rsp + 0x60]
+0x2c80332 4c89fa mov rdx, r15
+0x2c80335 ff15cdf18503 call qword ptr [rip + 0x385f1cd]
+0x2c8033b 488b442428 mov rax, qword ptr [rsp + 0x28]
+0x2c80340 493b4650 cmp rax, qword ptr [r14 + 0x50]
+0x2c80344 89ea mov edx, ebp
+0x2c80346 8b6c240c mov ebp, dword ptr [rsp + 0xc]
+0x2c8034a 7408 je 0x2c80354
+0x2c8034c e9a2010000 jmp 0x2c804f3
+0x2c80351 4531ff xor r15d, r15d
+0x2c80354 4d3b6610 cmp r12, qword ptr [r14 + 0x10]
+0x2c80358 0f8395010000 jae 0x2c804f3
+0x2c8035e 498b4608 mov rax, qword ptr [r14 + 8]
+0x2c80362 49c1e405 shl r12, 5
+0x2c80366 420fb644201d movzx eax, byte ptr [rax + r12 + 0x1d]
+0x2c803d9 4c897b20 mov qword ptr [rbx + 0x20], r15
+0x2c803dd 4c896b28 mov qword ptr [rbx + 0x28], r13
+0x2c803e1 4c897b30 mov qword ptr [rbx + 0x30], r15
+0x2c804ce 4531ff xor r15d, r15d
+0x2c804d1 4d3b6610 cmp r12, qword ptr [r14 + 0x10]
+0x2c804d5 0f8283feffff jb 0x2c8035e
+0x2c804db eb16 jmp 0x2c804f3
+0x2c804ea 41bd01000000 mov r13d, 1
+0x2c804f0 4531ff xor r15d, r15d
+0x2c804f3 488d3dae637f03 lea rdi, [rip + 0x37f63ae]
+0x2c804fa ff1530f38503 call qword ptr [rip + 0x385f330]
+0x2c8055d 488d3d44637f03 lea rdi, [rip + 0x37f6344]
+0x2c80564 ff15c6f28503 call qword ptr [rip + 0x385f2c6]
+0x2c8060d bf01000000 mov edi, 1
+0x2c80612 4c89fe mov rsi, r15
+0x2c80615 ff157dee8503 call qword ptr [rip + 0x385ee7d]
+0x2c8061b 488d3d367c7f03 lea rdi, [rip + 0x37f7c36]
+0x2c80622 ff1520f28503 call qword ptr [rip + 0x385f220]
+23040 a8408574a2d906384f54c3449d9a0dd3e9fe9109b393f71a8b1b6aee06029434
+selection.rs 702ef80de2e2173925f090419a1bac201588920ba1e3b5115e0368937f9d74d7
+asset.rs 3cee855be322bc96ddfdf13d366cb1593c5e44b3610452b04503c0b9e53de290
+driver.rs f85ed97a79efe941e13fbf082fcae10a82351b88d5d6ca75df4fe0633bbd169e
+0 '' '' mismatches 0
+3 '' '' mismatches 0
+3 'self.group != p.group' 'self.group as u32 != p.group as u32' mismatches 4608
+3 'p.index' 'p.index.saturating_sub(1)' mismatches 3616
+3 '>= 7' '> 7' mismatches 18
+3 'row[29]' 'row[28]' mismatches 2295
+3 '8..16' '0..8' mismatches 1536
+3 '16..24' '8..16' mismatches 2304
+3 'len != 0' 'len != 1' mismatches 1024

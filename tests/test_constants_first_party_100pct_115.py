@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+from byte_progress import load_registry  # noqa: E402
 PACKET_DIR = (
     REPO_ROOT
     / "research"
@@ -79,7 +82,7 @@ class ConstantsFirstParty100PctByteMatches115Tests(unittest.TestCase):
 
         # Wave-consolidation-safe check against research/byte-windows.json
         if BYTE_WINDOWS_PATH.exists():
-            bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
+            bw = load_registry(REPO_ROOT)
             for w in bw.get("windows", []):
                 ws = _parse_int(w.get("start"))
                 we = _parse_int(w.get("end"))

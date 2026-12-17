@@ -1,0 +1,125 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-011-node115-evm-auth-list-wire-1769260/harness/Cargo.toml
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-wire-1769260/verify.py --rebuild
+authwire rebuilt body equals committed: True
+{
+ "authwire": {
+  "target": {
+   "start": "0x1769260",
+   "size": 452,
+   "sha256": "e4eb34afcc32be6db055e5ee9a09b4ae1cb476296586cdaebdb2642ff28ea7f8"
+  },
+  "built_size": 452,
+  "byte_match": false,
+  "instructions": {
+   "target": 114,
+   "built": 114
+  },
+  "direct_calls": {
+   "target": 1,
+   "built": 1
+  },
+  "target_call_destinations": [
+   "0x63f0a50"
+  ],
+  "callers": [
+   "0x176a5b7",
+   "0x176b52b"
+  ],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ }
+}
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-wire-1769260/qualify.py --rebuild
+{
+ "authwire": {
+  "target": {
+   "start": "0x1769260",
+   "size": 452,
+   "sha256": "e4eb34afcc32be6db055e5ee9a09b4ae1cb476296586cdaebdb2642ff28ea7f8"
+  },
+  "built_sha256": "8e9f992077b71880ce81e24b6c3dc3cbb393188bb3339283450b374edd29eed2",
+  "raw_equal_bytes": 417,
+  "masked_bytes": 36,
+  "unmasked_unequal_offsets": [],
+  "relocations": 9,
+  "data_literals_checked": 3,
+  "data_literals_unequal": 0,
+  "data_literals": [
+   [
+    "0x459d6a",
+    "55696e7420636f6e76657273696f6e206572726f72"
+   ],
+   [
+    "0x63f52b8",
+    "0000000000000000100000000000000008000000000000000000000000000000"
+   ],
+   [
+    "0x63f52a0",
+    "000000000000000044000000000000009b00000017000000"
+   ]
+  ],
+  "symbol_to_target": {
+   "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed": [
+    "0x64df6a0"
+   ],
+   "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error": [
+    "0x64df490"
+   ],
+   "_Unwind_Resume": [
+    "0x63f0a50"
+   ],
+   "_rjem_realloc": [
+    "0x64df588"
+   ],
+   "_rjem_sdallocx": [
+    "0x64df4a0"
+   ],
+   "anon.900d97b23f788e257e8dc852698e2b45.1.llvm.8436073450534205373": [
+    "0x459d6a"
+   ],
+   "anon.900d97b23f788e257e8dc852698e2b45.2.llvm.8436073450534205373": [
+    "0x63f52a0"
+   ],
+   "anon.900d97b23f788e257e8dc852698e2b45.3.llvm.8436073450534205373": [
+    "0x63f52b8"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ }
+}
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-wire-1769260/qualify.py --no-remap
+no-remap authwire raw_equal_bytes=417 unmasked_unequal=0 data_literals_unequal=1
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-wire-1769260/verify.py --control no-strip
+control=no-strip authwire built_size=455 shape_diff_lines=46
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-wire-1769260/verify.py --control y-first
+control=y-first authwire built_size=452 shape_diff_lines=26
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-wire-1769260/verify.py --control system-alloc
+control=system-alloc authwire built_size=445 shape_diff_lines=110
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-wire-1769260/verify.py --cgu 1
+cgu=1 authwire not emitted as a separate function (inlined into its caller)
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-wire-1769260/verify.py --cgu 256
+cgu=256 authwire built_size=452 shape_diff_lines=0
+[exit 0]
+$ python3 -B -m unittest tests.test_evm_auth_list_wire_1769260_115
+......
+----------------------------------------------------------------------
+Ran 6 tests in 1.067s
+
+OK
+[exit 0]

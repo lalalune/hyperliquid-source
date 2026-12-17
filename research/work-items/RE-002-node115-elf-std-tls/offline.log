@@ -1,0 +1,14 @@
++ python3 -B research/work-items/RE-002-node115-elf-std-tls/map_tls.py work/elf-panic-first work/elf-panic-second
+RE-002-node115-elf-std-tls a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'5DUMMY': -4440, '5DTORS': -4432, '14OUTPUT_CAPTURE': -1152, '11SPAWN_HOOKS': -1136, '17LOCAL_PANIC_COUNT': -1120, '4KEYS': -1104, '7CONTEXT': -1080, '7CURRENT': -1064, '2id2ID': -1056}
+channel FDEs 10 named fields 19
++ PYTHONDONTWRITEBYTECODE=1
++ python3 -m unittest -v tests/test_elf_std_tls_115.py
+test_ambiguous_initializer (tests.test_elf_std_tls_115.StdTLS.test_ambiguous_initializer) ... ok
+test_changed_initializer_and_inconsistent_anchor (tests.test_elf_std_tls_115.StdTLS.test_changed_initializer_and_inconsistent_anchor) ... ok
+test_complete_replay (tests.test_elf_std_tls_115.StdTLS.test_complete_replay) ... ok
+test_overlapping_slot (tests.test_elf_std_tls_115.StdTLS.test_overlapping_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.686s
+
+OK

@@ -1,0 +1,113 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "notice",
+      "start": 94816496,
+      "end": 94817211,
+      "source_offset": 0,
+      "source_body_sha256": "3d287ec6a8e5ea03527391d6b339f1a2dffc20e004ac41a26bf6db37b7ab7e03",
+      "target_body_sha256": "f4699c2da547d1c33a02294a7bee34a7e9d18a3dd0875f1e95ed5aba239f65e4",
+      "target_hex": "534883ec30488b8750040000488b482883b8e810000001750f483988f01000000f828c02000074204c8b80c83900004889c84c09c048c1e82074134889c831d249f7f04885d274124883c4305bc389c831d241f7f04885d275ee488b0783f80274e6488b87000400004889c248f7da0f8119010000488b87080400004885c074c7488bbf100400004885ff0f84cd0000004889fa4883e2070f84fc0100004531c06666666666662e0f1f840000000000440fb788c20100004a8b84c8c801000049ffc04c39c275e84889fa4c29c24883ff080f82860000000f1f8400000000000fb7b8c2010000488b84f8c80100000fb7b8c2010000488b84f8c80100000fb7b8c2010000488b84f8c80100000fb7b8c2010000488b84f8c80100000fb7b8c2010000488b84f8c80100000fb7b8c2010000488b84f8c80100000fb7b8c2010000488b84f8c80100000fb7b8c2010000488b84f8c80100004883c2f875820fb790c20100004885d20f84dafeffff488d3cd04881c76001000048ffca48c1e2054801c248390f0f85bcfeffffeb49488b97180400004885d20f84aafeffff4c8b8708040000488bbf100400004801fa48ffca31ff4839c2480f43f84829fa488d0492498d3cc0498d14c04883c20848390f0f8571feffff48894c24080f10020f104a100f114424100f114c2420488b4e08f048ff4110488b1e488b83c0010000a8010f85870000004883f8fe0f849a000000488d5002f0480fb193c001000075df488dbb80000000488d742408e8ced9daff488b83100100000f1f80000000004889c14883c902f0480fb18b1001000075ee4885c00f85edfdffff488b8300010000488bbb0801000048c783000100000000000031c948878b100100004885c00f84c2fdffffff50084883c4305bc3f048ff49104883c4305bc34889fa4883ff080f8339feffffe9b2feffffff154637a700488d3d6bcfebfa488d15c8d6a300be3e000000ff15752ba700",
+      "relocations": [
+        {
+          "offset": 558,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 686,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 693,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 700,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 711,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 558,
+          "address": "0x581a4f0",
+          "role": "4push17h"
+        },
+        {
+          "offset": 686,
+          "address": "0x64e02e8",
+          "role": "process5abort",
+          "slot_value": "0x5c9b050"
+        },
+        {
+          "offset": 693,
+          "address": "0x929b14",
+          "role": "assertion text",
+          "constant_hex": "61737365"
+        },
+        {
+          "offset": 700,
+          "address": "0x64aa278",
+          "role": "exchange.rs:607:17",
+          "contents_compared": false
+        },
+        {
+          "offset": 711,
+          "address": "0x64df730",
+          "role": "core9panicking5panic",
+          "slot_value": "0x1680e60"
+        }
+      ],
+      "comparison": {
+        "bytes": 715,
+        "raw_equal_bytes": 698,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 695,
+        "equal_non_relocation_bytes": 695,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          558,
+          559,
+          560,
+          561,
+          686,
+          687,
+          688,
+          693,
+          694,
+          695,
+          696,
+          700,
+          701,
+          702,
+          711,
+          712,
+          713
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 695,
+        "linked operand": 20,
+        "source symbol": 3,
+        "slot value": 2
+      }
+    }
+  ]
+}

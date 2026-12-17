@@ -43,6 +43,7 @@ SPOT_BYTES = {
     0x5F7720F: "e8ecf7ffff",
     0x5F77214: "807c241000",
     0x5F77219: "c683b500000001",
+    0x5F77220: "757e",
     0x5F7722F: "bd01000000",
     0x5F772EB: "e8707d0500",
 }
@@ -98,8 +99,21 @@ def check_excerpts():
             fail("excerpt regeneration mismatch for %s" % name)
 
 
+def check_status_order(block, flag_write):
+    # The intervening mov leaves ZF from cmp intact for jne 0x5f772a0.
+    gate = (0x5F77214, 0x5F77219, 0x5F77220)
+    if block != b"".join(bytes.fromhex(SPOT_BYTES[va]) for va in gate):
+        fail("status compare, flag store or branch changed")
+    if flag_write != ("flag set to 1 after comparing the status byte with zero "
+                      "and before branching on that comparison"):
+        fail("flag_write disagrees with status gate")
+
+
 def check_spot_bytes():
     data = BINARY.read_bytes()
+    record = json.loads((PACKET / "records.json").read_text())
+    check_status_order(data[0x5F77214 - 0x1000:0x5F77222 - 0x1000],
+                       record["semantics"]["attempt_arm"]["flag_write"])
     dumps = {}
     for name, start, stop in WINDOWS:
         dumps[name] = objdump_window(start, stop)

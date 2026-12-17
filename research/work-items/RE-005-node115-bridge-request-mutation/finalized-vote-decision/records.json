@@ -1,0 +1,1124 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "fde": {
+  "0x44d7b10": "0x44d7f07",
+  "0x3f0eb10": "0x3f0ed7a",
+  "0x368c5b0": "0x368d379",
+  "0x36872c0": "0x36874d1",
+  "0x4351f60": "0x43523ce",
+  "0x3f161e0": "0x3f163a3",
+  "0x3f17320": "0x3f174b7",
+  "0x4559a60": "0x4559c27",
+  "0x455b110": "0x455b30d",
+  "0x368b9d0": "0x368c5ab"
+ },
+ "anchors": [
+  {
+   "va": "0x44d7b61",
+   "bytes": "498b4058",
+   "text": "mov rax, qword ptr [r8 + 0x58]",
+   "claim": "epoch word of history R8 for the voter lookup"
+  },
+  {
+   "va": "0x44d7b6a",
+   "bytes": "4d89c4",
+   "text": "mov r12, r8",
+   "claim": "history kept in R12"
+  },
+  {
+   "va": "0x44d7b6d",
+   "bytes": "4c89c6",
+   "text": "mov rsi, r8",
+   "claim": "lookup history argument"
+  },
+  {
+   "va": "0x44d7b73",
+   "bytes": "4889c1",
+   "text": "mov rcx, rax",
+   "claim": "lookup epoch argument"
+  },
+  {
+   "va": "0x44d7d90",
+   "bytes": "66c7039400",
+   "text": "mov word ptr [rbx], 0x94",
+   "claim": "missing request epilogue"
+  },
+  {
+   "va": "0x44d7da0",
+   "bytes": "415c",
+   "text": "pop r12",
+   "claim": "epilogue restore"
+  },
+  {
+   "va": "0x44d7da9",
+   "bytes": "c3",
+   "text": "ret",
+   "claim": "epilogue end"
+  },
+  {
+   "va": "0x44d7b76",
+   "bytes": "ff15fce80002",
+   "text": "call qword ptr [rip + 0x200e8fc]",
+   "claim": "voter lookup through GOT 0x64e6478"
+  },
+  {
+   "va": "0x44d7daa",
+   "bytes": "4d8daeb8000000",
+   "text": "lea r13, [r14 + 0xb8]",
+   "claim": "tracker = Bridge2 owner+0xb8"
+  },
+  {
+   "va": "0x44d7dc1",
+   "bytes": "0f114c2421",
+   "text": "movups xmmword ptr [rsp + 0x21], xmm1",
+   "claim": "voter bytes 16..32"
+  },
+  {
+   "va": "0x44d7dc6",
+   "bytes": "0f11442411",
+   "text": "movups xmmword ptr [rsp + 0x11], xmm0",
+   "claim": "voter bytes 0..16"
+  },
+  {
+   "va": "0x44d7dcb",
+   "bytes": "c644241001",
+   "text": "mov byte ptr [rsp + 0x10], 1",
+   "claim": "voter option tag is always 1 here"
+  },
+  {
+   "va": "0x44d7dd0",
+   "bytes": "48c7042401000000",
+   "text": "mov qword ptr [rsp], 1",
+   "claim": "seventh argument"
+  },
+  {
+   "va": "0x44d7dea",
+   "bytes": "4c8d442410",
+   "text": "lea r8, [rsp + 0x10]",
+   "claim": "R8 = tagged voter"
+  },
+  {
+   "va": "0x44d7df2",
+   "bytes": "4d89e1",
+   "text": "mov r9, r12",
+   "claim": "R9 = same history"
+  },
+  {
+   "va": "0x44d7df5",
+   "bytes": "e8166da3ff",
+   "text": "call 0x3f0eb10",
+   "claim": "sole direct call of the wrapper"
+  },
+  {
+   "va": "0x44d7dfa",
+   "bytes": "837c246001",
+   "text": "cmp dword ptr [rsp + 0x60], 1",
+   "claim": "follow-ups only for a present result"
+  },
+  {
+   "va": "0x3f0eb24",
+   "bytes": "488b8424a0010000",
+   "text": "mov rax, qword ptr [rsp + 0x1a0]",
+   "claim": "seventh argument reloaded"
+  },
+  {
+   "va": "0x3f0eb2c",
+   "bytes": "49bc0000000000000080",
+   "text": "movabs r12, 0x8000000000000000",
+   "claim": "niche base"
+  },
+  {
+   "va": "0x3f0eb36",
+   "bytes": "48890424",
+   "text": "mov qword ptr [rsp], rax",
+   "claim": "forwarded as seventh argument"
+  },
+  {
+   "va": "0x3f0eb42",
+   "bytes": "e869da77ff",
+   "text": "call 0x368c5b0",
+   "claim": "sole direct call of the vote"
+  },
+  {
+   "va": "0x3f0eb47",
+   "bytes": "498d442401",
+   "text": "lea rax, [r12 + 1]",
+   "claim": "sentinel 2^63+1"
+  },
+  {
+   "va": "0x3f0eb4c",
+   "bytes": "4839842418010000",
+   "text": "cmp qword ptr [rsp + 0x118], rax",
+   "claim": "first result qword tested"
+  },
+  {
+   "va": "0x3f0eb56",
+   "bytes": "48c70300000000",
+   "text": "mov qword ptr [rbx], 0",
+   "claim": "absent result"
+  },
+  {
+   "va": "0x368c5c1",
+   "bytes": "4c894c2420",
+   "text": "mov qword ptr [rsp + 0x20], r9",
+   "claim": "history context"
+  },
+  {
+   "va": "0x368c5c6",
+   "bytes": "48898c24a8010000",
+   "text": "mov qword ptr [rsp + 0x1a8], rcx",
+   "claim": "voted value pointer"
+  },
+  {
+   "va": "0x368c5ce",
+   "bytes": "48899424d8000000",
+   "text": "mov qword ptr [rsp + 0xd8], rdx",
+   "claim": "tracker key pointer"
+  },
+  {
+   "va": "0x368c5d6",
+   "bytes": "4889f3",
+   "text": "mov rbx, rsi",
+   "claim": "tracker"
+  },
+  {
+   "va": "0x368c5d9",
+   "bytes": "4889bc2490010000",
+   "text": "mov qword ptr [rsp + 0x190], rdi",
+   "claim": "result pointer"
+  },
+  {
+   "va": "0x368c5e1",
+   "bytes": "49bc0000000000000080",
+   "text": "movabs r12, 0x8000000000000000",
+   "claim": "niche base"
+  },
+  {
+   "va": "0x368c5eb",
+   "bytes": "410fb600",
+   "text": "movzx eax, byte ptr [r8]",
+   "claim": "voter option tag"
+  },
+  {
+   "va": "0x368c5ef",
+   "bytes": "4d8d6c2401",
+   "text": "lea r13, [r12 + 1]",
+   "claim": "no-decision sentinel"
+  },
+  {
+   "va": "0x368c5f4",
+   "bytes": "4c89ac24d8020000",
+   "text": "mov qword ptr [rsp + 0x2d8], r13",
+   "claim": "result starts as no decision"
+  },
+  {
+   "va": "0x368c5fc",
+   "bytes": "3c01",
+   "text": "cmp al, 1",
+   "claim": "Some voter"
+  },
+  {
+   "va": "0x368c5fe",
+   "bytes": "7519",
+   "text": "jne 0x368c619",
+   "claim": "None skips the body"
+  },
+  {
+   "va": "0x368c600",
+   "bytes": "410f104001",
+   "text": "movups xmm0, xmmword ptr [r8 + 1]",
+   "claim": "voter key bytes 0..16"
+  },
+  {
+   "va": "0x368c605",
+   "bytes": "410f104811",
+   "text": "movups xmm1, xmmword ptr [r8 + 0x11]",
+   "claim": "voter key bytes 16..32"
+  },
+  {
+   "va": "0x368c643",
+   "bytes": "4c8b7858",
+   "text": "mov r15, qword ptr [rax + 0x58]",
+   "claim": "active epoch from history+0x58"
+  },
+  {
+   "va": "0x368c647",
+   "bytes": "488d4b18",
+   "text": "lea rcx, [rbx + 0x18]",
+   "claim": "tracker map at +0x18"
+  },
+  {
+   "va": "0x368c690",
+   "bytes": "66c74424309b00",
+   "text": "mov word ptr [rsp + 0x30], 0x9b",
+   "claim": "missing epoch status"
+  },
+  {
+   "va": "0x368c697",
+   "bytes": "488d7c2430",
+   "text": "lea rdi, [rsp + 0x30]",
+   "claim": "only the local status record is passed"
+  },
+  {
+   "va": "0x368c69c",
+   "bytes": "e88fe70400",
+   "text": "call 0x36dae30",
+   "claim": "status record handed off"
+  },
+  {
+   "va": "0x368c7cf",
+   "bytes": "0f84bbfeffff",
+   "text": "je 0x368c690",
+   "claim": "empty epoch tree"
+  },
+  {
+   "va": "0x368c808",
+   "bytes": "4c3bbccf20020000",
+   "text": "cmp r15, qword ptr [rdi + rcx*8 + 0x220]",
+   "claim": "epoch tree key compare"
+  },
+  {
+   "va": "0x368c86d",
+   "bytes": "e89e4fec00",
+   "text": "call 0x4551810",
+   "claim": "flat epoch search"
+  },
+  {
+   "va": "0x368c874",
+   "bytes": "0f8516feffff",
+   "text": "jne 0x368c690",
+   "claim": "flat epoch miss"
+  },
+  {
+   "va": "0x368c8a7",
+   "bytes": "486bc238",
+   "text": "imul rax, rdx, 0x38",
+   "claim": "0x38-byte epoch rows"
+  },
+  {
+   "va": "0x368c8c9",
+   "bytes": "e892d1ec00",
+   "text": "call 0x4559a60",
+   "claim": "flat member search"
+  },
+  {
+   "va": "0x368c8ce",
+   "bytes": "4885c0",
+   "text": "test rax, rax",
+   "claim": "zero means found"
+  },
+  {
+   "va": "0x368c8d1",
+   "bytes": "0f85cafdffff",
+   "text": "jne 0x368c6a1",
+   "claim": "non-member skips the body"
+  },
+  {
+   "va": "0x368c976",
+   "bytes": "440fb7ab82040000",
+   "text": "movzx r13d, word ptr [rbx + 0x482]",
+   "claim": "member tree node length"
+  },
+  {
+   "va": "0x368c999",
+   "bytes": "ba20000000",
+   "text": "mov edx, 0x20",
+   "claim": "32-byte member compare"
+  },
+  {
+   "va": "0x368c9a6",
+   "bytes": "ff15a431e502",
+   "text": "call qword ptr [rip + 0x2e531a4]",
+   "claim": "memcmp"
+  },
+  {
+   "va": "0x368ca0c",
+   "bytes": "4a8b9cfb88040000",
+   "text": "mov rbx, qword ptr [rbx + r15*8 + 0x488]",
+   "claim": "member tree child"
+  },
+  {
+   "va": "0x368c8df",
+   "bytes": "4c39e3",
+   "text": "cmp rbx, r12",
+   "claim": "tracker map representation"
+  },
+  {
+   "va": "0x368c910",
+   "bytes": "e83b1bf3ff",
+   "text": "call 0x35be450",
+   "claim": "tracker tree search"
+  },
+  {
+   "va": "0x368c91a",
+   "bytes": "0f845b020000",
+   "text": "je 0x368cb7b",
+   "claim": "tree key miss goes to the count"
+  },
+  {
+   "va": "0x368c932",
+   "bytes": "4881c768010000",
+   "text": "add rdi, 0x168",
+   "claim": "tree value"
+  },
+  {
+   "va": "0x368ca21",
+   "bytes": "e89ab2ec00",
+   "text": "call 0x4557cc0",
+   "claim": "tracker flat search"
+  },
+  {
+   "va": "0x368ca28",
+   "bytes": "0f854d010000",
+   "text": "jne 0x368cb7b",
+   "claim": "flat key miss goes to the count"
+  },
+  {
+   "va": "0x368ca59",
+   "bytes": "486bca68",
+   "text": "imul rcx, rdx, 0x68",
+   "claim": "0x68-byte tracker rows"
+  },
+  {
+   "va": "0x368ca61",
+   "bytes": "4883c720",
+   "text": "add rdi, 0x20",
+   "claim": "value after the 32-byte key"
+  },
+  {
+   "va": "0x368ca65",
+   "bytes": "807f2000",
+   "text": "cmp byte ptr [rdi + 0x20], 0",
+   "claim": "zero byte marks a decision"
+  },
+  {
+   "va": "0x368ca69",
+   "bytes": "752f",
+   "text": "jne 0x368ca9a",
+   "claim": "undecided skips the compare"
+  },
+  {
+   "va": "0x368ca6b",
+   "bytes": "f30f6f4721",
+   "text": "movdqu xmm0, xmmword ptr [rdi + 0x21]",
+   "claim": "decided value +0x21"
+  },
+  {
+   "va": "0x368ca70",
+   "bytes": "f30f6f4f31",
+   "text": "movdqu xmm1, xmmword ptr [rdi + 0x31]",
+   "claim": "decided value +0x31"
+  },
+  {
+   "va": "0x368ca75",
+   "bytes": "660f748c24b0000000",
+   "text": "pcmpeqb xmm1, xmmword ptr [rsp + 0xb0]",
+   "claim": "decided value bytes 16..32"
+  },
+  {
+   "va": "0x368ca7e",
+   "bytes": "660f748424a0000000",
+   "text": "pcmpeqb xmm0, xmmword ptr [rsp + 0xa0]",
+   "claim": "decided value bytes 0..16"
+  },
+  {
+   "va": "0x368ca8f",
+   "bytes": "3dffff0000",
+   "text": "cmp eax, 0xffff",
+   "claim": "all 32 bytes equal"
+  },
+  {
+   "va": "0x368ca94",
+   "bytes": "0f8507fcffff",
+   "text": "jne 0x368c6a1",
+   "claim": "other value skips the body"
+  },
+  {
+   "va": "0x368cac0",
+   "bytes": "0fb7ab2a040000",
+   "text": "movzx ebp, word ptr [rbx + 0x42a]",
+   "claim": "per-value tree node length"
+  },
+  {
+   "va": "0x368cb2b",
+   "bytes": "0f8437010000",
+   "text": "je 0x368cc68",
+   "claim": "tree value hit bypasses the count"
+  },
+  {
+   "va": "0x368cb6d",
+   "bytes": "e89ee5ec00",
+   "text": "call 0x455b110",
+   "claim": "flat per-value search"
+  },
+  {
+   "va": "0x368cb72",
+   "bytes": "4885c0",
+   "text": "test rax, rax",
+   "claim": "zero means found"
+  },
+  {
+   "va": "0x368cb75",
+   "bytes": "0f84ed000000",
+   "text": "je 0x368cc68",
+   "claim": "flat value hit bypasses the count"
+  },
+  {
+   "va": "0x368cc46",
+   "bytes": "4889442478",
+   "text": "mov qword ptr [rsp + 0x78], rax",
+   "claim": "voter captured at iterator +0x48"
+  },
+  {
+   "va": "0x368cc50",
+   "bytes": "488d35e1bedd02",
+   "text": "lea rsi, [rip + 0x2ddbee1]",
+   "claim": "raw_signature_tracker.rs:231:9"
+  },
+  {
+   "va": "0x368cc57",
+   "bytes": "e80453cc00",
+   "text": "call 0x4351f60",
+   "claim": "outstanding vote count"
+  },
+  {
+   "va": "0x368cc5c",
+   "bytes": "483d97080000",
+   "text": "cmp rax, 0x897",
+   "claim": "limit 2199"
+  },
+  {
+   "va": "0x368cc62",
+   "bytes": "0f8739faffff",
+   "text": "ja 0x368c6a1",
+   "claim": "above the limit skips the body"
+  },
+  {
+   "va": "0x368cc9d",
+   "bytes": "e8de376400",
+   "text": "call 0x3cd0480",
+   "claim": "tracker entry"
+  },
+  {
+   "va": "0x368cca7",
+   "bytes": "e834958800",
+   "text": "call 0x3f161e0",
+   "claim": "or_insert"
+  },
+  {
+   "va": "0x368cdce",
+   "bytes": "e8dd5b6400",
+   "text": "call 0x3cd29b0",
+   "claim": "per-value entry"
+  },
+  {
+   "va": "0x368cdd8",
+   "bytes": "e843a58800",
+   "text": "call 0x3f17320",
+   "claim": "or_default voter sets"
+  },
+  {
+   "va": "0x368cde0",
+   "bytes": "41807f2000",
+   "text": "cmp byte ptr [r15 + 0x20], 0",
+   "claim": "decision byte"
+  },
+  {
+   "va": "0x368cde5",
+   "bytes": "0f84bb000000",
+   "text": "je 0x368cea6",
+   "claim": "decided: record only"
+  },
+  {
+   "va": "0x368cdf3",
+   "bytes": "e8c8a4ffff",
+   "text": "call 0x36872c0",
+   "claim": "quorum before the vote"
+  },
+  {
+   "va": "0x368cdf8",
+   "bytes": "4189c6",
+   "text": "mov r14d, eax",
+   "claim": "before result kept"
+  },
+  {
+   "va": "0x368ce2a",
+   "bytes": "e881286500",
+   "text": "call 0x3cdf6b0",
+   "claim": "insert voter"
+  },
+  {
+   "va": "0x368ce2f",
+   "bytes": "4584f6",
+   "text": "test r14b, r14b",
+   "claim": "before result"
+  },
+  {
+   "va": "0x368ce32",
+   "bytes": "0f8569f8ffff",
+   "text": "jne 0x368c6a1",
+   "claim": "already quorate: no decision"
+  },
+  {
+   "va": "0x368ce40",
+   "bytes": "e87ba4ffff",
+   "text": "call 0x36872c0",
+   "claim": "quorum after the vote"
+  },
+  {
+   "va": "0x368ce45",
+   "bytes": "84c0",
+   "text": "test al, al",
+   "claim": "after result"
+  },
+  {
+   "va": "0x368ce47",
+   "bytes": "0f8454f8ffff",
+   "text": "je 0x368c6a1",
+   "claim": "pending: no decision"
+  },
+  {
+   "va": "0x368ce4d",
+   "bytes": "41c6472000",
+   "text": "mov byte ptr [r15 + 0x20], 0",
+   "claim": "decision byte stored"
+  },
+  {
+   "va": "0x368ce64",
+   "bytes": "f3410f7f4721",
+   "text": "movdqu xmmword ptr [r15 + 0x21], xmm0",
+   "claim": "decided value bytes 0..16"
+  },
+  {
+   "va": "0x368ce6a",
+   "bytes": "f3410f7f4f31",
+   "text": "movdqu xmmword ptr [r15 + 0x31], xmm1",
+   "claim": "decided value bytes 16..32"
+  },
+  {
+   "va": "0x368ce99",
+   "bytes": "e8f2182900",
+   "text": "call 0x391e790",
+   "claim": "clone first set (tree)"
+  },
+  {
+   "va": "0x368cee7",
+   "bytes": "e87493ef00",
+   "text": "call 0x4586260",
+   "claim": "clone first set (flat)"
+  },
+  {
+   "va": "0x368cf82",
+   "bytes": "e8e9fa2800",
+   "text": "call 0x391ca70",
+   "claim": "clone second set (tree)"
+  },
+  {
+   "va": "0x368cf95",
+   "bytes": "e8a6dcef00",
+   "text": "call 0x458ac40",
+   "claim": "clone second set (flat)"
+  },
+  {
+   "va": "0x368ced5",
+   "bytes": "e8d6276500",
+   "text": "call 0x3cdf6b0",
+   "claim": "late vote insert"
+  },
+  {
+   "va": "0x368ceda",
+   "bytes": "e9c2f7ffff",
+   "text": "jmp 0x368c6a1",
+   "claim": "late vote: no decision"
+  },
+  {
+   "va": "0x368d06e",
+   "bytes": "498d4c2401",
+   "text": "lea rcx, [r12 + 1]",
+   "claim": "sentinel for the clone niche"
+  },
+  {
+   "va": "0x368d073",
+   "bytes": "4939ce",
+   "text": "cmp r14, rcx",
+   "claim": "cloned set word 0 against the sentinel"
+  },
+  {
+   "va": "0x368d091",
+   "bytes": "488db424e0020000",
+   "text": "lea rsi, [rsp + 0x2e0]",
+   "claim": "result body"
+  },
+  {
+   "va": "0x368d0e0",
+   "bytes": "4c89b424d8020000",
+   "text": "mov qword ptr [rsp + 0x2d8], r14",
+   "claim": "result word 0 = cloned set word 0"
+  },
+  {
+   "va": "0x368d131",
+   "bytes": "f30f7f4e48",
+   "text": "movdqu xmmword ptr [rsi + 0x48], xmm1",
+   "claim": "value at result +0x50"
+  },
+  {
+   "va": "0x368d136",
+   "bytes": "f30f7f4638",
+   "text": "movdqu xmmword ptr [rsi + 0x38], xmm0",
+   "claim": "value at result +0x40"
+  },
+  {
+   "va": "0x368d1a7",
+   "bytes": "488b4330",
+   "text": "mov rax, qword ptr [rbx + 0x30]",
+   "claim": "tracker map length"
+  },
+  {
+   "va": "0x368d1b1",
+   "bytes": "488d1400",
+   "text": "lea rdx, [rax + rax]",
+   "claim": "twice the length"
+  },
+  {
+   "va": "0x368d1b5",
+   "bytes": "4881fa99080000",
+   "text": "cmp rdx, 0x899",
+   "claim": "twice the length against 0x899"
+  },
+  {
+   "va": "0x368d1bc",
+   "bytes": "0f92c2",
+   "text": "setb dl",
+   "claim": "below 0x899"
+  },
+  {
+   "va": "0x368d1c1",
+   "bytes": "0f85ea000000",
+   "text": "jne 0x368d2b1",
+   "claim": "small map skips the collection"
+  },
+  {
+   "va": "0x368d275",
+   "bytes": "48c74424780a000000",
+   "text": "mov qword ptr [rsp + 0x78], 0xa",
+   "claim": "at most ten items"
+  },
+  {
+   "va": "0x368d28b",
+   "bytes": "e830da7200",
+   "text": "call 0x3dbacc0",
+   "claim": "collect"
+  },
+  {
+   "va": "0x368d2ab",
+   "bytes": "ff15ef21e502",
+   "text": "call qword ptr [rip + 0x2e521ef]",
+   "claim": "collection freed"
+  },
+  {
+   "va": "0x368d2b9",
+   "bytes": "488b842490010000",
+   "text": "mov rax, qword ptr [rsp + 0x190]",
+   "claim": "result pointer"
+  },
+  {
+   "va": "0x368d2c5",
+   "bytes": "0f10842418030000",
+   "text": "movups xmm0, xmmword ptr [rsp + 0x318]",
+   "claim": "result +0x40"
+  },
+  {
+   "va": "0x368d2cd",
+   "bytes": "0f114040",
+   "text": "movups xmmword ptr [rax + 0x40], xmm0",
+   "claim": "value lane out"
+  },
+  {
+   "va": "0x368d2d1",
+   "bytes": "0f108424d8020000",
+   "text": "movups xmm0, xmmword ptr [rsp + 0x2d8]",
+   "claim": "result +0x00"
+  },
+  {
+   "va": "0x368d2fd",
+   "bytes": "0f1100",
+   "text": "movups xmmword ptr [rax], xmm0",
+   "claim": "96-byte result copied out"
+  },
+  {
+   "va": "0x368c0cb",
+   "bytes": "e8f0b1ffff",
+   "text": "call 0x36872c0",
+   "claim": "other quorum caller"
+  },
+  {
+   "va": "0x368c114",
+   "bytes": "e8a7b1ffff",
+   "text": "call 0x36872c0",
+   "claim": "other quorum caller"
+  },
+  {
+   "va": "0x3687391",
+   "bytes": "e8aa62e900",
+   "text": "call 0x451d640",
+   "claim": "collect first-family voters"
+  },
+  {
+   "va": "0x3687396",
+   "bytes": "498b7658",
+   "text": "mov rsi, qword ptr [r14 + 0x58]",
+   "claim": "active epoch"
+  },
+  {
+   "va": "0x36873a0",
+   "bytes": "e8cb0b0400",
+   "text": "call 0x36c7f70",
+   "claim": "stake quorum"
+  },
+  {
+   "va": "0x36873b4",
+   "bytes": "0f84ed000000",
+   "text": "je 0x36874a7",
+   "claim": "false returns false"
+  },
+  {
+   "va": "0x36873c4",
+   "bytes": "48394320",
+   "text": "cmp qword ptr [rbx + 0x20], rax",
+   "claim": "second family at +0x20"
+  },
+  {
+   "va": "0x3687481",
+   "bytes": "e87a261400",
+   "text": "call 0x37c9b00",
+   "claim": "second family next"
+  },
+  {
+   "va": "0x3687489",
+   "bytes": "7529",
+   "text": "jne 0x36874b4",
+   "claim": "an element traps"
+  },
+  {
+   "va": "0x36874b4",
+   "bytes": "0f0b",
+   "text": "ud2",
+   "claim": "trap"
+  },
+  {
+   "va": "0x435203c",
+   "bytes": "4889d0",
+   "text": "mov rax, rdx",
+   "claim": "entry value"
+  },
+  {
+   "va": "0x435203f",
+   "bytes": "4883c021",
+   "text": "add rax, 0x21",
+   "claim": "decided value"
+  },
+  {
+   "va": "0x4352043",
+   "bytes": "807a2000",
+   "text": "cmp byte ptr [rdx + 0x20], 0",
+   "claim": "decision byte"
+  },
+  {
+   "va": "0x435204c",
+   "bytes": "480f44d8",
+   "text": "cmove rbx, rax",
+   "claim": "decided value pointer or null"
+  },
+  {
+   "va": "0x435211a",
+   "bytes": "4c8bac2498000000",
+   "text": "mov r13, qword ptr [rsp + 0x98]",
+   "claim": "voter from iterator +0x48"
+  },
+  {
+   "va": "0x43521de",
+   "bytes": "660f74d0",
+   "text": "pcmpeqb xmm2, xmm0",
+   "claim": "value compare"
+  },
+  {
+   "va": "0x43521f3",
+   "bytes": "3dffff0000",
+   "text": "cmp eax, 0xffff",
+   "claim": "all 32 bytes equal"
+  },
+  {
+   "va": "0x43521f8",
+   "bytes": "0f8462ffffff",
+   "text": "je 0x4352160",
+   "claim": "decided value adds zero"
+  },
+  {
+   "va": "0x4352160",
+   "bytes": "31c0",
+   "text": "xor eax, eax",
+   "claim": "zero"
+  },
+  {
+   "va": "0x435221b",
+   "bytes": "e850b326ff",
+   "text": "call 0x35bd570",
+   "claim": "tree membership"
+  },
+  {
+   "va": "0x4352228",
+   "bytes": "3401",
+   "text": "xor al, 1",
+   "claim": "tree hit is one"
+  },
+  {
+   "va": "0x4352246",
+   "bytes": "e825052000",
+   "text": "call 0x4552770",
+   "claim": "flat membership"
+  },
+  {
+   "va": "0x435224e",
+   "bytes": "0f94c0",
+   "text": "sete al",
+   "claim": "flat hit is one"
+  },
+  {
+   "va": "0x4352360",
+   "bytes": "4d39e6",
+   "text": "cmp r14, r12",
+   "claim": "count within the iterated length"
+  },
+  {
+   "va": "0x4352363",
+   "bytes": "725c",
+   "text": "jb 0x43523c1",
+   "claim": "else panic"
+  },
+  {
+   "va": "0x435236a",
+   "bytes": "4d01e6",
+   "text": "add r14, r12",
+   "claim": "entry total"
+  },
+  {
+   "va": "0x4352377",
+   "bytes": "480f42c1",
+   "text": "cmovb rax, rcx",
+   "claim": "saturate"
+  },
+  {
+   "va": "0x435237b",
+   "bytes": "4c0f42f0",
+   "text": "cmovb r14, rax",
+   "claim": "saturate"
+  },
+  {
+   "va": "0x43523b4",
+   "bytes": "488d3d8d531302",
+   "text": "lea rdi, [rip + 0x213538d]",
+   "claim": "per-entry add overflow Location"
+  },
+  {
+   "va": "0x43523c1",
+   "bytes": "488d3d38561302",
+   "text": "lea rdi, [rip + 0x2135638]",
+   "claim": "count bound Location"
+  },
+  {
+   "va": "0x3f16211",
+   "bytes": "c644242801",
+   "text": "mov byte ptr [rsp + 0x28], 1",
+   "claim": "new entry undecided"
+  },
+  {
+   "va": "0x3f16216",
+   "bytes": "48c744240800000000",
+   "text": "mov qword ptr [rsp + 8], 0",
+   "claim": "empty per-value map"
+  },
+  {
+   "va": "0x3f1621f",
+   "bytes": "48c744241008000000",
+   "text": "mov qword ptr [rsp + 0x10], 8",
+   "claim": "dangling pointer"
+  },
+  {
+   "va": "0x3f1622b",
+   "bytes": "0f11442418",
+   "text": "movups xmmword ptr [rsp + 0x18], xmm0",
+   "claim": "head and length zero"
+  },
+  {
+   "va": "0x3f17351",
+   "bytes": "48c7042400000000",
+   "text": "mov qword ptr [rsp], 0",
+   "claim": "first set empty"
+  },
+  {
+   "va": "0x3f17359",
+   "bytes": "48c744240801000000",
+   "text": "mov qword ptr [rsp + 8], 1",
+   "claim": "first set dangling pointer"
+  },
+  {
+   "va": "0x3f17365",
+   "bytes": "0f11442410",
+   "text": "movups xmmword ptr [rsp + 0x10], xmm0",
+   "claim": "first set head and length"
+  },
+  {
+   "va": "0x3f1736a",
+   "bytes": "48c744242000000000",
+   "text": "mov qword ptr [rsp + 0x20], 0",
+   "claim": "second set empty"
+  },
+  {
+   "va": "0x3f17373",
+   "bytes": "48c744242801000000",
+   "text": "mov qword ptr [rsp + 0x28], 1",
+   "claim": "second set dangling pointer"
+  },
+  {
+   "va": "0x3f1737c",
+   "bytes": "0f11442430",
+   "text": "movups xmmword ptr [rsp + 0x30], xmm0",
+   "claim": "second set head and length"
+  },
+  {
+   "va": "0x4559b2c",
+   "bytes": "496bfd68",
+   "text": "imul rdi, r13, 0x68",
+   "claim": "0x68-byte rows"
+  },
+  {
+   "va": "0x4559b33",
+   "bytes": "ba20000000",
+   "text": "mov edx, 0x20",
+   "claim": "32-byte compare"
+  },
+  {
+   "va": "0x4559b70",
+   "bytes": "7413",
+   "text": "je 0x4559b85",
+   "claim": "equal"
+  },
+  {
+   "va": "0x4559b7b",
+   "bytes": "b801000000",
+   "text": "mov eax, 1",
+   "claim": "miss is one"
+  },
+  {
+   "va": "0x4559b85",
+   "bytes": "31c0",
+   "text": "xor eax, eax",
+   "claim": "hit is zero"
+  },
+  {
+   "va": "0x4559c0f",
+   "bytes": "0f95c0",
+   "text": "setne al",
+   "claim": "miss is one"
+  },
+  {
+   "va": "0x455b2cd",
+   "bytes": "48c1e005",
+   "text": "shl rax, 5",
+   "claim": "0x60-byte rows"
+  },
+  {
+   "va": "0x455b2d4",
+   "bytes": "ba20000000",
+   "text": "mov edx, 0x20",
+   "claim": "32-byte compare"
+  },
+  {
+   "va": "0x455b2f5",
+   "bytes": "0f95c0",
+   "text": "setne al",
+   "claim": "miss is one"
+  }
+ ],
+ "rip_targets": {
+  "0x44d7b76": "0x64e6478",
+  "0x368c9a6": "0x64dfb50",
+  "0x368cc50": "0x6468b38",
+  "0x368d2ab": "0x64df4a0",
+  "0x43523b4": "0x6487748",
+  "0x43523c1": "0x6487a00"
+ },
+ "locations": {
+  "0x6468b38": {
+   "path": "l1/src/raw_signature_tracker.rs",
+   "line": 231,
+   "col": 9
+  },
+  "0x6487748": {
+   "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs",
+   "line": 204,
+   "col": 1
+  },
+  "0x6487a00": {
+   "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/filter.rs",
+   "line": 243,
+   "col": 17
+  }
+ },
+ "got": {
+  "0x64e6478": "RELATIVE 0x36ca5b0",
+  "0x64dfb50": "GLOB_DAT memcmp",
+  "0x64df4a0": "RELATIVE 0x635de30"
+ },
+ "register_writes": {
+  "0x44d7b6d..0x44d7df5 r12": [
+   "0x44d7da0"
+  ],
+  "0x3f0eb10..0x3f0eb42 rsi/rdx/rcx/r8/r9": []
+ },
+ "census": {
+  "0x368c5b0": {
+   "e8_rel32": [
+    "0x3f0eb42"
+   ],
+   "e9_rel32": [],
+   "rip_lea": [],
+   "relative_slots": []
+  },
+  "0x3f0eb10": {
+   "e8_rel32": [
+    "0x44d7df5"
+   ],
+   "e9_rel32": [],
+   "rip_lea": [],
+   "relative_slots": []
+  },
+  "0x4351f60": {
+   "e8_rel32": [
+    "0x368cc57"
+   ],
+   "e9_rel32": [],
+   "rip_lea": [],
+   "relative_slots": []
+  },
+  "0x36872c0": {
+   "e8_rel32": [
+    "0x368c0cb",
+    "0x368c114",
+    "0x368cdf3",
+    "0x368ce40"
+   ],
+   "e9_rel32": [],
+   "rip_lea": [],
+   "relative_slots": []
+  }
+ },
+ "rust_constants": {
+  "OUTSTANDING_VOTE_LIMIT": "0x897",
+  "NO_DECISION_SENTINEL": "0x8000000000000001"
+ }
+}

@@ -1,0 +1,438 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 x86_64 Linux 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+0031dd20 0000000000000028 0031dd24 FDE cie=00000000 pc=0000000005a71d90..0000000005a71e1d
+0x5a71df3 4c8d742458 lea r14, [rsp + 0x58]
+0x5a71df8 488d742408 lea rsi, [rsp + 8]
+0x5a71dfd 4c89f7 mov rdi, r14
+0x5a71e00 e84b3d2eff call 0x4d55b50
+0x5a71e05 488d7c2408 lea rdi, [rsp + 8]
+0x5a71e0a 4889de mov rsi, rbx
+0x5a71e0d 4c89f2 mov rdx, r14
+0x5a71e10 e89bc13cff call 0x4e3dfb0
+0x5a71e15 4883c478 add rsp, 0x78
+0x5a71e19 5b pop rbx
+0064c148 0000000000000030 002b5a20 FDE cie=0039672c pc=0000000004d55b50..0000000004d55cb2
+0x4d55b50 4156 push r14
+0x4d55b52 53 push rbx
+0x4d55b53 4883ec78 sub rsp, 0x78
+0x4d55b57 4889fb mov rbx, rdi
+0x4d55b5a 0f104640 movups xmm0, xmmword ptr [rsi + 0x40]
+0x4d55b5e 0f29442460 movaps xmmword ptr [rsp + 0x60], xmm0
+0x4d55b63 0f1006 movups xmm0, xmmword ptr [rsi]
+0x4d55b66 0f104e10 movups xmm1, xmmword ptr [rsi + 0x10]
+0x4d55b6a 0f105620 movups xmm2, xmmword ptr [rsi + 0x20]
+0x4d55b6e 0f105e30 movups xmm3, xmmword ptr [rsi + 0x30]
+0x4d55b72 0f295c2450 movaps xmmword ptr [rsp + 0x50], xmm3
+0x4d55b77 0f29542440 movaps xmmword ptr [rsp + 0x40], xmm2
+0x4d55b7c 0f294c2430 movaps xmmword ptr [rsp + 0x30], xmm1
+0x4d55b81 0f29442420 movaps xmmword ptr [rsp + 0x20], xmm0
+0x4d55b86 488d7c2408 lea rdi, [rsp + 8]
+0x4d55b8b 488d742420 lea rsi, [rsp + 0x20]
+0x4d55b90 e80bb3e200 call 0x5b80ea0
+0x4d55b95 4c8b742410 mov r14, qword ptr [rsp + 0x10]
+0x4d55b9a 488b742418 mov rsi, qword ptr [rsp + 0x18]
+0x4d55b9f 488d442407 lea rax, [rsp + 7]
+0x4d55ba4 4889442420 mov qword ptr [rsp + 0x20], rax
+0x4d55ba9 4883fe02 cmp rsi, 2
+0x4d55bad 0f8397000000 jae 0x4d55c4a
+0x4d55bb3 488d7c2408 lea rdi, [rsp + 8]
+0x4d55bb8 e8738bdd00 call 0x5b2e730
+0x4d55bbd 488b4c2408 mov rcx, qword ptr [rsp + 8]
+0x4d55bc2 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x4d55bc7 488b542418 mov rdx, qword ptr [rsp + 0x18]
+0x4d55bcc 4883fa40 cmp rdx, 0x40
+0x4d55bd0 7638 jbe 0x4d55c0a
+0x4d55bd2 48c1e205 shl rdx, 5
+0x4d55bd6 4801c2 add rdx, rax
+0x4d55bd9 4889442420 mov qword ptr [rsp + 0x20], rax
+0x4d55bde 48894c2430 mov qword ptr [rsp + 0x30], rcx
+0x4d55be3 4889442428 mov qword ptr [rsp + 0x28], rax
+0x4d55be8 4889542438 mov qword ptr [rsp + 0x38], rdx
+0x4d55bed 488d7b08 lea rdi, [rbx + 8]
+0x4d55bf1 488d742420 lea rsi, [rsp + 0x20]
+0x4d55bf6 e885284100 call 0x5168480
+0x4d55bfb 48b80000000000000080 movabs rax, 0x8000000000000000
+0x4d55c05 488903 mov qword ptr [rbx], rax
+0x4d55c08 eb35 jmp 0x4d55c3f
+0x4d55c0a 48c744243000000000 mov qword ptr [rsp + 0x30], 0
+0x4d55c13 4889542438 mov qword ptr [rsp + 0x38], rdx
+0x4d55c18 48894c2420 mov qword ptr [rsp + 0x20], rcx
+0x4d55c1d 4889442428 mov qword ptr [rsp + 0x28], rax
+0x4d55c22 488d7c2420 lea rdi, [rsp + 0x20]
+0x4d55c27 31f6 xor esi, esi
+0x4d55c29 e8120eab00 call 0x5806a40
+0x4d55c2e 0f10442420 movups xmm0, xmmword ptr [rsp + 0x20]
+0x4d55c33 0f104c2430 movups xmm1, xmmword ptr [rsp + 0x30]
+0x4d55c38 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1
+0x4d55c3c 0f1103 movups xmmword ptr [rbx], xmm0
+0x4d55c3f 4889d8 mov rax, rbx
+0x4d55c42 4883c478 add rsp, 0x78
+0x4d55c46 5b pop rbx
+0x4d55c47 415e pop r14
+0x4d55c49 c3 ret
+0x4d55c4a 4883fe15 cmp rsi, 0x15
+0x4d55c4e 7317 jae 0x4d55c67
+0x4d55c50 488d4c2420 lea rcx, [rsp + 0x20]
+0x4d55c55 ba01000000 mov edx, 1
+0x4d55c5a 4c89f7 mov rdi, r14
+0x4d55c5d e8fef66800 call 0x53e5360
+0x4d55c62 e94cffffff jmp 0x4d55bb3
+0x4d55c67 488d542420 lea rdx, [rsp + 0x20]
+0x4d55c6c 4c89f7 mov rdi, r14
+0x4d55c6f ff15fb557901 call qword ptr [rip + 0x17955fb]
+0x4d55c75 e939ffffff jmp 0x4d55bb3
+0x4d55c7a 4889c3 mov rbx, rax
+0x4d55c7d 488b742408 mov rsi, qword ptr [rsp + 8]
+0x4d55c82 4885f6 test rsi, rsi
+0x4d55c85 7514 jne 0x4d55c9b
+0x4d55c87 eb21 jmp 0x4d55caa
+0x4d55c89 4889c3 mov rbx, rax
+0x4d55c8c 488b742420 mov rsi, qword ptr [rsp + 0x20]
+0x4d55c91 4885f6 test rsi, rsi
+0x4d55c94 7414 je 0x4d55caa
+0x4d55c96 4c8b742428 mov r14, qword ptr [rsp + 0x28]
+0x4d55c9b 48c1e605 shl rsi, 5
+0x4d55c9f 4c89f7 mov rdi, r14
+0x4d55ca2 31d2 xor edx, edx
+0x4d55ca4 ff15f6977801 call qword ptr [rip + 0x17897f6]
+0x4d55caa 4889df mov rdi, rbx
+0x4d55cad e89ead6901 call 0x63f0a50
+target 354 9cd4e38f4730af80b023a772d417621036f7a495433e2ad4c41ee7685cabecd9
+FDE 0x5a71d90 0x5a71e1d
+FDE 0x53e5360 0x53e5461
+FDE 0x5b80ea0 0x5b810ce
+FDE 0x5963a10 0x5963a9e
+FDE 0x5963650 0x5963739
+cargo build --manifest-path research/work-items/RE-008-node115-latency-ema-projection/collector-growth/Cargo.toml --offline --locked --release -j4 --target-dir work/i3906/growth-a
+rustc --edition=2021 -Clto=thin -Csave-temps -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Cllvm-args=-inline-threshold=100 --extern node115_latency_ema_projection=work/i3906/growth-a/release/deps/libnode115_latency_ema_projection-6a814815a7820a80.rlib --extern tikv_jemallocator=work/i3906/growth-a/release/deps/libtikv_jemallocator-909576d0ea4157eb.rlib -L dependency=work/i3906/growth-a/release/deps research/work-items/RE-008-node115-latency-ema-projection/collector-handoff/handoff.rs -o TMP/hits
+requested 1 hits 0 storage deque
+requested 3 hits 1 storage deque
+requested 5 hits 2 storage deque
+requested 9 hits 4 storage deque
+requested 11 hits 5 storage deque
+requested 41 hits 20 storage deque
+requested 43 hits 21 storage deque
+requested 129 hits 64 storage deque
+requested 131 hits 65 storage tree
+requested 253 hits 126 storage tree
+requested 255 hits 127 storage tree
+late invalid denominator preserved prior 127 rows
+.text.producer
+OFFSET           TYPE              VALUE
+0000000000000071 R_X86_64_PLT32    batch-0x0000000000000004
+0000000000000081 R_X86_64_PLT32    consume-0x0000000000000004
+body 0x5a71d90 local 0x36270 compiled 141 target 141
+linked 0x362e0 e82b060000 0x36910 batch
+linked 0x362f0 e8ebfeffff 0x361e0 consume
+0x5a71d90 raw 133 placed 141 flips rejected 141 redirects rejected 2
+.text.batch
+OFFSET           TYPE              VALUE
+0000000000000051 R_X86_64_PLT32    _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h5c2872b2bbf73050E-0x0000000000000004
+000000000000007a R_X86_64_GOTPCREL  _ZN30node115_latency_ema_projection16compact_adjacent17hb1a65b060bd105c4E-0x0000000000000004
+00000000000000a9 R_X86_64_PLT32    _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hacee4012e3fb9b1bE-0x0000000000000004
+00000000000000f9 R_X86_64_PLT32    _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h3ed1434db1c4a9beE-0x0000000000000004
+0000000000000127 R_X86_64_PLT32    _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h3a9ac214e2872fe4E-0x0000000000000004
+0000000000000137 R_X86_64_GOTPCREL  _ZN4core5slice4sort6stable14driftsort_main17he826ccd8795da583E-0x0000000000000004
+000000000000016e R_X86_64_GOTPCREL  _rjem_sdallocx-0x0000000000000004
+0000000000000176 R_X86_64_PLT32    _Unwind_Resume-0x0000000000000004
+body 0x4d55b50 local 0x36910 compiled 378 target 354
+linked 0x36960 e8dbe4ffff 0x34e40 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h5c2872b2bbf73050E
+linked 0x369b8 e893030000 0x36d50 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hacee4012e3fb9b1bE
+linked 0x36a08 e8f3d6ffff 0x34100 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h3ed1434db1c4a9beE
+linked 0x36a36 e835aaffff 0x31470 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h3a9ac214e2872fe4E
+0x0 53 push rbx
+0x1 4881ec90000000 sub rsp, 0x90
+0x8 4889fb mov rbx, rdi
+0xb 488b4648 mov rax, qword ptr [rsi + 0x48]
+0xf 0f1006 movups xmm0, xmmword ptr [rsi]
+0x12 0f104e10 movups xmm1, xmmword ptr [rsi + 0x10]
+0x16 0f105620 movups xmm2, xmmword ptr [rsi + 0x20]
+0x1a 0f105e30 movups xmm3, xmmword ptr [rsi + 0x30]
+0x1e 0f29442440 movaps xmmword ptr [rsp + 0x40], xmm0
+0x23 0f294c2450 movaps xmmword ptr [rsp + 0x50], xmm1
+0x28 0f29542460 movaps xmmword ptr [rsp + 0x60], xmm2
+0x2d 0f295c2470 movaps xmmword ptr [rsp + 0x70], xmm3
+0x32 488b4e40 mov rcx, qword ptr [rsi + 0x40]
+0x36 48898c2480000000 mov qword ptr [rsp + 0x80], rcx
+0x3e 4889842488000000 mov qword ptr [rsp + 0x88], rax
+0x46 488d7c2428 lea rdi, [rsp + 0x28]
+0x4b 488d742440 lea rsi, [rsp + 0x40]
+0x50 e800000000 call 0x55
+0x55 488b7c2430 mov rdi, qword ptr [rsp + 0x30]
+0x5a 488b742438 mov rsi, qword ptr [rsp + 0x38]
+0x5f 488d442407 lea rax, [rsp + 7]
+0x64 4889442408 mov qword ptr [rsp + 8], rax
+0x69 4883fe02 cmp rsi, 2
+0x6d 0f83a3000000 jae 0x116
+0x73 488d7c2428 lea rdi, [rsp + 0x28]
+0x78 ff1500000000 call qword ptr [rip]
+0x7e 488b442438 mov rax, qword ptr [rsp + 0x38]
+0x83 4883f841 cmp rax, 0x41
+0x87 7341 jae 0xca
+0x89 0f10442428 movups xmm0, xmmword ptr [rsp + 0x28]
+0x8e 48c744241800000000 mov qword ptr [rsp + 0x18], 0
+0x97 4889442420 mov qword ptr [rsp + 0x20], rax
+0x9c 0f11442408 movups xmmword ptr [rsp + 8], xmm0
+0xa1 488d7c2408 lea rdi, [rsp + 8]
+0xa6 31f6 xor esi, esi
+0xa8 e800000000 call 0xad
+0xad 0f10442408 movups xmm0, xmmword ptr [rsp + 8]
+0xb2 0f104c2418 movups xmm1, xmmword ptr [rsp + 0x18]
+0xb7 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1
+0xbb 0f1103 movups xmmword ptr [rbx], xmm0
+0xbe 4889d8 mov rax, rbx
+0xc1 4881c490000000 add rsp, 0x90
+0xc8 5b pop rbx
+0xc9 c3 ret -
+0xca 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0xcf 488b542430 mov rdx, qword ptr [rsp + 0x30]
+0xd4 48c1e005 shl rax, 5
+0xd8 4801d0 add rax, rdx
+0xdb 4889542408 mov qword ptr [rsp + 8], rdx
+0xe0 4889542410 mov qword ptr [rsp + 0x10], rdx
+0xe5 48894c2418 mov qword ptr [rsp + 0x18], rcx
+0xea 4889442420 mov qword ptr [rsp + 0x20], rax
+0xef 488d7b08 lea rdi, [rbx + 8]
+0xf3 488d742408 lea rsi, [rsp + 8]
+0xf8 e800000000 call 0xfd
+0xfd 48b80000000000000080 movabs rax, 0x8000000000000000
+0x107 488903 mov qword ptr [rbx], rax
+0x10a 4889d8 mov rax, rbx
+0x10d 4881c490000000 add rsp, 0x90
+0x114 5b pop rbx
+0x115 c3 ret -
+0x116 4883fe15 cmp rsi, 0x15
+0x11a 7314 jae 0x130
+0x11c 488d4c2408 lea rcx, [rsp + 8]
+0x121 ba01000000 mov edx, 1
+0x126 e800000000 call 0x12b
+0x12b e943ffffff jmp 0x73
+0x130 488d542408 lea rdx, [rsp + 8]
+0x135 ff1500000000 call qword ptr [rip]
+0x13b e933ffffff jmp 0x73
+0x140 4889c3 mov rbx, rax
+0x143 488b742408 mov rsi, qword ptr [rsp + 8]
+0x148 4885f6 test rsi, rsi
+0x14b 7425 je 0x172
+0x14d 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+0x152 eb12 jmp 0x166
+0x154 4889c3 mov rbx, rax
+0x157 488b742428 mov rsi, qword ptr [rsp + 0x28]
+0x15c 4885f6 test rsi, rsi
+0x15f 7411 je 0x172
+0x161 488b7c2430 mov rdi, qword ptr [rsp + 0x30]
+0x166 48c1e605 shl rsi, 5
+0x16a 31d2 xor edx, edx
+0x16c ff1500000000 call qword ptr [rip]
+0x172 4889df mov rdi, rbx
+0x175 e800000000 call 0x17a
+.text._ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h5c2872b2bbf73050E
+OFFSET           TYPE              VALUE
+0000000000000027 R_X86_64_PLT32    _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE-0x0000000000000004
+000000000000004a R_X86_64_PLT32    _ZN7handoff6filter3hit17h3fb09d591efbc30bE-0x0000000000000004
+0000000000000059 R_X86_64_PLT32    _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE-0x0000000000000004
+000000000000009c R_X86_64_GOTPCREL  _rjem_malloc-0x0000000000000004
+0000000000000134 R_X86_64_PLT32    _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE-0x0000000000000004
+000000000000014b R_X86_64_PLT32    _ZN7handoff6filter3hit17h3fb09d591efbc30bE-0x0000000000000004
+0000000000000195 R_X86_64_PLT32    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5a1d086c65783082E-0x0000000000000004
+0000000000000203 R_X86_64_GOTPCREL  _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+0000000000000222 R_X86_64_GOTPCREL  _rjem_sdallocx-0x0000000000000004
+000000000000022a R_X86_64_PLT32    _Unwind_Resume-0x0000000000000004
+body 0x5b80ea0 local 0x34e40 compiled 558 target 558
+linked 0x34e66 e895f0ffff 0x33f00 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE
+linked 0x34e89 e8f2180000 0x36780 _ZN7handoff6filter3hit17h3fb09d591efbc30bE
+linked 0x34e98 e863f0ffff 0x33f00 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE
+linked 0x34f73 e888efffff 0x33f00 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE
+linked 0x34f8a e8f1170000 0x36780 _ZN7handoff6filter3hit17h3fb09d591efbc30bE
+linked 0x34fd4 e807150000 0x364e0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5a1d086c65783082E
+0x5b80ea0 raw 522 placed 558 flips rejected 558 redirects rejected 10
+.text._ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h3a9ac214e2872fe4E
+OFFSET           TYPE              VALUE
+000000000000004a R_X86_64_GOTPCREL  memcmp-0x0000000000000004
+body 0x53e5360 local 0x31470 compiled 257 target 257
+0x53e5360 raw 253 placed 257 flips rejected 257 redirects rejected 1
+.text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5a1d086c65783082E
+OFFSET           TYPE              VALUE
+0000000000000013 R_X86_64_GOTPCREL  _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+0000000000000060 R_X86_64_PLT32    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h033bbbfdbadc2e49E.llvm.5893878157142658620-0x0000000000000004
+000000000000008a R_X86_64_GOTPCREL  _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+body 0x5963a10 local 0x364e0 compiled 142 target 142
+linked 0x3653f e8ecfdffff 0x36330 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h033bbbfdbadc2e49E.llvm.5893878157142658620
+0x5963a10 raw 132 placed 142 flips rejected 142 redirects rejected 3
+.text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h033bbbfdbadc2e49E.llvm.5893878157142658620
+OFFSET           TYPE              VALUE
+000000000000006f R_X86_64_GOTPCREL  _rjem_rallocx-0x0000000000000004
+000000000000007d R_X86_64_GOTPCREL  _rjem_realloc-0x0000000000000004
+00000000000000a8 R_X86_64_GOTPCREL  _rjem_mallocx-0x0000000000000004
+00000000000000b3 R_X86_64_GOTPCREL  _rjem_malloc-0x0000000000000004
+body 0x5963650 local 0x36330 compiled 233 target 233
+0x5963650 raw 221 placed 233 flips rejected 233 redirects rejected 4
+cargo build --manifest-path research/work-items/RE-008-node115-latency-ema-projection/collector-growth/Cargo.toml --offline --locked --release -j4 --target-dir work/i3906/growth-b
+rustc --edition=2021 -Clto=thin -Csave-temps -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Cllvm-args=-inline-threshold=100 --extern node115_latency_ema_projection=work/i3906/growth-b/release/deps/libnode115_latency_ema_projection-6a814815a7820a80.rlib --extern tikv_jemallocator=work/i3906/growth-b/release/deps/libtikv_jemallocator-909576d0ea4157eb.rlib -L dependency=work/i3906/growth-b/release/deps research/work-items/RE-008-node115-latency-ema-projection/collector-handoff/handoff.rs -o TMP/hits
+requested 1 hits 0 storage deque
+requested 3 hits 1 storage deque
+requested 5 hits 2 storage deque
+requested 9 hits 4 storage deque
+requested 11 hits 5 storage deque
+requested 41 hits 20 storage deque
+requested 43 hits 21 storage deque
+requested 129 hits 64 storage deque
+requested 131 hits 65 storage tree
+requested 253 hits 126 storage tree
+requested 255 hits 127 storage tree
+late invalid denominator preserved prior 127 rows
+.text.producer
+OFFSET           TYPE              VALUE
+0000000000000071 R_X86_64_PLT32    batch-0x0000000000000004
+0000000000000081 R_X86_64_PLT32    consume-0x0000000000000004
+body 0x5a71d90 local 0x36270 compiled 141 target 141
+linked 0x362e0 e82b060000 0x36910 batch
+linked 0x362f0 e8ebfeffff 0x361e0 consume
+0x5a71d90 raw 133 placed 141 flips rejected 141 redirects rejected 2
+.text.batch
+OFFSET           TYPE              VALUE
+0000000000000051 R_X86_64_PLT32    _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h5c2872b2bbf73050E-0x0000000000000004
+000000000000007a R_X86_64_GOTPCREL  _ZN30node115_latency_ema_projection16compact_adjacent17hb1a65b060bd105c4E-0x0000000000000004
+00000000000000a9 R_X86_64_PLT32    _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hacee4012e3fb9b1bE-0x0000000000000004
+00000000000000f9 R_X86_64_PLT32    _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h3ed1434db1c4a9beE-0x0000000000000004
+0000000000000127 R_X86_64_PLT32    _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h3a9ac214e2872fe4E-0x0000000000000004
+0000000000000137 R_X86_64_GOTPCREL  _ZN4core5slice4sort6stable14driftsort_main17he826ccd8795da583E-0x0000000000000004
+000000000000016e R_X86_64_GOTPCREL  _rjem_sdallocx-0x0000000000000004
+0000000000000176 R_X86_64_PLT32    _Unwind_Resume-0x0000000000000004
+body 0x4d55b50 local 0x36910 compiled 378 target 354
+linked 0x36960 e8dbe4ffff 0x34e40 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h5c2872b2bbf73050E
+linked 0x369b8 e893030000 0x36d50 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hacee4012e3fb9b1bE
+linked 0x36a08 e8f3d6ffff 0x34100 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h3ed1434db1c4a9beE
+linked 0x36a36 e835aaffff 0x31470 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h3a9ac214e2872fe4E
+0x0 53 push rbx
+0x1 4881ec90000000 sub rsp, 0x90
+0x8 4889fb mov rbx, rdi
+0xb 488b4648 mov rax, qword ptr [rsi + 0x48]
+0xf 0f1006 movups xmm0, xmmword ptr [rsi]
+0x12 0f104e10 movups xmm1, xmmword ptr [rsi + 0x10]
+0x16 0f105620 movups xmm2, xmmword ptr [rsi + 0x20]
+0x1a 0f105e30 movups xmm3, xmmword ptr [rsi + 0x30]
+0x1e 0f29442440 movaps xmmword ptr [rsp + 0x40], xmm0
+0x23 0f294c2450 movaps xmmword ptr [rsp + 0x50], xmm1
+0x28 0f29542460 movaps xmmword ptr [rsp + 0x60], xmm2
+0x2d 0f295c2470 movaps xmmword ptr [rsp + 0x70], xmm3
+0x32 488b4e40 mov rcx, qword ptr [rsi + 0x40]
+0x36 48898c2480000000 mov qword ptr [rsp + 0x80], rcx
+0x3e 4889842488000000 mov qword ptr [rsp + 0x88], rax
+0x46 488d7c2428 lea rdi, [rsp + 0x28]
+0x4b 488d742440 lea rsi, [rsp + 0x40]
+0x50 e800000000 call 0x55
+0x55 488b7c2430 mov rdi, qword ptr [rsp + 0x30]
+0x5a 488b742438 mov rsi, qword ptr [rsp + 0x38]
+0x5f 488d442407 lea rax, [rsp + 7]
+0x64 4889442408 mov qword ptr [rsp + 8], rax
+0x69 4883fe02 cmp rsi, 2
+0x6d 0f83a3000000 jae 0x116
+0x73 488d7c2428 lea rdi, [rsp + 0x28]
+0x78 ff1500000000 call qword ptr [rip]
+0x7e 488b442438 mov rax, qword ptr [rsp + 0x38]
+0x83 4883f841 cmp rax, 0x41
+0x87 7341 jae 0xca
+0x89 0f10442428 movups xmm0, xmmword ptr [rsp + 0x28]
+0x8e 48c744241800000000 mov qword ptr [rsp + 0x18], 0
+0x97 4889442420 mov qword ptr [rsp + 0x20], rax
+0x9c 0f11442408 movups xmmword ptr [rsp + 8], xmm0
+0xa1 488d7c2408 lea rdi, [rsp + 8]
+0xa6 31f6 xor esi, esi
+0xa8 e800000000 call 0xad
+0xad 0f10442408 movups xmm0, xmmword ptr [rsp + 8]
+0xb2 0f104c2418 movups xmm1, xmmword ptr [rsp + 0x18]
+0xb7 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1
+0xbb 0f1103 movups xmmword ptr [rbx], xmm0
+0xbe 4889d8 mov rax, rbx
+0xc1 4881c490000000 add rsp, 0x90
+0xc8 5b pop rbx
+0xc9 c3 ret -
+0xca 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0xcf 488b542430 mov rdx, qword ptr [rsp + 0x30]
+0xd4 48c1e005 shl rax, 5
+0xd8 4801d0 add rax, rdx
+0xdb 4889542408 mov qword ptr [rsp + 8], rdx
+0xe0 4889542410 mov qword ptr [rsp + 0x10], rdx
+0xe5 48894c2418 mov qword ptr [rsp + 0x18], rcx
+0xea 4889442420 mov qword ptr [rsp + 0x20], rax
+0xef 488d7b08 lea rdi, [rbx + 8]
+0xf3 488d742408 lea rsi, [rsp + 8]
+0xf8 e800000000 call 0xfd
+0xfd 48b80000000000000080 movabs rax, 0x8000000000000000
+0x107 488903 mov qword ptr [rbx], rax
+0x10a 4889d8 mov rax, rbx
+0x10d 4881c490000000 add rsp, 0x90
+0x114 5b pop rbx
+0x115 c3 ret -
+0x116 4883fe15 cmp rsi, 0x15
+0x11a 7314 jae 0x130
+0x11c 488d4c2408 lea rcx, [rsp + 8]
+0x121 ba01000000 mov edx, 1
+0x126 e800000000 call 0x12b
+0x12b e943ffffff jmp 0x73
+0x130 488d542408 lea rdx, [rsp + 8]
+0x135 ff1500000000 call qword ptr [rip]
+0x13b e933ffffff jmp 0x73
+0x140 4889c3 mov rbx, rax
+0x143 488b742408 mov rsi, qword ptr [rsp + 8]
+0x148 4885f6 test rsi, rsi
+0x14b 7425 je 0x172
+0x14d 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+0x152 eb12 jmp 0x166
+0x154 4889c3 mov rbx, rax
+0x157 488b742428 mov rsi, qword ptr [rsp + 0x28]
+0x15c 4885f6 test rsi, rsi
+0x15f 7411 je 0x172
+0x161 488b7c2430 mov rdi, qword ptr [rsp + 0x30]
+0x166 48c1e605 shl rsi, 5
+0x16a 31d2 xor edx, edx
+0x16c ff1500000000 call qword ptr [rip]
+0x172 4889df mov rdi, rbx
+0x175 e800000000 call 0x17a
+.text._ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h5c2872b2bbf73050E
+OFFSET           TYPE              VALUE
+0000000000000027 R_X86_64_PLT32    _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE-0x0000000000000004
+000000000000004a R_X86_64_PLT32    _ZN7handoff6filter3hit17h3fb09d591efbc30bE-0x0000000000000004
+0000000000000059 R_X86_64_PLT32    _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE-0x0000000000000004
+000000000000009c R_X86_64_GOTPCREL  _rjem_malloc-0x0000000000000004
+0000000000000134 R_X86_64_PLT32    _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE-0x0000000000000004
+000000000000014b R_X86_64_PLT32    _ZN7handoff6filter3hit17h3fb09d591efbc30bE-0x0000000000000004
+0000000000000195 R_X86_64_PLT32    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5a1d086c65783082E-0x0000000000000004
+0000000000000203 R_X86_64_GOTPCREL  _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+0000000000000222 R_X86_64_GOTPCREL  _rjem_sdallocx-0x0000000000000004
+000000000000022a R_X86_64_PLT32    _Unwind_Resume-0x0000000000000004
+body 0x5b80ea0 local 0x34e40 compiled 558 target 558
+linked 0x34e66 e895f0ffff 0x33f00 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE
+linked 0x34e89 e8f2180000 0x36780 _ZN7handoff6filter3hit17h3fb09d591efbc30bE
+linked 0x34e98 e863f0ffff 0x33f00 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE
+linked 0x34f73 e888efffff 0x33f00 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1ceb6d1c360cd18bE
+linked 0x34f8a e8f1170000 0x36780 _ZN7handoff6filter3hit17h3fb09d591efbc30bE
+linked 0x34fd4 e807150000 0x364e0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5a1d086c65783082E
+0x5b80ea0 raw 522 placed 558 flips rejected 558 redirects rejected 10
+.text._ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h3a9ac214e2872fe4E
+OFFSET           TYPE              VALUE
+000000000000004a R_X86_64_GOTPCREL  memcmp-0x0000000000000004
+body 0x53e5360 local 0x31470 compiled 257 target 257
+0x53e5360 raw 253 placed 257 flips rejected 257 redirects rejected 1
+.text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5a1d086c65783082E
+OFFSET           TYPE              VALUE
+0000000000000013 R_X86_64_GOTPCREL  _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+0000000000000060 R_X86_64_PLT32    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h033bbbfdbadc2e49E.llvm.5893878157142658620-0x0000000000000004
+000000000000008a R_X86_64_GOTPCREL  _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+body 0x5963a10 local 0x364e0 compiled 142 target 142
+linked 0x3653f e8ecfdffff 0x36330 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h033bbbfdbadc2e49E.llvm.5893878157142658620
+0x5963a10 raw 132 placed 142 flips rejected 142 redirects rejected 3
+.text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h033bbbfdbadc2e49E.llvm.5893878157142658620
+OFFSET           TYPE              VALUE
+000000000000006f R_X86_64_GOTPCREL  _rjem_rallocx-0x0000000000000004
+000000000000007d R_X86_64_GOTPCREL  _rjem_realloc-0x0000000000000004
+00000000000000a8 R_X86_64_GOTPCREL  _rjem_mallocx-0x0000000000000004
+00000000000000b3 R_X86_64_GOTPCREL  _rjem_malloc-0x0000000000000004
+body 0x5963650 local 0x36330 compiled 233 target 233
+0x5963650 raw 221 placed 233 flips rejected 233 redirects rejected 4

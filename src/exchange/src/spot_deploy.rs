@@ -25,17 +25,23 @@ pub const TAG_REFUSAL_TEXT: u16 = 0xee;
 ///
 /// - Values `> RATE_SCALER_PASSTHROUGH` pass through unchanged.
 /// - Otherwise interprets as `i64`, multiplies by `rate_f64`, maps non-finite to `0.0`,
-///   saturating-truncates to `i64`, negates (returning `None` where `i64::MIN` panics),
-///   clamps to `[0, RATE_SCALER_CLAMP_MAX]`.
+///   clamps to `[i64::MIN as f64, i64::MAX as f64]` and truncates to `i64`, checks
+///   `checked_abs` (returning `None` where `0x448126c` panics on `i64::MIN`), clamps to
+///   `[-RATE_SCALER_CLAMP_MAX, RATE_SCALER_CLAMP_MAX]`, and returns `max(0, x) as u64`.
 pub fn scale_deploy_rate(value: u64, rate_f64: f64) -> Option<u64> {
     if value > RATE_SCALER_PASSTHROUGH {
         return Some(value);
     }
     let prod = (value as i64 as f64) * rate_f64;
-    let clamped = if !prod.is_finite() { 0i64 } else { prod as i64 };
-    let neg = clamped.checked_neg()?;
-    let bounded = neg.clamp(0, RATE_SCALER_CLAMP_MAX);
-    Some(bounded as u64)
+    let finite = if prod.is_finite() {
+        prod.clamp(i64::MIN as f64, i64::MAX as f64)
+    } else {
+        0.0
+    };
+    let signed = finite as i64;
+    let _abs = signed.checked_abs()?;
+    let bounded = signed.clamp(-RATE_SCALER_CLAMP_MAX, RATE_SCALER_CLAMP_MAX);
+    Some(bounded.max(0) as u64)
 }
 
 /// Computes `ceil(fee / 100)` matching the exact divisibility-by-100 check in `0x2c57090`.

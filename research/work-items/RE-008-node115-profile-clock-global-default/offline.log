@@ -1,0 +1,11 @@
+$ python3 --version
+Python 3.12.3
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ git rev-parse --short HEAD
+89d69ea0af
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-008-node115-profile-clock-global-default/verify.py
+ok: 7 deserializers of #115 staking state default lsc (+0x350..+0x35c) to 1970-01-01T00:00:00; 0x3c3d480 reads it with no presence test and stores now on success; 15 controls rejected by their own checks
+exit 0

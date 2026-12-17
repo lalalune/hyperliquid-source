@@ -79,6 +79,18 @@ class DigestQuorumEntriesTests(unittest.TestCase):
         # call 0x5afa1f0 at 0x548bf13 retargeted by one byte
         self._rejects(self._patch(0x548bf13 + 1, b'\xd9'))
 
+    def test_pinned_table_inputs_and_entry_drop_census_are_exact(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x5a055a0] = '00'
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, [{'start': 0}])
+        # Clearing the entry-drop census's first caller (0x5444c62):
+        # its rel32 operand holds no 0xe8 byte, so the patch removes
+        # exactly that one census hit.
+        self._rejects(self._patch(0x5444c62 + 1, b'\x00\x00\x00\x00'))
+
 
 if __name__ == '__main__':
     unittest.main()

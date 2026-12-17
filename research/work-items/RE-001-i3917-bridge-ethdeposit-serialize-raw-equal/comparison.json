@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "packet": "RE-001-i3917-bridge-ethdeposit-serialize-raw-equal",
+  "issue": 3917,
+  "component": "bridge",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "anchors": {
+    "error_syntax": "0x5c54800",
+    "got_error_syntax": "0x64e0b08",
+    "key_hits": {
+      "user": 472,
+      "usd": 95,
+      "ethId": 6
+    },
+    "eh_frame_hdr_fde_starts": 135313,
+    "do_reserve_and_handle_copies": 49
+  },
+  "summary": {
+    "windows": 2,
+    "total_bytes": 652,
+    "raw_equal_windows_after": 2,
+    "raw_equal_bytes_before": 583,
+    "raw_equal_bytes_after": 652,
+    "relocations_placed": 18,
+    "relocations_remaining": 0,
+    "candidate_constrained_fields": 16,
+    "shift8_controls_failed": 18,
+    "alternative_candidate_controls_failed": 813204,
+    "bitflip_controls_failed": 2,
+    "reversibility_verified": 2,
+    "placed_bin_sha256": "31672131fc7c2c0049df872e8808def8ffa55d2a000f47a11656df23190a5f9e"
+  },
+  "records": [
+    {
+      "id": "node115-fp-ser2-bridge-290c9f0",
+      "census_record": 54,
+      "start": 43043312,
+      "end": 43043638,
+      "start_va": "0x290c9f0",
+      "size": 326,
+      "placed_offset": 0,
+      "target_body_sha256": "39484593493617cbc476014fa71c6558f3a38c9ac1354aacf4f854e9e173e85d",
+      "unlinked_body_sha256": "d45412aa4ad1fc8e661e2337b2e9c4c7cdae3de5cb7a940ec577d3ad5bf99049",
+      "placed_body_sha256": "39484593493617cbc476014fa71c6558f3a38c9ac1354aacf4f854e9e173e85d",
+      "raw_equal_before": 290,
+      "raw_equal_after": 326,
+      "fields": [
+        {
+          "offset": 62,
+          "kind": 2,
+          "role": "key",
+          "rule": "candidate-constrained: all .rodata hits of the field-name key",
+          "name": "user",
+          "destination": 4562852,
+          "destination_va": "0x459fa4",
+          "addend": -4,
+          "candidates": 472
+        },
+        {
+          "offset": 77,
+          "kind": 4,
+          "role": "entry",
+          "rule": "candidate-constrained: all .eh_frame_hdr FDE starts (SerializeMap::serialize_entry callee)",
+          "name": null,
+          "destination": 39442960,
+          "destination_va": "0x259da10",
+          "addend": -4,
+          "candidates": 135313
+        },
+        {
+          "offset": 100,
+          "kind": 2,
+          "role": "key",
+          "rule": "candidate-constrained: all .rodata hits of the field-name key",
+          "name": "usd",
+          "destination": 6285022,
+          "destination_va": "0x5fe6de",
+          "addend": -4,
+          "candidates": 95
+        },
+        {
+          "offset": 118,
+          "kind": 4,
+          "role": "entry",
+          "rule": "candidate-constrained: all .eh_frame_hdr FDE starts (SerializeMap::serialize_entry callee)",
+          "name": null,
+          "destination": 39426576,
+          "destination_va": "0x2599a10",
+          "addend": -4,
+          "candidates": 135313
+        },
+        {
+          "offset": 141,
+          "kind": 2,
+          "role": "key",
+          "rule": "candidate-constrained: all .rodata hits of the field-name key",
+          "name": "ethId",
+          "destination": 6288486,
+          "destination_va": "0x5ff466",
+          "addend": -4,
+          "candidates": 6
+        },
+        {
+          "offset": 159,
+          "kind": 4,
+          "role": "entry",
+          "rule": "candidate-constrained: all .eh_frame_hdr FDE starts (SerializeMap::serialize_entry callee)",
+          "name": null,
+          "destination": 39522672,
+          "destination_va": "0x25b1170",
+          "addend": -4,
+          "candidates": 135313
+        },
+        {
+          "offset": 240,
+          "kind": 9,
+          "role": "got_syntax",
+          "rule": "unique .got RELATIVE slot naming the registry serde_json Error::syntax window",
+          "name": null,
+          "destination": 105777928,
+          "destination_va": "0x64e0b08",
+          "addend": -4,
+          "candidates": 1
+        },
+        {
+          "offset": 280,
+          "kind": 4,
+          "role": "reserve",
+          "rule": "candidate-constrained: registry RawVecInner do_reserve_and_handle copies",
+          "name": null,
+          "destination": 36823120,
+          "destination_va": "0x231e050",
+          "addend": -4,
+          "candidates": 49
+        },
+        {
+          "offset": 316,
+          "kind": 4,
+          "role": "reserve",
+          "rule": "candidate-constrained: registry RawVecInner do_reserve_and_handle copies",
+          "name": null,
+          "destination": 36823120,
+          "destination_va": "0x231e050",
+          "addend": -4,
+          "candidates": 49
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser2-bridge-5925a60",
+      "census_record": 180,
+      "start": 93477472,
+      "end": 93477798,
+      "start_va": "0x5925a60",
+      "size": 326,
+      "placed_offset": 326,
+      "target_body_sha256": "366b83379497dad0b0eadb8b453c8fbe6e3b054f355c05e8d0b1a513e4dc2204",
+      "unlinked_body_sha256": "d45412aa4ad1fc8e661e2337b2e9c4c7cdae3de5cb7a940ec577d3ad5bf99049",
+      "placed_body_sha256": "366b83379497dad0b0eadb8b453c8fbe6e3b054f355c05e8d0b1a513e4dc2204",
+      "raw_equal_before": 293,
+      "raw_equal_after": 326,
+      "fields": [
+        {
+          "offset": 62,
+          "kind": 2,
+          "role": "key",
+          "rule": "candidate-constrained: all .rodata hits of the field-name key",
+          "name": "user",
+          "destination": 4562852,
+          "destination_va": "0x459fa4",
+          "addend": -4,
+          "candidates": 472
+        },
+        {
+          "offset": 77,
+          "kind": 4,
+          "role": "entry",
+          "rule": "candidate-constrained: all .eh_frame_hdr FDE starts (SerializeMap::serialize_entry callee)",
+          "name": null,
+          "destination": 84332880,
+          "destination_va": "0x506d150",
+          "addend": -4,
+          "candidates": 135313
+        },
+        {
+          "offset": 100,
+          "kind": 2,
+          "role": "key",
+          "rule": "candidate-constrained: all .rodata hits of the field-name key",
+          "name": "usd",
+          "destination": 9665237,
+          "destination_va": "0x937ad5",
+          "addend": -4,
+          "candidates": 95
+        },
+        {
+          "offset": 118,
+          "kind": 4,
+          "role": "entry",
+          "rule": "candidate-constrained: all .eh_frame_hdr FDE starts (SerializeMap::serialize_entry callee)",
+          "name": null,
+          "destination": 84461792,
+          "destination_va": "0x508c8e0",
+          "addend": -4,
+          "candidates": 135313
+        },
+        {
+          "offset": 141,
+          "kind": 2,
+          "role": "key",
+          "rule": "candidate-constrained: all .rodata hits of the field-name key",
+          "name": "ethId",
+          "destination": 9666228,
+          "destination_va": "0x937eb4",
+          "addend": -4,
+          "candidates": 6
+        },
+        {
+          "offset": 159,
+          "kind": 4,
+          "role": "entry",
+          "rule": "candidate-constrained: all .eh_frame_hdr FDE starts (SerializeMap::serialize_entry callee)",
+          "name": null,
+          "destination": 84435152,
+          "destination_va": "0x50860d0",
+          "addend": -4,
+          "candidates": 135313
+        },
+        {
+          "offset": 240,
+          "kind": 9,
+          "role": "got_syntax",
+          "rule": "unique .got RELATIVE slot naming the registry serde_json Error::syntax window",
+          "name": null,
+          "destination": 105777928,
+          "destination_va": "0x64e0b08",
+          "addend": -4,
+          "candidates": 1
+        },
+        {
+          "offset": 280,
+          "kind": 4,
+          "role": "reserve",
+          "rule": "candidate-constrained: registry RawVecInner do_reserve_and_handle copies",
+          "name": null,
+          "destination": 93731344,
+          "destination_va": "0x5963a10",
+          "addend": -4,
+          "candidates": 49
+        },
+        {
+          "offset": 316,
+          "kind": 4,
+          "role": "reserve",
+          "rule": "candidate-constrained: registry RawVecInner do_reserve_and_handle copies",
+          "name": null,
+          "destination": 93731344,
+          "destination_va": "0x5963a10",
+          "addend": -4,
+          "candidates": 49
+        }
+      ]
+    }
+  ]
+}

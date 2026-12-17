@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "packet": "RE-012-i3921-info-api-handlers-and-ownership-115",
+  "component": "info-api",
+  "issue": 3921,
+  "target": {
+    "release": "node-115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "fdes": [
+    {
+      "name": "info_server_http_router_and_user_ip",
+      "start": "0x2e3ed10",
+      "end": "0x2e414d3",
+      "size": 10179,
+      "role": "info_server HTTP /info handler, handle_request_rate_limiter timing sanitization, and user_ip sleep guard"
+    },
+    {
+      "name": "info_api_future_resume_state",
+      "start": "0x2979780",
+      "end": "0x29797f9",
+      "size": 121,
+      "role": "Info API async future resume-state guard (+0x18)"
+    },
+    {
+      "name": "info_api_conditional_second_query",
+      "start": "0x29698d0",
+      "end": "0x2969e48",
+      "size": 1400,
+      "role": "abci_state_info_handler.rs:714 first-stage tag dispatch"
+    },
+    {
+      "name": "shared_json_string_scanner",
+      "start": "0x5c56b60",
+      "end": "0x5c56dcb",
+      "size": 619,
+      "role": "Ownership triage: shared serde_json string scanner (foundation, NOT info-api exclusive)"
+    },
+    {
+      "name": "shared_json_error_position",
+      "start": "0x5c56920",
+      "end": "0x5c569d8",
+      "size": 184,
+      "role": "Ownership triage: shared serde_json LF line/column error position helper (foundation, NOT info-api exclusive)"
+    },
+    {
+      "name": "replica_response_json_dispatch",
+      "start": "0x4d6d170",
+      "end": "0x4d6d450",
+      "size": 736,
+      "role": "Ownership triage: replica_cmds resps Hash/Full serializer (node-runtime, NOT info_server)"
+    },
+    {
+      "name": "replica_response_json_full_writer",
+      "start": "0x502d0d0",
+      "end": "0x502d408",
+      "size": 824,
+      "role": "Ownership triage: replica_cmds resps Full 0x38-byte row writer (node-runtime)"
+    }
+  ],
+  "ownership_triage": [
+    {
+      "crate_path": "src/node115-json-string-scanner",
+      "current_component": "foundation",
+      "verdict": "keep_in_foundation",
+      "evidence_fdes": ["0x5c56b60"],
+      "rationale": "Shared serde_json string scanner reached via GOT slot 0x64e08f8 from margin-mode reader 0x1e201f0 as well as info-api, evm-rpc, and action-wire; imported as a dependency by src/info-api."
+    },
+    {
+      "crate_path": "src/node115-json-error-position",
+      "current_component": "foundation",
+      "verdict": "keep_in_foundation",
+      "evidence_fdes": ["0x5c56920"],
+      "rationale": "Shared serde_json LF line/column error-position helper called from 0x1d77b20/0x2cf8390 across all JSON readers; imported as a dependency by src/info-api."
+    },
+    {
+      "crate_path": "src/node115-replica-response-json",
+      "current_component": "node-runtime",
+      "verdict": "keep_in_node_runtime",
+      "evidence_fdes": ["0x4d6d170", "0x502d0d0"],
+      "rationale": "Serializes replica_cmds archive resps field (null/Hash/Full) outside info_server/src/*.rs; imported by src/info-api only as a shared response encoder."
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "rodata_info_path",
+      "va": "0x605aec",
+      "expected_hex": "2f696e666f",
+      "meaning": "/info HTTP route path"
+    },
+    {
+      "name": "rodata_web_info_label",
+      "va": "0x605af1",
+      "expected_hex": "576562202f696e666f",
+      "meaning": "Web /info service banner"
+    },
+    {
+      "name": "rodata_not_from_localhost",
+      "va": "0x4359a1",
+      "expected_hex": "6e6f742066726f6d206c6f63616c686f73743a20",
+      "meaning": "not from localhost:  (fileSnapshot loopback rejection prefix)"
+    },
+    {
+      "name": "rodata_rate_limiter_label",
+      "va": "0x644408",
+      "expected_hex": "68616e646c655f726571756573745f726174655f6c696d69746572",
+      "meaning": "handle_request_rate_limiter metric label"
+    },
+    {
+      "name": "rodata_resumed_after_completion",
+      "va": "0x46f2ed",
+      "expected_hex": "606173796e6320666e6020726573756d656420616674657220636f6d706c6574696f6e",
+      "meaning": "`async fn` resumed after completion"
+    },
+    {
+      "name": "rodata_resumed_after_panicking",
+      "va": "0x46f310",
+      "expected_hex": "606173796e6320666e6020726573756d65642061667465722070616e69636b696e67",
+      "meaning": "`async fn` resumed after panicking"
+    },
+    {
+      "name": "user_ip_sleep_0p014_imm",
+      "va": "0x2e3fd79",
+      "expected_hex": "48898370050000c68300",
+      "meaning": "mov %rax, 0x570(%rbx); movb ... storing 0.014s sleep field in 0x2e3ed10"
+    }
+  ],
+  "negative_controls": [
+    "NC1_corrupted_info_path_rejected",
+    "NC2_corrupted_localhost_prefix_rejected",
+    "NC3_corrupted_triage_fde_bounds_rejected",
+    "NC4_corrupted_rate_limiter_label_rejected"
+  ]
+}

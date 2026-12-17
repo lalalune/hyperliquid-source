@@ -1,0 +1,24 @@
+test_btree_drop_repeat_requires_exact_linked_elf_body (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_btree_drop_repeat_requires_exact_linked_elf_body) ... ok
+test_disassembly_observations_leave_source_evidence_occupied (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_disassembly_observations_leave_source_evidence_occupied) ... ok
+test_harness_forbid_unsafe_and_zero_drop_glue (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_harness_forbid_unsafe_and_zero_drop_glue) ... ok
+test_manifest_and_licenses (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_manifest_and_licenses) ... ok
+test_negative_controls_rejected (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_negative_controls_rejected) ... ok
+test_nested_driftsort_placement_requires_matching_extent_and_digest (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_nested_driftsort_placement_requires_matching_extent_and_digest) ... ok
+test_raw_negative_requires_distinct_lengths_and_both_hashes (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_raw_negative_requires_distinct_lengths_and_both_hashes) ... ok
+test_reserve_helper_references_cannot_hide_conflicting_claims (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_reserve_helper_references_cannot_hide_conflicting_claims) ... ok
+test_verify_packet_end_to_end (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end) ... ERROR
+
+======================================================================
+ERROR: test_verify_packet_end_to_end (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_collections_monomorph_census_115.py", line 42, in test_verify_packet_end_to_end
+    self.mod.verify(rebuild=False)
+  File "research/work-items/RE-002-node115-collections-monomorph-census/census.py", line 556, in verify
+    raise SystemExit(f'Window {wid} ({s:#x}..{e:#x}) overlaps occupied windows')
+SystemExit: Window node115-coll-w12-23a5040 (0x23a5040..0x23a51b7) overlaps occupied windows
+
+----------------------------------------------------------------------
+Ran 9 tests in 15.346s
+
+FAILED (errors=1)

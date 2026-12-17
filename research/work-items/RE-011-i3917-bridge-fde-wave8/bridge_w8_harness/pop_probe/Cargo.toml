@@ -1,0 +1,8 @@
+[package]
+name = "pop_probe"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+base_pop = { path = "../base_pop" }
+chrono = { version = "=0.4.38", default-features = false, features = ["std"] }

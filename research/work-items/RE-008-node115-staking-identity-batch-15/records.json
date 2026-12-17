@@ -1,0 +1,455 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "jail_signer",
+   "start": 63134224,
+   "end": 63135707,
+   "source_offset": 0,
+   "source_body_sha256": "e95bcb591659fcc2d987dec87344c04d94b10f5fdc2b4676e4d6e867348dae82",
+   "target_body_sha256": "5038eae4f110122ab3c7f55fc3409642b46e33bab7b778487593ad7cb8a8cc4c",
+   "relocations": [
+    {
+     "offset": 42,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 53,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 73,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 158,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 442,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 581,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 685,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 733,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 746,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 793,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 852,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 975,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 989,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 1029,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1166,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1191,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 1198,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1205,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1224,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1344,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1399,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1425,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 42,
+     "target": "0x64fdba8",
+     "role": "protected set of chain 3, once state"
+    },
+    {
+     "offset": 53,
+     "target": "0x64fdb90",
+     "role": "protected set of chain 3"
+    },
+    {
+     "offset": 73,
+     "target": "0x64e5be8",
+     "role": "protected set of other chains, 0x46f3fc0 (contract)"
+    },
+    {
+     "offset": 100,
+     "target": "0x64fdb90",
+     "role": "protected set of chain 3"
+    },
+    {
+     "offset": 125,
+     "target": "0x64fdba8",
+     "role": "protected set of chain 3, once state"
+    },
+    {
+     "offset": 132,
+     "target": "0x6493680",
+     "role": "protected set initializer vtable"
+    },
+    {
+     "offset": 139,
+     "target": "0x64936a8",
+     "role": "once.rs location"
+    },
+    {
+     "offset": 158,
+     "target": "0x64df9f0",
+     "role": "one-time init"
+    },
+    {
+     "offset": 299,
+     "target": "0x37c5980",
+     "role": "set iterator step (contract)"
+    },
+    {
+     "offset": 355,
+     "target": "0x3d08df0",
+     "role": "drop the unused error (contract)"
+    },
+    {
+     "offset": 442,
+     "target": "0x37c5980",
+     "role": "set iterator step (contract)"
+    },
+    {
+     "offset": 581,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 685,
+     "target": "0x3d08df0",
+     "role": "drop the unused error (contract)"
+    },
+    {
+     "offset": 733,
+     "target": "0x3d08df0",
+     "role": "drop the unused error (contract)"
+    },
+    {
+     "offset": 746,
+     "target": "0x37c5980",
+     "role": "set iterator step (contract)"
+    },
+    {
+     "offset": 793,
+     "target": "0x4554cb0",
+     "role": "ring search, profiles (contract)"
+    },
+    {
+     "offset": 852,
+     "target": "0x3d08df0",
+     "role": "drop the unused error (contract)"
+    },
+    {
+     "offset": 975,
+     "target": "0x64e7f00",
+     "role": "protected validator check, 0x3c377b0 (contract)"
+    },
+    {
+     "offset": 989,
+     "target": "0x64f01d8",
+     "role": "unread lazy static, once state"
+    },
+    {
+     "offset": 1029,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 1166,
+     "target": "0x64f01c0",
+     "role": "unread lazy static"
+    },
+    {
+     "offset": 1191,
+     "target": "0x64f01d8",
+     "role": "unread lazy static, once state"
+    },
+    {
+     "offset": 1198,
+     "target": "0x63fe250",
+     "role": "unread lazy static initializer vtable"
+    },
+    {
+     "offset": 1205,
+     "target": "0x63fe278",
+     "role": "once.rs location"
+    },
+    {
+     "offset": 1224,
+     "target": "0x64df9f0",
+     "role": "one-time init"
+    },
+    {
+     "offset": 1344,
+     "target": "0x370bed0",
+     "role": "vacant insert, jailed set (contract)"
+    },
+    {
+     "offset": 1399,
+     "target": "0x3cd6600",
+     "role": "jailed-until entry (contract)"
+    },
+    {
+     "offset": 1425,
+     "target": "0x3f19d50",
+     "role": "jailed-until row (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 1483,
+    "raw_equal_bytes": 1378,
+    "relocation_bytes": 112,
+    "non_relocation_bytes": 1371,
+    "equal_non_relocation_bytes": 1371,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     43,
+     44,
+     45,
+     53,
+     54,
+     55,
+     56,
+     73,
+     74,
+     75,
+     76,
+     100,
+     101,
+     102,
+     103,
+     125,
+     126,
+     127,
+     128,
+     132,
+     133,
+     134,
+     135,
+     139,
+     140,
+     141,
+     142,
+     158,
+     159,
+     160,
+     161,
+     299,
+     300,
+     301,
+     302,
+     355,
+     356,
+     357,
+     442,
+     443,
+     444,
+     445,
+     581,
+     582,
+     583,
+     584,
+     685,
+     686,
+     687,
+     733,
+     734,
+     735,
+     746,
+     747,
+     748,
+     749,
+     793,
+     794,
+     795,
+     852,
+     853,
+     854,
+     975,
+     976,
+     977,
+     978,
+     989,
+     990,
+     991,
+     992,
+     1029,
+     1030,
+     1031,
+     1032,
+     1166,
+     1167,
+     1168,
+     1169,
+     1191,
+     1192,
+     1193,
+     1194,
+     1198,
+     1199,
+     1200,
+     1201,
+     1205,
+     1206,
+     1207,
+     1208,
+     1224,
+     1225,
+     1226,
+     1227,
+     1344,
+     1345,
+     1346,
+     1347,
+     1399,
+     1400,
+     1401,
+     1425,
+     1426,
+     1427
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

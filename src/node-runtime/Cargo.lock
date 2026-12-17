@@ -111,6 +111,7 @@ dependencies = [
  "node115-restart-delay",
  "node115-restart-threshold",
  "node115-rpc-store-fifo",
+ "node115-stake-predicate",
  "node115-startup-admission",
  "node115-startup-output",
  "node115-startup-path-join",
@@ -344,6 +345,10 @@ dependencies = [
 [[package]]
 name = "node115-digest-vote-admission"
 version = "0.1.0"
+dependencies = [
+ "node115-digest-reference-handoff",
+ "node115-digest-support-gate",
+]
 
 [[package]]
 name = "node115-elf-build-id"
@@ -430,6 +435,10 @@ version = "0.1.0"
 [[package]]
 name = "node115-latency-ema-projection"
 version = "0.1.0"
+dependencies = [
+ "node115-checkpoint-clock-text",
+ "zmij",
+]
 
 [[package]]
 name = "node115-listener-prefix"

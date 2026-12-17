@@ -1,0 +1,81 @@
+artifacts/node/115/hl-node: OK
+GNU objdump (GNU Binutils) 2.47
+0x22db990	0x22dbd58	968	.text	0xcf9b2c	0xca6ed8		17221
+0x250e570	0x250e627	183	.text	0xd1c630	0xca6ed8		22452
+0x25bf160	0x25bf287	295	.text	0xd2a4e8	0xca6ed8		23410
+0x2967920	0x29679f5	213	.text	0xd72870	0xca6ed8		33709
+0x299e250	0x299e40b	443	.text	0xd744f0	0xca6ed8		34123
+0x29fcce0	0x29fcd44	100	.text	0xd783b4	0xca6ed8		34893
+ 5eaad7 62 6c6f6247 61735573 65646578 636573 blobGasUsedexces
+ 5eaae7 73 426c6f62 476173                   sBlobGas
+ 455d40 30313233 34353637 38396162 63646566  0123456789abcdef
+ 4790cd 3078                                 0x
+ 5f144c 22                                   "
+ 299e2b7:	48 89 df             	mov    rdi,rbx
+ 299e2ba:	e8 d1 d6 93 ff       	call   22db990
+ 22db99a:	48 89 fb             	mov    rbx,rdi
+ 22dbc3a:	48 8d 43 10          	lea    rax,[rbx+0x10]
+ 22dbc3e:	48 83 38 00          	cmp    QWORD PTR [rax],0x0
+ 22dbc42:	74 29                	je     22dbc6d
+ 22dbc44:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 22dbc49:	48 8d 35 87 ee 30 fe 	lea    rsi,[rip+0xfffffffffe30ee87]        # 5eaad7
+ 22dbc50:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+ 22dbc55:	48 8d 4c 24 08       	lea    rcx,[rsp+0x8]
+ 22dbc5a:	ba 0b 00 00 00       	mov    edx,0xb
+ 22dbc5f:	e8 0c 29 23 00       	call   250e570
+ 22dbc64:	48 85 c0             	test   rax,rax
+ 22dbc67:	0f 85 52 fd ff ff    	jne    22db9bf
+ 22dbc6d:	48 8d 43 20          	lea    rax,[rbx+0x20]
+ 22dbc71:	48 83 38 00          	cmp    QWORD PTR [rax],0x0
+ 22dbc75:	74 29                	je     22dbca0
+ 22dbc77:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 22dbc7c:	48 8d 35 5f ee 30 fe 	lea    rsi,[rip+0xfffffffffe30ee5f]        # 5eaae2
+ 22dbc83:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+ 22dbc88:	48 8d 4c 24 08       	lea    rcx,[rsp+0x8]
+ 22dbc8d:	ba 0d 00 00 00       	mov    edx,0xd
+ 22dbc92:	e8 d9 28 23 00       	call   250e570
+ 22dbc97:	48 85 c0             	test   rax,rax
+ 22dbc9a:	0f 85 1f fd ff ff    	jne    22db9bf
+ 250e58a:	48 89 cb             	mov    rbx,rcx
+ 250e5e8:	48 8b 3b             	mov    rdi,QWORD PTR [rbx]
+ 250e5eb:	4c 89 f6             	mov    rsi,r14
+ 250e5ee:	5b                   	pop    rbx
+ 250e5ef:	41 5c                	pop    r12
+ 250e5f1:	41 5d                	pop    r13
+ 250e5f3:	41 5e                	pop    r14
+ 250e5f5:	41 5f                	pop    r15
+ 250e5f7:	e9 24 93 45 00       	jmp    2967920
+ 2967928:	83 3f 01             	cmp    DWORD PTR [rdi],0x1
+ 296792b:	75 74                	jne    29679a1
+ 296792d:	48 8b 47 08          	mov    rax,QWORD PTR [rdi+0x8]
+ 2967949:	48 8d 05 90 53 09 00 	lea    rax,[rip+0x95390]        # 29fcce0
+ 2967950:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+ 2967955:	48 8d 35 c4 2d ae 03 	lea    rsi,[rip+0x3ae2dc4]        # 644a720
+ 296795c:	48 8d 15 7f a8 c9 fd 	lea    rdx,[rip+0xfffffffffdc9a87f]        # 6021e2
+ 2967963:	48 8d 7c 24 28       	lea    rdi,[rsp+0x28]
+ 2967968:	48 8d 4c 24 18       	lea    rcx,[rsp+0x18]
+ 296796d:	ff 15 7d 7d b7 03    	call   QWORD PTR [rip+0x3b77d7d]        # 64df6f0
+ 2967988:	e8 d3 77 c5 ff       	call   25bf160
+ 29fcce4:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 29fcce7:	45 31 c9             	xor    r9d,r9d
+ 29fccea:	48 8d 0d 4f 90 a5 fd 	lea    rcx,[rip+0xfffffffffda5904f]        # 455d40
+ 29fcd00:	89 c2                	mov    edx,eax
+ 29fcd02:	83 e2 0f             	and    edx,0xf
+ 29fcd05:	48 c1 e8 04          	shr    rax,0x4
+ 29fcd09:	0f b6 14 0a          	movzx  edx,BYTE PTR [rdx+rcx*1]
+ 29fcd0d:	42 88 54 0c 17       	mov    BYTE PTR [rsp+r9*1+0x17],dl
+ 29fcd12:	49 ff c9             	dec    r9
+ 29fcd15:	48 85 c0             	test   rax,rax
+ 29fcd18:	75 e6                	jne    29fcd00
+ 29fcd25:	48 8d 15 a1 c3 a7 fd 	lea    rdx,[rip+0xfffffffffda7c3a1]        # 4790cd
+ 29fcd2c:	b9 02 00 00 00       	mov    ecx,0x2
+ 29fcd31:	48 89 f7             	mov    rdi,rsi
+ 29fcd34:	be 01 00 00 00       	mov    esi,0x1
+ 29fcd39:	ff 15 c1 2c ae 03    	call   QWORD PTR [rip+0x3ae2cc1]        # 64dfa00
+ 25bf177:	48 8d 35 ce 22 03 fe 	lea    rsi,[rip+0xfffffffffe0322ce]        # 5f144c
+ 25bf17e:	ba 01 00 00 00       	mov    edx,0x1
+ 25bf183:	e8 e8 3d d3 ff       	call   22f2f70
+ 25bf264:	48 8d 35 e1 21 03 fe 	lea    rsi,[rip+0xfffffffffe0321e1]        # 5f144c
+ 25bf26b:	ba 01 00 00 00       	mov    edx,0x1
+ 25bf270:	48 89 df             	mov    rdi,rbx
+ 25bf273:	e8 f8 3c d3 ff       	call   22f2f70

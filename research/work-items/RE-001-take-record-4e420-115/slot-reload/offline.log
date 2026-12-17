@@ -1,0 +1,39 @@
+Upstream 520c442c84a429dae1ef524baf6e4a4191745b95
+Original ten tests
+..........                                                               [100%]
+10 passed in 0.83s
+Additional controls with original model (failure summary)
+FAILED tests/test_take_record_4e420_115.py::test_reloaded_slot_controls_destruction
+FAILED tests/test_take_record_4e420_115.py::test_post_fill_pointer_and_delete_order
+FAILED tests/test_take_record_4e420_115.py::test_protected_calls_unwind - Ass...
+3 failed, 12 passed in 0.36s
+
+Linux x86-64 #115 SHA256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x13d96c4 [0x5d4e420,0x5d4e59c) SHA256 91011a015490967c016cddafc3a18d198e314d8e1794951c81ff575b958bf2eb
+LSDA 0x40821a ffff010f2e0500005c05f00200c30205f00200
+  [0x5d4e44e,0x5d4e453) landing none action 0
+  [0x5d4e47c,0x5d4e481) landing 0x5d4e590 action 0
+  [0x5d4e563,0x5d4e568) landing 0x5d4e590 action 0
+FDE 0x13d9704 [0x5d4e3ea,0x5d4e41d) SHA256 8e82a1523349db68b913fb3c63d867a3b1098cc57647a690dac0f80c5c8f6262
+LSDA 0x40822d ffff010429050000
+  [0x5d4e413,0x5d4e418) landing none action 0
+FDE 0x101c94c [0x61b3720,0x61b375f) SHA256 6330247bb949bacdc42c052e4b37ba3bb09b28210e2e5a31109eaa6434b688f8
+FDE 0x1411a08 [0x61b35c0,0x61b371d) SHA256 73dfa9bce2106b9091516b9e64b60bb807dfedaa3cddf3ace7eea0c03d7fa728
+LSDA 0x429414 ffff0107b0019701d10200
+  [0x61b3670,0x61b3707) landing 0x61b3711 action 0
+FDE 0x1411a48 [0x61b3596,0x61b35bb) SHA256 6d548ad8c17033549060ab02bd453e95b9c76708a06c06fdbd716e684476243e
+LSDA 0x42941f ffff01041b050000
+  [0x61b35b1,0x61b35b6) landing none action 0
+FDE 0x1413c9c [0x61cf670,0x61cf767) SHA256 df6847eff21ad076ea2c8a614664324a4166fd3ad99371fc1d16742463ca1b5a
+LSDA 0x42a4c2 ffff01055505eb0100
+  [0x61cf6c5,0x61cf6ca) landing 0x61cf75b action 0
+FDE 0x1413d04 [0x61cf650,0x61cf666) SHA256 fdff3c28a7e28d7e82f9e94908b48ea218a3cb7cc7ef7ed1f56a79fb409dd91c
+LSDA 0x42a4cb ffff010411050000
+  [0x61cf661,0x61cf666) landing none action 0
+PASS slot reload, guarded calls, cold fragments and two LSDA controls
+
+Updated model and tests
+...............                                                          [100%]
+15 passed in 0.28s
+Original packet verifier
+ALL CHECKS PASSED

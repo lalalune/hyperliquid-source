@@ -1,0 +1,9 @@
+[package]
+name = "base"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+chrono = { path = "../chrono", default-features = false, features = ["now"] }

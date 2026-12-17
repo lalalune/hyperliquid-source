@@ -1,0 +1,17 @@
+[package]
+name = "node115-exchange-from-iter-clone-w2"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "node115-exchange-from-iter-clone-w2"
+path = "main.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 1
+lto = "thin"

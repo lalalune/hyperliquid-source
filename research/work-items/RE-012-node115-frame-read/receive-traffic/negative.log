@@ -1,0 +1,50 @@
+     Running tests/tcp_receive_traffic.rs (work/re005/target/debug/deps/tcp_receive_traffic-bb9f86778ba647a4)
+
+running 5 tests
+test partial_chunk_excludes_the_unrequested_tail ... FAILED
+test failed_decode_keeps_the_body_charge ... FAILED
+test admitted_frame_charges_each_span_once ... ok
+test short_header_charges_five ... FAILED
+test rejection_never_requests_the_body ... FAILED
+
+failures:
+
+---- partial_chunk_excludes_the_unrequested_tail stdout ----
+
+thread 'partial_chunk_excludes_the_unrequested_tail' (48952) panicked at tests/tcp_receive_traffic.rs:21:5:
+assertion `left == right` failed
+  left: 0
+ right: 4000005
+
+---- failed_decode_keeps_the_body_charge stdout ----
+
+thread 'failed_decode_keeps_the_body_charge' (48951) panicked at tests/tcp_receive_traffic.rs:21:5:
+assertion `left == right` failed
+  left: 0
+ right: 7
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- short_header_charges_five stdout ----
+
+thread 'short_header_charges_five' (48954) panicked at tests/tcp_receive_traffic.rs:21:5:
+assertion `left == right` failed
+  left: 0
+ right: 5
+
+---- rejection_never_requests_the_body stdout ----
+
+thread 'rejection_never_requests_the_body' (48953) panicked at tests/tcp_receive_traffic.rs:21:5:
+assertion `left == right` failed
+  left: 0
+ right: 5
+
+
+failures:
+    failed_decode_keeps_the_body_charge
+    partial_chunk_excludes_the_unrequested_tail
+    rejection_never_requests_the_body
+    short_header_charges_five
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test tcp_receive_traffic`

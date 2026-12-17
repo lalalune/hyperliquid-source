@@ -1,0 +1,123 @@
+RE-010-node115-dex-disable-precedence
+base 38f2243a60fc2d8e58edecd8587ae0fb03370bc6
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+Capstone 5.0.7
+GNU objdump (GNU Binutils) 2.47
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-007-node115-hip3-disabled-state-writer/verify.py --target artifacts/node/115/hl-node | jq "{target_sha256,selected_windows,selected_bytes,selected_instructions,semantic_facts,controls:(.semantic_corruptions_rejected | length)}"
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 38,
+  "selected_bytes": 4270,
+  "selected_instructions": 1022,
+  "semantic_facts": 1040,
+  "controls": 1040
+}
+$ python3 -B research/work-items/RE-008-node115-hip3-permission-membership/verify.py
+PASS: pinned target, selector-call byte paths, 20-byte identity compare, memcmp relocation, and rejected byte mutation
+$ objdump -d -M intel --start-address=0x2c4834f --stop-address=0x2c48375 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002c4834f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31000e1>:
+ 2c4834f:	48 8b 93 78 03 00 00 	mov    rdx,QWORD PTR [rbx+0x378]
+ 2c48356:	a8 01                	test   al,0x1
+ 2c48358:	74 1b                	je     2c48375 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31000bb>
+ 2c4835a:	4c 39 f2             	cmp    rdx,r14
+ 2c4835d:	74 16                	je     2c48375 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31000bb>
+ 2c4835f:	80 bb 68 04 00 00 00 	cmp    BYTE PTR [rbx+0x468],0x0
+ 2c48366:	74 0d                	je     2c48375 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31000bb>
+ 2c48368:	4c 89 fe             	mov    rsi,r15
+ 2c4836b:	4c 89 eb             	mov    rbx,r13
+ 2c4836e:	66 41 bd 78 01       	mov    r13w,0x178
+ 2c48373:	eb 76                	jmp    2c483eb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3100045>
+$ export CARGO_TERM_COLOR=never CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1
+$ CARGO_TARGET_DIR=../target-$dir cargo test --offline --locked -q --manifest-path src/dex-registry/Cargo.toml
+[patch-base]
+fe758caffc782378ca62f3725e995f98081360a55899b9bd7761cc9920d477ea  src/dex-registry/Cargo.lock
+716d58165dc6a5a1369bb5183e8d3d1215495098ca16dd8b170a5ee24fee232f  src/dex-registry/src/registry.rs
+f0777d941a177c4c6d3dd96005157e29f25a701afa1e72f04aec43ea5361a3fa  src/dex-registry/tests/integration.rs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+exit=0
+[patch-red]
+fe758caffc782378ca62f3725e995f98081360a55899b9bd7761cc9920d477ea  src/dex-registry/Cargo.lock
+716d58165dc6a5a1369bb5183e8d3d1215495098ca16dd8b170a5ee24fee232f  src/dex-registry/src/registry.rs
+9857156203dacc279b013a93c0ccb528286f141d0acbfae1b2871f64b84bf14a  src/dex-registry/tests/integration.rs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+.. 2/4
+registry_pdi_lookup_name_index_and_deployer_authorization --- FAILED
+.
+failures:
+
+---- registry_pdi_lookup_name_index_and_deployer_authorization stdout ----
+
+thread 'registry_pdi_lookup_name_index_and_deployer_authorization' (1881796) panicked at tests/integration.rs:282:13:
+assertion `left == right` failed: initial=ValidatorDisabled, caller=[17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17]
+  left: Err(UnauthorizedDeployer)
+ right: Err(DexDisabled(ValidatorDisabled))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    registry_pdi_lookup_name_index_and_deployer_authorization
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+exit=101
+[patch-fixed]
+fe758caffc782378ca62f3725e995f98081360a55899b9bd7761cc9920d477ea  src/dex-registry/Cargo.lock
+99f79e2495f80f5c7def897cf275628581bc8568307f6af112460111bd8881e3  src/dex-registry/src/registry.rs
+9857156203dacc279b013a93c0ccb528286f141d0acbfae1b2871f64b84bf14a  src/dex-registry/tests/integration.rs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+exit=0

@@ -1,0 +1,30 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cancel_by_cloid 0x250f1e0..0x250f364 raw 373/388, 4 operands placed
+cancel 0x2608d60..0x2608edf raw 368/383, 4 operands placed
+cancel_by_cloid 0x5132f80..0x513311e raw 395/414, 5 operands placed
+cancel_by_cloid 0x5133120..0x51332be raw 395/414, 5 operands placed
+stream 0x514b920..0x514ba1d raw 238/253, 4 operands placed
+cancel 0x5208370..0x5208524 raw 417/436, 5 operands placed
+cancel 0x5208530..0x52086e4 raw 417/436, 5 operands placed
+display_name 0x532fe80..0x532ff88 raw 249/264, 4 operands placed
+liquidator 0x5349c80..0x5349d8b raw 252/267, 4 operands placed
+9 FDEs 3255 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_cancel_wrappers_115
+test_all_functions (tests.test_action_dispatch_cancel_wrappers_115.CancelWrappers.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_cancel_wrappers_115.CancelWrappers.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_cancel_wrappers_115.CancelWrappers.test_every_body_byte_matters) ... ok
+test_registered_windows (tests.test_action_dispatch_cancel_wrappers_115.CancelWrappers.test_registered_windows) ... ok
+test_row_types_differ (tests.test_action_dispatch_cancel_wrappers_115.CancelWrappers.test_row_types_differ) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.096s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

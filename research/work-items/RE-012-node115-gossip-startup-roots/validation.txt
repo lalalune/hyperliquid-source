@@ -179,3 +179,21 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
    Doc-tests net_utils
 running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Record correction on b120053efb5c2d44684884e926d62db0dc5e0caa
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+$ for n in 5 6; do CARGO_TARGET_DIR="$PWD/$d/unwind-build$n" CARGO_PROFILE_RELEASE_PANIC=unwind cargo +1.95.0 rustc --release --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib -- --emit=obj; done
+ba919ad3088d5ab581f5cd42e19a55f3746687b24da22c9b90ece9c524a3c381  work/runtime-gossip-115/unwind-build5/release/deps/node_runtime-c4855ce55f3fa6c0.o
+ba919ad3088d5ab581f5cd42e19a55f3746687b24da22c9b90ece9c524a3c381  work/runtime-gossip-115/unwind-build6/release/deps/node_runtime-c4855ce55f3fa6c0.o
+previous verifier: ValueError: evidence drift in records.json
+$ python3 "$p/verify.py" "$d"/unwind-build{5,6}/release/deps/node_runtime-*.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 13 FDEs checked, two builds, {'bytes': 73, 'raw_equal_bytes': 49, 'relocation_bytes': 24, 'non_relocation_bytes': 49, 'equal_non_relocation_bytes': 49, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [18, 19, 20, 21, 30, 31, 32, 33, 37, 38, 39, 40, 48, 49, 50, 51, 61, 62, 63, 64, 69, 70, 71, 72], 'non_relocation_difference_offsets': []} {'non_relocation_rejected': 49, 'changed_binding_detected': 24, 'table_rejected': 16}
+unpinned reconstruction observations: {'source_size_18': 1488, 'location': ['src/gossip_config/startup.rs', 101, 5], 'source_size_61': 105}
+Control: the same two builds from src/ of 4c7628a4f0895c1a4a0d792f7139f6829fa8b8e0 (git archive into work/b2/base-pre)
+d236a0b52c9cbbaafbf336507678c4f9755d1e120dccb7fafa4660c758dc8bfe  work/b2/base-pre/unwind-build5/release/deps/node_runtime-fc394b39fa691f7d.o
+d236a0b52c9cbbaafbf336507678c4f9755d1e120dccb7fafa4660c758dc8bfe  work/b2/base-pre/unwind-build6/release/deps/node_runtime-fc394b39fa691f7d.o
+previous verifier: ValueError: evidence drift in records.json
+$ python3 "$p/verify.py" work/b2/base-pre/unwind-build{5,6}/release/deps/node_runtime-*.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 13 FDEs checked, two builds, {'bytes': 73, 'raw_equal_bytes': 49, 'relocation_bytes': 24, 'non_relocation_bytes': 49, 'equal_non_relocation_bytes': 49, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [18, 19, 20, 21, 30, 31, 32, 33, 37, 38, 39, 40, 48, 49, 50, 51, 61, 62, 63, 64, 69, 70, 71, 72], 'non_relocation_difference_offsets': []} {'non_relocation_rejected': 49, 'changed_binding_detected': 24, 'table_rejected': 16}
+unpinned reconstruction observations: {'source_size_18': 1488, 'location': ['src/gossip_config/startup.rs', 101, 5], 'source_size_61': 105}

@@ -1,0 +1,297 @@
+{
+  "work_item": "RE-007-node115-dex-registry-pdi-sweep",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "a30648f2a4865dbc2f46e9e1b42a23079ebdb89aa0e8dace898b658d4aca6d16",
+  "bodies_bytes": 1368,
+  "records": [
+    {
+      "id": "node115-fp-dexreg-pdi-sweep-st-2bf9660",
+      "label": "l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x3ac0 (Err 0x156 unwrap), per 0x120-byte item fill an empty Vec (direct callee) and pass it with item +0x110 / 10000 to a second direct callee (0x2bf9660)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 46110304,
+      "end": 46110988,
+      "start_hex": "0x2bf9660",
+      "end_hex": "0x2bf990c",
+      "bytes": 684,
+      "unit": "main",
+      "instance": "St",
+      "compiled_symbol": "_ZN16dexreg_pdi_sweep12dexreg_sweep",
+      "source_offset": 0,
+      "source_body_sha256": "fdbe9e11d30e13028d669516514c9c57ab672068280ff0bd1726b754eb9981d4",
+      "target_body_sha256": "db39d4ab8598fcb9b107cfb4de30b235cabe210f8f93468fa89beae980999de5",
+      "raw_equal": false,
+      "raw_equal_bytes": 614,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 612,
+      "equal_non_relocation_bytes": 612,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 56,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 466,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 537,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 551,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 567,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 604,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 635,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 648,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 674,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 680,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (generic monomorph)"
+    },
+    {
+      "id": "node115-fp-dexreg-pdi-sweep-st2-54dca80",
+      "label": "l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x4630 (Err 0x156 unwrap), per 0x120-byte item fill an empty Vec (direct callee) and pass it with item +0x110 / 10000 to a second direct callee (0x54dca80)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 88984192,
+      "end": 88984876,
+      "start_hex": "0x54dca80",
+      "end_hex": "0x54dcd2c",
+      "bytes": 684,
+      "unit": "main",
+      "instance": "St2",
+      "compiled_symbol": "_ZN16dexreg_pdi_sweep12dexreg_sweep",
+      "source_offset": 684,
+      "source_body_sha256": "536aa4f5f72601b16cee0c8d1b7116b2c64827ae045ad0f1acee3537132ec22e",
+      "target_body_sha256": "50274290d4ae041b5f85cce5f18546eb786b669e803db718063de66401f35f87",
+      "raw_equal": false,
+      "raw_equal_bytes": 627,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 612,
+      "equal_non_relocation_bytes": 612,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 56,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 466,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 537,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 551,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 567,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 604,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 635,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 648,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 674,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 680,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (generic monomorph)"
+    }
+  ],
+  "summary": {
+    "window_count": 2,
+    "first_party_windows": 2,
+    "first_party_bytes": 1368,
+    "dependency_windows": 0,
+    "dependency_bytes": 0,
+    "raw_equal_windows": 0,
+    "total_bytes": 1368,
+    "raw_equal_bytes": 1241,
+    "relocation_bytes": 144,
+    "non_relocation_bytes": 1224
+  }
+}

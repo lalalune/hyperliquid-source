@@ -1,0 +1,479 @@
+RE-012 #3921 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 x86_64 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+004e7678 0000000000000050 00150f50 FDE cie=0039672c pc=0000000002c7fd80..0000000002c80666
+00517f1c 0000000000000050 001817f4 FDE cie=0039672c pc=0000000002f063f0..0000000002f06b22
+00000000064e7f28  0000000000000008 R_X86_64_RELATIVE                         2f063f0
+00000000064e8ba8  0000000000000008 R_X86_64_RELATIVE                         38b54b0
+00000000064e8bb0  0000000000000008 R_X86_64_RELATIVE                         3beb700
+00000000064e4ea8  0000000000000008 R_X86_64_RELATIVE                         4524e40
+0x4716be0 713942c901614f370d45e6a4389b568921d907c03a1b3f5a3de0e90cad07d7d7 bit flip rejected at 0x4716c52
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004716be0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1631850>:
+ 4716be0:	41 57                                           	push   r15
+ 4716be2:	41 56                                           	push   r14
+ 4716be4:	41 54                                           	push   r12
+ 4716be6:	53                                              	push   rbx
+ 4716be7:	48 83 ec 18                                     	sub    rsp,0x18
+ 4716beb:	48 8b 5f 10                                     	mov    rbx,QWORD PTR [rdi+0x10]
+ 4716bef:	48 85 db                                        	test   rbx,rbx
+ 4716bf2:	0f 84 9d 00 00 00                               	je     4716c95 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x163179b>
+ 4716bf8:	48 83 fb 01                                     	cmp    rbx,0x1
+ 4716bfc:	75 3d                                           	jne    4716c3b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16317f5>
+ 4716bfe:	4c 8b 67 08                                     	mov    r12,QWORD PTR [rdi+0x8]
+ 4716c02:	f3 0f 6f 06                                     	movdqu xmm0,XMMWORD PTR [rsi]
+ 4716c06:	f3 41 0f 6f 8c 24 80 00 00 00                   	movdqu xmm1,XMMWORD PTR [r12+0x80]
+ 4716c10:	66 0f 74 c8                                     	pcmpeqb xmm1,xmm0
+ 4716c14:	66 0f 6e 46 10                                  	movd   xmm0,DWORD PTR [rsi+0x10]
+ 4716c19:	66 41 0f 6e 94 24 90 00 00 00                   	movd   xmm2,DWORD PTR [r12+0x90]
+ 4716c23:	66 0f 74 d0                                     	pcmpeqb xmm2,xmm0
+ 4716c27:	66 0f db d1                                     	pand   xmm2,xmm1
+ 4716c2b:	66 0f d7 ca                                     	pmovmskb ecx,xmm2
+ 4716c2f:	31 c0                                           	xor    eax,eax
+ 4716c31:	81 f9 ff ff 00 00                               	cmp    ecx,0xffff
+ 4716c37:	75 5e                                           	jne    4716c97 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1631799>
+ 4716c39:	eb 4e                                           	jmp    4716c89 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16317a7>
+ 4716c3b:	48 8b 47 38                                     	mov    rax,QWORD PTR [rdi+0x38]
+ 4716c3f:	48 8b 4f 40                                     	mov    rcx,QWORD PTR [rdi+0x40]
+ 4716c43:	49 89 fe                                        	mov    r14,rdi
+ 4716c46:	48 89 c7                                        	mov    rdi,rax
+ 4716c49:	49 89 f7                                        	mov    r15,rsi
+ 4716c4c:	48 89 ce                                        	mov    rsi,rcx
+ 4716c4f:	4c 89 fa                                        	mov    rdx,r15
+ 4716c52:	e8 e9 07 00 00                                  	call   4717440 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1630ff0>
+ 4716c57:	4d 8b 66 08                                     	mov    r12,QWORD PTR [r14+0x8]
+ 4716c5b:	4c 89 3c 24                                     	mov    QWORD PTR [rsp],r15
+ 4716c5f:	4c 89 64 24 08                                  	mov    QWORD PTR [rsp+0x8],r12
+ 4716c64:	48 89 5c 24 10                                  	mov    QWORD PTR [rsp+0x10],rbx
+ 4716c69:	49 83 c6 18                                     	add    r14,0x18
+ 4716c6d:	48 89 e2                                        	mov    rdx,rsp
+ 4716c70:	4c 89 f7                                        	mov    rdi,r14
+ 4716c73:	48 89 c6                                        	mov    rsi,rax
+ 4716c76:	e8 c5 fa 7c ff                                  	call   3ee6740 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61cf0>
+ 4716c7b:	48 85 c0                                        	test   rax,rax
+ 4716c7e:	74 15                                           	je     4716c95 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x163179b>
+ 4716c80:	48 8b 40 f8                                     	mov    rax,QWORD PTR [rax-0x8]
+ 4716c84:	48 39 d8                                        	cmp    rax,rbx
+ 4716c87:	73 1a                                           	jae    4716ca3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x163178d>
+ 4716c89:	48 69 c0 98 00 00 00                            	imul   rax,rax,0x98
+ 4716c90:	4c 01 e0                                        	add    rax,r12
+ 4716c93:	eb 02                                           	jmp    4716c97 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1631799>
+ 4716c95:	31 c0                                           	xor    eax,eax
+ 4716c97:	48 83 c4 18                                     	add    rsp,0x18
+ 4716c9b:	5b                                              	pop    rbx
+ 4716c9c:	41 5c                                           	pop    r12
+ 4716c9e:	41 5e                                           	pop    r14
+ 4716ca0:	41 5f                                           	pop    r15
+ 4716ca2:	c3                                              	ret
+ 4716ca3:	48 8d 15 86 ce d7 01                            	lea    rdx,[rip+0x1d7ce86]        # 6493b30 <__register_atfork@plt+0xa1fa0>
+ 4716caa:	48 89 c7                                        	mov    rdi,rax
+ 4716cad:	48 89 de                                        	mov    rsi,rbx
+ 4716cb0:	ff 15 6a 89 dc 01                               	call   QWORD PTR [rip+0x1dc896a]        # 64df620 <__register_atfork@plt+0xeda90>
+0x3ee6740 9fb55735a6acbcde9cff493b5bb1781d63ea497da9db06815ae4ecc60ad43c2c bit flip rejected at 0x3ee67cb
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003ee6740 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61cf0>:
+ 3ee6740:	55                                              	push   rbp
+ 3ee6741:	41 56                                           	push   r14
+ 3ee6743:	53                                              	push   rbx
+ 3ee6744:	48 89 f0                                        	mov    rax,rsi
+ 3ee6747:	48 c1 e8 39                                     	shr    rax,0x39
+ 3ee674b:	48 8b 0f                                        	mov    rcx,QWORD PTR [rdi]
+ 3ee674e:	4c 8b 47 08                                     	mov    r8,QWORD PTR [rdi+0x8]
+ 3ee6752:	66 0f 6e c0                                     	movd   xmm0,eax
+ 3ee6756:	66 0f 60 c0                                     	punpcklbw xmm0,xmm0
+ 3ee675a:	f2 0f 70 c0 00                                  	pshuflw xmm0,xmm0,0x0
+ 3ee675f:	66 0f 70 c0 44                                  	pshufd xmm0,xmm0,0x44
+ 3ee6764:	48 8b 42 10                                     	mov    rax,QWORD PTR [rdx+0x10]
+ 3ee6768:	4c 8b 0a                                        	mov    r9,QWORD PTR [rdx]
+ 3ee676b:	48 8b 52 08                                     	mov    rdx,QWORD PTR [rdx+0x8]
+ 3ee676f:	45 31 d2                                        	xor    r10d,r10d
+ 3ee6772:	66 0f 76 c9                                     	pcmpeqd xmm1,xmm1
+ 3ee6776:	4c 21 c6                                        	and    rsi,r8
+ 3ee6779:	f3 0f 6f 14 31                                  	movdqu xmm2,XMMWORD PTR [rcx+rsi*1]
+ 3ee677e:	66 0f 6f da                                     	movdqa xmm3,xmm2
+ 3ee6782:	66 0f 74 d8                                     	pcmpeqb xmm3,xmm0
+ 3ee6786:	66 0f d7 eb                                     	pmovmskb ebp,xmm3
+ 3ee678a:	66 0f 1f 44 00 00                               	nop    WORD PTR [rax+rax*1+0x0]
+ 3ee6790:	41 89 eb                                        	mov    r11d,ebp
+ 3ee6793:	66 85 ed                                        	test   bp,bp
+ 3ee6796:	74 78                                           	je     3ee6810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61c20>
+ 3ee6798:	f3 41 0f bc db                                  	tzcnt  ebx,r11d
+ 3ee679d:	48 01 f3                                        	add    rbx,rsi
+ 3ee67a0:	0f 82 ac 00 00 00                               	jb     3ee6852 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61bde>
+ 3ee67a6:	4c 21 c3                                        	and    rbx,r8
+ 3ee67a9:	48 8d 3c dd 00 00 00 00                         	lea    rdi,[rbx*8+0x0]
+ 3ee67b1:	49 89 ce                                        	mov    r14,rcx
+ 3ee67b4:	49 29 fe                                        	sub    r14,rdi
+ 3ee67b7:	49 8b 7e f8                                     	mov    rdi,QWORD PTR [r14-0x8]
+ 3ee67bb:	48 39 c7                                        	cmp    rdi,rax
+ 3ee67be:	0f 83 9b 00 00 00                               	jae    3ee685f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61bd1>
+ 3ee67c4:	41 8d 6b ff                                     	lea    ebp,[r11-0x1]
+ 3ee67c8:	44 21 dd                                        	and    ebp,r11d
+ 3ee67cb:	48 69 ff 98 00 00 00                            	imul   rdi,rdi,0x98
+ 3ee67d2:	f3 41 0f 6f 19                                  	movdqu xmm3,XMMWORD PTR [r9]
+ 3ee67d7:	f3 0f 6f a4 3a 80 00 00 00                      	movdqu xmm4,XMMWORD PTR [rdx+rdi*1+0x80]
+ 3ee67e0:	66 0f 74 e3                                     	pcmpeqb xmm4,xmm3
+ 3ee67e4:	66 41 0f 6e 59 10                               	movd   xmm3,DWORD PTR [r9+0x10]
+ 3ee67ea:	66 0f 6e ac 3a 90 00 00 00                      	movd   xmm5,DWORD PTR [rdx+rdi*1+0x90]
+ 3ee67f3:	66 0f 74 eb                                     	pcmpeqb xmm5,xmm3
+ 3ee67f7:	66 0f db ec                                     	pand   xmm5,xmm4
+ 3ee67fb:	66 0f d7 fd                                     	pmovmskb edi,xmm5
+ 3ee67ff:	81 ff ff ff 00 00                               	cmp    edi,0xffff
+ 3ee6805:	75 89                                           	jne    3ee6790 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61ca0>
+ 3ee6807:	eb 33                                           	jmp    3ee683c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61bf4>
+ 3ee6809:	0f 1f 80 00 00 00 00                            	nop    DWORD PTR [rax+0x0]
+ 3ee6810:	66 0f 74 d1                                     	pcmpeqb xmm2,xmm1
+ 3ee6814:	66 0f d7 fa                                     	pmovmskb edi,xmm2
+ 3ee6818:	85 ff                                           	test   edi,edi
+ 3ee681a:	75 20                                           	jne    3ee683c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61bf4>
+ 3ee681c:	49 83 fa f0                                     	cmp    r10,0xfffffffffffffff0
+ 3ee6820:	74 4d                                           	je     3ee686f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61bc1>
+ 3ee6822:	49 83 c2 10                                     	add    r10,0x10
+ 3ee6826:	4c 01 d6                                        	add    rsi,r10
+ 3ee6829:	0f 83 47 ff ff ff                               	jae    3ee6776 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e61cba>
+ 3ee682f:	48 8d 3d 22 41 59 02                            	lea    rdi,[rip+0x2594122]        # 647a958 <__register_atfork@plt+0x88dc8>
+ 3ee6836:	ff 15 e4 8c 5f 02                               	call   QWORD PTR [rip+0x25f8ce4]        # 64df520 <__register_atfork@plt+0xed990>
+ 3ee683c:	48 c1 e3 03                                     	shl    rbx,0x3
+ 3ee6840:	48 29 d9                                        	sub    rcx,rbx
+ 3ee6843:	31 c0                                           	xor    eax,eax
+ 3ee6845:	66 45 85 db                                     	test   r11w,r11w
+ 3ee6849:	48 0f 45 c1                                     	cmovne rax,rcx
+ 3ee684d:	5b                                              	pop    rbx
+ 3ee684e:	41 5e                                           	pop    r14
+ 3ee6850:	5d                                              	pop    rbp
+ 3ee6851:	c3                                              	ret
+ 3ee6852:	48 8d 3d 17 41 59 02                            	lea    rdi,[rip+0x2594117]        # 647a970 <__register_atfork@plt+0x88de0>
+ 3ee6859:	ff 15 c1 8c 5f 02                               	call   QWORD PTR [rip+0x25f8cc1]        # 64df520 <__register_atfork@plt+0xed990>
+ 3ee685f:	48 8d 15 ea 3f 59 02                            	lea    rdx,[rip+0x2593fea]        # 647a850 <__register_atfork@plt+0x88cc0>
+ 3ee6866:	48 89 c6                                        	mov    rsi,rax
+ 3ee6869:	ff 15 b1 8d 5f 02                               	call   QWORD PTR [rip+0x25f8db1]        # 64df620 <__register_atfork@plt+0xeda90>
+ 3ee686f:	48 8d 3d ca 40 59 02                            	lea    rdi,[rip+0x25940ca]        # 647a940 <__register_atfork@plt+0x88db0>
+ 3ee6876:	ff 15 a4 8c 5f 02                               	call   QWORD PTR [rip+0x25f8ca4]        # 64df520 <__register_atfork@plt+0xed990>
+0x4717440 3f621caba6f50fd5cacd184a1748efb0c12582e595915a58cc28bf793a074ec3 bit flip rejected at 0x4717510
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004717440 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1630ff0>:
+ 4717440:	48 83 ec 48                                     	sub    rsp,0x48
+ 4717444:	48 89 d0                                        	mov    rax,rdx
+ 4717447:	48 b9 75 65 73 70 65 6d 6f 73                   	movabs rcx,0x736f6d6570736575
+ 4717451:	48 31 f9                                        	xor    rcx,rdi
+ 4717454:	48 ba 6d 6f 64 6e 61 72 6f 64                   	movabs rdx,0x646f72616e646f6d
+ 471745e:	48 31 f2                                        	xor    rdx,rsi
+ 4717461:	49 b8 61 72 65 6e 65 67 79 6c                   	movabs r8,0x6c7967656e657261
+ 471746b:	49 31 f8                                        	xor    r8,rdi
+ 471746e:	49 b9 73 65 74 79 62 64 65 74                   	movabs r9,0x7465646279746573
+ 4717478:	49 31 f1                                        	xor    r9,rsi
+ 471747b:	48 89 0c 24                                     	mov    QWORD PTR [rsp],rcx
+ 471747f:	4c 89 44 24 08                                  	mov    QWORD PTR [rsp+0x8],r8
+ 4717484:	48 89 54 24 10                                  	mov    QWORD PTR [rsp+0x10],rdx
+ 4717489:	4c 89 4c 24 18                                  	mov    QWORD PTR [rsp+0x18],r9
+ 471748e:	48 89 7c 24 20                                  	mov    QWORD PTR [rsp+0x20],rdi
+ 4717493:	48 89 74 24 28                                  	mov    QWORD PTR [rsp+0x28],rsi
+ 4717498:	0f 57 c0                                        	xorps  xmm0,xmm0
+ 471749b:	0f 11 44 24 30                                  	movups XMMWORD PTR [rsp+0x30],xmm0
+ 47174a0:	48 c7 44 24 40 00 00 00 00                      	mov    QWORD PTR [rsp+0x40],0x0
+ 47174a9:	48 89 e7                                        	mov    rdi,rsp
+ 47174ac:	ba 14 00 00 00                                  	mov    edx,0x14
+ 47174b1:	48 89 c6                                        	mov    rsi,rax
+ 47174b4:	e8 e7 b2 e7 ff                                  	call   45927a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5c90>
+ 47174b9:	48 8b 7c 24 30                                  	mov    rdi,QWORD PTR [rsp+0x30]
+ 47174be:	48 c1 e7 38                                     	shl    rdi,0x38
+ 47174c2:	48 0b 7c 24 38                                  	or     rdi,QWORD PTR [rsp+0x38]
+ 47174c7:	48 8b 54 24 10                                  	mov    rdx,QWORD PTR [rsp+0x10]
+ 47174cc:	48 8b 4c 24 18                                  	mov    rcx,QWORD PTR [rsp+0x18]
+ 47174d1:	48 31 f9                                        	xor    rcx,rdi
+ 47174d4:	48 8b 04 24                                     	mov    rax,QWORD PTR [rsp]
+ 47174d8:	48 01 d0                                        	add    rax,rdx
+ 47174db:	48 8b 74 24 08                                  	mov    rsi,QWORD PTR [rsp+0x8]
+ 47174e0:	48 c1 c2 0d                                     	rol    rdx,0xd
+ 47174e4:	48 01 ce                                        	add    rsi,rcx
+ 47174e7:	48 31 c2                                        	xor    rdx,rax
+ 47174ea:	48 c1 c1 10                                     	rol    rcx,0x10
+ 47174ee:	48 31 f1                                        	xor    rcx,rsi
+ 47174f1:	48 c1 c0 20                                     	rol    rax,0x20
+ 47174f5:	48 01 d6                                        	add    rsi,rdx
+ 47174f8:	48 01 c8                                        	add    rax,rcx
+ 47174fb:	48 c1 c2 11                                     	rol    rdx,0x11
+ 47174ff:	48 31 f2                                        	xor    rdx,rsi
+ 4717502:	48 c1 c1 15                                     	rol    rcx,0x15
+ 4717506:	48 c1 c6 20                                     	rol    rsi,0x20
+ 471750a:	48 31 c1                                        	xor    rcx,rax
+ 471750d:	48 31 f8                                        	xor    rax,rdi
+ 4717510:	48 81 f6 ff 00 00 00                            	xor    rsi,0xff
+ 4717517:	48 01 d0                                        	add    rax,rdx
+ 471751a:	48 01 ce                                        	add    rsi,rcx
+ 471751d:	48 c1 c2 0d                                     	rol    rdx,0xd
+ 4717521:	48 31 c2                                        	xor    rdx,rax
+ 4717524:	48 c1 c1 10                                     	rol    rcx,0x10
+ 4717528:	48 c1 c0 20                                     	rol    rax,0x20
+ 471752c:	48 31 f1                                        	xor    rcx,rsi
+ 471752f:	48 01 d6                                        	add    rsi,rdx
+ 4717532:	48 c1 c2 11                                     	rol    rdx,0x11
+ 4717536:	48 01 c8                                        	add    rax,rcx
+ 4717539:	48 31 f2                                        	xor    rdx,rsi
+ 471753c:	48 c1 c1 15                                     	rol    rcx,0x15
+ 4717540:	48 31 c1                                        	xor    rcx,rax
+ 4717543:	48 c1 c6 20                                     	rol    rsi,0x20
+ 4717547:	48 01 d0                                        	add    rax,rdx
+ 471754a:	48 01 ce                                        	add    rsi,rcx
+ 471754d:	48 c1 c2 0d                                     	rol    rdx,0xd
+ 4717551:	48 31 c2                                        	xor    rdx,rax
+ 4717554:	48 c1 c1 10                                     	rol    rcx,0x10
+ 4717558:	48 c1 c0 20                                     	rol    rax,0x20
+ 471755c:	48 31 f1                                        	xor    rcx,rsi
+ 471755f:	48 01 d6                                        	add    rsi,rdx
+ 4717562:	48 c1 c2 11                                     	rol    rdx,0x11
+ 4717566:	48 01 c8                                        	add    rax,rcx
+ 4717569:	48 31 f2                                        	xor    rdx,rsi
+ 471756c:	48 c1 c1 15                                     	rol    rcx,0x15
+ 4717570:	48 31 c1                                        	xor    rcx,rax
+ 4717573:	48 c1 c6 20                                     	rol    rsi,0x20
+ 4717577:	48 01 d0                                        	add    rax,rdx
+ 471757a:	48 01 ce                                        	add    rsi,rcx
+ 471757d:	48 c1 c2 0d                                     	rol    rdx,0xd
+ 4717581:	48 31 c2                                        	xor    rdx,rax
+ 4717584:	48 c1 c1 10                                     	rol    rcx,0x10
+ 4717588:	48 31 f1                                        	xor    rcx,rsi
+ 471758b:	48 01 d6                                        	add    rsi,rdx
+ 471758e:	48 c1 c2 11                                     	rol    rdx,0x11
+ 4717592:	48 c1 c1 15                                     	rol    rcx,0x15
+ 4717596:	48 89 f0                                        	mov    rax,rsi
+ 4717599:	48 c1 c0 20                                     	rol    rax,0x20
+ 471759d:	48 31 d0                                        	xor    rax,rdx
+ 47175a0:	48 31 c8                                        	xor    rax,rcx
+ 47175a3:	48 31 f0                                        	xor    rax,rsi
+ 47175a6:	48 83 c4 48                                     	add    rsp,0x48
+ 47175aa:	c3                                              	ret
+0x45927a0 46001f65ce48b616e874560625e13f23d66afeb8acc11f10e0b26be987353ea3 bit flip rejected at 0x45928fa
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000045927a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5c90>:
+ 45927a0:	53                                              	push   rbx
+ 45927a1:	48 01 57 30                                     	add    QWORD PTR [rdi+0x30],rdx
+ 45927a5:	4c 8b 4f 40                                     	mov    r9,QWORD PTR [rdi+0x40]
+ 45927a9:	4d 85 c9                                        	test   r9,r9
+ 45927ac:	74 2f                                           	je     45927dd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5c53>
+ 45927ae:	41 b8 08 00 00 00                               	mov    r8d,0x8
+ 45927b4:	4d 29 c8                                        	sub    r8,r9
+ 45927b7:	49 39 d0                                        	cmp    r8,rdx
+ 45927ba:	49 89 d3                                        	mov    r11,rdx
+ 45927bd:	4d 0f 42 d8                                     	cmovb  r11,r8
+ 45927c1:	49 83 f8 04                                     	cmp    r8,0x4
+ 45927c5:	72 1e                                           	jb     45927e5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5c4b>
+ 45927c7:	44 8b 16                                        	mov    r10d,DWORD PTR [rsi]
+ 45927ca:	b8 04 00 00 00                                  	mov    eax,0x4
+ 45927cf:	48 89 c1                                        	mov    rcx,rax
+ 45927d2:	48 83 c9 01                                     	or     rcx,0x1
+ 45927d6:	4c 39 d9                                        	cmp    rcx,r11
+ 45927d9:	72 1b                                           	jb     45927f6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5c3a>
+ 45927db:	eb 2e                                           	jmp    459280b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5c25>
+ 45927dd:	45 31 c0                                        	xor    r8d,r8d
+ 45927e0:	e9 b0 00 00 00                                  	jmp    4592895 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5b9b>
+ 45927e5:	31 c0                                           	xor    eax,eax
+ 45927e7:	45 31 d2                                        	xor    r10d,r10d
+ 45927ea:	48 89 c1                                        	mov    rcx,rax
+ 45927ed:	48 83 c9 01                                     	or     rcx,0x1
+ 45927f1:	4c 39 d9                                        	cmp    rcx,r11
+ 45927f4:	73 15                                           	jae    459280b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5c25>
+ 45927f6:	0f b7 1c 06                                     	movzx  ebx,WORD PTR [rsi+rax*1]
+ 45927fa:	8d 0c c5 00 00 00 00                            	lea    ecx,[rax*8+0x0]
+ 4592801:	48 d3 e3                                        	shl    rbx,cl
+ 4592804:	49 09 da                                        	or     r10,rbx
+ 4592807:	48 83 c8 02                                     	or     rax,0x2
+ 459280b:	4c 39 d8                                        	cmp    rax,r11
+ 459280e:	73 10                                           	jae    4592820 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5c10>
+ 4592810:	44 0f b6 1c 06                                  	movzx  r11d,BYTE PTR [rsi+rax*1]
+ 4592815:	c1 e0 03                                        	shl    eax,0x3
+ 4592818:	89 c1                                           	mov    ecx,eax
+ 459281a:	49 d3 e3                                        	shl    r11,cl
+ 459281d:	4d 09 da                                        	or     r10,r11
+ 4592820:	42 8d 0c cd 00 00 00 00                         	lea    ecx,[r9*8+0x0]
+ 4592828:	49 d3 e2                                        	shl    r10,cl
+ 459282b:	4c 0b 57 38                                     	or     r10,QWORD PTR [rdi+0x38]
+ 459282f:	4c 89 57 38                                     	mov    QWORD PTR [rdi+0x38],r10
+ 4592833:	4c 39 c2                                        	cmp    rdx,r8
+ 4592836:	73 09                                           	jae    4592841 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5bef>
+ 4592838:	49 01 d1                                        	add    r9,rdx
+ 459283b:	4c 89 4f 40                                     	mov    QWORD PTR [rdi+0x40],r9
+ 459283f:	5b                                              	pop    rbx
+ 4592840:	c3                                              	ret
+ 4592841:	48 8b 47 18                                     	mov    rax,QWORD PTR [rdi+0x18]
+ 4592845:	4c 31 d0                                        	xor    rax,r10
+ 4592848:	4c 8b 5f 10                                     	mov    r11,QWORD PTR [rdi+0x10]
+ 459284c:	48 8b 0f                                        	mov    rcx,QWORD PTR [rdi]
+ 459284f:	4c 01 d9                                        	add    rcx,r11
+ 4592852:	4c 8b 4f 08                                     	mov    r9,QWORD PTR [rdi+0x8]
+ 4592856:	49 01 c1                                        	add    r9,rax
+ 4592859:	49 c1 c3 0d                                     	rol    r11,0xd
+ 459285d:	49 31 cb                                        	xor    r11,rcx
+ 4592860:	48 c1 c0 10                                     	rol    rax,0x10
+ 4592864:	48 c1 c1 20                                     	rol    rcx,0x20
+ 4592868:	4c 31 c8                                        	xor    rax,r9
+ 459286b:	4d 01 d9                                        	add    r9,r11
+ 459286e:	49 c1 c3 11                                     	rol    r11,0x11
+ 4592872:	48 01 c1                                        	add    rcx,rax
+ 4592875:	4d 31 cb                                        	xor    r11,r9
+ 4592878:	48 c1 c0 15                                     	rol    rax,0x15
+ 459287c:	4c 89 5f 10                                     	mov    QWORD PTR [rdi+0x10],r11
+ 4592880:	48 31 c8                                        	xor    rax,rcx
+ 4592883:	49 c1 c1 20                                     	rol    r9,0x20
+ 4592887:	48 89 47 18                                     	mov    QWORD PTR [rdi+0x18],rax
+ 459288b:	4c 89 4f 08                                     	mov    QWORD PTR [rdi+0x8],r9
+ 459288f:	4c 31 d1                                        	xor    rcx,r10
+ 4592892:	48 89 0f                                        	mov    QWORD PTR [rdi],rcx
+ 4592895:	4c 29 c2                                        	sub    rdx,r8
+ 4592898:	41 89 d1                                        	mov    r9d,edx
+ 459289b:	41 83 e1 07                                     	and    r9d,0x7
+ 459289f:	48 83 e2 f8                                     	and    rdx,0xfffffffffffffff8
+ 45928a3:	49 39 d0                                        	cmp    r8,rdx
+ 45928a6:	73 6a                                           	jae    4592912 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5b1e>
+ 45928a8:	48 8b 07                                        	mov    rax,QWORD PTR [rdi]
+ 45928ab:	48 8b 4f 08                                     	mov    rcx,QWORD PTR [rdi+0x8]
+ 45928af:	4c 8b 5f 18                                     	mov    r11,QWORD PTR [rdi+0x18]
+ 45928b3:	4c 8b 57 10                                     	mov    r10,QWORD PTR [rdi+0x10]
+ 45928b7:	66 0f 1f 84 00 00 00 00 00                      	nop    WORD PTR [rax+rax*1+0x0]
+ 45928c0:	4a 8b 1c 06                                     	mov    rbx,QWORD PTR [rsi+r8*1]
+ 45928c4:	49 31 db                                        	xor    r11,rbx
+ 45928c7:	4c 01 d0                                        	add    rax,r10
+ 45928ca:	49 c1 c2 0d                                     	rol    r10,0xd
+ 45928ce:	4c 01 d9                                        	add    rcx,r11
+ 45928d1:	49 31 c2                                        	xor    r10,rax
+ 45928d4:	49 c1 c3 10                                     	rol    r11,0x10
+ 45928d8:	49 31 cb                                        	xor    r11,rcx
+ 45928db:	48 c1 c0 20                                     	rol    rax,0x20
+ 45928df:	4c 01 d1                                        	add    rcx,r10
+ 45928e2:	4c 01 d8                                        	add    rax,r11
+ 45928e5:	49 c1 c2 11                                     	rol    r10,0x11
+ 45928e9:	49 31 ca                                        	xor    r10,rcx
+ 45928ec:	49 c1 c3 15                                     	rol    r11,0x15
+ 45928f0:	48 c1 c1 20                                     	rol    rcx,0x20
+ 45928f4:	49 31 c3                                        	xor    r11,rax
+ 45928f7:	48 31 d8                                        	xor    rax,rbx
+ 45928fa:	49 83 c0 08                                     	add    r8,0x8
+ 45928fe:	49 39 d0                                        	cmp    r8,rdx
+ 4592901:	72 bd                                           	jb     45928c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5b70>
+ 4592903:	4c 89 5f 18                                     	mov    QWORD PTR [rdi+0x18],r11
+ 4592907:	4c 89 57 10                                     	mov    QWORD PTR [rdi+0x10],r10
+ 459290b:	48 89 4f 08                                     	mov    QWORD PTR [rdi+0x8],rcx
+ 459290f:	48 89 07                                        	mov    QWORD PTR [rdi],rax
+ 4592912:	41 83 f9 04                                     	cmp    r9d,0x4
+ 4592916:	72 15                                           	jb     459292d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5b03>
+ 4592918:	42 8b 14 06                                     	mov    edx,DWORD PTR [rsi+r8*1]
+ 459291c:	b8 04 00 00 00                                  	mov    eax,0x4
+ 4592921:	89 c1                                           	mov    ecx,eax
+ 4592923:	83 c9 01                                        	or     ecx,0x1
+ 4592926:	44 39 c9                                        	cmp    ecx,r9d
+ 4592929:	72 10                                           	jb     459293b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5af5>
+ 459292b:	eb 28                                           	jmp    4592955 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5adb>
+ 459292d:	31 c0                                           	xor    eax,eax
+ 459292f:	31 d2                                           	xor    edx,edx
+ 4592931:	89 c1                                           	mov    ecx,eax
+ 4592933:	83 c9 01                                        	or     ecx,0x1
+ 4592936:	44 39 c9                                        	cmp    ecx,r9d
+ 4592939:	73 1a                                           	jae    4592955 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5adb>
+ 459293b:	4a 8d 0c 06                                     	lea    rcx,[rsi+r8*1]
+ 459293f:	44 0f b7 14 08                                  	movzx  r10d,WORD PTR [rax+rcx*1]
+ 4592944:	8d 0c c5 00 00 00 00                            	lea    ecx,[rax*8+0x0]
+ 459294b:	49 d3 e2                                        	shl    r10,cl
+ 459294e:	4c 09 d2                                        	or     rdx,r10
+ 4592951:	48 83 c8 02                                     	or     rax,0x2
+ 4592955:	44 39 c8                                        	cmp    eax,r9d
+ 4592958:	73 13                                           	jae    459296d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17b5ac3>
+ 459295a:	49 01 c0                                        	add    r8,rax
+ 459295d:	42 0f b6 34 06                                  	movzx  esi,BYTE PTR [rsi+r8*1]
+ 4592962:	c1 e0 03                                        	shl    eax,0x3
+ 4592965:	89 c1                                           	mov    ecx,eax
+ 4592967:	48 d3 e6                                        	shl    rsi,cl
+ 459296a:	48 09 f2                                        	or     rdx,rsi
+ 459296d:	48 89 57 38                                     	mov    QWORD PTR [rdi+0x38],rdx
+ 4592971:	4c 89 4f 40                                     	mov    QWORD PTR [rdi+0x40],r9
+ 4592975:	5b                                              	pop    rbx
+ 4592976:	c3                                              	ret
+0x2f065d6 6a85146d3ca5a5e3076b951c06c9d63d95190381548cdcc6679dc639bf54dd9c bit flip rejected at 0x2f065fd
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002f065d6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41e5a>:
+ 2f065d6:	48 8b 44 24 38                                  	mov    rax,QWORD PTR [rsp+0x38]
+ 2f065db:	48 89 c6                                        	mov    rsi,rax
+ 2f065de:	48 f7 de                                        	neg    rsi
+ 2f065e1:	48 0f 48 f0                                     	cmovs  rsi,rax
+ 2f065e5:	48 8d bc 24 68 01 00 00                         	lea    rdi,[rsp+0x168]
+ 2f065ed:	ff 15 b5 25 5e 03                               	call   QWORD PTR [rip+0x35e25b5]        # 64e8ba8 <__register_atfork@plt+0xf7018>
+ 2f065f3:	48 89 c5                                        	mov    rbp,rax
+ 2f065f6:	49 8d 7f 60                                     	lea    rdi,[r15+0x60]
+ 2f065fa:	4c 89 ee                                        	mov    rsi,r13
+ 2f065fd:	e8 de 05 81 01                                  	call   4716be0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1631850>
+ 2f06602:	8b 0d f0 74 5f 03                               	mov    ecx,DWORD PTR [rip+0x35f74f0]        # 64fdaf8 <__register_atfork@plt+0x10bf68>
+ 2f06608:	85 c9                                           	test   ecx,ecx
+ 2f0660a:	0f 85 d7 03 00 00                               	jne    2f069e7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41a49>
+ 2f06610:	48 85 c0                                        	test   rax,rax
+ 2f06613:	48 8d 3d 66 74 5f 03                            	lea    rdi,[rip+0x35f7466]        # 64fda80 <__register_atfork@plt+0x10bef0>
+ 2f0661a:	48 0f 45 f8                                     	cmovne rdi,rax
+ 2f0661e:	31 f6                                           	xor    esi,esi
+ 2f06620:	85 db                                           	test   ebx,ebx
+ 2f06622:	40 0f 95 c6                                     	setne  sil
+ 2f06626:	4d 8d 8f 48 01 00 00                            	lea    r9,[r15+0x148]
+ 2f0662d:	4c 89 3c 24                                     	mov    QWORD PTR [rsp],r15
+ 2f06631:	4c 89 f2                                        	mov    rdx,r14
+ 2f06634:	b9 02 00 00 00                                  	mov    ecx,0x2
+ 2f06639:	ff 15 71 25 5e 03                               	call   QWORD PTR [rip+0x35e2571]        # 64e8bb0 <__register_atfork@plt+0xf7020>
+ 2f0663f:	49 89 c5                                        	mov    r13,rax
+ 2f06642:	48 89 c3                                        	mov    rbx,rax
+ 2f06645:	4c 01 e3                                        	add    rbx,r12
+ 2f06648:	0f 80 f1 03 00 00                               	jo     2f06a3f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e419f1>
+ 2f0664e:	48 85 ed                                        	test   rbp,rbp
+ 2f06651:	0f 88 1b 04 00 00                               	js     2f06a72 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e419be>
+ 2f06657:	48 89 d8                                        	mov    rax,rbx
+ 2f0665a:	48 01 e8                                        	add    rax,rbp
+ 2f0665d:	48 89 44 24 20                                  	mov    QWORD PTR [rsp+0x20],rax
+ 2f06662:	0f 80 31 04 00 00                               	jo     2f06a99 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41997>
+ 2f06668:	48 8b 84 24 88 00 00 00                         	mov    rax,QWORD PTR [rsp+0x88]
+ 2f06670:	48 89 44 24 18                                  	mov    QWORD PTR [rsp+0x18],rax
+ 2f06675:	48 8b 9c 24 90 00 00 00                         	mov    rbx,QWORD PTR [rsp+0x90]
+ 2f0667d:	48 8b bc 24 98 00 00 00                         	mov    rdi,QWORD PTR [rsp+0x98]
+ 2f06685:	48 85 ff                                        	test   rdi,rdi
+ 2f06688:	48 89 5c 24 28                                  	mov    QWORD PTR [rsp+0x28],rbx
+ 2f0668d:	0f 84 0a 03 00 00                               	je     2f0699d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e41a93>
+00252e8c 0000000000000038 00252e90 FDE cie=00000000 pc=0000000004716be0..0000000004716cb6
+001c8024 000000000000002c 001c8028 FDE cie=00000000 pc=0000000003ee6740..0000000003ee687c
+002530e8 0000000000000018 002530ec FDE cie=00000000 pc=0000000004717440..00000000047175ab
+0022f820 0000000000000020 0022f824 FDE cie=00000000 pc=00000000045927a0..0000000004592977
+src/info-api/src/position.rs 5ed7478cbf175a3b276078c2ba89647c35bec5453facfcc8be2702df7c75c167
+src/info-api/src/position/account.rs b3f2d86d58a07388c72898f5f85381818e8d6236c0a717a043a8abd1be48a8ab
+src/info-api/src/position/asset.rs a85aeede5b175ae6545fbb028b78d96910ef907b91cc80564ac4d5f6e9c02c43
+src/info-api/src/position/caller.rs 5ad93012ee2d10043f00da0e9551f2c0e9272cd62304f704e6cdf3e502feeead
+src/info-api/src/position/context.rs b6edebf3552400949b8c8cbe53552ae92405a3cacd35ac8c4d52bd511affeb1c
+src/info-api/src/position/descriptor.rs 4ff0cbe9642b6919438280efee05558ae3d5260ce00c1526866df103d35decf0
+src/info-api/src/position/isolated.rs 2d6611911d11eca262bbde497bdebcbff3d278114878c9dcb694b2c15c07e301
+src/info-api/src/position/margin.rs 238f4fef4395cf4b5887f382a7f72d49b4a82bf9be35572993c457209aee02f6
+src/info-api/src/position/store.rs 0a5572a9f713d3b3ca55e17e12035f5a2f7580e36c372790d312cb361d4e02b4
+src/node115-risk-candidate-scan/base.rs f995cecf0b9fe08366917561416ae2460b2b9da6446f9ef444b59204f3a62585
+src/node115-risk-candidate-scan/lib.rs 0fcac5e296254926c121f6bb60118047d925b3a0ca51367f4764ee609904cae1
+src/node115-risk-candidate-scan/rows.rs 7aa96cb92bdc67e28c07e7cf315ce154a6eebff70c1b1674d6ccb59fa2fd27fb
+src/node115-risk-candidate-scan/tree.rs 346780116e980725691ad788652066e097565228ba39d5ab2303401a446c2d11
+inputs 8a52bcfb269170462f18f101a0869c924069d2784d61a14521d212089438777d Counter({'hit': 512, 'AccountIndex': 128, 'AccountInitialization': 64, 'ContextSnapshot': 64})
+opt 0 matched 768 of 768 75b00e45caecfecb0b0ea8762baaa716cd694b980579d550bca0e1706c7108ec
+opt 3 matched 768 of 768 75b00e45caecfecb0b0ea8762baaa716cd694b980579d550bca0e1706c7108ec

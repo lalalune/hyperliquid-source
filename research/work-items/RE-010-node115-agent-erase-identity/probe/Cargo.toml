@@ -1,0 +1,26 @@
+[package]
+name = "agent_erase_probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+found = { path = "found" }
+indexmap = "=2.7.1"
+chrono = { version = "=0.4.38", default-features = false, features = ["std"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38" }
+
+[workspace]

@@ -317,7 +317,9 @@ pub fn reconcile_pro_rata_distribution(
     max_clawback_frac: f64,
 ) -> Result<Vec<(Address, u64)>, SpotClearinghouseError> {
     if holders.len() >= 2 {
-        holders.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        // #115 0x4370e1f and 0x4370e69 leave equal weights in input order.
+        // This determines which tied holder receives the shortfall at 0x3bfd848.
+        holders.sort_by(|a, b| b.1.cmp(&a.1));
     }
 
     let mut total_holder_wei = 0u64;
@@ -405,9 +407,56 @@ pub struct SpotClearinghouse {
     pub spot_dusting_opted_out_users: BTreeSet<Address>,
 }
 
+/// Exact node #115 error byte returned by `0x3bf4950` (`spot_available_covering`) on insufficient available wei.
+pub const SPOT_GUARD_ERR_INSUFFICIENT_AVAILABLE: u8 = 0x14;
+
 impl SpotClearinghouse {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Lookup `(total, hold, entry_ntl)` for `(user, token)`, defaulting to zero when absent
+    /// (matches node #115 `0x3bf4fa0` and `0x3bf4950`).
+    pub fn user_balance(&self, user: &Address, token: usize) -> SpotBalance {
+        self.user_states
+            .get(user)
+            .and_then(|m| m.get(&token))
+            .copied()
+            .unwrap_or_default()
+    }
+
+    /// Deterministic snapshot of all recorded `(token, SpotBalance)` entries for `user`
+    /// in ascending token-index order.
+    pub fn user_balances(&self, user: &Address) -> Vec<(usize, SpotBalance)> {
+        self.user_states
+            .get(user)
+            .map(|m| m.iter().map(|(&tok, &bal)| (tok, bal)).collect())
+            .unwrap_or_default()
+    }
+
+    /// Reconstructs node #115 `0x3bf4fa0..0x3bf511a`: checks whether `hold + wei <= total`
+    /// for `(user, token)`, returning `false` on `u64` overflow. Missing user/token reads as zero.
+    pub fn spot_hold_fits_total(&self, user: &Address, token: usize, wei: u64) -> bool {
+        let bal = self.user_balance(user, token);
+        bal.hold.checked_add(wei).is_some_and(|sum| sum <= bal.total)
+    }
+
+    /// Reconstructs node #115 `0x3bf4950..0x3bf4af8`: returns available wei (`total - hold`,
+    /// floored to zero on `hold > total` underflow) when it covers `wei`, else
+    /// `Err(SPOT_GUARD_ERR_INSUFFICIENT_AVAILABLE)` (`0x14`).
+    pub fn spot_available_covering(
+        &self,
+        user: &Address,
+        token: usize,
+        wei: u64,
+    ) -> Result<u64, u8> {
+        let bal = self.user_balance(user, token);
+        let available = bal.total.checked_sub(bal.hold).unwrap_or(0);
+        if wei > available {
+            Err(SPOT_GUARD_ERR_INSUFFICIENT_AVAILABLE)
+        } else {
+            Ok(available)
+        }
     }
 
     /// Reconstructs `#66500` (`0x3bfa810..0x3bfa90d`): verifies token exists, is not USDC (`0`),
@@ -531,8 +580,8 @@ impl SpotClearinghouse {
 
     /// Reconstructs `#66504` (`0x3bfb650..0x3bfbeee`) + `#66512` (`0x3bfd3c0`) + `#69259` (`0x3d5e540`):
     /// computes the pro-rata distribution of `target_wei_to_distribute` of `new_token` across
-    /// non-blacklisted holders of `existing_token` whose existing balance meets the `1e-6 * max_supply`
-    /// dust threshold, reconciling rounding error with `max_clawback_frac = 0.01`.
+    /// non-blacklisted holders other than the Hyperliquidity address. Each weight is the
+    /// positive balance remaining after subtracting `floor(1e-6 * max_supply)` wei.
     pub fn distribute_to_existing_token_holders(
         &self,
         new_token: usize,
@@ -548,17 +597,18 @@ impl SpotClearinghouse {
             .get(&new_token)
             .map(|g| &g.blacklist_users);
 
-        let min_existing_wei =
+        let dust_wei =
             saturating_floor_u64((existing_max_supply as f64) * EXISTING_TOKEN_DUST_FRACTION);
 
         let mut eligible = Vec::new();
         for (&user, balances) in &self.user_states {
-            if blacklist.is_some_and(|bl| bl.contains(&user)) {
+            if user == HYPERLIQUIDITY_ADDRESS || blacklist.is_some_and(|bl| bl.contains(&user)) {
                 continue;
             }
             if let Some(bal) = balances.get(&existing_token) {
-                if bal.total >= min_existing_wei && bal.total > 0 {
-                    eligible.push((user, bal.total));
+                // #115 0x38db1a0..0x38db1eb emits the difference only on unsigned >.
+                if bal.total > dust_wei {
+                    eligible.push((user, bal.total - dust_wei));
                 }
             }
         }

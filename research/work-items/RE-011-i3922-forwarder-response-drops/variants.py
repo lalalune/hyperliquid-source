@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Rebuild config/source variants of the forwarder drop harness and report, per variant,
+which of the node 115 windows stay relocation-qualified (Refs 3922). MIT."""
+import shutil, sys, tempfile
+from pathlib import Path
+PACKET = Path(__file__).resolve().parent
+sys.path.insert(0, str(PACKET))
+import verify  # noqa: E402
+from byte_progress import compare  # noqa: E402
+
+
+def cut_users(text, names):
+    for n in names:
+        a = text.index("    \x23[no_mangle]\n    \x23[inline(never)]\n    pub fn %s(" % n)
+        b = text.index("    }\n", a) + len("    }\n")
+        text = text[:a] + text[b:]
+        lines = [l for l in text.split("\n") if ("md::%s(" % n) not in l]
+        text = "\n".join(lines)
+    return text
+
+
+def alt(name):
+    def apply(h):
+        for f in ("Cargo.toml", "Cargo.lock"):
+            shutil.copyfile(h / "alt" / name / f, h / f)
+    return apply
+
+
+VARIANTS = {
+    "final": lambda h: None,
+    "futures_0_3_34": alt("futures_0_3_34"),
+    "hyper_0_14_32": alt("hyper_0_14_32"),
+    "bytes_1_12_2": alt("bytes_1_12_2"),
+    "default_cgus": lambda h: (h / "Cargo.toml").write_text((h / "Cargo.toml").read_text().replace("codegen-units = 256\n", "")),
+    "no_headermap_users": lambda h: (h / "src/main.rs").write_text(cut_users((h / "src/main.rs").read_text(), ["u3", "u4"])),
+    "no_extra_users": lambda h: (h / "src/main.rs").write_text(cut_users((h / "src/main.rs").read_text(), ["u1", "u2", "u3", "u4"])),
+}
+
+
+def run(name):
+    data = verify.BINARY.read_bytes()
+    secs = verify.sections(data)
+    with tempfile.TemporaryDirectory() as tmp:
+        h = Path(tmp) / "harness"
+        shutil.copytree(PACKET / "harness", h, ignore=shutil.ignore_patterns("target"))
+        VARIANTS[name](h)
+        found = verify.build(h)
+    out = []
+    for start, end, key, typ, callers, note in verify.WINDOWS:
+        got = verify.pick(found, key)
+        if isinstance(got, str):
+            out.append("%s:%s" % (hex(start), got))
+            continue
+        code, rels = got
+        tgt = verify.va_bytes(data, secs, start, end - start)
+        rd = [dict(offset=r[0], type=r[1], addend=r[2], width=4) for r in rels]
+        ok = len(code) == len(tgt) and compare(code, tgt, rd)["relocation_qualified"]
+        out.append("%s:%dB%s" % (hex(start), len(code), "=ok" if ok else "!=%dB" % len(tgt)))
+    print("variant %-19s %s" % (name, " ".join(out)))
+
+
+if __name__ == "__main__":
+    for n in sys.argv[1:] or list(VARIANTS):
+        run(n)

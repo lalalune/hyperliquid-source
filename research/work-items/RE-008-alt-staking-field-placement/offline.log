@@ -1,0 +1,36 @@
+python3 research/work-items/RE-008-alt-staking-field-placement/replay.py --write
+RE-008-alt-staking-field-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"windows": 36, "bytes": 30009, "gain": 751, "placed": {"switch": 39, "simd": 140, "key": 5, "got": 5}}
+All field shifts and opcode mutations rejected
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking-field-visitors/Cargo.toml
+   Compiling node115-staking-field-visitors v0.1.0 (/workspace/workers/consensus-evm-alt/src/node115-staking-field-visitors)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+     Running unittests src/lib.rs (work/target-consensus-evm-alt/debug/deps/node115_staking_field_visitors-3641b4af33e57432)
+
+running 2 tests
+test tests::results_are_two_words_returned_through_memory ... ok
+test tests::every_key_selects_its_declaration_index ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_staking_field_visitors
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -m unittest -v tests/test_alt_staking_field_placement_115.py tests/test_node115_staking_field_visitors.py
+test_corrupt_last_switch_arm (tests.test_alt_staking_field_placement_115.StakingPlacement.test_corrupt_last_switch_arm) ... ok
+test_rebuild_all_fields (tests.test_alt_staking_field_placement_115.StakingPlacement.test_rebuild_all_fields) ... ok
+test_live_rebuild_reproduces_the_packet_and_rejects_controls (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_live_rebuild_reproduces_the_packet_and_rejects_controls) ... ok
+test_manifest_matches_packet_files (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_manifest_matches_packet_files) ... ok
+test_recorded_windows_are_complete_and_disjoint (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_recorded_windows_are_complete_and_disjoint) ... ok
+test_registered_windows_match_the_packet (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_registered_windows_match_the_packet) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.658s
+
+OK
+RE-008-alt-staking-field-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"windows": 36, "bytes": 30009, "gain": 751, "placed": {"switch": 39, "simd": 140, "key": 5, "got": 5}}
+All field shifts and opcode mutations rejected

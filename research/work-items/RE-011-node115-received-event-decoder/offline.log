@@ -1,0 +1,160 @@
+$ python3 -B research/work-items/RE-011-node115-received-event-decoder/verify.py --rebuild
+FACT signature: Received(address,uint256)
+FACT topic0: 0x88a5966d370b9919b20f3e2c13ff65706f196a4e32cc2c12bf57088f88525874
+FACT error_drop_calls: ['0x38975ee', '0x389765c']
+FACT emitter: 0x2222222222222222222222222222222222222222
+FACT caller: 0x42100c0
+PASS decoder 0x3897560..0x389775e (510 bytes) localized; not byte-matched
+CANDIDATE _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_logE: 474 bytes, 108 insns, 51/117 target insns in aligned equal runs (target 510 bytes)
+CANDIDATE _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_logE: 484 bytes, 109 insns, 51/117 target insns in aligned equal runs (target 510 bytes)
+CANDIDATE _ZN20received_event_probe9rcv_sliceE: 486 bytes, 111 insns, 24/117 target insns in aligned equal runs (target 510 bytes)
+
+$ python3 -m pytest -q tests/test_evm_received_event_decoder_115.py
+4 passed in 1.07s
+
+=== Exploratory sweeps (scratch scripts under work/, not part of this packet). Each line: version then built symbol sizes in hex. Target size is 0x1fe (510). ===
+--- rcv_a=decode_raw_log(t.iter()), rcv_b=t.iter().copied(), rcv_c=decode_raw_log(t), rcv_d=manual topics/check/data, rcv_e=decode_raw_log_validate; alloy-sol-types and alloy-primitives set to the same version, other deps re-resolved ---
+== 1.0.41 FAIL error: failed to select a version for the requirement `alloy-primitives = "=1.0.41"`
+== 1.1.3
+000000000000021f _ZN20evm_identity_batch_25rcv_a17hfde16fcde0d12317E
+00000000000002b7 _ZN20evm_identity_batch_25rcv_b17h7b8b2a7631a045e0E
+000000000000021f _ZN20evm_identity_batch_25rcv_c17hef74974f62a01472E
+00000000000001db _ZN20evm_identity_batch_25rcv_d17hefa1ac0d97023e27E
+000000000000021f _ZN20evm_identity_batch_25rcv_e17h849e1b64af7f11f8E
+== 1.2.1
+000000000000021f _ZN20evm_identity_batch_25rcv_a17hb2b881182616b0d3E
+00000000000002b7 _ZN20evm_identity_batch_25rcv_b17hcd8888de3b80fddeE
+000000000000021f _ZN20evm_identity_batch_25rcv_c17he1132423e98817d3E
+00000000000001db _ZN20evm_identity_batch_25rcv_d17h96c2caf90804442cE
+000000000000021f _ZN20evm_identity_batch_25rcv_e17h0554a2d99abafa55E
+== 1.3.1
+0000000000000216 _ZN20evm_identity_batch_25rcv_a17heb46f06afbde0c1eE
+00000000000002a5 _ZN20evm_identity_batch_25rcv_b17hdb69bedd65aaf3c4E
+0000000000000216 _ZN20evm_identity_batch_25rcv_c17h068815b22cfa62afE
+00000000000001ec _ZN20evm_identity_batch_25rcv_d17hf82c2b80d34c4593E
+0000000000000216 _ZN20evm_identity_batch_25rcv_e17h6cffa3aaa1369d0aE
+== 1.4.1
+0000000000000216 _ZN20evm_identity_batch_25rcv_a17hb6fa562d41295136E
+00000000000002a5 _ZN20evm_identity_batch_25rcv_b17h9274f1e0e6675928E
+0000000000000216 _ZN20evm_identity_batch_25rcv_c17hd7a4e3fd46e1686dE
+00000000000001ec _ZN20evm_identity_batch_25rcv_d17ha4c4d06e1acd8d6dE
+0000000000000216 _ZN20evm_identity_batch_25rcv_e17h5399dabbc1a59034E
+== 1.5.2
+0000000000000216 _ZN20evm_identity_batch_25rcv_a17h6edd98571497c2b9E
+00000000000002a5 _ZN20evm_identity_batch_25rcv_b17h1a6a902252c46355E
+0000000000000216 _ZN20evm_identity_batch_25rcv_c17hdc9ba6ab4a353e15E
+00000000000001ec _ZN20evm_identity_batch_25rcv_d17h0dbdd59cd23fab19E
+0000000000000216 _ZN20evm_identity_batch_25rcv_e17h2459aa17be920e5fE
+== 1.5.7
+0000000000000216 _ZN20evm_identity_batch_25rcv_a17ha0e2a07e964f9bd3E
+00000000000002a5 _ZN20evm_identity_batch_25rcv_b17h8592f3462050ef4fE
+0000000000000216 _ZN20evm_identity_batch_25rcv_c17hd25bd02302ade6e4E
+00000000000001ec _ZN20evm_identity_batch_25rcv_d17hc0003db10171c043E
+0000000000000216 _ZN20evm_identity_batch_25rcv_e17h9f722ac85219e7a4E
+== 1.6.0
+0000000000000216 _ZN20evm_identity_batch_25rcv_a17h64850d50c51dda8aE
+00000000000002a5 _ZN20evm_identity_batch_25rcv_b17h9f21768714dd8237E
+0000000000000216 _ZN20evm_identity_batch_25rcv_c17haa4c663254d26c09E
+00000000000001ec _ZN20evm_identity_batch_25rcv_d17h5c73bce75224b142E
+0000000000000216 _ZN20evm_identity_batch_25rcv_e17hd5bf8b515b5e968fE
+== 1.6.2 FAIL error: failed to select a version for the requirement `alloy-primitives = "=1.6.2"`
+== 1.6.4 FAIL error: failed to select a version for the requirement `alloy-primitives = "=1.6.4"`
+DONE
+== 1.7.0
+00000000000001e6 _ZN20evm_identity_batch_25rcv_a17h1ac8b054d1f686ebE
+00000000000001ca _ZN20evm_identity_batch_25rcv_b17h4f4582572cbd3f1fE
+00000000000001e6 _ZN20evm_identity_batch_25rcv_c17h2b37428ce70abb90E
+00000000000001ac _ZN20evm_identity_batch_25rcv_d17h13f413e186d0c048E
+00000000000001e6 _ZN20evm_identity_batch_25rcv_e17h25a2c4cd7c0efd4fE
+== 1.7.3
+0000000000000040 _ZN20evm_identity_batch_25rcv_a17h6395424f844deb29E
+0000000000000243 _ZN20evm_identity_batch_25rcv_b17ha6c2ef32c53c1160E
+000000000000023c _ZN20evm_identity_batch_25rcv_c17h904a2995cc109a7cE
+000000000000023f _ZN20evm_identity_batch_25rcv_d17hcf9578ab54db6c71E
+0000000000000040 _ZN20evm_identity_batch_25rcv_e17hbc0c58e70e1923a2E
+== 1.8.1
+000000000000003c _ZN20evm_identity_batch_25rcv_a17h1e09aa49413a6d0dE
+00000000000001e1 _ZN20evm_identity_batch_25rcv_b17haf552928cdcd9800E
+00000000000001da _ZN20evm_identity_batch_25rcv_c17h1725893c5c9cbc48E
+000000000000022e _ZN20evm_identity_batch_25rcv_d17ha9fcb5e2557b726fE
+000000000000003c _ZN20evm_identity_batch_25rcv_e17h47152919e17132b1E
+DONE
+--- same five wrappers, alloy 1.6.1 lock, ruint pinned per line ---
+== 1.18.0
+00000000000001e6 _ZN20evm_identity_batch_25rcv_a17h45fdd987a12fdcf5E
+00000000000001ca _ZN20evm_identity_batch_25rcv_b17h7e9ba59cf59d14e4E
+00000000000001e6 _ZN20evm_identity_batch_25rcv_c17h1c5667b6e287eb7cE
+00000000000001ac _ZN20evm_identity_batch_25rcv_d17he74ea3114615eea0E
+00000000000001e6 _ZN20evm_identity_batch_25rcv_e17h6c1b121fc6505180E
+== 1.17.2
+00000000000001e6 _ZN20evm_identity_batch_25rcv_a17h17f80c6b9276bf70E
+00000000000001ca _ZN20evm_identity_batch_25rcv_b17h6f0ad2655b4edf1dE
+00000000000001e6 _ZN20evm_identity_batch_25rcv_c17h6f8297f4529905caE
+00000000000001ac _ZN20evm_identity_batch_25rcv_d17h9c37ec4104c0065eE
+00000000000001e6 _ZN20evm_identity_batch_25rcv_e17h9ddbeb7d74849270E
+== 1.17.0
+00000000000001e6 _ZN20evm_identity_batch_25rcv_a17h622cb9a285204765E
+00000000000001ca _ZN20evm_identity_batch_25rcv_b17hd18a946d646407b3E
+00000000000001e6 _ZN20evm_identity_batch_25rcv_c17h03b2d08f7188b7ccE
+00000000000001ac _ZN20evm_identity_batch_25rcv_d17hd7a4800a1573bc4dE
+00000000000001e6 _ZN20evm_identity_batch_25rcv_e17h4a74f0f6eaf21cbdE
+== 1.16.0
+00000000000001e6 _ZN20evm_identity_batch_25rcv_a17hebe8365bcd9686fcE
+00000000000001ca _ZN20evm_identity_batch_25rcv_b17h82daa9105ed384d1E
+00000000000001e6 _ZN20evm_identity_batch_25rcv_c17h446457fd2513c812E
+00000000000001ac _ZN20evm_identity_batch_25rcv_d17h3acc3591f52174f0E
+00000000000001e6 _ZN20evm_identity_batch_25rcv_e17hb4af49a8ebada019E
+== 1.15.0 UPDFAIL error: failed to select a version for the requirement `ruint = "^1.16.0"`
+candidate versions found which didn't match: 1.15.0
+location searched: crates.io index
+required by package `alloy-primitives v
+== 1.14.0 UPDFAIL error: failed to select a version for the requirement `ruint = "^1.16.0"`
+candidate versions found which didn't match: 1.14.0
+location searched: crates.io index
+required by package `alloy-primitives v
+== 1.13.1 UPDFAIL error: failed to select a version for the requirement `ruint = "^1.16.0"`
+candidate versions found which didn't match: 1.13.1
+location searched: crates.io index
+required by package `alloy-primitives v
+== 1.12.4 UPDFAIL error: failed to select a version for the requirement `ruint = "^1.16.0"`
+candidate versions found which didn't match: 1.12.4
+location searched: crates.io index
+required by package `alloy-primitives v
+DONE
+--- alloy-sol-types 1.6.1, alloy-primitives pinned per line, decode_raw_log outlined naturally via decode_log_data callers ---
+== 1.7.0 version = "1.18.0"
+00000000000001da _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17h587f6567149233fdE
+== 1.7.1 version = "1.18.0"
+00000000000001da _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17h1227f1fbb90e4c33E
+== 1.7.2 version = "1.18.0"
+00000000000001da _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17h2d14ccd5ea151cedE
+== 1.7.3 version = "1.18.0"
+00000000000001da _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17hee023ec533e5f225E
+== 1.8.0 version = "1.18.0"
+00000000000001da _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17h7f864b5cad81eac7E
+== 1.8.1 version = "1.18.0"
+00000000000001da _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17h8b7edac9b5cdaa42E
+DONE
+--- alloy-sol-types 0.8.x decode_raw_log(topics, data, validate) outlined via decode_log_data callers; second word = validate ---
+== 0.8.26 false
+0000000000000221 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17h8573092c2f24dfadE
+== 0.8.25 false
+0000000000000221 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17hf09a1a5c2c0eabbaE
+== 0.8.22 false
+0000000000000221 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17hd6f95d0daf1dc9e6E
+== 0.8.19 false
+0000000000000221 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17haf1ae77bf96d932dE
+== 0.8.15 false
+0000000000000221 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17h9a52acd3f42322d6E
+== 0.8.26 true
+0000000000000322 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17h8573092c2f24dfadE
+== 0.8.25 true
+0000000000000322 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17hf09a1a5c2c0eabbaE
+== 0.8.22 true
+0000000000000322 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17hd6f95d0daf1dc9e6E
+== 0.8.19 true
+0000000000000322 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17haf1ae77bf96d932dE
+== 0.8.15 true
+0000000000000322 _ZN15alloy_sol_types5types5event8SolEvent14decode_raw_log17h9a52acd3f42322d6E
+DONE
+--- alloy 1.6.1 lock, profile variants: codegen-units=1 -> decode_raw_log 0x1e4; lto=fat -> 0x298 ---

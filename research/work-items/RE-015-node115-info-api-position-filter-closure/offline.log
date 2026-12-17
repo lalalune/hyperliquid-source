@@ -1,0 +1,76 @@
+=== RE-015 info-api position filter closure 0x2c7fd80: offline log (2026-12-17) ===
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-015-node115-info-api-position-filter-closure/callers.py
+direct calls to 0x2c7fd80: ['0x2371089', '0x23712df']
+absolute pointers to 0x2c7fd80: []
+
+$ awk FDE containing 0x2371089 in work/index/node-115-fde.tsv (make fde-index)
+0x2370ff0	0x23714de	1262	.text	0x10fdf3c	0x103d604	0x213938	18807
+
+$ objdump -d -M intel --start-address=0x2371070 --stop-address=0x237109e artifacts/node/115/hl-node (caller loop: next, then call with rdx=*key, rcx=&Position, result tag 2 = None)
+ 2371070:	mov    rdi,r15
+ 2371073:	call   238ddb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39ba680>
+ 2371078:	mov    rcx,rdx
+ 237107b:	test   rax,rax
+ 237107e:	je     23710a9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39d7387>
+ 2371080:	mov    rdx,QWORD PTR [rax]
+ 2371083:	mov    rdi,r14
+ 2371086:	mov    rsi,r12
+ 2371089:	call   2c7fd80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30c86b0>
+ 237108e:	mov    rbp,QWORD PTR [rsp+0x138]
+ 2371096:	cmp    rbp,0x2
+ 237109a:	je     2371030 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39d7400>
+ 237109c:	jmp    23710ca <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39d7366>
+
+$ objdump -d -M intel --start-address=0x2c7fd80 --stop-address=0x2c7fdf3 artifacts/node/115/hl-node (twin entry: szi test, None store, capture reads)
+ 2c7fd80:	push   rbp
+ 2c7fd81:	push   r15
+ 2c7fd83:	push   r14
+ 2c7fd85:	push   r13
+ 2c7fd87:	push   r12
+ 2c7fd89:	push   rbx
+ 2c7fd8a:	sub    rsp,0x188
+ 2c7fd91:	mov    rbx,rdi
+ 2c7fd94:	mov    rax,QWORD PTR [rcx+0x10]
+ 2c7fd98:	mov    QWORD PTR [rsp+0x40],rax
+ 2c7fd9d:	test   rax,rax
+ 2c7fda0:	je     2c7fdbd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30c8673>
+ 2c7fda2:	mov    r13,rcx
+ 2c7fda5:	mov    r9,rdx
+ 2c7fda8:	mov    rax,QWORD PTR [rsi]
+ 2c7fdab:	mov    rcx,QWORD PTR [rax]
+ 2c7fdae:	cmp    BYTE PTR [rcx],0x0
+ 2c7fdb1:	je     2c7fdc9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30c8667>
+ 2c7fdb3:	mov    ecx,0x10
+ 2c7fdb8:	xor    r12d,r12d
+ 2c7fdbb:	jmp    2c7fdd2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30c865e>
+ 2c7fdbd:	mov    QWORD PTR [rbx],0x2
+ 2c7fdc4:	jmp    2c804b9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30c7f77>
+ 2c7fdc9:	mov    r12,QWORD PTR [rcx+0x8]
+ 2c7fdcd:	mov    ecx,0x8
+ 2c7fdd2:	mov    r14,QWORD PTR [rax+rcx*1]
+ 2c7fdd6:	mov    rcx,QWORD PTR [rax+0x18]
+ 2c7fdda:	mov    eax,DWORD PTR [rcx+0x10]
+ 2c7fddd:	mov    DWORD PTR [rsp+0xf0],eax
+ 2c7fde4:	movups xmm0,XMMWORD PTR [rcx]
+ 2c7fde7:	movaps XMMWORD PTR [rsp+0xe0],xmm0
+ 2c7fdef:	mov    esi,DWORD PTR [r13+0x0]
+
+$ registry check: windows overlapping 0x2c7fd80..0x2c80666
+none
+
+$ python3 research/work-items/RE-015-node115-info-api-position-filter-closure/reproduce.py
+rustc 1.95.0 (59807616e 2026-04-14)
+base             twin_0x2c7fd80_diff_lines=193 (node 486 insns, rebuilt 481)  standalone_0x514d080_diff_lines=0
+ref_key          twin_0x2c7fd80_diff_lines=195 (node 486 insns, rebuilt 481)  standalone_0x514d080_diff_lines=0
+if_else          twin_0x2c7fd80_diff_lines=193 (node 486 insns, rebuilt 481)  standalone_0x514d080_diff_lines=0
+bool_then        twin_0x2c7fd80_diff_lines=188 (node 486 insns, rebuilt 482)  standalone_0x514d080_diff_lines=0
+source_first     twin_0x2c7fd80_diff_lines=209 (node 486 insns, rebuilt 483)  standalone_0x514d080_diff_lines=0
+user_copy_first  twin_0x2c7fd80_diff_lines=235 (node 486 insns, rebuilt 483)  standalone_0x514d080_diff_lines=0
+user_by_ref      twin_0x2c7fd80_diff_lines=183 (node 486 insns, rebuilt 483)  standalone_0x514d080_diff_lines=175
+$ python3 research/work-items/RE-015-node115-info-api-position-filter-closure/reproduce.py base bool_then base
+base             twin_0x2c7fd80_diff_lines=193 (node 486 insns, rebuilt 481)  standalone_0x514d080_diff_lines=0
+bool_then        twin_0x2c7fd80_diff_lines=188 (node 486 insns, rebuilt 482)  standalone_0x514d080_diff_lines=0
+base             twin_0x2c7fd80_diff_lines=193 (node 486 insns, rebuilt 481)  standalone_0x514d080_diff_lines=0

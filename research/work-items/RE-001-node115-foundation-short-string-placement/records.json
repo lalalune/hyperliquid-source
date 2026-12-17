@@ -1,0 +1,121 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x15472b0",
+  "end": "0x1547309",
+  "crate_source_sha256": "77d8024c38436d7d76a3264d9dd71e160d222b123c60e1fb7627e8f5d8ecbbe6",
+  "source_body": "5331c0b9000000004839f27427732a0fb61c1748ffc2ff15000000004889d148c1ea3875270fb6d3480fa4c10848c1e0084809d04889ca5bc3488d05000000004889d74889c2ff1500000000488d3d00000000ff1500000000",
+  "target_body": "5331c0b9000000004839f27427732a0fb61c1748ffc2ff15149df9044889d148c1ea3875270fb6d3480fa4c10848c1e0084809d04889ca5bc3488d057869eb044889d74889c2ff152483f904488d3d7d69eb04ff156785f904",
+  "raw_equal_bytes": 69,
+  "edges": [
+    {
+      "operand_offset": 24,
+      "kind": "R_X86_64_GOTPCREL",
+      "target_reference": "0x64e0fe0",
+      "source_symbol": "_ZN12short_string21short_string_pack_rec17h28243aca8cb4de3dE",
+      "target_entry": "0x15472b0"
+    },
+    {
+      "operand_offset": 60,
+      "kind": "R_X86_64_PC32",
+      "target_reference": "0x63fdc68",
+      "source_location": [
+        "base/src/short_string.rs",
+        52,
+        9
+      ],
+      "target_location": [
+        "base/src/short_string.rs",
+        52,
+        9
+      ],
+      "source_record": "000000000000000018000000000000003400000009000000",
+      "target_record": "000000000000000018000000000000003400000009000000",
+      "target_path_va": "0x435643"
+    },
+    {
+      "operand_offset": 72,
+      "kind": "R_X86_64_GOTPCREL",
+      "target_reference": "0x64df620",
+      "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "target_entry": "0x1680cbf"
+    },
+    {
+      "operand_offset": 79,
+      "kind": "R_X86_64_PC32",
+      "target_reference": "0x63fdc80",
+      "source_location": [
+        "base/src/short_string.rs",
+        52,
+        28
+      ],
+      "target_location": [
+        "base/src/short_string.rs",
+        52,
+        28
+      ],
+      "source_record": "00000000000000001800000000000000340000001c000000",
+      "target_record": "00000000000000001800000000000000340000001c000000",
+      "target_path_va": "0x435643"
+    },
+    {
+      "operand_offset": 85,
+      "kind": "R_X86_64_GOTPCREL",
+      "target_reference": "0x64df870",
+      "source_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+      "target_entry": "0x1681dc0"
+    }
+  ],
+  "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+  "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+  "source_fde": "180000001c000000000000005900000000410e108302770e08410e10",
+  "target_fde": "1800000064ee0000701589005900000000410e108302770e08410e10",
+  "target_cie_va": "0xca6ed8",
+  "target_fde_va": "0xcb5d38",
+  "negative_controls": [
+    "body opcode",
+    "changed recursive target",
+    "CIE return register",
+    "unwind CFA offset"
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "fields": [
+    {
+      "offset": 24,
+      "symbol": "_ZN12short_string21short_string_pack_rec17h28243aca8cb4de3dE",
+      "kind": "R_X86_64_GOTPCREL",
+      "addend": -4,
+      "destination": "0x64e0fe0"
+    },
+    {
+      "offset": 60,
+      "symbol": ".data.rel.ro..Lanon.585bc921cf99ee3380d5caa8019c59e3.1",
+      "kind": "R_X86_64_PC32",
+      "addend": -4,
+      "destination": "0x63fdc68"
+    },
+    {
+      "offset": 72,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "kind": "R_X86_64_GOTPCREL",
+      "addend": -4,
+      "destination": "0x64df620"
+    },
+    {
+      "offset": 79,
+      "symbol": ".data.rel.ro..Lanon.585bc921cf99ee3380d5caa8019c59e3.2",
+      "kind": "R_X86_64_PC32",
+      "addend": -4,
+      "destination": "0x63fdc80"
+    },
+    {
+      "offset": 85,
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+      "kind": "R_X86_64_GOTPCREL",
+      "addend": -4,
+      "destination": "0x64df870"
+    }
+  ],
+  "placed_fde": "1800000064ee0000701589005900000000410e108302770e08410e10",
+  "placed_sha256": "be131836977ceb1a02f296cfff40e71654c16b97ce774faec0f4ebe8f2728456",
+  "placed_equal_bytes": 89
+}

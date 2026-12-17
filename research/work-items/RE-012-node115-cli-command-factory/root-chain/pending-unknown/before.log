@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+9f886f95e12d1e816e5fbcae2e2f818c300a8b31b9216c7c3bf028a1bbdaa161  lib.rs
+35134643390b087e63140a51ad84d4c3640784a4bf9efb1134c3f7d5e8910a0a  cli.rs
+55dd4b5dc5da96292c8b54d05f35b2bb35e6e7fbde1c44d18be90e221761f24c  root_chain.rs
+19b3b1d6a2104a195f412b514687349c5ff1ae80ffda25b4a9b8bb4b6eb837b5  libnode_runtime-832900fe0e6afc52.rlib
+a52f902f44b5cbb9b82ea95fd69d4c6c2ea3031691f1535076c38b4d96c43d21  libnet_utils-5fcb73b292d29edc.rlib
+c8e926f16112b013d635af7802cb09e950a1db8e34df5c7e914ac6896703aadd  libnode115_base-e9c6360930a3c852.rlib
+a32b5ac8ac82641243e5595d2cea40e0f15dfac5453471924d4534600c0ade80  libchrono-e9a8f211f4085ba9.rlib
+fa01d8e4c8502844bc213c8c2f486a0a1514287ac40f1419d3f69415e5d1127d  libnode115_startup_output-8a1238ec16579eb6.rlib
+058a7de624ccc1da0983598ef0ac5e3615db5ee8526c6bee6808e11681004b79  libnode115_cli_validators-a81247c5f45c42e3.rlib
+b6039a7c4108963438328e6f0256290c78ae608320b5710685295472f7026c96  libglobal_constants-f46c7c906b076ff6.rlib
+
+running 11 tests
+test attached_display_text_is_still_a_chain_value ... ok
+test chain_callbacks_precede_occurrence_limit ... ok
+test long_display_flags_use_the_name_before_the_first_equals ... ok
+test only_separate_long_names_reenter_the_root_option_scan ... FAILED
+test pending_chain_counts_the_next_chain_as_an_option ... ok
+test pending_chain_leaves_display_flags_at_the_root ... ok
+test pending_style_leaves_short_display_flags_with_the_child ... ok
+test recursive_results_precede_the_parent_callback ... ok
+test repeated_pending_chain_defers_to_child_and_display_actions ... ok
+test repeated_pending_chain_validates_only_supplied_values ... ok
+test unknown_long_name_after_pending_chain_stops_at_root ... FAILED
+
+failures:
+
+---- only_separate_long_names_reenter_the_root_option_scan stdout ----
+
+thread 'only_separate_long_names_reenter_the_root_option_scan' (853862) panicked at root_chain.rs:200:5:
+assertion `left == right` failed
+  left: Ok(Version)
+ right: Err(UnknownOption("--serve-info"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- unknown_long_name_after_pending_chain_stops_at_root stdout ----
+
+thread 'unknown_long_name_after_pending_chain_stops_at_root' (853869) panicked at root_chain.rs:178:13:
+assertion `left == right` failed: ["--chain", "--serve-info", "run-non-validator", "--help"]
+  left: Ok(CommandHelp(RunNonValidator))
+ right: Err(UnknownOption("--serve-info"))
+
+
+failures:
+    only_separate_long_names_reenter_the_root_option_scan
+    unknown_long_name_after_pending_chain_stops_at_root
+
+test result: FAILED. 9 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=101

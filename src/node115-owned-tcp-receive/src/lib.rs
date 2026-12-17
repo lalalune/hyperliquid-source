@@ -34,6 +34,7 @@ pub enum Outcome<E> {
 
 pub struct Receiver {
     plan: Plan,
+    maximum: u64,
     buffer: Option<Vec<u8>>,
     outer_completed: u64,
     chunk_end: u64,
@@ -55,6 +56,7 @@ impl Receiver {
         let chunk_end = next_chunk(plan.payload_len, 0).map_or(0, |(_, end)| end);
         Ok(Self {
             plan,
+            maximum,
             buffer: Some(buffer),
             outer_completed: 0,
             chunk_end,
@@ -135,5 +137,85 @@ impl Receiver {
                 Outcome::Progress
             }
         }
+    }
+}
+
+/// Logical reporting points shared by the RPC and listener frame readers.
+/// Counts exclude the five-byte header. Timing and formatting belong to the host.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Report {
+    Progress { read: u64, total: u64 },
+    Decoded { decoded: usize, wire: usize },
+}
+
+impl Receiver {
+    /// Like step, with the post-read operations of the frame poll included.
+    /// Pass node115_lz4_decode::decode as the decoder. The original admission
+    /// limit also bounds the decoded capacity. A decode error consumes the
+    /// frame. Complete always contains final bytes with no transform pending.
+    pub fn step_frame<E, D>(
+        &mut self,
+        event: Event<'_, E>,
+        decode: impl FnOnce(&[u8], u64) -> Result<Vec<u8>, D>,
+        mut report: impl FnMut(Report),
+    ) -> Result<Outcome<E>, D> {
+        let before = self.outer_completed;
+        let outcome = self.step(event);
+        if self.outer_completed != before
+            && self.outer_completed >= node115_tcp_frame_plan::CHUNK_BYTES
+        {
+            report(Report::Progress {
+                read: self.outer_completed,
+                total: u64::from(self.plan.payload_len),
+            });
+        }
+        match outcome {
+            Outcome::Complete {
+                payload,
+                decompress_after_read: true,
+            } => {
+                let decoded = decode(&payload, self.maximum)?;
+                report(Report::Decoded {
+                    decoded: decoded.len(),
+                    wire: payload.len(),
+                });
+                Ok(Outcome::Complete {
+                    payload: decoded,
+                    decompress_after_read: false,
+                })
+            }
+            other => Ok(other),
+        }
+    }
+}
+
+impl Receiver {
+    /// Complete one receive event with the codec timing handoff shared by
+    /// the RPC and listener polls. The clock supplies time since an arbitrary
+    /// fixed origin. Only a successful compressed decode reads it twice.
+    /// The recorder receives actual decoded length, wire length and seconds.
+    pub fn step_frame_timed<E, D>(
+        &mut self,
+        event: Event<'_, E>,
+        decode: impl FnOnce(&[u8], u64) -> Result<Vec<u8>, D>,
+        mut now: impl FnMut() -> std::time::Duration,
+        mut progress: impl FnMut(u64, u64),
+        record: impl FnOnce(usize, usize, f64),
+    ) -> Result<Outcome<E>, D> {
+        self.step_frame(
+            event,
+            |wire, maximum| {
+                let start = now();
+                let decoded = decode(wire, maximum)?;
+                let elapsed = now().saturating_sub(start);
+                record(decoded.len(), wire.len(), elapsed.as_secs_f64());
+                Ok(decoded)
+            },
+            |report| {
+                if let Report::Progress { read, total } = report {
+                    progress(read, total);
+                }
+            },
+        )
     }
 }

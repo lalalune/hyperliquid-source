@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "requirement": "RR-11",
+  "conclusion": "direct_container_startup_sufficient_no_visor_blocker",
+  "artifacts": {
+    "node_115": {
+      "path": "artifacts/node/115/hl-node",
+      "size": 105896032,
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "provenance_match": true
+    },
+    "captured_hl_visor": {
+      "path": "artifacts/visor/captured/hl-visor",
+      "size": 8305392,
+      "sha256": "89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31",
+      "provenance_match": true
+    },
+    "captured_hl_visor_asc": {
+      "path": "artifacts/visor/captured/hl-visor.asc",
+      "size": 228,
+      "sha256": "21c92eebdb66307ad4a41e4d38b78c7534ac21e2c1c62f6075bfb2645deb91ce",
+      "provenance_match": true
+    }
+  },
+  "node_115_visor_string_audit": {
+    "total_distinct_strings": 37,
+    "counts_by_category": {
+      "passive_state_publication": 2,
+      "optional_time_lock_alerter": 8,
+      "proprietary_distribution_schema": 26,
+      "benign_substring": 1,
+      "unclassified": 0
+    },
+    "unclassified_strings": [],
+    "runtime_startup_blockers": 0,
+    "passive_state_publication_matches": [
+      "CAextendLongTermStvisor_abci_statecertified_hashesx",
+      "et home public ipnode_disablernode save visor_abci_statevisor_abci_statesget_visor_stateinitial_nv_stream"
+    ],
+    "optional_time_lock_alerter_matches": [
+      "//hyperliquid_data/spawn_visor_time_lock_alerter",
+      "NOT_READY_FOR_USE/tmp/hl-visor-monitoring/tmp/publisher-visor-monitoringactive visor does ",
+      "cessfully verified time lock for active visorunexpected rpc response in query_abci_blocksincorrect rpc re",
+      "hsocially_verifiedquorum_verifiedstruct VisorTimeLock with 4 elementshscnamedOutcomeTemplateInstancequest",
+      "hsocially_verifiedquorum_verifiedstruct VisorTimeLock with 4 elementsnewtype variant",
+      "node/src/visor_time_lock.rs",
+      "o connect to, retrying from initial listvisor_time_lockpublisher_visor_time_lockvalidator-publisher/visor",
+      "ryFlatten polled after completionstruct VisorTimeLockFieldSet corrupted (this is a bug)tokio_spawn_foreve"
+    ]
+  },
+  "captured_hl_visor_static_role": {
+    "executed": false,
+    "markers_present": {
+      "visor.json": true,
+      "https://binaries.hyperliquid.xyz": true,
+      "https://binaries.hyperliquid-testnet.xyz": true,
+      "gpg --verify ": true,
+      "visor spawn child": true,
+      "load_visor_abci_state": true,
+      "visor_abci_state": true,
+      "/hl-node": true
+    },
+    "upstream_dockerfile_uses_visor_for_proprietary_download": true,
+    "upstream_dockerfile_markers": {
+      "HL_VISOR_URL": true,
+      "hl-visor": true,
+      "visor.json": true,
+      "gpg --verify": true,
+      "ENTRYPOINT [\"/home/hluser/hl-visor\"": true
+    }
+  },
+  "direct_container_startup": {
+    "dockerfile_path": "src/hl-node/Dockerfile",
+    "dockerfile_sha256": "fef5232d6aded603edd721907496455c181b17d385a3ba8b715fdd6760fb58eb",
+    "required_directives": {
+      "ENTRYPOINT [\"/usr/local/bin/hl-node\"]": true,
+      "STOPSIGNAL SIGKILL": true,
+      "HEALTHCHECK ": true,
+      "USER \"${USERNAME}\"": true,
+      "VOLUME [\"/home/hluser/hl/data\"]": true,
+      "GET /health HTTP/1.1": true
+    },
+    "forbidden_visor_directives": {
+      "hl-visor": false,
+      "visor.json": false,
+      "binaries.hyperliquid": false,
+      "gpg ": false,
+      "curl ": false
+    },
+    "readme_direct_startup_documented": true,
+    "docker_lifecycle_checks": {
+      "reproducible_binary_match": true,
+      "unprivileged_uid_10000": true,
+      "clean_shutdown_exit_0": true,
+      "sigkill_crash_restart_verified": true,
+      "corrupt_fail_closed_exit_4": true
+    },
+    "update_mechanism": "Immutable source-built Docker image rebuild and container redeploy against persistent /home/hluser/hl/data volume; zero proprietary auto-updater."
+  },
+  "linked_evidence": {
+    "research/work-items/RE-012-node115-visor-state-save-thread/README.md": {
+      "exists": true,
+      "sha256": "67d422646efccc6dde9051ad029cc8a9886197db15af03f8540dfb5719015c1a"
+    },
+    "research/work-items/RE-012-node115-visor-state-publication/README.md": {
+      "exists": true,
+      "sha256": "8d0d5f16e3e71825b04d50fa87189509a18b666da39d04b37842a043faa28265"
+    },
+    "research/work-items/RE-012-node115-process-signal-census/README.md": {
+      "exists": true,
+      "sha256": "f1257729a20d90e7d2c0f2e6a35766c22cd01bbc75dc6e27d2ab66491b85967b"
+    },
+    "research/work-items/RE-012-node115-process-signal-census/container.log": {
+      "exists": true,
+      "sha256": "d584d8057572cdddfbcc56ab185e22da0ca8068f9509f8daba724b373648646d"
+    },
+    "research/work-items/RE-012-i3929-hl-node-docker-delivery/README.md": {
+      "exists": true,
+      "sha256": "e1a4345ac7907eb101e7addafeb9d4af05bb79ee7491fa3213f0ca9889e1bb90"
+    },
+    "research/work-items/RE-012-i3929-hl-node-docker-delivery/container-acceptance.log": {
+      "exists": true,
+      "sha256": "5df32af3863652dc00091aa6914503def4df0be90e300e0c1768743a18aad54f"
+    },
+    "src/node-runtime/src/stream_msg/visor.rs": {
+      "exists": true,
+      "sha256": "5dce023c15a42c84bdb88242eca18c364685453f64b3c28afc5e99fb7dea5190"
+    }
+  }
+}

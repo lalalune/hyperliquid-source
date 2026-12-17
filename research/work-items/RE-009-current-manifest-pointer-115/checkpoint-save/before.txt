@@ -1,0 +1,10 @@
+error[E0432]: unresolved import `node115_db::rocks_db::current::write_checkpoint_current`
+ --> tests/checkpoint_current.rs:1:55
+  |
+1 | use node115_db::rocks_db::current::{current_manifest, write_checkpoint_current};
+  |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^ no `write_checkpoint_current` in `rocks_db::current`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node115-db` (test "checkpoint_current") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+exit=101

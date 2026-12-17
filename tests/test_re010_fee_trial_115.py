@@ -496,6 +496,16 @@ class SyntheticPrecedenceControls(unittest.TestCase):
         self.assertEqual(self.gate(prior_date=0, adjusted_14=0), ('panic14', None))
         self.assertEqual(self.gate(prior_date=1, adjusted_90=11, now_date=10, adjusted_14=0), ('word', 0x14c))
 
+    def test_calendar_zero_is_the_dword_not_the_wider_word(self):
+        # The date helpers hand back dwords (signed32/date_fast_path read
+        # them so): a zero dword in a wider word is still the zero result,
+        # and a prior date whose dword is zero is no prior date.
+        self.assertEqual(self.gate(prior_date=1, adjusted_90=1 << 32), ('panic90', None))
+        self.assertEqual(self.gate(prior_date=0, adjusted_14=1 << 32), ('panic14', None))
+        self.assertEqual(self.gate(prior_date=1 << 32, adjusted_90=0), ('word', 0x1a2))
+        self.assertEqual(self.gate(prior_date=(1 << 32) + 1, adjusted_90=(1 << 32) + 11,
+                                   now_date=10), ('word', 0x14c))
+
     def test_no_improvement_and_success(self):
         self.assertEqual(self.gate(improves=False), ('word', 0x14b))
         self.assertEqual(self.gate(improves=True), ('word', 0x1a2))

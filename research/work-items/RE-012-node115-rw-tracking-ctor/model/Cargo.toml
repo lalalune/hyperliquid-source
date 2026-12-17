@@ -1,0 +1,11 @@
+[package]
+name = "model"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+boundary = { path = "../boundary" }
+parking_lot = "=0.12.3"
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4", default-features = false, features = ["allocator-api2"] }

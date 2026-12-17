@@ -1,0 +1,85 @@
+RE-007 #3916 node115 question template name, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-template/verify.py --write
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+RE-007-node115-risk-question-template: 1/1 complete FDEs relocation-qualified (0 raw-equal), 236 target bytes, 209 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-template/verify.py --rebuild --report
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+node115-risk-question-template-3c0c7c0 0x3c0c7c0..0x3c0c8ac status=relocation-qualified built=236 target=236
+  reloc +0x003c kind=2  addend=-4  built=00000000 target=b3ecbafc -> 0x7bb4b3 .rodata..Lanon.9577ebb0c14dc43e6c5a10aa33cfbbeb.1
+  reloc +0x0061 kind=2  addend=-4  built=00000000 target=8eecbafc -> 0x7bb4b3 .rodata..Lanon.9577ebb0c14dc43e6c5a10aa33cfbbeb.1
+  reloc +0x007d kind=4  addend=-4  built=00000000 target=afc50f00 -> 0x3d08df0 .text._ZN4core3ptr54drop_in_place$LT$risk_question_template..RiskError$GT$17hb8355edce19f23aeE
+  reloc +0x008e kind=9  addend=-4  built=00000000 target=462c8d02 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  reloc +0x0099 kind=9  addend=-4  built=00000000 target=232c8d02 -> 0x64df480 _rjem_malloc
+  reloc +0x00b4 kind=9  addend=-4  built=00000000 target=902c8d02 -> 0x64df508 memcpy
+  reloc +0x00e8 kind=9  addend=-4  built=00000000 target=ec2b8d02 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  bytes=236 raw_equal=209 relocation_field=28 non_relocation_differences=[]
+RE-007-node115-risk-question-template: 1/1 complete FDEs relocation-qualified (0 raw-equal), 236 target bytes, 209 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-question-template/cfi.sh
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+built FDE rows (pc ranges are section-relative)
+readelf: Error: 'work/risk-question-template-cfi/release/deps/risk_question_template-1b0c1005b60880b0.risk_question_template.5fc33d037dd5e078-cgu.0.rcgu.o
+work/risk-question-template-cfi/release/deps/risk_question_template-e11c7a57c611612c.risk_question_template.8b4d4cc8560ff1d8-cgu.0.rcgu.o': No such file
+target FDE rows
+001a9d98 000000000000003c 001a9d9c FDE cie=00000000 pc=0000000003c0c7c0..0000000003c0c8ac
+   LOC           CFA      rbx   r12   r14   r15   ra    
+0000000003c0c7c0 rsp+8    u     u     u     u     c-8   
+0000000003c0c7c2 rsp+16   u     u     u     u     c-8   
+0000000003c0c7c4 rsp+24   u     u     u     u     c-8   
+0000000003c0c7c6 rsp+32   u     u     u     u     c-8   
+0000000003c0c7c7 rsp+40   u     u     u     u     c-8   
+0000000003c0c7cb rsp+160  c-40  c-32  c-24  c-16  c-8   
+0000000003c0c813 rsp+40   c-40  c-32  c-24  c-16  c-8   
+0000000003c0c814 rsp+32   c-40  c-32  c-24  c-16  c-8   
+0000000003c0c816 rsp+24   c-40  c-32  c-24  c-16  c-8   
+0000000003c0c818 rsp+16   c-40  c-32  c-24  c-16  c-8   
+0000000003c0c81a rsp+8    c-40  c-32  c-24  c-16  c-8   
+0000000003c0c81b rsp+160  c-40  c-32  c-24  c-16  c-8   
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-template/callers.py 0x3c0c7c0
+0x3c0c7c0 call/jmp rel32 sites 0 []
+0x3c0c7c0 R_X86_64_RELATIVE pointers 1 ['00000000064e7dd0']
+0x3c0c7c0 indirect call/jmp [rip] via 0x64e7dd0 3 [('0x2c5b059', '0x2c59960', 8544), ('0x55d1589', '0x55cfe90', 8544), ('0x55d36e9', '0x55d1ff0', 8544)]
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-question-template/Cargo.toml --offline --locked -q
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-template/negatives.py
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+a) no 0x78 filler variant: built 239 B, target 236 B: extent mismatch (not qualified)
+b) system allocator, no LTO, cgu=1: built 253 B, target 236 B: extent mismatch (not qualified)
+negative variants rejected: 2/2
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-question-template/cfi.sh | python3 research/work-items/RE-007-node115-risk-question-template/cfi_compare.py
+exit 0

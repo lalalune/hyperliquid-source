@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "total_bytes": 1274,
+  "non_reloc_bytes": 1154,
+  "non_reloc_diffs": 0,
+  "one_bit_controls_rejected": 1154,
+  "records": [
+    {
+      "id": "node115-fees-daily-fee-sweep-live-54c6a10",
+      "label": "Exchange<AuxLive>::daily_fee_sweep (0x54c6a10)",
+      "component": "fees",
+      "target": "node115",
+      "start": 88893968,
+      "end": 88894605,
+      "size": 637,
+      "family": "DailyFeeSweep",
+      "symbol": "daily_fee_sweep_live",
+      "target_body_sha256": "bbb7ee881e30e7e26f4e2f4eec5361c541d42264099f1129c9c8632f3d9efb22",
+      "source_offset": 0,
+      "source_body_sha256": "bcb51b39fd5205ae02b5317c59b33f2d1d4f74f11d9d74a11dcdebd9d38dab91",
+      "source": {
+        "path": "research/work-items/RE-004-node115-daily-fee-sweep-twins/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 637,
+        "body_sha256": "bcb51b39fd5205ae02b5317c59b33f2d1d4f74f11d9d74a11dcdebd9d38dab91"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C lto=thin -C overflow-checks=true -C codegen-units=16 clean-room rebuild (0 external deps)",
+      "evidence": "research/work-items/RE-004-node115-daily-fee-sweep-twins/records.json",
+      "relocations": [
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df480"
+        },
+        {
+          "offset": 113,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e5078"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x4543c0"
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x929d7c"
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x54e03e0"
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x5630000"
+        },
+        {
+          "offset": 410,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df4a0"
+        },
+        {
+          "offset": 475,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x5185480"
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x58dd1e0"
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x593be40"
+        },
+        {
+          "offset": 581,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df498"
+        },
+        {
+          "offset": 594,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x56265a0"
+        },
+        {
+          "offset": 602,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df4c0"
+        },
+        {
+          "offset": 625,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df4a0"
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x63f0a50"
+        }
+      ],
+      "relocation_count": 15,
+      "masked_bytes": 60,
+      "raw_equal_bytes": 583,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fees-daily-fee-sweep-noop-54c6c90",
+      "label": "Exchange<AuxNoop>::daily_fee_sweep (0x54c6c90)",
+      "component": "fees",
+      "target": "node115",
+      "start": 88894608,
+      "end": 88895245,
+      "size": 637,
+      "family": "DailyFeeSweep",
+      "symbol": "daily_fee_sweep_noop",
+      "target_body_sha256": "30233fbeb8590a172d648744dee1b45edddee846a9c46659f67e20f81861f6ac",
+      "source_offset": 637,
+      "source_body_sha256": "920607defb79a231fd2b4f9ac6248c430fc4c549b7d9afe869b5d630277eef11",
+      "source": {
+        "path": "research/work-items/RE-004-node115-daily-fee-sweep-twins/bodies.bin",
+        "encoding": "binary",
+        "offset": 637,
+        "length": 637,
+        "body_sha256": "920607defb79a231fd2b4f9ac6248c430fc4c549b7d9afe869b5d630277eef11"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C lto=thin -C overflow-checks=true -C codegen-units=16 clean-room rebuild (0 external deps)",
+      "evidence": "research/work-items/RE-004-node115-daily-fee-sweep-twins/records.json",
+      "relocations": [
+        {
+          "offset": 88,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df480"
+        },
+        {
+          "offset": 113,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e5078"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x4543c0"
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x929d7c"
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x54df920"
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x5630000"
+        },
+        {
+          "offset": 410,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df4a0"
+        },
+        {
+          "offset": 475,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x5185200"
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x58ddbc0"
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x593cad0"
+        },
+        {
+          "offset": 581,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df498"
+        },
+        {
+          "offset": 594,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x56265a0"
+        },
+        {
+          "offset": 602,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df4c0"
+        },
+        {
+          "offset": 625,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df4a0"
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x63f0a50"
+        }
+      ],
+      "relocation_count": 15,
+      "masked_bytes": 60,
+      "raw_equal_bytes": 583,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

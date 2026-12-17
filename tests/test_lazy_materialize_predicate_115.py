@@ -5,6 +5,7 @@ __main__ runner below (pytest is not installed on this VM).
 """
 
 import json
+import runpy
 import sys
 import unittest
 from pathlib import Path
@@ -173,6 +174,50 @@ class PredicateTests(unittest.TestCase):
             subject.lazy_materialize_predicate(
                 {}, e, lambda o, x: (0, big)), 1)
         self.assertEqual((e["f80"], e["fa0"]), (11, 55))
+
+    def test_compare_precedes_attempt_store(self):
+        # Observe the comparison without changing the byte value or result.
+        class Status(int):
+            def __and__(self, mask):
+                return Status(int(self) & mask)
+
+            def __ne__(self, other):
+                observations.append(e["flag"])
+                return int(self) != other
+
+        for byte in (0, 255):
+            e, observations = elt(), []
+            subject.lazy_materialize_predicate({}, e, lambda o, x: (Status(byte), result()))
+            self.assertEqual(observations, [0])
+            self.assertEqual(e["flag"], 1)
+
+    def test_all_status_bytes_mark_one_attempt(self):
+        for byte in range(256):
+            e, errors, calls = elt(), [], []
+
+            def oracle(obj, element):
+                calls.append(element["flag"])
+                return byte, result()
+
+            run = subject.lazy_materialize_predicate
+            self.assertEqual(run({}, e, oracle, errors), int(byte == 0))
+            self.assertEqual(e["flag"], 1)
+            self.assertEqual(run({}, e, oracle, errors), 0)
+            self.assertEqual(calls, [0])
+            self.assertEqual([err["status"] for err in errors], [byte] if byte else [])
+
+    def test_status_gate_rejects_reordering_and_wrong_record(self):
+        check = runpy.run_path(str(PACKET / "verify.py"))["check_status_order"]
+        attempt = json.loads((PACKET / "records.json").read_text())["semantics"]["attempt_arm"]
+        compare = bytes.fromhex("807c241000")
+        store = bytes.fromhex("c683b500000001")
+        branch = bytes.fromhex("757e")
+        check(compare + store + branch, attempt["flag_write"])
+        for bad in (store + compare + branch, compare + store + b"\x74\x7e"):
+            with self.assertRaisesRegex(AssertionError, "status compare"):
+                check(bad, attempt["flag_write"])
+        with self.assertRaisesRegex(AssertionError, "flag_write"):
+            check(compare + store + branch, "flag set before the status byte is read")
 
     def test_packet_records(self):
         records = json.loads((PACKET / "records.json").read_text())

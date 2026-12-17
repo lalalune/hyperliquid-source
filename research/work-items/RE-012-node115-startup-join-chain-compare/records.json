@@ -1,0 +1,837 @@
+{
+ "builder": {
+  "box": [
+   {
+    "at": "0x3c13670",
+    "insn": "0x3c13670 call qword ptr [rip + 0x28cbe0a]",
+    "meaning": "allocate the result box",
+    "slot": "0x64df480",
+    "target": "0x6355830"
+   },
+   {
+    "at": "0x3c13670",
+    "meaning": "box size = the frame size",
+    "reg": "rdi",
+    "role": "call argument",
+    "use_insn": "0x3c13670 call qword ptr [rip + 0x28cbe0a]",
+    "values": [
+     "imm 0x42c8"
+    ]
+   },
+   {
+    "at": "0x3c13679",
+    "insn": "0x3c13679 je 0x3c136ad",
+    "meaning": "a null box goes to the allocation-failure call and ud2"
+   },
+   {
+    "at": "0x3c13689",
+    "callee": "memcpy (GLOB_DAT 0x64df508)",
+    "insn": "0x3c13689 call qword ptr [rip + 0x28cbe79]",
+    "meaning": "copy the frame into the box"
+   },
+   {
+    "at": "0x3c13689",
+    "meaning": "destination = the new box",
+    "reg": "rdi",
+    "role": "call argument",
+    "use_insn": "0x3c13689 call qword ptr [rip + 0x28cbe79]",
+    "values": [
+     "ret 0x3c13670"
+    ]
+   },
+   {
+    "at": "0x3c13689",
+    "meaning": "source = the materializer output",
+    "reg": "rsi",
+    "role": "call argument",
+    "use_insn": "0x3c13689 call qword ptr [rip + 0x28cbe79]",
+    "values": [
+     "SP+0x0"
+    ]
+   },
+   {
+    "at": "0x3c13689",
+    "meaning": "length = the whole frame, which covers the head",
+    "reg": "rdx",
+    "role": "call argument",
+    "use_insn": "0x3c13689 call qword ptr [rip + 0x28cbe79]",
+    "values": [
+     "imm 0x42c8"
+    ]
+   },
+   {
+    "meaning": "the copied head was last written by the materializer call",
+    "slot": "rsp+0x0/0xba0",
+    "use": "0x3c13689",
+    "writers": [
+     "call 0x3c13665 slot 0x64e9630 via rdi+0x0"
+    ]
+   },
+   {
+    "dominator": "0x3c13689 call qword ptr [rip + 0x28cbe79]",
+    "meaning": "the box is filled before every return",
+    "of": "0x3c136ac ret"
+   },
+   {
+    "calls": [
+     "0x3c13699 call qword ptr [rip + 0x28cbe01]"
+    ],
+    "from": "0x3c1368f",
+    "meaning": "nothing writes memory between the copy and the return",
+    "memory_stores": 0,
+    "to": "0x3c136ac"
+   },
+   {
+    "at": "0x3c13699",
+    "insn": "0x3c13699 call qword ptr [rip + 0x28cbe01]",
+    "meaning": "free the input box",
+    "slot": "0x64df4a0",
+    "target": "0x635de30"
+   },
+   {
+    "at": "0x3c13699",
+    "meaning": "freed pointer = the builder input, not the box",
+    "reg": "rdi",
+    "role": "call argument",
+    "use_insn": "0x3c13699 call qword ptr [rip + 0x28cbe01]",
+    "values": [
+     "O+0x0"
+    ]
+   },
+   {
+    "at": "0x3c13699",
+    "meaning": "freed size",
+    "reg": "rsi",
+    "role": "call argument",
+    "use_insn": "0x3c13699 call qword ptr [rip + 0x28cbe01]",
+    "values": [
+     "imm 0x27a8"
+    ]
+   },
+   {
+    "at": "0x3c136ac",
+    "insn": "0x3c136ac ret",
+    "meaning": "the builder returns the box",
+    "reg": "rax",
+    "values": [
+     "ret 0x3c13670"
+    ]
+   }
+  ],
+  "fde": [
+   "0x3c13610",
+   "0x3c136ed"
+  ],
+  "frame": {
+   "frame_bytes": "0x42c8",
+   "function": "0x3c13610",
+   "meaning": "two pushes, four probed pages, 0x2c8 more; the body runs at one rsp",
+   "rsp_writers": [
+    "0x3c13610 push r14",
+    "0x3c13612 push rbx",
+    "0x3c13613 sub rsp, 0x1000",
+    "0x3c13622 sub rsp, 0x1000",
+    "0x3c13631 sub rsp, 0x1000",
+    "0x3c13640 sub rsp, 0x1000",
+    "0x3c1364f sub rsp, 0x2c8",
+    "0x3c136a2 add rsp, 0x42c8",
+    "0x3c136a9 pop rbx",
+    "0x3c136aa pop r14",
+    "0x3c136ac ret"
+   ]
+  },
+  "instructions": 51,
+  "materialize": [
+   {
+    "at": "0x3c13665",
+    "insn": "0x3c13665 call qword ptr [rip + 0x28d5fc5]",
+    "meaning": "the builder calls the materializer",
+    "slot": "0x64e9630",
+    "target": "0x3c2e860"
+   },
+   {
+    "at": "0x3c13665",
+    "meaning": "materializer output = the builder frame at rsp",
+    "reg": "rdi",
+    "role": "call argument",
+    "use_insn": "0x3c13665 call qword ptr [rip + 0x28d5fc5]",
+    "values": [
+     "SP+0x0"
+    ]
+   },
+   {
+    "at": "0x3c13665",
+    "meaning": "materializer input = the builder input (rdi at entry)",
+    "reg": "rsi",
+    "role": "call argument",
+    "use_insn": "0x3c13665 call qword ptr [rip + 0x28d5fc5]",
+    "values": [
+     "O+0x0"
+    ]
+   },
+   {
+    "meaning": "the input head is unchanged from entry to the call",
+    "range": "O+0x0/0xba0",
+    "reaches": "function entry",
+    "use": "0x3c13665",
+    "writers": []
+   }
+  ],
+  "normal_flow": 39
+ },
+ "call_site": [
+  {
+   "at": "0x2ad9fcc",
+   "insn": "0x2ad9fcc call qword ptr [rip + 0x3a0d3b6]",
+   "meaning": "the startup poll calls the join helper",
+   "slot": "0x64e7388",
+   "target": "0x56467d0"
+  },
+  {
+   "defs": [
+    "0x2ad9ec1 movzx ecx, byte ptr [rbx + 0x959]"
+   ],
+   "meaning": "fourth argument",
+   "reg": "rcx",
+   "role": "call argument",
+   "use": "0x2ad9fcc",
+   "use_insn": "0x2ad9fcc call qword ptr [rip + 0x3a0d3b6]"
+  },
+  {
+   "at": "0x2ad9ec1",
+   "insn": "0x2ad9ec1 movzx ecx, byte ptr [rbx + 0x959]",
+   "meaning": "the argument byte is F+0x959",
+   "reads": "F+0x959/0x1"
+  },
+  {
+   "calls_passed_under_A2": [
+    "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+    "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488",
+    "call 0x2ad8dc1 direct 0x452aab0 via rdi+0x528",
+    "call 0x2ad8ec7 direct 0x2bacad0 via rdi+0x548",
+    "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448",
+    "call 0x2ad8fcb direct 0x25d3e50 via rdi+0x5b0",
+    "call 0x2ad9143 direct 0x5c842e0 via rcx+0x948",
+    "call 0x2ad9231 slot 0x64df6e8 via rdi+0x630",
+    "call 0x2ad9269 direct 0x2a0e110 via rdx+0x630,rsi+0x608",
+    "call 0x2ad9452 direct 0x2b788e0 via rsi+0x6f0",
+    "call 0x2ad949e direct 0x2aaa0e0 via rdi+0x740",
+    "call 0x2ad94c2 direct 0x2aa8ca0 via rdi+0x778",
+    "call 0x2ad9a4d direct 0x2a98450 via rdi+0x648",
+    "call 0x2ad9a87 direct 0x2abad80 via rdi+0x608",
+    "call 0x2ad9ab9 direct 0x2ac6d10 via rdi+0x5c8",
+    "call 0x2ad9e93 direct 0x25d3e50 via rsi+0x548",
+    "call 0x2adb3bb direct 0x2a98450 via rdi+0x648",
+    "call 0x2adb3f2 direct 0x2abad80 via rdi+0x608",
+    "call 0x2adbd48 direct 0x2a0e680 via rcx+0x6a0,rsi+0x648"
+   ],
+   "construction_value_reaches": false,
+   "field": "F+0x959/0x1",
+   "last_writers": [
+    "store 0x2ad8679 [0x959/1] <- cl"
+   ],
+   "meaning": "F+0x959 at the join window = the local GossipConfigInner.chain store",
+   "read": "0x2ad9ec1"
+  }
+ ],
+ "corruption_controls": [
+  {
+   "mutation": "r15 takes edx (the height) instead of ecx",
+   "patch": "d7",
+   "rejected": "reaching r15 at 0x5646ba8 (compared register = fourth argument): ['0x56467e9 mov r15d, edx'] roots []",
+   "va": "0x56467eb"
+  },
+  {
+   "mutation": "the chain byte also feeds r12",
+   "patch": "4d89fc",
+   "rejected": "uses of the r15 definition at 0x56467e9 (the argument byte is read once, by the compare, and nowhere else): ['0x56467ec mov r12, r15', '0x5646ba8 cmp byte ptr [rax + 0xb9a], r15b']",
+   "va": "0x56467ec"
+  },
+  {
+   "mutation": "compare reads +0xb9b",
+   "patch": "9b",
+   "rejected": "instruction at 0x5646ba8 (the only compare of the chain argument): 0x5646ba8 cmp byte ptr [rax + 0xb9b], r15b",
+   "va": "0x5646bab"
+  },
+  {
+   "mutation": "mismatch writes tag 0x44",
+   "patch": "44",
+   "rejected": "instruction at 0x5646c37 (result tag 0x43, the only predecessor is the jne): 0x5646c37 mov byte ptr [r13], 0x44",
+   "va": "0x5646c3b"
+  },
+  {
+   "mutation": "builder input from packet +0x20",
+   "patch": "20",
+   "rejected": "reaching r12 at 0x5646b9f (input = packet +0x18): ['0x5646881 mov r12, qword ptr [rax + 0x20]'] roots []",
+   "va": "0x5646884"
+  },
+  {
+   "mutation": "builder slot moved",
+   "patch": "f0",
+   "rejected": "call at 0x5646ba2 (state builder): 0x5646ba2 call qword ptr [rip + 0xea07f0]",
+   "va": "0x5646ba4"
+  },
+  {
+   "mutation": "poll passes F+0x95a",
+   "patch": "5a",
+   "rejected": "reaching rcx at 0x2ad9fcc (fourth argument): ['0x2ad9ec1 movzx ecx, byte ptr [rbx + 0x95a]'] roots []",
+   "va": "0x2ad9ec4"
+  },
+  {
+   "mutation": "thread main stores the body output at packet +0x18",
+   "patch": "18",
+   "rejected": "store base at 0x2dd6988 (packet +0x10 via closure +0x20): 0x2dd6988 movups xmmword ptr [r12 + 0x18], xmm0",
+   "va": "0x2dd698d"
+  },
+  {
+   "mutation": "closure +0x20 takes rcx",
+   "patch": "4c",
+   "rejected": "frame slot rsp+0x70/0x8 at 0x2d472dc (closure +0x20 slot): ['store 0x2d47251 [0x70/8] <- rcx'] roots []",
+   "va": "0x2d47253"
+  },
+  {
+   "mutation": "the builder calls slot 0x64e9638",
+   "patch": "cd",
+   "rejected": "call at 0x3c13665 (the builder calls the materializer): 0x3c13665 call qword ptr [rip + 0x28d5fcd]",
+   "va": "0x3c13667"
+  },
+  {
+   "mutation": "the materializer input comes from rcx",
+   "patch": "ce",
+   "rejected": "value of rsi at 0x3c13665 (materializer input = the builder input (rdi at entry)): None",
+   "va": "0x3c13664"
+  },
+  {
+   "mutation": "the builder stores into its input first",
+   "patch": "488917",
+   "rejected": "object O+0x0/0xba0 at 0x3c13665 (the input head is unchanged from entry to the call): ['store 0x3c13656 [0x0/8] <- rdx'] roots ['0x3c13610']",
+   "va": "0x3c13656"
+  },
+  {
+   "mutation": "the box copies the input instead of the frame",
+   "patch": "de",
+   "rejected": "value of rsi at 0x3c13689 (source = the materializer output): ['O+0x0']",
+   "va": "0x3c1367d"
+  },
+  {
+   "mutation": "the box copy is 0xb90 bytes",
+   "patch": "900b",
+   "rejected": "value of rdx at 0x3c13689 (length = the whole frame, which covers the head): ['imm 0xb90']",
+   "va": "0x3c1367f"
+  },
+  {
+   "mutation": "the builder returns its input",
+   "patch": "4889d8",
+   "rejected": "rax at 0x3c136ac (the builder returns the box): ['O+0x0']",
+   "va": "0x3c1369f"
+  },
+  {
+   "mutation": "a push in the body moves rsp",
+   "patch": "5290",
+   "rejected": "frame of 0x3c13610 (two pushes, four probed pages, 0x2c8 more; the body runs at one rsp): rsp writers ['0x3c13610 push r14', '0x3c13612 push rbx', '0x3c13613 sub rsp, 0x1000', '0x3c13622 sub rsp, 0x1000', '0x3c13631 sub rsp, 0x1000', '0x3c13640 sub rsp, 0x1000', '0x3c1364f sub rsp, 0x2c8', '0x3c13697 push rdx', '0x3c136a2 add rsp, 0x42c8', '0x3c136a9 pop rbx', '0x3c136aa pop r14', '0x3c136ac ret']",
+   "va": "0x3c13697"
+  },
+  {
+   "mutation": "the prologue reserves 0x8 fewer bytes than the epilogue releases",
+   "patch": "c0",
+   "rejected": "frame of 0x3c13610 (two pushes, four probed pages, 0x2c8 more; the body runs at one rsp): sub 0x42c0 add 0x42c8",
+   "va": "0x3c13652"
+  },
+  {
+   "mutation": "the head copy is 0xb90 bytes",
+   "patch": "90",
+   "rejected": "value of rdx at 0x3c2f00a (length 0xba0): ['imm 0xb90']",
+   "va": "0x3c2f000"
+  },
+  {
+   "mutation": "the head copy writes through rbp",
+   "patch": "ef",
+   "rejected": "value of rdi at 0x3c2f00a (destination = output +0): ['F+0x21c8']",
+   "va": "0x3c2f006"
+  },
+  {
+   "mutation": "the head copy reads through r15",
+   "patch": "fe",
+   "rejected": "value of rsi at 0x3c2f00a (source = input +0): ['F+0x23e8']",
+   "va": "0x3c2f009"
+  },
+  {
+   "mutation": "the materializer stores into its input head",
+   "patch": "48894e0890",
+   "rejected": "object F+0x0/0xba0 at 0x3c2f00a (the input head is unchanged from entry to the copy): ['store 0x3c2e89e [0x8/8] <- rcx'] roots ['0x3c2e860']",
+   "va": "0x3c2e89e"
+  },
+  {
+   "mutation": "the materializer prologue reserves 0x8 more bytes",
+   "patch": "90",
+   "rejected": "frame of 0x3c2e860 (six pushes, three probed pages, 0xc88 more; one body rsp): sub 0x3c90 add 0x3c88",
+   "va": "0x3c2e89a"
+  }
+ ],
+ "engine": {
+  "path": "research/work-items/RE-012-node115-startup-join-input-sources/verify.py",
+  "sha256": "12fb39c4d0aeec7f4e9de28d6f9cb6e1f3f48ebf9867a8ca949675e118cadf07"
+ },
+ "join_helper": {
+  "compare": [
+   {
+    "at": "0x5646ba8",
+    "insn": "0x5646ba8 cmp byte ptr [rax + 0xb9a], r15b",
+    "meaning": "the only compare of the chain argument"
+   },
+   {
+    "defs": [
+     "0x56467e9 mov r15d, ecx"
+    ],
+    "meaning": "compared register = fourth argument",
+    "reg": "r15",
+    "role": "register operand",
+    "use": "0x5646ba8",
+    "use_insn": "0x5646ba8 cmp byte ptr [rax + 0xb9a], r15b"
+   },
+   {
+    "defs": [],
+    "meaning": "ecx arrives from the caller",
+    "reg": "rcx",
+    "role": "register operand",
+    "source": "function entry",
+    "use": "0x56467e9",
+    "use_insn": "0x56467e9 mov r15d, ecx"
+   },
+   {
+    "definition": "0x56467e9 mov r15d, ecx",
+    "meaning": "the argument byte is read once, by the compare, and nowhere else",
+    "reg": "r15",
+    "uses": [
+     "0x5646ba8 cmp byte ptr [rax + 0xb9a], r15b"
+    ]
+   },
+   {
+    "at": "0x5646ba8",
+    "meaning": "compared memory byte = +0xb9a of the builder result",
+    "reg": "rax",
+    "role": "address base",
+    "use_insn": "0x5646ba8 cmp byte ptr [rax + 0xb9a], r15b",
+    "values": [
+     "ret 0x5646ba2"
+    ]
+   },
+   {
+    "at": "0x5646ba2",
+    "insn": "0x5646ba2 call qword ptr [rip + 0xea07f8]",
+    "meaning": "state builder",
+    "slot": "0x64e73a0",
+    "target": "0x3c13610"
+   },
+   {
+    "defs": [
+     "0x5646b9f mov rdi, r12"
+    ],
+    "meaning": "builder input",
+    "reg": "rdi",
+    "role": "call argument",
+    "use": "0x5646ba2",
+    "use_insn": "0x5646ba2 call qword ptr [rip + 0xea07f8]"
+   },
+   {
+    "defs": [
+     "0x5646881 mov r12, qword ptr [rax + 0x18]"
+    ],
+    "meaning": "input = packet +0x18",
+    "reg": "r12",
+    "role": "register operand",
+    "use": "0x5646b9f",
+    "use_insn": "0x5646b9f mov rdi, r12"
+   },
+   {
+    "defs": [
+     "0x5646857 mov rax, qword ptr [rsp + 0x38]"
+    ],
+    "meaning": "packet = [rsp+0x38]",
+    "reg": "rax",
+    "role": "address base",
+    "use": "0x5646881",
+    "use_insn": "0x5646881 mov r12, qword ptr [rax + 0x18]"
+   },
+   {
+    "meaning": "[rsp+0x38] = handle word 1",
+    "slot": "rsp+0x38/0x8",
+    "use": "0x5646857",
+    "writers": [
+     "store 0x56467fd [0x30/16] <- xmm0"
+    ]
+   },
+   {
+    "defs": [
+     "0x56467fa movups xmm0, xmmword ptr [rsi]"
+    ],
+    "meaning": "handle words 0 and 1",
+    "reg": "xmm0",
+    "role": "stored value",
+    "use": "0x56467fd",
+    "use_insn": "0x56467fd movaps xmmword ptr [rsp + 0x30], xmm0"
+   },
+   {
+    "defs": [],
+    "meaning": "rsi is the join-handle argument",
+    "reg": "rsi",
+    "role": "address base",
+    "source": "function entry",
+    "use": "0x56467fa",
+    "use_insn": "0x56467fa movups xmm0, xmmword ptr [rsi]"
+   }
+  ],
+  "exit": [
+   {
+    "at": "0x5646baf",
+    "insn": "0x5646baf mov r12, qword ptr [rsp + 0x18]",
+    "meaning": "between compare and branch: no flag write"
+   },
+   {
+    "at": "0x5646bb4",
+    "insn": "0x5646bb4 mov rbp, r14",
+    "meaning": "between compare and branch: no flag write"
+   },
+   {
+    "at": "0x5646bb7",
+    "insn": "0x5646bb7 jne 0x5646c37",
+    "meaning": "byte differs"
+   },
+   {
+    "at": "0x5646c37",
+    "insn": "0x5646c37 mov byte ptr [r13], 0x43",
+    "meaning": "result tag 0x43, the only predecessor is the jne"
+   },
+   {
+    "defs": [
+     "0x56467ef mov r13, rdi"
+    ],
+    "meaning": "through the output pointer",
+    "reg": "r13",
+    "role": "store base +0x0",
+    "use": "0x5646c37",
+    "use_insn": "0x5646c37 mov byte ptr [r13], 0x43"
+   },
+   {
+    "defs": [],
+    "meaning": "rdi is the output argument",
+    "reg": "rdi",
+    "role": "register operand",
+    "source": "function entry",
+    "use": "0x56467ef",
+    "use_insn": "0x56467ef mov r13, rdi"
+   },
+   {
+    "at": "0x5646bb9",
+    "insn": "0x5646bb9 lea rdi, [rsp + 0x80]",
+    "meaning": "equal: falls through to the digest step"
+   }
+  ],
+  "fde": [
+   "0x56467d0",
+   "0x56471a8"
+  ],
+  "instructions": 530
+ },
+ "materializer": {
+  "fde": [
+   "0x3c2e860",
+   "0x3c2f45b"
+  ],
+  "frame": {
+   "frame_bytes": "0x3c88",
+   "function": "0x3c2e860",
+   "meaning": "six pushes, three probed pages, 0xc88 more; one body rsp",
+   "rsp_writers": [
+    "0x3c2e860 push rbp",
+    "0x3c2e861 push r15",
+    "0x3c2e863 push r14",
+    "0x3c2e865 push r13",
+    "0x3c2e867 push r12",
+    "0x3c2e869 push rbx",
+    "0x3c2e86a sub rsp, 0x1000",
+    "0x3c2e879 sub rsp, 0x1000",
+    "0x3c2e888 sub rsp, 0x1000",
+    "0x3c2e897 sub rsp, 0xc88",
+    "0x3c2f2c3 add rsp, 0x3c88",
+    "0x3c2f2ca pop rbx",
+    "0x3c2f2cb pop r12",
+    "0x3c2f2cd pop r13",
+    "0x3c2f2cf pop r14",
+    "0x3c2f2d1 pop r15",
+    "0x3c2f2d3 pop rbp",
+    "0x3c2f2d4 ret"
+   ]
+  },
+  "head": [
+   {
+    "at": "0x3c2f00a",
+    "callee": "memcpy (GLOB_DAT 0x64df508)",
+    "insn": "0x3c2f00a call r13",
+    "meaning": "the head copy (memcpy through r13)"
+   },
+   {
+    "at": "0x3c2f00a",
+    "meaning": "destination = output +0",
+    "reg": "rdi",
+    "role": "call argument",
+    "use_insn": "0x3c2f00a call r13",
+    "values": [
+     "O+0x0"
+    ]
+   },
+   {
+    "at": "0x3c2f00a",
+    "meaning": "source = input +0",
+    "reg": "rsi",
+    "role": "call argument",
+    "use_insn": "0x3c2f00a call r13",
+    "values": [
+     "F+0x0"
+    ]
+   },
+   {
+    "at": "0x3c2f00a",
+    "meaning": "length 0xba0",
+    "reg": "rdx",
+    "role": "call argument",
+    "use_insn": "0x3c2f00a call r13",
+    "values": [
+     "imm 0xba0"
+    ]
+   },
+   {
+    "meaning": "the input head is unchanged from entry to the copy",
+    "range": "F+0x0/0xba0",
+    "reaches": "function entry",
+    "use": "0x3c2f00a",
+    "writers": []
+   },
+   {
+    "meaning": "at the return the output head was last written by the copy, on every path",
+    "range": "O+0x0/0xba0",
+    "use": "0x3c2f2d4",
+    "writers": [
+     "memcpy 0x3c2f00a dst+0x0 n 0xba0 src F+0x0"
+    ]
+   },
+   {
+    "all_store_and_memcpy_writers": [
+     "memcpy 0x3c2f00a dst+0x0 n 0xba0 src F+0x0"
+    ],
+    "meaning": "no other store or copy in the FDE writes the output head",
+    "range": "O+0x0/0xba0"
+   },
+   {
+    "all_store_and_memcpy_writers": [],
+    "meaning": "no store or copy in the FDE writes the input head",
+    "range": "F+0x0/0xba0"
+   },
+   {
+    "at": "0x3c2f2d4",
+    "insn": "0x3c2f2d4 ret",
+    "meaning": "the materializer returns its output pointer",
+    "reg": "rax",
+    "values": [
+     "O+0x0"
+    ]
+   }
+  ],
+  "instructions": 493,
+  "normal_flow": 422,
+  "unresolved_writes": 0
+ },
+ "spawn": [
+  {
+   "bytes": "bf78000000ff15d6827903",
+   "meaning": "allocate 0x78 bytes through slot 0x64df480: the packet",
+   "va": "0x2d4719f"
+  },
+  {
+   "meaning": "packet spill",
+   "slot": "rsp+0x10/0x8",
+   "use": "0x2d47394",
+   "writers": [
+    "store 0x2d47212 [0x10/8] <- rax"
+   ]
+  },
+  {
+   "at": "0x2d47212",
+   "meaning": "spilled packet = the 0x78-byte allocation",
+   "reg": "rax",
+   "role": "stored value",
+   "use_insn": "0x2d47212 mov qword ptr [rsp + 0x10], rax",
+   "values": [
+    "ret 0x2d471a4"
+   ]
+  },
+  {
+   "at": "0x2d4739c",
+   "insn": "0x2d4739c mov qword ptr [r14 + 8], rax",
+   "meaning": "handle word 1"
+  },
+  {
+   "at": "0x2d4739c",
+   "meaning": "handle word 1 = the packet",
+   "reg": "rax",
+   "role": "stored value",
+   "use_insn": "0x2d4739c mov qword ptr [r14 + 8], rax",
+   "values": [
+    "ret 0x2d471a4"
+   ]
+  },
+  {
+   "defs": [
+    "0x2d47394 mov rax, qword ptr [rsp + 0x10]"
+   ],
+   "meaning": "reloaded from the spill",
+   "reg": "rax",
+   "role": "stored value",
+   "use": "0x2d4739c",
+   "use_insn": "0x2d4739c mov qword ptr [r14 + 8], rax"
+  },
+  {
+   "defs": [
+    "0x2d46fae mov r14, rdi"
+   ],
+   "meaning": "through the output pointer",
+   "reg": "r14",
+   "role": "store base +0x8",
+   "use": "0x2d4739c",
+   "use_insn": "0x2d4739c mov qword ptr [r14 + 8], rax"
+  },
+  {
+   "meaning": "closure +0x20 slot",
+   "slot": "rsp+0x70/0x8",
+   "use": "0x2d472dc",
+   "writers": [
+    "store 0x2d47251 [0x70/8] <- rax"
+   ]
+  },
+  {
+   "at": "0x2d47251",
+   "meaning": "closure +0x20 = the packet",
+   "reg": "rax",
+   "role": "stored value",
+   "use_insn": "0x2d47251 mov qword ptr [rsp + 0x70], rax",
+   "values": [
+    "ret 0x2d471a4"
+   ]
+  },
+  {
+   "defs": [
+    "0x2d472dc movaps xmm2, xmmword ptr [rsp + 0x70]"
+   ],
+   "meaning": "closure box +0x20..+0x30",
+   "reg": "xmm2",
+   "role": "stored value",
+   "use": "0x2d472ed",
+   "use_insn": "0x2d472ed movups xmmword ptr [rax + 0x20], xmm2"
+  },
+  {
+   "defs": [
+    "0x2d472c3 call qword ptr [rip + 0x37981b7]"
+   ],
+   "meaning": "into the 0x40-byte closure box",
+   "reg": "rax",
+   "role": "store base +0x20",
+   "use": "0x2d472ed",
+   "use_insn": "0x2d472ed movups xmmword ptr [rax + 0x20], xmm2"
+  },
+  {
+   "bytes": "bf40000000ff15b7817903",
+   "meaning": "the closure box is a 0x40-byte allocation",
+   "va": "0x2d472be"
+  }
+ ],
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "thread_main": [
+  {
+   "defs": [
+    "0x2dd6972 mov r12, qword ptr [rbx + 0x20]"
+   ],
+   "meaning": "packet +0x10 via closure +0x20",
+   "reg": "r12",
+   "role": "store base +0x10",
+   "use": "0x2dd6988",
+   "use_insn": "0x2dd6988 movups xmmword ptr [r12 + 0x10], xmm0"
+  },
+  {
+   "at": "0x2dd6972",
+   "meaning": "rbx = the closure",
+   "reg": "rbx",
+   "role": "address base",
+   "use_insn": "0x2dd6972 mov r12, qword ptr [rbx + 0x20]",
+   "values": [
+    "O+0x0"
+   ]
+  },
+  {
+   "defs": [
+    "0x2dd6984 movaps xmm0, xmmword ptr [rsp]"
+   ],
+   "meaning": "packet +0x10..+0x20 = [rsp]",
+   "reg": "xmm0",
+   "role": "stored value",
+   "use": "0x2dd6988",
+   "use_insn": "0x2dd6988 movups xmmword ptr [r12 + 0x10], xmm0"
+  },
+  {
+   "meaning": "[rsp]",
+   "slot": "rsp+0x0/0x10",
+   "use": "0x2dd6984",
+   "writers": [
+    "store 0x2dd6921 [0x0/16] <- xmm0"
+   ]
+  },
+  {
+   "defs": [
+    "0x2dd6919 movaps xmm0, xmmword ptr [rsp + 0x90]"
+   ],
+   "meaning": "[rsp] = body output +0..+0x10",
+   "reg": "xmm0",
+   "role": "stored value",
+   "use": "0x2dd6921",
+   "use_insn": "0x2dd6921 movaps xmmword ptr [rsp], xmm0"
+  },
+  {
+   "meaning": "written by the body call",
+   "slot": "rsp+0x90/0x10",
+   "use": "0x2dd6919",
+   "writers": [
+    "call 0x2dd6913 slot 0x64e86b0 via rdi+0x90,rsi+0x70"
+   ]
+  },
+  {
+   "at": "0x2dd6913",
+   "meaning": "body output buffer",
+   "reg": "rdi",
+   "role": "call argument",
+   "use_insn": "0x2dd6913 call qword ptr [rip + 0x3711d97]",
+   "values": [
+    "SP+0x90"
+   ]
+  },
+  {
+   "at": "0x2dd6913",
+   "insn": "0x2dd6913 call qword ptr [rip + 0x3711d97]",
+   "meaning": "thread body",
+   "slot": "0x64e86b0",
+   "target": "0x4d99190"
+  },
+  {
+   "bytes": "807c2430097509b044488b4c2438",
+   "meaning": "body: decoder tag 9 -> output tag 0x44 with the decoder value",
+   "va": "0x4d991da"
+  },
+  {
+   "bytes": "b038488b5310498956580f1003410f11464841880649894e08",
+   "meaning": "body: output +0 = tag, +8 = value, +0x48..+0x60 = the vector",
+   "va": "0x4d99231"
+  }
+ ]
+}

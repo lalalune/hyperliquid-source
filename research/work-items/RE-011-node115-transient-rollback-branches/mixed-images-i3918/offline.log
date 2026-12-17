@@ -1,0 +1,58 @@
+slot handoff including seeded entry identical
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+00722008 0000000000000050 0038b8e0 FDE cie=0039672c pc=0000000005be16e0..0000000005be1b1b 452c6765cbaaea9be111a621435e2f23de2dfa6855530e5f88e8a87b2d234fbb
+0072205c 0000000000000050 0038b934 FDE cie=0039672c pc=0000000005be3400..0000000005be3b49 4a8b4fea6a81a6f5df1b3d20db194fe346694ff6f59cea63c9a1663069e2202a
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005be19f2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166a3e>:
+ 5be19f2:	42 0f 10 44 3a c0                               	movups xmm0,XMMWORD PTR [rdx+r15*1-0x40]
+ 5be19f8:	4c 29 ea                                        	sub    rdx,r13
+ 5be19fb:	41 0f 11 44 09 c0                               	movups XMMWORD PTR [r9+rcx*1-0x40],xmm0
+ 5be1a01:	f3 0f 6f 42 d0                                  	movdqu xmm0,XMMWORD PTR [rdx-0x30]
+ 5be1a06:	0f 10 4a e0                                     	movups xmm1,XMMWORD PTR [rdx-0x20]
+ 5be1a0a:	0f 10 52 f0                                     	movups xmm2,XMMWORD PTR [rdx-0x10]
+ 5be1a0e:	0f 11 56 f0                                     	movups XMMWORD PTR [rsi-0x10],xmm2
+ 5be1a12:	0f 11 4e e0                                     	movups XMMWORD PTR [rsi-0x20],xmm1
+ 5be1a16:	f3 0f 7f 46 d0                                  	movdqu XMMWORD PTR [rsi-0x30],xmm0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005be39f6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x164a3a>:
+ 5be39f6:	48 89 e7                                        	mov    rdi,rsp
+ 5be39f9:	48 8d 44 24 60                                  	lea    rax,[rsp+0x60]
+ 5be39fe:	48 8d 8c 24 90 00 00 00                         	lea    rcx,[rsp+0x90]
+ 5be3a06:	48 89 d6                                        	mov    rsi,rdx
+ 5be3a09:	48 89 c2                                        	mov    rdx,rax
+ 5be3a0c:	e8 2f f9 ff ff                                  	call   5be3340 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1650f0>
+ 5be3a11:	eb d1                                           	jmp    5be39e4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x164a4c>
+ 5be3a13:	48 8b 74 24 08                                  	mov    rsi,QWORD PTR [rsp+0x8]
+ 5be3a18:	48 83 c6 d8                                     	add    rsi,0xffffffffffffffd8
+ 5be3a1c:	48 89 e7                                        	mov    rdi,rsp
+ 5be3a1f:	48 8d 94 24 90 00 00 00                         	lea    rdx,[rsp+0x90]
+ 5be3a27:	48 8d 4c 24 30                                  	lea    rcx,[rsp+0x30]
+ 5be3a2c:	e8 9f e5 ff ff                                  	call   5be1fd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166460>
+0x5be37c8 e8a3e6ffff 0x5be1e70
+0x5be3a0c e82ff9ffff 0x5be3340
+0x5be3a2c e89fe5ffff 0x5be1fd0
+calls=2496 outer_growth=6 moved_rows=73 allocations=262 releases=197 retries=52
+rejected next.rows[pos] = *row; => next.rows[pos] = *row; next.rows[pos][56] ^= 1;
+rejected self.outer.erase_at(i, state.seeds, record, slots); => let _ = slots;
+rejected if slots.control != sentinel { => if slots.control != sentinel && result.is_ok() {
+rejected next.rows[pos] = *row; => next.rows[pos] = *row; next.rows[pos][24] ^= 1;
+calls=2496 outer_growth=6 moved_rows=73 allocations=262 releases=197 retries=52
+rejected next.rows[pos] = *row; => next.rows[pos] = *row; next.rows[pos][56] ^= 1;
+rejected self.outer.erase_at(i, state.seeds, record, slots); => let _ = slots;
+rejected if slots.control != sentinel { => if slots.control != sentinel && result.is_ok() {
+rejected next.rows[pos] = *row; => next.rows[pos] = *row; next.rows[pos][24] ^= 1;

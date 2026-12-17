@@ -1,0 +1,10 @@
+[package]
+name = "hl_i3929_tr_lib"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["rt", "rt-multi-thread", "sync", "time"] }
+rayon = "=1.10.0"
+rayon-core = "=1.12.1"
+crossbeam-deque = "=0.8.5"

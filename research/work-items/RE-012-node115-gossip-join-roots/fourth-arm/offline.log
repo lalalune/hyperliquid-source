@@ -1,0 +1,32 @@
+RE-012 #3927 Linux x86-64 #115 | bash research/work-items/RE-012-node115-gossip-join-roots/fourth-arm/check.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Ubuntu LLVM version 18.1.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+poll[0] 0x2adce92 caller[3] 0x2b421e6
+128 branch combinations passed (synthetic helper returns)
+('0x0', '0x0', '0x0') [] 0x2add8cc 0x8000000000000003
+('0x1', '0x1', '0x0') ['0x2adceef'] 0x2add8cc 0x8000000000000003
+('0x1', '0x0', '0x8000000000000000') ['0x2adceef', '0x2add106'] 0x2add8cc 0x8000000000000003
+('0x1', '0x0', '0x0') ['0x2adceef', '0x2add106'] 0x2add8e6 continue
+rejected 0x2adcedc jne 2add148
+rejected 0x2adcef9 jne 2add0e5
+rejected 0x2add11d je 2add8e6
+rejected 0x2add16a add r14,0x1
+rejected 0x2adcef7 test al,0xff
+rejected 0x2add110 movabs rax,0x8000100000000000
+00000000064479d0  0000000000000008 R_X86_64_RELATIVE                         605925
+00000000064479e0  0000000000000008 R_X86_64_RELATIVE                         44ac48
+00000000064e0950  0000000000000008 R_X86_64_RELATIVE                         1500d20
+00000000064e73a0  0000000000000008 R_X86_64_RELATIVE                         3c13610
+00000000064e74d0  0000000000000008 R_X86_64_RELATIVE                         5644fd0
+ 2adcedc: 0f 84 66 02 00 00            	je	0x2add148 <.text+0x16c3e48>
+ 2adcef9: 0f 84 e6 01 00 00            	je	0x2add0e5 <.text+0x16c3de5>
+ 2adcf07: e9 3c 02 00 00               	jmp	0x2add148 <.text+0x16c3e48>
+ 2add11d: 0f 85 c3 07 00 00            	jne	0x2add8e6 <.text+0x16c45e6>
+ 2add175: e9 52 07 00 00               	jmp	0x2add8cc <.text+0x16c45cc>
+ 2b421ef: e9 b4 00 00 00               	jmp	0x2b422a8 <.text+0x1728fa8>
+ 25d49ad: 0f 85 da 00 00 00            	jne	0x25d4a8d <.text+0x11bb78d>
+ 25d49d3: 74 cb                        	je	0x25d49a0 <.text+0x11bb6a0>
+LLVM 8/8 edges passed

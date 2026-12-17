@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c18260..0x3c18389
+{'bytes': 297, 'raw_equal_bytes': 282, 'relocation_bytes': 16, 'non_relocation_bytes': 281, 'equal_non_relocation_bytes': 281, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [24, 25, 26, 27, 60, 61, 62, 63, 68, 69, 70, 71, 101, 102, 103], 'non_relocation_difference_offsets': []}
+Two identical objects, 297 single-byte mutations rejected
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (work/fees/cargo/debug/deps/node115_fees-d3ff50914479084c)
+
+running 3 tests
+test cached_state::tests::absent_and_uninitialized_fall_back_but_cached_no_trial_keeps_scale ... ok
+test cached_state::tests::both_exemptions_override_cached_rates_and_trial ... ok
+test cached_state::tests::tracker_and_return_offsets ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/fees/cargo/debug/deps/integration-8614032c8ad0b1fd)
+
+running 11 tests
+test fee_tiers_staking_referral_spot_and_builder_fees ... ok
+test fresh_referrer_code_starts_with_zero_bucket_quota ... ok
+test fee_credit_borrow_hooks_and_zero_semantics_match_node115 ... ok
+test fill_fee_scaling_and_settlement_pipeline_match_0x44896f0 ... ok
+test schedule_monotonicity_and_microcrate_interop ... ok
+test volume_fold_and_open_order_cap_match_node115 ... ok
+test fee_tracker_closure_zero_fee_state_referrer_reward_and_code_registration ... ok
+test fee_credit_distribution_matches_node115_worked_examples ... ok
+test fee_trial_referral_claim_and_builder_cap_match_node115 ... ok
+test protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115 ... ok
+test fee_x100_scaler_and_credit_mode_match_0x46a6860_and_0x3c10000 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scaled_batch.rs (work/fees/cargo/debug/deps/scaled_batch-819121a2a53d0a33)
+
+running 1 test
+test scaled_batch_return_and_carries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_fees
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+..
+----------------------------------------------------------------------
+Ran 2 tests in 9.176s
+
+OK

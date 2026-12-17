@@ -1,0 +1,89 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--target=x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1",
+    "-Crelocation-model=pie",
+    "--crate-type=rlib",
+    "--emit=obj",
+    "-o",
+    "dispatch.o",
+    "probe.rs"
+  ],
+  "source_sha256": "76a426040816f640a871c21ab38f09a404f51577a52162a2af8a2fa02da0ab95",
+  "object_sha256": "38b27ecdbe7a6511b6816e878e1c6f35f97ddd385d72c3376a82329afe1fbb45",
+  "caller": {
+    "start": 93717392,
+    "call": 93718405,
+    "sha256": "7f5366a30b1e17f1a98aa88d8fd47ce68500c1bd541b1e26a80169a6c3d4276e"
+  },
+  "records": [
+    {
+      "name": "Consensus TC parallel producer dispatch (0x564b510)",
+      "start": 90486032,
+      "end": 90486244,
+      "bounds": "Complete #115 FDE called at 0x5960785 and whole Rust dispatch section, two opaque backend calls",
+      "source_symbol": "_ZN5probe11tc_dispatch8dispatch17h58504729bbf75816E",
+      "source_offset": 0,
+      "source_body_sha256": "514b55d8a6b613069c43a3cc799201afc01607004b61b0e2e0abaa3b79c299c0",
+      "source_length": 212,
+      "target_body_sha256": "e12eb706472a5fac329ab99e975c679c1760e08429bb9158610ba16a98579afc",
+      "prediction_sha256": "e12eb706472a5fac329ab99e975c679c1760e08429bb9158610ba16a98579afc",
+      "comparison": {
+        "bytes": 212,
+        "raw_equal_bytes": 206,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 204,
+        "equal_non_relocation_bytes": 204,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          166,
+          167,
+          168,
+          196,
+          197,
+          198
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 166,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "role": "join",
+          "symbol": "_ZN62_$LT$probe..Observe$u20$as$u20$probe..tc_dispatch..Backend$GT$4join17hd02a6dd4a972b27aE",
+          "site": 90486197,
+          "destination": 95077056,
+          "end": 95078036,
+          "target_body_sha256": "74004ef5fe9bb4eaefe5c94994849ebafea43d613058a0fe3664d619668622f2"
+        },
+        {
+          "role": "flat",
+          "symbol": "_ZN62_$LT$probe..Observe$u20$as$u20$probe..tc_dispatch..Backend$GT$4flat17h805b09b74c070840E",
+          "site": 90486227,
+          "destination": 95673824,
+          "end": 95674121,
+          "target_body_sha256": "a9ac12f965600f0ef83bb87f386687b65e721155e5b6b0717def779c93522c1b"
+        }
+      ]
+    }
+  ]
+}

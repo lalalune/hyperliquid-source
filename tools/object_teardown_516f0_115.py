@@ -22,7 +22,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a capacity/pointer field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -45,51 +45,135 @@ class Node:
         self.next = nxt
 
 
-def _free_string(ops, string):
-    if string.is_heap:
-        ops.append(("delete", _qword("pointer", string.pointer),
-                    (_qword("capacity", string.capacity) + 1) & MASK64))
+def _read_string(name, string):
+    """Snapshot one string member; return its delete op or None.
+
+    The shape is read exactly: a plain String whose is_heap flag is a
+    plain bool. A heap string's pointer and capacity are qwords. A
+    short string's pointer and capacity are never read by the
+    routine, so they stay unread here too.
+    """
+    if type(string) is not String:
+        raise ValueError("%s is not a String: %r" % (name, string))
+    is_heap = string.is_heap
+    if type(is_heap) is not bool:
+        raise ValueError("%s.is_heap is not a bool: %r" % (name, is_heap))
+    if not is_heap:
+        return None
+    pointer = _qword(name + ".pointer", string.pointer)
+    size = (_qword(name + ".capacity", string.capacity) + 1) & MASK64
+    return ("delete", pointer, size)
 
 
-def _free_buffer(ops, buf):
+def _read_buffer(name, buf):
+    """Snapshot one (begin, end) buffer; return its delete op or None.
+
+    The buffer must be a plain 2-tuple. A null begin (None, or a
+    begin that reads as null at qword width) frees nothing and the
+    end load is skipped, so end stays unread on that arm.
+    """
+    if type(buf) is not tuple or len(buf) != 2:
+        raise ValueError("%s is not a (begin, end) tuple: %r" % (name, buf))
     begin, end = buf
     if begin is None:
-        return
-    begin = _qword("begin", begin)
+        return None
+    begin = _qword(name + ".begin", begin)
     if begin == 0:
-        return  # reads as null: the end load is skipped
-    end = _qword("end", end)
-    ops.append(("delete", begin, (end - begin) & MASK64))
+        return None  # reads as null: the end load is skipped
+    end = _qword(name + ".end", end)
+    return ("delete", begin, (end - begin) & MASK64)
+
+
+def _members(name, mapping, required):
+    """Read the required members of a plain dict under plain-str keys.
+
+    Extra members are never read and stay unread.
+    """
+    if type(mapping) is not dict:
+        raise ValueError("%s is not a plain dict: %r" % (name, mapping))
+    for key in mapping:
+        if key in required and type(key) is not str:
+            raise ValueError(
+                "%s key is not a plain str: %r" % (name, key))
+    members = {}
+    for key in required:
+        if key not in mapping:
+            raise ValueError("%s is missing %r" % (name, key))
+        members[key] = mapping[key]
+    return members
+
+
+def _read_elements(name, elements, string_keys, ops):
+    """Snapshot one element/record vector, appending delete ops."""
+    if type(elements) is not list:
+        raise ValueError("%s is not a plain list: %r" % (name, elements))
+    for index, element in enumerate(elements):
+        label = "%s[%d]" % (name, index)
+        members = _members(label, element, string_keys)
+        for key in string_keys:
+            op = _read_string(label + "." + key, members[key])
+            if op is not None:
+                ops.append(op)
+
+
+def _read_chain(name, node, ops):
+    """Snapshot the +0xa8 list exactly, appending ops in native order.
+
+    Every node must be a plain Node with a qword pointer token,
+    visited exactly once (no sharing, no cycles); field_18 is passed
+    to the callee as-is, pinned by call shape only.
+    """
+    seen = set()
+    while node is not None:
+        if type(node) is not Node:
+            raise ValueError("%s node is not a Node: %r" % (name, node))
+        if id(node) in seen:
+            raise ValueError("%s chain revisits a node: %r" % (name, node))
+        seen.add(id(node))
+        pointer = _qword(name + ".pointer", node.pointer)
+        field_18 = node.field_18
+        nxt = node.next
+        ops.append(("teardown_call", field_18))
+        ops.append(("delete", pointer, 0x30))
+        node = nxt
+
+
+_REQUIRED = ("str_160", "str_138", "buf_110", "buf_f8", "elems_e0",
+             "buf_e0", "records_c8", "buf_c8", "list_a8", "elems_80",
+             "buf_80", "str_28", "str_08")
 
 
 def object_teardown(obj):
-    """Run the ten phases of 0x5d516f0 over obj; return the op list."""
+    """Run the ten phases of 0x5d516f0 over obj; return the op list.
+
+    The object must be a plain dict carrying every member the routine
+    reads under a plain-str key; extra members are never read and
+    stay unread. Every shape is read exactly while the op list is
+    built, so a malformed member is refused with ValueError and no
+    partial op list escapes.
+    """
+    members = _members("obj", obj, _REQUIRED)
     ops = []
-    _free_string(ops, obj["str_160"])
-    _free_string(ops, obj["str_138"])
-    _free_buffer(ops, obj["buf_110"])
-    _free_buffer(ops, obj["buf_f8"])
-    for elem in obj["elems_e0"]:
-        _free_string(ops, elem["str_38"])
-        _free_string(ops, elem["str_18"])
-    _free_buffer(ops, obj["buf_e0"])
-    for rec in obj["records_c8"]:
-        _free_string(ops, rec["str_100"])
-        _free_string(ops, rec["str_e0"])
-        _free_string(ops, rec["str_50"])
-        _free_string(ops, rec["str_30"])
-    _free_buffer(ops, obj["buf_c8"])
-    node = obj["list_a8"]
-    while node is not None:
-        ops.append(("teardown_call", node.field_18))
-        nxt = node.next
-        ops.append(("delete", _qword("pointer", node.pointer), 0x30))
-        node = nxt
-    for elem in obj["elems_80"]:
-        _free_string(ops, elem["str_08"])
-    _free_buffer(ops, obj["buf_80"])
-    _free_string(ops, obj["str_28"])
-    _free_string(ops, obj["str_08"])
+
+    def add(op):
+        if op is not None:
+            ops.append(op)
+
+    add(_read_string("str_160", members["str_160"]))
+    add(_read_string("str_138", members["str_138"]))
+    add(_read_buffer("buf_110", members["buf_110"]))
+    add(_read_buffer("buf_f8", members["buf_f8"]))
+    _read_elements("elems_e0", members["elems_e0"],
+                   ("str_38", "str_18"), ops)
+    add(_read_buffer("buf_e0", members["buf_e0"]))
+    _read_elements("records_c8", members["records_c8"],
+                   ("str_100", "str_e0", "str_50", "str_30"), ops)
+    add(_read_buffer("buf_c8", members["buf_c8"]))
+    _read_chain("list_a8", members["list_a8"], ops)
+    _read_elements("elems_80", members["elems_80"], ("str_08",), ops)
+    add(_read_buffer("buf_80", members["buf_80"]))
+    add(_read_string("str_28", members["str_28"]))
+    add(_read_string("str_08", members["str_08"]))
     return ops
 
 

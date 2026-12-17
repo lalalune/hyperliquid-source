@@ -1,0 +1,157 @@
+$ python3 research/work-items/RE-010-i3929-schedule-cancel/check.py
+26 anchors match, and each rejects a changed byte
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test trades
+
+running 92 tests
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... ok
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... ok
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::a_batch_weighs_as_much_as_its_rows ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test delegation::tests::a_local_chain_has_no_list_of_addresses ... ok
+test delegation::tests::a_validator_keeps_its_own_stake_for_a_year ... ok
+test delegation::tests::stake_moves_to_a_validator_and_back_after_the_lock ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test epochs::tests::a_retired_signer_is_forgotten_in_a_later_epoch ... ok
+test epochs::tests::a_state_without_a_period_stays_as_it_is ... ok
+test delegation::tests::validators_can_be_unknown_or_closed ... ok
+test epochs::tests::the_epoch_is_200_rounds_behind_after_2000 ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test epochs::tests::rows_are_stored_in_order ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test epochs::tests::a_row_is_due_after_each_period ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test leverage::tests::a_stored_leverage_is_not_zero ... ok
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... ok
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... ok
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... ok
+test block_actions::tests::a_scheduled_cancel_of_other_orders_refuses_the_block ... ok
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... ok
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test modify::tests::links_and_builder_fees_refuse_the_block ... ok
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... ok
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... ok
+test perp_ledger::builder::tests::address_width_precedes_hex_decoding ... ok
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... ok
+test modify::tests::an_order_that_cannot_be_replaced_stays ... ok
+test modify::tests::with_a_the_new_order_needs_no_old_one ... ok
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... ok
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test perp_ledger::builder::tests::preserves_order_repeated_recipients_and_full_words ... ok
+test perp_ledger::builder::tests::omission_and_null_differ_from_present_empty ... ok
+test schedule_cancel::tests::stored_times_are_valid ... ok
+test signers::tests::a_local_chain_has_no_list ... ok
+test perp_ledger::builder::tests::rejects_ambiguous_incomplete_or_out_of_range_input ... ok
+test signers::tests::a_signer_leaves_the_jail_once_in_five_minutes ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test perp_ledger::builder::tests::positional_children_still_require_both_share_fields ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test signers::tests::the_row_of_the_epoch_says_who_is_a_signer ... ok
+test signers::tests::actions_decode_with_one_text_for_each_time ... ok
+test trades::tests::a_new_bucket_clears_the_recent_interest_and_stops_at_open_positions ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test signers::tests::validators_of_the_chain_cannot_be_voted_into_jail ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test signers::tests::three_validators_of_the_chain_send_a_signer_to_jail ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test trades::tests::a_stored_position_is_not_empty ... ok
+test trades::tests::a_fill_moves_cash_positions_fees_and_volume ... ok
+test trades::tests::a_maker_that_cannot_trade_is_removed ... ok
+test trades::tests::a_taker_trades_as_much_as_its_margin_allows ... ok
+test trades::tests::an_isolated_position_holds_no_cash ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... ok
+test trades::tests::an_isolated_position_has_a_balance_of_its_own ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... ok
+test validators::tests::a_local_chain_has_no_lists ... ok
+test validators::tests::a_changed_profile_reaches_the_delegations_and_retires_the_signer ... ok
+test validators::tests::a_registration_stands_when_its_stake_is_refused ... ok
+test validators::tests::a_registration_makes_a_validator_with_stake_of_its_own ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test trades::tests::orders_with_more_than_a_size_refuse_the_block ... ok
+test validators::tests::one_address_of_the_chain_waits_for_the_jail_of_another ... ok
+test validators::tests::registrations_are_refused_with_the_tags_of_node_115 ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test validators::tests::only_addresses_of_the_chain_may_have_a_private_ip ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test trades::tests::what_is_left_of_an_order_rests_or_not ... ok
+test trades::tests::trades_keep_the_cash_of_all_accounts ... ok
+test trades::tests::state_that_no_trade_touches_stays ... ok
+test modify::tests::rows_run_in_order_after_a_check_of_all ... ok
+test trades::tests::closing_a_position_removes_its_reduce_only_orders ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+
+test result: ok. 92 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+
+running 4 tests
+test a_closed_position_with_trigger_orders_refuses_the_block ... ok
+test a_block_that_needs_missing_state_changes_nothing ... ok
+test a_scheduled_cancel_is_the_same_after_a_restart ... ok
+test trades_are_the_same_with_restarts_between_blocks ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+# Deliberate faults in the source, each undone after its run
+FAULT: schedule_cancel.rs (entry.fired_count, deadline -> (0, deadline
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test schedule_cancel::tests::stored_times_are_valid ... FAILED
+FAULT: schedule_cancel.rs Entry { fired_count, deadline });
+    } -> Entry { fired_count, deadline: None });
+    }
+test a_scheduled_cancel_is_the_same_after_a_restart ... FAILED
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test schedule_cancel::tests::stored_times_are_valid ... FAILED
+FAULT: schedule_cancel.rs .ok_or("a deadline out of range"); -> .or(Moment::new(days, 0, 0)).ok_or("a deadline out of range");
+test schedule_cancel::tests::stored_times_are_valid ... FAILED
+FAULT: schedule_cancel.rs if books.iter().any(|(_, book)| book.open_order_count(&user) != 0) { -> if false {
+test block_actions::tests::a_scheduled_cancel_of_other_orders_refuses_the_block ... FAILED
+FAULT: schedule_cancel.rs order.parent_oid.is_some() || order.peer_oid.is_some() || !order.child_oids.is_empty() -> false
+test block_actions::tests::a_scheduled_cancel_of_other_orders_refuses_the_block ... FAILED
+FAULT: schedule_cancel.rs .filter(|order| order.user == user) -> (removed)
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... FAILED
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... FAILED
+FAULT: schedule_cancel.rs if previous_ms / DAY_MS < now_ms / DAY_MS { -> if false {
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... FAILED
+FAULT: schedule_cancel.rs if previous_ms / DAY_MS < now_ms / DAY_MS { -> if true {
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... FAILED
+FAULT: schedule_cancel.rs refused => Err(refused.native_tag()) -> _ => Err(0x11b)
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... FAILED
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... FAILED
+FAULT: block_actions.rs if new_bucket { -> if true {
+test a_scheduled_cancel_is_the_same_after_a_restart ... FAILED
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... FAILED
+FAULT: block_actions.rs if new_bucket { -> if false {
+test a_scheduled_cancel_is_the_same_after_a_restart ... FAILED
+test block_actions::tests::a_scheduled_cancel_of_other_orders_refuses_the_block ... FAILED
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... FAILED
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... FAILED
+FAULT: block_actions.rs if ledgers.perps.trading.is_some() && ledgers.begin_block.bucket_millis != 0 => -> if ledgers.perps.trading.is_some() =>
+test a_scheduled_cancel_is_the_same_after_a_restart ... FAILED
+FAULT: block_actions.rs if ledgers.perps.trading.is_some() && ledgers.begin_block.bucket_millis != 0 => -> if ledgers.begin_block.bucket_millis != 0 =>
+test a_scheduled_cancel_is_the_same_after_a_restart ... FAILED
+FAULT: block_actions.rs return true;
+    };
+    for paid -> return false;
+    };
+    for paid
+test a_scheduled_cancel_is_the_same_after_a_restart ... FAILED
+test block_actions::tests::a_scheduled_cancel_of_other_orders_refuses_the_block ... FAILED
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... FAILED
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... FAILED
+14 of 14 faults fail a test

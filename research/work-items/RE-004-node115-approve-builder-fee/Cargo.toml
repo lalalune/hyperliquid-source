@@ -1,0 +1,25 @@
+[package]
+name = "approve_builder_fee"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[dependencies]
+indexmap = "=2.10.0"
+tikv-jemallocator = "=0.6.0"
+[patch.crates-io]
+cc = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+find-msvc-tools = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+libc = { path = "../../../src/net-utils/vendor/libc-0.2.191" }
+shlex = { path = "../../../src/node115-consensus/vendor/shlex-2.0.1" }
+equivalent = { path = "../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
+hashbrown = { path = "../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+indexmap = { path = "../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+tikv-jemallocator = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 64
+[workspace]

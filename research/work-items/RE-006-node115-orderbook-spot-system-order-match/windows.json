@@ -1,0 +1,839 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-006-node115-orderbook-spot-system-order-match",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "profile": "rustc +1.95.0 --edition=2021; lib_<pool>.rs: --crate-type=lib -C opt-level=3 -C overflow-checks=yes -C codegen-units=256 -C save-temps (one codegen unit per module, crate-local ThinLTO; pool \"pie\" adds -C relocation-model=pie); bodies are the post-ThinLTO *.rcgu.o function sections; pool \"jem\": lib_jem.rs --crate-type=rlib -C opt-level=3 -C overflow-checks=yes -C embed-bitcode=yes -C relocation-model=pie -C codegen-units=256, then a bin with -C lto=thin -C save-temps --emit=obj,link (jemalloc-shaped global allocator shim, unresolved externs ignored); bodies are the post-ThinLTO ob_jem object",
+ "window_prefix": "node115-re006-obsysord-",
+ "summary": {
+  "windows": 3,
+  "bytes": 4620,
+  "raw_equal_bytes": 4192,
+  "unique_bodies": 2,
+  "bodies_bin_bytes": 3080,
+  "bodies_bin_sha256": "c6d218f41c0662e5ab7d0ba0de1071f198f8a5473308478dc3afa3f622413678"
+ },
+ "windows": [
+  {
+   "id": "node115-re006-obsysord-2bedf20",
+   "label": "place_m2::system_spot_order (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 46063392,
+   "end": 46064932,
+   "target_body_sha256": "d74a98f018fb874d9663c66e614e9b7fdce4bc9c8e3ce09ae98efc3caf6741f4",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-spot-system-order-match/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "5a7ce6c8b53bcf624e5c101df5d02c103996b0e33718f77eca387e14d12c8ea5"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-spot-system-order-match/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-spot-system-order-match/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-obsysord-54c8bf0",
+   "label": "place_m::system_spot_order (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 88902640,
+   "end": 88904180,
+   "target_body_sha256": "34c573bb39c159f4f4d6be18631701c1eb6caaea2ae18247224d165df044a9b9",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-spot-system-order-match/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "5a7ce6c8b53bcf624e5c101df5d02c103996b0e33718f77eca387e14d12c8ea5"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-spot-system-order-match/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-spot-system-order-match/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-obsysord-54c9200",
+   "label": "place_l::system_spot_order (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 88904192,
+   "end": 88905732,
+   "target_body_sha256": "bad3d137dfccad002a43922d0b79efc7b16d1f1fdf00310b7b2ab331dc5d7dfb",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-spot-system-order-match/bodies.bin",
+    "encoding": "binary",
+    "offset": 1540,
+    "body_sha256": "8351d34a547d9ede293b9b5949fe66e348bfb68261cebc27dc9cf7eea64e669f"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-spot-system-order-match/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-spot-system-order-match/windows.json",
+    "pointer": [
+     "relocations",
+     2
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 42,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 81,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 90,
+    "width": 4,
+    "kind": 2,
+    "addend": 76
+   },
+   {
+    "offset": 125,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 287,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 372,
+    "width": 4,
+    "kind": 2,
+    "addend": 20
+   },
+   {
+    "offset": 395,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 726,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 886,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 916,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1014,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1041,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1048,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1113,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1120,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1134,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1214,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1256,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1281,
+    "width": 4,
+    "kind": 2,
+    "addend": 76
+   },
+   {
+    "offset": 1288,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1295,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1314,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1326,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1332,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1341,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1372,
+    "width": 4,
+    "kind": 2,
+    "addend": 20
+   },
+   {
+    "offset": 1379,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1386,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1405,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1425,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1458,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1466,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1479,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1487,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1493,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1509,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1522,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1530,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1536,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 42,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 81,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 90,
+    "width": 4,
+    "kind": 2,
+    "addend": 76
+   },
+   {
+    "offset": 125,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 287,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 372,
+    "width": 4,
+    "kind": 2,
+    "addend": 20
+   },
+   {
+    "offset": 395,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 726,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 886,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 916,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1014,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1041,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1048,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1113,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1120,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1134,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1214,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1256,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1281,
+    "width": 4,
+    "kind": 2,
+    "addend": 76
+   },
+   {
+    "offset": 1288,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1295,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1314,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1326,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1332,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1341,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1372,
+    "width": 4,
+    "kind": 2,
+    "addend": 20
+   },
+   {
+    "offset": 1379,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1386,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1405,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1425,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1458,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1466,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1479,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1487,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1493,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1509,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1522,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1530,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1536,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 42,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 81,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 90,
+    "width": 4,
+    "kind": 2,
+    "addend": 76
+   },
+   {
+    "offset": 125,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 287,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 372,
+    "width": 4,
+    "kind": 2,
+    "addend": 20
+   },
+   {
+    "offset": 395,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 726,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 886,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 916,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1014,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1041,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1048,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1113,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1120,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1134,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1214,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1256,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1281,
+    "width": 4,
+    "kind": 2,
+    "addend": 76
+   },
+   {
+    "offset": 1288,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1295,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1314,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1326,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1332,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1341,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1372,
+    "width": 4,
+    "kind": 2,
+    "addend": 20
+   },
+   {
+    "offset": 1379,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1386,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1405,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1425,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1458,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1466,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1479,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1487,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1493,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 1509,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1522,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1530,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1536,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ]
+ ],
+ "records": [
+  {
+   "id": "node115-re006-obsysord-2bedf20",
+   "compiled_symbol": "_ZN6ob_jem8place_m229ob_system_spot_order_t2bedf2017h05ae048e23ec035fE",
+   "pool": "jem",
+   "bytes": 1540,
+   "raw_equal_bytes": 1388,
+   "relocation_bytes": 156,
+   "non_relocation_difference_offsets": [],
+   "attribution_lead": "orderbook:l1/src/books.rs:19:47"
+  },
+  {
+   "id": "node115-re006-obsysord-54c8bf0",
+   "compiled_symbol": "_ZN6ob_jem7place_m29ob_system_spot_order_t54c8bf017h880416e68382c684E",
+   "pool": "jem",
+   "bytes": 1540,
+   "raw_equal_bytes": 1402,
+   "relocation_bytes": 156,
+   "non_relocation_difference_offsets": [],
+   "attribution_lead": "orderbook:l1/src/books.rs:19:47"
+  },
+  {
+   "id": "node115-re006-obsysord-54c9200",
+   "compiled_symbol": "_ZN6ob_jem7place_l29ob_system_spot_order_t54c920017h61f3433b27ed65c7E",
+   "pool": "jem",
+   "bytes": 1540,
+   "raw_equal_bytes": 1402,
+   "relocation_bytes": 156,
+   "non_relocation_difference_offsets": [],
+   "attribution_lead": "orderbook:l1/src/books.rs:19:47"
+  }
+ ],
+ "unmatched_attempts": []
+}

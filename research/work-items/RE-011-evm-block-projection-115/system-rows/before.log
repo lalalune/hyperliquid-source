@@ -1,0 +1,17 @@
+
+running 1 test
+test system_transaction_objects ... FAILED
+
+failures:
+
+---- system_transaction_objects stdout ----
+
+thread 'system_transaction_objects' (143969) panicked at tests/handlers_and_routing.rs:475:5:
+[("Number", "d2", "hash"), ("Number", "d2", "blockHash"), ("Number", "d2", "blockNumber"), ("Number", "d2", "transactionIndex"), ("Number", "d1", "hash"), ("Number", "d1", "blockHash"), ("Number", "d1", "blockNumber"), ("Number", "d1", "transactionIndex"), ("Hash", "d2", "hash"), ("Hash", "d2", "blockHash"), ("Hash", "d2", "blockNumber"), ("Hash", "d2", "transactionIndex"), ("Hash", "d1", "hash"), ("Hash", "d1", "blockHash"), ("Hash", "d1", "blockNumber"), ("Hash", "d1", "transactionIndex")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    system_transaction_objects
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s

@@ -60,6 +60,14 @@ class _Embedded:
 EMBEDDED = _Embedded()
 
 
+def _is_null_ptr(ptr):
+    # A string field's buffer pointer is a qword: a plain
+    # integer 0 (or 2**64 wrapping to it) is the null buffer
+    # the allocator ignores, exactly like None. Opaque heap tokens
+    # stay live.
+    return ptr is None or (type(ptr) is int and ptr & MASK64 == 0)
+
+
 def string_field(ptr, other):
     """One string-like field: ptr is EMBEDDED, None, or a token."""
     return {"ptr": ptr, "other": other}
@@ -68,24 +76,26 @@ def string_field(ptr, other):
 def _dispose(field, deletes):
     """The binary's dispose: skip SSO buffers, delete heap buffers.
 
-    The capacity qword (``other``) is read only on the heap arm;
-    embedded/null fields leave it unread.
+    Only the embedded pointer bypasses the capacity load. A null
+    delete still takes a size argument, but frees no allocation.
     """
     ptr = field["ptr"]
-    if ptr is EMBEDDED or ptr is None:
+    if ptr is EMBEDDED:
         return
-    deletes.append((ptr, (_qword("other", field["other"]) + 1) & MASK64))
+    size = (_qword("other", field["other"]) + 1) & MASK64
+    if not _is_null_ptr(ptr):
+        deletes.append((ptr, size))
 
 
 def _live(array, keys, what):
-    """Validate one array's live count and its heap capacities."""
+    """Validate one array's live count and its non-embedded capacities."""
     live = _qword(what + " live", array["live"])
     if live > len(array["elements"]):
         raise ValueError("%s live count past the modelled elements" % what)
     for element in array["elements"][:live]:
         for key in keys:
             field = element[key] if key else element["field"]
-            if field["ptr"] is not EMBEDDED and field["ptr"] is not None:
+            if field["ptr"] is not EMBEDDED:
                 _qword("other", field["other"])
     return live
 
@@ -101,7 +111,7 @@ def element_reset(obj, node_callback):
     # Validate every field the reset will read before the first
     # store/delete/callback, so a malformed live count, heap
     # capacity, tail qword or buffer leaves the object untouched.
-    # Elements past the live count and embedded/null capacities
+    # Elements past the live count and embedded capacities
     # stay unread.
     live80 = _live(obj["array_0x80"], (None,), "array_0x80")
     livec8 = _live(obj["array_0xc8"],
@@ -116,7 +126,7 @@ def element_reset(obj, node_callback):
         raise ValueError("block_0x48 shorter than 0x38 bytes")
     seen = set()
     node = obj["list_0xa8"]["head"]
-    while node is not None:
+    while not _is_null_ptr(node):
         if id(node) in seen:
             raise ValueError("cyclic list")
         seen.add(id(node))
@@ -151,7 +161,7 @@ def element_reset(obj, node_callback):
     # then the header reset.
     lst = obj["list_0xa8"]
     node = lst["head"]
-    while node is not None:
+    while not _is_null_ptr(node):
         node_calls.append(node["callee_arg"])
         node_callback(node["callee_arg"])
         deletes.append((node["id"], 0x30))

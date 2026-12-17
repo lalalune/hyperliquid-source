@@ -1,0 +1,13 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+global-constants = { path = "../../../../../src/global-constants", features = ["node-json"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }
+tikv-jemallocator = "=0.6.0"
+memchr = "=2.8.2"

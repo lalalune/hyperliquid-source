@@ -11,7 +11,7 @@ use node115_staking::{
 };
 
 const NOW: JailingTime = JailingTime {
-    major: 10,
+    major: 719_173,
     seconds: 1_000,
     nanos: 0,
 };
@@ -225,6 +225,7 @@ fn active_conflicts_precede_both_cooldown_errors() {
     register(&mut state, 1, profile(1, 101));
     register(&mut state, 2, profile(2, 102));
 
+    state.change_profile(NOW, address(1), profile(1, 101)).unwrap();
     assert_profile_change_error(&mut state, 1, profile(2, 101), time(1_100), 0x133);
     assert_profile_change_error(&mut state, 1, profile(3, 101), time(1_100), 0x135);
     state

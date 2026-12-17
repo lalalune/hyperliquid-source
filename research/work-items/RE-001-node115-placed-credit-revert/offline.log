@@ -1,0 +1,48 @@
+$ git rev-parse --short HEAD
+bec5806c15
+$ python3 research/work-items/RE-001-node115-placed-credit-revert/withdraw.py   (dry run on origin/main before --write)
+new linked ids 19; {restored: 416, changed_since: 0, gone: 0, readded: 12, removed_skip: 0, dropped: 19}
+$ python3 research/work-items/RE-001-node115-placed-credit-revert/check.py
+{
+ "restored": 416,
+ "readded": 12,
+ "dropped": 19,
+ "unchanged": 428,
+ "changed_since": 0,
+ "restored_raw_equal": 0,
+ "withdrawn_packets": 33,
+ "errors": []
+}
+$ overlaps.py  (node115 window overlap scan; empty = none)
+$ python3 -m pytest -q <affected tests>
+tests/test_placed_credit_revert_115.py: 2 passed in 1.15s
+tests/test_audit_i3929_harness_same_extent_census_115.py: 1 failed, 4 passed in 12.62s
+tests/test_bincode_fork_vec_encode_reloc_placements_115.py: 7 passed in 28.57s
+tests/test_collections_peer_relocations_115.py: 1 passed in 2.86s
+tests/test_first_party_byte_census_115.py: 13 passed in 12.58s
+tests/test_rust_tls_runtime_census_115.py: 5 passed in 3.33s
+tests/test_rust_vendor_wave5_census_115.py: 9 passed in 14.53s
+tests/test_rust_vendor_wave6_census_115.py: 5 passed in 3.23s
+tests/test_ser_encode_wave14_census_115.py: 4 passed in 16.49s
+tests/test_thinlto_wave2_census_115.py: 4 passed in 15.20s
+tests/test_wave20_consolidation_115.py: 1 failed, 7 passed in 55.80s
+tests/test_wave20_consolidation_115.py: 1 failed, 7 passed in 55.92s
+Baseline on clean origin/main (same two failures, pre-existing):
+tests/test_audit_i3929_harness_same_extent_census_115.py: 1 failed, 4 passed (occupied overlap at 0x14f0200)
+tests/test_wave20_consolidation_115.py: 1 failed, 8 passed (registered Wave-20 windows differ from the merge plan)
+
+After rebase onto origin/main (upstream census and test versions kept; hse census also skips linked-comparison.json):
+$ python3 research/work-items/RE-001-node115-placed-credit-revert/check.py
+{"restored":416,"readded":12,"dropped":19,"unchanged":428,"changed_since":0,"restored_raw_equal":0,"withdrawn_packets":33,"errors":[]}
+tests/test_placed_credit_revert_115.py: 2 passed in 1.19s
+tests/test_audit_i3929_harness_same_extent_census_115.py: 6 passed in 14.32s
+tests/test_ser_encode_wave14_census_115.py: 4 passed in 17.03s
+tests/test_first_party_byte_census_115.py: 13 passed in 12.80s
+tests/test_wave20_consolidation_115.py: 1 failed, 9 passed (pre-existing on origin/main: registered Wave-20 windows differ from the merge plan)
+
+Follow-up: RE-001-node115-wave20-consolidation/consolidate.py place_packet() returns early for withdrawn packets.
+$ (cd research/work-items/RE-001-node115-wave20-consolidation && python3 consolidate.py --verify)
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+Before the change: 82 registered w20 rows differed from the plan (all withdrawn ids); 34 of them return to the earlier collections-peer placement.
+tests/test_wave20_consolidation_115.py: 10 passed in 89.10s (0:01:29)
+  promoted rows 5864/1,655,868 B -> 5816/1,644,182 B (-48 rows, -11,686 B = 82 withdrawn (20,970 B) minus 34 still promoted via collections-peer (9,284 B)).

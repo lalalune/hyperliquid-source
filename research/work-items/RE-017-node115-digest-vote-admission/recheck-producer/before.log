@@ -1,0 +1,16 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+   Compiling node115-digest-vote-admission v0.1.0 (src/node115-digest-vote-admission)
+error[E0422]: cannot find struct, variant or union type `RecheckContext` in this scope
+  --> tests/producer.rs:52:20
+   |
+52 |         let gate = RecheckContext {
+   |                    ^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `RecheckContext` in this scope
+  --> tests/producer.rs:97:16
+   |
+97 |     let gate = RecheckContext {
+   |                ^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0422`.
+error: could not compile `node115-digest-vote-admission` (test "producer") due to 2 previous errors

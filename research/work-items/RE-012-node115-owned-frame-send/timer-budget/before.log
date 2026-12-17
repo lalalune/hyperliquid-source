@@ -1,0 +1,10 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0599]: no method named `poll_cooperative` found for struct `TimedSender<F, T>` in the current scope
+  --> tests/budget.rs:45:34
+   |
+45 |                     match sender.poll_cooperative(&mut Stall(&budget, current), &budget, &|| {
+   |                           -------^^^^^^^^^^^^^^^^ method not found in `TimedSender<{closure@tests/budget.rs:30:82: 30:85}, impl FnMut() -> std::task::Poll<()>>`
+
+error[E0599]: no method named `poll_cooperative` found for struct `TimedSender<F, T>` in the current scope
+  --> tests/budget.rs:76:20
+   |

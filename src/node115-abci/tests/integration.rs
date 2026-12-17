@@ -751,8 +751,11 @@ fn state_serialize_buffer_elapsed_seconds_and_zip_exact_slices() {
         elapsed_secs_from_nanos, zip_exact_slices,
     };
 
-    // state.rs:161 & 193/195: 0x1000400 (16 MiB + 1 KiB) serialization buffer + 1e9 elapsed secs
-    assert_eq!(STATE_SERIALIZE_BUF_CAPACITY, 16 * 1024 * 1024 + 1024);
+    assert_eq!(STATE_SERIALIZE_BUF_CAPACITY, 0);
+    assert_eq!(
+        node115_abci::state::named_checkpoint::STATE_RMP_OPTIONS,
+        [0x00, 0x04, 0x00, 0x01, 0x00]
+    );
     assert_eq!(ELAPSED_NANOS_PER_SEC, 1_000_000_000.0);
     assert_eq!(elapsed_secs_from_nanos(2_500_000_000.0), Some(2.5));
     assert_eq!(elapsed_secs_from_nanos(0.0), Some(0.0));

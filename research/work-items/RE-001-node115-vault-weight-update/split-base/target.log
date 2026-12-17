@@ -1,0 +1,18 @@
+ 44afbba:	ff 15 b0 75 03 02    	call   QWORD PTR [rip+0x20375b0]        # 64e7170
+ 44afeef:	e8 ac 2f fc ff       	call   4472ea0
+ 44aff6a:	e8 31 2f fc ff       	call   4472ea0
+0x447dd50 498b5e48 mov rbx, qword ptr [r14 + 0x48]
+0x447dd54 4889d8 mov rax, rbx
+0x447dd57 488b942490000000 mov rdx, qword ptr [rsp + 0x90]
+0x447dd5f 4829d0 sub rax, rdx
+0x447dd62 0f807e010000 jo 0x447dee6
+0x447dd68 488b742430 mov rsi, qword ptr [rsp + 0x30]
+0x447dd6d 49894648 mov qword ptr [r14 + 0x48], rax
+--
+0x44730b0 498b5e48 mov rbx, qword ptr [r14 + 0x48]
+0x44730b4 4889d8 mov rax, rbx
+0x44730b7 488b942490000000 mov rdx, qword ptr [rsp + 0x90]
+0x44730bf 4801d0 add rax, rdx
+0x44730c2 0f807e010000 jo 0x4473246
+0x44730c8 488b742430 mov rsi, qword ptr [rsp + 0x30]
+0x44730cd 49894648 mov qword ptr [r14 + 0x48], rax

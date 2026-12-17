@@ -8,6 +8,6 @@ and nested min/max are bound to original instruction observations. Guard order
 matters for MIN: it reaches the diagnostic only after earlier guards admit it.
 No financial unit, original type layout, caller domain or whole-node claim.
 
-Direct rustc1.94.1/edition2021; use build.py in
+Direct rustc1.95.0/edition2021; use build.py in
 research/work-items/RE-004-signed-bound-kernel-115. Original expectations were
 committed before these Rust files existed. New MIT code, no copied reference.

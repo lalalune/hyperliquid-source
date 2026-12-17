@@ -1,0 +1,9 @@
+Two builds in new directories, each with an empty CARGO_HOME (cargo progress left out).
+$ CARGO_HOME=$(mktemp -d) python3 -B verify.py --build l1
+{"functions": 128, "bytes": 27764, "raw_equal": 25935, "relocations": 487, "callees": 74}
+called by a vote_global executor: 30 7520
+exit 0
+$ CARGO_HOME=$(mktemp -d) python3 -B verify.py --build l2
+{"functions": 128, "bytes": 27764, "raw_equal": 25935, "relocations": 487, "callees": 74}
+called by a vote_global executor: 30 7520
+exit 0

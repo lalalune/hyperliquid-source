@@ -1,0 +1,33 @@
+node 115 sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301; rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-010-node115-exchange-outcome-deploy-limit/verify.py --rebuild
+RE-010-node115-exchange-outcome-deploy-limit: 1/1 complete FDEs relocation-qualified (0 raw-equal), 476 target bytes, 461 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 5 negative controls rejected, rebuild identical
+
+$ bash research/work-items/RE-010-node115-exchange-outcome-deploy-limit/cfi.sh | python3 research/work-items/RE-010-node115-exchange-outcome-deploy-limit/cfi_compare.py
+FDE size 0x1dc: 1 FDE(s), 15 rows, equal to target: True
+
+$ bash research/work-items/RE-010-node115-exchange-outcome-deploy-limit/callee_compare.sh
+built binary_search_by size 455 B
+instructions: built 137, target 137
+normalized instruction streams equal
+
+$ python3 tools/fde_extents.py --release 115 --output-dir work/index >/dev/null; echo fde index written
+fde index written
+
+$ python3 research/work-items/RE-010-node115-exchange-outcome-deploy-limit/callers.py 3c0a180
+0x3c0a180 call/jmp rel32 sites 0 []
+0x3c0a180 R_X86_64_RELATIVE pointers 1 ['00000000064e7e30']
+0x3c0a180 indirect call/jmp [rip] via 0x64e7e30 9 [('0x2c5fcfb', '0x2c5fa80', 3419), ('0x2c60c63', '0x2c607e0', 1919), ('0x2c61143', '0x2c60f60', 1589), ('0x55db8c2', '0x55db650', 3154), ('0x55dc522', '0x55dc2b0', 3154), ('0x55dd393', '0x55dcf10', 1919), ('0x55ddb13', '0x55dd690', 1919), ('0x55ddff3', '0x55dde10', 1589), ('0x55de633', '0x55de450', 1589)]
+
+$ python3 research/work-items/RE-010-node115-exchange-outcome-deploy-limit/caller_strings.py 3c0a180:476 2c5fa80:3419 2c607e0:1919 2c60f60:1589 55db650:3154 55dc2b0:3154 55dcf10:1919 55dd690:1919 55dde10:1589 55de450:1589
+0x3c0a180 476 calls ['4554ae0'] tailjmp [] strs [b'too many outcomes deployed today for dep', b'too many outcomes deployed today']
+0x2c5fa80 3419 calls ['1d659b0', '246fa80', '26dda30', '27857a0', '27858c0', '2b931d0', '2c21ec0', '2c5d0f0', '2c5d4b0', '2c820c0', '2c89040', '3ddbac0', '63f0a50'] tailjmp [] strs [b'question limit exceededquestion outcomes', b'outcome limit exceededinvalid fallback o', b'too many active outcomes for deployerlim', b'duplicate outcome name and descriptionin', b'limit exceededTwapWireSerdea Display imp', b'active question limit exceededquestion l']
+0x2c607e0 1919 calls ['2b931d0', '2c21ec0', '2c5d4b0', '2c820c0', '2cac4d0', '3ddbac0', '3ed2280', '3ed2b10', '47172c0', '63f0a50'] tailjmp [] strs [b'question limit exceededquestion outcomes', b'outcome limit exceededinvalid fallback o', b'too many active outcomes for deployerlim', b'limit exceededTwapWireSerdea Display imp', b'active outcome limit exceededoutcome lim', b'incorrect question deployerperp DEX not ']
+0x2c60f60 1589 calls ['2c5d4b0', '2c820c0', '2cac4d0', '3ddbac0', '63f0a50'] tailjmp [] strs [b'question limit exceededquestion outcomes', b'outcome limit exceededinvalid fallback o', b'too many active outcomes for deployerlim', b'limit exceededTwapWireSerdea Display imp', b'active outcome limit exceededoutcome lim']
+0x55db650 3154 calls ['3ddbac0', '50f9330', '50fb3c0', '51d3e30', '5246b60', '5468e80', '5554660', '55d6d60', '55d7010', '5620ac0', '56251f0', '63f0a50'] tailjmp [] strs [b'question limit exceededquestion outcomes', b'outcome limit exceededinvalid fallback o', b'too many active outcomes for deployerlim', b'duplicate outcome name and descriptionin', b'limit exceededTwapWireSerdea Display imp', b'active question limit exceededquestion l']
+0x55dc2b0 3154 calls ['3ddbac0', '50f8f90', '50f9cc0', '51d3e30', '5246b60', '5468e80', '5554e80', '55d6ab0', '55d8810', '5620ac0', '56251f0', '63f0a50'] tailjmp [] strs [b'question limit exceededquestion outcomes', b'outcome limit exceededinvalid fallback o', b'too many active outcomes for deployerlim', b'duplicate outcome name and descriptionin', b'limit exceededTwapWireSerdea Display imp', b'active question limit exceededquestion l']
+0x55dcf10 1919 calls ['3ddbac0', '3ed2280', '3ed2b10', '47172c0', '5468e80', '5554e80', '55d8810', '5620ac0', '5644610', '63f0a50'] tailjmp [] strs [b'incorrect question deployerperp DEX not ', b'question limit exceededquestion outcomes', b'outcome limit exceededinvalid fallback o', b'too many active outcomes for deployerlim', b'limit exceededTwapWireSerdea Display imp', b'active outcome limit exceededoutcome lim']
+0x55dd690 1919 calls ['3ddbac0', '3ed2280', '3ed2b10', '47172c0', '5468e80', '5554660', '55d7010', '5620ac0', '5644610', '63f0a50'] tailjmp [] strs [b'incorrect question deployerperp DEX not ', b'question limit exceededquestion outcomes', b'outcome limit exceededinvalid fallback o', b'too many active outcomes for deployerlim', b'limit exceededTwapWireSerdea Display imp', b'active outcome limit exceededoutcome lim']
+0x55dde10 1589 calls ['3ddbac0', '55d7010', '5620ac0', '5644610', '63f0a50'] tailjmp [] strs [b'question limit exceededquestion outcomes', b'outcome limit exceededinvalid fallback o', b'too many active outcomes for deployerlim', b'limit exceededTwapWireSerdea Display imp', b'active outcome limit exceededoutcome lim']
+0x55de450 1589 calls ['3ddbac0', '55d8810', '5620ac0', '5644610', '63f0a50'] tailjmp [] strs [b'question limit exceededquestion outcomes', b'outcome limit exceededinvalid fallback o', b'too many active outcomes for deployerlim', b'limit exceededTwapWireSerdea Display imp', b'active outcome limit exceededoutcome lim']
+

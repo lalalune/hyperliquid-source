@@ -77,7 +77,8 @@ impl TcVerifyError {
 /// 4. Enforce `tc.high_qc.f30 == max_signed_high_qc_round < tc.round`, else `0x0b`.
 /// 5. Enforce consensus quorum (`0x595bc40`), else `0x08`.
 /// 6. Verify `tc.high_qc` via `decide_nested` (`0x595fd20`), requiring tag `0x2e`.
-/// 7. Verify every entry's variant-2 timeout signature (`0x564b510`).
+/// 7. Check signatures sequentially here. [`crate::tc_dispatch`] models
+///    the native parallel entry at `0x564b510` for both producer forms.
 pub fn verify_timeout_certificate<S, P>(
     tc: &VerifiableTimeoutCertificate,
     ctx: &Context,

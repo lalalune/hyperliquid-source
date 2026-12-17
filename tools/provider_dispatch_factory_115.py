@@ -151,7 +151,7 @@ class Holder:
     def store_cipher(self, new):
         old = self.cipher
         self.cipher = new
-        if old.control is not None and not old.is_null():
+        if old.control is not None:
             old.control.release()
         return old
 
@@ -213,7 +213,9 @@ def registry_dispatcher(name, opts, holder, configure):
         return (Status(K_OK), ("factory-dispatch", configure["out_name"]))
     if configure["map_nonempty"]:
         return (Status(K_NOT_SUPPORTED, RESET_MESSAGE), "reset-error")
-    holder.cipher = SharedPtr()
+    # Resetting the shared_ptr slot releases the old cipher's
+    # control block, exactly as storing a replacement does.
+    holder.store_cipher(SharedPtr())
     return (Status(K_OK), "reset-ok")
 
 

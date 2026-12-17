@@ -1,0 +1,773 @@
+suite	fde_va	input	output
+error_display	0x46ef710	0	tpl|Duplicate vault address {}
+error_display	0x46ef710	1	tpl|Initial deposit in vault is less than ${}.
+error_display	0x46ef710	2	tpl|Deposit causes leader share to drop below {}%.
+error_display	0x46ef710	3	lit|Vault name is shorter than 3 characters.
+error_display	0x46ef710	4	lit|Vault name is longer than 50 characters.
+error_display	0x46ef710	5	lit|Vault description is shorter than 10 characters.
+error_display	0x46ef710	6	lit|Vault description is longer than 250 characters.
+error_display	0x46ef710	7	tpl|Vault not registered: {}
+error_display	0x46ef710	8	lit|Vault is closed.
+error_display	0x46ef710	9	lit|Cannot deposit into liquidatable vault.
+error_display	0x46ef710	10	lit|Cannot withdraw from liquidatable vault.
+error_display	0x46ef710	11	lit|Cannot withdraw with zero balance in vault.
+error_display	0x46ef710	12	lit|Cannot withdraw during lockup period after depositing.
+error_display	0x46ef710	13	lit|Insufficient free collateral for withdrawal. Too much vault capital is deployed to child vaults. Wait for vault to rebalance funds before trying again.
+error_display	0x46ef710	14	lit|Insufficient vault equity for withdrawal
+error_display	0x46ef710	15	tpl|Leader must provide at least {}% of liquidity in the vault.
+error_display	0x46ef710	16	tpl|Leader must leave at least ${} in vault.
+error_display	0x46ef710	17	lit|Only leader can perform this vault action.
+error_display	0x46ef710	18	lit|Insufficient funds available to distribute.
+error_display	0x46ef710	19	tpl|Must distribute at least ${}.
+error_display	0x46ef710	20	lit|Vault must have no open positions to close.
+error_display	0x46ef710	21	lit|Vault may not perform this action.
+error_display	0x46ef710	22	lit|Only leader vault can deposit into child vault.
+error_display	0x46ef710	23	lit|This vault does not accept deposits.
+error_display	0x46ef710	24	lit|Vault is not configured to create another vault.
+error_display	0x46ef710	25	tpl|Invalid vault transfer from {}
+error_display	0x46ef710	26	lit|Vault name is already taken
+error_display	0x46ef710	27	lit|Vault is not parent of child vault.
+error_display	0x46ef710	28	lit|Vault cannot receive spot.
+error_display	0x46ef710	29	lit|Vault cannot trade spot.
+error_display	0x46ef710	30	lit|Vault address already exists as user.
+error_display	0x46ef710	31	lit|Vault transfer error
+error_display	0x46ef710	32	lit|Exceeded maximum vault parent to children transfer limit
+error_display	0x46ef710	33	tpl|Position is not liquidatable: {} {}
+error_display	0x46ef710	34	tpl|Liquidator must use cross margin for asset {}.
+error_display	0x46ef710	35	lit|Liquidator does not have enough margin available.
+error_display	0x46ef710	36	lit|Invalid liquidator
+error_display	0x46ef710	37	tpl|Asset {} is assigned to liquidator twice
+error_display	0x46ef710	38	lit|Default liquidator included as additional liquidator
+error_display	0x46ef710	39	lit|Error transferring to EVM. Use Arbitrum bridge instead.
+error_display	0x46ef710	40	lit|Error withdrawing from bridge
+error_display	0x46ef710	41	lit|Withdrawal amount over single withdrawal limit.
+error_display	0x46ef710	42	lit|Vault deposits must be at least $5.
+error_display	0x46ef710	43	lit|User is not a validator.
+error_display	0x46ef710	44	lit|User is not a voter.
+error_display	0x46ef710	45	lit|Insufficient funds available to deposit.
+error_display	0x46ef710	46	lit|Deposit has already been credited.
+error_display	0x46ef710	47	lit|Deposit is from Arbitrum block that is too old.
+error_display	0x46ef710	48	lit|Deposit amount cannot be zero.
+error_display	0x46ef710	49	lit|Withdrawal amount cannot be zero.
+error_display	0x46ef710	50	lit|Transfer amount cannot be zero.
+error_display	0x46ef710	51	lit|Delegate amount cannot be zero.
+error_display	0x46ef710	52	lit|Insufficient balance for withdrawal.
+error_display	0x46ef710	53	lit|Insufficient balance to reserve request weight.
+error_display	0x46ef710	54	lit|User does not exist.
+error_display	0x46ef710	55	lit|Validator set does not match L1 validator set.
+error_display	0x46ef710	56	lit|Too many pending votes
+error_display	0x46ef710	57	tpl|Eth event mismatch: expected {} but got {}.
+error_display	0x46ef710	58	lit|Invalid withdrawal destination
+error_display	0x46ef710	59	lit|Cannot modify canceled or filled order
+error_display	0x46ef710	60	lit|Attempted to modify to invalid new order
+error_display	0x46ef710	61	tpl|Error placing new order during modify: {}
+error_display	0x46ef710	62	tpl|Duplicate asset name: {}
+error_display	0x46ef710	63	lit|Impact usd too small
+error_display	0x46ef710	64	lit|Adl shortfall too large
+error_display	0x46ef710	65	lit|Size decimals too big.
+error_display	0x46ef710	66	lit|Max leverage too big.
+error_display	0x46ef710	67	lit|Invalid clamp
+error_display	0x46ef710	68	lit|Max Order Distance from anchor invalid.
+error_display	0x46ef710	69	lit|Book sig figs must be 3, 4, or 5
+error_display	0x46ef710	70	lit|Invalid leverage value
+error_display	0x46ef710	71	lit|Cross margin is not allowed for this asset.
+error_display	0x46ef710	72	lit|Cannot switch leverage type with open position.
+error_display	0x46ef710	73	lit|Cross position does not have sufficient margin available to decrease leverage. To decrease leverage, deposit more collateral.
+error_display	0x46ef710	74	lit|Isolated position does not have sufficient margin available to decrease leverage. To decrease leverage, add margin to the position.
+error_display	0x46ef710	75	lit|Unknown user while updating isolated margin.
+error_display	0x46ef710	76	lit|Update to isolated margin cannot be zero.
+error_display	0x46ef710	77	lit|Cannot update margin for empty position.
+error_display	0x46ef710	78	lit|Account does not have sufficient margin available for increase.
+error_display	0x46ef710	79	lit|Position does not have sufficient margin for reduction.
+error_display	0x46ef710	80	lit|Position does not use isolated margin.
+error_display	0x46ef710	81	lit|Cannot remove isolated margin for this asset. To remove margin, reduce the position.
+error_display	0x46ef710	82	tpl|Cannot automatically accept new margin tiers on {}. Manually set leverage to acknowledge new margin tiers. Alternatively, reduce position using reduce-only orders or add collateral to meet initial margin requirement.
+error_display	0x46ef710	83	tpl|Max leverage at current position size is {}x. To increase leverage, reduce position size.
+error_display	0x46ef710	84	lit|Unexpected error connecting.
+error_display	0x46ef710	85	lit|Cannot use existing user address as agent
+error_display	0x46ef710	86	lit|Extra agent name must be between 1 and 16 characters long.
+error_display	0x46ef710	87	lit|invalid agent_name.
+error_display	0x46ef710	88	lit|Agent valid_until already expired.
+error_display	0x46ef710	89	lit|Extra agent already used.
+error_display	0x46ef710	90	tpl|Too many extra agents for cumulative volume traded. Current limit is {}
+error_display	0x46ef710	91	tpl|User or API Wallet {} does not exist.
+error_display	0x46ef710	92	lit|Extra agent does not exist.
+error_display	0x46ef710	93	lit|Nonce already used.
+error_display	0x46ef710	94	lit|Usd transfer is smaller than fee.
+error_display	0x46ef710	95	lit|Withdrawal is smaller than fee.
+error_display	0x46ef710	96	lit|Nonce mismatch.
+error_display	0x46ef710	97	lit|Too many pending nonces
+error_display	0x46ef710	98	lit|Order has zero size.
+error_display	0x46ef710	99	tpl|Order price cannot be more than {}% away from the reference price
+error_display	0x46ef710	100	tpl|Asset {} is out of range.
+error_display	0x46ef710	101	tpl|Unexpected perp {}
+error_display	0x46ef710	102	tpl|Spot asset {} is out of range.
+error_display	0x46ef710	103	lit|Order action has different asset classes.
+error_display	0x46ef710	104	tpl|Unknown coin {}
+error_display	0x46ef710	105	lit|Order has invalid price.
+error_display	0x46ef710	106	lit|Order has invalid size.
+error_display	0x46ef710	107	lit|Order size cannot be larger than half of total supply.
+error_display	0x46ef710	108	tpl|Order value too large. Max is ${}.
+error_display	0x46ef710	109	lit|Invalid order
+error_display	0x46ef710	110	lit|Orders are empty.
+error_display	0x46ef710	111	lit|Trigger order has unexpected side.
+error_display	0x46ef710	112	lit|Trigger order is not reduce only.
+error_display	0x46ef710	113	lit|Unexpected number of trigger orders.
+error_display	0x46ef710	114	lit|Main order cannot be trigger order.
+error_display	0x46ef710	115	lit|Trigger order has unexpected type.
+error_display	0x46ef710	116	lit|Trigger order asset does not match main order.
+error_display	0x46ef710	117	lit|Trading is halted.
+error_display	0x46ef710	118	tpl|Invalid height {} for freezing the chain.
+error_display	0x46ef710	119	tpl|Already frozen at height {}
+error_display	0x46ef710	120	tpl|Only post-only orders allowed {}
+error_display	0x46ef710	121	tpl|Withdrawals disabled {}
+error_display	0x46ef710	122	tpl|Unexpected length of prices to set in oracle: prices length={} universe length={}
+error_display	0x46ef710	123	lit|Oracle price must be positive
+error_display	0x46ef710	124	lit|Oracle price update too often
+error_display	0x46ef710	125	lit|Settlement too often
+error_display	0x46ef710	126	lit|Unable to recover signer.
+error_display	0x46ef710	127	lit|Signer must be a validator.
+error_display	0x46ef710	128	tpl|User must be the vault leader to perform action: {} {}
+error_display	0x46ef710	129	lit|Action not allowed
+error_display	0x46ef710	130	lit|OrderAction::from_custom_slice input too short
+error_display	0x46ef710	131	lit|OrderAction::from_custom_slice invalid len
+error_display	0x46ef710	132	lit|A nonzero cloid is required for each order
+error_display	0x46ef710	133	lit|Invalid TIF
+error_display	0x46ef710	134	tpl|OrderWire::from_custom_slice bad input len {}
+error_display	0x46ef710	135	tpl|OrderWire::from_custom_slice aux byte does not match len {}
+error_display	0x46ef710	136	tpl|OrderType::unflatten bad variant {}
+error_display	0x46ef710	137	lit|Cannot create Time from input
+error_display	0x46ef710	138	lit|SignedAction input too short
+error_display	0x46ef710	139	lit|Signed action bad length
+error_display	0x46ef710	140	lit|bytes do not add up to sections
+error_display	0x46ef710	141	tpl|SignedAction bad has_vault byte {}
+error_display	0x46ef710	142	tpl|SignedAction bad frontend byte {}
+error_display	0x46ef710	143	tpl|SignedAction bad has_expires_after byte {}
+error_display	0x46ef710	144	lit|Action does not support expires_after
+error_display	0x46ef710	145	lit|Action only allowed on testnet
+error_display	0x46ef710	146	lit|Action disabled on this chain.
+error_display	0x46ef710	147	lit|Mainnet and testnet require different signature.
+error_display	0x46ef710	148	lit|Validator cannot vote on withdrawal that does not exist
+error_display	0x46ef710	149	lit|Unknown validator
+error_display	0x46ef710	150	lit|Too many validators registered
+error_display	0x46ef710	151	lit|Validator already registered
+error_display	0x46ef710	152	lit|Invalid validator
+error_display	0x46ef710	153	lit|Signer invalid or inactive for current epoch
+error_display	0x46ef710	154	lit|Invalid signature when registering validator
+error_display	0x46ef710	155	lit|Epoch state does not exist
+error_display	0x46ef710	156	lit|Force increase epoch failed
+error_display	0x46ef710	157	lit|Quorum not reached
+error_display	0x46ef710	158	lit|Signature tracker value already exists
+error_display	0x46ef710	159	tpl|Can only manually unjail once every {} seconds
+error_display	0x46ef710	160	tpl|Jailed until {}
+error_display	0x46ef710	161	lit|Invalid fees
+error_display	0x46ef710	162	lit|Cannot self-refer
+error_display	0x46ef710	163	lit|Referrer already set
+error_display	0x46ef710	164	lit|Referral code too long
+error_display	0x46ef710	165	lit|Referral code has no more referrals left until next referral refresh.
+error_display	0x46ef710	166	lit|Referral code not registered
+error_display	0x46ef710	167	lit|Referral code already registered by another user
+error_display	0x46ef710	168	lit|Referral code already registered for this user
+error_display	0x46ef710	169	lit|Cannot generate referral code until enough volume traded
+error_display	0x46ef710	170	lit|No rewards to claim
+error_display	0x46ef710	171	tpl|Must have at least {} of a reward token to claim
+error_display	0x46ef710	172	lit|Invalid number of decimals
+error_display	0x46ef710	173	lit|Error converting float to price
+error_display	0x46ef710	174	lit|Error converting float string to size
+error_display	0x46ef710	175	lit|Error converting decimal to float
+error_display	0x46ef710	176	lit|Invalid decimal number
+error_display	0x46ef710	177	lit|Parse builder code type
+error_display	0x46ef710	178	lit|Parse action marker
+error_display	0x46ef710	179	lit|Parse CValidator
+error_display	0x46ef710	180	lit|Parse L1TxHash
+error_display	0x46ef710	181	lit|Parse Grouping
+error_display	0x46ef710	182	lit|Invalid priority
+error_display	0x46ef710	183	lit|Priority order must be IOC or ALO
+error_display	0x46ef710	184	lit|Insufficient delegatable balance for priority order
+error_display	0x46ef710	185	lit|Invalid asset for priority order
+error_display	0x46ef710	186	lit|Priority orders must be all IOC or all ALO
+error_display	0x46ef710	187	lit|Failed to parse user address
+error_display	0x46ef710	188	lit|Failed to parse integer
+error_display	0x46ef710	189	lit|Failed to parse TradeDirOverride
+error_display	0x46ef710	190	lit|Failed to parse ip
+error_display	0x46ef710	191	tpl|Invalid number of decimals: {}
+error_display	0x46ef710	192	lit|Rmp decode failed
+error_display	0x46ef710	193	lit|Rmp encode failed
+error_display	0x46ef710	194	lit|Serde json conversion failed
+error_display	0x46ef710	195	lit|Add result error
+error_display	0x46ef710	196	lit|Sub result error
+error_display	0x46ef710	197	lit|Mul result error
+error_display	0x46ef710	198	lit|Unexpected broadcaster
+error_display	0x46ef710	199	tpl|Clearinghouse invariants violated: {}
+error_display	0x46ef710	200	tpl|{} asset={}
+error_display	0x46ef710	201	tpl|{} asset={}
+error_display	0x46ef710	202	lit|Invalid time
+error_display	0x46ef710	203	tpl|Invalid nonce: nonce too low {} < {}
+error_display	0x46ef710	204	tpl|Invalid nonce: nonce too high {} > {}
+error_display	0x46ef710	205	tpl|Invalid nonce: duplicate nonce {}
+error_display	0x46ef710	206	lit|read_uint empty data
+error_display	0x46ef710	207	tpl|read_uint bad size {}
+error_display	0x46ef710	208	lit|Action already expired
+error_display	0x46ef710	209	tpl|Invalid TWAP duration: {} min(s)
+error_display	0x46ef710	210	lit|Exceeded max number of active TWAP orders.
+error_display	0x46ef710	211	lit|Reduce-only TWAP order would increase position.
+error_display	0x46ef710	212	lit|TWAP was never placed, already canceled, or filled.
+error_display	0x46ef710	213	tpl|TWAP order value too small. Min is ${}.
+error_display	0x46ef710	214	tpl|TWAP order value too large. Max is ${}.
+error_display	0x46ef710	215	tpl|TWAP order value too small. Min is {} {}.
+error_display	0x46ef710	216	tpl|TWAP order value too large. Max is {} {}.
+error_display	0x46ef710	217	lit|TWAP stop price must be beyond the trigger price.
+error_display	0x46ef710	218	lit|TWAP stop price must not be hit by the current mark price.
+error_display	0x46ef710	219	lit|TWAP details must specify a trigger or a stop price.
+error_display	0x46ef710	220	lit|TWAP trigger and stop prices are not enabled.
+error_display	0x46ef710	221	lit|TWAP order creation is disabled.
+error_display	0x46ef710	222	lit|Trailing stop retracement is invalid.
+error_display	0x46ef710	223	lit|Trailing stop order creation is disabled.
+error_display	0x46ef710	224	lit|Exceeded max number of active trailing stop orders.
+error_display	0x46ef710	225	tpl|Deployer fee scale cannot be negative or greater than {}.
+error_display	0x46ef710	226	lit|User display name too long
+error_display	0x46ef710	227	lit|User display name too short
+error_display	0x46ef710	228	lit|User display name already taken
+error_display	0x46ef710	229	lit|Too many sub-accounts.
+error_display	0x46ef710	230	lit|Sub-account name already taken.
+error_display	0x46ef710	231	tpl|Duplicate sub-account user {}
+error_display	0x46ef710	232	lit|Sub-account name must be between 1 and 16 characters long.
+error_display	0x46ef710	233	tpl|Invalid sub-account transfer from {} to {}
+error_display	0x46ef710	234	lit|Sub-account may not perform this action.
+error_display	0x46ef710	235	tpl|Sub-account {} is not registered to {}.
+error_display	0x46ef710	236	tpl|Cannot create sub-accounts until enough volume traded. Required: ${}. Traded: ${}.
+error_display	0x46ef710	237	lit|Cannot self-transfer.
+error_display	0x46ef710	238	tpl|Error deploying spot: {}
+error_display	0x46ef710	239	lit|Incorrect deployer
+error_display	0x46ef710	240	tpl|Error deploying perp: {}
+error_display	0x46ef710	241	tpl|Borrow/Lend error: {}
+error_display	0x46ef710	242	lit|Insufficient balance or limits exceeded
+error_display	0x46ef710	243	lit|Invalid perp deployer
+error_display	0x46ef710	244	lit|Invalid perp deployer or sub-deployer
+error_display	0x46ef710	245	tpl|Fee scale cannot be negative or greater than {}.
+error_display	0x46ef710	246	tpl|Fee scale must be non-negative and less than {} when growth mode is enabled.
+error_display	0x46ef710	247	lit|Growth mode is blocked
+error_display	0x46ef710	248	lit|Must specify unique perp DEX
+error_display	0x46ef710	249	tpl|Genesis error: {}
+error_display	0x46ef710	250	lit|Invalid token
+error_display	0x46ef710	251	lit|Invalid token name
+error_display	0x46ef710	252	lit|Invalid outcome
+error_display	0x46ef710	253	lit|Invalid question
+error_display	0x46ef710	254	lit|Outcome not settled
+error_display	0x46ef710	255	lit|Question not settled
+error_display	0x46ef710	256	lit|Price too large
+error_display	0x46ef710	257	lit|Invalid quote token
+error_display	0x46ef710	258	lit|Duplicate deployer
+error_display	0x46ef710	259	lit|Reduce-only is invalid for spot trading.
+error_display	0x46ef710	260	tpl|{} is not enabled on spot trading yet.
+error_display	0x46ef710	261	tpl|Insufficient {} balance for token transfer gas.
+error_display	0x46ef710	262	lit|Insufficient balance for token transfer
+error_display	0x46ef710	263	tpl|Unknown token {}
+error_display	0x46ef710	264	lit|Spot disabled
+error_display	0x46ef710	265	lit|Could not evenly distribute token balances
+error_display	0x46ef710	266	lit|Native token does not exist
+error_display	0x46ef710	267	lit|Insufficient balance to delegate
+error_display	0x46ef710	268	lit|Validator has delegations disabled
+error_display	0x46ef710	269	lit|Insufficient balance to undelegate
+error_display	0x46ef710	270	lit|Cannot undelegate during lockup period after delegating or voting.
+error_display	0x46ef710	271	lit|Proposal title must be between 1 and 50 characters long.
+error_display	0x46ef710	272	lit|Proposal description must be between 1 and 1000 characters long.
+error_display	0x46ef710	273	lit|Insufficient delegations to propose
+error_display	0x46ef710	274	lit|Proposal already exists
+error_display	0x46ef710	275	tpl|Too many active proposals. Limit is {} per user.
+error_display	0x46ef710	276	lit|Proposal does not exist
+error_display	0x46ef710	277	lit|Already voted
+error_display	0x46ef710	278	lit|Insufficient delegations to vote
+error_display	0x46ef710	279	lit|Voting on the proposal has already ended.
+error_display	0x46ef710	280	lit|Deployer cannot have staking link
+error_display	0x46ef710	281	lit|Deployer cannot have more than $20M volume traded
+error_display	0x46ef710	282	lit|Insufficient stake
+error_display	0x46ef710	283	lit|Scheduled cancel time too early, must be at least 5 seconds from now.
+error_display	0x46ef710	284	tpl|Too many scheduled cancels triggered for the day. Limit is {}.
+error_display	0x46ef710	285	tpl|Cannot set scheduled cancel time until enough volume traded. Required: ${}. Traded: ${}.
+error_display	0x46ef710	286	lit|Invalid max HLP withdraw fraction
+error_display	0x46ef710	287	lit|Vault withdrawal over daily limit.
+error_display	0x46ef710	288	lit|Can only send reduce-only orders.
+error_display	0x46ef710	289	lit|Unsupported multi-sig action
+error_display	0x46ef710	290	lit|Invalid multi-sig threshold
+error_display	0x46ef710	291	lit|Invalid multi-sig user
+error_display	0x46ef710	292	lit|Multi-sig required
+error_display	0x46ef710	293	lit|Multi-sig threshold not met
+error_display	0x46ef710	294	lit|Too many multi-sig signers
+error_display	0x46ef710	295	lit|Invalid multi-sig user to convert
+error_display	0x46ef710	296	lit|Multi-sig authorized user must exist on L1
+error_display	0x46ef710	297	lit|Multi-sig authorized user cannot be vault or sub-account
+error_display	0x46ef710	298	lit|Cannot register self as multi-sig authorized user
+error_display	0x46ef710	299	lit|Invalid multi-sig outer signer
+error_display	0x46ef710	300	lit|Multi-sig outer signer must be an L1 user.
+error_display	0x46ef710	301	lit|Invalid multi-sig inner signer
+error_display	0x46ef710	302	lit|Signer does not match expected user
+error_display	0x46ef710	303	lit|Validator IP address must be global
+error_display	0x46ef710	304	tpl|Validator name must be between 1 and {} characters
+error_display	0x46ef710	305	tpl|Validator description must be between 1 and {} characters
+error_display	0x46ef710	306	lit|Validator commission must be between 0 and 100%. If commission increases, it cannot exceed 1%.
+error_display	0x46ef710	307	lit|Validator IP already in use
+error_display	0x46ef710	308	lit|Validator signer already in use
+error_display	0x46ef710	309	lit|Validator signer or IP changed recently
+error_display	0x46ef710	310	lit|Another validator recently changed signer or IP
+error_display	0x46ef710	311	lit|Validator signer must not be other validator
+error_display	0x46ef710	312	lit|Builder has insufficient balance to be approved.
+error_display	0x46ef710	313	lit|Builder fee has not been approved.
+error_display	0x46ef710	314	lit|Builder fee is too high.
+error_display	0x46ef710	315	lit|Percentage is invalid.
+error_display	0x46ef710	316	lit|Too many builders approved. Remove a builder by calling approve with max fee of 0.
+error_display	0x46ef710	317	lit|Too many sub-builders.
+error_display	0x46ef710	318	lit|Sub-builder shares must be positive and sum to at most 100%.
+error_display	0x46ef710	319	lit|Sub-builders must be distinct from each other and from the builder.
+error_display	0x46ef710	320	lit|Sub-builder does not exist.
+error_display	0x46ef710	321	lit|Action not allowed while staking long term
+error_display	0x46ef710	322	lit|Insufficient balance to withdraw from CStaking
+error_display	0x46ef710	323	lit|Too many concurrent CStaking withdrawals
+error_display	0x46ef710	324	lit|Cannot unregister validator with delegations
+error_display	0x46ef710	325	lit|Self delegation insufficient
+error_display	0x46ef710	326	lit|Invalid UsdClassTransfer amount.
+error_display	0x46ef710	327	lit|Already opted out of spot dusting
+error_display	0x46ef710	328	lit|Already opted into spot dusting
+error_display	0x46ef710	329	lit|Fee trial has already started.
+error_display	0x46ef710	330	lit|Fee trial rate does not exist.
+error_display	0x46ef710	331	lit|Fee trial rates are already met.
+error_display	0x46ef710	332	lit|Fee trial ended too recently.
+error_display	0x46ef710	333	lit|Fee trials are disabled.
+error_display	0x46ef710	334	lit|Asset not strict isolated
+error_display	0x46ef710	335	lit|Exceeded max number of delayed actions.
+error_display	0x46ef710	336	lit|Exceeded max number of delayed actions for user.
+error_display	0x46ef710	337	lit|Invalid max number delayed actions.
+error_display	0x46ef710	338	lit|Invalid initial price
+error_display	0x46ef710	339	lit|Invalid bucket seconds
+error_display	0x46ef710	340	lit|Invalid input number
+error_display	0x46ef710	341	lit|Invalid input
+error_display	0x46ef710	342	lit|Invalid perp DEX
+error_display	0x46ef710	343	lit|Invalid bytes
+error_display	0x46ef710	344	lit|Invalid input length
+error_display	0x46ef710	345	lit|Invalid action
+error_display	0x46ef710	346	lit|Insufficient balance to create vault
+error_display	0x46ef710	347	lit|Fee too high to create vault
+error_display	0x46ef710	348	lit|Invalid ETH transaction
+error_display	0x46ef710	349	lit|Send to EVM with data not configured
+error_display	0x46ef710	350	lit|gas_limit too large
+error_display	0x46ef710	351	lit|EVM transfer not configured
+error_display	0x46ef710	352	tpl|L1 eth api error: {}
+error_display	0x46ef710	353	lit|L1 to EVM transfer queue too long
+error_display	0x46ef710	354	lit|L1 to EVM transfer unable to compute fee
+error_display	0x46ef710	355	lit|Multi-sig user cannot transfer token to EVM
+error_display	0x46ef710	356	lit|EVM transaction pruned
+error_display	0x46ef710	357	lit|EVM block hash mismatch
+error_display	0x46ef710	358	lit|Invalid staker
+error_display	0x46ef710	359	lit|EVM contract missing
+error_display	0x46ef710	360	lit|Invalid EVM rebalance contract
+error_display	0x46ef710	361	lit|Invalid EVM treasury user
+error_display	0x46ef710	362	lit|Margin table missing
+error_display	0x46ef710	363	tpl|Invalid new margin table: {}
+error_display	0x46ef710	364	lit|Margin table description too long
+error_display	0x46ef710	365	lit|Invalid margin table id
+error_display	0x46ef710	366	lit|User actions frozen for token
+error_display	0x46ef710	367	tpl|Staking link error: {}
+error_display	0x46ef710	368	lit|User is not frozen for token
+error_display	0x46ef710	369	lit|Invalid send
+error_display	0x46ef710	370	lit|Send amount cannot be zero
+error_display	0x46ef710	371	lit|User has pending agent removal
+error_display	0x46ef710	372	lit|Spot not supported
+error_display	0x46ef710	373	tpl|Transfer limit is {}
+error_display	0x46ef710	374	lit|Price missing
+error_display	0x46ef710	375	lit|Perp DEX user positions limit reached
+error_display	0x46ef710	376	lit|Perp DEX disabled
+error_display	0x46ef710	377	lit|Invalid perp DEX fee recipient
+error_display	0x46ef710	378	lit|Can only transfer up to 1000 USDC to HyperCore per mainnet user
+error_display	0x46ef710	379	lit|Exceeded max number of margin tables.
+error_display	0x46ef710	380	lit|Abci hash output mismatch
+error_display	0x46ef710	381	tpl|Abstraction: {}
+error_display	0x46ef710	382	lit|Cannot transfer with DEX abstraction enabled
+error_display	0x46ef710	383	lit|Cannot set abstraction for deployer or fee recipient
+error_display	0x46ef710	384	lit|User must have abstractions disabled
+error_display	0x46ef710	385	lit|Abstraction transition not allowed
+error_display	0x46ef710	386	lit|Cannot disable unified account with open positions, open orders, or active TWAP orders
+error_display	0x46ef710	387	lit|Cannot modify portfolio margin with open positions, open orders, active TWAP orders, borrows, or assets supplied to earn
+error_display	0x46ef710	388	lit|Unified account only supports sending assets through spot
+error_display	0x46ef710	389	lit|Action disabled when unified account is active
+error_display	0x46ef710	390	lit|Too many abstraction operations. Automated users should manually manage collateral.
+error_display	0x46ef710	391	tpl|Portfolio margin requires account value of ${} or total volume of ${}.
+error_display	0x46ef710	392	tpl|{} (Use market orders to repay borrows when portfolio health would fall below LTV) asset={}
+error_display	0x46ef710	393	lit|Manual borrow/lend not allowed with portfolio margin
+error_display	0x46ef710	394	lit|Action disabled when portfolio margin is active
+error_display	0x46ef710	395	lit|Too many portfolio margin users
+error_display	0x46ef710	396	lit|Gas auction completed. Try again later.
+error_display	0x46ef710	397	lit|Gas auction has not started. Try again later.
+error_display	0x46ef710	398	lit|Gas fee is greater than the maximum fee set by user
+error_display	0x46ef710	399	lit|Insufficient gas at current auction price.
+error_display	0x46ef710	400	lit|Deploys are currently disabled
+error_display	0x46ef710	401	tpl|Error deploying outcome: {}
+error_display	0x46ef710	402	lit|Cannot trade fallback token
+error_display	0x46ef710	403	tpl|Outcome error: {}
+error_display	0x46ef710	404	lit|Unexpected mutation
+error_display	0x46ef710	405	lit|Invalid spot
+error_display	0x46ef710	406	tpl|Book no mid: {}
+error_display	0x46ef710	407	lit|Gossip priority gas auction disabled
+error_display	0x46ef710	408	lit|Invalid gossip priority gas auction slot
+error_display	0x46ef710	409	lit|Agent can only send asset to same user or their sub-accounts.
+error_display	0x46ef710	410	lit|Too many liquidator depositors
+error_display	0x46ef710	411	lit|Must deposit or withdraw multiple of 1000 quote tokens
+error_display	0x46ef710	412	lit|Order type not allowed for liquidator
+error_display	0x46ef710	413	lit|User requires approval
+error_display	0x46ef710	414	lit|Invalid venue
+error_display	0x46ef710	415	lit|Action cannot trade the specified assets together
+error_display	0x46ef710	416	lit|User cannot trade the specified asset
+error_display	0x46ef710	417	lit|Deployer fee configuration disabled
+standalone_route	0x36c2050	134	direct|418
+standalone_route	0x36c2050	135	child:4|418
+standalone_route	0x36c2050	136	direct|418
+standalone_route	0x36c2050	137	direct|418
+standalone_route	0x36c2050	138	direct|418
+standalone_route	0x36c2050	139	direct|418
+standalone_route	0x36c2050	140	direct|418
+standalone_route	0x36c2050	141	direct|418
+standalone_route	0x36c2050	142	direct|418
+standalone_route	0x36c2050	143	direct|418
+standalone_route	0x36c2050	144	direct|418
+standalone_route	0x36c2050	145	child:8|418
+standalone_route	0x36c2050	146	direct|418
+standalone_route	0x36c2050	147	direct|418
+standalone_route	0x36c2050	148	direct|418
+standalone_route	0x36c2050	149	direct|418
+standalone_route	0x36c2050	150	direct|418
+standalone_route	0x36c2050	151	direct|418
+standalone_route	0x36c2050	152	direct|418
+standalone_route	0x36c2050	153	direct|418
+standalone_route	0x36c2050	154	direct|418
+standalone_route	0x36c2050	155	direct|418
+standalone_route	0x36c2050	156	direct|418
+standalone_route	0x36c2050	157	direct|418
+standalone_route	0x36c2050	158	direct|418
+standalone_route	0x36c2050	159	direct|418
+standalone_route	0x36c2050	160	direct|418
+standalone_route	0x36c2050	161	direct|418
+standalone_route	0x36c2050	162	direct|418
+standalone_route	0x36c2050	163	child:15|418
+standalone_route	0x36c2050	164	direct|418
+standalone_route	0x36c2050	165	direct|418
+standalone_route	0x36c2050	166	direct|418
+standalone_route	0x36c2050	167	direct|418
+standalone_route	0x36c2050	168	child:16|418
+standalone_route	0x36c2050	169	direct|418
+standalone_route	0x36c2050	170	direct|418
+standalone_route	0x36c2050	171	direct|418
+standalone_route	0x36c2050	172	direct|418
+standalone_route	0x36c2050	173	direct|418
+standalone_route	0x36c2050	174	child:18|418
+standalone_route	0x36c2050	175	direct|418
+standalone_route	0x36c2050	176	direct|418
+standalone_route	0x36c2050	177	direct|418
+standalone_route	0x36c2050	178	direct|418
+standalone_route	0x36c2050	179	direct|418
+standalone_route	0x36c2050	180	direct|418
+standalone_route	0x36c2050	181	direct|418
+standalone_route	0x36c2050	182	child:9|418
+standalone_route	0x36c2050	183	child:12|418
+standalone_route	0x36c2050	184	child:5|418
+standalone_route	0x36c2050	185	child:19|418
+standalone_route	0x36c2050	186	child:3|418
+standalone_route	0x36c2050	187	child:7|418
+standalone_route	0x36c2050	188	child:11|418
+standalone_route	0x36c2050	189	direct|418
+standalone_route	0x36c2050	190	direct|418
+standalone_route	0x36c2050	191	direct|418
+standalone_route	0x36c2050	192	direct|418
+standalone_route	0x36c2050	193	direct|418
+standalone_route	0x36c2050	194	direct|418
+standalone_route	0x36c2050	195	child:10|418
+standalone_route	0x36c2050	196	child:1|418
+standalone_route	0x36c2050	197	child:0|418
+standalone_route	0x36c2050	198	direct|418
+standalone_route	0x36c2050	199	direct|418
+standalone_route	0x36c2050	200	direct|418
+standalone_route	0x36c2050	201	direct|418
+standalone_route	0x36c2050	202	direct|418
+standalone_route	0x36c2050	203	child:13|418
+standalone_route	0x36c2050	204	direct|418
+standalone_route	0x36c2050	205	direct|418
+standalone_route	0x36c2050	206	direct|418
+standalone_route	0x36c2050	207	child:14|418
+standalone_route	0x36c2050	208	direct|418
+standalone_route	0x36c2050	209	child:17|418
+standalone_route	0x36c2050	210	child:6|418
+standalone_route	0x36c2050	211	child:20|418
+standalone_route	0x36c2050	212	direct|418
+standalone_route	0x36c2050	213	direct|418
+standalone_route	0x36c2050	214	direct|418
+standalone_route	0x36c2050	215	direct|418
+standalone_route	0x36c2050	216	direct|418
+standalone_route	0x36c2050	217	direct|418
+standalone_route	0x36c2050	218	direct|418
+standalone_route	0x36c2050	219	child:2|418
+standalone_route	0x36c2050	220	direct|418
+standalone_route	0x36c2050	221	direct|418
+standalone_route	0x36c2050	222	direct|418
+standalone_route	0x36c2050	223	direct|418
+standalone_route	0x36c2050	224	direct|418
+standalone_route	0x36c2050	225	direct|418
+standalone_route	0x36c2050	0	direct|418
+standalone_route	0x36c2050	1	direct|418
+standalone_route	0x36c2050	66	direct|418
+standalone_route	0x36c2050	133	direct|418
+standalone_edge	0x36c2050	idx81_nonce_mismatch	direct=0|tag=96|b2=0
+standalone_edge	0x36c2050	child_none_fallback	trace=child_none->direct|tag=418|addr=5555555555555555555555555555555555555555
+standalone_edge	0x36c2050	child_err_propagate	direct=0|tag=147|pay_sha256=13482491e30d15bbd9b4f15c59dd5256608600531b1bc776254f09c99f872e4b
+multisig_route	0x36c3180	134	direct|opt=0
+multisig_route	0x36c3180	135	typed:11|opt=1
+multisig_route	0x36c3180	136	direct|opt=0
+multisig_route	0x36c3180	137	direct|opt=0
+multisig_route	0x36c3180	138	direct|opt=0
+multisig_route	0x36c3180	139	direct|opt=0
+multisig_route	0x36c3180	140	direct|opt=0
+multisig_route	0x36c3180	141	direct|opt=0
+multisig_route	0x36c3180	142	direct|opt=0
+multisig_route	0x36c3180	143	direct|opt=0
+multisig_route	0x36c3180	144	direct|opt=0
+multisig_route	0x36c3180	145	typed:7|opt=1
+multisig_route	0x36c3180	146	direct|opt=0
+multisig_route	0x36c3180	147	direct|opt=0
+multisig_route	0x36c3180	148	direct|opt=0
+multisig_route	0x36c3180	149	direct|opt=0
+multisig_route	0x36c3180	150	direct|opt=0
+multisig_route	0x36c3180	151	direct|opt=0
+multisig_route	0x36c3180	152	direct|opt=0
+multisig_route	0x36c3180	153	direct|opt=0
+multisig_route	0x36c3180	154	direct|opt=0
+multisig_route	0x36c3180	155	direct|opt=0
+multisig_route	0x36c3180	156	direct|opt=0
+multisig_route	0x36c3180	157	direct|opt=0
+multisig_route	0x36c3180	158	direct|opt=0
+multisig_route	0x36c3180	159	direct|opt=0
+multisig_route	0x36c3180	160	direct|opt=0
+multisig_route	0x36c3180	161	direct|opt=0
+multisig_route	0x36c3180	162	direct|opt=0
+multisig_route	0x36c3180	163	typed:16|opt=1
+multisig_route	0x36c3180	164	direct|opt=0
+multisig_route	0x36c3180	165	direct|opt=0
+multisig_route	0x36c3180	166	direct|opt=0
+multisig_route	0x36c3180	167	direct|opt=0
+multisig_route	0x36c3180	168	typed:5|opt=1
+multisig_route	0x36c3180	169	direct|opt=0
+multisig_route	0x36c3180	170	direct|opt=0
+multisig_route	0x36c3180	171	direct|opt=0
+multisig_route	0x36c3180	172	direct|opt=0
+multisig_route	0x36c3180	173	direct|opt=0
+multisig_route	0x36c3180	174	typed:9|opt=1
+multisig_route	0x36c3180	175	direct|opt=0
+multisig_route	0x36c3180	176	direct|opt=0
+multisig_route	0x36c3180	177	direct|opt=0
+multisig_route	0x36c3180	178	direct|opt=0
+multisig_route	0x36c3180	179	direct|opt=0
+multisig_route	0x36c3180	180	direct|opt=0
+multisig_route	0x36c3180	181	direct|opt=0
+multisig_route	0x36c3180	182	typed:6|opt=1
+multisig_route	0x36c3180	183	typed:8|opt=1
+multisig_route	0x36c3180	184	typed:1|opt=1
+multisig_route	0x36c3180	185	typed:19|opt=1
+multisig_route	0x36c3180	186	direct|opt=0
+multisig_route	0x36c3180	187	typed:2|opt=1
+multisig_route	0x36c3180	188	typed:17|opt=1
+multisig_route	0x36c3180	189	direct|opt=0
+multisig_route	0x36c3180	190	direct|opt=0
+multisig_route	0x36c3180	191	direct|opt=0
+multisig_route	0x36c3180	192	direct|opt=0
+multisig_route	0x36c3180	193	direct|opt=0
+multisig_route	0x36c3180	194	direct|opt=0
+multisig_route	0x36c3180	195	typed:13|opt=1
+multisig_route	0x36c3180	196	typed:14|opt=1
+multisig_route	0x36c3180	197	typed:10|opt=1
+multisig_route	0x36c3180	198	direct|opt=0
+multisig_route	0x36c3180	199	direct|opt=0
+multisig_route	0x36c3180	200	direct|opt=0
+multisig_route	0x36c3180	201	direct|opt=0
+multisig_route	0x36c3180	202	direct|opt=0
+multisig_route	0x36c3180	203	typed:4|opt=1
+multisig_route	0x36c3180	204	direct|opt=0
+multisig_route	0x36c3180	205	direct|opt=0
+multisig_route	0x36c3180	206	direct|opt=0
+multisig_route	0x36c3180	207	typed:18|opt=1
+multisig_route	0x36c3180	208	direct|opt=0
+multisig_route	0x36c3180	209	typed:3|opt=1
+multisig_route	0x36c3180	210	typed:12|opt=1
+multisig_route	0x36c3180	211	typed:0|opt=1
+multisig_route	0x36c3180	212	direct|opt=0
+multisig_route	0x36c3180	213	direct|opt=0
+multisig_route	0x36c3180	214	direct|opt=0
+multisig_route	0x36c3180	215	direct|opt=0
+multisig_route	0x36c3180	216	direct|opt=0
+multisig_route	0x36c3180	217	direct|opt=0
+multisig_route	0x36c3180	218	direct|opt=0
+multisig_route	0x36c3180	219	typed:15|opt=1
+multisig_route	0x36c3180	220	direct|opt=0
+multisig_route	0x36c3180	221	direct|opt=0
+multisig_route	0x36c3180	222	direct|opt=0
+multisig_route	0x36c3180	223	direct|opt=0
+multisig_route	0x36c3180	224	direct|opt=0
+multisig_route	0x36c3180	225	direct|opt=0
+multisig_route	0x36c3180	0	direct|opt=0
+multisig_route	0x36c3180	1	direct|opt=0
+multisig_route	0x36c3180	66	direct|opt=0
+multisig_route	0x36c3180	133	direct|opt=0
+serializer_wire	0x2bce570	134	Action|Noop|type|noop
+serializer_wire	0x2bce570	135	Action|ApproveAgent3|type|approveAgent
+serializer_wire	0x2bce570	136	Action|BatchModify|type|batchModify
+serializer_wire	0x2bce570	137	Action|Cancel|type|cancel
+serializer_wire	0x2bce570	138	Action|CancelByCloid|type|cancelByCloid
+serializer_wire	0x2bce570	139	Action|ClaimRewards|type|claimRewards
+serializer_wire	0x2bce570	140	Action|CreateSubAccount|type|createSubAccount
+serializer_wire	0x2bce570	141	Action|CreateVault|type|createVault
+serializer_wire	0x2bce570	142	Action|EvmRawTx|type|evmRawTx
+serializer_wire	0x2bce570	143	Action|ForceIncreaseEpoch|type|ForceIncreaseEpochAction
+serializer_wire	0x2bce570	144	Action|Liquidate|type|liquidate
+serializer_wire	0x2bce570	145	Action|LinkStakingUser|type|linkStakingUser
+serializer_wire	0x2bce570	146	Action|Modify|type|modify
+serializer_wire	0x2bce570	147	Action|NetChildVaultPositions|type|NetChildVaultPositionsAction
+serializer_wire	0x2bce570	148	Action|Order|type|order
+serializer_wire	0x2bce570	149	Action|RegisterReferrer|type|registerReferrer
+serializer_wire	0x2bce570	150	Action|RegisterValidator|type|RegisterValidatorAction
+serializer_wire	0x2bce570	151	Action|CValidator|type|CValidatorAction
+serializer_wire	0x2bce570	152	Action|ScheduleCancel|type|scheduleCancel
+serializer_wire	0x2bce570	153	Action|SetDisplayName|type|setDisplayName
+serializer_wire	0x2bce570	154	Action|VoteGlobal|type|VoteGlobalAction
+serializer_wire	0x2bce570	155	Action|ValidatorL1Vote|type|validatorL1Vote
+serializer_wire	0x2bce570	156	Action|ValidatorL1Stream|type|validatorL1Stream
+serializer_wire	0x2bce570	157	Action|ValidatorL1Status|type|validatorL1Status
+serializer_wire	0x2bce570	158	Action|ValidatorL1UpdateReferenceOracle|type|validatorL1UpdateReferenceOracle
+serializer_wire	0x2bce570	159	Action|SetGlobal|type|SetGlobalAction
+serializer_wire	0x2bce570	160	Action|SetReferrer|type|setReferrer
+serializer_wire	0x2bce570	161	Action|SpotDeploy|type|spotDeploy
+serializer_wire	0x2bce570	162	Action|SpotUser|type|spotUser
+serializer_wire	0x2bce570	163	Action|SpotSend|type|spotSend
+serializer_wire	0x2bce570	164	Action|SignValidatorSetUpdate|type|SignValidatorSetUpdateAction
+serializer_wire	0x2bce570	165	Action|SubAccountModify|type|subAccountModify
+serializer_wire	0x2bce570	166	Action|SubAccountTransfer|type|subAccountTransfer
+serializer_wire	0x2bce570	167	Action|SubAccountSpotTransfer|type|subAccountSpotTransfer
+serializer_wire	0x2bce570	168	Action|TokenDelegate|type|tokenDelegate
+serializer_wire	0x2bce570	169	Action|TwapCancel|type|twapCancel
+serializer_wire	0x2bce570	170	Action|TwapOrder|type|twapOrder
+serializer_wire	0x2bce570	171	Action|UpdateIsolatedMargin|type|updateIsolatedMargin
+serializer_wire	0x2bce570	172	Action|TopUpStrictIsolatedMargin|type|topUpIsolatedOnlyMargin
+serializer_wire	0x2bce570	173	Action|UpdateUserLeverage|type|updateLeverage
+serializer_wire	0x2bce570	174	Action|UsdSend|type|usdSend
+serializer_wire	0x2bce570	175	Action|ValidatorSignWithdrawal|type|ValidatorSignWithdrawalAction
+serializer_wire	0x2bce570	176	Action|VaultDistribute|type|vaultDistribute
+serializer_wire	0x2bce570	177	Action|VaultModify|type|vaultModify
+serializer_wire	0x2bce570	178	Action|VaultTransfer|type|vaultTransfer
+serializer_wire	0x2bce570	179	Action|VoteEthDeposit|type|VoteEthDepositAction
+serializer_wire	0x2bce570	180	Action|VoteEthFinalizedValidatorSetUpdate|type|VoteEthFinalizedValidatorSetUpdateAction
+serializer_wire	0x2bce570	181	Action|VoteEthFinalizedWithdrawal|type|VoteEthFinalizedWithdrawalAction
+serializer_wire	0x2bce570	182	Action|Withdraw3|type|withdraw3
+serializer_wire	0x2bce570	183	Action|GovPropose|type|govPropose
+serializer_wire	0x2bce570	184	Action|GovVote|type|govVote
+serializer_wire	0x2bce570	185	Action|UsdClassTransfer|type|usdClassTransfer
+serializer_wire	0x2bce570	186	Action|MultiSig|type|multiSig
+serializer_wire	0x2bce570	187	Action|ConvertToMultiSigUser|type|convertToMultiSigUser
+serializer_wire	0x2bce570	188	Action|ApproveBuilderFee|type|approveBuilderFee
+serializer_wire	0x2bce570	189	Action|StartFeeTrial|type|startFeeTrial
+serializer_wire	0x2bce570	190	Action|SystemBole|type|SystemBoleAction
+serializer_wire	0x2bce570	191	Action|SystemSpotSend|type|SystemSpotSendAction
+serializer_wire	0x2bce570	192	Action|DeployerSendToEvmForFrozenUser|type|deployerSendToEvmForFrozenUser
+serializer_wire	0x2bce570	193	Action|SystemUsdClassTransfer|type|SystemUsdClassTransferAction
+serializer_wire	0x2bce570	194	Action|CSigner|type|CSignerAction
+serializer_wire	0x2bce570	195	Action|CWithdraw|type|cWithdraw
+serializer_wire	0x2bce570	196	Action|CDeposit|type|cDeposit
+serializer_wire	0x2bce570	197	Action|CUserModify|type|cUserModify
+serializer_wire	0x2bce570	198	Action|ReassessFees|type|reassessFees
+serializer_wire	0x2bce570	199	Action|EvmUserModify|type|evmUserModify
+serializer_wire	0x2bce570	200	Action|ReserveRequestWeight|type|reserveRequestWeight
+serializer_wire	0x2bce570	201	Action|FinalizeEvmContract|type|finalizeEvmContract
+serializer_wire	0x2bce570	202	Action|Hip3Deploy|type|perpDeploy
+serializer_wire	0x2bce570	203	Action|SendAsset|type|sendAsset
+serializer_wire	0x2bce570	204	Action|SystemApproveBuilderFee|type|SystemApproveBuilderFeeAction
+serializer_wire	0x2bce570	205	Action|SystemSendAsset|type|SystemSendAssetAction
+serializer_wire	0x2bce570	206	Action|AgentEnableDexAbstraction|type|agentEnableDexAbstraction
+serializer_wire	0x2bce570	207	Action|UserDexAbstraction|type|userDexAbstraction
+serializer_wire	0x2bce570	208	Action|Bole|type|borrowLend
+serializer_wire	0x2bce570	209	Action|SendToEvmWithData|type|sendToEvmWithData
+serializer_wire	0x2bce570	210	Action|UserPortfolioMargin|type|userPortfolioMargin
+serializer_wire	0x2bce570	211	Action|UserSetAbstraction|type|userSetAbstraction
+serializer_wire	0x2bce570	212	Action|AgentSetAbstraction|type|agentSetAbstraction
+serializer_wire	0x2bce570	213	Action|UserOutcome|type|userOutcome
+serializer_wire	0x2bce570	214	Action|GossipPriorityBid|type|gossipPriorityBid
+serializer_wire	0x2bce570	215	Action|AgentSendAsset|type|agentSendAsset
+serializer_wire	0x2bce570	216	Action|Hip3LiquidatorTransfer|type|hip3LiquidatorTransfer
+serializer_wire	0x2bce570	217	Action|L1ValidatorVoteBridgeDeposit|type|l1ValidatorVoteBridgeDeposit
+serializer_wire	0x2bce570	218	Action|AuthorizeAqav2Role|type|authorizeAqav2Role
+serializer_wire	0x2bce570	219	Action|StakingLinkDisableTradingUser|type|stakingLinkDisableTradingUser
+serializer_wire	0x2bce570	220	Action|VoteL1Hash|type|voteL1Hash
+serializer_wire	0x2bce570	221	Action|VoteAbciDigest|type|voteAbciDigest
+serializer_wire	0x2bce570	222	Action|ActivateOutcomeDeployer|type|activateOutcomeDeployer
+serializer_wire	0x2bce570	223	Action|TrailingStopOrder|type|trailingStop
+serializer_wire	0x2bce570	224	Action|OutcomeDeploy|type|outcomeDeploy
+serializer_wire	0x2bce570	225	Action|CDeposit2|type|cDeposit2
+serializer_wire	0x2bce570	0	Action|VoteGlobal|type|VoteGlobalAction
+serializer_wire	0x2bce570	1	Action|VoteGlobal|type|VoteGlobalAction
+serializer_wire	0x2bce570	66	Action|VoteGlobal|type|VoteGlobalAction
+serializer_wire	0x2bce570	133	Action|VoteGlobal|type|VoteGlobalAction
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|0|0|-|-	b|a2ee76b34dea5a2a8c6619db63efd46b60a928fa373789478a401bc62852f69e
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|1|1|-|-	b|5dd9d48e783ecc1e3654bece7c024c126c39ba385d2e160484af01bcb48f6559
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|2|42|-|-	b|13af2e5e5afbce2adaededd30d6630888171631d420d3bfa0aa89c4963879269
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|3|72623859790382856|-|-	a|32d6e70816896e74bb8e3d876132b858194eb17614a4e25bb4788bb8f85cbee6
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|3|18446744073709551615|-|-	a|65d4a06f247e592fe334f582a5552f348675a3233a1da503466677c0efd0ff1f
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|3|1700000000000|0000000000000000000000000000000000000000|-	a|ce433f5a62b56af38c68967a5b7bff22b3005ff7c6579b4d3e9415f138fa9483
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|2|1700000000001|0102030405060708090a0b0c0d0e0f1011121314|-	b|c801d7879e61fe7187f466615cbe0315d39017b33f52087a27cd10ef7a955fba
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|3|1700000000002|-|0	a|5dd3c11e0d9fab08fb69903af26b4a9402f38117daa567ce087d9c4aebe6fe32
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|3|1700000000003|-|1700000099999	a|b559b99236f6eec88fe88aea4f46c9e467447a4e459ea9e0177544d374b840c0
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|2|42|0102030405060708090a0b0c0d0e0f1011121314|999999	b|0cb2200a38b66fb477a3de3127859780bc8091499c3ca2459f1c833236d0c64f
+rmp_conn_id	0x36aa9a0	81a474797065a46e6f6f70|3|16045690984503098046|ffffffffffffffffffffffffffffffffffffffff|18446744073709551615	a|45e45fe2c4c12268d25f4ec3b24e8c32fb0dc5ec19a18662cf2d8dc33a11e355
+rmp_conn_id	0x36aa9a0	82a474797065a56f72646572a16100|3|123456789|-|-	a|d8a4e4e0499d25b15d260ae52f0942d5cfbf40015771e9b8e454a348e1f2ca4c
+rmp_conn_id	0x36aa9a0	82a474797065a56f72646572a16100|2|123456789|1415161718191a1b1c1d1e1f2021222324252627|1700000000500	b|7daac97c2aa74ef6b622d809dd7fd35140103df0f516e8935b22bdc7d0bcde1a
+rmp_conn_id	0x36aa9a0	80|0|0|0000000000000000000000000000000000000000|0	b|b8c94653cb6227005b28bd70540ef68a46b373fb43d184fc7a5fcc742e6d1890
+rmp_conn_id	0x36aa9a0	000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b|3|99|-|-	a|27ddd720587c4cd24ec3ea6ede28d3c4d3f09171d9f073b0fe1e18d9135c5198
+rmp_conn_id	0x36aa9a0	000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b|1|99|101112131415161718191a1b1c1d1e1f20212223|1234605616436508552	b|0e5d6545552ca494978b3aeb2ee011cb670ab99b20a347b055b98aaf1e2ffada
+eip712_domain	0x169e950	45786368616e6765|31|0000000000000000000000000000000000000000000000000000000000000539|0000000000000000000000000000000000000000|-	d79297fcdf2ffcd4ae223d01edaa2ba214ff8f401d7c9300d995d17c82aa4040
+eip712_domain	0x169e950	45786368616e6765|31|0000000000000000000000000000000000000000000000000000000000000000|0000000000000000000000000000000000000000|-	bc5608025e3eeb2ca73bffd9681e613a227683708367fce8dfd9798da5c8e21e
+eip712_domain	0x169e950	45786368616e6765|31|0000000000000000000000000000000000000000000000000000000000000001|0000000000000000000000000000000000000000|-	a00b52637a6ce52884789da917398230fac6e5aed276c7932a641438766fe15e
+eip712_domain	0x169e950	48797065726c69717569645369676e5472616e73616374696f6e|31|000000000000000000000000000000000000000000000000000000000000a4b1|0000000000000000000000000000000000000000|-	2f54e643b38c9c2b65cb731aaf11c54f01705ee0cdf45aea16e2ac0a5ce7531a
+eip712_domain	0x169e950	48797065726c69717569645369676e5472616e73616374696f6e|31|0000000000000000000000000000000000000000000000000000000000066eee|0000000000000000000000000000000000000000|-	feb1393ca4412a4ca577bd51d04f0a77033514c602f4d0a11490fb95f7428df6
+eip712_domain	0x169e950	48797065726c69717569645369676e5472616e73616374696f6e|31|00000000000000000000000000000000000000000000000000000000000003e7|0000000000000000000000000000000000000000|-	d32d810d4bfe4771b1d495256b32ddf3ca822f5f457282b00f0447bf6461b749
+eip712_domain	0x169e950	48797065726c69717569645369676e5472616e73616374696f6e|31|0000000000000000000000000000000000000000000000000000000000000539|0000000000000000000000000000000000000000|-	2ab985d1ddb4c6588ac4afb962e55272992b488049fbb166e5dbb96f24996192
+eip712_domain	0x169e950	48797065726c69717569645369676e5472616e73616374696f6e|31|000000000000000000000000000000000000000000000000ffffffffffffffff|0000000000000000000000000000000000000000|-	753da14256a088a6e151a530e9d844690ed9b8506e17e34211694750d16cacba
+eip712_domain	0x169e950	48797065726c69717569645369676e5472616e73616374696f6e|31|000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f|000102030405060708090a0b0c0d0e0f10111213|202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f	33d8e78bcba04be7e57e5a36268045a1730ea539ae25189014abfb72748a3265
+eip712_domain	0x169e950	-|-|-|-|-	6192106f129ce05c9075d319c1fa6ea9b3ae37cbd0c1ef92e2be7137bb07baa1
+eip712_domain	0x169e950	|-|-|-|-	96d6b4b58ef5c06dfaf375adc42ff615f90c055921386f4140a4c91caa786a91
+eip712_domain	0x169e950	-||-|-|-	b3a664b8d6a0118ef6ed6f2d2e6e40cf61b48be7fbd699dc1cdd32f971a8f141
+eip712_domain	0x169e950	||-|-|-	cefffaa4f8e21a01bf5a8943c274586c951e20fceaa81951cd5ba5b50279195b
+eip712_domain	0x169e950	45786368616e6765|-|-|-|-	8dd777a1242586b369a68e8e2e6053e48dee1f68ee6775240738e64a73dd9854
+eip712_domain	0x169e950	-|31|-|-|-	a4eec25026dd4e2d39388d820f7f0f1fbae24d40a4353af16356a6a7d27ce7b2
+eip712_domain	0x169e950	-|-|000000000000000000000000000000000000000000000000000000000000a4b1|-|-	1ab0162cb82e18bb11dc620788f8bfd509da22f015aaee3c352687e322dd9712
+eip712_domain	0x169e950	-|-|-|0000000000000000000000000000000000000000|-	27e52f026ec8d00b61942e6f2cb4b35d2e6a75e8c0db26bde0b4946d885d8e87
+eip712_domain	0x169e950	-|-|-|-|0000000000000000000000000000000000000000000000000000000000000000	82e94a5fa46ea3092cef809d11433ae27b9e755280d1e93aaeb3c47f68fe6751
+eip712_domain	0x169e950	-|-|-|0102030405060708090a0b0c0d0e0f1011121314|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	0ee3105452c82d90e2c25a641fc55293f4d8e88909cff0c90ab61b25b45914cb
+eip712_domain	0x169e950	45786368616e6765|31|-|000102030405060708090a0b0c0d0e0f10111213|-	11c0a9153f96d5ec77fabc90266fee6a6cdbbf018481f119b3875ccb2cccdf0c
+eip712_domain	0x169e950	61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161|767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676|0000000000000000000000000000000000000000000000000000000000000088|6465666768696a6b6c6d6e6f7071727374757677|7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a	013aa58daab25212a886c11d69bd9f0f9d6e2f0c5cb6603147e55f41dbc8e669
+eip712_domain	0x169e950	||0000000000000000000000000000000000000000000000000000000000000000|0000000000000000000000000000000000000000|0000000000000000000000000000000000000000000000000000000000000000	96d69327e810f809c8c6e9063cb1940b4d1924f79fadfdc1026879f29325dc77
+eip712_domain	0x169e950	48797065726c69717569645369676e5472616e73616374696f6e|31|0000000000000000000000000000000000000000000000000000000000000001|ffffffffffffffffffffffffffffffffffffffff|1111111111111111111111111111111111111111111111111111111111111111	8db71d8f99d61903f2d85a6370d4b12a9c4762e47a594d3e092895034e45ea10
+eip712_domain	0x169e950	54657374446f6d61696e|32|0000000000000000000000000000000000000000000000000000000000066eee|00112233445566778899aabbccddeeff00112233|-	9dd8dd748285a8c887fbd3689794199e02d3e67f5e81da1ab04c60a863b7bb7a
+vault_transfer_fold	0x283c6b0	418|a201707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdd	outer=0xe|loc=0x643bb20|pay_sha256=-
+vault_transfer_fold	0x283c6b0	0|000002030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f	outer=0xf|loc=0x643bb20|pay_sha256=8f85354c1de7b42964c47d6123516e11973ef2624086fc782290193636c6f935
+vault_transfer_fold	0x283c6b0	21|150095969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102	outer=0xf|loc=0x643bb20|pay_sha256=d55d5cacc05c98aac8bb508661d1e9fbf362b5002112dc796d3c7801d9c3000c
+vault_transfer_fold	0x283c6b0	96|6000a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f	outer=0xf|loc=0x643bb20|pay_sha256=695e0b86577ee0cd59eac677579e2b5585cba6be3f81a87ff87a006c9dd73a38
+vault_transfer_fold	0x283c6b0	146|9200000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d	outer=0xf|loc=0x643bb20|pay_sha256=9d458cd634644c4fa1c51b44ed7b5e099364955968b80f3a43dfffbd2c54bc53
+vault_transfer_fold	0x283c6b0	203|cb008f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfc	outer=0xf|loc=0x643bb20|pay_sha256=de61d4c412ddd938deb5ac93dcf747153344692ad0bded804007f94173f52793
+vault_transfer_fold	0x283c6b0	417|a101696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6	outer=0xf|loc=0x643bb20|pay_sha256=3f4807cdc4090dc7b831c582022f4c32a7eef86eaa04c376b851669281819492
+vault_transfer_fold	0x283c6b0	419|a3017778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4	outer=0xf|loc=0x643bb20|pay_sha256=cf1e7164b442597eb1a5d2941e073e69fb7e824f2113becb1d9ad8920c8d2cb3
+withdraw3_fold	0x246cd10	418|a201707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdd	outer=0xe|loc=0x64304d8|pay_sha256=-
+withdraw3_fold	0x246cd10	0|000002030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f	outer=0xf|loc=0x64304d8|pay_sha256=8f85354c1de7b42964c47d6123516e11973ef2624086fc782290193636c6f935
+withdraw3_fold	0x246cd10	21|150095969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102	outer=0xf|loc=0x64304d8|pay_sha256=d55d5cacc05c98aac8bb508661d1e9fbf362b5002112dc796d3c7801d9c3000c
+withdraw3_fold	0x246cd10	96|6000a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f	outer=0xf|loc=0x64304d8|pay_sha256=695e0b86577ee0cd59eac677579e2b5585cba6be3f81a87ff87a006c9dd73a38
+withdraw3_fold	0x246cd10	146|9200000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d	outer=0xf|loc=0x64304d8|pay_sha256=9d458cd634644c4fa1c51b44ed7b5e099364955968b80f3a43dfffbd2c54bc53
+withdraw3_fold	0x246cd10	203|cb008f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfc	outer=0xf|loc=0x64304d8|pay_sha256=de61d4c412ddd938deb5ac93dcf747153344692ad0bded804007f94173f52793
+withdraw3_fold	0x246cd10	417|a101696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6	outer=0xf|loc=0x64304d8|pay_sha256=3f4807cdc4090dc7b831c582022f4c32a7eef86eaa04c376b851669281819492
+withdraw3_fold	0x246cd10	419|a3017778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4	outer=0xf|loc=0x64304d8|pay_sha256=cf1e7164b442597eb1a5d2941e073e69fb7e824f2113becb1d9ad8920c8d2cb3
+user_outcome_guard	0x283b5b0	0|0|0	outer=0xf|tag=146|sub=0
+user_outcome_guard	0x283b5b0	0|0|1	outer=0xf|tag=146|sub=0
+user_outcome_guard	0x283b5b0	0|1|0	outer=0xf|tag=146|sub=0
+user_outcome_guard	0x283b5b0	0|1|1	outer=0xf|tag=146|sub=0
+user_outcome_guard	0x283b5b0	1|0|1	outer=0xf|tag=21|sub=0
+user_outcome_guard	0x283b5b0	1|1|0	outer=0xf|tag=403|sub=7
+user_outcome_guard	0x283b5b0	1|1|1	outer=0xf|tag=403|sub=7

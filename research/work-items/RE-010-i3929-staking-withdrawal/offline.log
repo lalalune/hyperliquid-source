@@ -1,0 +1,50 @@
+$ python3 check.py
+38 anchors match, and each rejects a changed byte
+
+$ cargo test --test staking_actions
+
+running 4 tests
+test a_state_without_the_begin_block_period_takes_no_withdrawal ... ok
+test payouts_come_before_the_actions_of_the_block ... ok
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... ok
+test withdrawals_are_refused_with_the_tags_of_node_115 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+# Deliberate faults, one at a time, and the tests that then fail
+FAULT: if wei >= WITHDRAW_LIMIT { -> if wei > WITHDRAW_LIMIT {
+test withdrawals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+FAULT:         if self.native_token.is_none() { ->         if false {
+test withdrawals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT:         if wei == 0 { ->         if false {
+test withdrawals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: if !locked && wei > balance -> if false && wei > balance
+test withdrawals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT:     if bucket <= guard.last_bucket { ->     if false {
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT:     guard.last_bucket = bucket; -> 
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: token.name == "HYPE" -> token.name == "USDC"
+test payouts_come_before_the_actions_of_the_block ... FAILED
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... FAILED
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+FAULT:             Some(UserAction::CWithdraw { wei, .. }) => Step::Withdraw { wei }, ->             Some(UserAction::CWithdraw { wei, .. }) => Step::Withdraw { wei: wei.max(1) },
+test withdrawals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: ("cWithdraw", _) if ledgers.begin_block.bucket_millis != 0 -> ("cWithdraw", _) if true
+test a_state_without_the_begin_block_period_takes_no_withdrawal ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: (self.begin_block.bucket_millis, self.begin_block.last_bucket) -> (self.begin_block.bucket_millis, 0u64)
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+FAULT:         begin_block(ledgers, self.time_ms, now); ->         let _ = now;
+test payouts_come_before_the_actions_of_the_block ... FAILED
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... FAILED
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s

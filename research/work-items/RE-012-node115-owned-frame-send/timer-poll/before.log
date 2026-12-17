@@ -1,0 +1,60 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+warning: unused import: `node115_owned_frame_send::*`
+ --> tests/timer_poll.rs:1:5
+  |
+1 | use node115_owned_frame_send::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0433]: cannot find type `TimerQueue` in this scope
+ --> tests/timer_poll.rs:8:25
+  |
+8 |             let mut q = TimerQueue::new(0);
+  |                         ^^^^^^^^^^ use of undeclared type `TimerQueue`
+
+error[E0433]: cannot find type `TimerRecord` in this scope
+ --> tests/timer_poll.rs:9:27
+  |
+9 |             q.place(1, 1, TimerRecord::new(due, None));
+  |                           ^^^^^^^^^^^ use of undeclared type `TimerRecord`
+
+error[E0433]: cannot find type `TimerQueue` in this scope
+  --> tests/timer_poll.rs:26:17
+   |
+26 |     let mut q = TimerQueue::new(0);
+   |                 ^^^^^^^^^^ use of undeclared type `TimerQueue`
+
+error[E0433]: cannot find type `TimerRecord` in this scope
+  --> tests/timer_poll.rs:28:23
+   |
+28 |         q.place(1, 1, TimerRecord::new(tick, None));
+   |                       ^^^^^^^^^^^ use of undeclared type `TimerRecord`
+
+error[E0433]: cannot find type `TimerQueue` in this scope
+  --> tests/timer_poll.rs:42:21
+   |
+42 |         let mut q = TimerQueue::new(0);
+   |                     ^^^^^^^^^^ use of undeclared type `TimerQueue`
+
+error[E0433]: cannot find type `TimerRecord` in this scope
+  --> tests/timer_poll.rs:43:23
+   |
+43 |         q.place(0, 1, TimerRecord::new(invalid, None));
+   |                       ^^^^^^^^^^^ use of undeclared type `TimerRecord`
+
+error[E0433]: cannot find type `PollError` in this scope
+  --> tests/timer_poll.rs:44:45
+   |
+44 |         assert!(matches!(q.poll_due(1), Err(PollError::Reserved)));
+   |                                             ^^^^^^^^^ use of undeclared type `PollError`
+
+error[E0433]: cannot find type `PollError` in this scope
+  --> tests/timer_poll.rs:40:42
+   |
+40 |     assert!(matches!(q.poll_due(69), Err(PollError::Backwards)));
+   |                                          ^^^^^^^^^ use of undeclared type `PollError`
+
+For more information about this error, try `rustc --explain E0433`.
+warning: `node115-owned-frame-send` (test "timer_poll") generated 1 warning
+error: could not compile `node115-owned-frame-send` (test "timer_poll") due to 8 previous errors; 1 warning emitted

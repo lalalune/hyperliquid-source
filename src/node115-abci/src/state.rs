@@ -5,13 +5,22 @@
 //! - `0x3c12800..0x3c12af5` (`state.rs:76..82`): persisted height verification `[S+0x28]`
 //! - `0x3c13520..0x3c13609` (`state.rs:123:37`): loader handoff tag `1` (`0x3c1353b`)
 //! - `0x26a2c80..0x26a326e` (`state.rs:151`): `/dev/null` skip + `.rmp` vs pretty-JSON serialization
-//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): `assertion failed: freeze_height >= self.locus.context.height()`
+//! - `0x22ed1f0..0x22ed70a` (`state.rs:201`): periodic state save and link warning
 //! - `0x22ec9b0..0x22ed1ec` (`state.rs:460`): action success status `0x1a2` (`0x22ec9c9`)
 
 use std::fmt;
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
+
+pub mod diagnostic;
+pub mod expected;
+pub mod named_checkpoint;
+pub mod read;
+mod publication;
+pub use publication::{SnapshotPublisher, publish_snapshot};
+pub mod restore;
+pub mod save_link;
 
 use node115_db::db_home::find_checkpoint;
 
@@ -43,9 +52,10 @@ pub const CHECKPOINT_JSON_INITIAL_CAPACITY: usize = 0x80;
 /// Two-space pretty-JSON indentation literal at `0x26a2e4b` (`.rodata 0x5f3cc0`).
 pub const CHECKPOINT_JSON_INDENT: &str = "  ";
 
-/// Buffered ABCI state serialization capacity proven at `0x26a2881` (`state.rs:193/195`)
-/// and `0x4e4b8c1` (`state.rs:161`): `0x1000400` (`16 MiB + 1 KiB = 16,778,240` bytes).
-pub const STATE_SERIALIZE_BUF_CAPACITY: usize = 0x100_0400;
+/// Initial output capacity in all four named MessagePack wrappers.
+/// At 0x4e4b89a and 0x26a2856 the Vec starts as (0, 1, 0). The separate
+/// serializer options are recorded in [`named_checkpoint::STATE_RMP_OPTIONS`].
+pub const STATE_SERIALIZE_BUF_CAPACITY: usize = 0;
 
 /// Nanoseconds-per-second divisor proven at `0x26a2979` (`.rodata 0x458d50` = `1e9_f64`).
 pub const ELAPSED_NANOS_PER_SEC: f64 = 1_000_000_000.0;
@@ -367,7 +377,7 @@ fn extract_opt_u64_field(src: &str, key: &str) -> Option<Option<u64>> {
     }
 }
 
-/// Enforces the `l1/src/abci/state.rs:201` invariant (`0x22ed1f0`):
+/// Local freeze-height check. The periodic save FDE at 0x22ed1f0 logs a link instead.
 /// `freeze_height >= current_height`.
 pub fn validate_freeze_height(
     freeze_height: u64,
@@ -391,6 +401,38 @@ pub enum PostRestoreImageError {
     Checkpoint(RestoreError),
 }
 
+/// Compact Exchange slot 33, at +0x4198 and +0x41a0.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BeginBlockGuard {
+    pub bucket_millis: u64,
+    pub last_bucket: u64,
+}
+
+impl BeginBlockGuard {
+    /// The incoming clock is used even if it did not replace the context clock.
+    /// A zero divisor cannot complete either DIV at 0x54839e1 or 0x5483b17.
+    /// Return whether the new bucket triggers the helper at 0x5483a78.
+    pub(crate) fn advance(&mut self, incoming: ClockWords) -> Option<bool> {
+        // 0x5483924..0x54839c8. Count Gregorian days through the preceding
+        // year, then add the one-based ordinal. The low four flags are ignored.
+        let years = i64::from((incoming.date_word as i32) >> 13) - 1;
+        let ordinal = i64::from((incoming.date_word >> 4) & 0x1ff);
+        let days = 365 * years + years.div_euclid(4) - years.div_euclid(100)
+            + years.div_euclid(400)
+            + ordinal
+            - 719_163;
+        let seconds = days * 86_400 + i64::from(incoming.seconds);
+        let millis = (seconds * 1_000 + i64::from(incoming.nanos / 1_000_000)).max(0);
+        let bucket = (millis as u64).checked_div(self.bucket_millis)?;
+        // Both unsigned comparisons converge on the store at 0x54839f0.
+        let advanced = bucket > self.last_bucket;
+        if advanced {
+            self.last_bucket = bucket;
+        }
+        Some(advanced)
+    }
+}
+
 /// Checked wrapper around `RestoredState` supporting saturating height advance (`0x54838d3..0x54838f1`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AbciState {
@@ -400,6 +442,9 @@ pub struct AbciState {
     pub actions: ActionState,
     /// Absent in legacy fixtures providing only a height, round and pair.
     pub clocks: Option<CheckpointClocks>,
+    pub begin_block_logic_guard: Option<BeginBlockGuard>,
+    /// Raw Locus chn from compact state. Synthetic fixtures supply it at admission.
+    pub(crate) restored_chain_tag: Option<u8>,
 }
 
 impl AbciState {
@@ -414,6 +459,8 @@ impl AbciState {
             periodic_root_cadence,
             actions: ActionState::default(),
             clocks: None,
+            begin_block_logic_guard: None,
+            restored_chain_tag: None,
         }
     }
 
@@ -460,6 +507,11 @@ impl AbciState {
             word(0x39c8),
             hardfork_height,
         );
+        state.restored_chain_tag = Some(image[0xb9a]);
+        state.begin_block_logic_guard = Some(BeginBlockGuard {
+            bucket_millis: word(0x4198),
+            last_bucket: word(0x41a0),
+        });
         state.actions = ActionState {
             index_tag: word(0),
             index: word(8),
@@ -547,6 +599,7 @@ impl AbciState {
                 payload_actions,
             });
         }
+        let restored_chain_tag = self.restored_chain_tag.unwrap_or(restored_chain_tag);
         if restored_chain_tag != REQUIRED_REPLAY_CHAIN.tag() {
             return Err(ApplyBlockPreconditionError::FeatureVersionMismatch {
                 expected: REQUIRED_REPLAY_CHAIN.tag(),

@@ -1,0 +1,870 @@
+{
+  "work_item": "RE-007-node115-risk-mapped-inventory",
+  "task": "RE-007",
+  "component": "risk",
+  "issue": 3916,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size_bytes": 105896032
+  },
+  "claim_scope": "Unified binary-verified .eh_frame FDE, .data.rel.ro Location, .rodata literal/constant, and static E8 call-graph mapped inventory for component `risk`. Supports the `mapped` gate only; `total_function_windows` for `identity` remains null pending outbound uncompared callee attribution and closure of remaining unmatched FDEs.",
+  "inventory_tsv_sha256": "fb30e01064d2e47b1e9c54478c854920e78edd8ef62bc2de2544ce02b8ca787c",
+  "excluded_caller_inliners_tsv_sha256": "3a5bb4921841e9347df59914b071ce527dd4220f6a0a9f09c57978d88d93f029",
+  "source_counts": {
+    "closure_observed_source_files": 14,
+    "closure_verified_locations": 82,
+    "closure_total_fdes": 124,
+    "closure_owned_risk_fdes": 88,
+    "closure_business_fdes_total": 7,
+    "closure_business_fdes_owned": 6,
+    "closure_business_fdes_cross_component": 1,
+    "registered_risk_windows": 651,
+    "registered_risk_bytes": 213149,
+    "registered_risk_extent_mismatches": 7,
+    "risk_implementation_paths": 58,
+    "src_cited_owned_risk_fdes": 142,
+    "src_cited_caller_inliners_excluded": 8,
+    "risk_bracketed_residual_fdes": 72,
+    "risk_bracketed_residual_bytes": 85610,
+    "risk_bracketed_caller_inliners_excluded": 0,
+    "excluded_caller_inliners_total": 44,
+    "excluded_caller_inliners_bytes": 373399,
+    "unified_distinct_fdes": 812,
+    "unified_total_bytes": 460800,
+    "unified_non_panicking_fdes": 730
+  },
+  "location_census_reconciliation": {
+    "total_closure_location_fdes": 117,
+    "owned_in_unified_risk": 82,
+    "registered_sibling_inliners_total": 5,
+    "registered_sibling_inliners_by_component": {
+      "assets": 1,
+      "evm": 2,
+      "info-api": 1,
+      "orderbook": 1
+    },
+    "unassigned_caller_inliners_excluded": 30
+  },
+  "dec11_open_items_resolution": {
+    "impl_outcome_0x3bf2be0": {
+      "start": "0x3bf2be0",
+      "end": "0x3bf442e",
+      "bytes": 6222,
+      "status": "mapped_in_unified_risk",
+      "location_va": "0x6476648",
+      "file": "l1/src/spot_clearinghouse/impl_outcome.rs",
+      "e8_callees": 17
+    },
+    "spot_dusting_ref_0x46ef710": {
+      "start": "0x46ef710",
+      "end": "0x46f312f",
+      "bytes": 14879,
+      "status": "attributed_cross_component_L1Error_Display_fmt",
+      "owning_component": "action-wire",
+      "window_id": "node115-fp-action-wire-display-46ef710"
+    },
+    "clearinghouse_dependency_crates": {
+      "src/node115-oracle-named-admission": "action-dispatch",
+      "src/node115-outcome-account-projection": "exchange",
+      "src/node115-outcome-fraction-scale": "exchange"
+    },
+    "no_work_index_dependency": true
+  },
+  "subdomain_breakdown": {
+    "book_and_collection_helpers": 11,
+    "borrow_lend_and_questions": 7,
+    "clearinghouse_positions_and_liquidation": 118,
+    "debug_display_fmt": 9,
+    "margin_tables_and_folds": 45,
+    "oracle_and_pricing": 134,
+    "other_risk": 213,
+    "serde_rmp_wire": 229,
+    "spot_clearinghouse_and_outcomes": 46
+  },
+  "byte_window_status_breakdown": {
+    "extent-mismatch": 7,
+    "registered": 644,
+    "uncompared": 161
+  },
+  "extent_mismatches_tracked": [
+    {
+      "id": "node115-risk-mark-collect-fold-24e5d00",
+      "start": "0x24e5d00",
+      "end": "0x24e5f87",
+      "bytes": 647
+    },
+    {
+      "id": "node115-risk-mark-collect-join-2951bf0",
+      "start": "0x2951bf0",
+      "end": "0x2952242",
+      "bytes": 1618
+    },
+    {
+      "id": "node115-risk-mark-collect-helper-29f9d30",
+      "start": "0x29f9d30",
+      "end": "0x29fa058",
+      "bytes": 808
+    },
+    {
+      "id": "node115-risk-mark-collect-cross-exec-2a15d80",
+      "start": "0x2a15d80",
+      "end": "0x2a15faa",
+      "bytes": 554
+    },
+    {
+      "id": "node115-risk-mark-collect-cold-exec-2a17750",
+      "start": "0x2a17750",
+      "end": "0x2a17900",
+      "bytes": 432
+    },
+    {
+      "id": "node115-risk-available-margin-shortfall-3bebd70",
+      "start": "0x3bebd70",
+      "end": "0x3bec0f2",
+      "bytes": 898
+    },
+    {
+      "id": "node115-risk-leverage-update-44831a0",
+      "start": "0x44831a0",
+      "end": "0x44834f3",
+      "bytes": 851
+    }
+  ],
+  "call_graph": {
+    "internal_e8_edges": 129,
+    "inbound_registered_caller_edges_by_component": {
+      "action-dispatch": 9,
+      "action-wire": 26,
+      "assets": 19,
+      "bridge": 1,
+      "dex-registry": 43,
+      "evm": 8,
+      "exchange": 2,
+      "fees": 1,
+      "foundation": 313,
+      "info-api": 5,
+      "orderbook": 13,
+      "staking": 3,
+      "vaults": 1
+    },
+    "distinct_inbound_risk_entrypoints": 275,
+    "outbound_registered_callee_edges_by_component": {
+      "action-dispatch": 17,
+      "action-wire": 32,
+      "assets": 26,
+      "dex-registry": 3,
+      "evm": 22,
+      "fees": 2,
+      "foundation": 1374,
+      "node-runtime": 7,
+      "serialization": 1,
+      "staking": 1,
+      "storage": 1
+    },
+    "distinct_outbound_uncompared_callees": 230
+  },
+  "core_required_checks": {
+    "0x366f900_ReferenceOracle::evaluate": true,
+    "0x38b4e20_MarginTable::first_tier": true,
+    "0x38b5300_MarginTable::backstop_margin": true,
+    "0x38b54b0_MarginTable::maintenance_margin": true,
+    "0x3beb390_UserState::margin_deficits": true,
+    "0x3beb700_UserState::available_margin": true,
+    "0x3beb980_UserState::cross_margin_totals": true,
+    "0x3bebd70_UserState::initial_shortfall": true,
+    "0x3bf2be0_SpotClearinghouse::impl_outcome": true,
+    "0x3bf5120_SpotClearinghouse::validate_genesis_supply_and_hyperliquidity": true,
+    "0x3bfa400_SpotClearinghouse::validate_token_genesis_update": true,
+    "0x3bfa810_SpotClearinghouse::validate_hyperliquidity_genesis": true,
+    "0x3bfb650_SpotClearinghouse::distribute_pro_rata": true,
+    "0x3bfd3c0_SpotClearinghouse::apply_distribution_deltas": true,
+    "0x3c43150_MarginTableStore::resolve": true,
+    "0x3d4e560_SpotFillDeltaAccumulator::record_fill": true,
+    "0x3d5e540_SpotClearinghouse::existing_token_balances": true,
+    "0x3db4e40_OracleKind::classify": true,
+    "0x446b840_Clearinghouse::position_rank": true,
+    "0x447c7d0_Clearinghouse::update_leverage_gate": true,
+    "0x447e810_Clearinghouse::isolated_margin_add": true,
+    "0x44831a0_Clearinghouse::leverage_aggregate_update": true,
+    "0x448b800_Position::margin_summary": true,
+    "0x44dcf80_Clearinghouse::backstop_liquidation_allocation": true,
+    "0x469b990_Position::margin_test": true
+  },
+  "observed_source_files": [
+    "l1/src/clearinghouse/cl_trait.rs",
+    "l1/src/clearinghouse/clearinghouse.rs",
+    "l1/src/clearinghouse/impl_first_dex.rs",
+    "l1/src/clearinghouse/margin_table.rs",
+    "l1/src/clearinghouse/oracle/oracle.rs",
+    "l1/src/clearinghouse/oracle/oracle_kind.rs",
+    "l1/src/clearinghouse/oracle/reference_oracle.rs",
+    "l1/src/clearinghouse/position.rs",
+    "l1/src/clearinghouse/position_map.rs",
+    "l1/src/clearinghouse/user_state.rs",
+    "l1/src/spot_clearinghouse/cl_trait.rs",
+    "l1/src/spot_clearinghouse/impl_outcome.rs",
+    "l1/src/spot_clearinghouse/spot_clearinghouse.rs",
+    "l1/src/spot_clearinghouse/types.rs"
+  ],
+  "verified_locations": [
+    {
+      "va": "0x642d1f8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x642d240",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 626,
+      "col": 41
+    },
+    {
+      "va": "0x642d258",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 637,
+      "col": 28
+    },
+    {
+      "va": "0x642d3f8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x642f7a0",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x6431400",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x643b1d0",
+      "file": "l1/src/clearinghouse/cl_trait.rs",
+      "line": 720,
+      "col": 28
+    },
+    {
+      "va": "0x643b1e8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x643b3f8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x6440618",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x644ca60",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x644d5a8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x64511a0",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x6460f10",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x6468b20",
+      "file": "l1/src/clearinghouse/oracle/reference_oracle.rs",
+      "line": 211,
+      "col": 25
+    },
+    {
+      "va": "0x6468b80",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x646e368",
+      "file": "l1/src/clearinghouse/margin_table.rs",
+      "line": 145,
+      "col": 105
+    },
+    {
+      "va": "0x646e380",
+      "file": "l1/src/clearinghouse/margin_table.rs",
+      "line": 139,
+      "col": 57
+    },
+    {
+      "va": "0x646e3e0",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x646e410",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 272,
+      "col": 55
+    },
+    {
+      "va": "0x646e428",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 110,
+      "col": 13
+    },
+    {
+      "va": "0x646e440",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 335,
+      "col": 25
+    },
+    {
+      "va": "0x646e458",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x6476558",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x6476570",
+      "file": "l1/src/clearinghouse/user_state.rs",
+      "line": 89,
+      "col": 60
+    },
+    {
+      "va": "0x6476648",
+      "file": "l1/src/spot_clearinghouse/impl_outcome.rs",
+      "line": 555,
+      "col": 42
+    },
+    {
+      "va": "0x6476690",
+      "file": "l1/src/spot_clearinghouse/types.rs",
+      "line": 159,
+      "col": 50
+    },
+    {
+      "va": "0x64766c0",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 400,
+      "col": 14
+    },
+    {
+      "va": "0x64766d8",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 376,
+      "col": 75
+    },
+    {
+      "va": "0x64766f0",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 384,
+      "col": 30
+    },
+    {
+      "va": "0x6476708",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 396,
+      "col": 18
+    },
+    {
+      "va": "0x6476720",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 717,
+      "col": 14
+    },
+    {
+      "va": "0x6479ac8",
+      "file": "l1/src/clearinghouse/oracle/oracle_kind.rs",
+      "line": 3,
+      "col": 105
+    },
+    {
+      "va": "0x6479c20",
+      "file": "l1/src/spot_clearinghouse/spot_clearinghouse.rs",
+      "line": 959,
+      "col": 98
+    },
+    {
+      "va": "0x6479c50",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 995,
+      "col": 61
+    },
+    {
+      "va": "0x6479c68",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 1003,
+      "col": 63
+    },
+    {
+      "va": "0x6479c80",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 1015,
+      "col": 63
+    },
+    {
+      "va": "0x6479c98",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 1023,
+      "col": 63
+    },
+    {
+      "va": "0x6479cb0",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 1031,
+      "col": 73
+    },
+    {
+      "va": "0x6479cc8",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 940,
+      "col": 73
+    },
+    {
+      "va": "0x647a6b0",
+      "file": "l1/src/clearinghouse/oracle/oracle_kind.rs",
+      "line": 3,
+      "col": 105
+    },
+    {
+      "va": "0x647a6c8",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 544,
+      "col": 18
+    },
+    {
+      "va": "0x6483e80",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x6483e98",
+      "file": "l1/src/clearinghouse/position_map.rs",
+      "line": 274,
+      "col": 61
+    },
+    {
+      "va": "0x6483eb0",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1537,
+      "col": 109
+    },
+    {
+      "va": "0x6483ec8",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 2383,
+      "col": 82
+    },
+    {
+      "va": "0x6483ef8",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1970,
+      "col": 59
+    },
+    {
+      "va": "0x6483f10",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 358,
+      "col": 51
+    },
+    {
+      "va": "0x648ba20",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x648ba98",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1545,
+      "col": 110
+    },
+    {
+      "va": "0x648bab0",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1639,
+      "col": 91
+    },
+    {
+      "va": "0x648bac8",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1672,
+      "col": 107
+    },
+    {
+      "va": "0x648bae0",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 214,
+      "col": 67
+    },
+    {
+      "va": "0x648baf8",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 218,
+      "col": 43
+    },
+    {
+      "va": "0x648bb10",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 221,
+      "col": 99
+    },
+    {
+      "va": "0x648bb28",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 179,
+      "col": 98
+    },
+    {
+      "va": "0x648bb40",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1270,
+      "col": 57
+    },
+    {
+      "va": "0x648bb58",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1224,
+      "col": 57
+    },
+    {
+      "va": "0x648bb98",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1832,
+      "col": 56
+    },
+    {
+      "va": "0x648bbb0",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1895,
+      "col": 99
+    },
+    {
+      "va": "0x648bbc8",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1900,
+      "col": 100
+    },
+    {
+      "va": "0x648bbe0",
+      "file": "l1/src/clearinghouse/clearinghouse.rs",
+      "line": 1903,
+      "col": 96
+    },
+    {
+      "va": "0x648bd58",
+      "file": "l1/src/clearinghouse/impl_first_dex.rs",
+      "line": 57,
+      "col": 47
+    },
+    {
+      "va": "0x648bd88",
+      "file": "l1/src/clearinghouse/impl_first_dex.rs",
+      "line": 69,
+      "col": 88
+    },
+    {
+      "va": "0x648bdd0",
+      "file": "l1/src/clearinghouse/cl_trait.rs",
+      "line": 287,
+      "col": 101
+    },
+    {
+      "va": "0x648bde8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x648be00",
+      "file": "l1/src/clearinghouse/position.rs",
+      "line": 204,
+      "col": 57
+    },
+    {
+      "va": "0x649c438",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x64a14f8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x64a2ae0",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x64a7f38",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x64aa1a8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x64aa1c0",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x64b0aa8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x64b0b10",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    },
+    {
+      "va": "0x64b6600",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x64b7fe0",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x64bc7b8",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 433,
+      "col": 18
+    },
+    {
+      "va": "0x64bc7d0",
+      "file": "l1/src/clearinghouse/cl_trait.rs",
+      "line": 720,
+      "col": 28
+    },
+    {
+      "va": "0x64bc800",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 626,
+      "col": 41
+    },
+    {
+      "va": "0x64bc818",
+      "file": "l1/src/spot_clearinghouse/cl_trait.rs",
+      "line": 637,
+      "col": 28
+    },
+    {
+      "va": "0x64bc8c0",
+      "file": "l1/src/clearinghouse/oracle/oracle.rs",
+      "line": 438,
+      "col": 18
+    }
+  ],
+  "rodata_literals": [
+    {
+      "name": "cl_trait_path",
+      "va": "0x43bb35",
+      "ascii": "l1/src/clearinghouse/cl_trait.rs"
+    },
+    {
+      "name": "clearinghouse_path",
+      "va": "0x44f75e",
+      "ascii": "l1/src/clearinghouse/clearinghouse.rs"
+    },
+    {
+      "name": "impl_first_dex_path",
+      "va": "0x437e0b",
+      "ascii": "l1/src/clearinghouse/impl_first_dex.rs"
+    },
+    {
+      "name": "margin_table_path",
+      "va": "0x4441e4",
+      "ascii": "l1/src/clearinghouse/margin_table.rs"
+    },
+    {
+      "name": "oracle_path",
+      "va": "0x448ed3",
+      "ascii": "l1/src/clearinghouse/oracle/oracle.rs"
+    },
+    {
+      "name": "oracle_kind_path",
+      "va": "0x432d27",
+      "ascii": "l1/src/clearinghouse/oracle/oracle_kind.rs"
+    },
+    {
+      "name": "reference_oracle_path",
+      "va": "0x447094",
+      "ascii": "l1/src/clearinghouse/oracle/reference_oracle.rs"
+    },
+    {
+      "name": "position_path",
+      "va": "0x437e32",
+      "ascii": "l1/src/clearinghouse/position.rs"
+    },
+    {
+      "name": "position_map_path",
+      "va": "0x438f46",
+      "ascii": "l1/src/clearinghouse/position_map.rs"
+    },
+    {
+      "name": "user_state_path",
+      "va": "0x44710e",
+      "ascii": "l1/src/clearinghouse/user_state.rs"
+    },
+    {
+      "name": "spot_cl_trait_path",
+      "va": "0x449d41",
+      "ascii": "l1/src/spot_clearinghouse/cl_trait.rs"
+    },
+    {
+      "name": "spot_impl_outcome_path",
+      "va": "0x437dcd",
+      "ascii": "l1/src/spot_clearinghouse/impl_outcome.rs"
+    },
+    {
+      "name": "spot_clearinghouse_path",
+      "va": "0x444ea0",
+      "ascii": "l1/src/spot_clearinghouse/spot_clearinghouse.rs"
+    },
+    {
+      "name": "spot_types_path",
+      "va": "0x444e61",
+      "ascii": "l1/src/spot_clearinghouse/types.rs"
+    },
+    {
+      "name": "liquidator_cross_margin_err",
+      "va": "0x444f1c",
+      "ascii": "Liquidator must use cross margin for asset "
+    },
+    {
+      "name": "hyperliquidity_min_1pct_err",
+      "va": "0x7baed1",
+      "ascii": "Hyperliquidity must be at least 1% of max supply"
+    },
+    {
+      "name": "max_supply_100m_lots_err",
+      "va": "0x7baf7d",
+      "ascii": "max supply must be at least 100M lots"
+    },
+    {
+      "name": "blacklist_exceeds_1000_err",
+      "va": "0x7bafff",
+      "ascii": "blacklist users to update exceeds 1000"
+    }
+  ],
+  "rodata_constants": [
+    {
+      "name": "ref_oracle_minus_1_0",
+      "va": "0x458dc8",
+      "hex": "000000000000f0bf"
+    },
+    {
+      "name": "ref_oracle_1e9",
+      "va": "0x458d50",
+      "hex": "0000000065cdcd41"
+    },
+    {
+      "name": "spot_dust_1e_6",
+      "va": "0x459130",
+      "hex": "8dedb5a0f7c6b03e"
+    },
+    {
+      "name": "spot_clawback_0_01",
+      "va": "0x458e48",
+      "hex": "7b14ae47e17a843f"
+    },
+    {
+      "name": "spot_ratio_max_1_01",
+      "va": "0x4590b8",
+      "hex": "295c8fc2f528f03f"
+    },
+    {
+      "name": "position_ratio_floor_1e_8",
+      "va": "0x459b00",
+      "hex": "3a8c30e28e79453e"
+    },
+    {
+      "name": "hyperliquidity_addr_ff20",
+      "va": "0x7baea9",
+      "hex": "ffffffffffffffffffffffffffffffffffffffff"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "margin_table_store_builtin_limit_50",
+      "va": "0x3c4315d",
+      "hex": "83fa32"
+    },
+    {
+      "name": "oracle_kind_3_variants_cmp",
+      "va": "0x3db4e81",
+      "hex": "4883f803"
+    },
+    {
+      "name": "ref_oracle_alert_severity_8",
+      "va": "0x366fbc5",
+      "hex": "bf08000000"
+    },
+    {
+      "name": "spot_genesis_min_100m_lots",
+      "va": "0x3bf5188",
+      "hex": "b900e1f505"
+    },
+    {
+      "name": "spot_blacklist_limit_1000",
+      "va": "0x3bfa429",
+      "hex": "48817810e8030000"
+    },
+    {
+      "name": "spot_balance_entry_ntl_limit",
+      "va": "0x3bfaab3",
+      "hex": "48b95c8fc2f5285c8f02"
+    },
+    {
+      "name": "spot_existing_ratio_1_01_check",
+      "va": "0x3d5e64b",
+      "hex": "66410f2ed9"
+    }
+  ]
+}

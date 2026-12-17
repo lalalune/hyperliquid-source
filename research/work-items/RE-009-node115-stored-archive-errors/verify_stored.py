@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -136,10 +137,22 @@ def verify(directory):
     md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
     md.detail = True
     probe, native = diagnostic_objects(directory), objects(directory)
+    recorded = json.loads((HERE/"records.json").read_text())["excluded"]
     alternatives = []
     for exports, va, size in [(probe, ENCODE, 12), (native, ROW, 401)]:
         obj, key = select(exports, va)
         symbol, code, fields = obj.functions[key]
+        if va == ENCODE and len(code) != size:
+            # Codegen-unit partitioning decides whether the isolated build keeps
+            # the 12-byte forwarding stub (recorded; 32, 64 or 256 units) or
+            # inlines the engine (Cargo's default 16). The inlined body must be
+            # the native build's encoder, which is compared below.
+            other, other_key = select(native, ENCODE)
+            require(obj.functions[key][1:] == other.functions[other_key][1:],
+                    "repeat alternate build comparison")
+            saved, = [row for row in recorded if row["start"] == va]
+            alternatives.append(saved)
+            continue
         require(len(code) == size, "repeat alternate build comparison")
         alternatives.append(dict(start=va, symbol=symbol, source_hex=code.hex(), fields=fields))
     records, rebuilt = [], bytearray()
@@ -195,6 +208,18 @@ def verify(directory):
                 slots=SLOTS, excluded=alternatives), rebuilt.hex()+"\n"
 
 
+def same_export(saved, fresh):
+    # The probe's first-party crates are path dependencies outside this packet's
+    # workspace, so Cargo hashes their absolute checkout path into crate metadata.
+    # Legacy symbol hashes (17h<16 hex>E), ThinLTO .llvm.<N> suffixes and
+    # anonymous constant labels (anon.<32 hex>.<N>) therefore differ between
+    # clones; every other byte must match.
+    def stable(text):
+        text = re.sub(r"anon\.[0-9a-f]{32}\.[0-9]+", "anon", text)
+        return re.sub(r"17h[0-9a-f]{16}E", "17hE", re.sub(r"\.llvm\.[0-9]+", ".llvm", text))
+    return stable(saved) == stable(fresh)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
@@ -207,9 +232,9 @@ def main():
         print(hex(row["start"]), row["source_size"], row["end"]-row["start"],
               (c["raw_equal_bytes"], "raw equal, all byte changes rejected") if c else "excluded")
     for path, body in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", text)]:
-        if args.write:
+        if args.write and not same_export((HERE/path).read_text(), body):
             (HERE/path).write_text(body)
-        require((HERE/path).read_text() == body, path)
+        require(same_export((HERE/path).read_text(), body), path)
 
 
 if __name__ == "__main__":

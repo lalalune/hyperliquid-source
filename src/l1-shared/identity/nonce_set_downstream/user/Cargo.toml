@@ -1,0 +1,11 @@
+[package]
+name = "l1sh_user"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+l1sh_l1 = { path = "../l1" }
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "1.3"

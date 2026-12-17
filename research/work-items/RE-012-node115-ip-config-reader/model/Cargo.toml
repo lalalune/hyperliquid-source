@@ -1,0 +1,13 @@
+[package]
+name = "model"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+boundary = { path = "../boundary" }
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { path = "../../../../src/node-runtime/vendor/serde_json-1.0.154", features = ["raw_value"] }
+rmp-serde = "=1.3.0"

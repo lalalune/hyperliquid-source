@@ -3,6 +3,7 @@ use node_runtime::{
     GossipPeerPolicy::{Any, Restricted},
     PeerRejectReason,
 };
+use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
 use std::time::{Duration, Instant};
 
@@ -32,10 +33,10 @@ fn admission_clips_but_preserves_the_file_value() {
         (101, 100),
         (usize::MAX, 100),
     ] {
-        cfg.n_gossip_peers = raw;
+        cfg.n_gossip_peers = Some(raw);
         let mut reg = registry();
         reg.set_gossip_config(&cfg);
-        assert_eq!(cfg.n_gossip_peers, raw);
+        assert_eq!(cfg.n_gossip_peers, Some(raw));
         assert_eq!(cfg.effective_peer_limit(), limit);
         let now = Instant::now();
         for n in 1..=limit {
@@ -58,7 +59,7 @@ fn admission_clips_but_preserves_the_file_value() {
 #[test]
 fn reserved_addresses_bypass_capacity_and_are_excluded_when_recounting() {
     let mut cfg = config();
-    cfg.reserved_peer_ips = vec![ip(2), ip(2), ip(30)];
+    cfg.reserved_peer_ips = BTreeSet::from([ip(2), ip(2), ip(30)]);
     let mut reg = registry();
     reg.set_gossip_config(&cfg);
     let now = Instant::now();
@@ -72,7 +73,7 @@ fn reserved_addresses_bypass_capacity_and_are_excluded_when_recounting() {
     );
     reg.admit_connection(ip(30), true, true, Duration::ZERO, now)
         .unwrap();
-    cfg.reserved_peer_ips.push(ip(1));
+    cfg.reserved_peer_ips.insert(ip(1));
     reg.set_gossip_config(&cfg);
     reg.admit_connection(ip(10), true, true, Duration::ZERO, now)
         .unwrap();
@@ -111,7 +112,7 @@ fn admission_order_prevents_charging_rejected_requests() {
         Some(PeerRejectReason::MaxPeersReached)
     );
     let mut cfg = config();
-    cfg.reserved_peer_ips.push(peer);
+    cfg.reserved_peer_ips.insert(peer);
     reg.set_gossip_config(&cfg);
     assert_eq!(
         reg.maybe_reject_peer_reason(peer, restricted, ms),
@@ -186,6 +187,9 @@ fn rejection_tags_select_exact_diagnostics() {
         ),
     ] {
         assert_eq!(reason as u8, index);
+        assert_eq!(reason.to_string(), text);
+        assert_eq!(format!("{reason:>34}"), format!("{text:>34}"));
+        assert_eq!(format!("{reason:.4}"), &text[..4]);
         assert_eq!(ConnectionRejectReason::PeerLimit(reason).to_string(), text);
     }
 }

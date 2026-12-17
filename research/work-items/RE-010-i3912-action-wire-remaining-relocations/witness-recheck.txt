@@ -1,0 +1,41 @@
+RE-010 #3912 node115 68481418fab4b1f4dda0713da9175f55cdf350cf with reply converters
+artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Original transfer handler witness at 82185e316e
+2648e00033ad8ab7b3fa24cc10ba1b1fd9eef5574f97a1635038acfb84277acf  -
+d4e6e829763623406fc5017ce7f214b2c2900842bbd77d71b1c9dc03c51073e0  research/work-items/RE-010-node115-transfer-handlers/records.json
+-    "transfers_sha256": "2bced3ab789d3d3c96f6113e8c94df58f07d488d6cc774358358bd3befd090d6"
++    "transfers_sha256": "3b48b8453706ae9e5e6e11229a4537741a062209b782177e803e8a0559d84d3f"
+CHECK PASS: action-wire remaining zero-peeking relocations: 391/483 windows upgraded (103100 B), 260 newly 100% raw-equal (6500 B), 476/476 slots placed (0 rejected), 1202 surviving relocs, +1900 raw-equal B (96468 -> 98368); rules={'heldout_symbol_band4': 91, 'heldout_symbol_global': 7, 'pinned_serde_table_va': 118, 'rodata_expecting_desc': 260}; controls={'bitflip_rejected': 391, 'bitflip_tested': 391, 'reversibility_verified': 391, 'shift_plus8_rejected': 476, 'shift_plus8_tested': 476}
+STAGE CHECK PASS: action-wire windows=2552 raw_equal_windows=445 bytes=1675838 raw_equal_bytes=1541552 relocation_bytes=142308
+test_function (test_action_wire_error_describe_115.ActionErrorDescribeTests.test_function) ... ok
+test_manifest (test_action_wire_error_describe_115.ActionErrorDescribeTests.test_manifest) ... ok
+test_operands_identified (test_action_wire_error_describe_115.ActionErrorDescribeTests.test_operands_identified) ... ok
+test_records_reproduce_from_node (test_action_wire_error_describe_115.ActionErrorDescribeTests.test_records_reproduce_from_node) ... ok
+test_registry_entry (test_action_wire_error_describe_115.ActionErrorDescribeTests.test_registry_entry) ... ok
+test_twins_not_credited (test_action_wire_error_describe_115.ActionErrorDescribeTests.test_twins_not_credited) ... ok
+test_bodies_equal_outside_relocations (test_action_wire_error_drop_glue_115.ErrorDropGlue115.test_bodies_equal_outside_relocations) ... ok
+test_flipped_unmasked_byte_fails (test_action_wire_error_drop_glue_115.ErrorDropGlue115.test_flipped_unmasked_byte_fails) ... ok
+test_registered_windows_use_these_bodies (test_action_wire_error_drop_glue_115.ErrorDropGlue115.test_registered_windows_use_these_bodies) ... ok
+test_target_digest (test_action_wire_error_drop_glue_115.ErrorDropGlue115.test_target_digest) ... ok
+test_manifest_and_clean_source (test_action_wire_i3912_tagged_arm_serializers_115.TestActionWireI3912TaggedArmSerializers115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (test_action_wire_i3912_tagged_arm_serializers_115.TestActionWireI3912TaggedArmSerializers115.test_verify_self_test_and_records) ... ok
+test_manifest_and_clean_source (test_action_wire_i3912_tagged_arm_serializers_o2_115.TestActionWireI3912TaggedArmSerializersO2115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (test_action_wire_i3912_tagged_arm_serializers_o2_115.TestActionWireI3912TaggedArmSerializersO2115.test_verify_self_test_and_records) ... ok
+test_manifest_and_clean_source (test_action_wire_i3912_tagged_arm_newtype_fields_115.TestActionWireI3912TaggedArmNewtypeFields115.test_manifest_and_clean_source) ... ok
+test_verify_self_test_and_records (test_action_wire_i3912_tagged_arm_newtype_fields_115.TestActionWireI3912TaggedArmNewtypeFields115.test_verify_self_test_and_records) ... ok
+test_committed_artifacts_match_fresh_blind_derivation (test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_committed_artifacts_match_fresh_blind_derivation) ... ok
+test_negative_controls_shift_bitflip_and_wrong_digest (test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_negative_controls_shift_bitflip_and_wrong_digest) ... ok
+test_staged_byte_progress_load_coverage_passes (test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_staged_byte_progress_load_coverage_passes) ... ok
+test_live_double_build_against_target_binary_if_present (test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_live_double_build_against_target_binary_if_present) ... ok
+test_manifest_and_hygiene (test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_schema_zero_peeking_and_negative_controls) ... ok
+test_linked_copies (test_action_wire_reply_converters_115.ReplyConverters.test_linked_copies) ... ok
+test_misdirected_vtable_entries (test_action_wire_reply_converters_115.ReplyConverters.test_misdirected_vtable_entries) ... ok
+test_only_new_converters_registered (test_action_wire_reply_converters_115.ReplyConverters.test_only_new_converters_registered) ... ok
+test_table_and_unwind_corruption (test_action_wire_reply_converters_115.ReplyConverters.test_table_and_unwind_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 40.032s
+
+OK

@@ -1,0 +1,30 @@
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+
+running 1 test
+late_release_targets_the_acquired_pool_even_when_its_limit_returns --- FAILED
+
+failures:
+
+---- late_release_targets_the_acquired_pool_even_when_its_limit_returns stdout ----
+
+thread 'late_release_targets_the_acquired_pool_even_when_its_limit_returns' (3684907) panicked at tests/permit_refresh.rs:62:5:
+assertion `left == right` failed
+  left: Acquired
+ right: Pending
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    late_release_targets_the_acquired_pool_even_when_its_limit_returns
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test permit_refresh`
+exit=101

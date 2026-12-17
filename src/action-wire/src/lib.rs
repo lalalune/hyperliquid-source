@@ -8,6 +8,7 @@
 pub mod delay;
 pub mod eip712;
 pub mod error_display;
+pub mod payload_recovery;
 pub mod replay;
 pub mod rmp_signable;
 pub mod user;

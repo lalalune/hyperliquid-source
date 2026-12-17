@@ -1,0 +1,2366 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "anchors": [
+  {
+   "name": "awsname-f64",
+   "va": "0x4671d0",
+   "size": 632
+  },
+  {
+   "name": "awsname-names-a",
+   "va": "0x63f8788",
+   "size": 1264
+  },
+  {
+   "name": "awsname-names-b",
+   "va": "0x6410ce8",
+   "size": 1264
+  },
+  {
+   "name": "loc:global_constants/src/aws_name.rs:295:44",
+   "va": "0x64111d8",
+   "size": 24
+  },
+  {
+   "name": "loc:global_constants/src/aws_name.rs:295:68",
+   "va": "0x64111f0",
+   "size": 24
+  },
+  {
+   "name": "loc:global_constants/src/aws_name.rs:213:29",
+   "va": "0x6411208",
+   "size": 24
+  },
+  {
+   "name": "loc:global_constants/src/static_config.rs:61:17",
+   "va": "0x6411420",
+   "size": 24
+  },
+  {
+   "name": "loc:global_constants/src/static_config.rs:24:9",
+   "va": "0x6411438",
+   "size": 24
+  },
+  {
+   "name": "static-config-got",
+   "va": "0x64e0918",
+   "size": 8
+  },
+  {
+   "name": "static-config",
+   "va": "0x64f06c0",
+   "size": 8
+  }
+ ],
+ "prefilter_candidate_sites": 452,
+ "prefilter_fdes": 349,
+ "summary": {
+  "referencing_fdes": 195,
+  "bytes": 560577,
+  "registered_fdes": 35,
+  "registered_bytes": 35511,
+  "by_registered_component": {
+   "(unregistered)": 160,
+   "abci": 4,
+   "bridge": 1,
+   "constants": 12,
+   "evm-rpc": 3,
+   "foundation": 4,
+   "node-runtime": 1,
+   "storage": 10
+  }
+ },
+ "rows": [
+  {
+   "start": "0x14bf120",
+   "end": "0x14c07bc",
+   "bytes": 5788,
+   "anchors": [
+    "awsname-names-a"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-fp-serde3-constants-14bf120"
+   ]
+  },
+  {
+   "start": "0x14c07c0",
+   "end": "0x14c12a1",
+   "bytes": 2785,
+   "anchors": [
+    "awsname-names-a"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-fp-env79-json-14c07c0"
+   ]
+  },
+  {
+   "start": "0x14c12b0",
+   "end": "0x14c1cac",
+   "bytes": 2556,
+   "anchors": [
+    "awsname-names-a"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-fp-env79-rmp-14c12b0"
+   ]
+  },
+  {
+   "start": "0x1500c10",
+   "end": "0x1500d1a",
+   "bytes": 266,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x1502f90",
+   "end": "0x1503323",
+   "bytes": 915,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x1509b70",
+   "end": "0x150acf5",
+   "bytes": 4485,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x150b310",
+   "end": "0x150baaf",
+   "bytes": 1951,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x1534810",
+   "end": "0x1534ed0",
+   "bytes": 1728,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x1546700",
+   "end": "0x1546a6a",
+   "bytes": 874,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x15474d0",
+   "end": "0x1547529",
+   "bytes": 89,
+   "anchors": [
+    "awsname-f64",
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-constants-scheduled-factor-15474d0"
+   ]
+  },
+  {
+   "start": "0x1549e20",
+   "end": "0x154a35d",
+   "bytes": 1341,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x154a360",
+   "end": "0x154a89d",
+   "bytes": 1341,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x154aa00",
+   "end": "0x154abe3",
+   "bytes": 483,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-constants-replica-bucket-lookup-154aa00"
+   ]
+  },
+  {
+   "start": "0x154d390",
+   "end": "0x154e96a",
+   "bytes": 5594,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "bridge"
+   ],
+   "window_ids": [
+    "node115-i3917-bridge-arbitrum-contract-registry-154d390"
+   ]
+  },
+  {
+   "start": "0x1562300",
+   "end": "0x15623d5",
+   "bytes": 213,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "foundation"
+   ],
+   "window_ids": [
+    "node115-fp-foundation-restart-1562300"
+   ]
+  },
+  {
+   "start": "0x1562670",
+   "end": "0x1563a5c",
+   "bytes": 5100,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x1563fc0",
+   "end": "0x1564116",
+   "bytes": 342,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x1564120",
+   "end": "0x156421d",
+   "bytes": 253,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "foundation"
+   ],
+   "window_ids": [
+    "node115-fp-i3906-w2-u-crit-prune-1564120"
+   ]
+  },
+  {
+   "start": "0x1564870",
+   "end": "0x1564b2b",
+   "bytes": 699,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x1565460",
+   "end": "0x1565e45",
+   "bytes": 2533,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x1568b20",
+   "end": "0x1568d78",
+   "bytes": 600,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "foundation"
+   ],
+   "window_ids": [
+    "node115-fp-foundation-settings-1568b20"
+   ]
+  },
+  {
+   "start": "0x1568d80",
+   "end": "0x1568dd6",
+   "bytes": 86,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-constants-scratch-name-pair-1568d80"
+   ]
+  },
+  {
+   "start": "0x158cdc0",
+   "end": "0x158f262",
+   "bytes": 9378,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x15a3b90",
+   "end": "0x15a6509",
+   "bytes": 10617,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x15a6680",
+   "end": "0x15a86ab",
+   "bytes": 8235,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x16928b0",
+   "end": "0x16929ae",
+   "bytes": 254,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-w5-storage-16928b0"
+   ]
+  },
+  {
+   "start": "0x16929b0",
+   "end": "0x1692aae",
+   "bytes": 254,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-w5-storage-16929b0"
+   ]
+  },
+  {
+   "start": "0x174c7b0",
+   "end": "0x174c927",
+   "bytes": 375,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "evm-rpc"
+   ],
+   "window_ids": [
+    "node115-fp-i3922-forward-error-message-174c7b0"
+   ]
+  },
+  {
+   "start": "0x174c930",
+   "end": "0x174cbbd",
+   "bytes": 653,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "evm-rpc"
+   ],
+   "window_ids": [
+    "node115-fp-i3922-api-error-message-174c930"
+   ]
+  },
+  {
+   "start": "0x175ceb0",
+   "end": "0x175d24e",
+   "bytes": 926,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "evm-rpc"
+   ],
+   "window_ids": [
+    "node115-fp-i3922-limiter-175ceb0"
+   ]
+  },
+  {
+   "start": "0x1773fd0",
+   "end": "0x17740fe",
+   "bytes": 302,
+   "anchors": [
+    "loc:global_constants/src/aws_name.rs:295:44",
+    "loc:global_constants/src/aws_name.rs:295:68"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-fp-w4-1773fd0"
+   ]
+  },
+  {
+   "start": "0x1774100",
+   "end": "0x1774be1",
+   "bytes": 2785,
+   "anchors": [
+    "awsname-names-b"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-fp-env79-json-1774100"
+   ]
+  },
+  {
+   "start": "0x1778270",
+   "end": "0x17782d7",
+   "bytes": 103,
+   "anchors": [
+    "loc:global_constants/src/static_config.rs:61:17"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-fp-w4-1778270"
+   ]
+  },
+  {
+   "start": "0x17785f0",
+   "end": "0x177876f",
+   "bytes": 383,
+   "anchors": [
+    "loc:global_constants/src/static_config.rs:24:9"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-fp-w4-17785f0"
+   ]
+  },
+  {
+   "start": "0x25f77a0",
+   "end": "0x25f79ea",
+   "bytes": 586,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a35640",
+   "end": "0x2a35dde",
+   "bytes": 1950,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a35de0",
+   "end": "0x2a366a0",
+   "bytes": 2240,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a366a0",
+   "end": "0x2a36bb2",
+   "bytes": 1298,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a36bc0",
+   "end": "0x2a37264",
+   "bytes": 1700,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a37270",
+   "end": "0x2a37dbb",
+   "bytes": 2891,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a37dc0",
+   "end": "0x2a3843f",
+   "bytes": 1663,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a38440",
+   "end": "0x2a389ef",
+   "bytes": 1455,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a389f0",
+   "end": "0x2a391a8",
+   "bytes": 1976,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a391b0",
+   "end": "0x2a39b76",
+   "bytes": 2502,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a39b80",
+   "end": "0x2a3a2c0",
+   "bytes": 1856,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3a2c0",
+   "end": "0x2a3af66",
+   "bytes": 3238,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3af70",
+   "end": "0x2a3b69e",
+   "bytes": 1838,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3b6a0",
+   "end": "0x2a3bf12",
+   "bytes": 2162,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3bf20",
+   "end": "0x2a3c5f8",
+   "bytes": 1752,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3c600",
+   "end": "0x2a3cea7",
+   "bytes": 2215,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3ceb0",
+   "end": "0x2a3d9be",
+   "bytes": 2830,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3d9c0",
+   "end": "0x2a3e421",
+   "bytes": 2657,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3e430",
+   "end": "0x2a3eb51",
+   "bytes": 1825,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3eb60",
+   "end": "0x2a3f072",
+   "bytes": 1298,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3f080",
+   "end": "0x2a3f6e7",
+   "bytes": 1639,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a3f6f0",
+   "end": "0x2a4031d",
+   "bytes": 3117,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a40320",
+   "end": "0x2a40cc0",
+   "bytes": 2464,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a40cc0",
+   "end": "0x2a41773",
+   "bytes": 2739,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a41780",
+   "end": "0x2a41e59",
+   "bytes": 1753,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a41e60",
+   "end": "0x2a4255f",
+   "bytes": 1791,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a42560",
+   "end": "0x2a42a5c",
+   "bytes": 1276,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a42a60",
+   "end": "0x2a430c2",
+   "bytes": 1634,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a430d0",
+   "end": "0x2a436d4",
+   "bytes": 1540,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a436e0",
+   "end": "0x2a43d66",
+   "bytes": 1670,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a43d70",
+   "end": "0x2a44603",
+   "bytes": 2195,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a44610",
+   "end": "0x2a44f34",
+   "bytes": 2340,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a44f40",
+   "end": "0x2a4594e",
+   "bytes": 2574,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a45950",
+   "end": "0x2a4677c",
+   "bytes": 3628,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a46780",
+   "end": "0x2a46de7",
+   "bytes": 1639,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a46df0",
+   "end": "0x2a47701",
+   "bytes": 2321,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a47710",
+   "end": "0x2a47da3",
+   "bytes": 1683,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a47db0",
+   "end": "0x2a4854b",
+   "bytes": 1947,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a48550",
+   "end": "0x2a48e74",
+   "bytes": 2340,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a48e80",
+   "end": "0x2a4960a",
+   "bytes": 1930,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a49610",
+   "end": "0x2a49ce0",
+   "bytes": 1744,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a49ce0",
+   "end": "0x2a4a55f",
+   "bytes": 2175,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4a560",
+   "end": "0x2a4ac50",
+   "bytes": 1776,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4ac50",
+   "end": "0x2a4b584",
+   "bytes": 2356,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4b590",
+   "end": "0x2a4bec4",
+   "bytes": 2356,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4bed0",
+   "end": "0x2a4c477",
+   "bytes": 1447,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4c480",
+   "end": "0x2a4d0da",
+   "bytes": 3162,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4d0e0",
+   "end": "0x2a4dc17",
+   "bytes": 2871,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4dc20",
+   "end": "0x2a4e38e",
+   "bytes": 1902,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4e390",
+   "end": "0x2a4ea1b",
+   "bytes": 1675,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4ea20",
+   "end": "0x2a4f576",
+   "bytes": 2902,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4f580",
+   "end": "0x2a4fc4b",
+   "bytes": 1739,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a4fc50",
+   "end": "0x2a5031f",
+   "bytes": 1743,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a50320",
+   "end": "0x2a5092b",
+   "bytes": 1547,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a50930",
+   "end": "0x2a51457",
+   "bytes": 2855,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a51460",
+   "end": "0x2a51d06",
+   "bytes": 2214,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a51d10",
+   "end": "0x2a52613",
+   "bytes": 2307,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a52620",
+   "end": "0x2a52d3c",
+   "bytes": 1820,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a52d40",
+   "end": "0x2a5362d",
+   "bytes": 2285,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a53630",
+   "end": "0x2a53bd7",
+   "bytes": 1447,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a53be0",
+   "end": "0x2a5430b",
+   "bytes": 1835,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a54310",
+   "end": "0x2a54c34",
+   "bytes": 2340,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a54c40",
+   "end": "0x2a554fb",
+   "bytes": 2235,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a55500",
+   "end": "0x2a55b19",
+   "bytes": 1561,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a55b20",
+   "end": "0x2a56412",
+   "bytes": 2290,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a56420",
+   "end": "0x2a56b3e",
+   "bytes": 1822,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a56b40",
+   "end": "0x2a57241",
+   "bytes": 1793,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a57250",
+   "end": "0x2a58032",
+   "bytes": 3554,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a58040",
+   "end": "0x2a588ce",
+   "bytes": 2190,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a588d0",
+   "end": "0x2a59152",
+   "bytes": 2178,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a59160",
+   "end": "0x2a59828",
+   "bytes": 1736,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a59830",
+   "end": "0x2a59e8d",
+   "bytes": 1629,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a59e90",
+   "end": "0x2a5a488",
+   "bytes": 1528,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a5a490",
+   "end": "0x2a5ac45",
+   "bytes": 1973,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a5ac50",
+   "end": "0x2a5b247",
+   "bytes": 1527,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a5b250",
+   "end": "0x2a5b8b7",
+   "bytes": 1639,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a5b8c0",
+   "end": "0x2a5c2dc",
+   "bytes": 2588,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a5c2e0",
+   "end": "0x2a5c7e0",
+   "bytes": 1280,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a5c7e0",
+   "end": "0x2a5cc44",
+   "bytes": 1124,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a5cc50",
+   "end": "0x2a5d0f0",
+   "bytes": 1184,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a5d0f0",
+   "end": "0x2a5d696",
+   "bytes": 1446,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2a5d6a0",
+   "end": "0x2a5dc22",
+   "bytes": 1410,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2aeaef0",
+   "end": "0x2af0654",
+   "bytes": 22372,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2bdf8f0",
+   "end": "0x2beafa1",
+   "bytes": 46769,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2c7d5f0",
+   "end": "0x2c7d751",
+   "bytes": 353,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "abci"
+   ],
+   "window_ids": [
+    "node115-fp-abci-state-data-path-2c7d5f0"
+   ]
+  },
+  {
+   "start": "0x2c7d760",
+   "end": "0x2c7d949",
+   "bytes": 489,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "abci"
+   ],
+   "window_ids": [
+    "node115-fp-abci-save-named-wrapper-2c7d760"
+   ]
+  },
+  {
+   "start": "0x2c7ee90",
+   "end": "0x2c7f0f5",
+   "bytes": 613,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2c7f100",
+   "end": "0x2c7f353",
+   "bytes": 595,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2cb6500",
+   "end": "0x2cbbbdf",
+   "bytes": 22239,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2d25620",
+   "end": "0x2d275c3",
+   "bytes": 8099,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2e11b00",
+   "end": "0x2e13c3a",
+   "bytes": 8506,
+   "anchors": [
+    "loc:global_constants/src/aws_name.rs:213:29",
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x2e1b6b0",
+   "end": "0x2e1da0e",
+   "bytes": 9054,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x38c40f0",
+   "end": "0x38c51ee",
+   "bytes": 4350,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x38c56f0",
+   "end": "0x38c6589",
+   "bytes": 3737,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x38d8100",
+   "end": "0x38d823b",
+   "bytes": 315,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-constants-periodic-abci-state-path-38d8100"
+   ]
+  },
+  {
+   "start": "0x38d8240",
+   "end": "0x38d8416",
+   "bytes": 470,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x38dbd80",
+   "end": "0x38dbee1",
+   "bytes": 353,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "abci"
+   ],
+   "window_ids": [
+    "node115-fp-abci-state-data-path-38dbd80"
+   ]
+  },
+  {
+   "start": "0x3d4c7c0",
+   "end": "0x3d4cbe0",
+   "bytes": 1056,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-storage-route-3d4c7c0"
+   ]
+  },
+  {
+   "start": "0x3d4cbe0",
+   "end": "0x3d4d000",
+   "bytes": 1056,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-storage-route-3d4cbe0"
+   ]
+  },
+  {
+   "start": "0x3d4d000",
+   "end": "0x3d4d420",
+   "bytes": 1056,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-storage-route-3d4d000"
+   ]
+  },
+  {
+   "start": "0x44789d0",
+   "end": "0x447946b",
+   "bytes": 2715,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x46dc2d0",
+   "end": "0x46dc44f",
+   "bytes": 383,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x46de430",
+   "end": "0x46de67a",
+   "bytes": 586,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4784130",
+   "end": "0x4784747",
+   "bytes": 1559,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4d56d10",
+   "end": "0x4d571fe",
+   "bytes": 1262,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4da7e20",
+   "end": "0x4da81a5",
+   "bytes": 901,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4e33ef0",
+   "end": "0x4e342a5",
+   "bytes": 949,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-storage-core-hub-4e33ef0"
+   ]
+  },
+  {
+   "start": "0x4e4c690",
+   "end": "0x4e4c8da",
+   "bytes": 586,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fbcb40",
+   "end": "0x4fbd40a",
+   "bytes": 2250,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fbd410",
+   "end": "0x4fbd914",
+   "bytes": 1284,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fbd920",
+   "end": "0x4fbde1f",
+   "bytes": 1279,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fbde20",
+   "end": "0x4fbe35d",
+   "bytes": 1341,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fbe360",
+   "end": "0x4fbebda",
+   "bytes": 2170,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fbebe0",
+   "end": "0x4fbf26b",
+   "bytes": 1675,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fbf270",
+   "end": "0x4fbfa0b",
+   "bytes": 1947,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fbfa10",
+   "end": "0x4fc015b",
+   "bytes": 1867,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc08b0",
+   "end": "0x4fc1156",
+   "bytes": 2214,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc1160",
+   "end": "0x4fc165c",
+   "bytes": 1276,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc1660",
+   "end": "0x4fc1c58",
+   "bytes": 1528,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc1c60",
+   "end": "0x4fc2328",
+   "bytes": 1736,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc2970",
+   "end": "0x4fc2f29",
+   "bytes": 1465,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc3dc0",
+   "end": "0x4fc4766",
+   "bytes": 2470,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc4e60",
+   "end": "0x4fc577f",
+   "bytes": 2335,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc5780",
+   "end": "0x4fc5d64",
+   "bytes": 1508,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc5d70",
+   "end": "0x4fc62d9",
+   "bytes": 1385,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc62e0",
+   "end": "0x4fc6ac1",
+   "bytes": 2017,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc6ad0",
+   "end": "0x4fc7291",
+   "bytes": 1985,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc72a0",
+   "end": "0x4fc7978",
+   "bytes": 1752,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc7980",
+   "end": "0x4fc7f77",
+   "bytes": 1527,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc7f80",
+   "end": "0x4fc8633",
+   "bytes": 1715,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc8640",
+   "end": "0x4fc8bc6",
+   "bytes": 1414,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc8bd0",
+   "end": "0x4fc92b5",
+   "bytes": 1765,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fc92c0",
+   "end": "0x4fc999f",
+   "bytes": 1759,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fca1c0",
+   "end": "0x4fca671",
+   "bytes": 1201,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fca680",
+   "end": "0x4fcac02",
+   "bytes": 1410,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fcb120",
+   "end": "0x4fcb584",
+   "bytes": 1124,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fcb590",
+   "end": "0x4fcbe58",
+   "bytes": 2248,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fcbe60",
+   "end": "0x4fcc3a0",
+   "bytes": 1344,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fcc3a0",
+   "end": "0x4fcc804",
+   "bytes": 1124,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fcc810",
+   "end": "0x4fccd50",
+   "bytes": 1344,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x4fccd50",
+   "end": "0x4fcd1c9",
+   "bytes": 1145,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x54a9c70",
+   "end": "0x54b66a2",
+   "bytes": 51762,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x54b66b0",
+   "end": "0x54c2ae8",
+   "bytes": 50232,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x5620340",
+   "end": "0x56203bb",
+   "bytes": 123,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "constants"
+   ],
+   "window_ids": [
+    "node115-constants-freeze-abci-height-path-5620340"
+   ]
+  },
+  {
+   "start": "0x57c4420",
+   "end": "0x57c461c",
+   "bytes": 508,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x57c58d0",
+   "end": "0x57c5cf0",
+   "bytes": 1056,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-storage-route-57c58d0"
+   ]
+  },
+  {
+   "start": "0x57c5cf0",
+   "end": "0x57c6110",
+   "bytes": 1056,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-storage-route-57c5cf0"
+   ]
+  },
+  {
+   "start": "0x57c6110",
+   "end": "0x57c6530",
+   "bytes": 1056,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-storage-route-57c6110"
+   ]
+  },
+  {
+   "start": "0x5942870",
+   "end": "0x59429d1",
+   "bytes": 353,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "abci"
+   ],
+   "window_ids": [
+    "node115-fp-abci-state-data-path-5942870"
+   ]
+  },
+  {
+   "start": "0x59429e0",
+   "end": "0x5942b3e",
+   "bytes": 350,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "foundation"
+   ],
+   "window_ids": [
+    "node115-fp-foundation-cache-path-59429e0"
+   ]
+  },
+  {
+   "start": "0x595ac30",
+   "end": "0x595afec",
+   "bytes": 956,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x595b1a0",
+   "end": "0x595b512",
+   "bytes": 882,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x5a007c0",
+   "end": "0x5a00af9",
+   "bytes": 825,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "storage"
+   ],
+   "window_ids": [
+    "node115-fp-w6-storage-5a007c0"
+   ]
+  },
+  {
+   "start": "0x5a07ec0",
+   "end": "0x5a0871c",
+   "bytes": 2140,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x5a08720",
+   "end": "0x5a08f7c",
+   "bytes": 2140,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x5a69c10",
+   "end": "0x5a69e57",
+   "bytes": 583,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": true,
+   "components": [
+    "node-runtime"
+   ],
+   "window_ids": [
+    "node115-fp-node-time-lock-directory-5a69c10"
+   ]
+  },
+  {
+   "start": "0x5a69e60",
+   "end": "0x5a6a635",
+   "bytes": 2005,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x5a6d760",
+   "end": "0x5a6db2a",
+   "bytes": 970,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x5a6dd30",
+   "end": "0x5a6e1e0",
+   "bytes": 1200,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x5a71ee0",
+   "end": "0x5a722ec",
+   "bytes": 1036,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  },
+  {
+   "start": "0x5a79730",
+   "end": "0x5a7b155",
+   "bytes": 6693,
+   "anchors": [
+    "static-config-got"
+   ],
+   "registered": false,
+   "components": [],
+   "window_ids": []
+  }
+ ]
+}

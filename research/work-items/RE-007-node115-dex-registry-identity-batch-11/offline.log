@@ -1,0 +1,10 @@
+$ cargo test (harness, empty CARGO_HOME)
+test approved_user_flags_default_to_false ... ok
+test fee_state_needs_its_fee_but_not_its_time ... ok
+test backstop_deposits_are_pairs_without_repeated_users ... ok
+test json_state_without_a_deploy_time_reads_as_1970 ... ok
+test star_state_fields_default_to_empty ... ok
+test limits_reject_a_zero_price_range ... ok
+test star_state_rejects_a_repeated_user_and_a_repeated_field ... ok
+$ cargo build --release (harness, RUSTFLAGS of the README); verify.py --rebuild
+verified 10 windows 30157 bytes 28046 raw-equal

@@ -1,0 +1,27 @@
+# RE-015 chain-set selectors: Rust reconstruction checks (src/l1-shared), offline
+# host: Linux 7.0.0-44-generic x86_64; cargo 1.95.0 (f2d3ce0bd 2026-03-21); rustc 1.95.0 (59807616e 2026-04-14); repo base 4cd069509 + working-tree change
+$ cd src/l1-shared && cargo +1.95.0 test --offline --locked
+     Running unittests src/lib.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/chain_selectors.rs
+test rust_sets_equal_the_binary_derived_packet_contents ... ok
+test packet_comparison_rejects_a_one_byte_change ... ok
+test gated_static_0x64fdbb0_is_sorted_and_extends_the_mainnet_set ... ok
+test wrapper_selector_0x46f40b0_differs_from_0x46f3fc0_only_for_mainnet ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs
+test agent_erase_state_reexport_works_cleanly ... ok
+test f64_to_decimal_clamp_checks_zero_quotient_before_rounding ... ok
+test decimal_scaler_modes_and_wrappers_match_node115_rules ... ok
+test nonce_set_deserialization_and_state_guards_enforce_node115_invariants ... ok
+test f64_to_decimal_matches_0x5c43c60_and_0x43099f0 ... ok
+test hyperliquidity_tick_ladder_cost_and_seed_validation ... ok
+test chain_ext_dispatches_all_4_chains_and_sorted_privileged_sets ... ok
+test nonce_ring_enforces_precedence_bounds_pending_eviction_and_19_expanded_addresses ... ok
+test utils_sha256_keccak256_and_hard_link_and_replace_match_node115 ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cd src/action-dispatch && CARGO_TARGET_DIR=work/target-ad cargo +1.95.0 check --offline --locked --tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+$ base control: tests/chain_selectors.rs against the base chain_ext.rs
+      1 error[E0432]: unresolved imports `l1_shared::chain_ext::chain_wrapper_addresses`, `l1_shared::chain_ext::is_chain_wrapper_address`, `l1_shared::chain_ext::GATED_TAG3_ADDRESSES`, `l1_shared::chain_ext::GATED_TAG3_EXTRA`, `l1_shared::chain_ext::MAINNET_WRAPPER_ADDRESSES`, `l1_shared::chain_ext::MAINNET_WRAPPER_EXTRA`

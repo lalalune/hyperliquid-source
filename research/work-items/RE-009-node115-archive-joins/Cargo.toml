@@ -1,0 +1,30 @@
+[package]
+name = "block-join"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "block-join"
+path = "probe.rs"
+
+[dependencies]
+anyhow = { path = "../../../src/node115-base/vendor/anyhow-1.0.86" }
+tokio = {version="=1.52.3",features=["rt-multi-thread","time","sync"]}
+node115-db = { path = "../../../src/node115-db" }
+node115-rocksdb-checkpoint = { path = "../../../src/node115-db/rocksdb-checkpoint" }
+node115-archive-block = {path = "../../../src/node115-db/archive-block", features = ["native"]}
+alloy-consensus = {version="=2.1.1",default-features=false,features=["std","serde"]}
+alloy-primitives = {version="=1.7.3",default-features=false,features=["serde"]}
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[[bin]]
+name = "archive-admission"
+path = "../RE-009-node115-archive-admission/probe.rs"

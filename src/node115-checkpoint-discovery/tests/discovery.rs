@@ -240,3 +240,29 @@ fn diagnostics_share_one_utf8_byte_budget_across_the_whole_message() {
     let listing = ScanError::Listing(std::io::Error::other(raw.clone()));
     assert_eq!(listing.to_string(), raw);
 }
+
+#[test]
+fn shared_mode_counts_rejections_and_one_nonempty_return() {
+    use node115_checkpoint_discovery::{scan_message_with_mode, scan_with_mode};
+    let dir = std::env::temp_dir().join(format!("checkpoint-mode-{}", std::process::id()));
+    let reads = std::cell::Cell::new(0);
+    let init = || reads.set(reads.get() + 1);
+    std::fs::create_dir(&dir).unwrap();
+    for (entry, expected) in [
+        ("junk", 0), ("7", 2), ("07", 4), ("5", 6),
+        ("5/CHECKPOINT_COMPLETE_EVMSTATE", 5), ("7/CHECKPOINT_COMPLETE", 1),
+    ] {
+        let path = dir.join(entry);
+        if entry.contains('/') {
+            std::fs::write(path, []).unwrap();
+        } else {
+            std::fs::create_dir(path).unwrap();
+        }
+        let typed = scan_with_mode(&dir, init);
+        assert_eq!(reads.take(), expected, "{entry}");
+        let rendered = scan_message_with_mode(&dir, init);
+        assert_eq!(reads.take(), expected, "{entry}");
+        assert_eq!(typed.map_err(|e| e.to_string()), rendered);
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}

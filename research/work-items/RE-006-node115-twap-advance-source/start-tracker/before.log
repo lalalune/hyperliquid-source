@@ -1,0 +1,17 @@
+test twap_advances_when_plan_yields_no_slice ... FAILED
+thread 'twap_advances_when_plan_yields_no_slice' (101488) panicked at tests/integration.rs:909:5:
+  left: 2
+ right: 3
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test inclusive_deadline_and_full_key_order_across_day_boundary ... FAILED
+thread 'inclusive_deadline_and_full_key_order_across_day_boundary' (101495) panicked at tests/twap_drain.rs:49:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test missing_reference_reschedules_then_finishes ... FAILED
+test either_missing_perp_side_advances_without_consuming_depth ... FAILED
+thread 'missing_reference_reschedules_then_finishes' (101499) panicked at tests/twap_reference.rs:66:17:
+  left: (1, 0, Moment { days: 739001, seconds: 10, nanos: 7 })
+ right: (2, 0, Moment { days: 739001, seconds: 10, nanos: 7 })
+thread 'either_missing_perp_side_advances_without_consuming_depth' (101498) panicked at tests/twap_reference.rs:133:9:
+  left: 1
+ right: 2
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

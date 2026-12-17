@@ -1,0 +1,375 @@
+{
+ "work_item": "RE-007-node115-risk-position-readers",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-position-readers",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "thin-local",
+ "flags": {
+  "common": [
+   "--edition=2021",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes"
+  ],
+  "opaque": [
+   "--crate-type=rlib",
+   "--crate-name",
+   "opaque",
+   "-C",
+   "embed-bitcode=no"
+  ],
+  "main": [
+   "--crate-type=bin",
+   "--crate-name",
+   "recon",
+   "-C",
+   "relocation-model=pie",
+   "-C",
+   "codegen-units=16",
+   "-C",
+   "save-temps",
+   "-C",
+   "llvm-args=-import-instr-limit=40"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 3,
+  "target_bytes": 767,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 3,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 657,
+  "relocation_bytes": 120,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-user-szi-44895f0",
+   "function": "user_szi",
+   "component": "risk",
+   "role": "Clearinghouse user signed position size reader",
+   "attribution": "Reads the user-state map at self+0x60 through 0x4716be0 and falls back to the LazyLock static 0x64fda80 (Once 0x64fdaf8), which 0x447fe90 (l1/src/clearinghouse/clearinghouse.rs:1224 and :1270) also uses; lies in the clearinghouse code range 0x447e7c0..0x448bc30.",
+   "start": 71865840,
+   "end": 71866093,
+   "start_hex": "0x44895f0",
+   "end_hex": "0x44896ed",
+   "target_fde_bytes": 253,
+   "built_bytes": 253,
+   "source_offset": 0,
+   "source_body_sha256": "609ed512e7a81afcec5e86020263b5924901ec4bfacb241b7b11232c3029e860",
+   "target_body_sha256": "ddfc05291c223d752a264e95431ec7042fa97d95d46ee155f4188f48c9b6e7a9",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 15,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon17user_state_lookup17h1459ae7d7940546eE",
+     "resolved": "0x4716be0"
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 39,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 84,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h2809c187213e02a2E",
+     "resolved": "0x35be560"
+    },
+    {
+     "offset": 118,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon20position_ring_search17h15b9d9b3c055b38aE",
+     "resolved": "0x455cb20"
+    },
+    {
+     "offset": 189,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.0",
+     "resolved": "0x648c498"
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.2",
+     "resolved": "0x648c4c0"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "resolved": "0x64df9f0"
+    }
+   ],
+   "bytes": 253,
+   "raw_equal_bytes": 217,
+   "relocation_bytes": 40,
+   "non_relocation_bytes": 213,
+   "equal_non_relocation_bytes": 213,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-user-szi-446bcd0",
+   "function": "user_szi",
+   "component": "risk",
+   "role": "Clearinghouse user signed position size reader (second copy)",
+   "attribution": "Same body as 0x44895f0 with the same user-state lookup 0x4716be0, static 0x64fda80, tree search 0x35be560 and ring search 0x455cb20; adjacent to 0x446b840 and 0x446c200, which carry l1/src/clearinghouse panic locations.",
+   "start": 71744720,
+   "end": 71744973,
+   "start_hex": "0x446bcd0",
+   "end_hex": "0x446bdcd",
+   "target_fde_bytes": 253,
+   "built_bytes": 253,
+   "source_offset": 253,
+   "source_body_sha256": "609ed512e7a81afcec5e86020263b5924901ec4bfacb241b7b11232c3029e860",
+   "target_body_sha256": "8f39c668452f6111ebc4ea3647d172b9bffd7ace17aea8898aac95e5ebe5d6c9",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 15,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon17user_state_lookup17h1459ae7d7940546eE",
+     "resolved": "0x4716be0"
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 39,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 84,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h2809c187213e02a2E",
+     "resolved": "0x35be560"
+    },
+    {
+     "offset": 118,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon20position_ring_search17h15b9d9b3c055b38aE",
+     "resolved": "0x455cb20"
+    },
+    {
+     "offset": 189,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.0",
+     "resolved": "0x648c498"
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.2",
+     "resolved": "0x648c4c0"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "resolved": "0x64df9f0"
+    }
+   ],
+   "bytes": 253,
+   "raw_equal_bytes": 215,
+   "relocation_bytes": 40,
+   "non_relocation_bytes": 213,
+   "equal_non_relocation_bytes": 213,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-user-position-f30-448a370",
+   "function": "user_position_f30",
+   "component": "risk",
+   "role": "Clearinghouse user position +0x30 field reader",
+   "attribution": "Same user-state map, static and position map as 0x44895f0; lies in the clearinghouse code range 0x447e7c0..0x448bc30.",
+   "start": 71869296,
+   "end": 71869557,
+   "start_hex": "0x448a370",
+   "end_hex": "0x448a475",
+   "target_fde_bytes": 261,
+   "built_bytes": 261,
+   "source_offset": 506,
+   "source_body_sha256": "736a94c7cc3a37be6f08ee42aaa3c0f72e1af79bab42540dc7be11068e020ecb",
+   "target_body_sha256": "fd7cf23504f9b8396fc33b519d5cb87e5409c8920f25d744d912edb19de59ae6",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 18,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon17user_state_lookup17h1459ae7d7940546eE",
+     "resolved": "0x4716be0"
+    },
+    {
+     "offset": 24,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 42,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h2809c187213e02a2E",
+     "resolved": "0x35be560"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon20position_ring_search17h15b9d9b3c055b38aE",
+     "resolved": "0x455cb20"
+    },
+    {
+     "offset": 197,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17h8d071f61f8b24d8eE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.0",
+     "resolved": "0x648c498"
+    },
+    {
+     "offset": 230,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.2",
+     "resolved": "0x648c4c0"
+    },
+    {
+     "offset": 249,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "resolved": "0x64df9f0"
+    }
+   ],
+   "bytes": 261,
+   "raw_equal_bytes": 225,
+   "relocation_bytes": 40,
+   "non_relocation_bytes": 221,
+   "equal_non_relocation_bytes": 221,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

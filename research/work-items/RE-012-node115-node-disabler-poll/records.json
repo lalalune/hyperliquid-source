@@ -1,0 +1,290 @@
+{
+ "already_matched_callees": [
+  "0x5a2f550",
+  "0x5a2f760",
+  "0x5a52790",
+  "0x5a52490",
+  "0x5a55e70"
+ ],
+ "body_sha256": "57cf1fbc9ee35c0157bc42a2bb659049cd96d5f7dc1631592457087194495209",
+ "bytes": 389,
+ "component": "node-runtime",
+ "experiments": [
+  {
+   "bytes": 484,
+   "id": "async-fn-lib-cgu1",
+   "result": "upvars copied into body locals at state 0; frame shifted"
+  },
+  {
+   "bytes": 375,
+   "id": "async-move-lib-cgu1",
+   "result": "no copies; untagged 0x60-byte request shifts offsets"
+  },
+  {
+   "bytes": 381,
+   "id": "tagged-request-name-enum-lib-cgu1",
+   "result": "all frame offsets equal; wrapper via GOT (exported from rlib)"
+  },
+  {
+   "bytes": 370,
+   "id": "bin-cgu1",
+   "result": "wrapper direct but Location and flag constant-folded; owner drop_slow direct"
+  },
+  {
+   "bytes": 381,
+   "id": "lib-cgu16",
+   "result": "wrapper still GLOBAL DEFAULT, GOT call"
+  },
+  {
+   "bytes": 379,
+   "id": "bin-cgu16",
+   "result": "wrapper direct with live args; owner drop_slow direct"
+  },
+  {
+   "bytes": 380,
+   "id": "bin-cgu16-upstream-ctx-share-generics",
+   "result": "owner drop_slow via GOT; residual: explicit al=1, lea order, landing-pad placement"
+  },
+  {
+   "bytes": 380,
+   "id": "plus-cross-crate-inline-threshold-never",
+   "result": "no change"
+  },
+  {
+   "bytes": 380,
+   "id": "bin-cgu256-share-generics",
+   "result": "no change; sleep_secs poll stays a local copy in the caller CGU"
+  }
+ ],
+ "inferences": [
+  "async move block at a spawn site; upvars request, owner, addr used in place (an async fn would copy them, see experiment async-fn-lib-cgu1)",
+  "loop body: wrapper(owner lock field, closure, false) with a name holder whose first word is a zero tag, then sleep_secs(10.0).await",
+  "wrapper is crate-internal, in another CGU, not constant-folded: direct call with live Location and flag",
+  "owner drop_slow is an upstream shared generic instance (GOT call)"
+ ],
+ "locations": {
+  "0x64b8ae8": [
+   16,
+   964,
+   46
+  ],
+  "0x64b8b00": [
+   16,
+   966,
+   30
+  ]
+ },
+ "matched": false,
+ "model_comparison": {
+  "equal_insns": 79,
+  "hunks": [
+   [
+    "insert",
+    [],
+    [
+     "mov    r14,rax",
+     "mov    rdi,r15",
+     "call   T",
+     "jmp    T"
+    ]
+   ],
+   [
+    "replace",
+    [
+     "lea    rcx,[rip+X]",
+     "mov    QWORD PTR [rsp+0x10],rcx"
+    ],
+    [
+     "lea    rcx,[rbx+0x118]",
+     "lea    rdx,[rip+X]",
+     "mov    QWORD PTR [rsp+0x10],rdx"
+    ]
+   ],
+   [
+    "delete",
+    [
+     "lea    rcx,[rbx+0x118]"
+    ],
+    []
+   ],
+   [
+    "insert",
+    [],
+    [
+     "mov    al,0x1"
+    ]
+   ],
+   [
+    "delete",
+    [
+     "jmp    T",
+     "mov    r14,rax",
+     "mov    rdi,r15",
+     "call   T"
+    ],
+    []
+   ]
+  ],
+  "matched": false,
+  "model_insns": 86,
+  "target_insns": 87
+ },
+ "not_claimed": [
+  "byte identity of 0x5a6d200",
+  "wrapper body semantics",
+  "real type names of request, owner and name holder",
+  "progress gate changes"
+ ],
+ "observations": {
+  "after_wrapper": "sleep future argument := 10.0 binary64, sleep state := 0, then poll",
+  "frame": {
+   "addr_u32": "0x118",
+   "owner_arc": "0x78",
+   "sleep_future": "0x80..0x118, poll 0x5a2f550, drop 0x5a52790",
+   "state": "0x11c",
+   "upvar_request": "0x00..0x78, tag byte 0, dropped by 0x5a4bab0"
+  },
+  "name_holder": "stack triple (u64 0, ptr 0x93b0a9, len 13) = node_disabler",
+  "pending": "state 3, al := 1 explicitly",
+  "state0": "falls straight into the wrapper call; no upvar copies",
+  "unwind": "owner Arc release via GOT drop_slow slot 0x64e6f18, request drop 0x5a4bab0, state 2",
+  "wrapper_call": "0x4f28340(rdi = owner data + 0x130, rsi = pointer to 4-pointer closure (owner data, addr, request, name), edx = 0, rcx = Location node.rs:966:30)"
+ },
+ "records": [
+  {
+   "bindings": [
+    {
+     "model_symbol": "<alloc::sync::Arc<nrctx::A>>::drop_slow",
+     "offset": 36,
+     "target": "0x64e72b0"
+    },
+    {
+     "model_symbol": "<alloc::sync::Arc<nrctx::B>>::drop_slow",
+     "offset": 56,
+     "target": "0x64e72b8"
+    },
+    {
+     "model_symbol": "<alloc::collections::btree::map::BTreeMap<u64, alloc::string::String> as core::ops::drop::Drop>::drop",
+     "offset": 65,
+     "target": "0x5a59d10"
+    },
+    {
+     "model_symbol": "<alloc::collections::btree::map::BTreeMap<u32, alloc::vec::Vec<u8>> as core::ops::drop::Drop>::drop",
+     "offset": 84,
+     "target": "0x5a3d570"
+    },
+    {
+     "model_symbol": "<alloc::sync::Arc<nrctx::B>>::drop_slow",
+     "offset": 112,
+     "target": "0x64e72b8"
+    },
+    {
+     "model_symbol": "<alloc::collections::btree::map::BTreeMap<u64, alloc::string::String> as core::ops::drop::Drop>::drop",
+     "offset": 121,
+     "target": "0x5a59d10"
+    },
+    {
+     "model_symbol": "<alloc::collections::btree::map::BTreeMap<u32, alloc::vec::Vec<u8>> as core::ops::drop::Drop>::drop",
+     "offset": 138,
+     "target": "0x5a3d570"
+    },
+    {
+     "model_symbol": "_Unwind_Resume",
+     "offset": 146,
+     "target": "0x63f0a50"
+    },
+    {
+     "model_symbol": "core::panicking::panic_in_cleanup",
+     "offset": 152,
+     "target": "0x64df4c0"
+    }
+   ],
+   "end": 94681932,
+   "label": "node_disabler request drop glue 0x5a4bab0",
+   "non_relocation_differences": 0,
+   "note": "relocation fields bind one model symbol to one target address each (6 symbols, 6 addresses, 9 fields); the two Arc releases use GOT slots 0x64e72b0/0x64e72b8, the two trailing fields call 0x5a59d10 and tail-call 0x5a3d570. The BTreeMap field types are placeholders: only their out-of-line drop calls are compared.",
+   "relocations": [
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 36,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 56,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 65,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 84,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 112,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 121,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 138,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 146,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 152,
+     "width": 4
+    }
+   ],
+   "source_body_sha256": "c2b96cc2636c75a46f22de61a7c4987c8764d95815b60fc6ab6756d7dac6e0d0",
+   "source_offset": 0,
+   "source_path": "research/work-items/RE-012-node115-node-disabler-poll/request-drop.hex",
+   "start": 94681776,
+   "target_body_sha256": "0751c50dc7564996da3cd9cca08cbfd7501ddb23ea1b55a796e6239eba25f6ba"
+  }
+ ],
+ "residual_hypothesis": "In the target the sleep poll 0x5a2f550 is one shared definition used by 10 callers, so its i8 result has no known range (explicit mov al,1) and its landing pad is placed differently; the small model keeps a local copy in the caller CGU. Not tested: reproducing the real crate CGU partition.",
+ "schema_version": 1,
+ "status": "partial: poll 0x5a6d200 frame layout, call contracts and 79 of 87 normalized instructions reproduced (5 residual hunks); request drop 0x5a4bab0 reproduced on all non-relocation bytes",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "toolchain": {
+  "profile": "opt-level=3, panic=unwind, codegen-units=256, bin crate",
+  "rustc": "1.95.0",
+  "rustflags": "-Zshare-generics=yes (RUSTC_BOOTSTRAP=1)",
+  "tokio": "1.53.1 (src/net-utils/vendor)"
+ },
+ "unmatched_callees": [
+  "0x4f28340 wrapper, 2353 B"
+ ],
+ "window": [
+  "0x5a6d200",
+  "0x5a6d385"
+ ],
+ "work_item": "RE-012-node115-node-disabler-poll"
+}

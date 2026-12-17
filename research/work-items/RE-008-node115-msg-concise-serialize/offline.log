@@ -1,0 +1,228 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ objdump -d -M intel --start-address=0x4ec8a50 --stop-address=0x4ec8bfe artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004ec8a50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xe7f9e0>:
+ 4ec8a50:	53                   	push   rbx
+ 4ec8a51:	48 83 ec 10          	sub    rsp,0x10
+ 4ec8a55:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+ 4ec8a58:	48 b9 00 00 00 00 00 	movabs rcx,0x8000000000000000
+ 4ec8a5f:	00 00 80 
+ 4ec8a62:	48 31 c1             	xor    rcx,rax
+ 4ec8a65:	48 85 c0             	test   rax,rax
+ 4ec8a68:	b8 01 00 00 00       	mov    eax,0x1
+ 4ec8a6d:	48 0f 48 c1          	cmovs  rax,rcx
+ 4ec8a71:	48 89 fb             	mov    rbx,rdi
+ 4ec8a74:	48 8d 0d 51 f6 a4 fb 	lea    rcx,[rip+0xfffffffffba4f651]        # 9180cc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5430364>
+ 4ec8a7b:	48 63 04 81          	movsxd rax,DWORD PTR [rcx+rax*4]
+ 4ec8a7f:	48 01 c8             	add    rax,rcx
+ 4ec8a82:	ff e0                	jmp    rax
+ 4ec8a84:	48 83 c6 08          	add    rsi,0x8
+ 4ec8a88:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 4ec8a8c:	48 8d 35 18 ff a4 fb 	lea    rsi,[rip+0xfffffffffba4ff18]        # 9189ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa85>
+ 4ec8a93:	4c 8d 05 1b ff a4 fb 	lea    r8,[rip+0xfffffffffba4ff1b]        # 9189b5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa7b>
+ 4ec8a9a:	ba 0a 00 00 00       	mov    edx,0xa
+ 4ec8a9f:	41 b9 02 00 00 00    	mov    r9d,0x2
+ 4ec8aa5:	48 89 df             	mov    rdi,rbx
+ 4ec8aa8:	31 c9                	xor    ecx,ecx
+ 4ec8aaa:	e8 61 c1 23 00       	call   5104c10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc43820>
+ 4ec8aaf:	48 89 d8             	mov    rax,rbx
+ 4ec8ab2:	48 83 c4 10          	add    rsp,0x10
+ 4ec8ab6:	5b                   	pop    rbx
+ 4ec8ab7:	c3                   	ret
+ 4ec8ab8:	48 83 c6 08          	add    rsi,0x8
+ 4ec8abc:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 4ec8ac0:	48 8d 35 e4 fe a4 fb 	lea    rsi,[rip+0xfffffffffba4fee4]        # 9189ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa85>
+ 4ec8ac7:	4c 8d 05 f5 fe a4 fb 	lea    r8,[rip+0xfffffffffba4fef5]        # 9189c3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa6d>
+ 4ec8ace:	ba 0a 00 00 00       	mov    edx,0xa
+ 4ec8ad3:	41 b9 02 00 00 00    	mov    r9d,0x2
+ 4ec8ad9:	48 89 df             	mov    rdi,rbx
+ 4ec8adc:	b9 04 00 00 00       	mov    ecx,0x4
+ 4ec8ae1:	e8 7a c4 23 00       	call   5104f60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc434d0>
+ 4ec8ae6:	48 89 d8             	mov    rax,rbx
+ 4ec8ae9:	48 83 c4 10          	add    rsp,0x10
+ 4ec8aed:	5b                   	pop    rbx
+ 4ec8aee:	c3                   	ret
+ 4ec8aef:	48 83 c6 08          	add    rsi,0x8
+ 4ec8af3:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 4ec8af7:	48 8d 35 ad fe a4 fb 	lea    rsi,[rip+0xfffffffffba4fead]        # 9189ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa85>
+ 4ec8afe:	4c 8d 05 b3 16 59 fb 	lea    r8,[rip+0xfffffffffb5916b3]        # 45a1b8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ee278>
+ 4ec8b05:	ba 0a 00 00 00       	mov    edx,0xa
+ 4ec8b0a:	41 b9 04 00 00 00    	mov    r9d,0x4
+ 4ec8b10:	48 89 df             	mov    rdi,rbx
+ 4ec8b13:	b9 02 00 00 00       	mov    ecx,0x2
+ 4ec8b18:	e8 13 cc 23 00       	call   5105730 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc42d00>
+ 4ec8b1d:	48 89 d8             	mov    rax,rbx
+ 4ec8b20:	48 83 c4 10          	add    rsp,0x10
+ 4ec8b24:	5b                   	pop    rbx
+ 4ec8b25:	c3                   	ret
+ 4ec8b26:	48 83 c6 08          	add    rsi,0x8
+ 4ec8b2a:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 4ec8b2e:	48 8d 35 76 fe a4 fb 	lea    rsi,[rip+0xfffffffffba4fe76]        # 9189ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa85>
+ 4ec8b35:	4c 8d 05 80 fe a4 fb 	lea    r8,[rip+0xfffffffffba4fe80]        # 9189bc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa74>
+ 4ec8b3c:	ba 0a 00 00 00       	mov    edx,0xa
+ 4ec8b41:	41 b9 07 00 00 00    	mov    r9d,0x7
+ 4ec8b47:	48 89 df             	mov    rdi,rbx
+ 4ec8b4a:	b9 03 00 00 00       	mov    ecx,0x3
+ 4ec8b4f:	e8 6c be 23 00       	call   51049c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc43a70>
+ 4ec8b54:	48 89 d8             	mov    rax,rbx
+ 4ec8b57:	48 83 c4 10          	add    rsp,0x10
+ 4ec8b5b:	5b                   	pop    rbx
+ 4ec8b5c:	c3                   	ret
+ 4ec8b5d:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 4ec8b61:	48 8d 35 43 fe a4 fb 	lea    rsi,[rip+0xfffffffffba4fe43]        # 9189ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa85>
+ 4ec8b68:	4c 8d 05 48 fe a4 fb 	lea    r8,[rip+0xfffffffffba4fe48]        # 9189b7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa79>
+ 4ec8b6f:	ba 0a 00 00 00       	mov    edx,0xa
+ 4ec8b74:	41 b9 05 00 00 00    	mov    r9d,0x5
+ 4ec8b7a:	48 89 df             	mov    rdi,rbx
+ 4ec8b7d:	b9 01 00 00 00       	mov    ecx,0x1
+ 4ec8b82:	e8 f9 cd 23 00       	call   5105980 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc42ab0>
+ 4ec8b87:	48 89 d8             	mov    rax,rbx
+ 4ec8b8a:	48 83 c4 10          	add    rsp,0x10
+ 4ec8b8e:	5b                   	pop    rbx
+ 4ec8b8f:	c3                   	ret
+ 4ec8b90:	48 83 c6 08          	add    rsi,0x8
+ 4ec8b94:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 4ec8b98:	48 8d 35 0c fe a4 fb 	lea    rsi,[rip+0xfffffffffba4fe0c]        # 9189ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa85>
+ 4ec8b9f:	4c 8d 05 1f fe a4 fb 	lea    r8,[rip+0xfffffffffba4fe1f]        # 9189c5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa6b>
+ 4ec8ba6:	ba 0a 00 00 00       	mov    edx,0xa
+ 4ec8bab:	41 b9 09 00 00 00    	mov    r9d,0x9
+ 4ec8bb1:	48 89 df             	mov    rdi,rbx
+ 4ec8bb4:	b9 05 00 00 00       	mov    ecx,0x5
+ 4ec8bb9:	e8 e2 d6 23 00       	call   51062a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc42190>
+ 4ec8bbe:	48 89 d8             	mov    rax,rbx
+ 4ec8bc1:	48 83 c4 10          	add    rsp,0x10
+ 4ec8bc5:	5b                   	pop    rbx
+ 4ec8bc6:	c3                   	ret
+ 4ec8bc7:	48 83 c6 08          	add    rsi,0x8
+ 4ec8bcb:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 4ec8bcf:	48 8d 35 d5 fd a4 fb 	lea    rsi,[rip+0xfffffffffba4fdd5]        # 9189ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa85>
+ 4ec8bd6:	4c 8d 05 f1 fd a4 fb 	lea    r8,[rip+0xfffffffffba4fdf1]        # 9189ce <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x542fa62>
+ 4ec8bdd:	ba 0a 00 00 00       	mov    edx,0xa
+ 4ec8be2:	41 b9 0c 00 00 00    	mov    r9d,0xc
+ 4ec8be8:	48 89 df             	mov    rdi,rbx
+ 4ec8beb:	b9 06 00 00 00       	mov    ecx,0x6
+ 4ec8bf0:	e8 0b d2 23 00       	call   5105e00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc42630>
+ 4ec8bf5:	48 89 d8             	mov    rax,rbx
+ 4ec8bf8:	48 83 c4 10          	add    rsp,0x10
+ 4ec8bfc:	5b                   	pop    rbx
+ 4ec8bfd:	c3                   	ret
+
+$ grep -P ^0x4ec8a50\t research/work-items/RE-001-node115-fde-residual-ledger/residual.tsv
+0x4ec8a50	0x4ec8bfe	430		96492	first-party:consensus
+
+$ grep -P ^0x510fbe0\t research/work-items/RE-001-node115-fde-residual-ledger/residual.tsv
+0x510fbe0	0x510feee	782	0x38e9c4	100043	dependency:vendored-crates
+
+$ objdump -d -M intel --start-address=0x510fcf0 --stop-address=0x510fd5b artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000510fcf0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc38740>:
+ 510fcf0:	41 0f 7f 06          	movq   QWORD PTR [r14],mm0
+ 510fcf4:	e9 58 01 00 00       	jmp    510fe51 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc385df>
+ 510fcf9:	41 bf 01 00 00 00    	mov    r15d,0x1
+ 510fcff:	48 8b 73 48          	mov    rsi,QWORD PTR [rbx+0x48]
+ 510fd03:	48 39 ee             	cmp    rsi,rbp
+ 510fd06:	74 17                	je     510fd1f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc38711>
+ 510fd08:	48 85 f6             	test   rsi,rsi
+ 510fd0b:	74 12                	je     510fd1f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc38711>
+ 510fd0d:	48 8b 7b 50          	mov    rdi,QWORD PTR [rbx+0x50]
+ 510fd11:	31 d2                	xor    edx,edx
+ 510fd13:	49 89 cc             	mov    r12,rcx
+ 510fd16:	ff 15 84 f7 3c 01    	call   QWORD PTR [rip+0x13cf784]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 510fd1c:	4c 89 e1             	mov    rcx,r12
+ 510fd1f:	4c 89 7b 50          	mov    QWORD PTR [rbx+0x50],r15
+ 510fd23:	4c 89 73 58          	mov    QWORD PTR [rbx+0x58],r14
+ 510fd27:	48 89 6b 48          	mov    QWORD PTR [rbx+0x48],rbp
+ 510fd2b:	48 8b 43 50          	mov    rax,QWORD PTR [rbx+0x50]
+ 510fd2f:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 510fd34:	48 8b 43 58          	mov    rax,QWORD PTR [rbx+0x58]
+ 510fd38:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+ 510fd3d:	4c 89 74 24 08       	mov    QWORD PTR [rsp+0x8],r14
+ 510fd42:	48 8d 7c 24 68       	lea    rdi,[rsp+0x68]
+ 510fd47:	48 89 ce             	mov    rsi,rcx
+ 510fd4a:	e8 01 8d db ff       	call   4ec8a50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xe7f9e0>
+ 510fd4f:	4c 39 6c 24 68       	cmp    QWORD PTR [rsp+0x68],r13
+ 510fd54:	75 29                	jne    510fd7f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xc386b1>
+ 510fd56:	48 8b 44 24 70       	mov    rax,QWORD PTR [rsp+0x70]
+
+$ python3 -B research/work-items/RE-008-node115-msg-concise-serialize/verify.py
+#115 FDE 0x4ec8a50..0x4ec8bfe (430 B), direct caller 0x510fd4a
+host _ZN3msg1_72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$msg..MsgConcise$GT$9serialize17h0deca732e26f946dE at 0x1d380, 430 B, raw body 534883ec10488b0648b900000000000000804831c14885c0b801000000480f48c14889fb488d0d39eefeff486304814801c8ffe04883c60848893424488d3549eefeff4c8d054ceefeffba0a00000041b9020000004889df31c9e8610900004889d84883c4105bc34883c60848893424488d3515eefeff4c8d0526eefeffba0a00000041b9020000004889dfb904000000e88a0600004889d84883c4105bc34883c60848893424488d35deedfeff4c8d0537e9feffba0a00000041b9040000004889dfb902000000e8430a00004889d84883c4105bc34883c60848893424488d35a7edfeff4c8d05b1edfeffba0a00000041b9070000004889dfb903000000e8fc0d00004889d84883c4105bc348893424488d3574edfeff4c8d0579edfeffba0a00000041b9050000004889dfb901000000e8790c00004889d84883c4105bc34883c60848893424488d353dedfeff4c8d0550edfeffba0a00000041b9090000004889dfb905000000e8020700004889d84883c4105bc34883c60848893424488d3506edfeff4c8d0522edfeffba0a00000041b90c0000004889dfb906000000e8bb0a00004889d84883c4105bc3
+host reloc +39 type 2 addend 10560 section+10560 (section-relative)
+host reloc +63 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.9.llvm.1852751609556396989
+host reloc +70 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.10.llvm.1852751609556396989
+host reloc +91 type 4 addend -4 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25s
+host reloc +115 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.9.llvm.1852751609556396989
+host reloc +122 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.14.llvm.1852751609556396989
+host reloc +146 type 4 addend -4 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25s
+host reloc +170 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.9.llvm.1852751609556396989
+host reloc +177 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.12.llvm.1852751609556396989
+host reloc +201 type 4 addend -4 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25s
+host reloc +225 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.9.llvm.1852751609556396989
+host reloc +232 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.13.llvm.1852751609556396989
+host reloc +256 type 4 addend -4 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25s
+host reloc +276 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.9.llvm.1852751609556396989
+host reloc +283 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.11.llvm.1852751609556396989
+host reloc +307 type 4 addend -4 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25s
+host reloc +331 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.9.llvm.1852751609556396989
+host reloc +338 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.15.llvm.1852751609556396989
+host reloc +362 type 4 addend -4 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25s
+host reloc +386 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.9.llvm.1852751609556396989
+host reloc +393 type 2 addend -4 anon.21af49559649dc73eca07d06f9a854fc.16.llvm.1852751609556396989
+host reloc +417 type 4 addend -4 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25s
+mutation controls: 430 single-bit flips; only the 88 relocation-field bytes are tolerated
++39 lea jump table: #115 0x9180cc, 7 entries -> function offsets [52, 269, 159, 214, 104, 320, 375], equal to the harness table
++63 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string
++70 lea variant 0x9189b5 = 'Tx' (2 B), same bytes as the harness string
++91 call 0x5104c10: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1dd40
++115 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string
++122 lea variant 0x9189c3 = 'Tc' (2 B), same bytes as the harness string
++146 call 0x5104f60: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1daa0
++170 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string
++177 lea variant 0x45a1b8 = 'Vote' (4 B), same bytes as the harness string
++201 call 0x5105730: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1de90
++225 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string
++232 lea variant 0x9189bc = 'Timeout' (7 B), same bytes as the harness string
++256 call 0x51049c0: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1e280
++276 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string
++283 lea variant 0x9189b7 = 'Block' (5 B), same bytes as the harness string
++307 call 0x5105980: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1e130
++331 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string
++338 lea variant 0x9189c5 = 'Heartbeat' (9 B), same bytes as the harness string
++362 call 0x51062a0: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1dbf0
++386 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string
++393 lea variant 0x9189ce = 'HeartbeatAck' (12 B), same bytes as the harness string
++417 call 0x5105e00: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1dfe0
+live 4ec8a50 430 B: non-relocation 342/342 equal, raw 350/430, relocation-qualified
+archived body (relocation fields zeroed): dd6c2c3317d4d9895f483e66317b34522748ade6c2ac194f71a4230cb6a17568, raw 349/430
+PASS 1 window, 430 B, two builds, 22 relocation destinations decoded on both sides, mutation controls
+
+$ python3 -B research/work-items/RE-008-node115-msg-concise-serialize/variants.py
+codegen-units = 16  size 430 B, 22 relocation fields, non-relocation 342/342, relocation-qualified True
+codegen-units = 4   size 430 B, 22 relocation fields, non-relocation 342/342, relocation-qualified True
+codegen-units = 64  size 430 B, 22 relocation fields, non-relocation 342/342, relocation-qualified True
+codegen-units = 1   no out-of-line MsgConcise::serialize (inlined into its caller)
+
+$ python3 -B tools/byte_window_overlaps.py
+
+(byte_window_overlaps.py printed nothing: no overlapping node115 windows)

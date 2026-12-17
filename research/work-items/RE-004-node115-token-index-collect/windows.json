@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-token-index-collect",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_ti_l1] codegen-units=256; tikv-jemallocator =0.6.0 global allocator; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 1,
+    "unique_bodies": 1,
+    "bytes": 398,
+    "raw_equal_bytes": 370,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 362,
+    "bodies_bin_sha256": "82965d27f5dfd47583d1082482beb8a59efdeb6e9c2294119607c00be753fd79"
+  },
+  "windows": [
+    {
+      "id": "node115-re004-tokidx-assets-5b7c5a0",
+      "label": "Vec<usize>::from_iter((a..b).filter(|&i| toks[i].key == *key)): iterator {&Vec<Tok 32 B> , &u64 key, Range<usize>}; element word +8 compared; first hit allocates 4 x usize (__rust_alloc 0x20), later pushes grow through RawVec reserve; bounds check l1/src/spot_meta.rs:590:25 (RE-004 reconstruction; names inferred)",
+      "component": "assets",
+      "target": "node115",
+      "start": 95929760,
+      "end": 95930158,
+      "target_body_sha256": "6e3a58b88d6773a68a93a18dcfefba34546af3bf9dfe82e777eeb87e5e8dc545",
+      "source": {
+        "path": "research/work-items/RE-004-node115-token-index-collect/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "82965d27f5dfd47583d1082482beb8a59efdeb6e9c2294119607c00be753fd79"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-token-index-collect)",
+      "evidence": "research/work-items/RE-004-node115-token-index-collect/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-token-index-collect/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 98,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 225,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 312,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 321,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 328,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 337,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 355,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 386,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 394,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-re004-tokidx-assets-5b7c5a0",
+      "start_hex": "0x5b7c5a0",
+      "end_hex": "0x5b7c72e",
+      "lead": "l1/src/spot_meta.rs",
+      "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc8f9c75d8c28d62cE",
+      "bytes": 398,
+      "raw_equal_bytes": 370,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 362,
+      "relocation_count": 9,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        98,
+        99,
+        100,
+        225,
+        226,
+        227,
+        228,
+        312,
+        313,
+        314,
+        321,
+        322,
+        323,
+        328,
+        329,
+        330,
+        337,
+        338,
+        339,
+        355,
+        356,
+        357,
+        386,
+        387,
+        388,
+        394,
+        395,
+        396
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

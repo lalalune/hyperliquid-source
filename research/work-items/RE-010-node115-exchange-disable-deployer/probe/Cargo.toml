@@ -1,0 +1,33 @@
+[package]
+name = "exchange_disable_deployer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+indexmap = { version = "=2.7.1", features = ["rayon"] }
+rayon = "=1.10.0"
+dd_support = { path = "support" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]
+members = ["support"]
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+crossbeam-deque = { path = "../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+either = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+rayon = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0" }
+rayon-core = { path = "../../../../src/net-utils/vendor/rayon-core-1.12.1" }

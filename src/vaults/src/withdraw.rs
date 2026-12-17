@@ -4,7 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use crate::{sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE};
+use crate::{
+    finite_clamp_i64, sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE,
+};
 
 /// Minimum allowed withdrawal fraction ratio (`0x459b00`: `1e-8`).
 pub const MIN_WITHDRAW_RATIO: f64 = 1e-8;
@@ -45,6 +47,62 @@ pub struct GateDateTime {
 pub struct WithdrawDepositor {
     pub share_fraction: f64,
     pub unlock_time: GateDateTime,
+}
+
+impl WithdrawDepositor {
+    /// Project a settled position into the withdrawal gate (0x44ab8d3).
+    /// Assumes a valid packed chrono timestamp. Compare with a request
+    /// expressed in CE days, as in action dispatch. Tag 1 ignores the lock.
+    pub fn from_deposit(entry: &crate::deposit::DepositorRecord, lockup_seconds: f64) -> Self {
+        let stamp = entry.timestamp_aux;
+        let date = i32::from_le_bytes(stamp[..4].try_into().unwrap());
+        let seconds = u32::from_le_bytes(stamp[4..8].try_into().unwrap());
+        let mut nanos = u32::from_le_bytes(stamp[8..].try_into().unwrap());
+        let years = (date >> 13) - 1;
+        let days = years * 365 + years.div_euclid(4) - years.div_euclid(100)
+            + years.div_euclid(400)
+            + ((date >> 4) & 511);
+
+        // 0x15ed96e falls back to rounded microseconds. The caller caps
+        // the combined duration at i64::MAX nanoseconds (0x44ab905).
+        let delay = std::time::Duration::try_from_secs_f64(lockup_seconds).unwrap_or_else(|_| {
+            let micros = (lockup_seconds * 1e6).round();
+            std::time::Duration::from_micros(if micros.is_finite() { micros as u64 } else { 0 })
+        });
+        let delta = delay.as_nanos().min(i64::MAX as u128) as u64;
+        const SECOND: u32 = 1_000_000_000;
+        // 0x162a9c9 preserves a leap second until the addition exits it.
+        if nanos >= SECOND && delta + u64::from(nanos) >= 2_000_000_000 {
+            nanos -= SECOND;
+        }
+        let elapsed = u64::from(seconds) * u64::from(SECOND) + u64::from(nanos) + delta;
+        let whole = elapsed / u64::from(SECOND);
+        let day = days + (whole / 86_400) as i32;
+        let unlock_time = if nanos >= SECOND {
+            GateDateTime {
+                date_days: days,
+                seconds,
+                nanos: nanos + delta as u32,
+            }
+        } else if day > 95_745_399 {
+            // 0x44ab9cf selects the entire maximum timestamp at 0x4679d0.
+            GateDateTime {
+                date_days: 95_745_399,
+                seconds: 86_399,
+                nanos: 999_999_999,
+            }
+        } else {
+            GateDateTime {
+                date_days: day,
+                seconds: (whole % 86_400) as u32,
+                nanos: (elapsed % u64::from(SECOND)) as u32,
+            }
+        };
+        Self {
+            share_fraction: entry.weight,
+            unlock_time,
+        }
+    }
 }
 
 /// Inputs to [`evaluate_withdraw_gate`] (`0x44ab4a0`).
@@ -97,44 +155,126 @@ pub fn evaluate_withdraw_gate<E>(
 where
     E: FnMut(Address) -> i64,
 {
-    let mut total = equity_of(req.vault_leader_key);
-    let mut sum_overflows = 0usize;
+    let (base, sum_overflows) = equity(req, req.vault_tag == 2, |key| {
+        Ok::<_, std::convert::Infallible>(equity_of(key))
+    })
+    .unwrap();
+    let entry = match eligible(req, depositors, base) {
+        Ok(entry) => entry,
+        Err(code) => return WithdrawGateOutcome::Rejected { code },
+    };
+    decide(req, entry, base, sum_overflows, req.available_amount)
+}
 
-    if req.vault_tag == 2 && !req.child_vaults.is_empty() {
+use crate::weight_update::{
+    amount::{BaseOverflow, BaseStop, IndexedOverflow},
+    BaseLedger, LedgerInputs,
+};
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum WithdrawDiagnostic {
+    Equity(Address, IndexedOverflow),
+    Base(BaseOverflow),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum WithdrawStop {
+    Equity(Address, BaseStop),
+    Base(BaseStop),
+}
+
+/// Resolve the 0x44aba41 call against stable logical ledger rows. Ignores
+/// available_amount. The date threshold and late locked_amount are supplied.
+pub fn evaluate_ledger_withdrawal(
+    req: &WithdrawGateRequest,
+    depositors: &BTreeMap<Address, WithdrawDepositor>,
+    ledger: &BaseLedger,
+    inputs: &LedgerInputs<'_>,
+    mut report: impl FnMut(WithdrawDiagnostic),
+) -> Result<WithdrawGateOutcome, WithdrawStop> {
+    let mut read = |children| {
+        equity(req, children, |key| {
+            ledger
+                .amount(key, inputs, |event| {
+                    report(WithdrawDiagnostic::Equity(key, event))
+                })
+                .map_err(|e| WithdrawStop::Equity(key, e))
+        })
+    };
+    let (base, sum_overflows) = read(req.vault_tag == 2)?;
+    let entry = match eligible(req, depositors, base) {
+        Ok(entry) => entry,
+        Err(code) => return Ok(WithdrawGateOutcome::Rejected { code }),
+    };
+    // 0x44abfdb compares a dword. The same stable depositor map is
+    // searched again after this walk, so reuse the successful lookup.
+    let (total, _) = read(req.vault_tag as u32 == 2)?;
+    let share = crate::lifecycle::max_withdrawable_for_user(
+        total,
+        entry.share_fraction,
+        req.depositor == req.self_leader_key,
+    );
+    // 0x44ac532 uses mode one even when the share is zero. No held
+    // or third-store credit enters the signed minimum at 0x44ac53d.
+    let converted = match ledger.rows.get(&req.vault_leader_key) {
+        None => 0,
+        Some(row) => {
+            row.convert_rows(inputs.parameters, |e| report(WithdrawDiagnostic::Base(e)))
+                .map_err(WithdrawStop::Base)?
+                .total
+        }
+    };
+    let available = share.min(converted.max(0) as u64);
+    Ok(decide(req, entry, base, sum_overflows, available))
+}
+
+fn equity<E>(
+    req: &WithdrawGateRequest,
+    children: bool,
+    mut read: impl FnMut(Address) -> Result<i64, E>,
+) -> Result<(i64, usize), E> {
+    let mut total = read(req.vault_leader_key)?;
+    let mut overflows = 0;
+    if children {
         for &child in &req.child_vaults {
-            let part = equity_of(child);
-            let (grown, ovf) = sat_add_i64(total, part);
-            if ovf {
-                sum_overflows += 1;
-            }
-            total = grown;
+            let (next, overflow) = sat_add_i64(total, read(child)?);
+            overflows += usize::from(overflow);
+            total = next;
         }
     }
+    Ok((total, overflows))
+}
 
+fn eligible<'a>(
+    req: &WithdrawGateRequest,
+    depositors: &'a BTreeMap<Address, WithdrawDepositor>,
+    total: i64,
+) -> Result<&'a WithdrawDepositor, u16> {
     if total <= 0 {
-        return WithdrawGateOutcome::Rejected {
-            code: ERR_NONPOSITIVE_VAULT_EQUITY,
-        };
+        return Err(ERR_NONPOSITIVE_VAULT_EQUITY);
     }
-    let base = total;
-
-    let Some(entry) = depositors.get(&req.depositor) else {
-        return WithdrawGateOutcome::Rejected {
-            code: ERR_MISSING_DEPOSITOR,
-        };
-    };
-
-    if req.vault_tag != 1 && req.request_time < entry.unlock_time {
-        return WithdrawGateOutcome::Rejected {
-            code: ERR_LOCKUP_NOT_EXPIRED,
-        };
+    let entry = depositors
+        .get(&req.depositor)
+        .ok_or(ERR_MISSING_DEPOSITOR)?;
+    if req.vault_tag as u32 != 1 && req.request_time < entry.unlock_time {
+        return Err(ERR_LOCKUP_NOT_EXPIRED);
     }
+    Ok(entry)
+}
 
+fn decide(
+    req: &WithdrawGateRequest,
+    entry: &WithdrawDepositor,
+    base: i64,
+    sum_overflows: usize,
+    available: u64,
+) -> WithdrawGateOutcome {
+    let bypass_lock = req.vault_tag as u32 == 1;
     let explicit_amount = req.mode == 1;
     let amount = if explicit_amount {
         req.requested_amount
     } else {
-        req.available_amount
+        available
     };
 
     let frac = entry.share_fraction;
@@ -156,7 +296,9 @@ where
         };
     }
 
-    let limit = sat_trunc_i64(frac * base_f);
+    // At 0x44abbc2 and 0x44abdbb the gate tests the product for
+    // finiteness before conversion, including overflow from finite inputs.
+    let limit = finite_clamp_i64(frac * base_f);
     if limit > 0 && (limit as u64) > amount {
         let diff = (limit as i128) - (amount as i128);
         if diff < EXCESS_DUST_THRESHOLD as i128 {
@@ -166,7 +308,7 @@ where
         }
     }
 
-    if amount > req.available_amount {
+    if amount > available {
         return WithdrawGateOutcome::Rejected {
             code: ERR_EXCEEDS_AVAILABLE,
         };
@@ -180,7 +322,7 @@ where
                 code: ERR_LEADER_SLACK_VIOLATION,
             };
         }
-        if sat_trunc_i64(diff * base_f) < LEADER_MIN_REMAINING_EQUITY {
+        if finite_clamp_i64(diff * base_f) < LEADER_MIN_REMAINING_EQUITY {
             return WithdrawGateOutcome::Rejected {
                 code: ERR_LEADER_MIN_REMAINING,
             };
@@ -199,7 +341,7 @@ where
         }
     }
 
-    if req.vault_tag == 1 {
+    if bypass_lock {
         return WithdrawGateOutcome::Admitted {
             kind: 0,
             shown_ratio: Some(product),

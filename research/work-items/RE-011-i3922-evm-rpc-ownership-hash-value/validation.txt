@@ -1,0 +1,11 @@
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+PASS: 4 exact FDE hashes, 7 direct edges, 2 relocated edges, 33 dispatch entries, 40 rejection controls; static only
+PASS: 356 scripted helper-result cases; no target or JSON execution
+make -j2 doctor verify: PASS (exit 0)
+make -j2 reproduce: PASS (exit 0)
+Rust check command: rustc --edition=2021 -C opt-level=2 <packet>/probe.rs -o work/worker43-hash-probe; work/worker43-hash-probe
+Exploratory FDE query failed with TypeError using CIE index [0]; replay corrected to FDE index [1].
+One controller heredoc failed: no space left on device. Single-quoted ./run commands succeeded afterward.
+Full suite/catalogue: coordinator-owned, not run here.

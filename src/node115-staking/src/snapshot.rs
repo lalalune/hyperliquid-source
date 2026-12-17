@@ -3,7 +3,7 @@
 //! unique profile extraction (`0x36c7b30`, `staking.rs:239/243`), and
 //! bidirectional snapshot member queries (`0x36ca5b0` / `0x36ca700`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::epoch_ring::{Search, search as ring_search};
 use crate::weight_comparison::exceeds_threshold;
@@ -22,8 +22,8 @@ pub enum SnapshotError {
     MissingEpoch(u64),
     /// Status `0x2b`: epoch snapshot exists, but signer is not a member.
     NotValidator,
-    /// `staking.rs:243` assertion: duplicate validator profile in snapshot.
-    DuplicateProfile(ValidatorKey),
+    /// `staking.rs:243` assertion: two validators share one profile.
+    DuplicateProfile(ValidatorProfile),
 }
 
 impl SnapshotError {
@@ -44,6 +44,15 @@ pub struct ValidatorEntry {
     pub signer: Address,
     pub hot_address: Address,
     pub stake: u64,
+}
+
+/// One row of the set built by `0x36c7b30`. The insert at `0x3901070` compares the
+/// stake first, then the two addresses; the validator key is not part of the row.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct ValidatorProfile {
+    pub stake: u64,
+    pub signer: Address,
+    pub hot_address: Address,
 }
 
 /// Validators active for a single epoch.
@@ -145,18 +154,20 @@ impl SnapshotStore {
         Ok(exceeds_threshold(&weights, selected_keys))
     }
 
-    /// Reconstructs `0x36c7b30` (`l1/src/staking.rs:239,243`): builds a unique
-    /// validator-key -> entry map for `epoch`, failing if `epoch` is absent
-    /// (`0x9b`) or if any validator key duplicates (`profiles.insert` assertion).
-    pub fn epoch_profiles(
-        &self,
-        epoch: u64,
-    ) -> Result<BTreeMap<ValidatorKey, ValidatorEntry>, SnapshotError> {
+    /// Reconstructs `0x36c7b30` (`l1/src/staking.rs:239,243`): collects the profiles of
+    /// `epoch`, failing if `epoch` is absent (`0x9b`) or if two validators give the same
+    /// profile. The node panics there (`profiles.insert(validator_profile)`).
+    pub fn epoch_profiles(&self, epoch: u64) -> Result<BTreeSet<ValidatorProfile>, SnapshotError> {
         let snap = self.snapshot_for_epoch(epoch)?;
-        let mut profiles = BTreeMap::new();
-        for &entry in &snap.entries {
-            if profiles.insert(entry.key, entry).is_some() {
-                return Err(SnapshotError::DuplicateProfile(entry.key));
+        let mut profiles = BTreeSet::new();
+        for entry in &snap.entries {
+            let profile = ValidatorProfile {
+                stake: entry.stake,
+                signer: entry.signer,
+                hot_address: entry.hot_address,
+            };
+            if !profiles.insert(profile) {
+                return Err(SnapshotError::DuplicateProfile(profile));
             }
         }
         Ok(profiles)
@@ -250,31 +261,43 @@ mod tests {
         assert_eq!(snap.key_for_signer(&addr(2)), Some(key(2)));
         assert_eq!(snap.signer_for_key(&key(1)), Some(addr(1)));
 
-        // Duplicate validator profile triggers DuplicateProfile (`staking.rs:243` assertion).
+        // Equal stake and addresses collide even under different keys (`staking.rs:243`).
+        let row = |k, stake| ValidatorEntry {
+            key: key(k),
+            signer: addr(1),
+            hot_address: addr(9),
+            stake,
+        };
         store.insert_snapshot(EpochSnapshot {
             epoch: 6,
-            entries: vec![
-                ValidatorEntry {
-                    key: key(1),
-                    signer: addr(1),
-                    hot_address: addr(1),
-                    stake: 10,
-                },
-                ValidatorEntry {
-                    key: key(1),
-                    signer: addr(2),
-                    hot_address: addr(2),
-                    stake: 20,
-                },
-            ],
+            entries: vec![row(1, 10), row(2, 10)],
         });
+        store.insert_snapshot(EpochSnapshot {
+            epoch: 7,
+            entries: vec![row(1, 20), row(2, 10)],
+        });
+        let shared = ValidatorProfile {
+            stake: 10,
+            signer: addr(1),
+            hot_address: addr(9),
+        };
         assert_eq!(
             store.epoch_profiles(6),
-            Err(SnapshotError::DuplicateProfile(key(1)))
+            Err(SnapshotError::DuplicateProfile(shared))
         );
+        // Rows are ordered by stake, not by validator key.
+        let ordered = store.epoch_profiles(7).unwrap();
+        assert!(ordered.iter().map(|p| p.stake).eq([10, 20]));
+
+        // No stake, no quorum.
+        store.insert_snapshot(EpochSnapshot {
+            epoch: 5,
+            entries: vec![],
+        });
+        assert_eq!(store.active_epoch_has_quorum([key(1)]), Ok(false));
     }
 
-   #[test]
+    #[test]
     fn key_for_signer_returns_largest_key_for_duplicate_signer() {
         let snap = EpochSnapshot {
             epoch: 5,
@@ -305,3 +328,107 @@ mod tests {
         assert_eq!(snap.key_for_signer(&addr(9)), None);
     }
 }
+
+/// Owner map after eligibility and the row limit in 0x3d5d540. This is
+/// distinct from the consensus snapshot keyed by 32-byte validator keys.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct SelectedOwners(pub BTreeMap<Address, u64>);
+
+impl SelectedOwners {
+    /// 0x4224d7f..0x42257dc. Arithmetic exits pass the map as modified
+    /// so far to the signer projection, including a partly scaled prefix.
+    pub fn voting_weights(
+        &self,
+        protected: &std::collections::BTreeSet<Address>,
+    ) -> BTreeMap<Address, u64> {
+        let mut weights = self.0.clone();
+        if weights.values().all(|&stake| stake == 0) {
+            for (owner, stake) in &mut weights {
+                if protected.is_empty() || protected.contains(owner) {
+                    *stake = 1;
+                }
+            }
+        }
+
+        let Some(total) = weights.values().copied().try_fold(0u64, u64::checked_add) else {
+            return weights;
+        };
+        if total == 0 && !weights.is_empty() {
+            return weights;
+        }
+
+        let (mut scaled, mut subtotal, mut largest) = (0u64, 0u64, 0u64);
+        for (owner, stake) in &mut weights {
+            let Some(product) = stake.checked_mul(1000) else {
+                return weights;
+            };
+            *stake = product / total;
+            // Floor division bounds the sum by 1000.
+            scaled += *stake;
+            if protected.contains(owner) {
+                subtotal += *stake;
+                largest = largest.max(*stake);
+            }
+        }
+
+        // 0x42253c6 subtracts before incrementing. A borrow skips
+        // redistribution, even if adding one first would cancel it.
+        if let Some(gap) = (2 * scaled + 3 * largest).checked_sub(3 * subtotal)
+            && protected.len() >= 4
+        {
+            let extra = (gap + 1).div_ceil(protected.len() as u64 - 3);
+            for &owner in protected {
+                *weights.entry(owner).or_default() += extra;
+            }
+        }
+        weights
+    }
+}
+
+impl crate::ValidatorLifecycleState {
+    /// 0x4224d03 -> 0x3bcc5b0 -> 0x3d5d540. Input is the ranked,
+    /// unique owner stream. The limit counts accepted rows, including zeros.
+    /// Use live profiles for +0xd0 and the delegation view for +0xf0/+0x308.
+    pub fn select_ranked_owners(
+        &self,
+        delegations: &crate::DelegationState,
+        ranked: impl IntoIterator<Item = (Address, u64)>,
+        limit: Option<usize>,
+    ) -> SelectedOwners {
+        let minimum = delegations.min_self_delegation_for_delegations;
+        let eligible = ranked.into_iter().filter(|(owner, _)| {
+            self.validators.contains_key(owner)
+                && (self.protected_validators.contains(owner)
+                    || minimum == 0
+                    || delegations
+                        .user_delegations
+                        .get(owner)
+                        .and_then(|targets| targets.get(owner))
+                        .is_some_and(|stake| stake.amount >= minimum))
+        });
+        SelectedOwners(eligible.take(limit.unwrap_or(usize::MAX)).collect())
+    }
+}
+
+mod rank;
+
+impl crate::ValidatorLifecycleState {
+    /// 0x4224b30, starting at the resolved epoch's active stake map.
+    /// The caller supplies that epoch's row limit and live delegation state.
+    pub fn select_epoch_owners(
+        &self,
+        active: &BTreeMap<Address, crate::ActiveValidatorStake>,
+        limit: Option<usize>,
+        delegations: &crate::DelegationState,
+    ) -> SelectedOwners {
+        let mut ranked: Vec<_> = active
+            .iter()
+            .map(|(&owner, stake)| (owner, stake.epoch_min_stake))
+            .collect();
+        rank::rank_owners(&mut ranked, &self.protected_validators);
+        self.select_ranked_owners(delegations, ranked, limit)
+    }
+}
+
+pub mod history;
+pub mod membership;

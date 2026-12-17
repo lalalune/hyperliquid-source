@@ -1,0 +1,55 @@
++ p=research/work-items/RE-002-node115-elf-json-small-map
++ for d in work/json-{a,b}
++ bash research/work-items/RE-002-node115-elf-json-small-map/build.sh work/json-a
++ for d in work/json-{a,b}
++ bash research/work-items/RE-002-node115-elf-json-small-map/build.sh work/json-b
++ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-002-node115-elf-json-small-map/Cargo.toml -p small_map --target-dir work/json-test --test json
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.00s
+     Running tests/json.rs (work/json-test/debug/deps/json-fd8cede88301a522)
+
+running 3 tests
+test objects_and_tuple_lists_agree ... ok
+test duplicate_keys_and_other_values_are_errors ... ok
+test more_than_64_entries_become_a_tree ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B research/work-items/RE-002-node115-elf-json-small-map/replay.py work/json-a work/json-b
+RE-002-node115-elf-json-small-map a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+compiled 2052 used 215 visitor vtables' fmt 4
+records 487 bytes 520568 outside relocations 473640 raw equal 477060 ambiguous 0
+support 122 bytes 19447 outside relocations 18015 raw equal 18083 ambiguous 0
+  SmallMap::deserialize: 242 matched, 0 reached but not matched
+  drop Result<SmallMap>: 92 matched, 150 reached but not matched
+  MapVisitor::visit_seq: 73 matched, 169 reached but not matched
+  VecDeque::drop: 25 matched, 105 reached but not matched
+  BTreeMap::from_iter: 19 matched, 0 reached but not matched
+  build: 19 matched, 54 reached but not matched
+  MapVisitor::visit_map: 11 matched, 231 reached but not matched
+  drop VecDeque: 4 matched, 0 reached but not matched
+  MapVisitor::fmt: 2 matched, 0 reached but not matched
++ python3 -B research/work-items/RE-002-node115-elf-json-small-map/replay.py
+RE-002-node115-elf-json-small-map a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+compiled 215 used 215 visitor vtables' fmt 4
+records 487 bytes 520568 outside relocations 473640 raw equal 477060 ambiguous 0
+support 122 bytes 19447 outside relocations 18015 raw equal 18083 ambiguous 0
+  SmallMap::deserialize: 242 matched, 0 reached but not matched
+  drop Result<SmallMap>: 92 matched, 150 reached but not matched
+  MapVisitor::visit_seq: 73 matched, 169 reached but not matched
+  VecDeque::drop: 25 matched, 105 reached but not matched
+  BTreeMap::from_iter: 19 matched, 0 reached but not matched
+  build: 19 matched, 54 reached but not matched
+  MapVisitor::visit_map: 11 matched, 231 reached but not matched
+  drop VecDeque: 4 matched, 0 reached but not matched
+  MapVisitor::fmt: 2 matched, 0 reached but not matched
++ python3 -B -m unittest -v tests/test_elf_json_small_map_115.py
+test_open_functions_are_listed (tests.test_elf_json_small_map_115.SmallMapReaderTests.test_open_functions_are_listed) ... ok
+test_population (tests.test_elf_json_small_map_115.SmallMapReaderTests.test_population) ... ok
+test_reject_changed_bytes (tests.test_elf_json_small_map_115.SmallMapReaderTests.test_reject_changed_bytes) ... ok
+test_reject_shifted_operands (tests.test_elf_json_small_map_115.SmallMapReaderTests.test_reject_shifted_operands) ... ok
+test_reject_wrong_constants (tests.test_elf_json_small_map_115.SmallMapReaderTests.test_reject_wrong_constants) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.729s
+
+OK

@@ -175,6 +175,28 @@ def main():
     check(copy_active_handle(holder, Sub(1))[2] is None,
           "subclass global byte unread for a null control")
 
+    # Pointer qwords read 0 (and 2**64 wrapping to it) as null,
+    # exactly like None: the selector pointer at holder +0x10
+    # selects slot A without a flag read, and a null-qword copied
+    # control copies the pair with no increment and no global-byte
+    # read, returned as None.
+    for null in (0, 1 << 64):
+        ctrl_a, ctrl_b = ControlBlock(3), ControlBlock(7)
+        holder = Holder(("ptr-a", ctrl_a), null, ("ptr-b", ctrl_b))
+        ptr, ctrl, form = copy_active_handle(holder)
+        check(ptr == "ptr-a" and ctrl is ctrl_a and form == "lock",
+              "null qword selector copies slot A")
+        check(ctrl_a.count == 4 and ctrl_b.count == 7,
+              "null qword selector counts only A")
+        holder = Holder(("ptr-a", null), Selector(0), ("ptr-b", None))
+        check(copy_active_handle(holder, object())
+              == ("ptr-a", None, None),
+              "null qword control in slot A, global byte unread")
+        holder = Holder(("ptr-a", None), Selector(1), ("ptr-b", null))
+        check(copy_active_handle(holder, object())
+              == ("ptr-b", None, None),
+              "null qword control in slot B, global byte unread")
+
     print("%d checks pass" % CHECKS[0])
 
 

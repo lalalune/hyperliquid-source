@@ -263,6 +263,47 @@ def test_int_subclass_flag_and_refcount_rejected():
         raise AssertionError("expected ValueError at decrement read")
 
 
+def test_bool_and_subclass_aggregate_and_drain_results_rejected():
+    class EvilAnd(int):
+        def __new__(cls, value):
+            return super().__new__(cls, value)
+
+        def __and__(self, mask):
+            return 0
+
+    # The aggregate value stored at outer + 0x20 is a qword: True
+    # must not alias 1 and a subclass __and__ must not corrupt the
+    # native-width mask (5 read as 0). Non-integers pass through.
+    for value in (True, False, EvilAnd(5)):
+        outer = make_outer(flag=0, refcount=1, items=[])
+        try:
+            refresh(outer, lambda inner, v=value: v)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for aggregate %r" % (value,))
+        assert outer["agg"] is None
+    outer = make_outer(flag=0, refcount=1, items=[])
+    refresh(outer, lambda inner: (1 << 64) + 5)
+    assert outer["agg"] == 5
+    refresh(outer, lambda inner: "opaque")
+    assert outer["agg"] == "opaque"
+    # The drain result in EAX is a dword, read the same way.
+    for popped in (True, False, EvilAnd(7)):
+        outer = make_outer(flag=0, refcount=1, items=[])
+        try:
+            drive(outer, "coll", "pred", lambda o: None,
+                  lambda inner, coll, arg, v=popped: v, lambda o: None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for drain %r" % (popped,))
+    outer = make_outer(flag=0, refcount=1, items=[])
+    assert drive(outer, "coll", "pred", lambda o: None,
+                 lambda inner, coll, arg: (1 << 32) + 10,
+                 lambda o: None) == 10
+
+
 def test_packet_records_are_semantic_only():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
@@ -275,6 +316,41 @@ def test_packet_records_are_semantic_only():
                  "frames.txt", "relocations.txt", "verify.py",
                  "export_excerpts.py", "census.py"):
         assert (PACKET / name).exists(), name
+
+
+def test_noncallable_callbacks_refuse_before_any_state_lands():
+    # A non-callable init was discovered only after move ran and
+    # outer["inner"] was swapped, stranding the old refcount; a
+    # non-callable drain/refresh was discovered after prepare (and
+    # drain) mutations. All must refuse up front.
+    outer = make_outer(flag=0, refcount=2, items=["x"])
+    old = outer["inner"]
+    calls = []
+    try:
+        prepare(outer, lambda o, i: calls.append("move") or {}, None)
+        raise AssertionError("non-callable init did not raise")
+    except ValueError:
+        pass
+    assert calls == [] and outer["inner"] is old
+    assert old["refcount"] == 2
+    # The refcount-1 fast path calls neither, so it stays open.
+    outer = make_outer(flag=0, refcount=1, items=[])
+    assert prepare(outer, None, None) is outer["inner"]
+    for bad in ({"prepare_fn": None}, {"drain_fn": None},
+                {"refresh_fn": None}):
+        outer = make_outer(flag=257, refcount=1, items=[])
+        calls = []
+        fns = {"prepare_fn": lambda o: calls.append("prepare"),
+               "drain_fn": lambda i, c, a: calls.append("drain") or 0,
+               "refresh_fn": lambda o: calls.append("refresh")}
+        fns.update(bad)
+        try:
+            drive(outer, "coll", "pred", fns["prepare_fn"],
+                  fns["drain_fn"], fns["refresh_fn"])
+            raise AssertionError("non-callable callback did not raise")
+        except ValueError:
+            pass
+        assert calls == [] and outer["flag"] == 257
 
 
 if __name__ == "__main__":

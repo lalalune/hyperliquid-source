@@ -1,0 +1,28 @@
+running 3 tests
+test full_exit_blocks_redelegation_but_signer_uses_live_profile_over_lagged_stake ... FAILED
+test removing_only_self_row_blocks_even_when_another_delegation_survives ... FAILED
+test surviving_self_row_compares_unsigned_and_equality_does_not_disable ... ok
+
+failures:
+
+---- full_exit_blocks_redelegation_but_signer_uses_live_profile_over_lagged_stake stdout ----
+
+thread 'full_exit_blocks_redelegation_but_signer_uses_live_profile_over_lagged_stake' (108956) panicked at tests/self_exit.rs:85:9:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(ValidatorDelegationsDisabled)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- removing_only_self_row_blocks_even_when_another_delegation_survives stdout ----
+
+thread 'removing_only_self_row_blocks_even_when_another_delegation_survives' (108957) panicked at tests/self_exit.rs:121:5:
+assertion failed: live.validators[&OWNER].delegations_disabled
+
+
+failures:
+    full_exit_blocks_redelegation_but_signer_uses_live_profile_over_lagged_stake
+    removing_only_self_row_blocks_even_when_another_delegation_survives
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test self_exit`

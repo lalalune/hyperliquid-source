@@ -68,6 +68,12 @@ def size_for_hw(hw):
     Mirrors the window's branches: hw <= 8 gives k = 3, N = 8;
     otherwise k is the smallest value >= 4 with 2**k >= hw.
     """
+    # hardware_concurrency() returns an unsigned integer: bool,
+    # float (NaN would size as 16, inf would loop forever), str and
+    # int-subclass spellings never alias that return value.
+    if type(hw) is not int or hw < 0:
+        raise ValueError("hw must be an exact non-negative integer: %r"
+                         % (hw,))
     if hw <= 8:
         return (3, 8)
     k = 4
@@ -78,6 +84,9 @@ def size_for_hw(hw):
 
 def allocation_bytes(n):
     """Allocation size for N entries, or raise on the overflow guard."""
+    if type(n) is not int or n < 0:
+        raise ValueError("n must be an exact non-negative integer: %r"
+                         % (n,))
     if n >> 59:
         raise AllocationError("N %d overflows the size guard" % n)
     return 16 * n + 8
@@ -171,9 +180,12 @@ def replace(obj, hw, single_threaded=False):
     observability for the leak) and whether anything was freed
     (never, from this window).
     """
+    # Validate hw before the entry zero-store: a model-only type
+    # refusal must not drop the installed table first. (The modelled
+    # allocation failure below still leaves {None, k}, as written.)
+    k, n = size_for_hw(hw)
     dropped_old = obj.array
     obj.array = None  # entry zero-store (0x5f0b431)
-    k, n = size_for_hw(hw)
     obj.log = k  # log field set before allocation
     allocation_bytes(n)  # raises on the overflow guard; obj left {None, k}
     new_table = Table(n, [(None, None)] * n)  # zeroed entries

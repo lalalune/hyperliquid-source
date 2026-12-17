@@ -1,0 +1,162 @@
+RE-001 #3906, Linux x86-64, local build and static comparison
+Compiler input tree 43ee19e8b60cd3ce24c731dbd19bc96ff7efdd3b plus this probe
+Offline replay tree fa39e34bba25a796d6ced75bb0820770407c62ff plus this packet
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e  src/node115-base/src/l1_map.rs
+4c4ca056ed521b68615e24d44d5e637412962a4ec9922b0da193cfd26bdcb999  research/work-items/RE-001-node115-l1map-replacements/probe.rs
+a6ff08e5ed80a93fabbc2d9f4cad4bcf85e93c2e1ea97c984dcc7e9b365acbed  research/work-items/RE-001-node115-l1map-replacements/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+Disassembly of the caller (selected instructions)
+objdump -d -Mintel --no-show-raw-insn --start-address=0x55e3770 --stop-address=0x55e4ad0 artifacts/node/115/hl-node
+ 55e38a7:	add    rbx,rbp
+ 55e38aa:	jo     55e38df
+ 55e38be:	lea    rdi,[rsp+0x2e0]
+ 55e38cb:	mov    rdx,rbp
+ 55e38ce:	lea    rcx,[rip+0xec6ceb]        # 64aa5c0
+ 55e38d5:	call   4dbe6b0
+ 55e3c05:	add    rbx,r15
+ 55e3c08:	jo     55e3c50
+ 55e3c0e:	lea    rdi,[rsp+0x2e0]
+ 55e3c1e:	mov    rdx,r15
+ 55e3c21:	lea    rcx,[rip+0xec6998]        # 64aa5c0
+ 55e3c28:	call   4dbe6b0
+ 55e41fe:	sub    rbp,rax
+ 55e4210:	lea    rdi,[rsp+0x248]
+ 55e4218:	lea    rcx,[rip+0xec6401]        # 64aa620
+ 55e421f:	mov    rsi,r13
+ 55e4222:	mov    rdx,rbp
+ 55e4225:	call   4dbe7e0
+ 55e42cf:	lea    rdi,[rsp+0x80]
+ 55e42dc:	call   4ddd300
+ 55e43a4:	je     55e4210
+ 55e456f:	je     55e4210
+ 55e46bf:	jb     55e41fe
+ 55e46f3:	lea    rdi,[rsp+0x80]
+ 55e46fb:	lea    rcx,[rip+0xec5f06]        # 64aa608
+ 55e4702:	jmp    55e421f
+ 55e474f:	sub    rcx,rbp
+ 55e4752:	jb     55e41fe
+ 55e475d:	lea    rbx,[rsp+0x80]
+ 55e4765:	lea    rbp,[rip+0xec5e84]        # 64aa5f0
+ 55e476c:	lea    r14,[rip+0xec5e65]        # 64aa5d8
+ 55e480a:	mul    QWORD PTR [rdx]
+ 55e480d:	jo     55e4780
+ 55e481e:	call   4ddd300
+ 55e482e:	mov    rax,rdx
+ 55e4831:	sub    rax,r13
+ 55e4834:	mov    rdi,rbx
+ 55e4837:	lea    rcx,[rsp+0x248]
+ 55e483f:	cmovb  rdi,rcx
+ 55e4843:	mov    rcx,r14
+ 55e4846:	cmovb  rcx,rbp
+ 55e484a:	sub    r13,rdx
+ 55e484d:	cmovb  r13,rax
+ 55e4851:	mov    rsi,r12
+ 55e4854:	mov    rdx,r13
+ 55e4857:	call   4dbe7e0
+
+bash research/work-items/RE-001-node115-l1map-replacements/build.sh work/3906-owned-347a/final-a
+Selected Cargo completion and test output. Warnings include unused optional patches and vendored allocator cfg checks.
+    Finished `release` profile [optimized] target(s) in 18.62s
+running 3 tests
+test tests::invalid_occupied_slot - should panic ... ok
+test tests::promotion_and_occupied_tree ... ok
+test tests::wrapped_ring_replaces_without_growing_and_inserts_in_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test tests::invalid_occupied_slot - should panic ... ok
+test tests::promotion_and_occupied_tree ... ok
+test tests::wrapped_ring_replaces_without_growing_and_inserts_in_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 48.81s
+    Finished `release` profile [optimized] target(s) in 1m 56s
+31077d9146a6a792782b332d3ca2a1fe9908d5e75bb79e607a19add4e5d47761  work/3906-owned-347a/final-a/signed.o
+028e57d4b49fb9101a7935ea1ae9eeecafe734d91d724f87af34ecd7fbaafa19  work/3906-owned-347a/final-a/unsigned.o
+python3 -B research/work-items/RE-001-node115-l1map-replacements/verify.py --build work/3906-owned-347a/final-a
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+signed 0x4dbe6b0 _ZN5probe7replace17h21eacbde71a10a5aE raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+unsigned 0x4dbe7e0 _ZN5probe7replace17h2de652af166bd372E raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+Replacements {'bytes': 578, 'raw_equal_bytes': 514, 'relocation_bytes': 72, 'non_relocation_bytes': 506, 'equal_non_relocation_bytes': 506, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Unplaced helper comparisons {'bytes': 17136, 'raw_equal_bytes': 16134, 'relocation_bytes': 1064, 'non_relocation_bytes': 16072, 'equal_non_relocation_bytes': 16072, 'windows': 25, 'raw_equal_windows': 1, 'relocation_qualified_windows': 25}
+Archived compiler inputs and target replay agree.
+
+bash research/work-items/RE-001-node115-l1map-replacements/build.sh work/3906-owned-347a/final-b
+Selected Cargo completion and test output. Warnings include unused optional patches and vendored allocator cfg checks.
+    Finished `release` profile [optimized] target(s) in 5.91s
+running 3 tests
+test tests::invalid_occupied_slot - should panic ... ok
+test tests::promotion_and_occupied_tree ... ok
+test tests::wrapped_ring_replaces_without_growing_and_inserts_in_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test tests::invalid_occupied_slot - should panic ... ok
+test tests::promotion_and_occupied_tree ... ok
+test tests::wrapped_ring_replaces_without_growing_and_inserts_in_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 4.24s
+    Finished `release` profile [optimized] target(s) in 1m 17s
+31077d9146a6a792782b332d3ca2a1fe9908d5e75bb79e607a19add4e5d47761  work/3906-owned-347a/final-b/signed.o
+028e57d4b49fb9101a7935ea1ae9eeecafe734d91d724f87af34ecd7fbaafa19  work/3906-owned-347a/final-b/unsigned.o
+python3 -B research/work-items/RE-001-node115-l1map-replacements/verify.py --build work/3906-owned-347a/final-b
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+signed 0x4dbe6b0 _ZN5probe7replace17h21eacbde71a10a5aE raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+unsigned 0x4dbe7e0 _ZN5probe7replace17h2de652af166bd372E raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+Replacements {'bytes': 578, 'raw_equal_bytes': 514, 'relocation_bytes': 72, 'non_relocation_bytes': 506, 'equal_non_relocation_bytes': 506, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Unplaced helper comparisons {'bytes': 17136, 'raw_equal_bytes': 16134, 'relocation_bytes': 1064, 'non_relocation_bytes': 16072, 'equal_non_relocation_bytes': 16072, 'windows': 25, 'raw_equal_windows': 1, 'relocation_qualified_windows': 25}
+Archived compiler inputs and target replay agree.
+
+python3 -B research/work-items/RE-001-node115-l1map-replacements/verify.py
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+signed 0x4dbe6b0 _ZN5probe7replace17h21eacbde71a10a5aE raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+unsigned 0x4dbe7e0 _ZN5probe7replace17h2de652af166bd372E raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+Replacements {'bytes': 578, 'raw_equal_bytes': 514, 'relocation_bytes': 72, 'non_relocation_bytes': 506, 'equal_non_relocation_bytes': 506, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Unplaced helper comparisons {'bytes': 17136, 'raw_equal_bytes': 16134, 'relocation_bytes': 1064, 'non_relocation_bytes': 16072, 'equal_non_relocation_bytes': 16072, 'windows': 25, 'raw_equal_windows': 1, 'relocation_qualified_windows': 25}
+Archived compiler inputs and target replay agree.
+python3 -B -m unittest -v tests.test_l1map_replacements_115
+test_bounds_sites_and_slot_are_distinct (tests.test_l1map_replacements_115.MapReplacementTests.test_bounds_sites_and_slot_are_distinct) ... ok
+test_caller_edges_and_location_records (tests.test_l1map_replacements_115.MapReplacementTests.test_caller_edges_and_location_records) ... ok
+test_changed_overflow_flag_map_choice_and_call_target (tests.test_l1map_replacements_115.MapReplacementTests.test_changed_overflow_flag_map_choice_and_call_target) ... ok
+test_different_second_level_destinations (tests.test_l1map_replacements_115.MapReplacementTests.test_different_second_level_destinations) ... ok
+test_different_tree_and_sort_extents_are_retained (tests.test_l1map_replacements_115.MapReplacementTests.test_different_tree_and_sort_extents_are_retained) ... ok
+test_keep_profile_disagreements (tests.test_l1map_replacements_115.MapReplacementTests.test_keep_profile_disagreements) ... ok
+test_removal_rechecks_length_and_shares_unsigned_builder (tests.test_l1map_replacements_115.MapReplacementTests.test_removal_rechecks_length_and_shares_unsigned_builder) ... ok
+test_swapped_helpers_escape_the_mask_but_fail_binding (tests.test_l1map_replacements_115.MapReplacementTests.test_swapped_helpers_escape_the_mask_but_fail_binding) ... ok
+test_unwind_and_ordinary_code_corruption (tests.test_l1map_replacements_115.MapReplacementTests.test_unwind_and_ordinary_code_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.924s
+
+OK
+python3 -m pytest --tb=short -q tests/test_l1map_replacements_115.py tests/test_node115_foundation_l1map_exchange.py tests/test_node115_foundation_l1map_insert_calls.py tests/test_base_foundation_map_115.py tests/test_foundation_mapped_inventory_115.py tests/test_sibling_driver_115.py tests/test_chunked_array_teardown_triplet_5a200_115.py tests/test_foundation_debug_bindings_115.py
+..........................................................               [100%]
+58 passed in 23.32s
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-base/Cargo.toml --test map_search --target-dir work/3906-owned-347a/rt
+running 5 tests
+test direct_removal_demotes_before_the_next_entry_lookup ... ok
+test tree_miss_also_rechecks_the_length_but_occupied_removal_does_not ... ok
+test insertion_returns_previous_values_across_both_switches ... ok
+test insert_moves_float_bits_without_normalizing_the_value ... ok
+test hit_and_insertion_point_across_every_split ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s

@@ -1,0 +1,86 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -c "import rebuild as r; f=r.load_fde_map(); print([(hex(s), hex(f[s]), f[s]-s) for s in (0x2c54de0, 0x55c7640, 0x55c78a0)])"
+[('0x2c54de0', '0x2c5503a', 602), ('0x55c7640', '0x55c789a', 602), ('0x55c78a0', '0x55c7afa', 602)]
+
+$ python3 rebuild.py --write --self-test --source-negatives --write-delta /tmp/reqfwd-delta.json 2>/dev/null
+neg_scalar_opt negative node115-fp-dexreg-request-forward-st-2c54de0: compiled lengths [601] vs target 602, qualified=0
+neg_scalar_opt negative node115-fp-dexreg-request-forward-st2-55c7640: compiled lengths [601] vs target 602, qualified=0
+neg_scalar_opt negative node115-fp-dexreg-request-forward-st-55c78a0: compiled lengths [601] vs target 602, qualified=0
+neg_plain_set negative node115-fp-dexreg-request-forward-st-2c54de0: compiled lengths [578] vs target 602, qualified=0
+neg_plain_set negative node115-fp-dexreg-request-forward-st2-55c7640: compiled lengths [578] vs target 602, qualified=0
+neg_plain_set negative node115-fp-dexreg-request-forward-st-55c78a0: compiled lengths [578] vs target 602, qualified=0
+neg_const_zero negative node115-fp-dexreg-request-forward-st-2c54de0: compiled lengths [564] vs target 602, qualified=0
+neg_const_zero negative node115-fp-dexreg-request-forward-st2-55c7640: compiled lengths [564] vs target 602, qualified=0
+neg_const_zero negative node115-fp-dexreg-request-forward-st-55c78a0: compiled lengths [564] vs target 602, qualified=0
+alt_inline_lookup alternative node115-fp-dexreg-request-forward-st-2c54de0: compiled lengths [602] vs target 602, qualified=1
+alt_inline_lookup alternative node115-fp-dexreg-request-forward-st2-55c7640: compiled lengths [602] vs target 602, qualified=1
+alt_inline_lookup alternative node115-fp-dexreg-request-forward-st-55c78a0: compiled lengths [602] vs target 602, qualified=1
+PASS: 3/3 dex-registry request-forward FDEs verified (1806 B first-party; raw_equal=1674/1806 B, reloc=156 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 3/3 dex-registry request-forward FDEs verified (1806 B first-party; raw_equal=1674/1806 B, reloc=156 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x2c54de0 --stop-address=0x2c5503a ../../../artifacts/node/115/hl-node | grep -E "call|r14\+0x|rsp\+0xf|0x10a|0x156|pcmpeqb|setne|cmp +rax,0x1"
+ 2c54e03:	48 8b 84 24 f8 00 00 	mov    rax,QWORD PTR [rsp+0xf8]
+ 2c54e11:	49 8b 86 80 00 00 00 	mov    rax,QWORD PTR [r14+0x80]
+ 2c54e18:	49 8b 8e 88 00 00 00 	mov    rcx,QWORD PTR [r14+0x88]
+ 2c54e24:	66 c7 44 24 40 0a 01 	mov    WORD PTR [rsp+0x40],0x10a
+ 2c54e2b:	48 83 f8 01          	cmp    rax,0x1
+ 2c54e36:	e8 c5 00 04 00       	call   2c94f00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30b3530>
+ 2c54e4f:	66 c7 44 24 40 0a 01 	mov    WORD PTR [rsp+0x40],0x10a
+ 2c54e5b:	e8 a0 00 04 00       	call   2c94f00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30b3530>
+ 2c54e71:	49 8d be 08 3f 00 00 	lea    rdi,[r14+0x3f08]
+ 2c54e7b:	ff 15 b7 ff 88 03    	call   QWORD PTR [rip+0x388ffb7]        # 64e4e38 <__register_atfork@plt+0xf32a8>
+ 2c54eb0:	66 0f 74 d0          	pcmpeqb xmm2,xmm0
+ 2c54eb4:	66 0f 74 c8          	pcmpeqb xmm1,xmm0
+ 2c54ec5:	41 0f 95 c5          	setne  r13b
+ 2c54ec9:	41 8b 46 68          	mov    eax,DWORD PTR [r14+0x68]
+ 2c54ed1:	49 8b 46 60          	mov    rax,QWORD PTR [r14+0x60]
+ 2c54eeb:	49 83 be d0 07 00 00 	cmp    QWORD PTR [r14+0x7d0],0x0
+ 2c54efc:	4d 8b be c8 07 00 00 	mov    r15,QWORD PTR [r14+0x7c8]
+ 2c54f03:	66 c7 44 24 40 56 01 	mov    WORD PTR [rsp+0x40],0x156
+ 2c54f0f:	e8 fc b8 88 01       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 2c54f14:	48 8b 84 24 f0 00 00 	mov    rax,QWORD PTR [rsp+0xf0]
+ 2c54fa9:	ff 15 59 2d 89 03    	call   QWORD PTR [rip+0x3892d59]        # 64e7d08 <__register_atfork@plt+0xf6178>
+ 2c54fc1:	66 c7 44 24 40 56 01 	mov    WORD PTR [rsp+0x40],0x156
+ 2c54fe7:	ff 15 b3 a6 88 03    	call   QWORD PTR [rip+0x388a6b3]        # 64df6a0 <__register_atfork@plt+0xedb10>
+ 2c54ffc:	e8 0f b8 88 01       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 2c55015:	ff 15 a5 a4 88 03    	call   QWORD PTR [rip+0x388a4a5]        # 64df4c0 <__register_atfork@plt+0xed930>
+ 2c5502c:	ff 15 6e a4 88 03    	call   QWORD PTR [rip+0x388a46e]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2c55035:	e8 16 ba 79 03       	call   63f0a50 <_Unwind_Resume@plt>
+
+$ objdump -d -M intel --start-address=0x55c7640 --stop-address=0x55c789a ../../../artifacts/node/115/hl-node | grep -E "r14\+0x"
+ 55c7671:	49 8b 86 80 00 00 00 	mov    rax,QWORD PTR [r14+0x80]
+ 55c7678:	49 8b 8e 88 00 00 00 	mov    rcx,QWORD PTR [r14+0x88]
+ 55c76d1:	49 8d be 78 4a 00 00 	lea    rdi,[r14+0x4a78]
+ 55c7729:	41 8b 46 68          	mov    eax,DWORD PTR [r14+0x68]
+ 55c7731:	49 8b 46 60          	mov    rax,QWORD PTR [r14+0x60]
+ 55c774b:	49 83 be 40 13 00 00 	cmp    QWORD PTR [r14+0x1340],0x0
+ 55c775c:	4d 8b be 38 13 00 00 	mov    r15,QWORD PTR [r14+0x1338]
+
+$ objdump -d -M intel --start-address=0x2c94f00 --stop-address=0x2c94f30 ../../../artifacts/node/115/hl-node | head -12
+
+../../../artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002c94f00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30b3530>:
+ 2c94f00:	41 57                	push   r15
+ 2c94f02:	41 56                	push   r14
+ 2c94f04:	53                   	push   rbx
+ 2c94f05:	0f b7 07             	movzx  eax,WORD PTR [rdi]
+ 2c94f08:	3d ef 00 00 00       	cmp    eax,0xef
+
+$ objdump -d -M intel --start-address=0x2c54fc1 --stop-address=0x2c54fef ../../../artifacts/node/115/hl-node | grep -E "lea|mov +esi"
+ 2c54fc8:	48 8d 3d 43 e2 b7 fd 	lea    rdi,[rip+0xfffffffffdb7e243]        # 7d3212 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557521e>
+ 2c54fcf:	48 8d 0d 22 76 83 03 	lea    rcx,[rip+0x3837622]        # 648c5f8 <__register_atfork@plt+0x9aa68>
+ 2c54fd6:	4c 8d 05 b3 69 83 03 	lea    r8,[rip+0x38369b3]        # 648b990 <__register_atfork@plt+0x99e00>
+ 2c54fdd:	48 8d 54 24 40       	lea    rdx,[rsp+0x40]
+ 2c54fe2:	be 2b 00 00 00       	mov    esi,0x2b
+

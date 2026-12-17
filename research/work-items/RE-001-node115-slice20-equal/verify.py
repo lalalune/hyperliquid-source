@@ -18,10 +18,29 @@ WHITELIST = frozenset({
 PACKET_FILES = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
 
 
+# These later work items each have their own manifest checked by make verify.
+# A fresh standalone export contains none of the nested packets.
+NESTED_PACKETS = frozenset('''
+    byte-slices inline-fields optional-tail optional-widths paired-bytes
+    sentinel-pair sentinel-single tag56-pairs tag95 tag95-cleanup tag95-codegen
+    tag95-drain tag95-headers tag95-identifiers tag95-native tag95-native-edges
+    tag95-occupied tag95-order tag95-payload tag95-payload-drain tag95-queue
+    tag95-queue-order tag95-records tag95-release-order tag95-search
+    tag95-shared-return tag95-tracker
+'''.split())
+
+
 def verify(packet=None, root=None):
     packet = Path(packet) if packet is not None else Path(__file__).resolve().parent
     root = Path(root) if root is not None else ROOT
-    names = {p.name for p in packet.iterdir() if p.name != '__pycache__'}
+    names = set()
+    for p in packet.iterdir():
+        if p.name in NESTED_PACKETS and p.is_dir() and not p.is_symlink():
+            child = p / 'MANIFEST.sha256'
+            if child.is_file() and not child.is_symlink():
+                continue
+        if p.name != '__pycache__':
+            names.add(p.name)
     if names != PACKET_FILES or any(not (packet / name).is_file() for name in PACKET_FILES):
         raise ValueError('packet file whitelist mismatch')
     entries = {}

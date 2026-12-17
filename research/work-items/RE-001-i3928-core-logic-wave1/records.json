@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "issue": 3928,
+  "component": "staking",
+  "target": {
+    "name": "node115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "python": "3.14.10"
+  },
+  "summary": {
+    "windows": 4,
+    "bytes": 1727,
+    "raw_equal_bytes": 1631,
+    "relocation_bytes": 100,
+    "non_relocation_bytes": 1627,
+    "equal_non_relocation_bytes": 1627,
+    "raw_equal_windows": 0,
+    "relocation_qualified_windows": 4,
+    "non_relocation_diffs": 0
+  },
+  "negative_controls": [
+    {
+      "name": "non_reloc_1byte_flip",
+      "rejected": true,
+      "diff_offset": 0
+    },
+    {
+      "name": "target_va_shift_plus1",
+      "rejected": true,
+      "non_reloc_diffs": 437
+    },
+    {
+      "name": "target_va_shift_minus1",
+      "rejected": true,
+      "non_reloc_diffs": 437
+    },
+    {
+      "name": "dropped_relocation_entry",
+      "rejected": true,
+      "non_reloc_diffs": 4
+    },
+    {
+      "name": "out_of_bounds_relocation",
+      "rejected": true
+    },
+    {
+      "name": "admission_dropped_reloc",
+      "rejected": true,
+      "non_reloc_diffs": 4
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-fp-i3928-validator-profile-validate-469b540",
+      "name": "validator_profile_validate",
+      "label": "l1/c_staking ValidatorProfile::validate (0x469b540)",
+      "component": "staking",
+      "target": "node115",
+      "start": 74036544,
+      "end": 74037029,
+      "start_hex": "0x469b540",
+      "end_hex": "0x469b725",
+      "size": 485,
+      "symbol": "_ZN7l1_stub26validator_profile_validate17h24ed19c8c6b12245E",
+      "build_kind": "cargo-thinlto-jemalloc",
+      "source_files": [
+        "research/work-items/RE-001-i3928-core-logic-wave1/profile_harness/Cargo.toml",
+        "research/work-items/RE-001-i3928-core-logic-wave1/profile_harness/Cargo.lock",
+        "research/work-items/RE-001-i3928-core-logic-wave1/profile_harness/base_stub/src/lib.rs",
+        "research/work-items/RE-001-i3928-core-logic-wave1/profile_harness/l1_stub/src/lib.rs",
+        "research/work-items/RE-001-i3928-core-logic-wave1/profile_harness/main_stub/src/main.rs"
+      ],
+      "source_offset": 0,
+      "source_body_sha256": "799793da3b98d9974b97804740894fe4e4d44c2121f1050bb202e584a3953469",
+      "target_body_sha256": "4aabef52b1419b824a525df8aa81975a366127f31e4185b0be5a3e52d4fe38f6",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 two-crate ThinLTO (opt-level=3, overflow-checks=yes, lto=thin, tikv-jemallocator=0.6.0) clean-room rebuild",
+      "relocations": [
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 470,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        }
+      ],
+      "comparison": {
+        "bytes": 485,
+        "raw_equal_bytes": 477,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 477,
+        "equal_non_relocation_bytes": 477,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          449,
+          450,
+          451,
+          452,
+          470,
+          471,
+          472,
+          473
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fp-i3928-admission-signer-check-4d907c0",
+      "name": "admission_signer_check",
+      "label": "l1/c_staking admission signer & allowlist check (0x4d907c0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 81332160,
+      "end": 81332643,
+      "start_hex": "0x4d907c0",
+      "end_hex": "0x4d909a3",
+      "size": 483,
+      "symbol": "_ZN9adm_logic22admission_signer_check17h865b8b2ba276c855E",
+      "build_kind": "rustc-two-crate",
+      "source_files": [
+        "research/work-items/RE-001-i3928-core-logic-wave1/adm_stubs.rs",
+        "research/work-items/RE-001-i3928-core-logic-wave1/adm_logic.rs"
+      ],
+      "source_offset": 485,
+      "source_body_sha256": "a551c6812a883c41d834ff753788f559a450e291ec41b4fe5721d5c154289331",
+      "target_body_sha256": "518002ccc949491cb89791053f99f56196b8560f327da6ac35765b5f6cb6e09d",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9adm_stubs19action_signer_class17h561a9dad2e1afbb7E"
+        },
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9adm_stubs15is_valid_signer17h32c643f9a5951875E"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9adm_stubs17ALLOWLIST_MAINNET17h3d4ed02d591e71cdE"
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9adm_logic14resolve_signer17hbf88bdb69936e2abE"
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9adm_stubs15ALLOWLIST_OTHER17h6524d0c8e979096bE"
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9adm_stubs17ALLOWLIST_MAINNET17h3d4ed02d591e71cdE"
+        },
+        {
+          "offset": 378,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9adm_stubs15ALLOWLIST_OTHER17h6524d0c8e979096bE"
+        },
+        {
+          "offset": 395,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9adm_logic11search_tree17hac3d3a9f3c8870faE"
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 458,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 474,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+        }
+      ],
+      "comparison": {
+        "bytes": 483,
+        "raw_equal_bytes": 436,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 435,
+        "equal_non_relocation_bytes": 435,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          42,
+          43,
+          44,
+          45,
+          65,
+          66,
+          67,
+          68,
+          92,
+          93,
+          94,
+          95,
+          131,
+          132,
+          133,
+          134,
+          152,
+          153,
+          154,
+          324,
+          325,
+          326,
+          327,
+          369,
+          370,
+          371,
+          372,
+          378,
+          379,
+          380,
+          381,
+          395,
+          396,
+          397,
+          398,
+          451,
+          452,
+          453,
+          454,
+          458,
+          459,
+          460,
+          461,
+          474,
+          475,
+          476,
+          477
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fp-i3928-deleg-get-user-state-2c68e80",
+      "name": "deleg_get_user_state",
+      "label": "l1/c_staking Exchange::deleg_get_user_state (0x2c68e80)",
+      "component": "staking",
+      "target": "node115",
+      "start": 46567040,
+      "end": 46567474,
+      "start_hex": "0x2c68e80",
+      "end_hex": "0x2c69032",
+      "size": 434,
+      "symbol": "_ZN8dh_logic20deleg_get_user_state17haab5955f89d3fab8E",
+      "build_kind": "rustc-two-crate",
+      "source_files": [
+        "research/work-items/RE-001-i3928-core-logic-wave1/dh_stubs.rs",
+        "research/work-items/RE-001-i3928-core-logic-wave1/dh_logic.rs"
+      ],
+      "source_offset": 968,
+      "source_body_sha256": "124f900da783218d4a970fb35a4621644734dc4622197b2253cc1f0262efa395",
+      "target_body_sha256": "07253bfdb32f8b5c001d54adf1aa1c047f9fe4ed5c5897597a34421ff1c48f7d",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "relocations": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp"
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8dh_logic10vd_bsearch17h51f34d5cc2460fd2E"
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN8dh_stubs16EMPTY_USER_STATE17ha7458633e2a434aeE"
+        },
+        {
+          "offset": 323,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN8dh_stubs16EMPTY_USER_STATE17ha7458633e2a434aeE"
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN8dh_stubs16EMPTY_USER_STATE17ha7458633e2a434aeE"
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 407,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+        }
+      ],
+      "comparison": {
+        "bytes": 434,
+        "raw_equal_bytes": 402,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 402,
+        "equal_non_relocation_bytes": 402,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          69,
+          70,
+          71,
+          72,
+          244,
+          245,
+          246,
+          247,
+          304,
+          305,
+          306,
+          307,
+          323,
+          324,
+          325,
+          326,
+          366,
+          367,
+          368,
+          369,
+          400,
+          401,
+          402,
+          403,
+          407,
+          408,
+          409,
+          410,
+          423,
+          424,
+          425,
+          426
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fp-i3928-withdrawal-queue-drain-3c3b790",
+      "name": "withdrawal_queue_drain",
+      "label": "l1/c_staking CStaking::withdrawal_queue_drain (0x3c3b790)",
+      "component": "staking",
+      "target": "node115",
+      "start": 63158160,
+      "end": 63158485,
+      "start_hex": "0x3c3b790",
+      "end_hex": "0x3c3b8d5",
+      "size": 325,
+      "symbol": "_ZN8wq_drain22withdrawal_queue_drain17hdb210ede872717a2E",
+      "build_kind": "rustc-single",
+      "source_files": [
+        "research/work-items/RE-001-i3928-core-logic-wave1/wq_drain.rs"
+      ],
+      "source_offset": 1402,
+      "source_body_sha256": "1a623bda5e75fcb5f3ca22927a9f43507d5c3a713f556172fb9b118a5d2bf2a6",
+      "target_body_sha256": "2b0a32b054e698d2e79e02cebdff77e2a49580336bb4a0e64f04690ffd9692d8",
+      "boundary_basis": "Exact node #115 .eh_frame .text FDE matched by rustc 1.95.0 (-C opt-level=3 -C overflow-checks=yes -C relocation-model=pie) clean-room rebuild",
+      "relocations": [
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8wq_drain12l1_split_off17h0022632584d891daE"
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8wq_drain13collect_ready17hd8911590267146f8E"
+        },
+        {
+          "offset": 307,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8wq_drain12finish_drain17h4f538ebded7c7a08E"
+        }
+      ],
+      "comparison": {
+        "bytes": 325,
+        "raw_equal_bytes": 316,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 313,
+        "equal_non_relocation_bytes": 313,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          29,
+          30,
+          31,
+          240,
+          241,
+          242,
+          307,
+          308,
+          309
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

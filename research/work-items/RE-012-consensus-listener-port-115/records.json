@@ -1,0 +1,330 @@
+{
+ "task": "RE-012",
+ "issue": 3911,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "capstone": "5.0.7",
+ "numpy": "2.3.5",
+ "functions": {
+  "bind_a": [
+   "0x2a64130",
+   "0x2a64bd7",
+   544
+  ],
+  "bind_b": [
+   "0x2b905a0",
+   "0x2b91042",
+   542
+  ],
+  "bind_helper": [
+   "0x475b3f0",
+   "0x475b521",
+   81
+  ],
+  "ctor_a": [
+   "0x2af0660",
+   "0x2af45e1",
+   2688
+  ],
+  "ctor_b": [
+   "0x2cbbbe0",
+   "0x2cbfc3f",
+   2722
+  ],
+  "spawn_box": [
+   "0x2a90fe0",
+   "0x2a910c0",
+   58
+  ],
+  "server": [
+   "0x2afa140",
+   "0x2afae1e",
+   558
+  ]
+ },
+ "facts": 234,
+ "census": {
+  "0x6447210": [
+   [
+    "0x2a91022",
+    "rip"
+   ],
+   [
+    "0x2a91090",
+    "rip"
+   ],
+   [
+    "0x2af268d",
+    "rip"
+   ],
+   [
+    "0x2af39a1",
+    "rip"
+   ]
+  ],
+  "0x2afa140": [],
+  "0x2a90fe0": [
+   [
+    "0x2cbdd32",
+    "call"
+   ]
+  ]
+ },
+ "listeners": [
+  {
+   "constructor": "ctor_a",
+   "future_offset": "0x0",
+   "index": 5,
+   "port": 3998,
+   "label_address": "0x6061ec"
+  },
+  {
+   "constructor": "ctor_a",
+   "future_offset": "0x28",
+   "index": 2,
+   "port": 4003,
+   "label_address": "0x606201"
+  },
+  {
+   "constructor": "ctor_a",
+   "future_offset": "0x50",
+   "index": 3,
+   "port": 4004,
+   "label_address": "0x606212"
+  },
+  {
+   "constructor": "ctor_b",
+   "future_offset": "0x0",
+   "index": 5,
+   "port": 3998,
+   "label_address": "0x6061ec"
+  },
+  {
+   "constructor": "ctor_b",
+   "future_offset": "0x28",
+   "index": 2,
+   "port": 4003,
+   "label_address": "0x606201"
+  },
+  {
+   "constructor": "ctor_b",
+   "future_offset": "0x50",
+   "index": 3,
+   "port": 4004,
+   "label_address": "0x606212"
+  }
+ ],
+ "controls": [
+  [
+   "port table A entry 2: 4003 -> 4013",
+   "rejected",
+   "port table 0x607018: [4001, 4002, 4013, 4004, 4005, 3998, 3999]",
+   [
+    "port_tables"
+   ]
+  ],
+  [
+   "port table B entry 2: 4003 -> 4013",
+   "rejected",
+   "port table 0x60f8f2: [4001, 4002, 4013, 4004, 4005, 3998, 3999]",
+   [
+    "port_tables"
+   ]
+  ],
+  [
+   "constructor A network index 2 -> 4",
+   "rejected",
+   "ctor_a 0x2af2363: 'mov word ptr [rbx + 0x12bc], 4' != 'mov word ptr [rbx + 0x12bc], 2'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "bind A retains the port from +0xf8",
+   "rejected",
+   "bind_a 0x2a649f1: 'lea rcx, [rbx + 0xf8]' != 'lea rcx, [rbx + 0xf6]'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "bind A result port at +0x28",
+   "rejected",
+   "bind_a 0x2a64aa8: 'mov qword ptr [rcx + 0x28], rax' != 'mov qword ptr [rcx + 0x20], rax'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "server future size 0x9a8",
+   "rejected",
+   "vtable 0x6447210[1] constant",
+   [
+    "vtable"
+   ]
+  ],
+  [
+   "server poll vtable slot retargeted",
+   "rejected",
+   "vtable 0x6447210[3]",
+   [
+    "relative_census",
+    "vtable"
+   ]
+  ],
+  [
+   "extra RELATIVE pointer to the server poll",
+   "rejected",
+   "RELATIVE slots naming 0x2afa140: ['0x6447228', '0x7ffffff0']",
+   [
+    "relative_census"
+   ]
+  ],
+  [
+   "state table A entry 0 -> 0x2a6416f",
+   "rejected",
+   "state table 0x603058 entry 0 -> 0x2a6416f",
+   [
+    "state_tables"
+   ]
+  ],
+  [
+   "extra store over listener 2 in constructor A (0x2af2234)",
+   "rejected",
+   "member stores ctor_a rbx+0x1088: ['0x2af2234', '0x2af2327', '0x2af232f', '0x2af233e', '0x2af23ab', '0x2af23b3', '0x2af23c2']",
+   [
+    "members"
+   ]
+  ],
+  [
+   "extra stack store over future+0x28 (0x2af2579)",
+   "rejected",
+   "store census ctor_a 0x2af244d 0x5f0: {45032694: [1552, 8], 45032716: [1536, 16], 45032724: [1520, 16], 45032739: [1592, 8], 45032761: [1576, 16], 45032769: [156",
+   [
+    "stores"
+   ]
+  ],
+  [
+   "outside jump 0x2af3730 lands inside the future assembly",
+   "rejected",
+   "branch into ctor_a 0x2af244d..0x2af2679 from ['0x2af3730']",
+   [
+    "closed"
+   ]
+  ],
+  [
+   "extra caller of spawn_box (0x2af07a5)",
+   "rejected",
+   "reference census 0x2a90fe0: [('0x2af07a5', 'call'), ('0x2cbdd32', 'call')]",
+   [
+    "census.call"
+   ]
+  ],
+  [
+   "RIP reference to the server future vtable (0x2af2273)",
+   "rejected",
+   "reference census 0x6447210: [('0x2a91022', 'rip'), ('0x2a91090', 'rip'), ('0x2af2273', 'rip'), ('0x2af268d', 'rip'), ('0x2af39a1', 'rip')]",
+   [
+    "census.rip"
+   ]
+  ],
+  [
+   "bind import slot renamed",
+   "rejected",
+   "import slot 0x64e8a20",
+   [
+    "rip.import"
+   ]
+  ],
+  [
+   "bind helper slot retargeted",
+   "rejected",
+   "relative slot 0x64e70a8",
+   [
+    "rip.relative"
+   ]
+  ],
+  [
+   "network label first byte 'C'",
+   "rejected",
+   "string 0x606201",
+   [
+    "rip.bytes"
+   ]
+  ],
+  [
+   "r13 overwritten on the once-init detour (0x2af376e)",
+   "rejected",
+   "ctor_a: 0x2af376e writes r13",
+   [
+    "registers"
+   ]
+  ],
+  [
+   "store to server+0x48 in the server poll (0x2afab5e)",
+   "rejected",
+   "member stores server rbx+0x0: ['0x2afab5e']",
+   [
+    "members"
+   ]
+  ],
+  [
+   "constructor A FDE end shortened",
+   "rejected",
+   "FDE extent ctor_a",
+   [
+    "fde"
+   ]
+  ]
+ ],
+ "sole_controls": {
+  "fde": [
+   "constructor A FDE end shortened"
+  ],
+  "facts": [
+   "constructor A network index 2 -> 4",
+   "bind A retains the port from +0xf8",
+   "bind A result port at +0x28"
+  ],
+  "rip.import": [
+   "bind import slot renamed"
+  ],
+  "rip.relative": [
+   "bind helper slot retargeted"
+  ],
+  "rip.bytes": [
+   "network label first byte 'C'"
+  ],
+  "port_tables": [
+   "port table A entry 2: 4003 -> 4013",
+   "port table B entry 2: 4003 -> 4013"
+  ],
+  "state_tables": [
+   "state table A entry 0 -> 0x2a6416f"
+  ],
+  "vtable": [
+   "server future size 0x9a8"
+  ],
+  "census.call": [
+   "extra caller of spawn_box (0x2af07a5)"
+  ],
+  "census.rip": [
+   "RIP reference to the server future vtable (0x2af2273)"
+  ],
+  "relative_census": [
+   "extra RELATIVE pointer to the server poll"
+  ],
+  "members": [
+   "extra store over listener 2 in constructor A (0x2af2234)",
+   "store to server+0x48 in the server poll (0x2afab5e)"
+  ],
+  "stores": [
+   "extra stack store over future+0x28 (0x2af2579)"
+  ],
+  "closed": [
+   "outside jump 0x2af3730 lands inside the future assembly"
+  ],
+  "registers": [
+   "r13 overwritten on the once-init detour (0x2af376e)"
+  ]
+ }
+}

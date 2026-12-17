@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-015-i3909-static-config-factor-and-predicates",
+  "issue": 3909,
+  "component": "constants",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_size": 105896032,
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "lib_rs_sha256": "3affe9c2db1e9f61d9d07b522a89c6c7a4d309a204134cd90141cc79e04295f1",
+  "anchors": {
+    "static_config_cell": "0x64f06c0",
+    "static_config_got": "0x64e0918",
+    "lazylock_vtable": "0x6411220",
+    "once_loc_219_20": "0x6411248",
+    "once_call_va": "0x5c87d50",
+    "once_call_got": "0x64df9f0"
+  },
+  "summary": {
+    "new_windows": 2,
+    "total_bytes": 175,
+    "raw_equal_windows": 2,
+    "placed_relocations": 9,
+    "residual_relocations": 0,
+    "negative_controls": {
+      "reversibility_windows_verified": 2,
+      "plus8_shift_controls_failed": 9,
+      "one_bit_corruption_controls_failed": 2
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3909-constants-15474d0",
+      "label": "constants STATIC_CONFIG.aws_name scheduled factor lookup (0x15474d0)",
+      "component": "constants",
+      "start": 22312144,
+      "end": 22312233,
+      "length": 89,
+      "symbol": "_ZN27node115_constants_consumers25aws_name_scheduled_factor17h9cd88b3f118949d5E",
+      "source_offset": 0,
+      "raw_compiled_sha256": "a33aba0e6b624c84d86c18e3c5460853f7072c36216af1656e537e5b9fb2e2f5",
+      "source_body_sha256": "7120b01c5567ba4ffd0d74880d5c54374b5e72d35753e82fb0bdf31af127514a",
+      "target_body_sha256": "7120b01c5567ba4ffd0d74880d5c54374b5e72d35753e82fb0bdf31af127514a",
+      "raw_equal_before": 69,
+      "raw_equal_after": 89,
+      "raw_equal": true,
+      "placed_count": 5,
+      "placed_fields": [
+        {
+          "offset": 8,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105777432,
+          "basis": "static_config_got_unique",
+          "symbol": "_ZN27node115_constants_consumers13STATIC_CONFIG17h0516e47d71e572bfE"
+        },
+        {
+          "offset": 26,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4616656,
+          "basis": "rodata_f64_table_unique",
+          "symbol": ".rodata..Lanon.dfc20d8c767d9c4a3a4ce5eedd0b87c9.0"
+        },
+        {
+          "offset": 60,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104927776,
+          "basis": "relro_lazylock_vtable_unique",
+          "symbol": ".data.rel.ro..Lanon.dfc20d8c767d9c4a3a4ce5eedd0b87c9.1"
+        },
+        {
+          "offset": 67,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104927816,
+          "basis": "relro_once_loc_219_20_unique",
+          "symbol": ".data.rel.ro..Lanon.dfc20d8c767d9c4a3a4ce5eedd0b87c9.3"
+        },
+        {
+          "offset": 83,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773552,
+          "basis": "pinned_std_once_call_got",
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-i3909-constants-1568d80",
+      "label": "constants STATIC_CONFIG.aws_name non-scratch predicate (0x1568d80)",
+      "component": "constants",
+      "start": 22449536,
+      "end": 22449622,
+      "length": 86,
+      "symbol": "_ZN27node115_constants_consumers23aws_name_is_not_scratch17h2132b6190bd24ac3E",
+      "source_offset": 89,
+      "raw_compiled_sha256": "c65fcfd43eb0bbc8b6c6d8dde05a1c3d8b0a1e6c4b80f8440b627ab35e868747",
+      "source_body_sha256": "eede37f66a7a8978a19fa8e70980ce0fadf45657e3ab0f256727a65d88b267a0",
+      "target_body_sha256": "eede37f66a7a8978a19fa8e70980ce0fadf45657e3ab0f256727a65d88b267a0",
+      "raw_equal_before": 70,
+      "raw_equal_after": 86,
+      "raw_equal": true,
+      "placed_count": 4,
+      "placed_fields": [
+        {
+          "offset": 8,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105777432,
+          "basis": "static_config_got_unique",
+          "symbol": "_ZN27node115_constants_consumers13STATIC_CONFIG17h0516e47d71e572bfE"
+        },
+        {
+          "offset": 57,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104927776,
+          "basis": "relro_lazylock_vtable_unique",
+          "symbol": ".data.rel.ro..Lanon.dfc20d8c767d9c4a3a4ce5eedd0b87c9.1"
+        },
+        {
+          "offset": 64,
+          "kind": 2,
+          "addend": -4,
+          "destination": 104927816,
+          "basis": "relro_once_loc_219_20_unique",
+          "symbol": ".data.rel.ro..Lanon.dfc20d8c767d9c4a3a4ce5eedd0b87c9.3"
+        },
+        {
+          "offset": 80,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105773552,
+          "basis": "pinned_std_once_call_got",
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}

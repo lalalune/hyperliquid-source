@@ -1,0 +1,21 @@
+DIFF rust-controls.log
+baseline	pass	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+compares_key_tail	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+reversed_octets	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+all_instead_of_any	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+first_entry_only	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+loopback_peer_trusted	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+unspecified_value_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+localhost_exempt_in_predicate	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+unspecified_peer_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+exactly_one_match	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+loopback_peer_never_matches	SURVIVED	-
+localhost_never_matches	SURVIVED	-
+unspecified_value_never_matches	SURVIVED	-
+private_peer_never_matches	SURVIVED	-
+documentation_peer_only_matches	SURVIVED	-
+link_local_peer_never_matches	SURVIVED	-
+broadcast_peer_never_matches	SURVIVED	-
+multicast_peer_never_matches	SURVIVED	-
+FAIL
+EXIT=1

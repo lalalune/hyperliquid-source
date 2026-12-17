@@ -1,0 +1,398 @@
+{
+ "census": {
+  "functions_with_epoch_immediate": 291,
+  "writers": {
+   "0x182ac30": {
+    "base": "r12",
+    "epoch_immediates": [
+     "0x182f06a"
+    ]
+   },
+   "0x1830030": {
+    "base": "rbx",
+    "epoch_immediates": [
+     "0x1831180"
+    ]
+   },
+   "0x1d793e0": {
+    "base": "r12",
+    "epoch_immediates": [
+     "0x1d7e342"
+    ]
+   },
+   "0x2fb0a00": {
+    "base": "r12",
+    "epoch_immediates": [
+     "0x2fb4f7e"
+    ]
+   },
+   "0x2fb5e50": {
+    "base": "rbx",
+    "epoch_immediates": [
+     "0x2fb6fa0"
+    ]
+   },
+   "0x3ef45b0": {
+    "base": "r13",
+    "epoch_immediates": [
+     "0x3ef8cb5"
+    ]
+   },
+   "0x48045b0": {
+    "base": "r12",
+    "epoch_immediates": [
+     "0x48089ea"
+    ]
+   }
+  }
+ },
+ "controls": {
+  "date_cmovne_to_cmove_0x182f070": {
+   "expected": "date_selector",
+   "rejected_by": "date_selector"
+  },
+  "digest_flip": {
+   "expected": "sha256",
+   "rejected_by": "sha256"
+  },
+  "epoch_loaded_into_other_register_0x1d7e342": {
+   "expected": "date_selector",
+   "rejected_by": "date_selector"
+  },
+  "extra_store_to_lsc_local_0x182efb2": {
+   "expected": "lsc_local",
+   "rejected_by": "lsc_local"
+  },
+  "gms_default_tests_other_flag_0x182c34a": {
+   "expected": "cooldown_defaults",
+   "rejected_by": "cooldown_defaults"
+  },
+  "name_length_3_to_4_0x182e2fe": {
+   "expected": "names",
+   "rejected_by": "names"
+  },
+  "presence_test_before_deadline_0x3c3ebca": {
+   "expected": "reader",
+   "rejected_by": "reader"
+  },
+  "reader_reads_0x360_0x3c3ebc3": {
+   "expected": "reader",
+   "rejected_by": "reader"
+  },
+  "shape_store_0x340_to_0x330_in_0x48045b0": {
+   "expected": "census",
+   "rejected_by": "census"
+  },
+  "success_store_nopped_0x3c3ec5f": {
+   "expected": "success_writer",
+   "rejected_by": "success_writer"
+  },
+  "table_entry_off_instruction_0x4ab8e8": {
+   "expected": "jump_tables",
+   "rejected_by": "jump_tables"
+  },
+  "test_other_register_0x182f068": {
+   "expected": "flags_pairing",
+   "rejected_by": "flags_pairing"
+  },
+  "visit_seq_default_not_zero_0x183116e": {
+   "expected": "time_selector",
+   "rejected_by": "time_selector"
+  },
+  "writer_drops_out_0x182f41e_disp_0x350_to_0x360": {
+   "expected": "census",
+   "rejected_by": "census"
+  },
+  "zero_default_not_zero_0x182ef84": {
+   "expected": "time_selector",
+   "rejected_by": "time_selector"
+  }
+ },
+ "cooldown_defaults": {
+  "gms": {
+   "constant": "0x459ac0",
+   "default_seconds": 86400.0,
+   "guard": "0x182c34a test byte ptr [rsp + 0x40], 1; 0x182c34f jne 0x182c362"
+  },
+  "vms": {
+   "constant": "0x4599f8",
+   "default_seconds": 864000.0,
+   "guard": "0x182c369 test byte ptr [rsp + 0x30], 1; 0x182c385 jne 0x182c398"
+  }
+ },
+ "epoch": {
+  "date": "1970-01-01",
+  "days_from_ce": 719163,
+  "flags": "0o12",
+  "ordinal": 1,
+  "packed": "0xf6401a",
+  "year": 1970
+ },
+ "jump_tables": {
+  "0x182ac30": {
+   "0x182af91": {
+    "base": "0x4ab8e8",
+    "entries": 225
+   },
+   "0x182afcf": {
+    "base": "0x4abcb4",
+    "entries": 27
+   },
+   "0x182b03e": {
+    "base": "0x4abc6c",
+    "entries": 18
+   }
+  },
+  "0x1830030": {},
+  "0x1d793e0": {
+   "0x1d795dc": {
+    "base": "0x5cf260",
+    "entries": 27
+   }
+  },
+  "0x2fb0a00": {
+   "0x2fb0c11": {
+    "base": "0x6549c4",
+    "entries": 225
+   },
+   "0x2fb0c50": {
+    "base": "0x654d90",
+    "entries": 27
+   },
+   "0x2fb0d0d": {
+    "base": "0x654d48",
+    "entries": 18
+   }
+  },
+  "0x2fb5e50": {},
+  "0x3c3d480": {},
+  "0x3ef45b0": {
+   "0x3ef47ad": {
+    "base": "0x7bec68",
+    "entries": 27
+   }
+  },
+  "0x48045b0": {
+   "0x4804911": {
+    "base": "0x7f17a8",
+    "entries": 225
+   },
+   "0x480494f": {
+    "base": "0x7f1b74",
+    "entries": 27
+   },
+   "0x48049be": {
+    "base": "0x7f1b2c",
+    "entries": 18
+   }
+  }
+ },
+ "lsc_local": {
+  "accesses": [
+   "0x182ad81 mov dword ptr [rsp + 0x1ec], 0",
+   "0x182bc5d cmp dword ptr [rsp + 0x1ec], 0",
+   "0x182bc99 mov dword ptr [rsp + 0x1ec], eax",
+   "0x182f061 mov ecx, dword ptr [rsp + 0x1ec]"
+  ],
+  "slot_entry_rsp": "-0x73c"
+ },
+ "names": {
+  "gms": {
+   "arm_store": "0x182b420",
+   "length": 3,
+   "state_offset": "0x340",
+   "string": "0x5c9edc"
+  },
+  "lsc": {
+   "arm_store": "0x182bc99",
+   "length": 3,
+   "state_offset": "0x350",
+   "string": "0x5c9ed9"
+  },
+  "vms": {
+   "arm_store": "0x182b3d8",
+   "length": 3,
+   "state_offset": "0x348",
+   "string": "0x5c9edf"
+  }
+ },
+ "reader": {
+  "base": "0x3c3ebb4 mov rcx, qword ptr [rsp + 0x10]",
+  "deadline_call": "0x3c3ebe4",
+  "loads": [
+   "0x3c3ebb9 mov eax, dword ptr [rcx + 0x358]",
+   "0x3c3ebc3 mov rax, qword ptr [rcx + 0x350]"
+  ],
+  "state_slot": "-0x3f8"
+ },
+ "success_writer": [
+  {
+   "field": "0x358",
+   "now_slot": "-0x2a0",
+   "state_slot": "-0x3f8",
+   "store": "0x3c3ec59 mov dword ptr [rax + 8], ecx",
+   "value": "0x3c3ec56 mov ecx, dword ptr [rdx + 8]; 0x3c3ec41 mov rdx, qword ptr [rsp + 0x168]"
+  },
+  {
+   "field": "0x350",
+   "now_slot": "-0x2a0",
+   "state_slot": "-0x3f8",
+   "store": "0x3c3ec5f mov qword ptr [rax], rcx",
+   "value": "0x3c3ec5c mov rcx, qword ptr [rdx]; 0x3c3ec41 mov rdx, qword ptr [rsp + 0x168]"
+  }
+ ],
+ "writers": {
+  "0x182ac30": {
+   "date_path": [
+    "0x182f070 cmovne r14d, ecx"
+   ],
+   "date_store": "0x182f41e mov dword ptr [r12 + 0x350], r14d",
+   "epoch": "0x182f06a mov r14d, 0xf6401a",
+   "local_date": "0x182f061 mov ecx, dword ptr [rsp + 0x1ec]",
+   "local_slots_entry_rsp": [
+    "-0x73c",
+    "-0x310"
+   ],
+   "test": "0x182f068 test ecx, ecx",
+   "time_path": [
+    "0x182f07c cmove r13, rax"
+   ],
+   "time_store": "0x182f426 mov qword ptr [r12 + 0x354], r13",
+   "zero": [
+    "0x182ef84 xor eax, eax"
+   ]
+  },
+  "0x1830030": {
+   "date_path": [
+    "0x183163a mov eax, dword ptr [rsp + 0x8c]",
+    "0x1831188 mov dword ptr [rsp + 0x8c], ecx",
+    "0x1831185 cmovne ecx, eax"
+   ],
+   "date_store": "0x1831641 mov dword ptr [rbx + 0x350], eax",
+   "epoch": "0x1831180 mov ecx, 0xf6401a",
+   "local_date": "0x183116a mov eax, dword ptr [rsp + 4]",
+   "local_slots_entry_rsp": [
+    "-0x6b4",
+    "-0x6b0"
+   ],
+   "test": "0x1831170 test eax, eax",
+   "time_path": [
+    "0x1831647 mov rax, qword ptr [rsp + 0x2e0]",
+    "0x1831178 mov qword ptr [rsp + 0x2e0], rcx",
+    "0x1831172 cmovne rcx, qword ptr [rsp + 8]"
+   ],
+   "time_store": "0x183164f mov qword ptr [rbx + 0x354], rax",
+   "zero": [
+    "0x183116e xor ecx, ecx"
+   ]
+  },
+  "0x1d793e0": {
+   "date_path": [
+    "0x1d7e347 cmovne ebp, ecx"
+   ],
+   "date_store": "0x1d7e72c mov dword ptr [r12 + 0x350], ebp",
+   "epoch": "0x1d7e342 mov ebp, 0xf6401a",
+   "local_date": "0x1d7e33c mov ecx, dword ptr [rsp + 0x10]",
+   "local_slots_entry_rsp": [
+    "-0x6e8",
+    "-0x440"
+   ],
+   "test": "0x1d7e340 test ecx, ecx",
+   "time_path": [
+    "0x1d7e734 mov rax, qword ptr [rsp + 0x2b8]",
+    "0x1d7e356 mov qword ptr [rsp + 0x2b8], rcx",
+    "0x1d7e352 cmove rcx, rax"
+   ],
+   "time_store": "0x1d7e73c mov qword ptr [r12 + 0x354], rax",
+   "zero": [
+    "0x1d7e291 xor eax, eax"
+   ]
+  },
+  "0x2fb0a00": {
+   "date_path": [
+    "0x2fb4f84 cmovne r14d, ecx"
+   ],
+   "date_store": "0x2fb5332 mov dword ptr [r12 + 0x350], r14d",
+   "epoch": "0x2fb4f7e mov r14d, 0xf6401a",
+   "local_date": "0x2fb4f75 mov ecx, dword ptr [rsp + 0x1fc]",
+   "local_slots_entry_rsp": [
+    "-0x6cc",
+    "-0x390"
+   ],
+   "test": "0x2fb4f7c test ecx, ecx",
+   "time_path": [
+    "0x2fb4f90 cmove r13, rax"
+   ],
+   "time_store": "0x2fb533a mov qword ptr [r12 + 0x354], r13",
+   "zero": [
+    "0x2fb4e98 xor eax, eax"
+   ]
+  },
+  "0x2fb5e50": {
+   "date_path": [
+    "0x2fb745a mov eax, dword ptr [rsp + 0x8c]",
+    "0x2fb6fa8 mov dword ptr [rsp + 0x8c], ecx",
+    "0x2fb6fa5 cmovne ecx, eax"
+   ],
+   "date_store": "0x2fb7461 mov dword ptr [rbx + 0x350], eax",
+   "epoch": "0x2fb6fa0 mov ecx, 0xf6401a",
+   "local_date": "0x2fb6f8a mov eax, dword ptr [rsp + 4]",
+   "local_slots_entry_rsp": [
+    "-0x6b4",
+    "-0x6b0"
+   ],
+   "test": "0x2fb6f90 test eax, eax",
+   "time_path": [
+    "0x2fb7467 mov rax, qword ptr [rsp + 0x2e0]",
+    "0x2fb6f98 mov qword ptr [rsp + 0x2e0], rcx",
+    "0x2fb6f92 cmovne rcx, qword ptr [rsp + 8]"
+   ],
+   "time_store": "0x2fb746f mov qword ptr [rbx + 0x354], rax",
+   "zero": [
+    "0x2fb6f8e xor ecx, ecx"
+   ]
+  },
+  "0x3ef45b0": {
+   "date_path": [
+    "0x3ef8cbb cmovne r15d, ecx"
+   ],
+   "date_store": "0x3ef906d mov dword ptr [r13 + 0x350], r15d",
+   "epoch": "0x3ef8cb5 mov r15d, 0xf6401a",
+   "local_date": "0x3ef8caf mov ecx, dword ptr [rsp + 0xc]",
+   "local_slots_entry_rsp": [
+    "-0x69c",
+    "-0x420"
+   ],
+   "test": "0x3ef8cb3 test ecx, ecx",
+   "time_path": [
+    "0x3ef9074 mov rax, qword ptr [rsp + 0x288]",
+    "0x3ef8ccb mov qword ptr [rsp + 0x288], rcx",
+    "0x3ef8cc7 cmove rcx, rax"
+   ],
+   "time_store": "0x3ef907c mov qword ptr [r13 + 0x354], rax",
+   "zero": [
+    "0x3ef8bf3 xor eax, eax"
+   ]
+  },
+  "0x48045b0": {
+   "date_path": [
+    "0x48089f0 cmovne r14d, ecx"
+   ],
+   "date_store": "0x4808d9e mov dword ptr [r12 + 0x350], r14d",
+   "epoch": "0x48089ea mov r14d, 0xf6401a",
+   "local_date": "0x48089e1 mov ecx, dword ptr [rsp + 0x1ec]",
+   "local_slots_entry_rsp": [
+    "-0x73c",
+    "-0x310"
+   ],
+   "test": "0x48089e8 test ecx, ecx",
+   "time_path": [
+    "0x48089fc cmove r13, rax"
+   ],
+   "time_store": "0x4808da6 mov qword ptr [r12 + 0x354], r13",
+   "zero": [
+    "0x4808904 xor eax, eax"
+   ]
+  }
+ }
+}

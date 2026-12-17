@@ -1,0 +1,28 @@
+running 3 tests
+test stages_the_selected_prefix_and_current_in_the_same_private_directory ... FAILED
+test a_short_descriptor_stops_before_current ... FAILED
+test checkpoint_replaces_current_with_the_captured_descriptor ... ok
+
+failures:
+
+---- stages_the_selected_prefix_and_current_in_the_same_private_directory stdout ----
+
+thread 'stages_the_selected_prefix_and_current_in_the_same_private_directory' (60863) panicked at tests/checkpoint_current.rs:75:9:
+assertion `left == right` failed: selected 1
+  left: 4103
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_short_descriptor_stops_before_current stdout ----
+
+thread 'a_short_descriptor_stops_before_current' (60861) panicked at tests/checkpoint_current.rs:90:70:
+called `Result::unwrap_err()` on an `Ok` value: "<scratch>/EvmState.tmp"
+
+
+failures:
+    a_short_descriptor_stops_before_current
+    stages_the_selected_prefix_and_current_in_the_same_private_directory
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test checkpoint_current`

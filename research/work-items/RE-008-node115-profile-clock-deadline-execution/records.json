@@ -1,0 +1,8562 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "static": {
+  "functions": {
+   "0x3d66200": {
+    "end": "0x3d6631e",
+    "size": 286,
+    "role": "deadline: packed date + f64 seconds, NaiveDateTime::MAX on failure"
+   },
+   "0x15ed960": {
+    "end": "0x15edb81",
+    "size": 545,
+    "role": "f64 seconds -> (secs, nanos): exact path, microsecond fallback"
+   },
+   "0x63efe40": {
+    "end": "0x63efeb1",
+    "size": 113,
+    "role": "round half away from zero, fallback only"
+   },
+   "0x162a9a0": {
+    "end": "0x162ab02",
+    "size": 354,
+    "role": "chrono NaiveTime::overflowing_add_signed"
+   },
+   "0x16290d0": {
+    "end": "0x16292fc",
+    "size": 556,
+    "role": "chrono NaiveDate::add_days"
+   },
+   "0x3c3d480": {
+    "end": "0x3c3f412",
+    "size": 8082,
+    "role": "profile clocks; deadline calls at 0x3c3eb71 (+0x348) and 0x3c3ebe4 (+0x340)"
+   },
+   "0x2c68bb0": {
+    "end": "0x2c68e80",
+    "size": 720,
+    "role": "TokenDelegate front end, central switch"
+   },
+   "0x55f3d50": {
+    "end": "0x55f4020",
+    "size": 720,
+    "role": "TokenDelegate front end, timed switch 0x55f99b0"
+   },
+   "0x55f4020": {
+    "end": "0x55f439d",
+    "size": 893,
+    "role": "TokenDelegate front end, timed switch 0x55faa80"
+   },
+   "0x243c970": {
+    "end": "0x243ca3f",
+    "size": 207,
+    "role": "set search called by 0x2c68bb0"
+   },
+   "0x51d19b0": {
+    "end": "0x51d1a7f",
+    "size": 207,
+    "role": "set search called by 0x55f3d50 and 0x55f4020"
+   },
+   "0x2c94f00": {
+    "end": "0x2c9524a",
+    "size": 842,
+    "role": "drop of the pre-built 0x10a record, 0x2c68bb0"
+   },
+   "0x5630000": {
+    "end": "0x563034a",
+    "size": 842,
+    "role": "drop of the pre-built 0x10a record, 0x55f3d50 and 0x55f4020"
+   },
+   "0x51fc5d0": {
+    "end": "0x51fc74a",
+    "size": 378,
+    "role": "delegation event recorder, called only by 0x55f4020"
+   },
+   "0x532f800": {
+    "end": "0x532f8ba",
+    "size": 186,
+    "role": "timed switch token_delegate wrapper"
+   },
+   "0x532f8c0": {
+    "end": "0x532f97a",
+    "size": 186,
+    "role": "twin timed switch token_delegate wrapper"
+   },
+   "0x55f99b0": {
+    "end": "0x55faa79",
+    "size": 4297,
+    "role": "timed inner switch (RE-010-node115-dispatch-switches)"
+   },
+   "0x55faa80": {
+    "end": "0x55fbb49",
+    "size": 4297,
+    "role": "twin timed inner switch, state type A"
+   },
+   "0x5543ac0": {
+    "end": "0x5544289",
+    "size": 1993,
+    "role": "gated body calling 0x55f3d50"
+   },
+   "0x5513620": {
+    "end": "0x5513de9",
+    "size": 1993,
+    "role": "twin gated body calling 0x55f4020"
+   },
+   "0x560fa10": {
+    "end": "0x560ff75",
+    "size": 1381,
+    "role": "timed switch cvalidator body"
+   },
+   "0x560ff80": {
+    "end": "0x56104fd",
+    "size": 1405,
+    "role": "twin timed switch cvalidator body"
+   },
+   "0x55fbb50": {
+    "end": "0x55fbc6d",
+    "size": 285,
+    "role": "delegate wrapper called by 0x560fa10; calls slot 0x64e7e70 at 0x55fbbf5"
+   }
+  },
+  "slots": {
+   "0x64e7e88": "0x3d66200",
+   "0x64e0f70": "0x15ed960",
+   "0x64e1890": "0x63efe40",
+   "0x64e0f78": "0x162a9a0",
+   "0x64e0aa0": "0x16290d0",
+   "0x64ebc48": "0x51fc5d0",
+   "0x64e7e70": "0x3c34fd0",
+   "0x64e7e78": "0x3c3a0b0",
+   "0x64e7e80": "0x46f40b0"
+  },
+  "constants": {
+   "0x4599a0": {
+    "bits": "0x412e848000000000",
+    "value": "1000000.0",
+    "role": "1e6, fallback scale (0x15ed96f)"
+   },
+   "0x459090": {
+    "bits": "0x43f0000000000000",
+    "value": "1.8446744073709552e+19",
+    "role": "2^64, fallback clamp (0x15ed9b1, 0x15ed9c3)"
+   },
+   "0x458d58": {
+    "bits": "0x43efffffffffffff",
+    "value": "1.844674407370955e+19",
+    "role": "largest binary64 below 2^64, u64 saturation (0x15eda00)"
+   },
+   "0x459360": {
+    "bits": "0x43e0000000000000",
+    "value": "9.223372036854776e+18",
+    "role": "2^63, u64 conversion (0x15ed9df)"
+   },
+   "0x450e60": {
+    "bits": "0x3fdfffffffffffff",
+    "value": "0.49999999999999994",
+    "role": "0.49999999999999994, round (0x63efe50)"
+   },
+   "0x4559c0": {
+    "bits": "0x8000000000000000",
+    "value": "-0.0",
+    "role": "sign mask, round (0x63efe44)"
+   },
+   "0x459058": {
+    "bits": "0x417e187e00000000",
+    "value": "31557600.0",
+    "role": "31557600.0, TokenDelegate year"
+   }
+  },
+  "witnesses": {
+   "0x15ed964": "ucomisd xmm1, xmm0",
+   "0x15ed968": "jbe 0x15eda39",
+   "0x15eda4d": "cmp ecx, 0x3e0",
+   "0x15eda71": "cmp edi, 0x3ff",
+   "0x15edae7": "cmp edi, 0x433",
+   "0x15edb6e": "cmp edi, 0x43f",
+   "0x15edb74": "jae 0x15ed96e",
+   "0x15eda7e": "shld rdi, rax, cl",
+   "0x15ed977": "call qword ptr [rip + 0x4ef3f13]",
+   "0x3d66235": "movabs rax, 0x7fffffffffffffff",
+   "0x3d66242": "cmovae rcx, rax",
+   "0x3d66249": "cmovne rcx, rax",
+   "0x3c3eb5c": "movq xmm0, qword ptr [rax + 0x348]",
+   "0x3c3eb81": "cmp dword ptr [rsp + 0xe0], ebx",
+   "0x3c3eb88": "setg al",
+   "0x3c3eb8b": "jne 0x3c3f050",
+   "0x3c3eb98": "cmp eax, dword ptr [rcx + 4]",
+   "0x3c3eb9b": "seta al",
+   "0x3c3ebab": "cmp eax, dword ptr [rcx + 8]",
+   "0x3c3ebae": "ja 0x3c3f058",
+   "0x3c3ebb9": "mov eax, dword ptr [rcx + 0x358]",
+   "0x3c3ebc3": "mov rax, qword ptr [rcx + 0x350]",
+   "0x3c3ebcf": "movq xmm0, qword ptr [rcx + 0x340]",
+   "0x3c3ebea": "cmp dword ptr [rsp + 0xe0], ebx",
+   "0x3c3ebf1": "setg al",
+   "0x3c3ec09": "cmp eax, dword ptr [rcx + 4]",
+   "0x3c3ec24": "cmp eax, dword ptr [rcx + 8]",
+   "0x3c3ec2c": "ja 0x3c3f083",
+   "0x3c3f050": "test al, al",
+   "0x3c3f052": "je 0x3c3ebb4",
+   "0x3c3f058": "mov cx, 0x135",
+   "0x3c3f083": "mov cx, 0x136",
+   "0x55f4037": "mov eax, dword ptr [rsi + 0x80]",
+   "0x55f404b": "cmp eax, 1",
+   "0x55f40dc": "lea rsi, [r14 + 0x18f8]",
+   "0x55f40e3": "movzx edx, byte ptr [r14 + 0x170a]",
+   "0x55f42d3": "mov rax, qword ptr [r14 + 0x1c00]",
+   "0x55f4165": "cmp word ptr [rsp + 0x30], 0x1a2",
+   "0x55f416c": "jne 0x55f4205",
+   "0x55f41e6": "add r14, 0x7c0",
+   "0x55f41f8": "call qword ptr [rip + 0xef7a4a]",
+   "0x55f4355": "movq xmm0, qword ptr [rip - 0x519b305]",
+   "0x55f435d": "call qword ptr [rip + 0xef3b25]",
+   "0x55f4367": "cmp eax, dword ptr [r14 + 0x60]",
+   "0x55f4374": "cmp eax, dword ptr [r14 + 0x64]",
+   "0x55f4381": "cmp dword ptr [rsp + 0x38], eax",
+   "0x55f4385": "jb 0x55f40b6",
+   "0x2c68c5a": "lea rsi, [r13 + 0xd88]",
+   "0x2c68c61": "movzx edx, byte ptr [r13 + 0xb9a]",
+   "0x2c68dbb": "mov rax, qword ptr [r13 + 0x1090]",
+   "0x561044c": "xor r9d, r9d",
+   "0x561044f": "call 0x55f4020",
+   "0x55f4074": "test bpl, bpl",
+   "0x55f407b": "je 0x55f40d0",
+   "0x55f40d0": "mov ecx, 2",
+   "0x55f40d5": "jmp 0x55f40dc",
+   "0x560fec7": "call 0x55fbb50",
+   "0x55fbbf5": "call qword ptr [rip + 0xeec275]"
+  },
+  "callers": {
+   "0x55f3d50": [
+    "0x532f840",
+    "0x5544114"
+   ],
+   "0x55f4020": [
+    "0x532f900",
+    "0x5513c74",
+    "0x561044f"
+   ],
+   "0x532f800": [
+    "0x55f9db1"
+   ],
+   "0x532f8c0": [
+    "0x55fae81"
+   ],
+   "0x5543ac0": [
+    "0x54a3cd2"
+   ],
+   "0x5513620": [
+    "0x54a3262"
+   ],
+   "0x560fa10": [
+    "0x5549811",
+    "0x55fa1db"
+   ],
+   "0x560ff80": [
+    "0x55040a1",
+    "0x55fb2ab"
+   ],
+   "0x51d19b0": [
+    "0x4d911e7",
+    "0x4d918c7",
+    "0x55f3f51",
+    "0x55f42c9"
+   ],
+   "0x51fc5d0": []
+  },
+  "slot_sites": {
+   "0x64e7e88": [
+    "0x2c68e40",
+    "0x3c3ce4d",
+    "0x3c3eb71",
+    "0x3c3ebe4",
+    "0x55f3fe0",
+    "0x55f435d"
+   ],
+   "0x64ebc48": [
+    "0x55f41f8"
+   ]
+  },
+  "switch_calls": {
+   "0x55f99b0+0x401": "0x532f800",
+   "0x55faa80+0x401": "0x532f8c0",
+   "0x55f99b0+0x82b": "0x560fa10",
+   "0x55faa80+0x82b": "0x560ff80"
+  },
+  "twins": [
+   {
+    "a": "0x55f3d50",
+    "b": "0x2c68bb0",
+    "instructions": 160,
+    "differing_call_targets": [
+     [
+      "0x55f3d8a",
+      "0x5630000",
+      "0x2c94f00"
+     ],
+     [
+      "0x55f3f51",
+      "0x51d19b0",
+      "0x243c970"
+     ]
+    ]
+   },
+   {
+    "a": "0x51d19b0",
+    "b": "0x243c970",
+    "instructions": 60,
+    "differing_call_targets": []
+   },
+   {
+    "a": "0x532f800",
+    "b": "0x532f8c0",
+    "instructions": 46,
+    "differing_call_targets": [
+     [
+      "0x532f840",
+      "0x55f3d50",
+      "0x55f4020"
+     ]
+    ]
+   }
+  ]
+ },
+ "interpreter": "tools/x86_115.py Machine; 0x3d66200, 0x15ed960, 0x63efe40, 0x162a9a0 and 0x16290d0 run; nothing stubbed",
+ "locally_decoded": {
+  "0x15eda7e": {
+   "bytes": "480fa5c7",
+   "op": "shld",
+   "a": "('r', 7)",
+   "b": "('r', 0)"
+  }
+ },
+ "coverage": {
+  "0x3d66200": {
+   "instructions": 69,
+   "executed": 69,
+   "not_executed": []
+  },
+  "0x15ed960": {
+   "instructions": 140,
+   "executed": 140,
+   "not_executed": []
+  },
+  "0x63efe40": {
+   "instructions": 24,
+   "executed": 24,
+   "not_executed": []
+  },
+  "0x162a9a0": {
+   "instructions": 87,
+   "executed": 68
+  },
+  "0x16290d0": {
+   "instructions": 145,
+   "executed": 132
+  }
+ },
+ "cases": {
+  "total": 416,
+  "named": 86,
+  "random": 330
+ },
+ "summary": {
+  "rows_by_converter_path": {
+   "below_one": 64,
+   "fallback": 56,
+   "fraction": 239,
+   "integral": 37,
+   "zero": 20
+  },
+  "fallback_durations": {
+   "0.000000000": 42,
+   "18446744073709.551615000": 14
+  },
+  "zero_path_durations": {
+   "0.000000000": 20
+  },
+  "stays_in_leap_second": 42,
+  "max_fallback": 22,
+  "i64_nanosecond_cap": 92,
+  "deadline_equals_start": 64
+ },
+ "outcome_rows": {
+  "stays_in_leap_second": [
+   "quarter_leap",
+   "tenth_leap",
+   "tie_1_over_1024_leap",
+   "tie_3_over_1024_leap",
+   "two_pow_minus_31_leap",
+   "below_two_pow_minus_31_leap",
+   "seven_tenths_ns_leap",
+   "two_pow_minus_30_leap",
+   "one_ns_leap",
+   "tenth_ns_leap",
+   "min_subnormal_leap",
+   "negative_zero_leap",
+   "negative_one_leap",
+   "negative_tenth_leap",
+   "negative_min_subnormal_leap",
+   "negative_huge_leap",
+   "positive_infinity_leap",
+   "negative_infinity_leap",
+   "quiet_nan_leap",
+   "negative_quiet_nan_leap",
+   "signalling_nan_leap",
+   "smallest_infinite_micros_leap",
+   "f64_max_leap",
+   "random_013_below_one",
+   "random_014_bits",
+   "random_030_bits",
+   "random_038_below_one",
+   "random_070_bits",
+   "random_071_below_one",
+   "random_078_below_one",
+   "random_090_bits",
+   "random_095_below_one",
+   "random_116_below_one",
+   "random_191_bits",
+   "random_200_bits",
+   "random_228_below_one",
+   "random_258_bits",
+   "random_263_below_one",
+   "random_277_bits",
+   "random_286_below_one",
+   "random_293_below_one",
+   "random_326_bits"
+  ],
+  "max_fallback": [
+   "random_018_cap",
+   "random_035_integral",
+   "random_045_integral",
+   "random_068_integral",
+   "random_077_bits",
+   "random_093_fraction",
+   "random_102_cap",
+   "random_110_bits",
+   "random_117_integral",
+   "random_125_cap",
+   "random_138_cap",
+   "random_142_integral",
+   "random_144_cap",
+   "random_186_fraction",
+   "random_236_cap",
+   "random_247_cap",
+   "random_251_cap",
+   "random_256_cap",
+   "random_272_cap",
+   "random_276_fraction",
+   "random_280_bits",
+   "random_290_integral"
+  ],
+  "i64_nanosecond_cap": [
+   "two_pow_64_late",
+   "two_pow_64_leap",
+   "below_two_pow_64_late",
+   "below_two_pow_64_leap",
+   "two_pow_63_late",
+   "two_pow_63_leap",
+   "two_pow_52_minus_half_late",
+   "two_pow_52_minus_half_leap",
+   "two_pow_52_plus_two_late",
+   "two_pow_52_plus_two_leap",
+   "e300_late",
+   "e300_leap",
+   "largest_finite_micros_late",
+   "largest_finite_micros_leap",
+   "nanos_cap_late",
+   "nanos_cap_leap",
+   "random_006_fraction",
+   "random_018_cap",
+   "random_021_integral",
+   "random_026_cap",
+   "random_032_cap",
+   "random_034_bits",
+   "random_035_integral",
+   "random_037_cap",
+   "random_041_cap",
+   "random_045_integral",
+   "random_050_cap",
+   "random_055_fraction",
+   "random_059_integral",
+   "random_063_integral",
+   "random_067_bits",
+   "random_068_integral",
+   "random_077_bits",
+   "random_080_integral",
+   "random_085_integral",
+   "random_091_cap",
+   "random_093_fraction",
+   "random_097_fraction",
+   "random_102_cap",
+   "random_105_integral",
+   "random_107_bits",
+   "random_110_bits",
+   "random_113_integral",
+   "random_117_integral",
+   "random_120_cap",
+   "random_121_integral",
+   "random_138_cap",
+   "random_139_cap",
+   "random_142_integral",
+   "random_143_integral",
+   "random_144_cap",
+   "random_151_integral",
+   "random_156_cap",
+   "random_157_integral",
+   "random_159_integral",
+   "random_178_cap",
+   "random_179_integral",
+   "random_181_integral",
+   "random_184_fraction",
+   "random_185_fraction",
+   "random_186_fraction",
+   "random_194_integral",
+   "random_196_integral",
+   "random_202_cap",
+   "random_205_integral",
+   "random_209_integral",
+   "random_214_cap",
+   "random_220_cap",
+   "random_224_cap",
+   "random_225_cap",
+   "random_227_cap",
+   "random_230_integral",
+   "random_234_integral",
+   "random_239_fraction",
+   "random_241_integral",
+   "random_245_cap",
+   "random_248_integral",
+   "random_249_integral",
+   "random_251_cap",
+   "random_256_cap",
+   "random_259_bits",
+   "random_261_fraction",
+   "random_267_bits",
+   "random_275_fraction",
+   "random_276_fraction",
+   "random_280_bits",
+   "random_283_bits",
+   "random_287_integral",
+   "random_290_integral",
+   "random_291_fraction",
+   "random_298_fraction",
+   "random_300_integral"
+  ],
+  "deadline_equals_start": [
+   "two_pow_minus_31_late",
+   "two_pow_minus_31_leap",
+   "below_two_pow_minus_31_late",
+   "below_two_pow_minus_31_leap",
+   "tenth_ns_late",
+   "tenth_ns_leap",
+   "min_subnormal_late",
+   "min_subnormal_leap",
+   "negative_zero_late",
+   "negative_zero_leap",
+   "negative_one_late",
+   "negative_one_leap",
+   "negative_tenth_late",
+   "negative_tenth_leap",
+   "negative_min_subnormal_late",
+   "negative_min_subnormal_leap",
+   "negative_huge_late",
+   "negative_huge_leap",
+   "positive_infinity_late",
+   "positive_infinity_leap",
+   "negative_infinity_late",
+   "negative_infinity_leap",
+   "quiet_nan_late",
+   "quiet_nan_leap",
+   "negative_quiet_nan_late",
+   "negative_quiet_nan_leap",
+   "signalling_nan_late",
+   "signalling_nan_leap",
+   "smallest_infinite_micros_late",
+   "smallest_infinite_micros_leap",
+   "f64_max_late",
+   "f64_max_leap",
+   "random_000_bits",
+   "random_014_bits",
+   "random_017_below_one",
+   "random_030_bits",
+   "random_033_bits",
+   "random_066_bits",
+   "random_070_bits",
+   "random_090_bits",
+   "random_112_bits",
+   "random_114_bits",
+   "random_146_bits",
+   "random_149_bits",
+   "random_164_bits",
+   "random_191_bits",
+   "random_200_bits",
+   "random_203_bits",
+   "random_206_bits",
+   "random_217_bits",
+   "random_231_bits",
+   "random_233_below_one",
+   "random_252_bits",
+   "random_258_bits",
+   "random_270_below_one",
+   "random_271_bits",
+   "random_277_bits",
+   "random_292_bits",
+   "random_293_below_one",
+   "random_303_bits",
+   "random_307_bits",
+   "random_308_bits",
+   "random_310_bits",
+   "random_326_bits"
+  ]
+ },
+ "results_sha256": "9e910e5f64560400a837c43de9f0bb9dcf1b890f458fa258f5d6c65823eadde7",
+ "controls": {
+  "subsecond_round_up_disabled_0x15edab5": {
+   "first_changed_case": "tie_3_over_1024_late",
+   "expected": "((0, 2929688), (739432, 0, 2929687))",
+   "mutated": "((0, 2929687), (739432, 0, 2929686))"
+  },
+  "fraction_round_up_disabled_0x15edb2e": {
+   "first_changed_case": "tie_1_plus_3_over_1024_late",
+   "expected": "((1, 2929688), (739432, 1, 2929687))",
+   "mutated": "((1, 2929687), (739432, 1, 2929686))"
+  },
+  "subnanosecond_threshold_0x3e1_0x15eda4f": {
+   "first_changed_case": "seven_tenths_ns_late",
+   "expected": "((0, 1), (739432, 0, 0))",
+   "mutated": "((0, 0), (739431, 86399, 999999999))"
+  },
+  "negative_inputs_take_exact_path_0x15ed968": {
+   "first_changed_case": "negative_one_late",
+   "expected": "((0, 0), (739431, 86399, 999999999))",
+   "mutated": "((1, 0), (739432, 0, 999999999))"
+  },
+  "fallback_clamp_2_pow_63_0x459090": {
+   "first_changed_case": "two_pow_64_late",
+   "expected": "((18446744073709, 551615000), (846183, 85636, 854775806))",
+   "mutated": "((9223372036854, 775808000), (846183, 85636, 854775806))"
+  },
+  "nanosecond_cap_minus_one_0x3d66237": {
+   "first_changed_case": "two_pow_64_late",
+   "expected": "((18446744073709, 551615000), (846183, 85636, 854775806))",
+   "mutated": "((18446744073709, 551615000), (846183, 85636, 854775805))"
+  },
+  "leap_branch_never_taken_0x162a9cf": {
+   "first_changed_case": "half_leap",
+   "expected": "((0, 500000000), (736330, 0, 0))",
+   "mutated": "((0, 500000000), (736330, 0, 1000000000))"
+  },
+  "one_byte_image_change": "SHA-256 mismatch detected"
+ },
+ "rows": [
+  {
+   "name": "half_late",
+   "class": "named",
+   "x": "0x3fe0000000000000",
+   "x_value": "0.5",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    500000000
+   ],
+   "deadline": [
+    739432,
+    0,
+    499999999
+   ]
+  },
+  {
+   "name": "half_leap",
+   "class": "named",
+   "x": "0x3fe0000000000000",
+   "x_value": "0.5",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    500000000
+   ],
+   "deadline": [
+    736330,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "quarter_late",
+   "class": "named",
+   "x": "0x3fd0000000000000",
+   "x_value": "0.25",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    250000000
+   ],
+   "deadline": [
+    739432,
+    0,
+    249999999
+   ]
+  },
+  {
+   "name": "quarter_leap",
+   "class": "named",
+   "x": "0x3fd0000000000000",
+   "x_value": "0.25",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    250000000
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1750000000
+   ]
+  },
+  {
+   "name": "three_quarters_late",
+   "class": "named",
+   "x": "0x3fe8000000000000",
+   "x_value": "0.75",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    750000000
+   ],
+   "deadline": [
+    739432,
+    0,
+    749999999
+   ]
+  },
+  {
+   "name": "three_quarters_leap",
+   "class": "named",
+   "x": "0x3fe8000000000000",
+   "x_value": "0.75",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    750000000
+   ],
+   "deadline": [
+    736330,
+    0,
+    250000000
+   ]
+  },
+  {
+   "name": "one_and_a_quarter_late",
+   "class": "named",
+   "x": "0x3ff4000000000000",
+   "x_value": "1.25",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    1,
+    250000000
+   ],
+   "deadline": [
+    739432,
+    1,
+    249999999
+   ]
+  },
+  {
+   "name": "one_and_a_quarter_leap",
+   "class": "named",
+   "x": "0x3ff4000000000000",
+   "x_value": "1.25",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    1,
+    250000000
+   ],
+   "deadline": [
+    736330,
+    0,
+    750000000
+   ]
+  },
+  {
+   "name": "tenth_late",
+   "class": "named",
+   "x": "0x3fb999999999999a",
+   "x_value": "0.1",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    100000000
+   ],
+   "deadline": [
+    739432,
+    0,
+    99999999
+   ]
+  },
+  {
+   "name": "tenth_leap",
+   "class": "named",
+   "x": "0x3fb999999999999a",
+   "x_value": "0.1",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    100000000
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1600000000
+   ]
+  },
+  {
+   "name": "hour_and_0_3_late",
+   "class": "named",
+   "x": "0x40ac20999999999a",
+   "x_value": "3600.3",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    3600,
+    300000000
+   ],
+   "deadline": [
+    739432,
+    3600,
+    299999999
+   ]
+  },
+  {
+   "name": "hour_and_0_3_leap",
+   "class": "named",
+   "x": "0x40ac20999999999a",
+   "x_value": "3600.3",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    3600,
+    300000000
+   ],
+   "deadline": [
+    736330,
+    3599,
+    800000000
+   ]
+  },
+  {
+   "name": "tie_1_over_1024_late",
+   "class": "named",
+   "x": "0x3f50000000000000",
+   "x_value": "0.0009765625",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    976562
+   ],
+   "deadline": [
+    739432,
+    0,
+    976561
+   ]
+  },
+  {
+   "name": "tie_1_over_1024_leap",
+   "class": "named",
+   "x": "0x3f50000000000000",
+   "x_value": "0.0009765625",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    976562
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500976562
+   ]
+  },
+  {
+   "name": "tie_3_over_1024_late",
+   "class": "named",
+   "x": "0x3f68000000000000",
+   "x_value": "0.0029296875",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    2929688
+   ],
+   "deadline": [
+    739432,
+    0,
+    2929687
+   ]
+  },
+  {
+   "name": "tie_3_over_1024_leap",
+   "class": "named",
+   "x": "0x3f68000000000000",
+   "x_value": "0.0029296875",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    2929688
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1502929688
+   ]
+  },
+  {
+   "name": "tie_1_plus_1_over_1024_late",
+   "class": "named",
+   "x": "0x3ff0040000000000",
+   "x_value": "1.0009765625",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    1,
+    976562
+   ],
+   "deadline": [
+    739432,
+    1,
+    976561
+   ]
+  },
+  {
+   "name": "tie_1_plus_1_over_1024_leap",
+   "class": "named",
+   "x": "0x3ff0040000000000",
+   "x_value": "1.0009765625",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    1,
+    976562
+   ],
+   "deadline": [
+    736330,
+    0,
+    500976562
+   ]
+  },
+  {
+   "name": "tie_1_plus_3_over_1024_late",
+   "class": "named",
+   "x": "0x3ff00c0000000000",
+   "x_value": "1.0029296875",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    1,
+    2929688
+   ],
+   "deadline": [
+    739432,
+    1,
+    2929687
+   ]
+  },
+  {
+   "name": "tie_1_plus_3_over_1024_leap",
+   "class": "named",
+   "x": "0x3ff00c0000000000",
+   "x_value": "1.0029296875",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    1,
+    2929688
+   ],
+   "deadline": [
+    736330,
+    0,
+    502929688
+   ]
+  },
+  {
+   "name": "rounds_up_to_one_second_late",
+   "class": "named",
+   "x": "0x3feffffffff24190",
+   "x_value": "0.9999999999",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    1,
+    0
+   ],
+   "deadline": [
+    739432,
+    0,
+    999999999
+   ]
+  },
+  {
+   "name": "rounds_up_to_one_second_leap",
+   "class": "named",
+   "x": "0x3feffffffff24190",
+   "x_value": "0.9999999999",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    1,
+    0
+   ],
+   "deadline": [
+    736330,
+    0,
+    500000000
+   ]
+  },
+  {
+   "name": "rounds_up_to_two_seconds_late",
+   "class": "named",
+   "x": "0x3ffffffffff920c8",
+   "x_value": "1.9999999999",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    2,
+    0
+   ],
+   "deadline": [
+    739432,
+    1,
+    999999999
+   ]
+  },
+  {
+   "name": "rounds_up_to_two_seconds_leap",
+   "class": "named",
+   "x": "0x3ffffffffff920c8",
+   "x_value": "1.9999999999",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    2,
+    0
+   ],
+   "deadline": [
+    736330,
+    1,
+    500000000
+   ]
+  },
+  {
+   "name": "two_pow_minus_31_late",
+   "class": "named",
+   "x": "0x3e00000000000000",
+   "x_value": "4.656612873077393e-10",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "two_pow_minus_31_leap",
+   "class": "named",
+   "x": "0x3e00000000000000",
+   "x_value": "4.656612873077393e-10",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "below_two_pow_minus_31_late",
+   "class": "named",
+   "x": "0x3dffffffffffffff",
+   "x_value": "4.656612873077392e-10",
+   "path": "zero",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "below_two_pow_minus_31_leap",
+   "class": "named",
+   "x": "0x3dffffffffffffff",
+   "x_value": "4.656612873077392e-10",
+   "path": "zero",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "seven_tenths_ns_late",
+   "class": "named",
+   "x": "0x3e080d43de9cc603",
+   "x_value": "7e-10",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    1
+   ],
+   "deadline": [
+    739432,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "seven_tenths_ns_leap",
+   "class": "named",
+   "x": "0x3e080d43de9cc603",
+   "x_value": "7e-10",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    1
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000001
+   ]
+  },
+  {
+   "name": "two_pow_minus_30_late",
+   "class": "named",
+   "x": "0x3e10000000000000",
+   "x_value": "9.313225746154785e-10",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    1
+   ],
+   "deadline": [
+    739432,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "two_pow_minus_30_leap",
+   "class": "named",
+   "x": "0x3e10000000000000",
+   "x_value": "9.313225746154785e-10",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    1
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000001
+   ]
+  },
+  {
+   "name": "one_ns_late",
+   "class": "named",
+   "x": "0x3e112e0be826d695",
+   "x_value": "1e-09",
+   "path": "below_one",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    1
+   ],
+   "deadline": [
+    739432,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "one_ns_leap",
+   "class": "named",
+   "x": "0x3e112e0be826d695",
+   "x_value": "1e-09",
+   "path": "below_one",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    1
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000001
+   ]
+  },
+  {
+   "name": "tenth_ns_late",
+   "class": "named",
+   "x": "0x3ddb7cdfd9d7bdbb",
+   "x_value": "1e-10",
+   "path": "zero",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "tenth_ns_leap",
+   "class": "named",
+   "x": "0x3ddb7cdfd9d7bdbb",
+   "x_value": "1e-10",
+   "path": "zero",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "min_subnormal_late",
+   "class": "named",
+   "x": "0x0000000000000001",
+   "x_value": "5e-324",
+   "path": "zero",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "min_subnormal_leap",
+   "class": "named",
+   "x": "0x0000000000000001",
+   "x_value": "5e-324",
+   "path": "zero",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "negative_zero_late",
+   "class": "named",
+   "x": "0x8000000000000000",
+   "x_value": "-0.0",
+   "path": "zero",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "negative_zero_leap",
+   "class": "named",
+   "x": "0x8000000000000000",
+   "x_value": "-0.0",
+   "path": "zero",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "negative_one_late",
+   "class": "named",
+   "x": "0xbff0000000000000",
+   "x_value": "-1.0",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "negative_one_leap",
+   "class": "named",
+   "x": "0xbff0000000000000",
+   "x_value": "-1.0",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "negative_tenth_late",
+   "class": "named",
+   "x": "0xbfb999999999999a",
+   "x_value": "-0.1",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "negative_tenth_leap",
+   "class": "named",
+   "x": "0xbfb999999999999a",
+   "x_value": "-0.1",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "negative_min_subnormal_late",
+   "class": "named",
+   "x": "0x8000000000000001",
+   "x_value": "-5e-324",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "negative_min_subnormal_leap",
+   "class": "named",
+   "x": "0x8000000000000001",
+   "x_value": "-5e-324",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "negative_huge_late",
+   "class": "named",
+   "x": "0xfe37e43c8800759c",
+   "x_value": "-1e+300",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "negative_huge_leap",
+   "class": "named",
+   "x": "0xfe37e43c8800759c",
+   "x_value": "-1e+300",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "positive_infinity_late",
+   "class": "named",
+   "x": "0x7ff0000000000000",
+   "x_value": "inf",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "positive_infinity_leap",
+   "class": "named",
+   "x": "0x7ff0000000000000",
+   "x_value": "inf",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "negative_infinity_late",
+   "class": "named",
+   "x": "0xfff0000000000000",
+   "x_value": "-inf",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "negative_infinity_leap",
+   "class": "named",
+   "x": "0xfff0000000000000",
+   "x_value": "-inf",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "quiet_nan_late",
+   "class": "named",
+   "x": "0x7ff8000000000000",
+   "x_value": "nan",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "quiet_nan_leap",
+   "class": "named",
+   "x": "0x7ff8000000000000",
+   "x_value": "nan",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "negative_quiet_nan_late",
+   "class": "named",
+   "x": "0xfff8000000000000",
+   "x_value": "nan",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "negative_quiet_nan_leap",
+   "class": "named",
+   "x": "0xfff8000000000000",
+   "x_value": "nan",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "signalling_nan_late",
+   "class": "named",
+   "x": "0x7ff0000000000001",
+   "x_value": "nan",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "signalling_nan_leap",
+   "class": "named",
+   "x": "0x7ff0000000000001",
+   "x_value": "nan",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "two_pow_64_late",
+   "class": "named",
+   "x": "0x43f0000000000000",
+   "x_value": "1.8446744073709552e+19",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    846183,
+    85636,
+    854775806
+   ]
+  },
+  {
+   "name": "two_pow_64_leap",
+   "class": "named",
+   "x": "0x43f0000000000000",
+   "x_value": "1.8446744073709552e+19",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    843081,
+    85636,
+    354775807
+   ]
+  },
+  {
+   "name": "below_two_pow_64_late",
+   "class": "named",
+   "x": "0x43efffffffffffff",
+   "x_value": "1.844674407370955e+19",
+   "path": "integral",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    18446744073709549568,
+    0
+   ],
+   "deadline": [
+    846183,
+    85636,
+    854775806
+   ]
+  },
+  {
+   "name": "below_two_pow_64_leap",
+   "class": "named",
+   "x": "0x43efffffffffffff",
+   "x_value": "1.844674407370955e+19",
+   "path": "integral",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    18446744073709549568,
+    0
+   ],
+   "deadline": [
+    843081,
+    85636,
+    354775807
+   ]
+  },
+  {
+   "name": "two_pow_63_late",
+   "class": "named",
+   "x": "0x43e0000000000000",
+   "x_value": "9.223372036854776e+18",
+   "path": "integral",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    9223372036854775808,
+    0
+   ],
+   "deadline": [
+    846183,
+    85636,
+    854775806
+   ]
+  },
+  {
+   "name": "two_pow_63_leap",
+   "class": "named",
+   "x": "0x43e0000000000000",
+   "x_value": "9.223372036854776e+18",
+   "path": "integral",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    9223372036854775808,
+    0
+   ],
+   "deadline": [
+    843081,
+    85636,
+    354775807
+   ]
+  },
+  {
+   "name": "two_pow_52_minus_half_late",
+   "class": "named",
+   "x": "0x432fffffffffffff",
+   "x_value": "4503599627370495.5",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    4503599627370495,
+    500000000
+   ],
+   "deadline": [
+    846183,
+    85636,
+    854775806
+   ]
+  },
+  {
+   "name": "two_pow_52_minus_half_leap",
+   "class": "named",
+   "x": "0x432fffffffffffff",
+   "x_value": "4503599627370495.5",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    4503599627370495,
+    500000000
+   ],
+   "deadline": [
+    843081,
+    85636,
+    354775807
+   ]
+  },
+  {
+   "name": "two_pow_52_plus_two_late",
+   "class": "named",
+   "x": "0x4330000000000002",
+   "x_value": "4503599627370498.0",
+   "path": "integral",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    4503599627370498,
+    0
+   ],
+   "deadline": [
+    846183,
+    85636,
+    854775806
+   ]
+  },
+  {
+   "name": "two_pow_52_plus_two_leap",
+   "class": "named",
+   "x": "0x4330000000000002",
+   "x_value": "4503599627370498.0",
+   "path": "integral",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    4503599627370498,
+    0
+   ],
+   "deadline": [
+    843081,
+    85636,
+    354775807
+   ]
+  },
+  {
+   "name": "e300_late",
+   "class": "named",
+   "x": "0x7e37e43c8800759c",
+   "x_value": "1e+300",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    846183,
+    85636,
+    854775806
+   ]
+  },
+  {
+   "name": "e300_leap",
+   "class": "named",
+   "x": "0x7e37e43c8800759c",
+   "x_value": "1e+300",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    843081,
+    85636,
+    354775807
+   ]
+  },
+  {
+   "name": "largest_finite_micros_late",
+   "class": "named",
+   "x": "0x7eb0c6f7a0b5ed8c",
+   "x_value": "1.7976931348623154e+302",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    846183,
+    85636,
+    854775806
+   ]
+  },
+  {
+   "name": "largest_finite_micros_leap",
+   "class": "named",
+   "x": "0x7eb0c6f7a0b5ed8c",
+   "x_value": "1.7976931348623154e+302",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    843081,
+    85636,
+    354775807
+   ]
+  },
+  {
+   "name": "smallest_infinite_micros_late",
+   "class": "named",
+   "x": "0x7eb0c6f7a0b5ed8d",
+   "x_value": "1.797693134862316e+302",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "smallest_infinite_micros_leap",
+   "class": "named",
+   "x": "0x7eb0c6f7a0b5ed8d",
+   "x_value": "1.797693134862316e+302",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "f64_max_late",
+   "class": "named",
+   "x": "0x7fefffffffffffff",
+   "x_value": "1.7976931348623157e+308",
+   "path": "fallback",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739431,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "f64_max_leap",
+   "class": "named",
+   "x": "0x7fefffffffffffff",
+   "x_value": "1.7976931348623157e+308",
+   "path": "fallback",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736329,
+    86399,
+    1500000000
+   ]
+  },
+  {
+   "name": "nanos_cap_late",
+   "class": "named",
+   "x": "0x42012e0be826d695",
+   "x_value": "9223372036.854776",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    854776382
+   ],
+   "deadline": [
+    846183,
+    85636,
+    854775806
+   ]
+  },
+  {
+   "name": "nanos_cap_leap",
+   "class": "named",
+   "x": "0x42012e0be826d695",
+   "x_value": "9223372036.854776",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    9223372036,
+    854776382
+   ],
+   "deadline": [
+    843081,
+    85636,
+    354775807
+   ]
+  },
+  {
+   "name": "below_nanos_cap_late",
+   "class": "named",
+   "x": "0x42012e0be826d694",
+   "x_value": "9223372036.854774",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    854774475
+   ],
+   "deadline": [
+    846183,
+    85636,
+    854774474
+   ]
+  },
+  {
+   "name": "below_nanos_cap_leap",
+   "class": "named",
+   "x": "0x42012e0be826d694",
+   "x_value": "9223372036.854774",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    9223372036,
+    854774475
+   ],
+   "deadline": [
+    843081,
+    85636,
+    354774475
+   ]
+  },
+  {
+   "name": "year_plus_half_late",
+   "class": "named",
+   "x": "0x417e187e08000000",
+   "x_value": "31557600.5",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    31557600,
+    500000000
+   ],
+   "deadline": [
+    739797,
+    21600,
+    499999999
+   ]
+  },
+  {
+   "name": "year_plus_half_leap",
+   "class": "named",
+   "x": "0x417e187e08000000",
+   "x_value": "31557600.5",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    31557600,
+    500000000
+   ],
+   "deadline": [
+    736695,
+    21600,
+    0
+   ]
+  },
+  {
+   "name": "unjail_plus_one_ns_late",
+   "class": "named",
+   "x": "0x4072c000000044b8",
+   "x_value": "300.000000001",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    300,
+    1
+   ],
+   "deadline": [
+    739432,
+    300,
+    0
+   ]
+  },
+  {
+   "name": "unjail_plus_one_ns_leap",
+   "class": "named",
+   "x": "0x4072c000000044b8",
+   "x_value": "300.000000001",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    300,
+    1
+   ],
+   "deadline": [
+    736330,
+    299,
+    500000001
+   ]
+  },
+  {
+   "name": "day_minus_half_ns_late",
+   "class": "named",
+   "x": "0x40f517ffffffffde",
+   "x_value": "86399.9999999995",
+   "path": "fraction",
+   "days": 739431,
+   "secs": 86399,
+   "frac": 999999999,
+   "duration": [
+    86400,
+    0
+   ],
+   "deadline": [
+    739432,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "day_minus_half_ns_leap",
+   "class": "named",
+   "x": "0x40f517ffffffffde",
+   "x_value": "86399.9999999995",
+   "path": "fraction",
+   "days": 736329,
+   "secs": 86399,
+   "frac": 1500000000,
+   "duration": [
+    86400,
+    0
+   ],
+   "deadline": [
+    736330,
+    86399,
+    500000000
+   ]
+  },
+  {
+   "name": "random_000_bits",
+   "class": "bits",
+   "x": "0xc375caf1289c0fa5",
+   "x_value": "-9.8145786050706e+16",
+   "path": "fallback",
+   "days": 95653159,
+   "secs": 43426,
+   "frac": 0,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    95653159,
+    43426,
+    0
+   ]
+  },
+  {
+   "name": "random_001_below_one",
+   "class": "below_one",
+   "x": "0x3e29ca8ee3ca78c0",
+   "x_value": "3.002495833840553e-09",
+   "path": "below_one",
+   "days": 736160,
+   "secs": 73016,
+   "frac": 759295489,
+   "duration": [
+    0,
+    3
+   ],
+   "deadline": [
+    736160,
+    73016,
+    759295492
+   ]
+  },
+  {
+   "name": "random_002_near_whole",
+   "class": "near_whole",
+   "x": "0x41276b9400000000",
+   "x_value": "767434.0",
+   "path": "fraction",
+   "days": 742454,
+   "secs": 82406,
+   "frac": 0,
+   "duration": [
+    767434,
+    0
+   ],
+   "deadline": [
+    742463,
+    72240,
+    0
+   ]
+  },
+  {
+   "name": "random_003_below_one",
+   "class": "below_one",
+   "x": "0x3e11ebb456bf80fc",
+   "x_value": "1.0431232223414504e-09",
+   "path": "below_one",
+   "days": 95630580,
+   "secs": 15957,
+   "frac": 255603267,
+   "duration": [
+    0,
+    1
+   ],
+   "deadline": [
+    95630580,
+    15957,
+    255603268
+   ]
+  },
+  {
+   "name": "random_004_near_whole",
+   "class": "near_whole",
+   "x": "0x411fe9bbfffffffc",
+   "x_value": "522862.99999999977",
+   "path": "fraction",
+   "days": 95679834,
+   "secs": 81419,
+   "frac": 1749847234,
+   "duration": [
+    522863,
+    0
+   ],
+   "deadline": [
+    95679840,
+    85882,
+    749847234
+   ]
+  },
+  {
+   "name": "random_005_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d2cc",
+   "x_value": "9223372036.852928",
+   "path": "fraction",
+   "days": 740079,
+   "secs": 80060,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    852928162
+   ],
+   "deadline": [
+    846831,
+    79297,
+    852928161
+   ]
+  },
+  {
+   "name": "random_006_fraction",
+   "class": "fraction",
+   "x": "0x425ea43508999c3c",
+   "x_value": "526415831654.44116",
+   "path": "fraction",
+   "days": 738686,
+   "secs": 46141,
+   "frac": 563641993,
+   "duration": [
+    526415831654,
+    441162109
+   ],
+   "deadline": [
+    845438,
+    45378,
+    418417800
+   ]
+  },
+  {
+   "name": "random_007_near_whole",
+   "class": "near_whole",
+   "x": "0x4118814ffffffffe",
+   "x_value": "401491.9999999999",
+   "path": "fraction",
+   "days": 36878431,
+   "secs": 54860,
+   "frac": 843786728,
+   "duration": [
+    401492,
+    0
+   ],
+   "deadline": [
+    36878436,
+    24352,
+    843786728
+   ]
+  },
+  {
+   "name": "random_008_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d309",
+   "x_value": "9223372036.853045",
+   "path": "fraction",
+   "days": 741148,
+   "secs": 43739,
+   "frac": 1370362409,
+   "duration": [
+    9223372036,
+    853044510
+   ],
+   "deadline": [
+    847900,
+    42976,
+    223406919
+   ]
+  },
+  {
+   "name": "random_009_tie",
+   "class": "tie",
+   "x": "0x4040cd6000000000",
+   "x_value": "33.6044921875",
+   "path": "fraction",
+   "days": 95728391,
+   "secs": 84618,
+   "frac": 999999999,
+   "duration": [
+    33,
+    604492188
+   ],
+   "deadline": [
+    95728391,
+    84652,
+    604492187
+   ]
+  },
+  {
+   "name": "random_010_decimal",
+   "class": "decimal",
+   "x": "0x412a973e5cc1ca3a",
+   "x_value": "871327.181166",
+   "path": "fraction",
+   "days": 536,
+   "secs": 75211,
+   "frac": 999999999,
+   "duration": [
+    871327,
+    181166000
+   ],
+   "deadline": [
+    546,
+    82539,
+    181165999
+   ]
+  },
+  {
+   "name": "random_011_decimal",
+   "class": "decimal",
+   "x": "0x410284e266666666",
+   "x_value": "151708.3",
+   "path": "fraction",
+   "days": 36025635,
+   "secs": 81818,
+   "frac": 999999999,
+   "duration": [
+    151708,
+    300000000
+   ],
+   "deadline": [
+    36025637,
+    60727,
+    299999999
+   ]
+  },
+  {
+   "name": "random_012_near_whole",
+   "class": "near_whole",
+   "x": "0x4124a127fffffff9",
+   "x_value": "675987.9999999992",
+   "path": "fraction",
+   "days": 742004,
+   "secs": 70780,
+   "frac": 999999999,
+   "duration": [
+    675987,
+    999999999
+   ],
+   "deadline": [
+    742012,
+    55568,
+    999999998
+   ]
+  },
+  {
+   "name": "random_013_below_one",
+   "class": "below_one",
+   "x": "0x3e5b940e992cc42d",
+   "x_value": "2.568433783294679e-08",
+   "path": "below_one",
+   "days": 95628031,
+   "secs": 6899,
+   "frac": 1634097289,
+   "duration": [
+    0,
+    26
+   ],
+   "deadline": [
+    95628031,
+    6899,
+    1634097315
+   ]
+  },
+  {
+   "name": "random_014_bits",
+   "class": "bits",
+   "x": "0x340858410108bc2b",
+   "x_value": "4.847926421537401e-58",
+   "path": "zero",
+   "days": 6261007,
+   "secs": 58799,
+   "frac": 1502663493,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    6261007,
+    58799,
+    1502663493
+   ]
+  },
+  {
+   "name": "random_015_near_whole",
+   "class": "near_whole",
+   "x": "0x412277e5fffffffd",
+   "x_value": "605170.9999999997",
+   "path": "fraction",
+   "days": 740467,
+   "secs": 82397,
+   "frac": 999999999,
+   "duration": [
+    605171,
+    0
+   ],
+   "deadline": [
+    740474,
+    82768,
+    999999999
+   ]
+  },
+  {
+   "name": "random_016_decimal",
+   "class": "decimal",
+   "x": "0x411c2a955c28f5c3",
+   "x_value": "461477.34",
+   "path": "fraction",
+   "days": -899,
+   "secs": 65665,
+   "frac": 420167924,
+   "duration": [
+    461477,
+    340000000
+   ],
+   "deadline": [
+    -893,
+    8742,
+    760167924
+   ]
+  },
+  {
+   "name": "random_017_below_one",
+   "class": "below_one",
+   "x": "0x3de9e632652ed742",
+   "x_value": "1.8844152851982095e-10",
+   "path": "zero",
+   "days": 95638870,
+   "secs": 80712,
+   "frac": 250413787,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    95638870,
+    80712,
+    250413787
+   ]
+  },
+  {
+   "name": "random_018_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d7fa",
+   "x_value": "9223372036.855457",
+   "path": "fraction",
+   "days": 95683605,
+   "secs": 79235,
+   "frac": 274796373,
+   "duration": [
+    9223372036,
+    855457306
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_019_tie",
+   "class": "tie",
+   "x": "0x419cf2b82fc30000",
+   "x_value": "121417227.94042969",
+   "path": "fraction",
+   "days": 95721941,
+   "secs": 53914,
+   "frac": 0,
+   "duration": [
+    121417227,
+    940429688
+   ],
+   "deadline": [
+    95723346,
+    79141,
+    940429688
+   ]
+  },
+  {
+   "name": "random_020_tie",
+   "class": "tie",
+   "x": "0x40ae5d2f80000000",
+   "x_value": "3886.5927734375",
+   "path": "fraction",
+   "days": 95636894,
+   "secs": 39427,
+   "frac": 999999999,
+   "duration": [
+    3886,
+    592773438
+   ],
+   "deadline": [
+    95636894,
+    43314,
+    592773437
+   ]
+  },
+  {
+   "name": "random_021_integral",
+   "class": "integral",
+   "x": "0x439c530a41326d6c",
+   "x_value": "5.102465828160376e+17",
+   "path": "integral",
+   "days": -515,
+   "secs": 74062,
+   "frac": 999999999,
+   "duration": [
+    510246582816037632,
+    0
+   ],
+   "deadline": [
+    106237,
+    73299,
+    854775806
+   ]
+  },
+  {
+   "name": "random_022_near_whole",
+   "class": "near_whole",
+   "x": "0x4114960bfffffff7",
+   "x_value": "337282.9999999995",
+   "path": "fraction",
+   "days": 738867,
+   "secs": 3703,
+   "frac": 469289701,
+   "duration": [
+    337282,
+    999999999
+   ],
+   "deadline": [
+    738870,
+    81786,
+    469289700
+   ]
+  },
+  {
+   "name": "random_023_near_whole",
+   "class": "near_whole",
+   "x": "0x4121f58dfffffffd",
+   "x_value": "588486.9999999997",
+   "path": "fraction",
+   "days": -11034956,
+   "secs": 7936,
+   "frac": 0,
+   "duration": [
+    588487,
+    0
+   ],
+   "deadline": [
+    -11034950,
+    78023,
+    0
+   ]
+  },
+  {
+   "name": "random_024_below_one",
+   "class": "below_one",
+   "x": "0x3f5f14b73565dd46",
+   "x_value": "0.0018970288416236421",
+   "path": "below_one",
+   "days": -8736327,
+   "secs": 14426,
+   "frac": 346793468,
+   "duration": [
+    0,
+    1897029
+   ],
+   "deadline": [
+    -8736327,
+    14426,
+    348690497
+   ]
+  },
+  {
+   "name": "random_025_decimal",
+   "class": "decimal",
+   "x": "0x41266aad1b2bad2d",
+   "x_value": "734550.5530676",
+   "path": "fraction",
+   "days": 95675538,
+   "secs": 26159,
+   "frac": 1855154592,
+   "duration": [
+    734550,
+    553067600
+   ],
+   "deadline": [
+    95675546,
+    69510,
+    408222192
+   ]
+  },
+  {
+   "name": "random_026_cap",
+   "class": "cap",
+   "x": "0x42012e0be826da28",
+   "x_value": "9223372036.856522",
+   "path": "fraction",
+   "days": 740807,
+   "secs": 3764,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    856521606
+   ],
+   "deadline": [
+    847559,
+    3000,
+    854775807
+   ]
+  },
+  {
+   "name": "random_027_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d620",
+   "x_value": "9223372036.854553",
+   "path": "fraction",
+   "days": 85623404,
+   "secs": 46951,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    854553223
+   ],
+   "deadline": [
+    85730156,
+    46188,
+    854553222
+   ]
+  },
+  {
+   "name": "random_028_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d2c6",
+   "x_value": "9223372036.852917",
+   "path": "fraction",
+   "days": -74742890,
+   "secs": 44061,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    852916718
+   ],
+   "deadline": [
+    -74636138,
+    43298,
+    852916717
+   ]
+  },
+  {
+   "name": "random_029_decimal",
+   "class": "decimal",
+   "x": "0x40fd082ed7c4e2f3",
+   "x_value": "118914.927678",
+   "path": "fraction",
+   "days": 736061,
+   "secs": 50501,
+   "frac": 999999999,
+   "duration": [
+    118914,
+    927678000
+   ],
+   "deadline": [
+    736062,
+    83016,
+    927677999
+   ]
+  },
+  {
+   "name": "random_030_bits",
+   "class": "bits",
+   "x": "0xc8f2b219e912317a",
+   "x_value": "-2.605801358332284e+43",
+   "path": "fallback",
+   "days": 927,
+   "secs": 79679,
+   "frac": 1772335349,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    927,
+    79679,
+    1772335349
+   ]
+  },
+  {
+   "name": "random_031_below_one",
+   "class": "below_one",
+   "x": "0x3e4f0cee21242a72",
+   "x_value": "1.4459019790948676e-08",
+   "path": "below_one",
+   "days": -925,
+   "secs": 69698,
+   "frac": 514148339,
+   "duration": [
+    0,
+    14
+   ],
+   "deadline": [
+    -925,
+    69698,
+    514148353
+   ]
+  },
+  {
+   "name": "random_032_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d9b9",
+   "x_value": "9223372036.85631",
+   "path": "fraction",
+   "days": -62344647,
+   "secs": 53437,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    856309891
+   ],
+   "deadline": [
+    -62237895,
+    52674,
+    854775806
+   ]
+  },
+  {
+   "name": "random_033_bits",
+   "class": "bits",
+   "x": "0xe1ffc48a5645c76a",
+   "x_value": "-1.143362440480634e+164",
+   "path": "fallback",
+   "days": -57407143,
+   "secs": 35824,
+   "frac": 692833928,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -57407143,
+    35824,
+    692833928
+   ]
+  },
+  {
+   "name": "random_034_bits",
+   "class": "bits",
+   "x": "0x6a5404995df6e233",
+   "x_value": "1.5690508097482154e+204",
+   "path": "fallback",
+   "days": -480,
+   "secs": 41789,
+   "frac": 927832154,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    106272,
+    41026,
+    782607961
+   ]
+  },
+  {
+   "name": "random_035_integral",
+   "class": "integral",
+   "x": "0x433d5906e7838233",
+   "x_value": "8260660513440307.0",
+   "path": "integral",
+   "days": 95744822,
+   "secs": 52694,
+   "frac": 268025140,
+   "duration": [
+    8260660513440307,
+    0
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_036_fraction",
+   "class": "fraction",
+   "x": "0x4199d48b1cf7877c",
+   "x_value": "108339911.24172777",
+   "path": "fraction",
+   "days": -84678918,
+   "secs": 34357,
+   "frac": 343202289,
+   "duration": [
+    108339911,
+    241727769
+   ],
+   "deadline": [
+    -84677664,
+    28668,
+    584930058
+   ]
+  },
+  {
+   "name": "random_037_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d963",
+   "x_value": "9223372036.856146",
+   "path": "fraction",
+   "days": 736787,
+   "secs": 27107,
+   "frac": 286770704,
+   "duration": [
+    9223372036,
+    856145859
+   ],
+   "deadline": [
+    843539,
+    26344,
+    141546511
+   ]
+  },
+  {
+   "name": "random_038_below_one",
+   "class": "below_one",
+   "x": "0x3e1893c8fdf35aaa",
+   "x_value": "1.4305863089654556e-09",
+   "path": "below_one",
+   "days": 95629228,
+   "secs": 6419,
+   "frac": 1787878824,
+   "duration": [
+    0,
+    1
+   ],
+   "deadline": [
+    95629228,
+    6419,
+    1787878825
+   ]
+  },
+  {
+   "name": "random_039_decimal",
+   "class": "decimal",
+   "x": "0x4122286f9162764a",
+   "x_value": "594999.783954331",
+   "path": "fraction",
+   "days": 737130,
+   "secs": 23778,
+   "frac": 8661680,
+   "duration": [
+    594999,
+    783954331
+   ],
+   "deadline": [
+    737137,
+    13977,
+    792616011
+   ]
+  },
+  {
+   "name": "random_040_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d3ad",
+   "x_value": "9223372036.853357",
+   "path": "fraction",
+   "days": 5278404,
+   "secs": 26530,
+   "frac": 275728489,
+   "duration": [
+    9223372036,
+    853357315
+   ],
+   "deadline": [
+    5385156,
+    25767,
+    129085804
+   ]
+  },
+  {
+   "name": "random_041_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d698",
+   "x_value": "9223372036.854782",
+   "path": "fraction",
+   "days": -414,
+   "secs": 56399,
+   "frac": 1347155440,
+   "duration": [
+    9223372036,
+    854782104
+   ],
+   "deadline": [
+    106338,
+    55636,
+    201931247
+   ]
+  },
+  {
+   "name": "random_042_below_one",
+   "class": "below_one",
+   "x": "0x3e32a59782d2cee1",
+   "x_value": "4.3415564868680315e-09",
+   "path": "below_one",
+   "days": -37997701,
+   "secs": 72157,
+   "frac": 999999999,
+   "duration": [
+    0,
+    4
+   ],
+   "deadline": [
+    -37997701,
+    72158,
+    3
+   ]
+  },
+  {
+   "name": "random_043_decimal",
+   "class": "decimal",
+   "x": "0x4111245b3ea1c526",
+   "x_value": "280854.811163979",
+   "path": "fraction",
+   "days": 58409613,
+   "secs": 55639,
+   "frac": 65068247,
+   "duration": [
+    280854,
+    811163979
+   ],
+   "deadline": [
+    58409616,
+    77293,
+    876232226
+   ]
+  },
+  {
+   "name": "random_044_tie",
+   "class": "tie",
+   "x": "0x413e5a1ac8c00000",
+   "x_value": "1989146.7841796875",
+   "path": "fraction",
+   "days": 95648867,
+   "secs": 72562,
+   "frac": 0,
+   "duration": [
+    1989146,
+    784179688
+   ],
+   "deadline": [
+    95648890,
+    74508,
+    784179688
+   ]
+  },
+  {
+   "name": "random_045_integral",
+   "class": "integral",
+   "x": "0x433e715c3be5d4e6",
+   "x_value": "8568890257167590.0",
+   "path": "integral",
+   "days": 95726242,
+   "secs": 70199,
+   "frac": 1111881980,
+   "duration": [
+    8568890257167590,
+    0
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_046_below_one",
+   "class": "below_one",
+   "x": "0x3f18b2458dbb4cec",
+   "x_value": "9.420918962215239e-05",
+   "path": "below_one",
+   "days": 16065272,
+   "secs": 68274,
+   "frac": 0,
+   "duration": [
+    0,
+    94209
+   ],
+   "deadline": [
+    16065272,
+    68274,
+    94209
+   ]
+  },
+  {
+   "name": "random_047_fraction",
+   "class": "fraction",
+   "x": "0x40e154f96e6ab91f",
+   "x_value": "35495.79472862393",
+   "path": "fraction",
+   "days": 95708403,
+   "secs": 22827,
+   "frac": 19887642,
+   "duration": [
+    35495,
+    794728624
+   ],
+   "deadline": [
+    95708403,
+    58322,
+    814616266
+   ]
+  },
+  {
+   "name": "random_048_near_whole",
+   "class": "near_whole",
+   "x": "0x412b346dfffffffe",
+   "x_value": "891446.9999999998",
+   "path": "fraction",
+   "days": 95732426,
+   "secs": 77197,
+   "frac": 307237454,
+   "duration": [
+    891447,
+    0
+   ],
+   "deadline": [
+    95732437,
+    18244,
+    307237454
+   ]
+  },
+  {
+   "name": "random_049_below_one",
+   "class": "below_one",
+   "x": "0x3e3ead001c3d06bf",
+   "x_value": "7.142262284909109e-09",
+   "path": "below_one",
+   "days": 95664981,
+   "secs": 2060,
+   "frac": 936715030,
+   "duration": [
+    0,
+    7
+   ],
+   "deadline": [
+    95664981,
+    2060,
+    936715037
+   ]
+  },
+  {
+   "name": "random_050_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d950",
+   "x_value": "9223372036.85611",
+   "path": "fraction",
+   "days": 736612,
+   "secs": 13199,
+   "frac": 1894172716,
+   "duration": [
+    9223372036,
+    856109619
+   ],
+   "deadline": [
+    843364,
+    12436,
+    748948523
+   ]
+  },
+  {
+   "name": "random_051_decimal",
+   "class": "decimal",
+   "x": "0x4121828679db22d1",
+   "x_value": "573763.238",
+   "path": "fraction",
+   "days": 95651076,
+   "secs": 21526,
+   "frac": 0,
+   "duration": [
+    573763,
+    238000000
+   ],
+   "deadline": [
+    95651082,
+    76889,
+    238000000
+   ]
+  },
+  {
+   "name": "random_052_fraction",
+   "class": "fraction",
+   "x": "0x3ff1abca484b906c",
+   "x_value": "1.1044409584074186",
+   "path": "fraction",
+   "days": 95645448,
+   "secs": 83940,
+   "frac": 391645495,
+   "duration": [
+    1,
+    104440958
+   ],
+   "deadline": [
+    95645448,
+    83941,
+    496086453
+   ]
+  },
+  {
+   "name": "random_053_tie",
+   "class": "tie",
+   "x": "0x4055909000000000",
+   "x_value": "86.2587890625",
+   "path": "fraction",
+   "days": 95672888,
+   "secs": 43166,
+   "frac": 0,
+   "duration": [
+    86,
+    258789062
+   ],
+   "deadline": [
+    95672888,
+    43252,
+    258789062
+   ]
+  },
+  {
+   "name": "random_054_decimal",
+   "class": "decimal",
+   "x": "0x410257b5bd0c4a91",
+   "x_value": "150262.7173086",
+   "path": "fraction",
+   "days": -19331999,
+   "secs": 86277,
+   "frac": 343783411,
+   "duration": [
+    150262,
+    717308600
+   ],
+   "deadline": [
+    -19331997,
+    63740,
+    61092011
+   ]
+  },
+  {
+   "name": "random_055_fraction",
+   "class": "fraction",
+   "x": "0x423ea2cd6d2b0adb",
+   "x_value": "131580390699.0424",
+   "path": "fraction",
+   "days": 738814,
+   "secs": 45699,
+   "frac": 999999999,
+   "duration": [
+    131580390699,
+    42404175
+   ],
+   "deadline": [
+    845566,
+    44936,
+    854775806
+   ]
+  },
+  {
+   "name": "random_056_decimal",
+   "class": "decimal",
+   "x": "0x40f0c84e66666666",
+   "x_value": "68740.9",
+   "path": "fraction",
+   "days": 737899,
+   "secs": 35099,
+   "frac": 1155431888,
+   "duration": [
+    68740,
+    900000000
+   ],
+   "deadline": [
+    737900,
+    17440,
+    55431888
+   ]
+  },
+  {
+   "name": "random_057_below_one",
+   "class": "below_one",
+   "x": "0x3fce36905c295678",
+   "x_value": "0.2360401582724767",
+   "path": "below_one",
+   "days": -4626468,
+   "secs": 18229,
+   "frac": 999999999,
+   "duration": [
+    0,
+    236040158
+   ],
+   "deadline": [
+    -4626468,
+    18230,
+    236040157
+   ]
+  },
+  {
+   "name": "random_058_near_whole",
+   "class": "near_whole",
+   "x": "0x41288995fffffffa",
+   "x_value": "804042.9999999993",
+   "path": "fraction",
+   "days": -391,
+   "secs": 14159,
+   "frac": 1930252877,
+   "duration": [
+    804042,
+    999999999
+   ],
+   "deadline": [
+    -382,
+    40602,
+    930252876
+   ]
+  },
+  {
+   "name": "random_059_integral",
+   "class": "integral",
+   "x": "0x435686b310229341",
+   "x_value": "2.5362212462415108e+16",
+   "path": "integral",
+   "days": 741332,
+   "secs": 63527,
+   "frac": 443124917,
+   "duration": [
+    25362212462415108,
+    0
+   ],
+   "deadline": [
+    848084,
+    62764,
+    297900724
+   ]
+  },
+  {
+   "name": "random_060_near_whole",
+   "class": "near_whole",
+   "x": "0x40fbb51fffffffce",
+   "x_value": "113489.99999999927",
+   "path": "fraction",
+   "days": -39221767,
+   "secs": 26775,
+   "frac": 999999999,
+   "duration": [
+    113489,
+    999999999
+   ],
+   "deadline": [
+    -39221766,
+    53865,
+    999999998
+   ]
+  },
+  {
+   "name": "random_061_decimal",
+   "class": "decimal",
+   "x": "0x41201c83ed916873",
+   "x_value": "527937.964",
+   "path": "fraction",
+   "days": 736011,
+   "secs": 15089,
+   "frac": 97515722,
+   "duration": [
+    527937,
+    964000000
+   ],
+   "deadline": [
+    736017,
+    24627,
+    61515722
+   ]
+  },
+  {
+   "name": "random_062_decimal",
+   "class": "decimal",
+   "x": "0x412ce58fcccccccd",
+   "x_value": "946887.9",
+   "path": "fraction",
+   "days": -59113395,
+   "secs": 18325,
+   "frac": 0,
+   "duration": [
+    946887,
+    900000000
+   ],
+   "deadline": [
+    -59113384,
+    14812,
+    900000000
+   ]
+  },
+  {
+   "name": "random_063_integral",
+   "class": "integral",
+   "x": "0x43323794aa17fd05",
+   "x_value": "5127661229178117.0",
+   "path": "integral",
+   "days": -66220069,
+   "secs": 21353,
+   "frac": 999999999,
+   "duration": [
+    5127661229178117,
+    0
+   ],
+   "deadline": [
+    -66113317,
+    20590,
+    854775806
+   ]
+  },
+  {
+   "name": "random_064_fraction",
+   "class": "fraction",
+   "x": "0x40ca7587f1660e2d",
+   "x_value": "13547.062054402277",
+   "path": "fraction",
+   "days": 869,
+   "secs": 25564,
+   "frac": 261596842,
+   "duration": [
+    13547,
+    62054402
+   ],
+   "deadline": [
+    869,
+    39111,
+    323651244
+   ]
+  },
+  {
+   "name": "random_065_below_one",
+   "class": "below_one",
+   "x": "0x3f7b3bd89d442ecf",
+   "x_value": "0.0066488706108988735",
+   "path": "below_one",
+   "days": 8125564,
+   "secs": 53068,
+   "frac": 660709023,
+   "duration": [
+    0,
+    6648871
+   ],
+   "deadline": [
+    8125564,
+    53068,
+    667357894
+   ]
+  },
+  {
+   "name": "random_066_bits",
+   "class": "bits",
+   "x": "0xaf9aaf7604fe5d15",
+   "x_value": "-2.2505816952453057e-79",
+   "path": "fallback",
+   "days": 61818674,
+   "secs": 78538,
+   "frac": 0,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    61818674,
+    78538,
+    0
+   ]
+  },
+  {
+   "name": "random_067_bits",
+   "class": "bits",
+   "x": "0x5ef0da9bf9c23f01",
+   "x_value": "2.1550600422865333e+149",
+   "path": "fallback",
+   "days": 44365985,
+   "secs": 8682,
+   "frac": 999999999,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    44472737,
+    7919,
+    854775806
+   ]
+  },
+  {
+   "name": "random_068_integral",
+   "class": "integral",
+   "x": "0x43857b40d0c3cb6a",
+   "x_value": "1.9348777028927008e+17",
+   "path": "integral",
+   "days": 95696572,
+   "secs": 23459,
+   "frac": 1225834767,
+   "duration": [
+    193487770289270080,
+    0
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_069_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d3af",
+   "x_value": "9223372036.853361",
+   "path": "fraction",
+   "days": -349,
+   "secs": 57784,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    853361130
+   ],
+   "deadline": [
+    106403,
+    57020,
+    853361130
+   ]
+  },
+  {
+   "name": "random_070_bits",
+   "class": "bits",
+   "x": "0xa98f84463bb967d3",
+   "x_value": "-1.6774603591524276e-108",
+   "path": "fallback",
+   "days": -973,
+   "secs": 13259,
+   "frac": 1856283160,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -973,
+    13259,
+    1856283160
+   ]
+  },
+  {
+   "name": "random_071_below_one",
+   "class": "below_one",
+   "x": "0x3e4be7a60908d5cb",
+   "x_value": "1.2994221061227502e-08",
+   "path": "below_one",
+   "days": -70850540,
+   "secs": 72119,
+   "frac": 1277836856,
+   "duration": [
+    0,
+    13
+   ],
+   "deadline": [
+    -70850540,
+    72119,
+    1277836869
+   ]
+  },
+  {
+   "name": "random_072_tie",
+   "class": "tie",
+   "x": "0x4016330000000000",
+   "x_value": "5.5498046875",
+   "path": "fraction",
+   "days": 95641506,
+   "secs": 46528,
+   "frac": 98533809,
+   "duration": [
+    5,
+    549804688
+   ],
+   "deadline": [
+    95641506,
+    46533,
+    648338497
+   ]
+  },
+  {
+   "name": "random_073_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d4e5",
+   "x_value": "9223372036.853952",
+   "path": "fraction",
+   "days": 45497522,
+   "secs": 57425,
+   "frac": 115970985,
+   "duration": [
+    9223372036,
+    853952408
+   ],
+   "deadline": [
+    45604274,
+    56661,
+    969923393
+   ]
+  },
+  {
+   "name": "random_074_fraction",
+   "class": "fraction",
+   "x": "0x4058a607afcdfe6b",
+   "x_value": "98.59421916119179",
+   "path": "fraction",
+   "days": 353,
+   "secs": 70468,
+   "frac": 999999999,
+   "duration": [
+    98,
+    594219161
+   ],
+   "deadline": [
+    353,
+    70567,
+    594219160
+   ]
+  },
+  {
+   "name": "random_075_tie",
+   "class": "tie",
+   "x": "0x40dd0fd930000000",
+   "x_value": "29759.3935546875",
+   "path": "fraction",
+   "days": 95656919,
+   "secs": 78436,
+   "frac": 950398943,
+   "duration": [
+    29759,
+    393554688
+   ],
+   "deadline": [
+    95656920,
+    21796,
+    343953631
+   ]
+  },
+  {
+   "name": "random_076_tie",
+   "class": "tie",
+   "x": "0x416ead1cd9b80000",
+   "x_value": "16083174.803710938",
+   "path": "fraction",
+   "days": 740526,
+   "secs": 57539,
+   "frac": 816684804,
+   "duration": [
+    16083174,
+    803710938
+   ],
+   "deadline": [
+    740712,
+    70314,
+    620395742
+   ]
+  },
+  {
+   "name": "random_077_bits",
+   "class": "bits",
+   "x": "0x5e052e0e4ea49d90",
+   "x_value": "8.264792532484024e+144",
+   "path": "fallback",
+   "days": 95711236,
+   "secs": 65702,
+   "frac": 0,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_078_below_one",
+   "class": "below_one",
+   "x": "0x3f5b844e52e787e2",
+   "x_value": "0.0016794934159567389",
+   "path": "below_one",
+   "days": 737332,
+   "secs": 81719,
+   "frac": 1683136735,
+   "duration": [
+    0,
+    1679493
+   ],
+   "deadline": [
+    737332,
+    81719,
+    1684816228
+   ]
+  },
+  {
+   "name": "random_079_below_one",
+   "class": "below_one",
+   "x": "0x3fcfc2820df45692",
+   "x_value": "0.24812341386193687",
+   "path": "below_one",
+   "days": 95634764,
+   "secs": 65620,
+   "frac": 634982793,
+   "duration": [
+    0,
+    248123414
+   ],
+   "deadline": [
+    95634764,
+    65620,
+    883106207
+   ]
+  },
+  {
+   "name": "random_080_integral",
+   "class": "integral",
+   "x": "0x43ed11df7a2caace",
+   "x_value": "1.6757608140259095e+19",
+   "path": "integral",
+   "days": -111,
+   "secs": 50696,
+   "frac": 0,
+   "duration": [
+    16757608140259094528,
+    0
+   ],
+   "deadline": [
+    106641,
+    49932,
+    854775807
+   ]
+  },
+  {
+   "name": "random_081_below_one",
+   "class": "below_one",
+   "x": "0x3f7006ff99730061",
+   "x_value": "0.0039129242279046525",
+   "path": "below_one",
+   "days": 67069574,
+   "secs": 67391,
+   "frac": 999999999,
+   "duration": [
+    0,
+    3912924
+   ],
+   "deadline": [
+    67069574,
+    67392,
+    3912923
+   ]
+  },
+  {
+   "name": "random_082_near_whole",
+   "class": "near_whole",
+   "x": "0x41200001fffffffd",
+   "x_value": "524288.9999999997",
+   "path": "fraction",
+   "days": 95055191,
+   "secs": 15419,
+   "frac": 1833337434,
+   "duration": [
+    524289,
+    0
+   ],
+   "deadline": [
+    95055197,
+    21308,
+    833337434
+   ]
+  },
+  {
+   "name": "random_083_decimal",
+   "class": "decimal",
+   "x": "0x4129a5ebfd9b0e0e",
+   "x_value": "840437.9953236",
+   "path": "fraction",
+   "days": 736419,
+   "secs": 45172,
+   "frac": 808709854,
+   "duration": [
+    840437,
+    995323600
+   ],
+   "deadline": [
+    736429,
+    21610,
+    804033454
+   ]
+  },
+  {
+   "name": "random_084_fraction",
+   "class": "fraction",
+   "x": "0x3ff9e72f4caa0155",
+   "x_value": "1.618941592663835",
+   "path": "fraction",
+   "days": 737,
+   "secs": 13859,
+   "frac": 1834219194,
+   "duration": [
+    1,
+    618941593
+   ],
+   "deadline": [
+    737,
+    13861,
+    453160787
+   ]
+  },
+  {
+   "name": "random_085_integral",
+   "class": "integral",
+   "x": "0x436eece21db4c839",
+   "x_value": "6.9637641651765704e+16",
+   "path": "integral",
+   "days": 736272,
+   "secs": 73874,
+   "frac": 0,
+   "duration": [
+    69637641651765704,
+    0
+   ],
+   "deadline": [
+    843024,
+    73110,
+    854775807
+   ]
+  },
+  {
+   "name": "random_086_tie",
+   "class": "tie",
+   "x": "0x41434a2647200000",
+   "x_value": "2528332.5556640625",
+   "path": "fraction",
+   "days": 40346699,
+   "secs": 8070,
+   "frac": 999999999,
+   "duration": [
+    2528332,
+    555664062
+   ],
+   "deadline": [
+    40346728,
+    30803,
+    555664061
+   ]
+  },
+  {
+   "name": "random_087_decimal",
+   "class": "decimal",
+   "x": "0x41220e8eb0a3d70a",
+   "x_value": "591687.345",
+   "path": "fraction",
+   "days": 95659566,
+   "secs": 56743,
+   "frac": 632417273,
+   "duration": [
+    591687,
+    345000000
+   ],
+   "deadline": [
+    95659573,
+    43630,
+    977417273
+   ]
+  },
+  {
+   "name": "random_088_below_one",
+   "class": "below_one",
+   "x": "0x3fcd21e7af247448",
+   "x_value": "0.22759719898104636",
+   "path": "below_one",
+   "days": -45,
+   "secs": 37059,
+   "frac": 704109392,
+   "duration": [
+    0,
+    227597199
+   ],
+   "deadline": [
+    -45,
+    37059,
+    931706591
+   ]
+  },
+  {
+   "name": "random_089_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d597",
+   "x_value": "9223372036.854292",
+   "path": "fraction",
+   "days": 738949,
+   "secs": 46092,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    854291916
+   ],
+   "deadline": [
+    845701,
+    45328,
+    854291916
+   ]
+  },
+  {
+   "name": "random_090_bits",
+   "class": "bits",
+   "x": "0xa58486bf52026626",
+   "x_value": "-5.922481674719374e-128",
+   "path": "fallback",
+   "days": 736334,
+   "secs": 22079,
+   "frac": 1569528551,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    736334,
+    22079,
+    1569528551
+   ]
+  },
+  {
+   "name": "random_091_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d6c1",
+   "x_value": "9223372036.85486",
+   "path": "fraction",
+   "days": 738164,
+   "secs": 53839,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    854860306
+   ],
+   "deadline": [
+    844916,
+    53075,
+    854775807
+   ]
+  },
+  {
+   "name": "random_092_fraction",
+   "class": "fraction",
+   "x": "0x4101ec8ef23f2db6",
+   "x_value": "146833.86828456604",
+   "path": "fraction",
+   "days": 194,
+   "secs": 25325,
+   "frac": 999999999,
+   "duration": [
+    146833,
+    868284566
+   ],
+   "deadline": [
+    195,
+    85759,
+    868284565
+   ]
+  },
+  {
+   "name": "random_093_fraction",
+   "class": "fraction",
+   "x": "0x4234a16c1d5e6dfb",
+   "x_value": "88607563102.42961",
+   "path": "fraction",
+   "days": 95721771,
+   "secs": 14459,
+   "frac": 1745205239,
+   "duration": [
+    88607563102,
+    429611206
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_094_near_whole",
+   "class": "near_whole",
+   "x": "0x411a5703fffffff0",
+   "x_value": "431552.99999999907",
+   "path": "fraction",
+   "days": 740933,
+   "secs": 13800,
+   "frac": 0,
+   "duration": [
+    431552,
+    999999999
+   ],
+   "deadline": [
+    740938,
+    13352,
+    999999999
+   ]
+  },
+  {
+   "name": "random_095_below_one",
+   "class": "below_one",
+   "x": "0x3e290794057422a3",
+   "x_value": "2.91382921578413e-09",
+   "path": "below_one",
+   "days": -35001891,
+   "secs": 72839,
+   "frac": 1864654421,
+   "duration": [
+    0,
+    3
+   ],
+   "deadline": [
+    -35001891,
+    72839,
+    1864654424
+   ]
+  },
+  {
+   "name": "random_096_tie",
+   "class": "tie",
+   "x": "0x40a0842980000000",
+   "x_value": "2114.0810546875",
+   "path": "fraction",
+   "days": 739706,
+   "secs": 78524,
+   "frac": 0,
+   "duration": [
+    2114,
+    81054688
+   ],
+   "deadline": [
+    739706,
+    80638,
+    81054688
+   ]
+  },
+  {
+   "name": "random_097_fraction",
+   "class": "fraction",
+   "x": "0x42df8cb4c38a3bc2",
+   "x_value": "138756754385135.03",
+   "path": "fraction",
+   "days": -557,
+   "secs": 60964,
+   "frac": 999999999,
+   "duration": [
+    138756754385135,
+    31250000
+   ],
+   "deadline": [
+    106195,
+    60201,
+    854775806
+   ]
+  },
+  {
+   "name": "random_098_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d3f3",
+   "x_value": "9223372036.85349",
+   "path": "fraction",
+   "days": 862,
+   "secs": 79859,
+   "frac": 1719502819,
+   "duration": [
+    9223372036,
+    853490829
+   ],
+   "deadline": [
+    107614,
+    79096,
+    572993648
+   ]
+  },
+  {
+   "name": "random_099_tie",
+   "class": "tie",
+   "x": "0x40d254bc50000000",
+   "x_value": "18770.9423828125",
+   "path": "fraction",
+   "days": 737400,
+   "secs": 68648,
+   "frac": 0,
+   "duration": [
+    18770,
+    942382812
+   ],
+   "deadline": [
+    737401,
+    1018,
+    942382812
+   ]
+  },
+  {
+   "name": "random_100_near_whole",
+   "class": "near_whole",
+   "x": "0x4111cddbfffffff4",
+   "x_value": "291702.9999999993",
+   "path": "fraction",
+   "days": 55836115,
+   "secs": 38039,
+   "frac": 1012644972,
+   "duration": [
+    291702,
+    999999999
+   ],
+   "deadline": [
+    55836118,
+    70542,
+    12644971
+   ]
+  },
+  {
+   "name": "random_101_below_one",
+   "class": "below_one",
+   "x": "0x3e9f07ec16c1e4cd",
+   "x_value": "4.6239713103570554e-07",
+   "path": "below_one",
+   "days": -4668546,
+   "secs": 13069,
+   "frac": 0,
+   "duration": [
+    0,
+    462
+   ],
+   "deadline": [
+    -4668546,
+    13069,
+    462
+   ]
+  },
+  {
+   "name": "random_102_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d748",
+   "x_value": "9223372036.855118",
+   "path": "fraction",
+   "days": 95739571,
+   "secs": 80039,
+   "frac": 1169934759,
+   "duration": [
+    9223372036,
+    855117798
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_103_near_whole",
+   "class": "near_whole",
+   "x": "0x4124e097fffffff9",
+   "x_value": "684107.9999999992",
+   "path": "fraction",
+   "days": -21390231,
+   "secs": 71908,
+   "frac": 750970682,
+   "duration": [
+    684107,
+    999999999
+   ],
+   "deadline": [
+    -21390223,
+    64816,
+    750970681
+   ]
+  },
+  {
+   "name": "random_104_near_whole",
+   "class": "near_whole",
+   "x": "0x411f36abfffffff8",
+   "x_value": "511402.99999999953",
+   "path": "fraction",
+   "days": 739799,
+   "secs": 30153,
+   "frac": 999999999,
+   "duration": [
+    511403,
+    0
+   ],
+   "deadline": [
+    739805,
+    23156,
+    999999999
+   ]
+  },
+  {
+   "name": "random_105_integral",
+   "class": "integral",
+   "x": "0x43a599cb6047d3d0",
+   "x_value": "7.782493803077898e+17",
+   "path": "integral",
+   "days": 741654,
+   "secs": 65175,
+   "frac": 0,
+   "duration": [
+    778249380307789824,
+    0
+   ],
+   "deadline": [
+    848406,
+    64411,
+    854775807
+   ]
+  },
+  {
+   "name": "random_106_near_whole",
+   "class": "near_whole",
+   "x": "0x40f3726fffffffd4",
+   "x_value": "79654.99999999936",
+   "path": "fraction",
+   "days": -861,
+   "secs": 29497,
+   "frac": 0,
+   "duration": [
+    79654,
+    999999999
+   ],
+   "deadline": [
+    -860,
+    22751,
+    999999999
+   ]
+  },
+  {
+   "name": "random_107_bits",
+   "class": "bits",
+   "x": "0x4f77b3d6fa74c6e0",
+   "x_value": "6.70059054250836e+74",
+   "path": "fallback",
+   "days": -503,
+   "secs": 13557,
+   "frac": 999999999,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    106249,
+    12794,
+    854775806
+   ]
+  },
+  {
+   "name": "random_108_near_whole",
+   "class": "near_whole",
+   "x": "0x410fa24ffffffffd",
+   "x_value": "259145.9999999999",
+   "path": "fraction",
+   "days": 742861,
+   "secs": 82805,
+   "frac": 743084018,
+   "duration": [
+    259146,
+    0
+   ],
+   "deadline": [
+    742864,
+    82751,
+    743084018
+   ]
+  },
+  {
+   "name": "random_109_tie",
+   "class": "tie",
+   "x": "0x3fff840000000000",
+   "x_value": "1.9697265625",
+   "path": "fraction",
+   "days": 95715306,
+   "secs": 71763,
+   "frac": 0,
+   "duration": [
+    1,
+    969726562
+   ],
+   "deadline": [
+    95715306,
+    71764,
+    969726562
+   ]
+  },
+  {
+   "name": "random_110_bits",
+   "class": "bits",
+   "x": "0x74a75540e24eb831",
+   "x_value": "8.553371586313714e+253",
+   "path": "fallback",
+   "days": 95741283,
+   "secs": 71300,
+   "frac": 0,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_111_tie",
+   "class": "tie",
+   "x": "0x40cf99f220000000",
+   "x_value": "16179.8916015625",
+   "path": "fraction",
+   "days": 95631489,
+   "secs": 11010,
+   "frac": 0,
+   "duration": [
+    16179,
+    891601562
+   ],
+   "deadline": [
+    95631489,
+    27189,
+    891601562
+   ]
+  },
+  {
+   "name": "random_112_bits",
+   "class": "bits",
+   "x": "0x319ec3c02f418f8f",
+   "x_value": "1.1143792349196149e-69",
+   "path": "zero",
+   "days": 95676785,
+   "secs": 24136,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    95676785,
+    24136,
+    999999999
+   ]
+  },
+  {
+   "name": "random_113_integral",
+   "class": "integral",
+   "x": "0x4330d940807d8c58",
+   "x_value": "4742470684216408.0",
+   "path": "integral",
+   "days": 38243614,
+   "secs": 63659,
+   "frac": 1718091910,
+   "duration": [
+    4742470684216408,
+    0
+   ],
+   "deadline": [
+    38350366,
+    62896,
+    572867717
+   ]
+  },
+  {
+   "name": "random_114_bits",
+   "class": "bits",
+   "x": "0x899b02d526b6cbd9",
+   "x_value": "-2.1444972643379232e-262",
+   "path": "fallback",
+   "days": 95743641,
+   "secs": 83717,
+   "frac": 479095094,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    95743641,
+    83717,
+    479095094
+   ]
+  },
+  {
+   "name": "random_115_tie",
+   "class": "tie",
+   "x": "0x41ab49183c448000",
+   "x_value": "228887582.13378906",
+   "path": "fraction",
+   "days": 741133,
+   "secs": 51299,
+   "frac": 1575135921,
+   "duration": [
+    228887582,
+    133789062
+   ],
+   "deadline": [
+    743782,
+    65281,
+    708924983
+   ]
+  },
+  {
+   "name": "random_116_below_one",
+   "class": "below_one",
+   "x": "0x3e51035d17034f01",
+   "x_value": "1.5844720591846842e-08",
+   "path": "below_one",
+   "days": -91612605,
+   "secs": 25979,
+   "frac": 1511381665,
+   "duration": [
+    0,
+    16
+   ],
+   "deadline": [
+    -91612605,
+    25979,
+    1511381681
+   ]
+  },
+  {
+   "name": "random_117_integral",
+   "class": "integral",
+   "x": "0x43d87c235c8fa845",
+   "x_value": "7.057296137906099e+18",
+   "path": "integral",
+   "days": 95694105,
+   "secs": 84338,
+   "frac": 228659088,
+   "duration": [
+    7057296137906099200,
+    0
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_118_below_one",
+   "class": "below_one",
+   "x": "0x3eb8c9cee25afce5",
+   "x_value": "1.4774985940683698e-06",
+   "path": "below_one",
+   "days": 735760,
+   "secs": 3490,
+   "frac": 312068024,
+   "duration": [
+    0,
+    1477
+   ],
+   "deadline": [
+    735760,
+    3490,
+    312069501
+   ]
+  },
+  {
+   "name": "random_119_near_whole",
+   "class": "near_whole",
+   "x": "0x412f6fbdfffffffa",
+   "x_value": "1030110.9999999993",
+   "path": "fraction",
+   "days": -781,
+   "secs": 62056,
+   "frac": 0,
+   "duration": [
+    1030110,
+    999999999
+   ],
+   "deadline": [
+    -769,
+    55366,
+    999999999
+   ]
+  },
+  {
+   "name": "random_120_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d753",
+   "x_value": "9223372036.855139",
+   "path": "fraction",
+   "days": 736666,
+   "secs": 67450,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    855138779
+   ],
+   "deadline": [
+    843418,
+    66686,
+    854775807
+   ]
+  },
+  {
+   "name": "random_121_integral",
+   "class": "integral",
+   "x": "0x43c6d0ddc9330cd2",
+   "x_value": "3.2881154404097485e+18",
+   "path": "integral",
+   "days": 739109,
+   "secs": 15359,
+   "frac": 1585977815,
+   "duration": [
+    3288115440409748480,
+    0
+   ],
+   "deadline": [
+    845861,
+    14596,
+    440753622
+   ]
+  },
+  {
+   "name": "random_122_fraction",
+   "class": "fraction",
+   "x": "0x4164362a382dda9b",
+   "x_value": "10596689.755597403",
+   "path": "fraction",
+   "days": 736140,
+   "secs": 12928,
+   "frac": 158711367,
+   "duration": [
+    10596689,
+    755597403
+   ],
+   "deadline": [
+    736262,
+    68817,
+    914308770
+   ]
+  },
+  {
+   "name": "random_123_tie",
+   "class": "tie",
+   "x": "0x4142ad7efae00000",
+   "x_value": "2448125.9599609375",
+   "path": "fraction",
+   "days": 95638677,
+   "secs": 51170,
+   "frac": 0,
+   "duration": [
+    2448125,
+    959960938
+   ],
+   "deadline": [
+    95638705,
+    80095,
+    959960938
+   ]
+  },
+  {
+   "name": "random_124_tie",
+   "class": "tie",
+   "x": "0x4135ff5c61400000",
+   "x_value": "1441628.3798828125",
+   "path": "fraction",
+   "days": 95684984,
+   "secs": 76261,
+   "frac": 797448866,
+   "duration": [
+    1441628,
+    379882812
+   ],
+   "deadline": [
+    95685001,
+    49090,
+    177331678
+   ]
+  },
+  {
+   "name": "random_125_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d493",
+   "x_value": "9223372036.853796",
+   "path": "fraction",
+   "days": 95742922,
+   "secs": 11843,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    853796005
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_126_tie",
+   "class": "tie",
+   "x": "0x409884c900000000",
+   "x_value": "1569.1962890625",
+   "path": "fraction",
+   "days": 736821,
+   "secs": 81725,
+   "frac": 0,
+   "duration": [
+    1569,
+    196289062
+   ],
+   "deadline": [
+    736821,
+    83294,
+    196289062
+   ]
+  },
+  {
+   "name": "random_127_tie",
+   "class": "tie",
+   "x": "0x4173324152d40000",
+   "x_value": "20128789.176757812",
+   "path": "fraction",
+   "days": 741035,
+   "secs": 20519,
+   "frac": 1105314735,
+   "duration": [
+    20128789,
+    176757812
+   ],
+   "deadline": [
+    741268,
+    18108,
+    282072547
+   ]
+  },
+  {
+   "name": "random_128_decimal",
+   "class": "decimal",
+   "x": "0x40f7fe41415fdbaa",
+   "x_value": "98276.078460558",
+   "path": "fraction",
+   "days": 95640319,
+   "secs": 57659,
+   "frac": 999999999,
+   "duration": [
+    98276,
+    78460558
+   ],
+   "deadline": [
+    95640320,
+    69536,
+    78460557
+   ]
+  },
+  {
+   "name": "random_129_tie",
+   "class": "tie",
+   "x": "0x411fea9b63000000",
+   "x_value": "522918.8466796875",
+   "path": "fraction",
+   "days": 95628950,
+   "secs": 9419,
+   "frac": 1120945881,
+   "duration": [
+    522918,
+    846679688
+   ],
+   "deadline": [
+    95628956,
+    13937,
+    967625569
+   ]
+  },
+  {
+   "name": "random_130_below_one",
+   "class": "below_one",
+   "x": "0x3e801461dab4330a",
+   "x_value": "1.1980249090721875e-07",
+   "path": "below_one",
+   "days": 102,
+   "secs": 84406,
+   "frac": 76745366,
+   "duration": [
+    0,
+    120
+   ],
+   "deadline": [
+    102,
+    84406,
+    76745486
+   ]
+  },
+  {
+   "name": "random_131_below_one",
+   "class": "below_one",
+   "x": "0x3f2f81443e7d48ac",
+   "x_value": "0.00024036367471553155",
+   "path": "below_one",
+   "days": -282,
+   "secs": 3501,
+   "frac": 839686349,
+   "duration": [
+    0,
+    240364
+   ],
+   "deadline": [
+    -282,
+    3501,
+    839926713
+   ]
+  },
+  {
+   "name": "random_132_below_one",
+   "class": "below_one",
+   "x": "0x3f4a25b7dfde2194",
+   "x_value": "0.0007979533981919301",
+   "path": "below_one",
+   "days": 95729869,
+   "secs": 64628,
+   "frac": 147666548,
+   "duration": [
+    0,
+    797953
+   ],
+   "deadline": [
+    95729869,
+    64628,
+    148464501
+   ]
+  },
+  {
+   "name": "random_133_tie",
+   "class": "tie",
+   "x": "0x400cae0000000000",
+   "x_value": "3.5849609375",
+   "path": "fraction",
+   "days": -82382528,
+   "secs": 54598,
+   "frac": 999999999,
+   "duration": [
+    3,
+    584960938
+   ],
+   "deadline": [
+    -82382528,
+    54602,
+    584960937
+   ]
+  },
+  {
+   "name": "random_134_decimal",
+   "class": "decimal",
+   "x": "0x4118ba991eb851ec",
+   "x_value": "405158.28",
+   "path": "fraction",
+   "days": 95740622,
+   "secs": 74999,
+   "frac": 1844505739,
+   "duration": [
+    405158,
+    280000000
+   ],
+   "deadline": [
+    95740627,
+    48158,
+    124505739
+   ]
+  },
+  {
+   "name": "random_135_fraction",
+   "class": "fraction",
+   "x": "0x41a974b710064494",
+   "x_value": "213539720.01224196",
+   "path": "fraction",
+   "days": 742758,
+   "secs": 11755,
+   "frac": 655731946,
+   "duration": [
+    213539720,
+    12241960
+   ],
+   "deadline": [
+    745229,
+    57075,
+    667973906
+   ]
+  },
+  {
+   "name": "random_136_near_whole",
+   "class": "near_whole",
+   "x": "0x41210e53fffffffd",
+   "x_value": "558889.9999999997",
+   "path": "fraction",
+   "days": 741048,
+   "secs": 46075,
+   "frac": 796031209,
+   "duration": [
+    558890,
+    0
+   ],
+   "deadline": [
+    741055,
+    165,
+    796031209
+   ]
+  },
+  {
+   "name": "random_137_tie",
+   "class": "tie",
+   "x": "0x4192deec99f10000",
+   "x_value": "79149862.48535156",
+   "path": "fraction",
+   "days": 739964,
+   "secs": 55134,
+   "frac": 0,
+   "duration": [
+    79149862,
+    485351562
+   ],
+   "deadline": [
+    740880,
+    62596,
+    485351562
+   ]
+  },
+  {
+   "name": "random_138_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d81d",
+   "x_value": "9223372036.855524",
+   "path": "fraction",
+   "days": 95646869,
+   "secs": 70918,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    855524063
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_139_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d6a3",
+   "x_value": "9223372036.854803",
+   "path": "fraction",
+   "days": 740232,
+   "secs": 54665,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    854803085
+   ],
+   "deadline": [
+    846984,
+    53901,
+    854775807
+   ]
+  },
+  {
+   "name": "random_140_tie",
+   "class": "tie",
+   "x": "0x4192ffaee5cf0000",
+   "x_value": "79686585.45214844",
+   "path": "fraction",
+   "days": 737646,
+   "secs": 73096,
+   "frac": 549639880,
+   "duration": [
+    79686585,
+    452148438
+   ],
+   "deadline": [
+    738569,
+    12482,
+    1788318
+   ]
+  },
+  {
+   "name": "random_141_near_whole",
+   "class": "near_whole",
+   "x": "0x4129b169fffffffb",
+   "x_value": "841908.9999999994",
+   "path": "fraction",
+   "days": 95656204,
+   "secs": 45331,
+   "frac": 0,
+   "duration": [
+    841908,
+    999999999
+   ],
+   "deadline": [
+    95656214,
+    23239,
+    999999999
+   ]
+  },
+  {
+   "name": "random_142_integral",
+   "class": "integral",
+   "x": "0x4356bb10487625d8",
+   "x_value": "2.559251238883107e+16",
+   "path": "integral",
+   "days": 95737883,
+   "secs": 73140,
+   "frac": 0,
+   "duration": [
+    25592512388831072,
+    0
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_143_integral",
+   "class": "integral",
+   "x": "0x43a86194d558f59e",
+   "x_value": "8.784244868463204e+17",
+   "path": "integral",
+   "days": 825,
+   "secs": 82384,
+   "frac": 999999999,
+   "duration": [
+    878424486846320384,
+    0
+   ],
+   "deadline": [
+    107577,
+    81621,
+    854775806
+   ]
+  },
+  {
+   "name": "random_144_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d788",
+   "x_value": "9223372036.85524",
+   "path": "fraction",
+   "days": 95730173,
+   "secs": 17141,
+   "frac": 769338451,
+   "duration": [
+    9223372036,
+    855239868
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_145_below_one",
+   "class": "below_one",
+   "x": "0x3f50877fc87cdc22",
+   "x_value": "0.0010088680155158143",
+   "path": "below_one",
+   "days": 950,
+   "secs": 3349,
+   "frac": 80290852,
+   "duration": [
+    0,
+    1008868
+   ],
+   "deadline": [
+    950,
+    3349,
+    81299720
+   ]
+  },
+  {
+   "name": "random_146_bits",
+   "class": "bits",
+   "x": "0xd9563efe9b4a2b52",
+   "x_value": "-2.2977967188444406e+122",
+   "path": "fallback",
+   "days": -65918121,
+   "secs": 43702,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -65918121,
+    43702,
+    999999999
+   ]
+  },
+  {
+   "name": "random_147_tie",
+   "class": "tie",
+   "x": "0x412f286dd6800000",
+   "x_value": "1020982.9189453125",
+   "path": "fraction",
+   "days": 741643,
+   "secs": 11413,
+   "frac": 999999999,
+   "duration": [
+    1020982,
+    918945312
+   ],
+   "deadline": [
+    741654,
+    81996,
+    918945311
+   ]
+  },
+  {
+   "name": "random_148_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d5ba",
+   "x_value": "9223372036.854359",
+   "path": "fraction",
+   "days": 1642031,
+   "secs": 49583,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    854358673
+   ],
+   "deadline": [
+    1748783,
+    48819,
+    854358673
+   ]
+  },
+  {
+   "name": "random_149_bits",
+   "class": "bits",
+   "x": "0x3c82c3d6f3fb7323",
+   "x_value": "3.255208372530485e-17",
+   "path": "zero",
+   "days": 95625873,
+   "secs": 9845,
+   "frac": 0,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    95625873,
+    9845,
+    0
+   ]
+  },
+  {
+   "name": "random_150_decimal",
+   "class": "decimal",
+   "x": "0x4108c4a59f2af09a",
+   "x_value": "202900.70271862",
+   "path": "fraction",
+   "days": 95653599,
+   "secs": 41086,
+   "frac": 816944855,
+   "duration": [
+    202900,
+    702718620
+   ],
+   "deadline": [
+    95653601,
+    71187,
+    519663475
+   ]
+  },
+  {
+   "name": "random_151_integral",
+   "class": "integral",
+   "x": "0x4331458e8e09ae96",
+   "x_value": "4861553174752918.0",
+   "path": "integral",
+   "days": -275,
+   "secs": 42433,
+   "frac": 999999999,
+   "duration": [
+    4861553174752918,
+    0
+   ],
+   "deadline": [
+    106477,
+    41670,
+    854775806
+   ]
+  },
+  {
+   "name": "random_152_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d485",
+   "x_value": "9223372036.85377",
+   "path": "fraction",
+   "days": -979,
+   "secs": 26510,
+   "frac": 43122088,
+   "duration": [
+    9223372036,
+    853769302
+   ],
+   "deadline": [
+    105773,
+    25746,
+    896891390
+   ]
+  },
+  {
+   "name": "random_153_near_whole",
+   "class": "near_whole",
+   "x": "0x4110fad7fffffff1",
+   "x_value": "278197.9999999991",
+   "path": "fraction",
+   "days": 737927,
+   "secs": 18291,
+   "frac": 432157351,
+   "duration": [
+    278197,
+    999999999
+   ],
+   "deadline": [
+    737930,
+    37289,
+    432157350
+   ]
+  },
+  {
+   "name": "random_154_near_whole",
+   "class": "near_whole",
+   "x": "0x412e8a79fffffffb",
+   "x_value": "1000764.9999999994",
+   "path": "fraction",
+   "days": 855,
+   "secs": 19225,
+   "frac": 324895210,
+   "duration": [
+    1000764,
+    999999999
+   ],
+   "deadline": [
+    866,
+    69590,
+    324895209
+   ]
+  },
+  {
+   "name": "random_155_below_one",
+   "class": "below_one",
+   "x": "0x3e6d0ec41505a5c1",
+   "x_value": "5.4124145723262235e-08",
+   "path": "below_one",
+   "days": 32913724,
+   "secs": 83387,
+   "frac": 797835031,
+   "duration": [
+    0,
+    54
+   ],
+   "deadline": [
+    32913724,
+    83387,
+    797835085
+   ]
+  },
+  {
+   "name": "random_156_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d97d",
+   "x_value": "9223372036.856195",
+   "path": "fraction",
+   "days": -82417179,
+   "secs": 81476,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    856195450
+   ],
+   "deadline": [
+    -82310427,
+    80712,
+    854775807
+   ]
+  },
+  {
+   "name": "random_157_integral",
+   "class": "integral",
+   "x": "0x439dec1da6e44f0b",
+   "x_value": "5.3903273105894675e+17",
+   "path": "integral",
+   "days": 23,
+   "secs": 26936,
+   "frac": 982528514,
+   "duration": [
+    539032731058946752,
+    0
+   ],
+   "deadline": [
+    106775,
+    26173,
+    837304321
+   ]
+  },
+  {
+   "name": "random_158_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d63e",
+   "x_value": "9223372036.85461",
+   "path": "fraction",
+   "days": 737918,
+   "secs": 15922,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    854610443
+   ],
+   "deadline": [
+    844670,
+    15159,
+    854610442
+   ]
+  },
+  {
+   "name": "random_159_integral",
+   "class": "integral",
+   "x": "0x43bdaabaf57724a8",
+   "x_value": "2.1377265365693665e+18",
+   "path": "integral",
+   "days": -63589264,
+   "secs": 26113,
+   "frac": 0,
+   "duration": [
+    2137726536569366528,
+    0
+   ],
+   "deadline": [
+    -63482512,
+    25349,
+    854775807
+   ]
+  },
+  {
+   "name": "random_160_tie",
+   "class": "tie",
+   "x": "0x418b91ff24720000",
+   "x_value": "57819108.55566406",
+   "path": "fraction",
+   "days": 95635451,
+   "secs": 8272,
+   "frac": 0,
+   "duration": [
+    57819108,
+    555664062
+   ],
+   "deadline": [
+    95636120,
+    25780,
+    555664062
+   ]
+  },
+  {
+   "name": "random_161_near_whole",
+   "class": "near_whole",
+   "x": "0x410229ffffffffea",
+   "x_value": "148799.99999999936",
+   "path": "fraction",
+   "days": 741349,
+   "secs": 3637,
+   "frac": 999999999,
+   "duration": [
+    148799,
+    999999999
+   ],
+   "deadline": [
+    741350,
+    66037,
+    999999998
+   ]
+  },
+  {
+   "name": "random_162_decimal",
+   "class": "decimal",
+   "x": "0x410c897fad4e4c94",
+   "x_value": "233775.959622",
+   "path": "fraction",
+   "days": 95652279,
+   "secs": 40009,
+   "frac": 290212829,
+   "duration": [
+    233775,
+    959622000
+   ],
+   "deadline": [
+    95652282,
+    14585,
+    249834829
+   ]
+  },
+  {
+   "name": "random_163_tie",
+   "class": "tie",
+   "x": "0x40b74776c0000000",
+   "x_value": "5959.4638671875",
+   "path": "fraction",
+   "days": -85250715,
+   "secs": 12120,
+   "frac": 460017547,
+   "duration": [
+    5959,
+    463867188
+   ],
+   "deadline": [
+    -85250715,
+    18079,
+    923884735
+   ]
+  },
+  {
+   "name": "random_164_bits",
+   "class": "bits",
+   "x": "0x8f7af82f2c718311",
+   "x_value": "-4.241073420337396e-234",
+   "path": "fallback",
+   "days": 95697585,
+   "secs": 22239,
+   "frac": 19437651,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    95697585,
+    22239,
+    19437651
+   ]
+  },
+  {
+   "name": "random_165_near_whole",
+   "class": "near_whole",
+   "x": "0x412cabb5fffffffd",
+   "x_value": "939482.9999999997",
+   "path": "fraction",
+   "days": 1869764,
+   "secs": 30121,
+   "frac": 0,
+   "duration": [
+    939483,
+    0
+   ],
+   "deadline": [
+    1869775,
+    19204,
+    0
+   ]
+  },
+  {
+   "name": "random_166_near_whole",
+   "class": "near_whole",
+   "x": "0x412ebc59fffffff9",
+   "x_value": "1007148.9999999992",
+   "path": "fraction",
+   "days": 95712411,
+   "secs": 27479,
+   "frac": 1443682832,
+   "duration": [
+    1007148,
+    999999999
+   ],
+   "deadline": [
+    95712422,
+    84228,
+    443682831
+   ]
+  },
+  {
+   "name": "random_167_decimal",
+   "class": "decimal",
+   "x": "0x4122de6d2e4cf1cb",
+   "x_value": "618294.59043079",
+   "path": "fraction",
+   "days": 738207,
+   "secs": 51135,
+   "frac": 999999999,
+   "duration": [
+    618294,
+    590430790
+   ],
+   "deadline": [
+    738214,
+    64630,
+    590430789
+   ]
+  },
+  {
+   "name": "random_168_fraction",
+   "class": "fraction",
+   "x": "0x40fa3ed637d236a5",
+   "x_value": "107501.38862820955",
+   "path": "fraction",
+   "days": 95718536,
+   "secs": 65343,
+   "frac": 0,
+   "duration": [
+    107501,
+    388628210
+   ],
+   "deadline": [
+    95718538,
+    44,
+    388628210
+   ]
+  },
+  {
+   "name": "random_169_tie",
+   "class": "tie",
+   "x": "0x404b43a000000000",
+   "x_value": "54.5283203125",
+   "path": "fraction",
+   "days": 95659586,
+   "secs": 65604,
+   "frac": 0,
+   "duration": [
+    54,
+    528320312
+   ],
+   "deadline": [
+    95659586,
+    65658,
+    528320312
+   ]
+  },
+  {
+   "name": "random_170_decimal",
+   "class": "decimal",
+   "x": "0x40c033c125c1c3e3",
+   "x_value": "8295.508964749",
+   "path": "fraction",
+   "days": -87872112,
+   "secs": 63944,
+   "frac": 999999999,
+   "duration": [
+    8295,
+    508964749
+   ],
+   "deadline": [
+    -87872112,
+    72240,
+    508964748
+   ]
+  },
+  {
+   "name": "random_171_below_one",
+   "class": "below_one",
+   "x": "0x3e56c967b5f6aead",
+   "x_value": "2.1221804200810703e-08",
+   "path": "below_one",
+   "days": 850,
+   "secs": 44512,
+   "frac": 999999999,
+   "duration": [
+    0,
+    21
+   ],
+   "deadline": [
+    850,
+    44513,
+    20
+   ]
+  },
+  {
+   "name": "random_172_fraction",
+   "class": "fraction",
+   "x": "0x41dc36e30af9a10b",
+   "x_value": "1893436459.9004543",
+   "path": "fraction",
+   "days": -23151997,
+   "secs": 3539,
+   "frac": 0,
+   "duration": [
+    1893436459,
+    900454283
+   ],
+   "deadline": [
+    -23130083,
+    70398,
+    900454283
+   ]
+  },
+  {
+   "name": "random_173_below_one",
+   "class": "below_one",
+   "x": "0x3f0076cdb4a70cf4",
+   "x_value": "3.14027334584968e-05",
+   "path": "below_one",
+   "days": 737342,
+   "secs": 82678,
+   "frac": 0,
+   "duration": [
+    0,
+    31403
+   ],
+   "deadline": [
+    737342,
+    82678,
+    31403
+   ]
+  },
+  {
+   "name": "random_174_tie",
+   "class": "tie",
+   "x": "0x41e52c891c45b800",
+   "x_value": "2841921762.178711",
+   "path": "fraction",
+   "days": 38647450,
+   "secs": 38366,
+   "frac": 213303385,
+   "duration": [
+    2841921762,
+    178710938
+   ],
+   "deadline": [
+    38680343,
+    4928,
+    392014323
+   ]
+  },
+  {
+   "name": "random_175_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d42d",
+   "x_value": "9223372036.853601",
+   "path": "fraction",
+   "days": 854,
+   "secs": 43108,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    853601456
+   ],
+   "deadline": [
+    107606,
+    42344,
+    853601456
+   ]
+  },
+  {
+   "name": "random_176_tie",
+   "class": "tie",
+   "x": "0x41000f3bae000000",
+   "x_value": "131559.4599609375",
+   "path": "fraction",
+   "days": 738704,
+   "secs": 78508,
+   "frac": 999999999,
+   "duration": [
+    131559,
+    459960938
+   ],
+   "deadline": [
+    738706,
+    37268,
+    459960937
+   ]
+  },
+  {
+   "name": "random_177_fraction",
+   "class": "fraction",
+   "x": "0x41d8fb36ce30515d",
+   "x_value": "1676467000.754966",
+   "path": "fraction",
+   "days": 737724,
+   "secs": 27959,
+   "frac": 1515261552,
+   "duration": [
+    1676467000,
+    754966021
+   ],
+   "deadline": [
+    757127,
+    75760,
+    270227573
+   ]
+  },
+  {
+   "name": "random_178_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d83e",
+   "x_value": "9223372036.855587",
+   "path": "fraction",
+   "days": 739244,
+   "secs": 26459,
+   "frac": 1060381288,
+   "duration": [
+    9223372036,
+    855587006
+   ],
+   "deadline": [
+    845996,
+    25695,
+    915157095
+   ]
+  },
+  {
+   "name": "random_179_integral",
+   "class": "integral",
+   "x": "0x43766b089e04a546",
+   "x_value": "1.0096214788239062e+17",
+   "path": "integral",
+   "days": -67605333,
+   "secs": 68993,
+   "frac": 0,
+   "duration": [
+    100962147882390624,
+    0
+   ],
+   "deadline": [
+    -67498581,
+    68229,
+    854775807
+   ]
+  },
+  {
+   "name": "random_180_tie",
+   "class": "tie",
+   "x": "0x3fc6a00000000000",
+   "x_value": "0.1767578125",
+   "path": "below_one",
+   "days": 684,
+   "secs": 41159,
+   "frac": 1975963527,
+   "duration": [
+    0,
+    176757812
+   ],
+   "deadline": [
+    684,
+    41160,
+    152721339
+   ]
+  },
+  {
+   "name": "random_181_integral",
+   "class": "integral",
+   "x": "0x4365cf1e5f24b7b5",
+   "x_value": "4.9109630905073064e+16",
+   "path": "integral",
+   "days": 515,
+   "secs": 14399,
+   "frac": 1192018567,
+   "duration": [
+    49109630905073064,
+    0
+   ],
+   "deadline": [
+    107267,
+    13636,
+    46794374
+   ]
+  },
+  {
+   "name": "random_182_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d389",
+   "x_value": "9223372036.853289",
+   "path": "fraction",
+   "days": 739533,
+   "secs": 12427,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    853288651
+   ],
+   "deadline": [
+    846285,
+    11663,
+    853288651
+   ]
+  },
+  {
+   "name": "random_183_decimal",
+   "class": "decimal",
+   "x": "0x410bbbf000000000",
+   "x_value": "227198.0",
+   "path": "fraction",
+   "days": -903,
+   "secs": 62760,
+   "frac": 0,
+   "duration": [
+    227198,
+    0
+   ],
+   "deadline": [
+    -900,
+    30758,
+    0
+   ]
+  },
+  {
+   "name": "random_184_fraction",
+   "class": "fraction",
+   "x": "0x42531da09c6dad82",
+   "x_value": "328405774774.71106",
+   "path": "fraction",
+   "days": -512,
+   "secs": 64404,
+   "frac": 116608766,
+   "duration": [
+    328405774774,
+    711059570
+   ],
+   "deadline": [
+    106240,
+    63640,
+    971384573
+   ]
+  },
+  {
+   "name": "random_185_fraction",
+   "class": "fraction",
+   "x": "0x428f1c69c22ebb08",
+   "x_value": "4275861734871.379",
+   "path": "fraction",
+   "days": 742582,
+   "secs": 54885,
+   "frac": 689077638,
+   "duration": [
+    4275861734871,
+    378906250
+   ],
+   "deadline": [
+    849334,
+    54122,
+    543853445
+   ]
+  },
+  {
+   "name": "random_186_fraction",
+   "class": "fraction",
+   "x": "0x421efe60735a72ae",
+   "x_value": "33279188182.61199",
+   "path": "fraction",
+   "days": 95666090,
+   "secs": 74025,
+   "frac": 0,
+   "duration": [
+    33279188182,
+    611991882
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_187_decimal",
+   "class": "decimal",
+   "x": "0x410095a38d53c071",
+   "x_value": "135860.4440074",
+   "path": "fraction",
+   "days": 95627830,
+   "secs": 68534,
+   "frac": 0,
+   "duration": [
+    135860,
+    444007400
+   ],
+   "deadline": [
+    95627832,
+    31594,
+    444007400
+   ]
+  },
+  {
+   "name": "random_188_below_one",
+   "class": "below_one",
+   "x": "0x3e975348c5ba5cac",
+   "x_value": "3.4757448983666755e-07",
+   "path": "below_one",
+   "days": 741912,
+   "secs": 81301,
+   "frac": 0,
+   "duration": [
+    0,
+    348
+   ],
+   "deadline": [
+    741912,
+    81301,
+    348
+   ]
+  },
+  {
+   "name": "random_189_below_one",
+   "class": "below_one",
+   "x": "0x3f4f746ee9b564db",
+   "x_value": "0.0009599248473179072",
+   "path": "below_one",
+   "days": 738998,
+   "secs": 56716,
+   "frac": 999999999,
+   "duration": [
+    0,
+    959925
+   ],
+   "deadline": [
+    738998,
+    56717,
+    959924
+   ]
+  },
+  {
+   "name": "random_190_near_whole",
+   "class": "near_whole",
+   "x": "0x412340c1fffffffb",
+   "x_value": "630880.9999999994",
+   "path": "fraction",
+   "days": 736054,
+   "secs": 54920,
+   "frac": 999999999,
+   "duration": [
+    630880,
+    999999999
+   ],
+   "deadline": [
+    736061,
+    81001,
+    999999998
+   ]
+  },
+  {
+   "name": "random_191_bits",
+   "class": "bits",
+   "x": "0x91f16c966a3d9310",
+   "x_value": "-3.012696008532221e-222",
+   "path": "fallback",
+   "days": 85595853,
+   "secs": 44939,
+   "frac": 1567724386,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    85595853,
+    44939,
+    1567724386
+   ]
+  },
+  {
+   "name": "random_192_near_whole",
+   "class": "near_whole",
+   "x": "0x4107034fffffffde",
+   "x_value": "188521.999999999",
+   "path": "fraction",
+   "days": -77987475,
+   "secs": 59628,
+   "frac": 971281742,
+   "duration": [
+    188521,
+    999999999
+   ],
+   "deadline": [
+    -77987473,
+    75350,
+    971281741
+   ]
+  },
+  {
+   "name": "random_193_decimal",
+   "class": "decimal",
+   "x": "0x412a7f375d8eeaea",
+   "x_value": "868251.682731",
+   "path": "fraction",
+   "days": 738305,
+   "secs": 8478,
+   "frac": 420396159,
+   "duration": [
+    868251,
+    682731000
+   ],
+   "deadline": [
+    738315,
+    12730,
+    103127159
+   ]
+  },
+  {
+   "name": "random_194_integral",
+   "class": "integral",
+   "x": "0x43de55e05f593eac",
+   "x_value": "8.743599577128153e+18",
+   "path": "integral",
+   "days": -519,
+   "secs": 38584,
+   "frac": 999999999,
+   "duration": [
+    8743599577128153088,
+    0
+   ],
+   "deadline": [
+    106233,
+    37821,
+    854775806
+   ]
+  },
+  {
+   "name": "random_195_tie",
+   "class": "tie",
+   "x": "0x40e6720fa8000000",
+   "x_value": "45968.4892578125",
+   "path": "fraction",
+   "days": 9566223,
+   "secs": 43610,
+   "frac": 964956437,
+   "duration": [
+    45968,
+    489257812
+   ],
+   "deadline": [
+    9566224,
+    3179,
+    454214249
+   ]
+  },
+  {
+   "name": "random_196_integral",
+   "class": "integral",
+   "x": "0x4342df3b3c0cba49",
+   "x_value": "1.0623990168646802e+16",
+   "path": "integral",
+   "days": 95636792,
+   "secs": 24074,
+   "frac": 999999999,
+   "duration": [
+    10623990168646802,
+    0
+   ],
+   "deadline": [
+    95743544,
+    23311,
+    854775806
+   ]
+  },
+  {
+   "name": "random_197_below_one",
+   "class": "below_one",
+   "x": "0x3f88ae63f31b935e",
+   "x_value": "0.01205137334495426",
+   "path": "below_one",
+   "days": -836,
+   "secs": 79301,
+   "frac": 0,
+   "duration": [
+    0,
+    12051373
+   ],
+   "deadline": [
+    -836,
+    79301,
+    12051373
+   ]
+  },
+  {
+   "name": "random_198_fraction",
+   "class": "fraction",
+   "x": "0x40112bc71a227567",
+   "x_value": "4.292751701691805",
+   "path": "fraction",
+   "days": 610,
+   "secs": 29617,
+   "frac": 929352185,
+   "duration": [
+    4,
+    292751702
+   ],
+   "deadline": [
+    610,
+    29622,
+    222103887
+   ]
+  },
+  {
+   "name": "random_199_near_whole",
+   "class": "near_whole",
+   "x": "0x412847f9fffffffa",
+   "x_value": "795644.9999999993",
+   "path": "fraction",
+   "days": 81602009,
+   "secs": 25353,
+   "frac": 999999999,
+   "duration": [
+    795644,
+    999999999
+   ],
+   "deadline": [
+    81602018,
+    43398,
+    999999998
+   ]
+  },
+  {
+   "name": "random_200_bits",
+   "class": "bits",
+   "x": "0x2ef89631882297ee",
+   "x_value": "2.0249827147254954e-82",
+   "path": "zero",
+   "days": 95630781,
+   "secs": 35099,
+   "frac": 1044118945,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    95630781,
+    35099,
+    1044118945
+   ]
+  },
+  {
+   "name": "random_201_decimal",
+   "class": "decimal",
+   "x": "0x4127a13f9445ed4a",
+   "x_value": "774303.789596",
+   "path": "fraction",
+   "days": -982,
+   "secs": 38217,
+   "frac": 663800767,
+   "duration": [
+    774303,
+    789596000
+   ],
+   "deadline": [
+    -973,
+    34921,
+    453396767
+   ]
+  },
+  {
+   "name": "random_202_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d9ee",
+   "x_value": "9223372036.856411",
+   "path": "fraction",
+   "days": -69604639,
+   "secs": 45869,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    856410980
+   ],
+   "deadline": [
+    -69497887,
+    45106,
+    854775806
+   ]
+  },
+  {
+   "name": "random_203_bits",
+   "class": "bits",
+   "x": "0xaa78d242187e5fea",
+   "x_value": "-4.328988187210826e-104",
+   "path": "fallback",
+   "days": 738605,
+   "secs": 24447,
+   "frac": 0,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    738605,
+    24447,
+    0
+   ]
+  },
+  {
+   "name": "random_204_near_whole",
+   "class": "near_whole",
+   "x": "0x4125797dfffffff8",
+   "x_value": "703678.9999999991",
+   "path": "fraction",
+   "days": 46393750,
+   "secs": 32732,
+   "frac": 999999999,
+   "duration": [
+    703678,
+    999999999
+   ],
+   "deadline": [
+    46393758,
+    45211,
+    999999998
+   ]
+  },
+  {
+   "name": "random_205_integral",
+   "class": "integral",
+   "x": "0x4393eb823d3b5fc7",
+   "x_value": "3.588460264370959e+17",
+   "path": "integral",
+   "days": -613,
+   "secs": 73471,
+   "frac": 999999999,
+   "duration": [
+    358846026437095872,
+    0
+   ],
+   "deadline": [
+    106139,
+    72708,
+    854775806
+   ]
+  },
+  {
+   "name": "random_206_bits",
+   "class": "bits",
+   "x": "0xa185ef0bd87fb348",
+   "x_value": "-3.4307218079719765e-147",
+   "path": "fallback",
+   "days": -957,
+   "secs": 64097,
+   "frac": 0,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -957,
+    64097,
+    0
+   ]
+  },
+  {
+   "name": "random_207_near_whole",
+   "class": "near_whole",
+   "x": "0x41184563fffffff0",
+   "x_value": "397656.99999999907",
+   "path": "fraction",
+   "days": 19754879,
+   "secs": 62159,
+   "frac": 1090993983,
+   "duration": [
+    397656,
+    999999999
+   ],
+   "deadline": [
+    19754884,
+    27816,
+    90993982
+   ]
+  },
+  {
+   "name": "random_208_tie",
+   "class": "tie",
+   "x": "0x4152b855c4500000",
+   "x_value": "4907351.0673828125",
+   "path": "fraction",
+   "days": 740153,
+   "secs": 83318,
+   "frac": 999999999,
+   "duration": [
+    4907351,
+    67382812
+   ],
+   "deadline": [
+    740210,
+    65870,
+    67382811
+   ]
+  },
+  {
+   "name": "random_209_integral",
+   "class": "integral",
+   "x": "0x43d68c33a0c65051",
+   "x_value": "6.498921324755371e+18",
+   "path": "integral",
+   "days": -28852464,
+   "secs": 36482,
+   "frac": 0,
+   "duration": [
+    6498921324755371008,
+    0
+   ],
+   "deadline": [
+    -28745712,
+    35718,
+    854775807
+   ]
+  },
+  {
+   "name": "random_210_decimal",
+   "class": "decimal",
+   "x": "0x411c0c54ee978d50",
+   "x_value": "459541.233",
+   "path": "fraction",
+   "days": 87030354,
+   "secs": 70253,
+   "frac": 0,
+   "duration": [
+    459541,
+    233000000
+   ],
+   "deadline": [
+    87030360,
+    11394,
+    233000000
+   ]
+  },
+  {
+   "name": "random_211_below_one",
+   "class": "below_one",
+   "x": "0x3fc39032322fca34",
+   "x_value": "0.15283801508447115",
+   "path": "below_one",
+   "days": -72413801,
+   "secs": 924,
+   "frac": 999999999,
+   "duration": [
+    0,
+    152838015
+   ],
+   "deadline": [
+    -72413801,
+    925,
+    152838014
+   ]
+  },
+  {
+   "name": "random_212_near_whole",
+   "class": "near_whole",
+   "x": "0x40f135bffffffff4",
+   "x_value": "70491.99999999983",
+   "path": "fraction",
+   "days": -23876974,
+   "secs": 76646,
+   "frac": 650216590,
+   "duration": [
+    70492,
+    0
+   ],
+   "deadline": [
+    -23876973,
+    60738,
+    650216590
+   ]
+  },
+  {
+   "name": "random_213_near_whole",
+   "class": "near_whole",
+   "x": "0x411b2483fffffff8",
+   "x_value": "444704.99999999953",
+   "path": "fraction",
+   "days": 740651,
+   "secs": 409,
+   "frac": 830852687,
+   "duration": [
+    444705,
+    0
+   ],
+   "deadline": [
+    740656,
+    13114,
+    830852687
+   ]
+  },
+  {
+   "name": "random_214_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d8c0",
+   "x_value": "9223372036.855835",
+   "path": "fraction",
+   "days": 72322356,
+   "secs": 31379,
+   "frac": 1891031948,
+   "duration": [
+    9223372036,
+    855834961
+   ],
+   "deadline": [
+    72429108,
+    30616,
+    745807755
+   ]
+  },
+  {
+   "name": "random_215_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d37a",
+   "x_value": "9223372036.85326",
+   "path": "fraction",
+   "days": 740154,
+   "secs": 46199,
+   "frac": 1910005583,
+   "duration": [
+    9223372036,
+    853260040
+   ],
+   "deadline": [
+    846906,
+    45436,
+    763265623
+   ]
+  },
+  {
+   "name": "random_216_tie",
+   "class": "tie",
+   "x": "0x4067ea9800000000",
+   "x_value": "191.3310546875",
+   "path": "fraction",
+   "days": 12772863,
+   "secs": 83711,
+   "frac": 0,
+   "duration": [
+    191,
+    331054688
+   ],
+   "deadline": [
+    12772863,
+    83902,
+    331054688
+   ]
+  },
+  {
+   "name": "random_217_bits",
+   "class": "bits",
+   "x": "0x396c862944868453",
+   "x_value": "4.394828411692322e-32",
+   "path": "zero",
+   "days": 739113,
+   "secs": 61385,
+   "frac": 790349183,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    739113,
+    61385,
+    790349183
+   ]
+  },
+  {
+   "name": "random_218_tie",
+   "class": "tie",
+   "x": "0x40f90a723c000000",
+   "x_value": "102567.1396484375",
+   "path": "fraction",
+   "days": 289,
+   "secs": 64381,
+   "frac": 0,
+   "duration": [
+    102567,
+    139648438
+   ],
+   "deadline": [
+    290,
+    80548,
+    139648438
+   ]
+  },
+  {
+   "name": "random_219_tie",
+   "class": "tie",
+   "x": "0x417605d031140000",
+   "x_value": "23092483.067382812",
+   "path": "fraction",
+   "days": 682,
+   "secs": 67319,
+   "frac": 1583791371,
+   "duration": [
+    23092483,
+    67382812
+   ],
+   "deadline": [
+    950,
+    4602,
+    651174183
+   ]
+  },
+  {
+   "name": "random_220_cap",
+   "class": "cap",
+   "x": "0x42012e0be826da54",
+   "x_value": "9223372036.856606",
+   "path": "fraction",
+   "days": -4034875,
+   "secs": 28717,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    856605530
+   ],
+   "deadline": [
+    -3928123,
+    27954,
+    854775806
+   ]
+  },
+  {
+   "name": "random_221_tie",
+   "class": "tie",
+   "x": "0x40a2390880000000",
+   "x_value": "2332.5166015625",
+   "path": "fraction",
+   "days": -41379307,
+   "secs": 58020,
+   "frac": 0,
+   "duration": [
+    2332,
+    516601562
+   ],
+   "deadline": [
+    -41379307,
+    60352,
+    516601562
+   ]
+  },
+  {
+   "name": "random_222_decimal",
+   "class": "decimal",
+   "x": "0x412e79a8169239ba",
+   "x_value": "998612.044084362",
+   "path": "fraction",
+   "days": -78487449,
+   "secs": 37139,
+   "frac": 1570903363,
+   "duration": [
+    998612,
+    44084362
+   ],
+   "deadline": [
+    -78487438,
+    85351,
+    614987725
+   ]
+  },
+  {
+   "name": "random_223_below_one",
+   "class": "below_one",
+   "x": "0x3f750faa6ab26fca",
+   "x_value": "0.005141893091742797",
+   "path": "below_one",
+   "days": 95720627,
+   "secs": 57468,
+   "frac": 999999999,
+   "duration": [
+    0,
+    5141893
+   ],
+   "deadline": [
+    95720627,
+    57469,
+    5141892
+   ]
+  },
+  {
+   "name": "random_224_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d83c",
+   "x_value": "9223372036.855583",
+   "path": "fraction",
+   "days": 737235,
+   "secs": 2306,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    855583191
+   ],
+   "deadline": [
+    843987,
+    1543,
+    854775806
+   ]
+  },
+  {
+   "name": "random_225_cap",
+   "class": "cap",
+   "x": "0x42012e0be826da45",
+   "x_value": "9223372036.856577",
+   "path": "fraction",
+   "days": 19902138,
+   "secs": 79332,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    856576920
+   ],
+   "deadline": [
+    20008890,
+    78568,
+    854775807
+   ]
+  },
+  {
+   "name": "random_226_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d36b",
+   "x_value": "9223372036.853231",
+   "path": "fraction",
+   "days": 89598591,
+   "secs": 17504,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    853231430
+   ],
+   "deadline": [
+    89705343,
+    16741,
+    853231429
+   ]
+  },
+  {
+   "name": "random_227_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d7d0",
+   "x_value": "9223372036.855377",
+   "path": "fraction",
+   "days": -36084818,
+   "secs": 71475,
+   "frac": 9276618,
+   "duration": [
+    9223372036,
+    855377197
+   ],
+   "deadline": [
+    -35978066,
+    70711,
+    864052425
+   ]
+  },
+  {
+   "name": "random_228_below_one",
+   "class": "below_one",
+   "x": "0x3f504ee4f8585e5e",
+   "x_value": "0.000995372394191472",
+   "path": "below_one",
+   "days": 737426,
+   "secs": 51299,
+   "frac": 1000562145,
+   "duration": [
+    0,
+    995372
+   ],
+   "deadline": [
+    737426,
+    51299,
+    1001557517
+   ]
+  },
+  {
+   "name": "random_229_tie",
+   "class": "tie",
+   "x": "0x40be28d3c0000000",
+   "x_value": "7720.8271484375",
+   "path": "fraction",
+   "days": 208,
+   "secs": 44099,
+   "frac": 1046199418,
+   "duration": [
+    7720,
+    827148438
+   ],
+   "deadline": [
+    208,
+    51819,
+    873347856
+   ]
+  },
+  {
+   "name": "random_230_integral",
+   "class": "integral",
+   "x": "0x4332cc1c2ae7e42a",
+   "x_value": "5290970931782698.0",
+   "path": "integral",
+   "days": 738317,
+   "secs": 78560,
+   "frac": 0,
+   "duration": [
+    5290970931782698,
+    0
+   ],
+   "deadline": [
+    845069,
+    77796,
+    854775807
+   ]
+  },
+  {
+   "name": "random_231_bits",
+   "class": "bits",
+   "x": "0x8aec623dbc802858",
+   "x_value": "-4.725889260204983e-256",
+   "path": "fallback",
+   "days": 95738274,
+   "secs": 49218,
+   "frac": 772706604,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    95738274,
+    49218,
+    772706604
+   ]
+  },
+  {
+   "name": "random_232_tie",
+   "class": "tie",
+   "x": "0x40d715c0b0000000",
+   "x_value": "23639.0107421875",
+   "path": "fraction",
+   "days": 738652,
+   "secs": 10136,
+   "frac": 77391297,
+   "duration": [
+    23639,
+    10742188
+   ],
+   "deadline": [
+    738652,
+    33775,
+    88133485
+   ]
+  },
+  {
+   "name": "random_233_below_one",
+   "class": "below_one",
+   "x": "0x3dd1073c63167544",
+   "x_value": "6.194846785886515e-11",
+   "path": "zero",
+   "days": -452,
+   "secs": 35610,
+   "frac": 0,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -452,
+    35610,
+    0
+   ]
+  },
+  {
+   "name": "random_234_integral",
+   "class": "integral",
+   "x": "0x435c32d83144f918",
+   "x_value": "3.1748813875307616e+16",
+   "path": "integral",
+   "days": 95626567,
+   "secs": 76559,
+   "frac": 1484253556,
+   "duration": [
+    31748813875307616,
+    0
+   ],
+   "deadline": [
+    95733319,
+    75796,
+    339029363
+   ]
+  },
+  {
+   "name": "random_235_tie",
+   "class": "tie",
+   "x": "0x4086b80600000000",
+   "x_value": "727.0029296875",
+   "path": "fraction",
+   "days": 477,
+   "secs": 30802,
+   "frac": 191992670,
+   "duration": [
+    727,
+    2929688
+   ],
+   "deadline": [
+    477,
+    31529,
+    194922358
+   ]
+  },
+  {
+   "name": "random_236_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d685",
+   "x_value": "9223372036.854746",
+   "path": "fraction",
+   "days": 95721339,
+   "secs": 21496,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    854745865
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_237_fraction",
+   "class": "fraction",
+   "x": "0x40cdcf65f5b9a06b",
+   "x_value": "15262.79656143506",
+   "path": "fraction",
+   "days": 739847,
+   "secs": 37873,
+   "frac": 999999999,
+   "duration": [
+    15262,
+    796561435
+   ],
+   "deadline": [
+    739847,
+    53136,
+    796561434
+   ]
+  },
+  {
+   "name": "random_238_below_one",
+   "class": "below_one",
+   "x": "0x3f83d329afe2e65d",
+   "x_value": "0.009680104904293768",
+   "path": "below_one",
+   "days": 31373550,
+   "secs": 4129,
+   "frac": 483847427,
+   "duration": [
+    0,
+    9680105
+   ],
+   "deadline": [
+    31373550,
+    4129,
+    493527532
+   ]
+  },
+  {
+   "name": "random_239_fraction",
+   "class": "fraction",
+   "x": "0x428229325f553afd",
+   "x_value": "2496018508455.3735",
+   "path": "fraction",
+   "days": 739029,
+   "secs": 2137,
+   "frac": 999999999,
+   "duration": [
+    2496018508455,
+    373535156
+   ],
+   "deadline": [
+    845781,
+    1374,
+    854775806
+   ]
+  },
+  {
+   "name": "random_240_tie",
+   "class": "tie",
+   "x": "0x4035574000000000",
+   "x_value": "21.3408203125",
+   "path": "fraction",
+   "days": 740978,
+   "secs": 24115,
+   "frac": 0,
+   "duration": [
+    21,
+    340820312
+   ],
+   "deadline": [
+    740978,
+    24136,
+    340820312
+   ]
+  },
+  {
+   "name": "random_241_integral",
+   "class": "integral",
+   "x": "0x4396f159386178a1",
+   "x_value": "4.133001592275047e+17",
+   "path": "integral",
+   "days": 57742980,
+   "secs": 63056,
+   "frac": 999999999,
+   "duration": [
+    413300159227504704,
+    0
+   ],
+   "deadline": [
+    57849732,
+    62293,
+    854775806
+   ]
+  },
+  {
+   "name": "random_242_near_whole",
+   "class": "near_whole",
+   "x": "0x412879c5fffffff8",
+   "x_value": "802018.9999999991",
+   "path": "fraction",
+   "days": -161,
+   "secs": 76589,
+   "frac": 999999999,
+   "duration": [
+    802018,
+    999999999
+   ],
+   "deadline": [
+    -151,
+    14608,
+    999999998
+   ]
+  },
+  {
+   "name": "random_243_decimal",
+   "class": "decimal",
+   "x": "0x41270c31f9262025",
+   "x_value": "755224.986619",
+   "path": "fraction",
+   "days": 28293247,
+   "secs": 4517,
+   "frac": 999999999,
+   "duration": [
+    755224,
+    986619000
+   ],
+   "deadline": [
+    28293255,
+    68542,
+    986618999
+   ]
+  },
+  {
+   "name": "random_244_decimal",
+   "class": "decimal",
+   "x": "0x411f5d0c70f27bb3",
+   "x_value": "513859.1103",
+   "path": "fraction",
+   "days": -579,
+   "secs": 45659,
+   "frac": 1452429286,
+   "duration": [
+    513859,
+    110300000
+   ],
+   "deadline": [
+    -573,
+    41118,
+    562729286
+   ]
+  },
+  {
+   "name": "random_245_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d8bd",
+   "x_value": "9223372036.85583",
+   "path": "fraction",
+   "days": 739725,
+   "secs": 81307,
+   "frac": 556211424,
+   "duration": [
+    9223372036,
+    855829239
+   ],
+   "deadline": [
+    846477,
+    80544,
+    410987231
+   ]
+  },
+  {
+   "name": "random_246_below_one",
+   "class": "below_one",
+   "x": "0x3ecae24e8cdba540",
+   "x_value": "3.2048238612815557e-06",
+   "path": "below_one",
+   "days": -410,
+   "secs": 53994,
+   "frac": 999999999,
+   "duration": [
+    0,
+    3205
+   ],
+   "deadline": [
+    -410,
+    53995,
+    3204
+   ]
+  },
+  {
+   "name": "random_247_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d5cd",
+   "x_value": "9223372036.854395",
+   "path": "fraction",
+   "days": 95666870,
+   "secs": 53591,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    854394913
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_248_integral",
+   "class": "integral",
+   "x": "0x43b67eb7db76c106",
+   "x_value": "1.6209350691180396e+18",
+   "path": "integral",
+   "days": -691,
+   "secs": 29672,
+   "frac": 999999999,
+   "duration": [
+    1620935069118039552,
+    0
+   ],
+   "deadline": [
+    106061,
+    28909,
+    854775806
+   ]
+  },
+  {
+   "name": "random_249_integral",
+   "class": "integral",
+   "x": "0x434f31677ac569fa",
+   "x_value": "1.7560089578361844e+16",
+   "path": "integral",
+   "days": 740877,
+   "secs": 32665,
+   "frac": 0,
+   "duration": [
+    17560089578361844,
+    0
+   ],
+   "deadline": [
+    847629,
+    31901,
+    854775807
+   ]
+  },
+  {
+   "name": "random_250_fraction",
+   "class": "fraction",
+   "x": "0x3ff90d48c7a07a57",
+   "x_value": "1.5657432363438113",
+   "path": "fraction",
+   "days": 95665443,
+   "secs": 70040,
+   "frac": 999999999,
+   "duration": [
+    1,
+    565743236
+   ],
+   "deadline": [
+    95665443,
+    70042,
+    565743235
+   ]
+  },
+  {
+   "name": "random_251_cap",
+   "class": "cap",
+   "x": "0x42012e0be826da32",
+   "x_value": "9223372036.85654",
+   "path": "fraction",
+   "days": 95735862,
+   "secs": 23099,
+   "frac": 1711330133,
+   "duration": [
+    9223372036,
+    856540680
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_252_bits",
+   "class": "bits",
+   "x": "0xde8c373c29700cc9",
+   "x_value": "-2.818640426574539e+147",
+   "path": "fallback",
+   "days": 740937,
+   "secs": 31795,
+   "frac": 0,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    740937,
+    31795,
+    0
+   ]
+  },
+  {
+   "name": "random_253_tie",
+   "class": "tie",
+   "x": "0x40b63d7040000000",
+   "x_value": "5693.4384765625",
+   "path": "fraction",
+   "days": 736304,
+   "secs": 75010,
+   "frac": 999999999,
+   "duration": [
+    5693,
+    438476562
+   ],
+   "deadline": [
+    736304,
+    80704,
+    438476561
+   ]
+  },
+  {
+   "name": "random_254_below_one",
+   "class": "below_one",
+   "x": "0x3eac42336ee01b55",
+   "x_value": "8.421718271652471e-07",
+   "path": "below_one",
+   "days": 85292208,
+   "secs": 17186,
+   "frac": 999999999,
+   "duration": [
+    0,
+    842
+   ],
+   "deadline": [
+    85292208,
+    17187,
+    841
+   ]
+  },
+  {
+   "name": "random_255_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d5e7",
+   "x_value": "9223372036.854445",
+   "path": "fraction",
+   "days": -23998658,
+   "secs": 82882,
+   "frac": 0,
+   "duration": [
+    9223372036,
+    854444504
+   ],
+   "deadline": [
+    -23891906,
+    82118,
+    854444504
+   ]
+  },
+  {
+   "name": "random_256_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d8d8",
+   "x_value": "9223372036.85588",
+   "path": "fraction",
+   "days": 95704440,
+   "secs": 41245,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    855880737
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_257_near_whole",
+   "class": "near_whole",
+   "x": "0x412c1ddfffffffff",
+   "x_value": "921327.9999999999",
+   "path": "fraction",
+   "days": 737193,
+   "secs": 28654,
+   "frac": 999999999,
+   "duration": [
+    921328,
+    0
+   ],
+   "deadline": [
+    737203,
+    85982,
+    999999999
+   ]
+  },
+  {
+   "name": "random_258_bits",
+   "class": "bits",
+   "x": "0xba503784b47afa9b",
+   "x_value": "-8.187426366075759e-28",
+   "path": "fallback",
+   "days": 738634,
+   "secs": 5579,
+   "frac": 1733758356,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    738634,
+    5579,
+    1733758356
+   ]
+  },
+  {
+   "name": "random_259_bits",
+   "class": "bits",
+   "x": "0x7abb53d18ecbf563",
+   "x_value": "1.5873566474561298e+283",
+   "path": "fallback",
+   "days": -32249301,
+   "secs": 76880,
+   "frac": 682771995,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    -32142549,
+    76117,
+    537547802
+   ]
+  },
+  {
+   "name": "random_260_tie",
+   "class": "tie",
+   "x": "0x4056475000000000",
+   "x_value": "89.1142578125",
+   "path": "fraction",
+   "days": 89055343,
+   "secs": 81896,
+   "frac": 0,
+   "duration": [
+    89,
+    114257812
+   ],
+   "deadline": [
+    89055343,
+    81985,
+    114257812
+   ]
+  },
+  {
+   "name": "random_261_fraction",
+   "class": "fraction",
+   "x": "0x432268bc366253db",
+   "x_value": "2590853578172909.5",
+   "path": "fraction",
+   "days": 31,
+   "secs": 79552,
+   "frac": 999999999,
+   "duration": [
+    2590853578172909,
+    500000000
+   ],
+   "deadline": [
+    106783,
+    78789,
+    854775806
+   ]
+  },
+  {
+   "name": "random_262_fraction",
+   "class": "fraction",
+   "x": "0x414ec71a0d9624e0",
+   "x_value": "4034100.1061445326",
+   "path": "fraction",
+   "days": 95626416,
+   "secs": 29999,
+   "frac": 1793383008,
+   "duration": [
+    4034100,
+    106144533
+   ],
+   "deadline": [
+    95626463,
+    3299,
+    899527541
+   ]
+  },
+  {
+   "name": "random_263_below_one",
+   "class": "below_one",
+   "x": "0x3ea269e5eeb519fa",
+   "x_value": "5.487699729432685e-07",
+   "path": "below_one",
+   "days": 63292587,
+   "secs": 51479,
+   "frac": 1272779054,
+   "duration": [
+    0,
+    549
+   ],
+   "deadline": [
+    63292587,
+    51479,
+    1272779603
+   ]
+  },
+  {
+   "name": "random_264_near_whole",
+   "class": "near_whole",
+   "x": "0x40f6b60fffffffca",
+   "x_value": "93024.99999999921",
+   "path": "fraction",
+   "days": 95644371,
+   "secs": 43647,
+   "frac": 697405295,
+   "duration": [
+    93024,
+    999999999
+   ],
+   "deadline": [
+    95644372,
+    50272,
+    697405294
+   ]
+  },
+  {
+   "name": "random_265_tie",
+   "class": "tie",
+   "x": "0x3fea380000000000",
+   "x_value": "0.8193359375",
+   "path": "below_one",
+   "days": 739674,
+   "secs": 33935,
+   "frac": 999999999,
+   "duration": [
+    0,
+    819335938
+   ],
+   "deadline": [
+    739674,
+    33936,
+    819335937
+   ]
+  },
+  {
+   "name": "random_266_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d314",
+   "x_value": "9223372036.853065",
+   "path": "fraction",
+   "days": 594,
+   "secs": 60548,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    853065491
+   ],
+   "deadline": [
+    107346,
+    59785,
+    853065490
+   ]
+  },
+  {
+   "name": "random_267_bits",
+   "class": "bits",
+   "x": "0x6f58a3abf1550cd3",
+   "x_value": "2.3347793480780005e+228",
+   "path": "fallback",
+   "days": 737372,
+   "secs": 6294,
+   "frac": 626705019,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    844124,
+    5531,
+    481480826
+   ]
+  },
+  {
+   "name": "random_268_decimal",
+   "class": "decimal",
+   "x": "0x4112d9376d8a6346",
+   "x_value": "308813.85697322",
+   "path": "fraction",
+   "days": -94115487,
+   "secs": 3753,
+   "frac": 0,
+   "duration": [
+    308813,
+    856973220
+   ],
+   "deadline": [
+    -94115484,
+    53366,
+    856973220
+   ]
+  },
+  {
+   "name": "random_269_decimal",
+   "class": "decimal",
+   "x": "0x411008df6da3c212",
+   "x_value": "262711.85707",
+   "path": "fraction",
+   "days": 735946,
+   "secs": 2151,
+   "frac": 999999999,
+   "duration": [
+    262711,
+    857070000
+   ],
+   "deadline": [
+    735949,
+    5663,
+    857069999
+   ]
+  },
+  {
+   "name": "random_270_below_one",
+   "class": "below_one",
+   "x": "0x3df808c24f9acb31",
+   "x_value": "3.497438585310852e-10",
+   "path": "zero",
+   "days": 3987161,
+   "secs": 16319,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    3987161,
+    16319,
+    999999999
+   ]
+  },
+  {
+   "name": "random_271_bits",
+   "class": "bits",
+   "x": "0x00a967a2aff7b778",
+   "x_value": "1.8088836663581238e-305",
+   "path": "zero",
+   "days": -342,
+   "secs": 77305,
+   "frac": 880952295,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -342,
+    77305,
+    880952295
+   ]
+  },
+  {
+   "name": "random_272_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d5f8",
+   "x_value": "9223372036.854477",
+   "path": "fraction",
+   "days": 95720960,
+   "secs": 41098,
+   "frac": 999999999,
+   "duration": [
+    9223372036,
+    854476929
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_273_decimal",
+   "class": "decimal",
+   "x": "0x40fdc55d3cddd6e0",
+   "x_value": "121941.82736",
+   "path": "fraction",
+   "days": 95637030,
+   "secs": 28954,
+   "frac": 33016163,
+   "duration": [
+    121941,
+    827360000
+   ],
+   "deadline": [
+    95637031,
+    64495,
+    860376163
+   ]
+  },
+  {
+   "name": "random_274_near_whole",
+   "class": "near_whole",
+   "x": "0x41081d8fffffffde",
+   "x_value": "197553.999999999",
+   "path": "fraction",
+   "days": -93963735,
+   "secs": 49379,
+   "frac": 1836702030,
+   "duration": [
+    197553,
+    999999999
+   ],
+   "deadline": [
+    -93963733,
+    74133,
+    836702029
+   ]
+  },
+  {
+   "name": "random_275_fraction",
+   "class": "fraction",
+   "x": "0x42a253908eab0d40",
+   "x_value": "10075058427270.625",
+   "path": "fraction",
+   "days": 741235,
+   "secs": 80218,
+   "frac": 0,
+   "duration": [
+    10075058427270,
+    625000000
+   ],
+   "deadline": [
+    847987,
+    79454,
+    854775807
+   ]
+  },
+  {
+   "name": "random_276_fraction",
+   "class": "fraction",
+   "x": "0x431d6a2557804771",
+   "x_value": "2069870734741980.2",
+   "path": "fraction",
+   "days": 95644284,
+   "secs": 10552,
+   "frac": 999999999,
+   "duration": [
+    2069870734741980,
+    250000000
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_277_bits",
+   "class": "bits",
+   "x": "0x03d67291e87cdd12",
+   "x_value": "3.5990917749521624e-290",
+   "path": "zero",
+   "days": 633,
+   "secs": 27779,
+   "frac": 1003058670,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    633,
+    27779,
+    1003058670
+   ]
+  },
+  {
+   "name": "random_278_fraction",
+   "class": "fraction",
+   "x": "0x400016bfe2254d63",
+   "x_value": "2.0111081760057217",
+   "path": "fraction",
+   "days": -12173351,
+   "secs": 6696,
+   "frac": 999999999,
+   "duration": [
+    2,
+    11108176
+   ],
+   "deadline": [
+    -12173351,
+    6699,
+    11108175
+   ]
+  },
+  {
+   "name": "random_279_tie",
+   "class": "tie",
+   "x": "0x4099b28300000000",
+   "x_value": "1644.6279296875",
+   "path": "fraction",
+   "days": 737283,
+   "secs": 18239,
+   "frac": 1555831932,
+   "duration": [
+    1644,
+    627929688
+   ],
+   "deadline": [
+    737283,
+    19884,
+    183761620
+   ]
+  },
+  {
+   "name": "random_280_bits",
+   "class": "bits",
+   "x": "0x45230c5916936d6d",
+   "x_value": "1.1513951178729578e+25",
+   "path": "fallback",
+   "days": 95725540,
+   "secs": 4397,
+   "frac": 774988376,
+   "duration": [
+    18446744073709,
+    551615000
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_281_fraction",
+   "class": "fraction",
+   "x": "0x412753f9d0f95dc4",
+   "x_value": "764412.9081525137",
+   "path": "fraction",
+   "days": 95698207,
+   "secs": 5062,
+   "frac": 0,
+   "duration": [
+    764412,
+    908152514
+   ],
+   "deadline": [
+    95698215,
+    78274,
+    908152514
+   ]
+  },
+  {
+   "name": "random_282_fraction",
+   "class": "fraction",
+   "x": "0x41f38badaf942960",
+   "x_value": "5246737145.260101",
+   "path": "fraction",
+   "days": 95661111,
+   "secs": 20645,
+   "frac": 0,
+   "duration": [
+    5246737145,
+    260101318
+   ],
+   "deadline": [
+    95721837,
+    31390,
+    260101318
+   ]
+  },
+  {
+   "name": "random_283_bits",
+   "class": "bits",
+   "x": "0x4216cd915a34d702",
+   "x_value": "24484533901.20997",
+   "path": "fraction",
+   "days": -795,
+   "secs": 76124,
+   "frac": 0,
+   "duration": [
+    24484533901,
+    209968567
+   ],
+   "deadline": [
+    105957,
+    75360,
+    854775807
+   ]
+  },
+  {
+   "name": "random_284_tie",
+   "class": "tie",
+   "x": "0x40bb3b61c0000000",
+   "x_value": "6971.3818359375",
+   "path": "fraction",
+   "days": 31395219,
+   "secs": 13571,
+   "frac": 0,
+   "duration": [
+    6971,
+    381835938
+   ],
+   "deadline": [
+    31395219,
+    20542,
+    381835938
+   ]
+  },
+  {
+   "name": "random_285_fraction",
+   "class": "fraction",
+   "x": "0x41c30ca3b2ad1d27",
+   "x_value": "639190885.3524522",
+   "path": "fraction",
+   "days": 612,
+   "secs": 40493,
+   "frac": 0,
+   "duration": [
+    639190885,
+    352452159
+   ],
+   "deadline": [
+    8010,
+    44178,
+    352452159
+   ]
+  },
+  {
+   "name": "random_286_below_one",
+   "class": "below_one",
+   "x": "0x3fc8ff947f06528b",
+   "x_value": "0.19529968454721244",
+   "path": "below_one",
+   "days": -481,
+   "secs": 74219,
+   "frac": 1574023122,
+   "duration": [
+    0,
+    195299685
+   ],
+   "deadline": [
+    -481,
+    74219,
+    1769322807
+   ]
+  },
+  {
+   "name": "random_287_integral",
+   "class": "integral",
+   "x": "0x436deb97c2123077",
+   "x_value": "6.737449082536031e+16",
+   "path": "integral",
+   "days": -670,
+   "secs": 75482,
+   "frac": 300231712,
+   "duration": [
+    67374490825360312,
+    0
+   ],
+   "deadline": [
+    106082,
+    74719,
+    155007519
+   ]
+  },
+  {
+   "name": "random_288_tie",
+   "class": "tie",
+   "x": "0x41272f8911800000",
+   "x_value": "759748.5341796875",
+   "path": "fraction",
+   "days": 95729363,
+   "secs": 83207,
+   "frac": 999999999,
+   "duration": [
+    759748,
+    534179688
+   ],
+   "deadline": [
+    95729372,
+    65356,
+    534179687
+   ]
+  },
+  {
+   "name": "random_289_cap",
+   "class": "cap",
+   "x": "0x42012e0be826d29d",
+   "x_value": "9223372036.852839",
+   "path": "fraction",
+   "days": 62827911,
+   "secs": 5159,
+   "frac": 1369923662,
+   "duration": [
+    9223372036,
+    852838516
+   ],
+   "deadline": [
+    62934663,
+    4396,
+    222762178
+   ]
+  },
+  {
+   "name": "random_290_integral",
+   "class": "integral",
+   "x": "0x434884c37c45e252",
+   "x_value": "1.3802749158999204e+16",
+   "path": "integral",
+   "days": 95674124,
+   "secs": 77361,
+   "frac": 128615398,
+   "duration": [
+    13802749158999204,
+    0
+   ],
+   "deadline": [
+    95745399,
+    86399,
+    999999999
+   ]
+  },
+  {
+   "name": "random_291_fraction",
+   "class": "fraction",
+   "x": "0x42289bfbd12360af",
+   "x_value": "52848093329.688835",
+   "path": "fraction",
+   "days": 67772277,
+   "secs": 19319,
+   "frac": 1386929583,
+   "duration": [
+    52848093329,
+    688835144
+   ],
+   "deadline": [
+    67879029,
+    18556,
+    241705390
+   ]
+  },
+  {
+   "name": "random_292_bits",
+   "class": "bits",
+   "x": "0xf3be1510afa1a829",
+   "x_value": "-3.3653269311179304e+249",
+   "path": "fallback",
+   "days": -42364344,
+   "secs": 82474,
+   "frac": 92087111,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -42364344,
+    82474,
+    92087111
+   ]
+  },
+  {
+   "name": "random_293_below_one",
+   "class": "below_one",
+   "x": "0x3dcde0ac8ca5ff8d",
+   "x_value": "5.4347097639071757e-11",
+   "path": "zero",
+   "days": -59219907,
+   "secs": 31019,
+   "frac": 1029633653,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -59219907,
+    31019,
+    1029633653
+   ]
+  },
+  {
+   "name": "random_294_near_whole",
+   "class": "near_whole",
+   "x": "0x41246c23fffffff9",
+   "x_value": "669201.9999999992",
+   "path": "fraction",
+   "days": -15107399,
+   "secs": 9476,
+   "frac": 999999999,
+   "duration": [
+    669201,
+    999999999
+   ],
+   "deadline": [
+    -15107392,
+    73878,
+    999999998
+   ]
+  },
+  {
+   "name": "random_295_near_whole",
+   "class": "near_whole",
+   "x": "0x411b8773fffffff9",
+   "x_value": "451036.9999999996",
+   "path": "fraction",
+   "days": 12085902,
+   "secs": 50856,
+   "frac": 936261911,
+   "duration": [
+    451037,
+    0
+   ],
+   "deadline": [
+    12085907,
+    69893,
+    936261911
+   ]
+  },
+  {
+   "name": "random_296_decimal",
+   "class": "decimal",
+   "x": "0x40e512b800000000",
+   "x_value": "43157.75",
+   "path": "fraction",
+   "days": 95733659,
+   "secs": 60784,
+   "frac": 0,
+   "duration": [
+    43157,
+    750000000
+   ],
+   "deadline": [
+    95733660,
+    17541,
+    750000000
+   ]
+  },
+  {
+   "name": "random_297_tie",
+   "class": "tie",
+   "x": "0x40fe84b4f4000000",
+   "x_value": "125003.3095703125",
+   "path": "fraction",
+   "days": 736064,
+   "secs": 27933,
+   "frac": 0,
+   "duration": [
+    125003,
+    309570312
+   ],
+   "deadline": [
+    736065,
+    66536,
+    309570312
+   ]
+  },
+  {
+   "name": "random_298_fraction",
+   "class": "fraction",
+   "x": "0x427d61a1955a5016",
+   "x_value": "2019072497061.0054",
+   "path": "fraction",
+   "days": 742610,
+   "secs": 55799,
+   "frac": 1219784762,
+   "duration": [
+    2019072497061,
+    5371094
+   ],
+   "deadline": [
+    849362,
+    55036,
+    74560569
+   ]
+  },
+  {
+   "name": "random_299_fraction",
+   "class": "fraction",
+   "x": "0x40c1e28837039e7f",
+   "x_value": "9157.06417889823",
+   "path": "fraction",
+   "days": 742645,
+   "secs": 34472,
+   "frac": 0,
+   "duration": [
+    9157,
+    64178898
+   ],
+   "deadline": [
+    742645,
+    43629,
+    64178898
+   ]
+  },
+  {
+   "name": "random_300_integral",
+   "class": "integral",
+   "x": "0x43cba3963104a726",
+   "x_value": "3.9832011950070364e+18",
+   "path": "integral",
+   "days": 737601,
+   "secs": 22345,
+   "frac": 999999999,
+   "duration": [
+    3983201195007036416,
+    0
+   ],
+   "deadline": [
+    844353,
+    21582,
+    854775806
+   ]
+  },
+  {
+   "name": "random_301_decimal",
+   "class": "decimal",
+   "x": "0x40f683589e59f2bb",
+   "x_value": "92213.53866",
+   "path": "fraction",
+   "days": 95656582,
+   "secs": 2519,
+   "frac": 1498901629,
+   "duration": [
+    92213,
+    538660000
+   ],
+   "deadline": [
+    95656583,
+    8333,
+    37561629
+   ]
+  },
+  {
+   "name": "random_302_fraction",
+   "class": "fraction",
+   "x": "0x41f5597a9694f09c",
+   "x_value": "5730969961.308743",
+   "path": "fraction",
+   "days": -808,
+   "secs": 17833,
+   "frac": 0,
+   "duration": [
+    5730969961,
+    308742523
+   ],
+   "deadline": [
+    65522,
+    75794,
+    308742523
+   ]
+  },
+  {
+   "name": "random_303_bits",
+   "class": "bits",
+   "x": "0x8836a0ff77fe5f69",
+   "x_value": "-4.2833867870531404e-269",
+   "path": "fallback",
+   "days": 95688485,
+   "secs": 52504,
+   "frac": 353903996,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    95688485,
+    52504,
+    353903996
+   ]
+  },
+  {
+   "name": "random_304_near_whole",
+   "class": "near_whole",
+   "x": "0x412f4e31fffffffb",
+   "x_value": "1025816.9999999994",
+   "path": "fraction",
+   "days": 83391205,
+   "secs": 15359,
+   "frac": 1435519475,
+   "duration": [
+    1025816,
+    999999999
+   ],
+   "deadline": [
+    83391217,
+    4376,
+    435519474
+   ]
+  },
+  {
+   "name": "random_305_fraction",
+   "class": "fraction",
+   "x": "0x41150c4dfb42143d",
+   "x_value": "344851.4953692591",
+   "path": "fraction",
+   "days": -987,
+   "secs": 43190,
+   "frac": 714153613,
+   "duration": [
+    344851,
+    495369259
+   ],
+   "deadline": [
+    -983,
+    42442,
+    209522872
+   ]
+  },
+  {
+   "name": "random_306_decimal",
+   "class": "decimal",
+   "x": "0x412dd222ea3a5e20",
+   "x_value": "977169.45747656",
+   "path": "fraction",
+   "days": -471,
+   "secs": 32579,
+   "frac": 1335847633,
+   "duration": [
+    977169,
+    457476560
+   ],
+   "deadline": [
+    -460,
+    59348,
+    793324193
+   ]
+  },
+  {
+   "name": "random_307_bits",
+   "class": "bits",
+   "x": "0xb31dd32edb639dcd",
+   "x_value": "-1.812509944029644e-62",
+   "path": "fallback",
+   "days": -17875097,
+   "secs": 76504,
+   "frac": 999999999,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -17875097,
+    76504,
+    999999999
+   ]
+  },
+  {
+   "name": "random_308_bits",
+   "class": "bits",
+   "x": "0xecf92e3c511ba69f",
+   "x_value": "-8.680467296186806e+216",
+   "path": "fallback",
+   "days": 740328,
+   "secs": 16123,
+   "frac": 0,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    740328,
+    16123,
+    0
+   ]
+  },
+  {
+   "name": "random_309_near_whole",
+   "class": "near_whole",
+   "x": "0x40ef3b1fffffffa6",
+   "x_value": "63960.999999999345",
+   "path": "fraction",
+   "days": 741199,
+   "secs": 18019,
+   "frac": 999999999,
+   "duration": [
+    63960,
+    999999999
+   ],
+   "deadline": [
+    741199,
+    81980,
+    999999998
+   ]
+  },
+  {
+   "name": "random_310_bits",
+   "class": "bits",
+   "x": "0x20363824896340ba",
+   "x_value": "1.6571916618622694e-153",
+   "path": "zero",
+   "days": -585,
+   "secs": 49363,
+   "frac": 0,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    -585,
+    49363,
+    0
+   ]
+  },
+  {
+   "name": "random_311_tie",
+   "class": "tie",
+   "x": "0x41610eed1bc80000",
+   "x_value": "8943464.868164062",
+   "path": "fraction",
+   "days": 6,
+   "secs": 27938,
+   "frac": 445800382,
+   "duration": [
+    8943464,
+    868164062
+   ],
+   "deadline": [
+    109,
+    72203,
+    313964444
+   ]
+  },
+  {
+   "name": "random_312_near_whole",
+   "class": "near_whole",
+   "x": "0x41257847fffffff9",
+   "x_value": "703523.9999999992",
+   "path": "fraction",
+   "days": 295,
+   "secs": 35099,
+   "frac": 1681390050,
+   "duration": [
+    703523,
+    999999999
+   ],
+   "deadline": [
+    303,
+    47423,
+    681390049
+   ]
+  },
+  {
+   "name": "random_313_tie",
+   "class": "tie",
+   "x": "0x40cd533f60000000",
+   "x_value": "15014.4951171875",
+   "path": "fraction",
+   "days": -58969210,
+   "secs": 47588,
+   "frac": 999999999,
+   "duration": [
+    15014,
+    495117188
+   ],
+   "deadline": [
+    -58969210,
+    62603,
+    495117187
+   ]
+  },
+  {
+   "name": "random_314_tie",
+   "class": "tie",
+   "x": "0x419c72b3aed50000",
+   "x_value": "119319787.70800781",
+   "path": "fraction",
+   "days": 95642015,
+   "secs": 34079,
+   "frac": 1640358849,
+   "duration": [
+    119319787,
+    708007812
+   ],
+   "deadline": [
+    95643396,
+    35467,
+    348366661
+   ]
+  },
+  {
+   "name": "random_315_fraction",
+   "class": "fraction",
+   "x": "0x409163814db4a9cf",
+   "x_value": "1112.8762729862826",
+   "path": "fraction",
+   "days": -858,
+   "secs": 35339,
+   "frac": 1402311989,
+   "duration": [
+    1112,
+    876272986
+   ],
+   "deadline": [
+    -858,
+    36452,
+    278584975
+   ]
+  },
+  {
+   "name": "random_316_decimal",
+   "class": "decimal",
+   "x": "0x4127419e75a69ecc",
+   "x_value": "762063.229786837",
+   "path": "fraction",
+   "days": -935,
+   "secs": 66100,
+   "frac": 0,
+   "duration": [
+    762063,
+    229786837
+   ],
+   "deadline": [
+    -926,
+    50563,
+    229786837
+   ]
+  },
+  {
+   "name": "random_317_fraction",
+   "class": "fraction",
+   "x": "0x40790086a77fe520",
+   "x_value": "400.0328745838069",
+   "path": "fraction",
+   "days": 33975259,
+   "secs": 47399,
+   "frac": 1224322287,
+   "duration": [
+    400,
+    32874584
+   ],
+   "deadline": [
+    33975259,
+    47799,
+    257196871
+   ]
+  },
+  {
+   "name": "random_318_near_whole",
+   "class": "near_whole",
+   "x": "0x411658dbffffffef",
+   "x_value": "366134.999999999",
+   "path": "fraction",
+   "days": -783,
+   "secs": 55576,
+   "frac": 999999999,
+   "duration": [
+    366134,
+    999999999
+   ],
+   "deadline": [
+    -779,
+    76111,
+    999999998
+   ]
+  },
+  {
+   "name": "random_319_below_one",
+   "class": "below_one",
+   "x": "0x3f2cfc4d6a331cf6",
+   "x_value": "0.00022114224439049424",
+   "path": "below_one",
+   "days": -25914852,
+   "secs": 59945,
+   "frac": 0,
+   "duration": [
+    0,
+    221142
+   ],
+   "deadline": [
+    -25914852,
+    59945,
+    221142
+   ]
+  },
+  {
+   "name": "random_320_below_one",
+   "class": "below_one",
+   "x": "0x3e7374ddecabea3f",
+   "x_value": "7.248115278447444e-08",
+   "path": "below_one",
+   "days": 95638181,
+   "secs": 47074,
+   "frac": 999999999,
+   "duration": [
+    0,
+    72
+   ],
+   "deadline": [
+    95638181,
+    47075,
+    71
+   ]
+  },
+  {
+   "name": "random_321_near_whole",
+   "class": "near_whole",
+   "x": "0x4126e6f7ffffffff",
+   "x_value": "750459.9999999999",
+   "path": "fraction",
+   "days": 742217,
+   "secs": 75943,
+   "frac": 999999999,
+   "duration": [
+    750460,
+    0
+   ],
+   "deadline": [
+    742226,
+    48803,
+    999999999
+   ]
+  },
+  {
+   "name": "random_322_fraction",
+   "class": "fraction",
+   "x": "0x4004827f371e4f93",
+   "x_value": "2.5637192064404615",
+   "path": "fraction",
+   "days": -627,
+   "secs": 79172,
+   "frac": 961487322,
+   "duration": [
+    2,
+    563719206
+   ],
+   "deadline": [
+    -627,
+    79175,
+    525206528
+   ]
+  },
+  {
+   "name": "random_323_fraction",
+   "class": "fraction",
+   "x": "0x412565d0efabffb3",
+   "x_value": "701160.4681091219",
+   "path": "fraction",
+   "days": 738011,
+   "secs": 67155,
+   "frac": 0,
+   "duration": [
+    701160,
+    468109122
+   ],
+   "deadline": [
+    738019,
+    77115,
+    468109122
+   ]
+  },
+  {
+   "name": "random_324_decimal",
+   "class": "decimal",
+   "x": "0x412ca3b136f0068e",
+   "x_value": "938456.6073",
+   "path": "fraction",
+   "days": 738995,
+   "secs": 21239,
+   "frac": 1274235322,
+   "duration": [
+    938456,
+    607300000
+   ],
+   "deadline": [
+    739006,
+    9295,
+    881535322
+   ]
+  },
+  {
+   "name": "random_325_decimal",
+   "class": "decimal",
+   "x": "0x412d72c4f89a0275",
+   "x_value": "964962.48555",
+   "path": "fraction",
+   "days": 92563442,
+   "secs": 40259,
+   "frac": 1630139882,
+   "duration": [
+    964962,
+    485550000
+   ],
+   "deadline": [
+    92563453,
+    54822,
+    115689882
+   ]
+  },
+  {
+   "name": "random_326_bits",
+   "class": "bits",
+   "x": "0xc2cde03809af0bb0",
+   "x_value": "-65697700077079.375",
+   "path": "fallback",
+   "days": 467,
+   "secs": 14879,
+   "frac": 1717490122,
+   "duration": [
+    0,
+    0
+   ],
+   "deadline": [
+    467,
+    14879,
+    1717490122
+   ]
+  },
+  {
+   "name": "random_327_near_whole",
+   "class": "near_whole",
+   "x": "0x412c45b5fffffffd",
+   "x_value": "926426.9999999997",
+   "path": "fraction",
+   "days": 95701673,
+   "secs": 35986,
+   "frac": 63795587,
+   "duration": [
+    926427,
+    0
+   ],
+   "deadline": [
+    95701684,
+    12013,
+    63795587
+   ]
+  },
+  {
+   "name": "random_328_decimal",
+   "class": "decimal",
+   "x": "0x4124596733333333",
+   "x_value": "666803.6",
+   "path": "fraction",
+   "days": -40873777,
+   "secs": 63969,
+   "frac": 999999999,
+   "duration": [
+    666803,
+    600000000
+   ],
+   "deadline": [
+    -40873769,
+    39573,
+    599999999
+   ]
+  },
+  {
+   "name": "random_329_tie",
+   "class": "tie",
+   "x": "0x41e45642aa30e800",
+   "x_value": "2729579857.5283203",
+   "path": "fraction",
+   "days": 95671450,
+   "secs": 21329,
+   "frac": 0,
+   "duration": [
+    2729579857,
+    528320312
+   ],
+   "deadline": [
+    95703042,
+    52386,
+    528320312
+   ]
+  }
+ ]
+}

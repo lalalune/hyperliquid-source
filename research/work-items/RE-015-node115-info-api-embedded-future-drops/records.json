@@ -1,0 +1,169 @@
+{
+ "work_item": "RE-015-node115-info-api-embedded-future-drops",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "-p",
+  "mybin",
+  "--bin",
+  "mybin",
+  "--release",
+  "--offline",
+  "--locked",
+  "--",
+  "-C",
+  "save-temps"
+ ],
+ "bodies_sha256": "c3d9ad6f05473385d1c453653a2641385f8c1f4e076d292051ba03944b14b378",
+ "sources": {
+  "research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/harness/Cargo.lock": "f3ca0c4a8d17b23f429e3407f683c5d8125c4d8290f810db0820bd24a0232849",
+  "research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/harness/Cargo.toml": "c5189b189f1cf78a612c491ff1ddbeae61230d5d214397fa11dbaf835cd7e902",
+  "research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+  "research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/harness/mybin/src/main.rs": "1f4bef1565c98ce8f58a05910a6662d4eb9b6c547bb26d08fdc70b0fc001b243",
+  "research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/harness/mylib/Cargo.toml": "f25d02070deede8bb412a80d8b4ba0d845a555e7189a0d9ab03f71043c96e32d",
+  "research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/harness/mylib/src/lib.rs": "839ef7e93ba1b81278e0c64e11ce1606241421b99bb8bf76a3b0d232085aea59",
+  "research/work-items/RE-015-node115-info-api-identity-batch-5/harness/Cargo.lock": "88374580d1c16f593bc8e0551a1c63d4bfa7aaa913b97708ef08428f7d5b4e23",
+  "research/work-items/RE-015-node115-info-api-identity-batch-5/harness/Cargo.toml": "80d6a91a66ed05eb506e27d9643c033da43a390c0fe48b7bbd91cf87c38bdcd0",
+  "research/work-items/RE-015-node115-info-api-identity-batch-5/harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+  "research/work-items/RE-015-node115-info-api-identity-batch-5/harness/mybin/src/main.rs": "793550e510ee6b9438c95ab506b0ae1b6543e4c3dbad0a67cc1d3a0377d786f4",
+  "research/work-items/RE-015-node115-info-api-identity-batch-5/harness/myinner/Cargo.toml": "5cacbbddc8fa865658a2c438907e87b6d618f89e1f6f9eac25bc1ce104bfa3c2",
+  "research/work-items/RE-015-node115-info-api-identity-batch-5/harness/myinner/src/lib.rs": "a8d17850c005d573d227d46b3d9941b4176636da56f8a95e5213d9d3100dc568",
+  "research/work-items/RE-015-node115-info-api-identity-batch-5/harness/mylib/Cargo.toml": "ac510870842d08dd3e6de294b7c083274f4ced5232ec0f5803e0518210b8c6be",
+  "research/work-items/RE-015-node115-info-api-identity-batch-5/harness/mylib/src/lib.rs": "9a8652f46116f7027beb80886272c79730a31b2fc5fd46cd686fdc9a418e2228"
+ },
+ "records": [
+  {
+   "id": "node115-info-api-i3921-drop-29ea1e0",
+   "start": 43950560,
+   "end": 43950881,
+   "harness": "batch5",
+   "symbol": "_ZN4core3ptr72drop_in_place$LT$mylib..Outer..combined..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+   "source_offset": 0,
+   "target_sha256": "a0e85e7dd9aa74f0ea5b30d0ea667d825fd03fb5aff4320548a48e1877c37781",
+   "source_body_sha256": "bdccda685ed316e85e07c7f79433fe627383cf019bb16f4476e6b1d73750cb5a",
+   "relocations": [
+    {
+     "offset": 91,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 100,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 239,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 247,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 294,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 303,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 317,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    "_rjem_sdallocx",
+    "_ZN4core3ptr34drop_in_place$LT$myinner..Body$GT$",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr34drop_in_place$LT$myinner..Body$GT$",
+    "_Unwind_Resume"
+   ],
+   "comparison": {
+    "bytes": 321,
+    "raw_equal_bytes": 293,
+    "relocation_bytes": 32,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-drop-29f1dc0",
+   "start": 43982272,
+   "end": 43982442,
+   "harness": "wave2",
+   "symbol": "_ZN4core3ptr94drop_in_place$LT$mylib..AbciStateInfoHandler..wa_str24_r128e2..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+   "source_offset": 321,
+   "target_sha256": "8af6f4bda2445435d50231f68e4d1d4fc65437f0830b34157b1edb341812e9c0",
+   "source_body_sha256": "c529a0ca197445645157209c7f7393fe72c102dec069fc984af3a9d516fbfa27",
+   "relocations": [
+    {
+     "offset": 82,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 107,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 158,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 166,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_Unwind_Resume"
+   ],
+   "comparison": {
+    "bytes": 170,
+    "raw_equal_bytes": 154,
+    "relocation_bytes": 16,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+[package]
+name = "info_api_identity_handlers"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "info_api_identity_handlers"
+path = "src/main.rs"
+
+[dependencies]
+info_api_identity_model = { path = "../model" }
+tikv-jemallocator = "=0.6.0"

@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3913-fees-rmp-serializers-wave2",
+  "issue": "#3913",
+  "component": "fees",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=fees_rmp_w2",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=true",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "forbid_unsafe_code": true,
+  "double_build_deterministic": true,
+  "unique_compiled_shapes": 3,
+  "window_count": 8,
+  "total_bytes": 2306,
+  "raw_equal_bytes": 2213,
+  "raw_equal_pct": 95.97,
+  "total_relocations": 24,
+  "total_masked_bytes": 96,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "b2acc593f205e699e3eebd1385269c0ba90d06b62f8d7b96e9b28a68fbdb7e01",
+  "records": [
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-282e080",
+      "label": "FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU1, Vec writer, 289 B)",
+      "component": "fees",
+      "target": "node115",
+      "start": 42131584,
+      "end": 42131873,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms",
+      "symbol": "ser_fees_daily_vlms_289",
+      "target_body_sha256": "94ea7cd312886b77b57a3b0ae6f08622060bd228b315b2b83ca98324744e0234",
+      "source_offset": 0,
+      "source_body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 289,
+        "body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-44f5e80",
+      "label": "FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU2, Vec writer, 289 B)",
+      "component": "fees",
+      "target": "node115",
+      "start": 72310400,
+      "end": 72310689,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms",
+      "symbol": "ser_fees_daily_vlms_289",
+      "target_body_sha256": "83e5739cbb20cdc680f128ca09653502bd423e067db4a501e8364c1818af4ee1",
+      "source_offset": 0,
+      "source_body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 289,
+        "body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-5b6ad90",
+      "label": "FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU3, Vec writer, 289 B)",
+      "component": "fees",
+      "target": "node115",
+      "start": 95858064,
+      "end": 95858353,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms",
+      "symbol": "ser_fees_daily_vlms_289",
+      "target_body_sha256": "e85459925f6c76c4bfcf315f3b1233229c709f594071819b0c13e3a45ae9ae4c",
+      "source_offset": 0,
+      "source_body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 289,
+        "body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-282ec90",
+      "label": "FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU1, BufWriter, 289 B)",
+      "component": "fees",
+      "target": "node115",
+      "start": 42134672,
+      "end": 42134961,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms_buf",
+      "symbol": "ser_fees_daily_vlms_1b_289",
+      "target_body_sha256": "ac067ff8304f0c576e3cbe1866f22d01004dd42f6c6b3fd4619c216fc71a27f0",
+      "source_offset": 289,
+      "source_body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 289,
+        "length": 289,
+        "body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-44f8850",
+      "label": "FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU2, BufWriter, 289 B)",
+      "component": "fees",
+      "target": "node115",
+      "start": 72321104,
+      "end": 72321393,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms_buf",
+      "symbol": "ser_fees_daily_vlms_1b_289",
+      "target_body_sha256": "aab7ebef9adb58e57f3e66ed98415e6fa7062ac49bb0161d907e60cf173a8b3d",
+      "source_offset": 289,
+      "source_body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 289,
+        "length": 289,
+        "body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-5b68f20",
+      "label": "FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU3, BufWriter, 289 B)",
+      "component": "fees",
+      "target": "node115",
+      "start": 95850272,
+      "end": 95850561,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms_buf",
+      "symbol": "ser_fees_daily_vlms_1b_289",
+      "target_body_sha256": "7da6efb21182a528426a757afa2f48f40ad88345ffa45b3bfb54ea28e73888ab",
+      "source_offset": 289,
+      "source_body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 289,
+        "length": 289,
+        "body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-3d35c40",
+      "label": "FeeTracker::collected_builder_fees L1Map serializer (CGU2, 286 B)",
+      "component": "fees",
+      "target": "node115",
+      "start": 64183360,
+      "end": 64183646,
+      "size": 286,
+      "family": "fees_l1map_collected_builder_fees",
+      "symbol": "ser_fees_builder_fees_286",
+      "target_body_sha256": "e3a1f5a11d8d8872b0b71f7d916394a6fe9a3b00abdcd1362bd9b509145b4e02",
+      "source_offset": 578,
+      "source_body_sha256": "76ccc2d03f55ae732d4212574737fc3ce13d29e2c6d114ec41fe44faff01adcc",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 578,
+        "length": 286,
+        "body_sha256": "76ccc2d03f55ae732d4212574737fc3ce13d29e2c6d114ec41fe44faff01adcc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 276,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-56744b0",
+      "label": "FeeTracker::collected_builder_fees L1Map serializer (CGU3, 286 B)",
+      "component": "fees",
+      "target": "node115",
+      "start": 90653872,
+      "end": 90654158,
+      "size": 286,
+      "family": "fees_l1map_collected_builder_fees",
+      "symbol": "ser_fees_builder_fees_286",
+      "target_body_sha256": "b0921796c984117fb4525aa73fbe67f9b81a0c088278e9af000111b3b47d34d1",
+      "source_offset": 578,
+      "source_body_sha256": "76ccc2d03f55ae732d4212574737fc3ce13d29e2c6d114ec41fe44faff01adcc",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 578,
+        "length": 286,
+        "body_sha256": "76ccc2d03f55ae732d4212574737fc3ce13d29e2c6d114ec41fe44faff01adcc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 275,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

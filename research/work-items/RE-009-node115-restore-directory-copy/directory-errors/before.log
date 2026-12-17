@@ -1,0 +1,21 @@
+
+running 1 test
+directory_errors_identify_the_failed_directory_in_copy_order --- FAILED
+
+failures:
+
+---- directory_errors_identify_the_failed_directory_in_copy_order stdout ----
+
+thread 'directory_errors_identify_the_failed_directory_in_copy_order' (135461) panicked at tests/directory_errors.rs:26:5:
+assertion `left == right` failed
+  left: ["File exists (os error 17)", "File exists (os error 17)"]
+ right: ["ensure_dirs <root>/blocked home: File exists (os error 17)", "ensure_dirs <root>/blocked home: File exists (os error 17)"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    directory_errors_identify_the_failed_directory_in_copy_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test directory_errors`

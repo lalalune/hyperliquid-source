@@ -1,0 +1,99 @@
+b8cd80bb81f82a8a8ddd4bb9a23e6ea929b11457 --lib repeat
+running 8 tests
+test crit_msg::repeat_tests::ignored_short_hit_restores_count_and_rearms_only_short ... ok
+test crit_msg::repeat_tests::suppressed_count_saturates_before_draining ... ok
+test repeat_throttle::tests::earlier_readings_saturate_and_the_next_short_tick_drains ... ok
+test repeat_throttle::tests::effective_flag_and_location_partition_the_table ... ok
+test file_value::tests::tracked_value_survives_repeated_reports ... ok
+test crit_msg::repeat_tests::only_an_unmatched_production_long_hit_can_poll ... ok
+test production::tests::client_runs_without_polling_and_checks_repeat_only_when_ready ... ok
+test repeat_throttle::tests::primary_skips_short_and_preserves_suppressed_count ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 60 filtered out; finished in 0.01s
+
+tests only --test crit_msg_repeat (101)
+error[E0599]: no method named `record_with_ignore` found for struct `RepeatThrottle` in the current scope
+  --> tests/crit_msg_repeat.rs:42:15
+   |
+42 |         table.record_with_ignore(SITE, true, true, &deadline, || unreachable!()),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `RepeatThrottle`
+
+error[E0599]: no method named `record_with_ignore` found for struct `RepeatThrottle` in the current scope
+  --> tests/crit_msg_repeat.rs:46:15
+   |
+46 |         table.record_with_ignore(SITE, false, true, &later, || true),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `RepeatThrottle`
+
+error[E0599]: no method named `record_with_ignore` found for struct `RepeatThrottle` in the current scope
+  --> tests/crit_msg_repeat.rs:59:15
+   |
+59 |         table.record_with_ignore(
+   |         ------^^^^^^^^^^^^^^^^^^ method not found in `RepeatThrottle`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-base` (test "crit_msg_repeat") due to 3 previous errors
+effective flag replaced by second (101)
+running 3 tests
+test ignored_long_hit_preserves_both_short_deadline_and_pending_count ... ok
+test ignored_short_drain_returns_to_the_effective_key ... FAILED
+test long_gate_skips_short_gate_and_preserves_pending_repeats ... ok
+
+failures:
+
+---- ignored_short_drain_returns_to_the_effective_key stdout ----
+
+thread 'ignored_short_drain_returns_to_the_effective_key' (217279) panicked at tests/crit_msg_repeat.rs:40:5:
+assertion `left == right` failed
+  left: Primary
+ right: Drain(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ignored_short_drain_returns_to_the_effective_key
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test crit_msg_repeat`
+matcher replaced by constant false (101)
+running 3 tests
+test ignored_short_drain_returns_to_the_effective_key ... FAILED
+test ignored_long_hit_preserves_both_short_deadline_and_pending_count ... FAILED
+test long_gate_skips_short_gate_and_preserves_pending_repeats ... ok
+
+failures:
+
+---- ignored_short_drain_returns_to_the_effective_key stdout ----
+
+thread 'ignored_short_drain_returns_to_the_effective_key' (217623) panicked at tests/crit_msg_repeat.rs:45:5:
+assertion `left == right` failed
+  left: Drain(1)
+ right: Ignored
+
+---- ignored_long_hit_preserves_both_short_deadline_and_pending_count stdout ----
+
+thread 'ignored_long_hit_preserves_both_short_deadline_and_pending_count' (217622) panicked at tests/crit_msg_repeat.rs:70:5:
+assertion `left == right` failed
+  left: Proceed
+ right: Ignored
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ignored_long_hit_preserves_both_short_deadline_and_pending_count
+    ignored_short_drain_returns_to_the_effective_key
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test crit_msg_repeat`
+probe before import
+error[E0432]: unresolved import `crate::crit_msg`
+ --> work/keyed-ignore/body.rs:3:12
+  |
+3 | use crate::crit_msg::{RepeatDecision as Decision, RepeatState};
+  |            ^^^^^^^^ could not find `crit_msg` in the crate root
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.
+original probe exit 1

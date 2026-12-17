@@ -1,0 +1,82 @@
+   Compiling info-api v0.1.0 (/home/user/project/src/info-api)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.79s
+     Running unittests src/lib.rs (work/info-vault/debug/deps/info_api-0ed9e4e3aef88ba5)
+
+running 19 tests
+test position::asset::tests::position_scan_order ... ok
+test position::descriptor::tests::empty_ring_skips_storage_and_asset_resolution ... ok
+test position::caller::tests::bypass_and_early_boundaries ... ok
+test position::margin::tests::exact_unsigned_key_and_deduction ... ok
+test position::store::tests::unsigned_separator_and_rightmost_child ... ok
+test response::spot_meta::tests::writes_supplied_markets_and_tokens_with_native_wire_types ... ok
+test response::staking_tests::preserves_wire_types_and_order ... ok
+test response::vault_summaries::tests::builder_copies_fields_and_scales_equity ... ok
+test response::staking_tests::rounds_before_normalizing ... ok
+test response::vault_summaries::tests::creation_cutoff_saturates_at_zero ... ok
+test response::vault_summaries::tests::empty_vector_is_an_empty_array ... ok
+test response::vault_summaries::tests::equal_vault_count_keeps_stale_records ... ok
+test response::vault_summaries::tests::escapes_names_like_the_native_string_writer ... ok
+test response::vault_summaries::tests::leader_filter_ignores_creation_time ... ok
+test response::vault_summaries::tests::keeps_leading_zero_nibbles ... ok
+test response::vault_summaries::tests::leaderless_filter_keeps_records_at_or_after_the_cutoff ... ok
+test response::vault_summaries::tests::relationship_variants_and_sorted_children ... ok
+test response::vault_summaries::tests::writes_one_record_with_native_order_and_types ... ok
+test response::vault_summaries::tests::separates_records_and_trims_amounts ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/handler_and_variants.rs (work/info-vault/debug/deps/handler_and_variants-9137554f9d759f81)
+
+running 6 tests
+test adversarial_localhost_gate_json_errors_and_elapsed_sanitization ... ok
+test approved_builders_requires_a_top_level_address_before_lookup ... ok
+test approved_builders_reads_only_the_requested_owner_in_key_order ... ok
+test max_market_order_ntls_preserves_pair_order_and_amount_strings ... ok
+test state_backed_info_responses_match_expected_wire_shapes ... ok
+test all_55_info_request_variants_dispatch_cleanly_with_guard_balance ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/info-vault/debug/deps/integration-c60f99bfc73a6c0f)
+
+running 7 tests
+test position_boundary_overflow_and_request_corruption_cases ... ok
+test position_projection_and_replica_response_json_integration ... ok
+test projected_position_values_match_the_documented_account_example ... ok
+test all_55_info_request_variants_round_trip_and_match_field_counts ... ok
+test projection_observes_integer_division_flat_rows_and_signed_word_boundaries ... ok
+test router_timing_localhost_future_and_snapshot_guard_invariants ... ok
+test request_parser_uses_strict_scanner_and_error_position ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_state.rs (work/info-vault/debug/deps/spot_state-0300132452b61d9a)
+
+running 3 tests
+test a_writer_failure_preserves_only_the_written_prefix ... ok
+test preserve_field_sequence_portfolio_presence_empty_maps_and_escaping ... ok
+test empty_standard_and_documented_balances ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_summaries.rs (work/info-vault/debug/deps/vault_summaries-00aa6bd8a23c217d)
+
+running 7 tests
+test builder_matches_the_emulated_cache_builder ... ok
+test record_keys_follow_the_native_writer_order ... ok
+test cutoff_matches_the_emulated_handler_window ... ok
+test parent_children_follow_the_btree_walk_order ... ok
+test selection_matches_the_emulated_cache_read ... ok
+test request_tag_and_variant_index_match_the_deserializer ... ok
+test relationship_tags_match_the_variant_records ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests info_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking info-api v0.1.0 (/home/user/project/src/info-api)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.72s

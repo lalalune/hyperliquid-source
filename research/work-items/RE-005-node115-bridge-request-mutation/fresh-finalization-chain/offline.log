@@ -1,0 +1,442 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7
+readelf -v
+rustc +1.95.0 -Vv
+GNU readelf (GNU Binutils for Ubuntu) 2.42 rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+readelf -WS artifacts/node/115/hl-node
+['[15]', '.text', 'PROGBITS', '0000000001419300', '1418300', '4fd7700', '00', 'AX', '0', '0', '256']
+readelf -wf artifacts/node/115/hl-node
+pc=0000000002c02dd0..0000000002c03083
+pc=00000000044d7b10..00000000044d7f07
+pc=0000000003f0eb10..0000000003f0ed7a
+pc=000000000368c5b0..000000000368d379
+readelf -Wr artifacts/node/115/hl-node
+00000000064e7a68  0000000000000008 R_X86_64_RELATIVE                         44d7b10
+00000000064e6478  0000000000000008 R_X86_64_RELATIVE                         36ca5b0
+00000000064e6ad0  0000000000000008 R_X86_64_RELATIVE                         3fbb2a0
+0x2c02dea 48b8cccccccccccccc0c movabs rax, 0xccccccccccccccc movabs rax, 0xccccccccccccccc
+0x2c02df7 0f83a1010000 jae 0x2c02f9e jae 0x2c02f9e
+0x2c02e11 418b4668 mov eax, dword ptr [r14 + 0x68] mov eax, dword ptr [r14 + 0x68]
+0x2c02e15 89842408010000 mov dword ptr [rsp + 0x108], eax mov dword ptr [rsp + 0x108], eax
+0x2c02e1c 498b4660 mov rax, qword ptr [r14 + 0x60] mov rax, qword ptr [r14 + 0x60]
+0x2c02e20 4889842400010000 mov qword ptr [rsp + 0x100], rax mov qword ptr [rsp + 0x100], rax
+0x2c02e2d 4c8d8c2400010000 lea r9, [rsp + 0x100] lea r9, [rsp + 0x100]
+0x2c02e38 ff152a4c8e03 call qword ptr [rip + 0x38e4c2a] slot 0x64e7a68
+0x44d7b43 48b8cccccccccccccc0c movabs rax, 0xccccccccccccccc movabs rax, 0xccccccccccccccc
+0x44d7b50 0f8359010000 jae 0x44d7caf jae 0x44d7caf
+0x44d7b5c 4c894c2458 mov qword ptr [rsp + 0x58], r9 mov qword ptr [rsp + 0x58], r9
+0x44d7b76 ff15fce80002 call qword ptr [rip + 0x200e8fc] slot 0x64e6478
+0x44d7d90 66c7039400 mov word ptr [rbx], 0x94 mov word ptr [rbx], 0x94
+0x44d7df5 e8166da3ff call 0x3f0eb10 call 0x3f0eb10
+0x3f0eb42 e869da77ff call 0x368c5b0 call 0x368c5b0
+0x44d7dff 0f85f4000000 jne 0x44d7ef9 jne 0x44d7ef9
+0x44d7e54 e877211bff call 0x3689fd0 call 0x3689fd0
+0x44d7ea4 e8071a1bff call 0x36898b0 call 0x36898b0
+0x44d7ed8 488b4c2458 mov rcx, qword ptr [rsp + 0x58] mov rcx, qword ptr [rsp + 0x58]
+0x44d7edd e8de8b80ff call 0x3ce0ac0 call 0x3ce0ac0
+0x44d7eef 0f114303 movups xmmword ptr [rbx + 3], xmm0 movups xmmword ptr [rbx + 3], xmm0
+0x44d7ef3 c6430201 mov byte ptr [rbx + 2], 1 mov byte ptr [rbx + 2], 1
+0x44d7ef9 c6430200 mov byte ptr [rbx + 2], 0 mov byte ptr [rbx + 2], 0
+0x44d7efd 66c703a201 mov word ptr [rbx], 0x1a2 mov word ptr [rbx], 0x1a2
+0x2c02e5c 81f9a2010000 cmp ecx, 0x1a2 cmp ecx, 0x1a2
+0x2c02e62 0f8541010000 jne 0x2c02fa9 jne 0x2c02fa9
+0x2c02e68 3c01 cmp al, 1 cmp al, 1
+0x2c02e6a 0f8527010000 jne 0x2c02f97 jne 0x2c02f97
+0x2c02e78 0f84a4010000 je 0x2c03022 je 0x2c03022
+0x2c02f91 ff15393b8e03 call qword ptr [rip + 0x38e3b39] slot 0x64e6ad0
+30 instruction mutations rejected
+python3 -B research/work-items/RE-005-node115-bridge-request-mutation/finalized-vote-decision/verify.py
+target artifacts/node/115/hl-node: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7, numpy 2.3.5, python 3.12.3
+FDE ranges: 10; anchors: 171/171; RIP targets: 6; Locations: 3
+  Location 0x6468b38: l1/src/raw_signature_tracker.rs:231:9
+  Location 0x6487748: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs:204:1
+  Location 0x6487a00: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/filter.rs:243:17
+  slot 0x64e6478: RELATIVE 0x36ca5b0
+  slot 0x64dfb50: GLOB_DAT memcmp
+  slot 0x64df4a0: RELATIVE 0x635de30
+  census 0x368c5b0: e8_rel32=['0x3f0eb42']; e9_rel32=[]; rip_lea=[]; relative_slots=[]
+  census 0x3f0eb10: e8_rel32=['0x44d7df5']; e9_rel32=[]; rip_lea=[]; relative_slots=[]
+  census 0x4351f60: e8_rel32=['0x368cc57']; e9_rel32=[]; rip_lea=[]; relative_slots=[]
+  census 0x36872c0: e8_rel32=['0x368c0cb', '0x368c114', '0x368cdf3', '0x368ce40']; e9_rel32=[]; rip_lea=[]; relative_slots=[]
+  Rust constants: {'OUTSTANDING_VOTE_LIMIT': '0x897', 'NO_DECISION_SENTINEL': '0x8000000000000001'}
+negative controls: 18 single-byte patches + truncated target + dropped anchor
+PASS
+
+python3 -B research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-ledger-event/verify.py
+target artifacts/node/115/hl-node: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7, numpy 2.3.5, python 3.12.3
+FDE ranges: 14; anchors: 184/184; RIP targets: 33; listing 0x2c02dd0: 138 instructions
+  duplicate 0x54f2b10 differences: [['0x2c03076', 'call 0x2c97170', '0x54f2db6', 'call 0x5631820']]
+  sink 0x3fbb2a0 entry reads: ['r12', 'r13', 'r14', 'r15', 'r8', 'rax', 'rbp', 'rbx', 'rsi', 'rsp']; memory writes: []; slot calls: ['0x64df4a0']
+  Location 0x648b990: l1/src/dex_registry/clearinghouses.rs:11:29
+  vtable 0x648c5f8: {'drop': '0x44e0810', 'size': '0x70', 'align': '0x10', 'fmt': '0x46ef6d0'}
+  table 0x7bf998[0x0] -> 0x3fbb3a4
+  table 0x9237b4[0x0] -> 0x53d3028
+  table 0x7d8c1c[0x154] -> 0x46f08fd
+  table 0x7d8c1c[0x156] -> 0x46f0d64
+  slot 0x64e7a68: RELATIVE 0x44d7b10
+  slot 0x64e6ad0: RELATIVE 0x3fbb2a0
+  slot 0x64ebc18: RELATIVE 0x51fb310
+  slot 0x64df480: RELATIVE 0x6355830
+  slot 0x64df490: RELATIVE 0x141e251
+  slot 0x64df4a0: RELATIVE 0x635de30
+  slot 0x64df508: GLOB_DAT memcpy
+  slot 0x64df6a0: RELATIVE 0x1680c30
+  slot 0x64df6f0: RELATIVE 0x1680500
+  slot 0x64e28a0: RELATIVE 0x46ef710
+  slot 0x64e0990: RELATIVE 0x1629690
+  direct callers of 0x2c02dd0: ['0x2bdbd73', '0x2c08451']
+  direct callers of 0x54f2b10: ['0x551fb28', '0x55f9c6f']
+  direct callers of 0x54f2840: ['0x551c978', '0x55fad3f']
+  calls through slots: 0x64e7a68=3; 0x64e6ad0=52; 0x64ebc18=26 (0x64e6ad0 below 0x3000000 / at or above 0x5000000: [26, 26])
+  Rust constants: {'AMOUNT_LIMIT': '0xccccccccccccccc', 'WITHDRAW_DELTA_TAG': '0x8000000000000000', 'INVALID_INPUT_NUMBER': '0x154', 'INVALID_PERP_DEX': '0x156', 'DELTA_IMAGE_LEN': '0xb0', 'USD_SCALE': 1000000.0, 'MISSING_PERP_DEX_PANIC': 'called `Result::unwrap()` on an `Err` value: Invalid perp DEX'}
+negative controls: 21 single-byte patches + truncated target + dropped anchor
+PASS
+
+0381fcbbda738b06ac051b5f3b6405f4d5ad7f4945404cc8a5cbe3f77707df5b src/bridge/Cargo.lock
+7cd5ebbbe969f986e5c0bd113eefc966d4a5cbba5dd86100cc33a06c016348eb src/bridge/src/finalized_withdrawal.rs
+566202ba4592fe922f639db5155f29797b7165410abc9a250d83c9f208ac1a58 src/bridge/src/state.rs
+30cdb1282b4c99ebafc2a8624ff0d1760c6e22b78d3af52dcac81cf6f2d2a3e8 src/bridge/src/raw_signature_tracker.rs
+b70b8dc7cec0b88740ba20d45b54731251752cdde1201943b7951fa446ab3347 src/bridge/tests/fresh_finalization.rs
+9813382eece42417e685287de3de43019a56984eb3a0d64021d5fddbfa9161df src/bridge/../node115-bridge-request-mutation/lib.rs
+cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml -- --test-threads=1
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test caller_tests_nonzero_without_assuming_the_producers_tag_range ... ok
+test missing_registry_entry_panics_before_encoding - should panic ... ok
+test native_layout_and_chain_selection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test amount_gate_precedes_the_state_step ... ok
+test composed_with_the_vote_model_only_the_deciding_vote_records ... ok
+test conversions_match_independent_f64_expectations ... ok
+test decision_records_one_withdraw_delta_from_native_lanes ... ok
+test errors_are_forwarded_whole_before_the_decision_flag ... ok
+test missing_perp_dex_panics_on_a_decision - should panic ... ok
+test only_flag_value_one_is_a_decision ... ok
+test panic_text_uses_the_display_form ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test full_hit_precedes_conversion_and_growth_only_on_miss ... ok
+test full_ring_every_head_and_insertion_rank ... ok
+test present_return_replaces_wrapped_value_and_preserves_caller_payload ... ok
+test promote_wrapped_rows_and_exchange_tree_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+
+
+running 2 tests
+test gates_and_post_decision_panic ... ok
+test quorum_promotes_then_replay_misses ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test parameter_changes_keep_two_independent_zero_extended_words ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test invalidation_messages_are_individual_fixed_words_in_input_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test an_already_quorate_set_records_without_deciding ... ok
+test decided_entries_reject_other_values_and_accept_late_votes ... ok
+test decision_needs_a_strict_two_thirds_stake_crossing ... ok
+test finalized_withdrawal_vote_runs_followups_once ... ok
+test guards_before_the_entry_leave_state_untouched ... ok
+test handoff_with_zero_tag_reaches_no_voter ... ok
+test outstanding_vote_limit_applies_only_to_new_pairs ... ok
+test repeated_votes_and_split_values_do_not_combine ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 5 tests
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test deposit_voting_quorum_dedup_overflow_and_replay_protection ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test validator_set_signing_finalization_and_pruning_match_node115 ... ok
+test withdrawal_request_signing_adversarial_errors_and_finalization ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test outlined_tracker_key_and_map_results_are_distinct ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test validator_update_keeps_the_three_array_lengths_and_odd_tails_independent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test debit_precedes_mode_initialization_even_if_initialization_panics ... ok
+test underflow_keeps_insertion_and_duplicate_skips_debit ... ok
+test zero_and_positive_debits_force_the_cell ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test amount_gate_precedes_lookup ... ok
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test ordered_effects_of_one_decision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test earlier_errors_win_over_empty_map ... ok
+test fresh_request_requires_both_keys_but_preserves_independent_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test every_single_bit_neighbor_forwards_key_and_last_two_lanes ... ok
+test sentinel_returns_absent_without_touching_payload_or_calling_followups ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test all_small_ring_splits_and_removal_positions ... ok
+test sentinel_width_and_post_removal_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 8 tests
+test both_wrapped_lookups_feed_finished_update ... ok
+test cleanup_stops_at_tall_tree_after_prior_calls ... ok
+test discarded_handles_release_each_leaf_once_and_ignore_null_metadata ... ok
+test drain_child_edges_and_final_ancestor_chain ... ok
+test payload_is_rootless_only_on_selection ... ok
+test release_both_spans_before_backing_even_on_miss_or_skip ... ok
+test selected_second_tree_checks_root_before_length_and_cleanup ... ok
+test skip_miss_and_stops_keep_outer_removal ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test all_eleven_value_offsets ... ok
+test drain_separator_and_final_spine ... ok
+test enclosing_cleanup_respects_selected_stops_and_null_roots ... ok
+test last_child_and_address_precedence ... ok
+test null_empty_and_corrupt_paths ... ok
+test separator_hits_and_both_sides_of_every_edge ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+passed 66
+cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml --release -- --test-threads=1
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test caller_tests_nonzero_without_assuming_the_producers_tag_range ... ok
+test missing_registry_entry_panics_before_encoding - should panic ... ok
+test native_layout_and_chain_selection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test amount_gate_precedes_the_state_step ... ok
+test composed_with_the_vote_model_only_the_deciding_vote_records ... ok
+test conversions_match_independent_f64_expectations ... ok
+test decision_records_one_withdraw_delta_from_native_lanes ... ok
+test errors_are_forwarded_whole_before_the_decision_flag ... ok
+test missing_perp_dex_panics_on_a_decision - should panic ... ok
+test only_flag_value_one_is_a_decision ... ok
+test panic_text_uses_the_display_form ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test full_hit_precedes_conversion_and_growth_only_on_miss ... ok
+test full_ring_every_head_and_insertion_rank ... ok
+test present_return_replaces_wrapped_value_and_preserves_caller_payload ... ok
+test promote_wrapped_rows_and_exchange_tree_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+
+running 2 tests
+test gates_and_post_decision_panic ... ok
+test quorum_promotes_then_replay_misses ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test parameter_changes_keep_two_independent_zero_extended_words ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test invalidation_messages_are_individual_fixed_words_in_input_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test an_already_quorate_set_records_without_deciding ... ok
+test decided_entries_reject_other_values_and_accept_late_votes ... ok
+test decision_needs_a_strict_two_thirds_stake_crossing ... ok
+test finalized_withdrawal_vote_runs_followups_once ... ok
+test guards_before_the_entry_leave_state_untouched ... ok
+test handoff_with_zero_tag_reaches_no_voter ... ok
+test outstanding_vote_limit_applies_only_to_new_pairs ... ok
+test repeated_votes_and_split_values_do_not_combine ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 5 tests
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test deposit_voting_quorum_dedup_overflow_and_replay_protection ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test validator_set_signing_finalization_and_pruning_match_node115 ... ok
+test withdrawal_request_signing_adversarial_errors_and_finalization ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test outlined_tracker_key_and_map_results_are_distinct ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test validator_update_keeps_the_three_array_lengths_and_odd_tails_independent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test debit_precedes_mode_initialization_even_if_initialization_panics ... ok
+test underflow_keeps_insertion_and_duplicate_skips_debit ... ok
+test zero_and_positive_debits_force_the_cell ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test amount_gate_precedes_lookup ... ok
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test ordered_effects_of_one_decision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test earlier_errors_win_over_empty_map ... ok
+test fresh_request_requires_both_keys_but_preserves_independent_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test every_single_bit_neighbor_forwards_key_and_last_two_lanes ... ok
+test sentinel_returns_absent_without_touching_payload_or_calling_followups ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test all_small_ring_splits_and_removal_positions ... ok
+test sentinel_width_and_post_removal_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test both_wrapped_lookups_feed_finished_update ... ok
+test cleanup_stops_at_tall_tree_after_prior_calls ... ok
+test discarded_handles_release_each_leaf_once_and_ignore_null_metadata ... ok
+test drain_child_edges_and_final_ancestor_chain ... ok
+test payload_is_rootless_only_on_selection ... ok
+test release_both_spans_before_backing_even_on_miss_or_skip ... ok
+test selected_second_tree_checks_root_before_length_and_cleanup ... ok
+test skip_miss_and_stops_keep_outer_removal ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test all_eleven_value_offsets ... ok
+test drain_separator_and_final_spine ... ok
+test enclosing_cleanup_respects_selected_stops_and_null_roots ... ok
+test last_child_and_address_precedence ... ok
+test null_empty_and_corrupt_paths ... ok
+test separator_hits_and_both_sides_of_every_edge ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+passed 66

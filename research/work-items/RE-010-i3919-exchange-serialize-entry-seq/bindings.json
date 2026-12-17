@@ -1,0 +1,152 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "entry_seq",
+      "start": 84437136,
+      "end": 84437287,
+      "source_offset": 0,
+      "source_body_sha256": "8928ddcfc19493bd49572cc3a5c2306220430f8d25c8db69dcf0ce7d8a4f7e04",
+      "target_body_sha256": "2158d97bd6f21d00f59a74a4fdb46d446e4900700c7a3d20acfbc16c6381304c",
+      "target_hex": "41574156534889cb4989fee89069080041803e01744a4d8b76084d8b3e498b07498b77104829f04883f801764c498b470866c704303a204883c602498977104c89f74889dee836bcfdff4885c074065b415e415fc341c64620015b415e415fc3488d3d5a5989fb488d15bab54101be28000000ff15278e4501ba02000000b90100000041b8010000004c89ffe8efd08d00498b7710eb96",
+      "relocations": [
+        {
+          "offset": 12,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 70,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 99,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 106,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 117,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 141,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 12,
+          "kind": 4,
+          "symbol": ".text._ZN8exch_ctx3key",
+          "address": "0x510d230",
+          "callee_window": "node115-w5-thinlto-vendored-crates-510d230"
+        },
+        {
+          "offset": 70,
+          "kind": 4,
+          "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+          "address": "0x5062510",
+          "callee_window": "node115-alt-action-serialize-5062510"
+        },
+        {
+          "offset": 99,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x91c251",
+          "key": "internal error: entered unreachable code"
+        },
+        {
+          "offset": 106,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x64a1eb8"
+        },
+        {
+          "offset": 117,
+          "kind": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "address": "0x64df730",
+          "slot_value": "0x1680e60",
+          "callee_window": "node115-std-1680e60"
+        },
+        {
+          "offset": 141,
+          "kind": 4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+          "address": "0x5963a10",
+          "callee_window": "node115-coll-w12-5963a10"
+        }
+      ],
+      "comparison": {
+        "bytes": 151,
+        "raw_equal_bytes": 129,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 127,
+        "equal_non_relocation_bytes": 127,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          12,
+          13,
+          14,
+          70,
+          71,
+          72,
+          73,
+          99,
+          100,
+          101,
+          102,
+          106,
+          107,
+          108,
+          109,
+          117,
+          118,
+          119,
+          120,
+          141,
+          142,
+          143
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 127,
+        "linked operand": 24,
+        "source symbol": 6
+      },
+      "direct_callers": [
+        "0x55e8b17",
+        "0x55e96e5",
+        "0x55e9b75",
+        "0x55fc5f3",
+        "0x55fd093",
+        "0x5af04bf"
+      ],
+      "caller_windows": [
+        "node115-fp-ser4-exchange-55e88c0",
+        "node115-fp-ser4-exchange-55e9430",
+        "node115-fp-ser4-exchange-55e98c0",
+        "unregistered FDE 0x55fc350",
+        "unregistered FDE 0x55fcdf0",
+        "unregistered FDE 0x5af02c0"
+      ]
+    }
+  ]
+}

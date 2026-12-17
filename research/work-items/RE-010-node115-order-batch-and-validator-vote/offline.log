@@ -1,0 +1,24 @@
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vote 0x285eb90..0x285ef17 raw 892/903, 3 operands placed
+orders 0x2e41890..0x2e41ad9 raw 553/585, 8 operands placed
+vote 0x58c2f60..0x58c32e7 raw 893/903, 3 operands placed
+vote 0x58c32f0..0x58c3677 raw 893/903, 3 operands placed
+orders 0x59d6660..0x59d68e8 raw 620/648, 9 operands placed
+orders 0x59d68f0..0x59d6b78 raw 620/648, 9 operands placed
+6 FDEs 4590 bytes
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vote 0x285eb90..0x285ef17 raw 892/903, 3 operands placed
+orders 0x2e41890..0x2e41ad9 raw 553/585, 8 operands placed
+vote 0x58c2f60..0x58c32e7 raw 893/903, 3 operands placed
+vote 0x58c32f0..0x58c3677 raw 893/903, 3 operands placed
+orders 0x59d6660..0x59d68e8 raw 620/648, 9 operands placed
+orders 0x59d68f0..0x59d6b78 raw 620/648, 9 operands placed
+6 FDEs 4590 bytes
+$ unittest
+.....
+----------------------------------------------------------------------
+Ran 5 tests
+
+OK

@@ -1,0 +1,56 @@
+RE-002 node #115 Tokio task output recovery
+First offline replay
+29b0fec2ba249a731a7442f1a7b3c2a35567c3ddce2f517f1d4aaa4b8bc201f8 linked-code.bin
+4afaa4cdcfdb7f61280600be70fce8473e670688449836fef2a2e03864b4218b linked-comparison.json
+Second offline replay
+29b0fec2ba249a731a7442f1a7b3c2a35567c3ddce2f517f1d4aaa4b8bc201f8 linked-code.bin
+4afaa4cdcfdb7f61280600be70fce8473e670688449836fef2a2e03864b4218b linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Message and location pairs 7 unwind 0x63f0a50
+Verified task tables 128 layout pairs 4
+upgrade 0x1474520 0x147468c 320 to 364 fields 11
+upgrade 0x1474690 0x147484a 402 to 442 fields 10
+upgrade 0x14749f0 0x1474b5d 325 to 365 fields 10
+upgrade 0x1474b60 0x1474ccc 320 to 364 fields 11
+upgrade 0x1474cd0 0x1474e46 334 to 374 fields 10
+upgrade 0x1474fa0 0x147510c 320 to 364 fields 11
+upgrade 0x1475110 0x147526c 308 to 348 fields 10
+upgrade 0x1475270 0x14753dd 325 to 365 fields 10
+upgrade 0x14753e0 0x147559b 403 to 443 fields 10
+upgrade 0x14755a0 0x147570c 320 to 364 fields 11
+upgrade 0x1475710 0x147587c 320 to 364 fields 11
+upgrade 0x1475880 0x1475a3b 403 to 443 fields 10
+upgrade 0x1475a40 0x1475bac 320 to 364 fields 11
+upgrade 0x16a94f0 0x16a965c 320 to 364 fields 11
+upgrade 0x16a9660 0x16a97cc 320 to 364 fields 11
+upgrade 0x16a97d0 0x16a998b 403 to 443 fields 10
+upgrade 0x16a9990 0x16a9b4a 402 to 442 fields 10
+upgrade 0x16a9b50 0x16a9cbc 320 to 364 fields 11
+upgrade 0x16a9cc0 0x16a9e2c 320 to 364 fields 11
+upgrade 0x16a9e30 0x16a9fa6 334 to 374 fields 10
+upgrade 0x16a9fb0 0x16aa11d 325 to 365 fields 10
+upgrade 0x2b14cf0 0x2b14e53 315 to 355 fields 10
+upgrade 0x2b14e60 0x2b14fcc 320 to 364 fields 11
+upgrade 0x2b15160 0x2b152cc 320 to 364 fields 11
+upgrade 0x2b152d0 0x2b1548a 402 to 442 fields 10
+upgrade 0x2b15c70 0x2b15de6 334 to 374 fields 10
+upgrade 0x2b15df0 0x2b15f5c 320 to 364 fields 11
+upgrade 0x2b15f60 0x2b160bc 308 to 348 fields 10
+upgrade 0x2b160c0 0x2b1622c 320 to 364 fields 11
+upgrade 0x2b16230 0x2b163eb 403 to 443 fields 10
+upgrade 0x2b163f0 0x2b1655c 320 to 364 fields 11
+upgrade 0x2b16970 0x2b16adc 320 to 364 fields 11
+upgrade 0x2b16ae0 0x2b16c4c 320 to 364 fields 11
+upgrade 0x2b16c50 0x2b16dbd 325 to 365 fields 10
+upgrade 0x2b16dc0 0x2b16f2c 320 to 364 fields 11
+upgrade 0x2e8dd70 0x2e8de5c 200 to 236 fields 9
+upgrade 0x3d16bf0 0x3d16d53 315 to 355 fields 10
+upgrade 0x5a8ff60 0x5a900c3 324 to 355 fields 10
+upgrade 0x5a90240 0x5a903ac 329 to 364 fields 11
+upgrade 0x5a903b0 0x5a9051c 329 to 364 fields 11
+upgrade 0x5a90520 0x5a905f0 179 to 208 fields 9
+upgrade 0x5a908f0 0x5a90a5c 330 to 364 fields 11
+upgrade 42 unlinked 13817 linked 15529 different 0
+Shifted fields 439 changed bytes 461 alternatives 525 changed bytes 1675
+Single-bit failures 15529

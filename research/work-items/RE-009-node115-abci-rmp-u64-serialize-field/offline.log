@@ -1,0 +1,38 @@
+== 2026-12-17T10:45:50Z, tree 9dc488f287 ==
+$ python3 --version
+Python 3.12.3
+$ python3 research/work-items/RE-009-node115-abci-rmp-u64-serialize-field/record.py --out /tmp/u64rec --write   (rustc +1.95.0: rustc 1.95.0 (59807616e 2026-04-14), cargo cargo 1.95.0 (f2d3ce0bd 2026-03-21))
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 3.87s
+    Finished `release` profile [optimized] target(s) in 3.47s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x56771f0 rmp_u64_serialize_field_56771f0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h2005f457886a9614E 138 {'bytes': 138, 'raw_equal_bytes': 132, 'relocation_bytes': 8, 'non_relocation_bytes': 130, 'equal_non_relocation_bytes': 130, 'raw_equal': False, 'relocation_qualified': True}
+  link 51 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 73 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x57d00b0
+  call sites [('0x5481071', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x5482021', ['node115-fp-i3923-abci-large-w5-5481900']), ('0x5679a82', [])]
+  census 138 ['0x3d2ed00', '0x56771f0']
+control last field of struct Hv0 gets a 21-byte key, mixed key lengths at the out-of-line sites [133] relocation_qualified False
+control all u64 fields of the 22-byte-key structs become u32 [134] relocation_qualified False
+bodies.bin 618cf5958a8774350ad04e9c0d94d026da3161c06db7a8d95c759855b72fd860
+compiled.json 4e7c815f6e29dd0cd49bcfcc31c70756583ceedeef19ba371bfd0fa21a3b74d8
+(exit status of the grep filter; cargo Compiling lines removed)
+$ python3 research/work-items/RE-009-node115-abci-rmp-u64-serialize-field/record.py --out /tmp/u64rec2
+    Finished `release` profile [optimized] target(s) in 22.36s
+    Finished `release` profile [optimized] target(s) in 29.93s
+    Finished `release` profile [optimized] target(s) in 25.20s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x56771f0 rmp_u64_serialize_field_56771f0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h2005f457886a9614E 138 {'bytes': 138, 'raw_equal_bytes': 132, 'relocation_bytes': 8, 'non_relocation_bytes': 130, 'equal_non_relocation_bytes': 130, 'raw_equal': False, 'relocation_qualified': True}
+  link 51 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 73 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x57d00b0
+  call sites [('0x5481071', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x5482021', ['node115-fp-i3923-abci-large-w5-5481900']), ('0x5679a82', [])]
+  census 138 ['0x3d2ed00', '0x56771f0']
+control last field of struct Hv0 gets a 21-byte key, mixed key lengths at the out-of-line sites [133] relocation_qualified False
+control all u64 fields of the 22-byte-key structs become u32 [134] relocation_qualified False
+bodies.bin 618cf5958a8774350ad04e9c0d94d026da3161c06db7a8d95c759855b72fd860
+compiled.json 4e7c815f6e29dd0cd49bcfcc31c70756583ceedeef19ba371bfd0fa21a3b74d8
+(exit status 0)
+$ python3 research/work-items/RE-009-node115-abci-rmp-u64-serialize-field/register.py   (registers the window from compiled.json into research/byte-windows/fp-abci.json and pins the evidence)
+ok
+$ overlaps.py   (prints overlapping node115 windows; empty means none)
+$ python3 -m pytest -q tests/test_abci_rmp_u64_serialize_field_115.py
+1 passed in 1.90s

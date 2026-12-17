@@ -59,6 +59,18 @@ measurements for all changed bodies in admission and pin verification,
 keyed by unchanged target starts and hashes. The wire conversion, typed
 point and scan still differ at 467/605, 257/394 and 1,405/1,484 bytes.
 
+The isolated encoder depends on codegen-unit partitioning, not on the
+checkout path. With Cargo's default 16 units the probe inlines the engine
+into a 430-byte body that is byte-identical, relocation fields included,
+to the native encoder compared above. Nine checkout paths and the 224d1a3020
+sources all gave that body. 32, 64 and 256 units give the recorded 12-byte
+stub but move the decoder's Display callback into another object, so they
+do not reproduce the decoder records. verify_stored.py accepts either form
+and keeps the recorded stub in records.json. It compares records.json with
+legacy symbol hashes, `.llvm.<N>` suffixes and `anon.<hash>.<N>` labels
+normalized, because Cargo derives them from the absolute path of the path
+dependencies. Every other byte, and rebuilt.hex, must match exactly.
+
 ## Evidence
 
 Change types: non-ui

@@ -58,6 +58,29 @@ def test_full_path_tags_and_copy():
                       ("build", 2, 0x2002)], events
 
 
+def test_temp_null_qword_spelling_skips_delete():
+    # The temp qword is a pointer slot, so a plain integer null
+    # spelling (0, or 2**64 wrapping to it) is skipped by the
+    # delete check exactly like None, on both gated phases and
+    # on the zero-record assign path.
+    for null_qword in (0, 2 ** 64):
+        hs = Harness({0: Temp(0, 0, 0, null_qword),
+                      1: Temp(0, 0, 0, null_qword),
+                      2: Temp(0, 7, 8, 0xC2)})
+        out, events = map_at_lookup(1, 1, _full_graph(),
+                                    hs.builder, hs.assign, hs.delete)
+        assert hs.deletes == [], hs.deletes
+        assert events == [("build", 0, 0x000B), ("build", 1, 0x1001),
+                          ("build", 2, 0x2002)], events
+        assert (out.dword, out.word, out.qword) == (7, 8, 0xC2)
+        hs = Harness({0: Temp(1, 0, 0, null_qword)})
+        out, events = map_at_lookup(1, 1, _full_graph(),
+                                    hs.builder, hs.assign, hs.delete)
+        assert hs.deletes == [], hs.deletes
+        assert len(hs.assigns) == 1
+        assert (out.dword, out.word, out.qword) == (0, 0, 0)
+
+
 def test_phase_a_flag_zero_path():
     h = _full_graph()
     hs = Harness({0: Temp(1, 0, 0, 0xD0), 1: Temp(0), 2: Temp(0)})
@@ -106,6 +129,42 @@ def test_null_head_throws():
         assert str(exc) == "map::at"
     else:
         raise AssertionError("null head must throw")
+
+
+def test_null_qword_head_and_links():
+    # Head, next (+0x10) and alt (+0x18) are pointer slots, so a
+    # plain integer null spelling (0, or 2**64 wrapping to it)
+    # terminates the walks / throws map::at exactly like None,
+    # like the temp qword already does.
+    for null_qword in (0, 2 ** 64):
+        hs = Harness({2: Temp(0)})
+        try:
+            map_at_lookup(1, 1, null_qword, hs.builder, hs.assign,
+                          hs.delete)
+        except OutOfRangeError as exc:
+            assert str(exc) == "map::at"
+        else:
+            raise AssertionError("null qword head must throw")
+        assert hs.calls == [], hs.calls
+        # A candidate whose next link is a null qword ends the
+        # phase-2 descent and is still the candidate built.
+        hs = Harness({2: Temp(0, 7, 8, 0xC2)})
+        cand = Node(kind=2, nxt=null_qword, field=0x2002)
+        out, _ = map_at_lookup(0, 0, cand, hs.builder, hs.assign,
+                               hs.delete)
+        assert hs.calls == [(2, 0x2002)], hs.calls
+        assert (out.dword, out.word, out.qword) == (7, 8, 0xC2)
+        # An alt link spelled as a null qword ends the walk with
+        # no candidate, so it throws instead of dereferencing 0.
+        hs = Harness({2: Temp(0)})
+        try:
+            map_at_lookup(0, 0, Node(kind=0, alt=null_qword),
+                          hs.builder, hs.assign, hs.delete)
+        except OutOfRangeError as exc:
+            assert str(exc) == "map::at"
+        else:
+            raise AssertionError("null qword alt must throw")
+        assert hs.calls == [], hs.calls
 
 
 def test_phase_a_chain_ending_at_sentinel_throws():

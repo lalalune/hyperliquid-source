@@ -334,4 +334,25 @@ for make in (lambda: BlockBuilder(True, 0, 0, 0, 1.0),
     else:
         check(False, "non-integer operand refused")
 
+# A missing value_delta on the shared-prefix arm is refused before
+# any state changes: no partial entry in the buffer, and the
+# estimate/restarts/counter/last_key bookkeeping is untouched, so
+# the caller can retry the same add with the delta supplied.
+b = BlockBuilder(16, 1, 1, 0, 0.75)
+b.add(b"abcdefgh", b"v1")
+state_before = (bytes(b.buffer.data), list(b.restarts), b.estimate,
+                b.counter, bytes(b.last_key))
+try:
+    b.add(b"abcdefgx", b"v2")
+except ValueError:
+    check(True, "missing value_delta refused")
+else:
+    check(False, "missing value_delta refused")
+eq((bytes(b.buffer.data), list(b.restarts), b.estimate,
+    b.counter, bytes(b.last_key)), state_before,
+   "missing value_delta leaves builder unchanged")
+b.add(b"abcdefgx", b"v2", b"d2")
+eq(bytes(b.buffer.data), b"\x00\x08abcdefghv1\x07\x01xd2",
+   "retry with value_delta appends the entry once")
+
 print("%d checks pass" % CHECKS)

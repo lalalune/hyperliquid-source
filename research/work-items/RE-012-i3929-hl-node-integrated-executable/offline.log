@@ -1,0 +1,8 @@
+PASS: RR-06 integrated executable verified (target=a6e2897cd051..., locked_pkgs=385, remote=0, tests=301/54bin, subcommands=14/14, neg_cli=6/6, boot1+boot2_clean_shutdown=0, corrupt_boot3=4)
+  SELF-TEST corrupt_lockfile_remote_source: REJECTED (ok) -> Cargo.lock contains external registry+ source
+  SELF-TEST missing_compiler_stamp: REJECTED (ok) -> rebuilt ELF missing exact rustc 1.95.0 (59807616e 2026-04-14) stamp
+  SELF-TEST executable_stack_regression: REJECTED (ok) -> loader policy mismatch: nx_stack
+  SELF-TEST missing_cli_subcommand: REJECTED (ok) -> missing or altered #115 CLI subcommands
+  SELF-TEST unclean_shutdown_exit: REJECTED (ok) -> boot_1_initial: clean POST /shutdown did not exit 0
+  SELF-TEST corrupt_state_not_fail_closed: REJECTED (ok) -> Boot #3 corrupt lt_hashes.json did not fail closed with exit 4
+SELF-TEST PASS: 6/6 negative corruption controls rejected

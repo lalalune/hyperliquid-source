@@ -1,0 +1,30 @@
+$ python3 check.py
+22 anchors match, and each rejects a changed byte
+
+$ cargo test --test block_actions
+
+running 6 tests
+test an_altered_signature_does_not_reach_the_order ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+test a_block_cancels_only_orders_of_the_signer ... ok
+test nonces_and_expiry_hold_across_a_restart ... ok
+test exchange_status_has_the_clock_of_the_blocks ... ok
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+# Deliberate faults, one at a time, and the tests that then fail
+FAULT: eng.exchange_time_ms()) -> eng.exchange_time_ms() / 1000)
+test exchange_status_has_the_clock_of_the_blocks ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: \"specialStatuses\":null -> \"specialStatuses\":[]
+test exchange_status_has_the_clock_of_the_blocks ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+FAULT: ledgers.replay.time_ms.max(self.time_ms) -> self.time_ms
+test nonces_and_expiry_hold_across_a_restart ... FAILED
+test exchange_status_has_the_clock_of_the_blocks ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+FAULT:         Ok(Self { time_ms, counters ->         Ok(Self { time_ms: time_ms.min(0), counters
+test nonces_and_expiry_hold_across_a_restart ... FAILED
+test exchange_status_has_the_clock_of_the_blocks ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s

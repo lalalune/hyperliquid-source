@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-005-node115-vecdeque-peer-size-encode/verify.py 2>/dev/null
++45 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822b90 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822b90)
++232 anon.94e8dd93593d0fd0da312340c43f0a9a.0. type 2: rodata 459e6c: 4 zero bytes, the u32 variant index 0 (equal in build and #115)
++242 _ZN7bincode3enc5impls54_$LT$impl$u20$bin type 4: call 58220e0 <u32 as Encode>::encode (already registered as node115-fp-w6-serialization-58220e0)
++305 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822b90 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822b90)
++425 anon.4f9670839f3624846403ff1efc4fedbe.1. type 2: Location 64b0ef0 = z_forks/bincode-fork/src/enc/write.rs:78:9 (equal in build and #115)
++431 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11p type 9: GOT 64df520 RELATIVE -> 1681da0, registered node115-std-1681da0 (label ends _4core3num14overflow_panic3add); the build calls panic_const_add_overflow; which name the #115 helper carries is not established
++438 anon.feab36d74aa2904eaf402364c13cf1fc.1. type 2: Location 64a1e28 = z_forks/bincode-fork/src/enc/write.rs:78:9 (equal in build and #115)
++444 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11p type 9: GOT 64df520 RELATIVE -> 1681da0, registered node115-std-1681da0 (label ends _4core3num14overflow_panic3add); the build calls panic_const_add_overflow; which name the #115 helper carries is not established
+5826f50 448 B raw 420/448, non-reloc 416/416, 448 mutation controls, caller 0x5aaad87
+PASS 1 windows, 448 B, two builds, mutation controls
+[exit 0]
+$ python3 -B research/work-items/RE-005-node115-vecdeque-peer-size-encode/verify.py --controls 2>/dev/null
+control all patches, codegen-units=16      5826f50: VecDeque encode instances: 448 B relocation-qualified
+control without u32 inline(never)          5826f50: VecDeque encode instances: no 448 B instance
+control all patches, codegen-units=3       5826f50: VecDeque encode instances: no 448 B instance
+control all patches, codegen-units=8       5826f50: VecDeque encode instances: 448 B relocation-qualified
+[exit 0]
+$ python3 -m unittest tests.test_serialization_vecdeque_peer_size_encode_115 2>/dev/null
+[exit 0]

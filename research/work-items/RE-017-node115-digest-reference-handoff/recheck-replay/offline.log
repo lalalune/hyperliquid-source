@@ -1,0 +1,247 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+OK: 8 anchors, 4 direct-call targets; 8 anchor mutations rejected
+OK: 5 anchors, 3 direct-call targets; 5 anchor mutations rejected
+OK: 2 anchors, 1 direct-call target; 2 anchor mutations rejected
+OK: 2 anchors, 1 direct-call target; 2 anchor mutations rejected
+OK: 2 anchors, 2 direct-call targets; 2 anchor mutations rejected
+OK: 3 anchors, 2 direct-call targets; 3 anchor mutations rejected
+RE-009 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pc=00000000028b2f10..00000000028b46f9
+pc=0000000002dc0820..0000000002dc0de7
+pc=0000000002dc0df0..0000000002dc1399
+pc=00000000051520f0..00000000051528fb
+pc=0000000005afa030..0000000005afa1ee
+pc=0000000004de0540..0000000004de0907
+pc=0000000005377df0..0000000005378214
+pc=000000000162a9a0..000000000162ab02
+pc=00000000015ed960..00000000015edb81
+pc=00000000063efe40..00000000063efeb1
+pc=00000000054897e0..000000000548c8e0
+pc=0000000005a04e40..0000000005a065f8
+pc=00000000057f1690..00000000057f1874
+pc=00000000057d44d0..00000000057d4aea
+pc=0000000004de0540..0000000004de0907
+pc=0000000005afa030..0000000005afa1ee
+pc=00000000051dc470..00000000051dc81a
+pc=0000000005b86860..0000000005b86ae1
+105 two-pass comparisons bf5e12019f66a9b8ab2091571e73799adbd79ec7d21db65ec4d98753b9f4d2d7
+pc=0000000004dbe1e0..0000000004dbe6ad
+pc=00000000057ec710..00000000057ec80d
+pc=00000000057fe5d0..00000000057fe66b
+pc=00000000043bbf00..00000000043bbf64
+pc=000000000515d620..000000000515d7b9
+pc=00000000051ef9a0..00000000051efab6
+pc=00000000058127f0..0000000005812ac5
+pc=00000000057f95d0..00000000057f96ec
+{"target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "label": "locate", "dependency": "rust-alloc", "va": "57f95d0", "size": 284, "source_sha256": "cc9f4f25c8574a6b2677d91c6fb245f09b6a4163e4e41e6a49427eb55c9f254a", "raw_equal": false, "differing_offsets": [66, 67, 68, 69, 72, 73, 74, 75, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 195, 250, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285], "compiler_hex": "488b47184885c00f8491000000488b174c8b471031c94939d0480f43ca4929c84c29c24989c14929d1767a488b7f084c8b17488b0e4939ca0f97c01c000fb6c084c074593dff0000000f85ba00000031f64983f9017432660f1f8400000000004889f04d89c849d1e84c01c64c8d14764a390cd7480f47f04d29c14983f90177df488d04764c8b14c74939ca74044883d60031c04939ca0f95c04801f2c331d24531c0eb064c01c04889c24b8d0c4048c1e10348034f084c29c2b8010000004885d27457488b3631ff4883fa017422904989f84989d149d1e94c01cf4c8d147f4a3934d1490f47f84c29ca4883fa0177df488d147f483934d1750631c04889fac34883d7004889fac34b8d0440488d0cc7b8010000004885d275a931d2c3", "compiled_size": 286}
+upsert 69498 6060bb17877ef92449f55526eb23ff5fc72d941065a5508ccee2e2611f8e7ad6
+pc=0000000005afa3b0..0000000005afa5cf
+pc=0000000005376f80..00000000053779bb
+pc=0000000004de55d0..0000000004de5acc
+pc=00000000057f2890..00000000057f298a
+producer 8640 beccfc9a798c29dec1f963c95dc0bdd0bbbd0b20a4d1b62c275d99596676e2d9
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.23s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test packed_year_and_ordinal_limits ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test absent_height_unset_selector_and_absent_selected_candidate_do_not_queue ... ok
+test drain_is_stable_and_clears_even_an_all_filtered_queue ... ok
+test empty_selected_candidate_is_queued_then_dropped ... ok
+test current_registry_context_is_used_and_failures_are_filtered ... ok
+test entire_batch_reaches_sink_before_first_mismatch_diagnostic ... ok
+test every_digest_byte_participates_and_mismatch_stops_the_prefix ... ok
+test extraction_observes_existing_state_without_reauthenticating_or_changing_it ... ok
+test height_is_an_exact_history_key_not_an_inferred_current_height ... ok
+test every_member_id_byte_participates_in_registry_lookup ... ok
+test missing_local_history_is_a_skip_and_does_not_stop_later_rows ... ok
+test selected_digest_registry_remap_and_comparator_join ... ok
+test selector_is_not_replaced_with_an_available_candidate ... ok
+test membership_projection_does_not_count_duplicate_addresses_as_threshold_votes ... ok
+test successful_members_are_remapped_and_missing_ones_are_dropped ... ok
+test zero_and_maximum_height_remain_exact_keys_without_arithmetic ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test reject_before_any_swaps ... ok
+test wraps_and_swaps_whole_slots_on_miss ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test leap_and_range_boundaries ... ok
+test microsecond_overflow_reopens_primary_before_eviction ... ok
+test midnight_handoff_at_one_nanosecond ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test fallback_is_a_real_comparison_value ... ok
+test secondary_room_is_fixed_before_primary_removals ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test stop_precedes_clock_use_and_rejected_input_preserves_fields ... ok
+test split_prunes_selected_history_before_extraction_but_preserves_equal_key ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test invalid_insertion_preserves_queue_and_pending ... ok
+test reread_delay_and_membership_on_next_scan ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test rejects_zero_date_before_transition ... ok
+test transition_uses_post_scan_count_then_reuses_allocation ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test invalid_clock_or_descriptor_does_not_convert ... ok
+test replacement_defers_extraction_then_promotion_and_demotion_preserve_it ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 3.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test packed_year_and_ordinal_limits ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test absent_height_unset_selector_and_absent_selected_candidate_do_not_queue ... ok
+test current_registry_context_is_used_and_failures_are_filtered ... ok
+test drain_is_stable_and_clears_even_an_all_filtered_queue ... ok
+test empty_selected_candidate_is_queued_then_dropped ... ok
+test entire_batch_reaches_sink_before_first_mismatch_diagnostic ... ok
+test every_digest_byte_participates_and_mismatch_stops_the_prefix ... ok
+test every_member_id_byte_participates_in_registry_lookup ... ok
+test extraction_observes_existing_state_without_reauthenticating_or_changing_it ... ok
+test height_is_an_exact_history_key_not_an_inferred_current_height ... ok
+test membership_projection_does_not_count_duplicate_addresses_as_threshold_votes ... ok
+test missing_local_history_is_a_skip_and_does_not_stop_later_rows ... ok
+test selected_digest_registry_remap_and_comparator_join ... ok
+test selector_is_not_replaced_with_an_available_candidate ... ok
+test successful_members_are_remapped_and_missing_ones_are_dropped ... ok
+test zero_and_maximum_height_remain_exact_keys_without_arithmetic ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test reject_before_any_swaps ... ok
+test wraps_and_swaps_whole_slots_on_miss ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test midnight_handoff_at_one_nanosecond ... ok
+test microsecond_overflow_reopens_primary_before_eviction ... ok
+test leap_and_range_boundaries ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test fallback_is_a_real_comparison_value ... ok
+test secondary_room_is_fixed_before_primary_removals ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test split_prunes_selected_history_before_extraction_but_preserves_equal_key ... ok
+test stop_precedes_clock_use_and_rejected_input_preserves_fields ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test invalid_insertion_preserves_queue_and_pending ... ok
+test reread_delay_and_membership_on_next_scan ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test rejects_zero_date_before_transition ... ok
+test transition_uses_post_scan_count_then_reuses_allocation ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test invalid_clock_or_descriptor_does_not_convert ... ok
+test replacement_defers_extraction_then_promotion_and_demotion_preserve_it ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+OK: 5 anchors, 4 direct-call targets; 5 anchor mutations rejected
+OK: 8 anchors, 1 direct-call target; 8 anchor mutations rejected
+RE-009 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pc=00000000028b2f10..00000000028b46f9
+pc=0000000002dc0820..0000000002dc0de7
+pc=0000000002dc0df0..0000000002dc1399
+pc=0000000005373e40..0000000005374b63 d0e88b32f3c4ee18d63535882d766739c31f5844b85c4e4e5e862ee00fe45dc4
+pc=0000000005afa3b0..0000000005afa5cf eeaa97badb05e71208b33b1d33487489b65306c2069714dba63bf1d42e2a7c8a
+32 digest bytes at entry+33 and result+72; 72 staged prefix bytes preserved
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+RE-009 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pc=00000000028b2f10..00000000028b46f9
+pc=0000000002dc0820..0000000002dc0de7
+pc=0000000002dc0df0..0000000002dc1399
+pc=0000000002421c00..0000000002421d95
+pc=0000000002423760..00000000024238f7
+pc=00000000028a9db0..00000000028aa04e
+pc=00000000024ea0d0..00000000024ea441
+pc=00000000024f49f0..00000000024f4d8b
+pc=000000000245deb0..000000000245e3c3
+pc=0000000002467470..0000000002467986
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.16s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_families_obey_incidence_boundary ... ok
+test guards_precede_existing_candidate_and_count ... ok
+test later_family_observes_actual_updated_snapshot ... ok
+test selected_exclusion_is_per_height_and_key_families_are_distinct ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test votes_through_context_change_and_retention_to_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test wrapped_hit_preserves_other_rows_key_and_alignment_gap ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test borrowed_in_logical_order_across_ring_and_tree ... ok
+test post_loop_count_includes_new_height_and_does_not_prune ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test gate_edges_and_owned_maps ... ok
+test ordered_first_success_and_exact_probe_prefix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test ranks_across_the_split ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test first_write_changes_second_capacity_decision ... ok
+test snapshot_precedes_later_writes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test representation_depends_on_history_and_hit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test exact_hit_only_and_invalid_paths_do_not_write ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 3.66s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_families_obey_incidence_boundary ... ok
+test guards_precede_existing_candidate_and_count ... ok
+test later_family_observes_actual_updated_snapshot ... ok
+test selected_exclusion_is_per_height_and_key_families_are_distinct ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test votes_through_context_change_and_retention_to_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test wrapped_hit_preserves_other_rows_key_and_alignment_gap ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test borrowed_in_logical_order_across_ring_and_tree ... ok
+test post_loop_count_includes_new_height_and_does_not_prune ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gate_edges_and_owned_maps ... ok
+test ordered_first_success_and_exact_probe_prefix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test ranks_across_the_split ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test first_write_changes_second_capacity_decision ... ok
+test snapshot_precedes_later_writes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test representation_depends_on_history_and_hit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test exact_hit_only_and_invalid_paths_do_not_write ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+RE-009 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pc=00000000028b2f10..00000000028b46f9
+pc=0000000002dc0820..0000000002dc0de7
+pc=0000000002dc0df0..0000000002dc1399
+pc=00000000024c98a0..00000000024c9a9d
+rejected 7 corruptions, placed equal 509 / 509
+pc=00000000024cbcb0..00000000024cbe77
+rejected 7 corruptions, placed equal 455 / 455
+RE-009 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pc=00000000028b2f10..00000000028b46f9
+pc=0000000002dc0820..0000000002dc0de7
+pc=0000000002dc0df0..0000000002dc1399
+pc=0000000005373e40..0000000005374b63
+pc=0000000005afa3b0..0000000005afa5cf
+pc=0000000005376f80..00000000053779bb
+0x5afa3c4 4989ff mov r15, rdi last-byte mutation rejected
+0x5afa3c7 488d7c2460 lea rdi, [rsp + 0x60] last-byte mutation rejected
+0x5afa3cc 4c89fe mov rsi, r15 last-byte mutation rejected
+0x5afa3d4 e8679a87ff call 0x5373e40 last-byte mutation rejected
+0x5373e80 488b4618 mov rax, qword ptr [rsi + 0x18] last-byte mutation rejected
+0x5374018 e8434eaaff call 0x4e18e60 last-byte mutation rejected
+0x537411a 48899c2480010000 mov qword ptr [rsp + 0x180], rbx last-byte mutation rejected
+0x5374850 488b842480010000 mov rax, qword ptr [rsp + 0x180] last-byte mutation rejected
+0x5374a7c 48894810 mov qword ptr [rax + 0x10], rcx last-byte mutation rejected
+0x5afa3e3 488b4c2470 mov rcx, qword ptr [rsp + 0x70] last-byte mutation rejected
+0x5afa407 0f847c010000 je 0x5afa589 last-byte mutation rejected
+0x5afa422 4983c468 add r12, 0x68 last-byte mutation rejected
+0x5afa4ba 498d7760 lea rsi, [r15 + 0x60] last-byte mutation rejected
+0x5afa4be 4c89ea mov rdx, r13 last-byte mutation rejected
+0x5afa4c1 4c89f1 mov rcx, r14 last-byte mutation rejected
+0x5afa501 4c89fe mov rsi, r15 last-byte mutation rejected
+0x5afa504 4c89ea mov rdx, r13 last-byte mutation rejected
+0x5afa50c 4531c0 xor r8d, r8d last-byte mutation rejected
+0x5376f94 4889f5 mov rbp, rsi last-byte mutation rejected
+0x5376fac 4883c618 add rsi, 0x18 last-byte mutation rejected
+0x5376fef 660f114d28 movupd xmmword ptr [rbp + 0x28], xmm1 last-byte mutation rejected
+0x5376ff4 660f114518 movupd xmmword ptr [rbp + 0x18], xmm0 last-byte mutation rejected

@@ -1,0 +1,25 @@
+python3 research/work-items/RE-011-alt-provider-spec/replay.py --deps work/target-consensus-evm-alt/release/deps
+
+running 1 test
+test unchanged_spec_preserves_custom_set_and_changed_spec_replaces_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-011-alt-provider-spec a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3879900 1054 exact bytes, 71 fields, gain 261 shift and opcode controls passed
+0x38be4a0 854 exact bytes, 67 fields, gain 234 shift and opcode controls passed
+python3 -m unittest -v tests/test_alt_provider_spec_115.py tests/test_evm_i3918_precompile_routing_115.py
+test_constructor_addend_conflict (tests.test_alt_provider_spec_115.ProviderSpec.test_constructor_addend_conflict) ... ok
+test_exact_fdes_and_shift_controls (tests.test_alt_provider_spec_115.ProviderSpec.test_exact_fdes_and_shift_controls) ... ok
+test_shared_slots_still_compare_the_original_spec_bytes (tests.test_alt_provider_spec_115.ProviderSpec.test_shared_slots_still_compare_the_original_spec_bytes) ... ok
+test_live_rebuild_matches_committed_evidence_and_controls (tests.test_evm_i3918_precompile_routing_115.TestEvmPrecompileRouting115.test_live_rebuild_matches_committed_evidence_and_controls) ... ok
+test_manifest_integrity (tests.test_evm_i3918_precompile_routing_115.TestEvmPrecompileRouting115.test_manifest_integrity) ... ok
+test_staged_byte_progress_coverage (tests.test_evm_i3918_precompile_routing_115.TestEvmPrecompileRouting115.test_staged_byte_progress_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 9.594s
+
+OK
+RE-011-alt-provider-spec a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3879900 1054 exact bytes, 71 fields, gain 261 shift and opcode controls passed
+0x38be4a0 854 exact bytes, 67 fields, gain 234 shift and opcode controls passed

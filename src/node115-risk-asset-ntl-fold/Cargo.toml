@@ -1,0 +1,10 @@
+# Clean-room harness for node 115 0x37c1480; see research/work-items/RE-007-node115-risk-asset-ntl-fold. MIT.
+[workspace]
+members = ["l1map", "fold", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

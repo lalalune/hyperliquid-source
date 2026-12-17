@@ -488,7 +488,7 @@ pub struct Accrual {
 #[repr(transparent)]
 pub struct ReserveRecord(pub [u8; 0xb0]);
 
-fn clock_millis([date, seconds, nanos]: [u32; 3]) -> u64 {
+pub(crate) fn clock_millis([date, seconds, nanos]: [u32; 3]) -> u64 {
     l1_shared::nonce_set::clock_to_unix_millis(
         (date as i32) >> 13,
         (date >> 4) & 511,

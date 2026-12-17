@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -eu
+out=$1
+d=$2
+r=$3
+mkdir -p "$out"
+python3 -B - "$out" <<'PY'
+from pathlib import Path
+import sys
+sys.path.insert(0, 'research/work-items/RE-001-node115-foundation-lazy-admission')
+from edition2021 import prepare
+
+out = Path(sys.argv[1])
+# Specialize tracking to the status and count returned at 0x154c266.
+# The guard, order checks, stack, worker diagnostics and release stay intact.
+prepare(out, [
+    ('#[track_caller]', '#[track_caller]\n    #[inline(never)]'),
+    ('fn track<T: TrackingDetails, R>', 'pub fn track_admitted'),
+    ('impl FnOnce(T) -> R', 'impl FnOnce() -> (u64, u64)'),
+    (') -> R {', ') -> (u64,u64) {'),
+    ('return run(T::capture(false, Vec::new()));', 'return (0, run().1);'),
+    ('T::capture(recursive, violations)', 'drop(violations)'),
+    ('(_guard, detail)', '(_guard, ())'),
+    ('run(detail)', '(0,run().1)'),
+])
+PY
+flags=(--edition=2021 -C opt-level=3 -C overflow-checks=yes --out-dir "$out"
+       --remap-path-prefix "$out=lazy-count" -L "dependency=$d" -L "dependency=$r")
+rustc +1.95.0 --crate-name rate --crate-type rlib "${flags[@]}" -C codegen-units=16 \
+    -C embed-bitcode=yes -C relocation-model=pic \
+    --extern "parking_lot=$(echo "$d"/libparking_lot-*.rlib)" \
+    --extern "rustc_hash=$(echo "$d"/librustc_hash-*.rlib)" \
+    --extern "tikv_jemallocator=$(echo "$d"/libtikv_jemallocator-*.rlib)" "$out/lib.rs"
+rustc +1.95.0 --crate-name driver "${flags[@]}" -C codegen-units=16 -C lto=thin -C save-temps \
+    --extern "rayon_core=$(echo "$r"/librayon_core-*.rlib)" \
+    --extern "rate=$out/librate.rlib" "$(dirname "$0")/driver.rs"
+rustc +1.95.0 --edition=2021 --test -L "dependency=$d" -L "dependency=$r" \
+    --extern "rate=$out/librate.rlib" -o "$out/checks" "$(dirname "$0")/checks.rs"
+"$out/checks" --test-threads=1

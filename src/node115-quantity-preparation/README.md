@@ -46,12 +46,12 @@ error, and then stops. The native function can instead leave a partially filled
 allocation and unwind through a panic boundary; those effects remain excluded.
 See `research/work-items/RE-004-node115-pdi-range/RUST-CONTRACT.md`.
 
-The real build is direct `rustc 1.94.1`, edition 2021, with no external
+The real build is direct `rustc 1.95.0`, edition 2021, with no external
 dependencies or Cargo workspace. This is the repository's research compiler,
 not an inference about the captured node's original build. To reproduce:
 
 ```sh
-python3 tools/wire_qty_rust.py --rustc /path/to/rust-1.94.1/bin/rustc \
+python3 tools/wire_qty_rust.py --rustc /path/to/rust-1.95.0/bin/rustc \
   --output /new/output/directory --controls
 ```
 

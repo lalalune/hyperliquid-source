@@ -1,0 +1,73 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "flags": [
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Csymbol-mangling-version=v0",
+  "-Crelocation-model=pie",
+  "--crate-type=rlib",
+  "--emit=obj"
+ ],
+ "caller_symbol": "_RINvXs0_CscXhAL1GJQcU_4pairNtB6_1SNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBy_11SliceReaderEB6_",
+ "compiled_caller_sha256": "86cb627e5060b9af145ffb6f74fa20ee022712a1adfa8d8304b5e07b6d6a4acc",
+ "same_shape_fdes": [
+  "0x29356c0"
+ ],
+ "unlinked_difference_offsets": [
+  20,
+  21,
+  22,
+  75,
+  76,
+  77
+ ],
+ "callee_registry_ids": {
+  "0x2cd7d20": [
+   "node115-fp-w6-serialization-2cd7d20"
+  ],
+  "0x2cd7ac0": [
+   "node115-fp-w6-serialization-2cd7ac0"
+  ]
+ },
+ "records": [
+  {
+   "start": 43210432,
+   "end": 43210660,
+   "target_body_sha256": "4dc06c69c26325d5751256c33f906dd54668392e5a41e168ed5b89cc8d204ab2",
+   "source_offset": 0,
+   "source_length": 228,
+   "body_sha256": "4dc06c69c26325d5751256c33f906dd54668392e5a41e168ed5b89cc8d204ab2",
+   "raw_equal_bytes": 228,
+   "bytes": 228,
+   "calls": [
+    {
+     "offset": 20,
+     "callee": "0x2cd7d20",
+     "rule": "FDE body equal to compiled decode_u8_array::<20> outside its relocation fields",
+     "target_copies": [
+      "0x2cd7d20"
+     ]
+    },
+    {
+     "offset": 75,
+     "callee": "0x2cd7ac0",
+     "rule": "registered serialization window labelled <u64 as Decode>::decode",
+     "target_copies": [
+      "0x2cd7ac0",
+      "0x5821250"
+     ]
+    }
+   ]
+  }
+ ],
+ "total": {
+  "windows": 1,
+  "bytes": 228,
+  "raw_equal_bytes": 228
+ }
+}

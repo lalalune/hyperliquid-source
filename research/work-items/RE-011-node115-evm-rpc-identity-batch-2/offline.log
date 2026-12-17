@@ -1,0 +1,94 @@
+python3 -B research/work-items/RE-011-node115-evm-rpc-identity-batch-2/verify.py
+RE-011-node115-evm-rpc-identity-batch-2 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+0x175ceb0 rejected opcode
+0x175ceb0 rejected short body
+0x175ceb0 rejected missing relocation
+0x175ceb0 init 926 raw equal 790 relocations 34 non-relocation differences 0
+0x175d250 rejected opcode
+0x175d250 rejected short body
+0x175d250 rejected missing relocation
+0x175d250 select 674 raw equal 578 relocations 24 non-relocation differences 0
+cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling evm v0.1.0 (src/evm)
+   Compiling global-constants v0.1.0 (src/global-constants)
+   Compiling evm-rpc v0.1.0 (src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running unittests src/lib.rs (src/evm-rpc/target/debug/deps/evm_rpc-669fbbe4b4713ef0)
+
+running 4 tests
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test permit_pools::tests::clipped_counts_and_independent_timeout_selection ... ok
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test permit_pools::tests::reload_updates_both_slots_before_cloning_and_preserves_old_handles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_id_text.rs (src/evm-rpc/target/debug/deps/block_id_text-a2682b67764636e8)
+
+running 3 tests
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test hash_width_is_checked_before_its_digits ... ok
+test fixed_hash_keeps_wire_byte_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_result.rs (src/evm-rpc/target/debug/deps/fee_history_result-718579abc5eac517)
+
+running 5 tests
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+test optional_blob_fields_are_independent ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/evm-rpc/target/debug/deps/integration-d2bca25e642a933c)
+
+running 5 tests
+test all_29_methods_register_and_reject_duplicates ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test fee_history_and_store_key_codecs ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+test permit_limiter_and_filter_bounds ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transaction.rs (src/evm-rpc/target/debug/deps/transaction-83ce6752c7e98821)
+
+running 3 tests
+test acquisition_error_and_absent_keys_skip_inner_poll ... ok
+test cancellation_releases_once_without_resolving_again ... ok
+test resume_in_place_and_release_after_ready ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests evm_rpc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B -m unittest discover -s tests -p 'test_evm_rpc*115.py'
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 18.752s
+
+OK
+python3 -B -m unittest discover -s tests -p 'test_audit_i8595*'
+........................E..
+======================================================================
+ERROR: test_live_sbom_invariants_and_monotonic_baseline (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_live_sbom_invariants_and_monotonic_baseline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_audit_i8595_source_license_bom_115.py", line 40, in test_live_sbom_invariants_and_monotonic_baseline
+    audit.assert_bom_invariants(live)
+  File "research/work-items/RE-002-i3929-release-source-license-bom/audit.py", line 433, in assert_bom_invariants
+    raise ValueError(
+ValueError: Production include_bytes!/include_str! found: [{'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 70, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 172, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 269, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 353, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 458, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 469, 'code': 'let years = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 526, 'code': 'let log = include_str!('}]
+
+----------------------------------------------------------------------
+Ran 27 tests in 6.747s
+
+FAILED (errors=1)

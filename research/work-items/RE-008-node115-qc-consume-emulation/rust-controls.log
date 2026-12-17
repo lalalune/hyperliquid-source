@@ -1,0 +1,25 @@
+== baseline: exit 0
+test process_qc_matches_emulated_consumption ... ok
+test certified_hash_check_matches_emulated_lookups ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M1 replace the highest QC on an equal round: exit 101
+test process_qc_matches_emulated_consumption ... FAILED
+test certified_hash_check_matches_emulated_lookups ... ok
+thread 'process_qc_matches_emulated_consumption' tests/qc_consume_vectors.rs:147:9:
+  assertion `left == right` failed: P02
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M2 compare only the first 16 hash bytes: exit 101
+test certified_hash_check_matches_emulated_lookups ... FAILED
+test process_qc_matches_emulated_consumption ... ok
+thread 'certified_hash_check_matches_emulated_lookups' tests/qc_consume_vectors.rs:83:53:
+  R04: no alert
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M3 store the conflicting hash: exit 101
+test certified_hash_check_matches_emulated_lookups ... FAILED
+test process_qc_matches_emulated_consumption ... FAILED
+thread 'certified_hash_check_matches_emulated_lookups' tests/qc_consume_vectors.rs:87:17:
+  assertion `left == right` failed: R04: conflict must not store
+thread 'process_qc_matches_emulated_consumption' tests/qc_consume_vectors.rs:163:17:
+  assertion `left == right` failed: P13
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+OK

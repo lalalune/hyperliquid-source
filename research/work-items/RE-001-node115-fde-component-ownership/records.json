@@ -1,0 +1,580 @@
+{
+ "schema_version": 1,
+ "issue": 3929,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "target_data": {
+  "text_functions": 135313,
+  "text_function_bytes": 82661417,
+  "undecoded_bytes": 0,
+  "location_functions": 2461,
+  "location_function_bytes": 4751143,
+  "in_one_component": 2002,
+  "components": {
+   "foundation": {
+    "location_functions": 839,
+    "location_bytes": 1675149,
+    "only_this_component": 724,
+    "only_this_component_bytes": 881530,
+    "closure_list": "not recorded as a list"
+   },
+   "serialization": {
+    "location_functions": 100,
+    "location_bytes": 61605,
+    "only_this_component": 91,
+    "only_this_component_bytes": 47146,
+    "closure_list": "not recorded as a list"
+   },
+   "storage": {
+    "location_functions": 21,
+    "location_bytes": 32810,
+    "only_this_component": 17,
+    "only_this_component_bytes": 26929,
+    "closure_list": "equal"
+   },
+   "transport": {
+    "location_functions": 62,
+    "location_bytes": 258511,
+    "only_this_component": 17,
+    "only_this_component_bytes": 16827,
+    "closure_list": "equal"
+   },
+   "consensus": {
+    "location_functions": 54,
+    "location_bytes": 213310,
+    "only_this_component": 39,
+    "only_this_component_bytes": 77268,
+    "closure_list": "not recorded as a list"
+   },
+   "node-runtime": {
+    "location_functions": 99,
+    "location_bytes": 511574,
+    "only_this_component": 50,
+    "only_this_component_bytes": 103067,
+    "closure_list": "equal"
+   },
+   "abci": {
+    "location_functions": 41,
+    "location_bytes": 89230,
+    "only_this_component": 32,
+    "only_this_component_bytes": 34349,
+    "closure_list": "equal"
+   },
+   "action-wire": {
+    "location_functions": 15,
+    "location_bytes": 147163,
+    "only_this_component": 12,
+    "only_this_component_bytes": 12157,
+    "closure_list": "equal"
+   },
+   "action-dispatch": {
+    "location_functions": 0,
+    "location_bytes": 0,
+    "only_this_component": 0,
+    "only_this_component_bytes": 0,
+    "closure_list": "no Location function"
+   },
+   "exchange": {
+    "location_functions": 102,
+    "location_bytes": 611186,
+    "only_this_component": 34,
+    "only_this_component_bytes": 63459,
+    "closure_list": "equal"
+   },
+   "orderbook": {
+    "location_functions": 176,
+    "location_bytes": 741482,
+    "only_this_component": 44,
+    "only_this_component_bytes": 44003,
+    "closure_list": "equal"
+   },
+   "risk": {
+    "location_functions": 117,
+    "location_bytes": 384117,
+    "only_this_component": 22,
+    "only_this_component_bytes": 20111,
+    "closure_list": "equal"
+   },
+   "assets": {
+    "location_functions": 783,
+    "location_bytes": 2020566,
+    "only_this_component": 509,
+    "only_this_component_bytes": 723538,
+    "closure_list": "equal"
+   },
+   "fees": {
+    "location_functions": 17,
+    "location_bytes": 32890,
+    "only_this_component": 2,
+    "only_this_component_bytes": 480,
+    "closure_list": "equal"
+   },
+   "vaults": {
+    "location_functions": 5,
+    "location_bytes": 17319,
+    "only_this_component": 1,
+    "only_this_component_bytes": 1649,
+    "closure_list": "equal"
+   },
+   "bridge": {
+    "location_functions": 6,
+    "location_bytes": 8366,
+    "only_this_component": 6,
+    "only_this_component_bytes": 8366,
+    "closure_list": "equal"
+   },
+   "evm": {
+    "location_functions": 10,
+    "location_bytes": 83860,
+    "only_this_component": 5,
+    "only_this_component_bytes": 14989,
+    "closure_list": "equal"
+   },
+   "staking": {
+    "location_functions": 5,
+    "location_bytes": 10058,
+    "only_this_component": 5,
+    "only_this_component_bytes": 10058,
+    "closure_list": "not recorded as a list"
+   },
+   "dex-registry": {
+    "location_functions": 373,
+    "location_bytes": 1177785,
+    "only_this_component": 197,
+    "only_this_component_bytes": 318531,
+    "closure_list": "equal"
+   },
+   "l1-shared": {
+    "location_functions": 39,
+    "location_bytes": 142060,
+    "only_this_component": 24,
+    "only_this_component_bytes": 46826,
+    "closure_list": "equal"
+   },
+   "info-api": {
+    "location_functions": 131,
+    "location_bytes": 131304,
+    "only_this_component": 127,
+    "only_this_component_bytes": 82156,
+    "closure_list": "equal"
+   },
+   "evm-rpc": {
+    "location_functions": 48,
+    "location_bytes": 145280,
+    "only_this_component": 41,
+    "only_this_component_bytes": 115518,
+    "closure_list": "equal"
+   },
+   "constants": {
+    "location_functions": 4,
+    "location_bytes": 9294,
+    "only_this_component": 3,
+    "only_this_component_bytes": 788,
+    "closure_list": "not recorded as a list"
+   }
+  }
+ },
+ "registry_snapshot": {
+  "registered_windows": 78504,
+  "classes": {
+   "anchored": [
+    1986,
+    2638982
+   ],
+   "dependency": [
+    73132,
+    28281932
+   ],
+   "exclusive": [
+    6598,
+    4876287
+   ],
+   "foreign": [
+    15756,
+    30680529
+   ],
+   "mixed": [
+    459,
+    2101398
+   ],
+   "shared": [
+    31245,
+    13419122
+   ],
+   "table": [
+    6136,
+    663129
+   ],
+   "unreached": [
+    1,
+    38
+   ]
+  },
+  "agreement_with_registered_components": {
+   "anchored": {
+    "different": 25,
+    "same": 576
+   },
+   "anchored_pairs": {
+    "consensus registered, serialization here": 13,
+    "exchange registered, assets here": 1,
+    "fees registered, assets here": 1,
+    "node-runtime registered, serialization here": 3,
+    "risk registered, assets here": 3,
+    "staking registered, assets here": 1,
+    "storage registered, evm here": 2,
+    "storage registered, foundation here": 1
+   },
+   "exclusive": {
+    "different": 159,
+    "same": 89
+   },
+   "exclusive_pairs": {
+    "abci registered, foundation here": 1,
+    "abci registered, node-runtime here": 1,
+    "action-dispatch registered, node-runtime here": 1,
+    "assets registered, abci here": 6,
+    "assets registered, foundation here": 1,
+    "assets registered, info-api here": 2,
+    "consensus registered, abci here": 2,
+    "consensus registered, foundation here": 1,
+    "consensus registered, info-api here": 1,
+    "consensus registered, serialization here": 6,
+    "dex-registry registered, abci here": 3,
+    "dex-registry registered, info-api here": 10,
+    "evm registered, evm-rpc here": 1,
+    "evm registered, foundation here": 1,
+    "evm-rpc registered, foundation here": 1,
+    "exchange registered, abci here": 7,
+    "exchange registered, assets here": 2,
+    "exchange registered, info-api here": 4,
+    "fees registered, abci here": 6,
+    "fees registered, assets here": 1,
+    "fees registered, info-api here": 2,
+    "foundation registered, abci here": 2,
+    "foundation registered, assets here": 13,
+    "foundation registered, bridge here": 1,
+    "foundation registered, dex-registry here": 3,
+    "foundation registered, evm here": 1,
+    "foundation registered, exchange here": 3,
+    "foundation registered, l1-shared here": 10,
+    "foundation registered, node-runtime here": 3,
+    "foundation registered, staking here": 2,
+    "foundation registered, transport here": 1,
+    "l1-shared registered, node-runtime here": 2,
+    "node-runtime registered, assets here": 1,
+    "node-runtime registered, foundation here": 9,
+    "orderbook registered, abci here": 10,
+    "orderbook registered, info-api here": 1,
+    "risk registered, abci here": 11,
+    "risk registered, assets here": 1,
+    "risk registered, exchange here": 1,
+    "risk registered, foundation here": 1,
+    "risk registered, info-api here": 5,
+    "serialization registered, foundation here": 1,
+    "staking registered, abci here": 2,
+    "staking registered, consensus here": 1,
+    "staking registered, info-api here": 1,
+    "storage registered, abci here": 1,
+    "storage registered, node-runtime here": 3,
+    "transport registered, abci here": 2,
+    "transport registered, foundation here": 3,
+    "vaults registered, abci here": 2,
+    "vaults registered, info-api here": 2
+   },
+   "foreign": {
+    "unassigned": 433
+   },
+   "mixed": {
+    "unassigned": 23
+   },
+   "shared": {
+    "unassigned": 2154
+   },
+   "table": {
+    "unassigned": 1868
+   }
+  },
+  "closure_entries_registered_as_library": [
+   {
+    "component": "storage",
+    "start": "0x282d550",
+    "claimed_as": "",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "Consensus JSON adu (0x282d550)",
+    "contains_component_location": false
+   },
+   {
+    "component": "storage",
+    "start": "0x282ccc0",
+    "claimed_as": "",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field",
+    "contains_component_location": false
+   },
+   {
+    "component": "storage",
+    "start": "0x3d5ed10",
+    "claimed_as": "rocksdb_open_column_families_wrapper",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "RocksDB open_cf (0x3d5ed10)",
+    "contains_component_location": false
+   },
+   {
+    "component": "storage",
+    "start": "0x1697060",
+    "claimed_as": "rocksdb_checkpoint_object_create",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "rocksdb (0.21.0) _ZN7rocksdb10checkpoint10Checkpoint3new17hb55b29419188113fE",
+    "contains_component_location": false
+   },
+   {
+    "component": "storage",
+    "start": "0x16971b0",
+    "claimed_as": "rocksdb_property_value",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "Storage _ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$19property_value_impl17h5fcc74b876059bf1E (0x16971b0)",
+    "contains_component_location": false
+   },
+   {
+    "component": "storage",
+    "start": "0x5d34c40",
+    "claimed_as": "rocksdb_block_based_options_set_block_size",
+    "registered_dependency": "native-libraries",
+    "registered_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_block_based_options_set_block_size",
+    "contains_component_location": false
+   },
+   {
+    "component": "storage",
+    "start": "0x5d34c50",
+    "claimed_as": "rocksdb_options_set_create_if_missing",
+    "registered_dependency": "native-libraries",
+    "registered_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_options_set_create_if_missing",
+    "contains_component_location": false
+   },
+   {
+    "component": "storage",
+    "start": "0x5d34c60",
+    "claimed_as": "rocksdb_options_set_write_buffer_size",
+    "registered_dependency": "native-libraries",
+    "registered_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_options_set_write_buffer_size",
+    "contains_component_location": false
+   },
+   {
+    "component": "transport",
+    "start": "0x2b698f0",
+    "claimed_as": "",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "Tokio timeout of Stream::read_exact poll (0x2b698f0)",
+    "contains_component_location": true
+   },
+   {
+    "component": "abci",
+    "start": "0x3d5ed10",
+    "claimed_as": "rocksdb_open_column_families_wrapper",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "RocksDB open_cf (0x3d5ed10)",
+    "contains_component_location": false
+   },
+   {
+    "component": "abci",
+    "start": "0x1697060",
+    "claimed_as": "rocksdb_checkpoint_object_create",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "rocksdb (0.21.0) _ZN7rocksdb10checkpoint10Checkpoint3new17hb55b29419188113fE",
+    "contains_component_location": false
+   },
+   {
+    "component": "abci",
+    "start": "0x16971b0",
+    "claimed_as": "rocksdb_property_value",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "Storage _ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$19property_value_impl17h5fcc74b876059bf1E (0x16971b0)",
+    "contains_component_location": false
+   },
+   {
+    "component": "abci",
+    "start": "0x5d34c40",
+    "claimed_as": "rocksdb_block_based_options_set_block_size",
+    "registered_dependency": "native-libraries",
+    "registered_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_block_based_options_set_block_size",
+    "contains_component_location": false
+   },
+   {
+    "component": "abci",
+    "start": "0x5d34c50",
+    "claimed_as": "rocksdb_options_set_create_if_missing",
+    "registered_dependency": "native-libraries",
+    "registered_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_options_set_create_if_missing",
+    "contains_component_location": false
+   },
+   {
+    "component": "abci",
+    "start": "0x5d34c60",
+    "claimed_as": "rocksdb_options_set_write_buffer_size",
+    "registered_dependency": "native-libraries",
+    "registered_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_options_set_write_buffer_size",
+    "contains_component_location": false
+   },
+   {
+    "component": "action-wire",
+    "start": "0x169e950",
+    "claimed_as": "eip712_domain_separator",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "ethers-core 2.0.14 EIP712Domain::separator (0x169e950)",
+    "contains_component_location": false
+   },
+   {
+    "component": "action-wire",
+    "start": "0x44e5db0",
+    "claimed_as": "slice_concat",
+    "registered_dependency": "rust-alloc",
+    "registered_label": "alloc (rustc-1.95.0-sysroot) _ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h28544eb183829c2aE (one of 6 identical bodies)",
+    "contains_component_location": false
+   },
+   {
+    "component": "action-wire",
+    "start": "0x1680500",
+    "claimed_as": "core_fmt_write",
+    "registered_dependency": "rust-core",
+    "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+    "contains_component_location": false
+   },
+   {
+    "component": "action-dispatch",
+    "start": "0x4717440",
+    "claimed_as": "admission_hash_key",
+    "registered_dependency": "rust-std",
+    "registered_label": "action-dispatch RandomState / DefaultHasher address hash",
+    "contains_component_location": false
+   },
+   {
+    "component": "action-dispatch",
+    "start": "0x3ed25b0",
+    "claimed_as": "admission_probe_alias",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "indexmap (2.7.1) _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h1a508dcad4338edfE",
+    "contains_component_location": false
+   },
+   {
+    "component": "orderbook",
+    "start": "0x294d730",
+    "claimed_as": "",
+    "registered_dependency": "rust-core",
+    "registered_label": "core::iter::adapters::map::Map::try_fold sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/books.rs)",
+    "contains_component_location": true
+   },
+   {
+    "component": "orderbook",
+    "start": "0x543fb50",
+    "claimed_as": "",
+    "registered_dependency": "rust-core",
+    "registered_label": "core::iter::adapters::map::Map::try_fold sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/books.rs)",
+    "contains_component_location": true
+   },
+   {
+    "component": "orderbook",
+    "start": "0x5440250",
+    "claimed_as": "",
+    "registered_dependency": "rust-core",
+    "registered_label": "core::iter::adapters::map::Map::try_fold sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/books.rs)",
+    "contains_component_location": true
+   },
+   {
+    "component": "assets",
+    "start": "0x5acc8c0",
+    "claimed_as": "",
+    "registered_dependency": "rust-alloc",
+    "registered_label": "alloc::vec::Vec::from_iter sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/asset)",
+    "contains_component_location": true
+   },
+   {
+    "component": "bridge",
+    "start": "0x44e82d0",
+    "claimed_as": "bridge_request_tag0_modify_role",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 0 modifyRole (String, (Address,), bool, u64) (0x44e82d0)",
+    "contains_component_location": false
+   },
+   {
+    "component": "bridge",
+    "start": "0x44e6980",
+    "claimed_as": "bridge_request_tags123_u64_pair",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tags 1..=3 (String, u64, u64) (0x44e6980)",
+    "contains_component_location": false
+   },
+   {
+    "component": "bridge",
+    "start": "0x44e96a0",
+    "claimed_as": "bridge_request_tag5_withdrawal",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 5 requestWithdrawal (String, Address, Address, u64, u64) (0x44e96a0)",
+    "contains_component_location": false
+   },
+   {
+    "component": "bridge",
+    "start": "0x44e6c40",
+    "claimed_as": "bridge_request_tag7_invalidate",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 7 invalidateWithdrawals (String, Vec<H256>, u64) (0x44e6c40)",
+    "contains_component_location": false
+   },
+   {
+    "component": "evm",
+    "start": "0x5be2560",
+    "claimed_as": "mode13_intrinsic_gas_calc",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "revm-context-interface (19.0.3) _ZN22revm_context_interface3cfg10gas_params9GasParams14new_spec_inner17hfb3d46dc713d01e7E",
+    "contains_component_location": false
+   },
+   {
+    "component": "evm",
+    "start": "0x2b93030",
+    "claimed_as": "mode13_gas_admission",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "revm-handler (20.0.3,41.0.0) _ZN12revm_handler10validation39validate_initial_tx_gas_with_gas_params17h59e12bcc15622aadE (one of 2 identical bodies)",
+    "contains_component_location": false
+   },
+   {
+    "component": "dex-registry",
+    "start": "0x2205280",
+    "claimed_as": "SubDeployers::encode_seq",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "rmp-serde (1.3.0) _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h3ca618ef90622e15E",
+    "contains_component_location": false
+   },
+   {
+    "component": "dex-registry",
+    "start": "0x2eabb50",
+    "claimed_as": "SubDeployers::format_address_hex",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "impl-serde 0.4.0: _ZN10impl_serde9serialize10to_hex_raw17h094e2c7a270f6912E",
+    "contains_component_location": false
+   },
+   {
+    "component": "dex-registry",
+    "start": "0x35bf6c0",
+    "claimed_as": "SubDeployers::compact_selector_lookup",
+    "registered_dependency": "rust-alloc",
+    "registered_label": "alloc BTreeMap<Hip3DeployActionVariant, BTreeSet<User>> search_tree (0x35bf6c0)",
+    "contains_component_location": false
+   },
+   {
+    "component": "dex-registry",
+    "start": "0x4552d70",
+    "claimed_as": "SubDeployers::bsearch_selector_lookup",
+    "registered_dependency": "rust-alloc",
+    "registered_label": "alloc VecDeque<(Hip3DeployActionVariant, BTreeSet<User>)> binary_search_by (0x4552d70)",
+    "contains_component_location": false
+   },
+   {
+    "component": "l1-shared",
+    "start": "0x5c43c60",
+    "claimed_as": "decimal_from_binary_exp",
+    "registered_dependency": "vendored-crates",
+    "registered_label": "rust_decimal 1.36.0 (overflow-checks): _ZN12rust_decimal7decimal16base2_to_decimal17h6fa104279fceacf9E",
+    "contains_component_location": false
+   }
+  ]
+ }
+}

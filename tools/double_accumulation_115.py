@@ -60,19 +60,31 @@ MASK32 = (1 << 32) - 1
 TWO63 = 1 << 63
 
 
-def _u64(x):
-    return x & MASK64
+def _exact(name, value):
+    # Stored fields are exact integers: bool is an int subclass, so
+    # True/False would otherwise alias 1/0 in the masks below, and
+    # float/str/None crash with TypeError in the masking instead of
+    # refusing cleanly like the model's missing-field guards.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
 
 
-def _s32(x):
-    x &= MASK32
+def _u64(x, name="value"):
+    return _exact(name, x) & MASK64
+
+
+def _s32(x, name="value"):
+    x = _exact(name, x) & MASK32
     return x - (1 << 32) if x >= (1 << 31) else x
 
 
 def _group_sum(values):
     total = 0
     for v in values:
-        total = _u64(total + v)
+        # Check each element before it enters the sum: total + True
+        # is a plain int, so the bool would be lost in the addition.
+        total = _u64(total + _exact("element value", v))
     return total
 
 
@@ -84,28 +96,28 @@ def _require(obj, key):
 
 def helper(obj):
     """The 0x5f6b720 helper: 0 when flag is set, else count - 2."""
-    flag = _require(obj, "flag")
+    flag = _exact("flag", _require(obj, "flag"))
     # cmpb $0,0xa90(%rdi): only the flag low byte is read, and a
     # set flag returns 0 without reading count at all.
     if flag & 0xFF:
         return 0
-    count = _s32(_require(obj, "count"))
+    count = _s32(_require(obj, "count"), "count")
     return _s32(count - 2)
 
 
 def index_leaf(obj, level):
     """The 0x5f6c740 leaf: index[level] with level sign-extended."""
     index = _require(obj, "index")
-    level = _s32(level)
+    level = _s32(level, "level")
     if level < 0 or level >= len(index):
         raise ValueError("index out of range: level %d" % level)
-    return _u64(index[level])
+    return _u64(index[level], "index value")
 
 
 def group_sum(obj, level):
     """Wrapping sum of one group's element +0x10 fields."""
     groups = _require(obj, "groups")
-    level = _s32(level)
+    level = _s32(level, "level")
     if level < 0 or level >= len(groups):
         raise ValueError("group out of range: level %d" % level)
     return _group_sum(groups[level])
@@ -124,6 +136,10 @@ def double_to_unsigned_bits(x):
     0x8000000000000000 on invalid input) and xors the sign bit.
     Otherwise it converts directly. Returns the 64-bit pattern.
     """
+    # The operand is a double: bool must not alias 1.0/0.0, and a
+    # non-number must refuse cleanly instead of crashing in isnan.
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        raise ValueError("value must be a number")
     if math.isnan(x):
         return TWO63  # cvttsd2si indefinite value
     if x >= float(TWO63):
@@ -158,7 +174,7 @@ def _ieee_div_mul(g, acc, rem):
 
 def run(obj, arg2):
     """Run the 0x5f6c750 pass, mutating obj['cache']. Returns None."""
-    flag = _require(obj, "flag")
+    flag = _exact("flag", _require(obj, "flag"))
     # cmpb $0,0xa90(%rdi): only the flag low byte is read. A set
     # flag resets the cache and returns before any other field
     # of obj or arg2 is read, so those guards belong below it.
@@ -166,10 +182,10 @@ def run(obj, arg2):
         obj["cache"] = 0
         return None
     groups = _require(obj, "groups")
-    count = _s32(_require(obj, "count"))
-    level0 = _s32(_require(obj, "level0"))
+    count = _s32(_require(obj, "count"), "count")
+    level0 = _s32(_require(obj, "level0"), "level0")
     _require(obj, "cache")
-    count70 = _s32(_require(arg2, "count70"))
+    count70 = _s32(_require(arg2, "count70"), "count70")
 
     # Step 2: group 0 baseline and the arg2 gate.
     if groups:
@@ -181,7 +197,7 @@ def run(obj, arg2):
     flag_live = True
     if count70 > _s32(n):
         # The threshold is read only on this arm of the gate.
-        threshold = _u64(_require(arg2, "threshold"))
+        threshold = _u64(_require(arg2, "threshold"), "threshold")
         if total >= threshold:
             pass
         else:

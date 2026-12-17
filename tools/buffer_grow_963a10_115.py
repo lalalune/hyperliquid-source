@@ -95,6 +95,12 @@ def min_capacity(elem_size):
     the table (it takes the failure transfer first)."""
     # r8 is a qword argument: only its low 64 bits reach the table.
     elem_size = _exact(elem_size, "element size")
+    if elem_size == 0:
+        # Size 0 never reaches the table: it takes the failure
+        # transfer first, exactly as new_capacity models it. A
+        # direct call must not invent the 4 the < 0x401 arm
+        # would otherwise return for the masked zero.
+        raise GrowthFailure("element size 0")
     if elem_size == 1:
         return 8
     if elem_size < 0x401:

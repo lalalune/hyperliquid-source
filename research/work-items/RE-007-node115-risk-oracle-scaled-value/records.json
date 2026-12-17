@@ -1,0 +1,102 @@
+{
+ "work_item": "RE-007-node115-risk-oracle-scaled-value",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-oracle-scaled-value",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "object",
+ "flags": {
+  "common": [
+   "--edition=2021",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes"
+  ],
+  "opaque": [
+   "--crate-type=rlib",
+   "--crate-name",
+   "opaque",
+   "-C",
+   "embed-bitcode=no"
+  ],
+  "main": [
+   "--crate-type=bin",
+   "--crate-name",
+   "recon",
+   "-C",
+   "relocation-model=pie",
+   "-C",
+   "codegen-units=1",
+   "--emit=obj"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 351,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 341,
+  "relocation_bytes": 12,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-oracle-scaled-value-4485840",
+   "function": "scaled_value",
+   "component": "risk",
+   "role": "Clearinghouse oracle per-asset value times row factor (checked)",
+   "attribution": "Its bounds-check Location 0x648ba20 is l1/src/clearinghouse/oracle/oracle.rs:433:18; lies in the clearinghouse code range 0x447e7c0..0x448bc30.",
+   "start": 71850048,
+   "end": 71850399,
+   "start_hex": "0x4485840",
+   "end_hex": "0x448599f",
+   "target_fde_bytes": 351,
+   "built_bytes": 351,
+   "source_offset": 0,
+   "source_body_sha256": "32b1b59c8850ddf620063ab698029b129aa257cb3116a579c378cefb4eadf88d",
+   "target_body_sha256": "cc2d83219efbad7aa8247f6dd3aa443e31470db398f9c33240ee74b6e26d4ab2",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 240,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon17value_ring_search17hf6b91fd535f936a3E",
+     "resolved": "0x45547e0"
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.2",
+     "resolved": "0x648ba20"
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 351,
+   "raw_equal_bytes": 341,
+   "relocation_bytes": 12,
+   "non_relocation_bytes": 339,
+   "equal_non_relocation_bytes": 339,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

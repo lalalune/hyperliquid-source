@@ -1,0 +1,49 @@
+# RE-005-node115-bincode-vec-decode, target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# rustc 1.95.0 (59807616e 2026-04-14); Python 3.14.10; Linux x86-64; run from the repository root
+
+$ python3 -B research/work-items/RE-005-node115-bincode-vec-decode/verify.py --rebuild
+RE-005-node115-bincode-vec-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+build 1 records.json aefab71ec32cdfaf65bbd19e6ea7bbf05ff753b0de844b91529f9501969fc1e3
+build 1 rebuilt.hex 830e07b5030752e059367121d211effdbffc846d0cb5f4c215c802b24b92c74f
+build 2 records.json aefab71ec32cdfaf65bbd19e6ea7bbf05ff753b0de844b91529f9501969fc1e3
+build 2 rebuilt.hex 830e07b5030752e059367121d211effdbffc846d0cb5f4c215c802b24b92c74f
+0x232be90..0x232c13f  687 bytes raw-equal  652 relocation fields  9  bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x232be90)
+0x232c3c0..0x232c5eb  555 bytes raw-equal  520 relocation fields  9  bincode-fork Vec<T> decoder, 32-byte align-1 element, byte-tagged result (0x232c3c0)
+0x232c5f0..0x232c89f  687 bytes raw-equal  652 relocation fields  9  bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x232c5f0)
+0x232c8a0..0x232cb55  693 bytes raw-equal  658 relocation fields  9  bincode-fork Vec<T> decoder, 104-byte align-8 element, tagged result (0x232c8a0)
+0x232cb60..0x232cd83  547 bytes raw-equal  512 relocation fields  9  bincode-fork Vec<T> decoder, 32-byte align-8 element, tagged result (0x232cb60)
+0x232cd90..0x232cfd2  578 bytes raw-equal  543 relocation fields  9  bincode-fork Vec<T> decoder, 24-byte align-8 element, result in the DecodeError tag niche (0x232cd90)
+0x232cfe0..0x232d262  642 bytes raw-equal  607 relocation fields  9  bincode-fork Vec<T> decoder, 72-byte align-8 element, tagged result (0x232cfe0)
+0x232d270..0x232d51f  687 bytes raw-equal  652 relocation fields  9  bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x232d270)
+0x232d520..0x232d743  547 bytes raw-equal  512 relocation fields  9  bincode-fork Vec<T> decoder, 32-byte align-8 element, tagged result (0x232d520)
+0x5824340..0x582456b  555 bytes raw-equal  527 relocation fields  9  bincode-fork Vec<T> decoder, 32-byte align-1 element, byte-tagged result (0x5824340)
+0x58251a0..0x58253e2  578 bytes raw-equal  550 relocation fields  9  bincode-fork Vec<T> decoder, 24-byte align-8 element, result in the DecodeError tag niche (0x58251a0)
+0x58258f0..0x5825ba5  693 bytes raw-equal  665 relocation fields  9  bincode-fork Vec<T> decoder, 104-byte align-8 element, tagged result (0x58258f0)
+0x5825bb0..0x5825e5f  687 bytes raw-equal  659 relocation fields  9  bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x5825bb0)
+0x5825e60..0x582610f  687 bytes raw-equal  659 relocation fields  9  bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x5825e60)
+0x5826110..0x58263bf  687 bytes raw-equal  659 relocation fields  9  bincode-fork Vec<T> decoder, 96-byte align-8 element, tagged result (0x5826110)
+0x232b1b0..0x232b209   89 bytes raw-equal   89 relocation fields  0  bincode-fork <u8 as Decode>::decode (0x232b1b0)
+0x4e04fc0..0x4e05019   89 bytes raw-equal   89 relocation fields  0  bincode-fork <u8 as Decode>::decode (0x4e04fc0)
+0x5b56950..0x5b569a9   89 bytes raw-equal   89 relocation fields  0  bincode-fork <u8 as Decode>::decode (0x5b56950)
+PASS 18 complete FDEs, 9777 bytes, 9294 raw-equal, 3 raw-equal windows, 0 differences outside relocation fields, 105 linked destinations named by registered windows, 36 controls rejected
+
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-bincode-container-codec/Cargo.toml
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 10 tests
+test charge_is_refunded_per_element_and_recharged_by_the_element ... ok
+test decodes_prefixed_elements_in_order ... ok
+test refund_below_zero_panics - should panic ... ok
+test empty_vector_reads_only_the_prefix ... ok
+test first_element_error_is_returned_unchanged ... ok
+test without_a_limit_a_huge_prefix_fails_on_the_first_missing_element ... ok
+test prefix_errors_come_from_the_length_decoder ... ok
+test over_limit_charge_is_stored_before_it_is_rejected ... ok
+test overflowing_products_and_sums_leave_the_counter_alone ... ok
+test reservation_is_bounded_by_one_mebibyte ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-bincode-container-codec/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s)

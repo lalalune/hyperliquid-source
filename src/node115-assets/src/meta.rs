@@ -23,8 +23,16 @@
 //!   `set_deployer_trading_fee_share` (`<= 100_000`, strictly decreasing, plus legacy Mainnet
 //!   `token <= 195 && chain == 3` one-time init from `0` and no-reset-to-zero rule).
 
+mod relative;
+mod fixed_tick;
+pub use fixed_tick::FixedTickIndex;
+
+// Shared MIT reconstruction of the eight-byte hash at 0x47172c0.
+#[path = "../../node115-u64-key-hash/lib.rs"]
+mod token_hash;
+
 use crate::pdi::{Pdi, PerpAsset, SpotAsset, Token};
-use crate::qtys::{MAX_PERP_SZ_DECIMALS, POW10_F64, Px, SPOT_PRICE_DIVISORS};
+use crate::qtys::{DECIMAL_DIVISORS, MAX_PERP_SZ_DECIMALS, POW10_F64, Px};
 
 /// Maximum deployer trading fee share in `1e-5` units (`100_000 == 100%`, `#115` `0x2c5888d`).
 pub const MAX_DEPLOYER_TRADING_FEE_SHARE_E5: u64 = 100_000;
@@ -104,6 +112,8 @@ pub const fn update_deployer_trading_fee_share(
 /// Errors produced by `#115` perp/spot metadata lookup and decimal scaling checks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MetaError {
+    InvalidTickTable,
+    TickEntryOutOfBounds { index: usize, len: usize },
     PdiMismatch { expected: Pdi, actual: Pdi },
     PerpOutOfBounds { index: u64, len: usize },
     InvalidPerpSzDecimals(u8),
@@ -158,8 +168,7 @@ impl PerpMeta {
         Err(PerpNameLookupError::UnknownName(suffix.to_owned()))
     }
 
-    /// Lookup `sz_decimals` for `asset` with the exact `#115` `0x22e485d..0x22e4890` checks.
-    pub fn sz_decimals(&self, asset: PerpAsset) -> Result<u8, MetaError> {
+    fn raw_sz_decimals(&self, asset: PerpAsset) -> Result<u8, MetaError> {
         let (pdi, local) = asset.split();
         if pdi != self.pdi {
             return Err(MetaError::PdiMismatch {
@@ -175,10 +184,16 @@ impl PerpMeta {
             index: local,
             len: self.universe.len(),
         })?;
-        if row.sz_decimals > MAX_PERP_SZ_DECIMALS {
-            return Err(MetaError::InvalidPerpSzDecimals(row.sz_decimals));
-        }
         Ok(row.sz_decimals)
+    }
+
+    /// Lookup size precision with the price-scale checks at #115 0x22e485d..0x22e4890.
+    pub fn sz_decimals(&self, asset: PerpAsset) -> Result<u8, MetaError> {
+        let decimals = self.raw_sz_decimals(asset)?;
+        if decimals > MAX_PERP_SZ_DECIMALS {
+            return Err(MetaError::InvalidPerpSzDecimals(decimals));
+        }
+        Ok(decimals)
     }
 
     /// Return price decimals `6 - sz_decimals` matching `#115` `0x3d19800`
@@ -195,10 +210,11 @@ impl PerpMeta {
         Ok((px.raw() as f64) / POW10_F64[px_dec])
     }
 
-    /// Convert raw fixed-point perp size to `f64` (`raw_sz as f64 / POW10_F64[sz_decimals]`).
+    /// Convert raw perp size using the full byte-indexed divisor table.
     pub fn sz_to_f64(&self, asset: PerpAsset, raw_sz: u64) -> Result<f64, MetaError> {
-        let sz_dec = self.sz_decimals(asset)?;
-        Ok((raw_sz as f64) / POW10_F64[usize::from(sz_dec)])
+        // #115 0x50beb6f..0x50beb9c uses the row byte directly, without 6 - sz_dec.
+        let sz_dec = self.raw_sz_decimals(asset)?;
+        Ok((raw_sz as f64) / DECIMAL_DIVISORS[usize::from(sz_dec)])
     }
 
     /// Zero-short-circuiting size conversion matching `#115` `0x50beb30` (`test rdi, rdi; je`):
@@ -260,20 +276,23 @@ impl SpotMeta {
         Self { universe, tokens }
     }
 
-    /// Computes `quote.wei_decimals - base.sz_decimals` with all `#115` `0x22f5df9..0x22f5e56`
-    /// bounds and underflow checks.
-    pub fn pair_price_decimals(&self, pair: SpotAsset) -> Result<u8, MetaError> {
+    fn pair_entry(&self, pair: SpotAsset) -> Result<&SpotPairMeta, MetaError> {
         let pair_idx = usize::try_from(pair.0).map_err(|_| MetaError::SpotPairOutOfBounds {
             pair: pair.0,
             len: self.universe.len(),
         })?;
-        let entry = self
-            .universe
+        self.universe
             .get(pair_idx)
             .ok_or(MetaError::SpotPairOutOfBounds {
                 pair: pair.0,
                 len: self.universe.len(),
-            })?;
+            })
+    }
+
+    /// Computes `quote.wei_decimals - base.sz_decimals` with all `#115` `0x22f5df9..0x22f5e56`
+    /// bounds and underflow checks.
+    pub fn pair_price_decimals(&self, pair: SpotAsset) -> Result<u8, MetaError> {
+        let entry = self.pair_entry(pair)?;
         let quote_idx =
             usize::try_from(entry.quote.0).map_err(|_| MetaError::SpotTokenOutOfBounds {
                 token: entry.quote.0,
@@ -319,13 +338,13 @@ impl SpotMeta {
             0.0
         } else {
             let exp = self.pair_price_decimals(pair)?;
-            (first_raw as f64) / SPOT_PRICE_DIVISORS[usize::from(exp)]
+            (first_raw as f64) / DECIMAL_DIVISORS[usize::from(exp)]
         };
         let second = if second_raw == 0 {
             0.0
         } else {
             let exp = self.pair_price_decimals(pair)?;
-            (second_raw as f64) / SPOT_PRICE_DIVISORS[usize::from(exp)]
+            (second_raw as f64) / DECIMAL_DIVISORS[usize::from(exp)]
         };
         Ok((first, second))
     }
@@ -361,7 +380,18 @@ impl SpotMeta {
     /// Single-price spot conversion matching `#115` `0x50be9e0` (`l1/src/spot_meta.rs:119,590,1055`).
     pub fn px_to_f64(&self, pair: SpotAsset, px: Px) -> Result<f64, MetaError> {
         let exp = self.pair_price_decimals(pair)?;
-        Ok((px.raw() as f64) / SPOT_PRICE_DIVISORS[usize::from(exp)])
+        Ok((px.raw() as f64) / DECIMAL_DIVISORS[usize::from(exp)])
+    }
+
+    /// Zero-short-circuiting spot size conversion matching `#115` `0x50bebc0`
+    /// (`test rdi, rdi; je` returns `0.0` before metadata lookup; nonzero divides by
+    /// `POW10_F64[base.sz_decimals]`).
+    pub fn sz_to_f64_zero_fast(&self, pair: SpotAsset, raw_sz: u64) -> Result<f64, MetaError> {
+        if raw_sz == 0 {
+            return Ok(0.0);
+        }
+        let sz_dec = self.pair_base_sz_decimals(pair)?;
+        Ok((raw_sz as f64) / DECIMAL_DIVISORS[usize::from(sz_dec)])
     }
 
     /// First listed spot market for `base_token`, matching `#115` `0x3c47660`

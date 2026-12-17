@@ -327,6 +327,7 @@ pub enum BlockAdmissionError {
     PrevRoundMismatch { state_round: u64, block_prev_round: u64 },
     LoaderSeqMismatch { state_seq: u64, block_seq: u64 },
     CopiedRoundMismatch { state_copied: u64, block_copied: u64 },
+    RestoredChainMismatch { actual: u8 },
     InvalidActionTag { tag: u64 },
     /// Mode 2 checks this after finalization. Earlier stores remain visible.
     SharedHeightMismatch { state: u64, observed: u64 },

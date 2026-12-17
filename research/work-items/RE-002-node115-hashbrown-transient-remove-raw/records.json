@@ -1,0 +1,41 @@
+{
+  "bodies_sha256": "1983d812acbbf699b66095f36641458c32480142b4731f055eaa89eb0550185d",
+  "earlier": "research/work-items/RE-011-node115-transient-rollback-branches/inner-remove-i3918",
+  "earlier_manifest": "37f75fd20a889639aef04e6cc09824b8d9da0be6965f76f7d5c502aafa7cdb31",
+  "independent": {
+    "inputs": {
+      "Cargo.lock": "898d3b0c71e4b2cbcb06622139537647d36530a01bcbd0fb474a2e10db714a59",
+      "Cargo.toml": "f429c8700bc159827b526caec1e2961e8b7c0230d51211ef5abaeb11cfabfe10",
+      "src/main.rs": "5d12c7adef93db9aa382d28236dda8b0390c67c478a7275cd7889b9e47e3a0ee"
+    },
+    "member": "thinlto_w3_matrix-9687c6abb9b381c6.thinlto_w3_matrix.57b39ddfe715056c-cgu.04.rcgu.o",
+    "path": "RE-001-node115-wave20-unattributed-a-census/harness/thinlto_w3_matrix",
+    "sha256": "1983d812acbbf699b66095f36641458c32480142b4731f055eaa89eb0550185d",
+    "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$12remove_entry17h1a3b8992da2e927dE"
+  },
+  "physical": "src/node115-transient-rollback-branches/physical",
+  "records": [
+    {
+      "bytes": 348,
+      "call": 96351178,
+      "caller": 96351040,
+      "caller_sha256": "736b0e616f831d141689c9ef90ddf7fe2ebff943486e49c1e0f5bceb7f7eb293",
+      "component": "evm",
+      "controls": 2786,
+      "dependency": "vendored-crates",
+      "end": 96342684,
+      "fde": 16621172,
+      "id": "node115-transient-inner-remove-5be1140",
+      "member": "node115_transient_rollback_physical-14a148ceaae03d1c.o",
+      "raw_equal_bytes": 348,
+      "relocation_bytes": 0,
+      "source_body_sha256": "1983d812acbbf699b66095f36641458c32480142b4731f055eaa89eb0550185d",
+      "source_offset": 0,
+      "start": 96342336,
+      "symbol": "_ZN35node115_transient_rollback_physical6remove13remove_hashed17h0595831b27fa3e2aE",
+      "target_body_sha256": "1983d812acbbf699b66095f36641458c32480142b4731f055eaa89eb0550185d"
+    }
+  ],
+  "source_tree": "978075e9a0c69041bdacf5994cf784fb22f74813bc73aa91a57e35a53491572a",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

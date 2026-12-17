@@ -1,0 +1,87 @@
+First pass with updated production metadata, before fixture corrections
+called `Result::unwrap()` on an `Err` value: Custom { kind: NotADirectory, error: "copy_dir_with_options <fixture>/data/src/checkpoint/115/EvmState" }
+subprocess.CalledProcessError: Command '['./work/storage115/j/release/restore-exact', '<fixture>/data']' returned non-zero exit status 101.
+    middle = child(root, "restore_using")
+ValueError: not enough values to unpack (expected 1, got 0)
+After error assertion edit, both old and new codegen units present
+ValueError: too many values to unpack (expected 1, got 2)
+After isolating old objects, before replacing the stale projection records
+ValueError: records.json
+ValueError: records.json
+Final offline reruns. Caught panics are expected in the negative tests. Temporary fixture root, checkout path and process numbers normalized.
+final58-j-exact-evm-restore.log
+    Finished `release` profile [optimized] target(s) in 1.14s
+
+thread 'main' (<pid>) panicked at probe.rs:56:10:
+called `Result::unwrap()` on an `Err` value: unable to load any current checkpoint from ["<fixture>/data/src/checkpoint/115"] ["<fixture>/data/src/checkpoint/115"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'main' (<pid>) panicked at probe.rs:59:10:
+called `Option::unwrap()` on a `None` value
+Both scan error and absent height preserved stale files, skipped height writes and released ownership.
+116, 115, 114 chose 115. Marked shard retained older bytes, save refreshed hashes, mode zero skipped destination checkpoint.
+
+thread 'main' (<pid>) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: NotADirectory, error: "copy_dir_with_options <fixture>/data/src/checkpoint/115/EvmState" }
+
+thread 'main' (<pid>) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: Other, error: "failed copy" }
+Copy error followed cleanup and allowed immediate retry. Unreadable sidecar rebuilt from the older restored DB.
+First-time saves at zero and u64::MAX were discovered and reopened. Live DB still readable.
+12 complete FDE decodes, 99 rejected one-byte changes
+12 complete FDEs, 186 instruction and data changes rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x3915d30 751 751 (658, 'raw equal, all byte changes rejected')
+0x3d65110 123 123 (115, 'raw equal, all byte changes rejected')
+0x38f5e80 8 8 (8, 'raw equal, all byte changes rejected')
+final58-j-owned-evm-restore.log
+Zero stale=false removals=0 copies=1 SST linked, height=115, selected cache rebuilt
+Zero stale=true removals=2 copies=1 SST linked, height=115, selected cache rebuilt
+Checkpoint stale=false removals=0 copies=2 SST linked, height=115, selected cache rebuilt
+Checkpoint stale=true removals=2 copies=2 SST linked, height=115, selected cache rebuilt
+Four failed removals reached copy, copy failure stopped height write and released the lease
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+12 complete FDE decodes, 99 rejected one-byte changes
+12 complete FDEs, 186 instruction and data changes rejected
+0x38b3830 657 939 different scopes
+0x44681e0 2434 1944 different scopes
+0x1505de0 431 1389 different scopes
+0x37be6f0 20 20 16
+final58-k-exact-evm-restore.log
+    Finished `release` profile [optimized] target(s) in 0.14s
+
+thread 'main' (<pid>) panicked at probe.rs:56:10:
+called `Result::unwrap()` on an `Err` value: unable to load any current checkpoint from ["<fixture>/data/src/checkpoint/115"] ["<fixture>/data/src/checkpoint/115"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'main' (<pid>) panicked at probe.rs:59:10:
+called `Option::unwrap()` on a `None` value
+Both scan error and absent height preserved stale files, skipped height writes and released ownership.
+116, 115, 114 chose 115. Marked shard retained older bytes, save refreshed hashes, mode zero skipped destination checkpoint.
+
+thread 'main' (<pid>) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: NotADirectory, error: "copy_dir_with_options <fixture>/data/src/checkpoint/115/EvmState" }
+
+thread 'main' (<pid>) panicked at probe.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Custom { kind: Other, error: "failed copy" }
+Copy error followed cleanup and allowed immediate retry. Unreadable sidecar rebuilt from the older restored DB.
+First-time saves at zero and u64::MAX were discovered and reopened. Live DB still readable.
+12 complete FDE decodes, 99 rejected one-byte changes
+12 complete FDEs, 186 instruction and data changes rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x3915d30 751 751 (658, 'raw equal, all byte changes rejected')
+0x3d65110 123 123 (115, 'raw equal, all byte changes rejected')
+0x38f5e80 8 8 (8, 'raw equal, all byte changes rejected')
+final58-k-owned-evm-restore.log
+Zero stale=false removals=0 copies=1 SST linked, height=115, selected cache rebuilt
+Zero stale=true removals=2 copies=1 SST linked, height=115, selected cache rebuilt
+Checkpoint stale=false removals=0 copies=2 SST linked, height=115, selected cache rebuilt
+Checkpoint stale=true removals=2 copies=2 SST linked, height=115, selected cache rebuilt
+Four failed removals reached copy, copy failure stopped height write and released the lease
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+12 complete FDE decodes, 99 rejected one-byte changes
+12 complete FDEs, 186 instruction and data changes rejected
+0x38b3830 657 939 different scopes
+0x44681e0 2434 1944 different scopes
+0x1505de0 431 1389 different scopes
+0x37be6f0 20 20 16

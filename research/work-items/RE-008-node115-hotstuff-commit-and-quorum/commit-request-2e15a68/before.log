@@ -1,0 +1,17 @@
+failures:
+
+---- zero_certified_key_bypasses_even_a_stored_chain stdout ----
+
+thread 'zero_certified_key_bypasses_even_a_stored_chain' (140399) panicked at tests/commit_requests.rs:19:5:
+assertion `left == right` failed
+  left: Committed { new_committed_round: 1, committed_blocks: [CertifiedBlockNode { block_hash: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], parent_hash: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], parent_cert_round: 0 }] }
+ right: NoCommit
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    zero_certified_key_bypasses_even_a_stored_chain
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test commit_requests`

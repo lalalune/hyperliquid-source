@@ -1,0 +1,62 @@
+Linux x86_64
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+6870af5572da57db79c11ef4a1a1ea95ae1f69802f30a74c6c77414a0b9583c4  src/evm-rpc/src/limiter.rs
+72cf36271cdba7a55c22d6f5804d24adc6721279b9f57938259576dadae5c872  src/evm-rpc/src/permit_pools.rs
+a0a558e12dfa243b554ef15319c63ee24c833b7ac9fade9bf71f14d4850803dd  src/evm-rpc/tests/permit_refresh.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+indexed FDE 0x175d250 0x175d4f2
+0x175d311 4c3b6b70 cmp r13, qword ptr [rbx + 0x70]
+0x175d315 745a je 0x175d371
+0x175d356 49894630 mov qword ptr [r14 + 0x30], rax
+0x175d35a 488b07 mov rax, qword ptr [rdi]
+0x175d35d f048ff08 lock dec qword ptr [rax]
+0x175d361 7506 jne 0x175d369
+0x175d363 ff158f4ed804 call qword ptr [rip + 0x4d84e8f]
+0x175d369 4c897368 mov qword ptr [rbx + 0x68], r14
+0x175d36d 4c896b70 mov qword ptr [rbx + 0x70], r13
+0x175d3de 440fb6fd movzx r15d, bpl
+0x175d3e2 41c1e704 shl r15d, 4
+0x175d3e6 4e8b743b68 mov r14, qword ptr [rbx + r15 + 0x68]
+0x175d3eb f049ff06 lock inc qword ptr [r14]
+indexed FDE 0x2b215d0 0x2b22006
+0x2b21812 e8c906eaff call 0x29c1ee0
+0x2b21817 f3410f6f06 movdqu xmm0, xmmword ptr [r14]
+0x2b2181c 660f7f842420040000 movdqa xmmword ptr [rsp + 0x420], xmm0
+0x2b21825 498b4610 mov rax, qword ptr [r14 + 0x10]
+0x2b21829 4889842430040000 mov qword ptr [rsp + 0x430], rax
+0x2b21831 4c8bbc2420040000 mov r15, qword ptr [rsp + 0x420]
+0x2b21839 448bb42428040000 mov r14d, dword ptr [rsp + 0x428]
+0x2b21841 4d85f6 test r14, r14
+0x2b21844 4c8b642408 mov r12, qword ptr [rsp + 8]
+0x2b21849 48c7c5d0eeffff mov rbp, 0xffffffffffffeed0
+0x2b21850 7435 je 0x2b21887
+0x2b21852 4983c710 add r15, 0x10
+0x2b21856 b101 mov cl, 1
+0x2b21858 31c0 xor eax, eax
+0x2b2185a f0410fb00f lock cmpxchg byte ptr [r15], cl
+0x2b2185f 4c8d6b40 lea r13, [rbx + 0x40]
+0x2b21863 0f8530020000 jne 0x2b21a99
+0x2b21869 4c89ff mov rdi, r15
+0x2b2186c 4c89f6 mov rsi, r14
+0x2b2186f 4c89fa mov rdx, r15
+0x2b21872 e8993a1c03 call 0x5ce5310
+0x2b21877 4c8bbc2420040000 mov r15, qword ptr [rsp + 0x420]
+0x2b2187f f049ff0f lock dec qword ptr [r15]
+indexed FDE 0x5ce5310 0x5ce56ec
+0x5ce5321 4889d3 mov rbx, rdx
+0x5ce5324 4889742408 mov qword ptr [rsp + 8], rsi
+0x5ce5329 48c784243002000000000000 mov qword ptr [rsp + 0x230], 0
+0x5ce5335 4885f6 test rsi, rsi
+0x5ce5338 0f8422020000 je 0x5ce5560
+0x5ce533e 4989fe mov r14, rdi
+0x5ce53c6 488b5310 mov rdx, qword ptr [rbx + 0x10]
+0x5ce53ca 4885d2 test rdx, rdx
+0x5ce53cd 0f84d0000000 je 0x5ce54a3
+0x5ce54a3 488b442408 mov rax, qword ptr [rsp + 8]
+0x5ce54a8 4885c0 test rax, rax
+0x5ce54ab 7435 je 0x5ce54e2
+0x5ce54ad 48ba0000000000000020 movabs rdx, 0x2000000000000000
+0x5ce54b7 4839d0 cmp rax, rdx
+0x5ce54ba 0f83eb000000 jae 0x5ce55ab
+0x5ce54c0 488d0c00 lea rcx, [rax + rax]
+0x5ce54c4 f0490fc14e20 lock xadd qword ptr [r14 + 0x20], rcx

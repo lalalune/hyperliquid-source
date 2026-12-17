@@ -3,12 +3,27 @@
 version = 4
 
 [[package]]
+name = "node115-json-error-position"
+version = "0.1.0"
+
+[[package]]
+name = "node115-json-string-scanner"
+version = "0.1.0"
+
+[[package]]
 name = "node115-raw-response-translation"
 version = "0.1.0"
 dependencies = [
+ "node115-json-error-position",
+ "node115-json-string-scanner",
  "node115-replica-response-json",
+ "zmij",
 ]
 
 [[package]]
 name = "node115-replica-response-json"
 version = "0.1.0"
+
+[[package]]
+name = "zmij"
+version = "1.0.23"

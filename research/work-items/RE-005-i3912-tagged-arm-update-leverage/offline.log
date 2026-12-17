@@ -1,0 +1,20 @@
+$ date -u
+Thu Dec 17 11:20:53 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-update-leverage/build.sh work/i3912/tagged-arm-update-leverage-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.16s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/tagged-arm-update-leverage-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-update-leverage/verify.py --generate work/i3912/tagged-arm-update-leverage-build --self-test
+UpdateLeverageAction::serialize 0x3c21f80: rebuilt 654 B vs target 654 B, relocation_qualified=True
+Action::serialize 0x36b1600 calls it at ['0x36b3585']; bound literals ['asset', 'isCross', 'leverage']
+generated 1 record (654 B)
+PASS: UpdateLeverageAction::serialize 0x3c21f80 relocation-qualified (654 B, 594/594 non-reloc B, 15 relocations, literals ['asset', 'isCross', 'leverage']); 594/594 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-update-leverage/controls.py
+control asset-bare-u32: UpdateLeverageAction::serialize 0x3c21f80: rebuilt 643 B vs target 654 B, relocation_qualified=False

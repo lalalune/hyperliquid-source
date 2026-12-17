@@ -1,0 +1,28 @@
+
+running 4 tests
+copy_status_tests_the_entire_wait_word --- FAILED
+copy_runner_failures_reach_the_parent_before_publication --- FAILED
+..
+failures:
+
+---- copy_status_tests_the_entire_wait_word stdout ----
+
+thread 'copy_status_tests_the_entire_wait_word' (244260) panicked at tests/restore.rs:336:25:
+called `Result::unwrap_err()` on an `Ok` value: ()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- copy_runner_failures_reach_the_parent_before_publication stdout ----
+
+thread 'copy_runner_failures_reach_the_parent_before_publication' (244259) panicked at tests/restore.rs:319:9:
+assertion `left == right` failed
+  left: "spawn error (cp -al src/EvmState home) > out 2>&1 && rm out: Permission denied (os error 13)"
+ right: "wait error (cp -al src/EvmState home) > out 2>&1 && rm out: Permission denied (os error 13)"
+
+
+failures:
+    copy_runner_failures_reach_the_parent_before_publication
+    copy_status_tests_the_entire_wait_word
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test restore`

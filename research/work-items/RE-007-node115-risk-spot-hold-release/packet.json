@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-spot-hold-release",
+ "windows": [
+  {
+   "id": "node115-risk-spot-hold-release-3c0daf0",
+   "function": "spot_hold_release",
+   "start": "0x3c0daf0",
+   "role": "SpotClearinghouse hold release (hold -= wei, floor 0 with reporter)",
+   "attribution": "Reaches the same user-state IndexMap at self+0x370 as the spot hold raise 0x3bf4b00 (hash 0x4717440, find 0x3ee69c0, balance entry 0x3ccabb0 and or_default 0x3f16820); underflow reporter GOT 0x64e4ea8 -> 0x4524e40 with Location 0x6487478 = l1/src/qtys/impl_wei.rs:6:1, as in the registered spot balance guards; lies in the l1/src/spot_clearinghouse code range."
+  }
+ ]
+}

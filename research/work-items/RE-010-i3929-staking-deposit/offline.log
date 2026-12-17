@@ -1,0 +1,81 @@
+$ python3 check.py
+30 anchors match, and each rejects a changed byte
+
+$ cargo test --lib --test staking_actions
+
+running 15 tests
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+
+running 6 tests
+test a_state_without_the_begin_block_period_takes_no_withdrawal ... ok
+test a_deposit_can_be_withdrawn_and_paid_out ... ok
+test payouts_come_before_the_actions_of_the_block ... ok
+test a_withdrawal_reaches_the_spot_balance_after_the_delay ... ok
+test a_deposit_moves_the_native_token_into_staking ... ok
+test withdrawals_are_refused_with_the_tags_of_node_115 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+# Deliberate faults, one at a time, and the tests that then fail
+FAULT: let token = self.native_token.ok_or(TAG_NO_NATIVE_TOKEN)?; -> let token = self.native_token.unwrap_or(1);
+test a_deposit_moves_the_native_token_into_staking ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+FAULT: const TAG_NOTHING_TO_DEPOSIT: u16 = 0x30; -> const TAG_NOTHING_TO_DEPOSIT: u16 = 0x31;
+test a_deposit_moves_the_native_token_into_staking ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: filter(|&held| held <= balance.total) -> filter(|&held| held < balance.total)
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... FAILED
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... FAILED
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test a_deposit_can_be_withdrawn_and_paid_out ... FAILED
+test a_deposit_moves_the_native_token_into_staking ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+FAULT: *staked = staked.checked_add(wei).ok_or(TAG_OVERFLOW)?; -> *staked = staked.saturating_add(wei);
+test a_deposit_moves_the_native_token_into_staking ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: *staked = staked.checked_add(wei).ok_or(TAG_OVERFLOW)?; -> let _ = staked;
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... FAILED
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... FAILED
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test a_deposit_moves_the_native_token_into_staking ... FAILED
+test a_deposit_can_be_withdrawn_and_paid_out ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+FAULT:         balance.hold = held; ->         let _ = held;
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... FAILED
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... FAILED
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+FAULT: balance.apply_delta(token, true, wei, false, |_| None) -> balance.apply_delta(token, false, wei, false, |_| None)
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... FAILED
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... FAILED
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test a_deposit_moves_the_native_token_into_staking ... FAILED
+test a_deposit_can_be_withdrawn_and_paid_out ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+FAULT: Some(UserAction::CDeposit { wei, .. }) => Step::Deposit { wei }, -> Some(UserAction::CDeposit { wei, .. }) => Step::Withdraw { wei },
+test a_deposit_moves_the_native_token_into_staking ... FAILED
+test a_deposit_can_be_withdrawn_and_paid_out ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+FAULT:             return Err(TAG_LONG_TERM_STAKING_LOCKED); ->             queue.long_term_lockups.remove(&user);
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... FAILED
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+FAULT: if !locked && wei > balance -> if wei > balance
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... FAILED
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s

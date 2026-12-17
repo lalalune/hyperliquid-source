@@ -42,7 +42,8 @@ leaf-sized (8, 16 and 9 bytes including `endbr64`):
   `mov 0x70(%rdi),%eax; cmp %esi,%eax; cmovb %esi,%eax;
   mov %eax,0x70(%rdi)`: the move happens exactly when the current
   value is below the incoming value as unsigned 32-bit quantities,
-  so equality stores nothing and the result is exactly
+  and the dword is
+  written back in every case. The result is exactly
   max(current, value). It returns void.
 * 0x5d8d0e0 (FDE 0x5d8d0e0..0x5d8d0e9): returns the qword at
   obj+0x18 in rax. It writes nothing.

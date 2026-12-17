@@ -1,0 +1,160 @@
+RE-001 #3906 offline compilation and static comparison
+Comparison base f097a6dede96df2b81c5e5a28c77ac7cd7e805aa
+Builds b and c started from 8c68eca75ee3f0f2d79c5262a36ab81461b2bc70 plus the new probe. Base and allocator source inputs unchanged.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e  src/node115-base/src/l1_map.rs
+dd37e88441bdffab21e73bab356e2fe8238a9082cc32a0407f1f505234432a93  src/node115-base/Cargo.lock
+4da201b8ea4d5ad08bbd2fc36a6edfa5fc873f6a55917af89375628c2263350f  research/work-items/RE-001-node115-foundation-l1map-exchange/Cargo.lock
+3a13786600f9e8a6a2713a91db5d75b3c5989f5096da55209526d401d414de4c  research/work-items/RE-001-node115-l1map-scalar-removal/probe.rs
+b8f21e8ff4e2b15d0f0def2c593a45c078cb74b74ff223958eb13e6be4e940a6  research/work-items/RE-001-node115-l1map-scalar-removal/cases.rs
+04eb1082ba3d28bfedfee39ac5bf41ebbdc1be1a4ea942f7d38e801257eb2c8a  research/work-items/RE-001-node115-l1map-scalar-removal/build.sh
+Python 3.14.10
+
+bash research/work-items/RE-001-node115-l1map-scalar-removal/build.sh work/b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+running 6 tests
+test just_above_and_below_the_tree_cutoff ... ok
+test peer_preserves_all_value_bits ... ok
+test preserve_unsigned_order_and_distinguish_zero_from_absent ... ok
+test round_trip_through_both_representations ... ok
+test tree_miss_still_rechecks_the_count ... ok
+test wrapped_hits_on_either_side_and_miss ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-001-node115-l1map-scalar-removal/verify.py --objects work/b
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Equal-length .text FDEs 35
+0x4ddd300 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6remove17h6bbe9aa035b5c3fcE CGU sizes [889, 613, 750]
+Destinations ['0x51d6730', '0x57f47c0', '0x5b86cf0', '0x51db960', '0x580cf10', '0x63f0a50']
+Helpers (address, bytes, raw equal, differing outside fields)
+0x51d6730 308 280 0
+0x57f47c0 289 289 0
+0x5b86cf0 641 593 0
+0x51db960 938 145 766
+0x580cf10 627 600 0
+FDE, CIE, LSDA [('0x12fa680', 84), ('0x103d604', 32), ('0x379500', 24)]
+0x4ddda90 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6remove17h74e186578bc8f9a2E CGU sizes [889, 613, 750]
+Destinations ['0x51d6f00', '0x57f47c0', '0x5ba66c0', '0x51db960', '0x580cf10', '0x63f0a50']
+Helpers (address, bytes, raw equal, differing outside fields)
+0x51d6f00 308 280 0
+0x57f47c0 289 289 0
+0x5ba66c0 641 593 0
+0x51db960 938 145 766
+0x580cf10 627 600 0
+FDE, CIE, LSDA [('0x12fa77c', 84), ('0x103d604', 32), ('0x379568', 24)]
+Removal roots {'bytes': 1226, 'raw_equal_bytes': 1188, 'relocation_bytes': 48, 'non_relocation_bytes': 1178, 'equal_non_relocation_bytes': 1178, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+
+bash research/work-items/RE-001-node115-l1map-scalar-removal/build.sh work/c
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+running 6 tests
+test just_above_and_below_the_tree_cutoff ... ok
+test peer_preserves_all_value_bits ... ok
+test preserve_unsigned_order_and_distinguish_zero_from_absent ... ok
+test round_trip_through_both_representations ... ok
+test tree_miss_still_rechecks_the_count ... ok
+test wrapped_hits_on_either_side_and_miss ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-001-node115-l1map-scalar-removal/verify.py --objects work/c
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Equal-length .text FDEs 35
+0x4ddd300 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6remove17h6bbe9aa035b5c3fcE CGU sizes [889, 613, 750]
+Destinations ['0x51d6730', '0x57f47c0', '0x5b86cf0', '0x51db960', '0x580cf10', '0x63f0a50']
+Helpers (address, bytes, raw equal, differing outside fields)
+0x51d6730 308 280 0
+0x57f47c0 289 289 0
+0x5b86cf0 641 593 0
+0x51db960 938 145 766
+0x580cf10 627 600 0
+FDE, CIE, LSDA [('0x12fa680', 84), ('0x103d604', 32), ('0x379500', 24)]
+0x4ddda90 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6remove17h74e186578bc8f9a2E CGU sizes [889, 613, 750]
+Destinations ['0x51d6f00', '0x57f47c0', '0x5ba66c0', '0x51db960', '0x580cf10', '0x63f0a50']
+Helpers (address, bytes, raw equal, differing outside fields)
+0x51d6f00 308 280 0
+0x57f47c0 289 289 0
+0x5ba66c0 641 593 0
+0x51db960 938 145 766
+0x580cf10 627 600 0
+FDE, CIE, LSDA [('0x12fa77c', 84), ('0x103d604', 32), ('0x379568', 24)]
+Removal roots {'bytes': 1226, 'raw_equal_bytes': 1188, 'relocation_bytes': 48, 'non_relocation_bytes': 1178, 'equal_non_relocation_bytes': 1178, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+
+Alternate-root build, same commands from another directory with work/local as output.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+running 6 tests
+test just_above_and_below_the_tree_cutoff ... ok
+test peer_preserves_all_value_bits ... ok
+test preserve_unsigned_order_and_distinguish_zero_from_absent ... ok
+test round_trip_through_both_representations ... ok
+test tree_miss_still_rechecks_the_count ... ok
+test wrapped_hits_on_either_side_and_miss ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Initial compiler export differed in symbol names. Complete alternate compiler.json SHA-256
+53c2e5869d96fed1bbcdaaf41e697540bf5f479a06002eaee1ede59809ac3760
+Checkout-dependent local identifiers {'12827177297795154094': '5891784880038334070', '13261074783782231319': '8513111789053158333', '17549320030162968221': '2085232461141962920', '1936205444270812483': '13591348581233702473', '5d19c367f9eeccd7': '39a6ffc6c07837f6', '6171970505784264857': '13246096109463485047', '6bbe9aa035b5c3fc': '739c88bf79b918d0', '74e186578bc8f9a2': '86fea4e7deff61d8', '8497179183743805212': '408980083433179005', '8e0445fd1411a0fd': 'e99710b4ec74ba44', '8ef7b42adb529de6': '85cd76b263209a73'}
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Equal-length .text FDEs 35
+0x4ddd300 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6remove17h6bbe9aa035b5c3fcE CGU sizes [889, 613, 750]
+Destinations ['0x51d6730', '0x57f47c0', '0x5b86cf0', '0x51db960', '0x580cf10', '0x63f0a50']
+Helpers (address, bytes, raw equal, differing outside fields)
+0x51d6730 308 280 0
+0x57f47c0 289 289 0
+0x5b86cf0 641 593 0
+0x51db960 938 145 766
+0x580cf10 627 600 0
+FDE, CIE, LSDA [('0x12fa680', 84), ('0x103d604', 32), ('0x379500', 24)]
+0x4ddda90 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6remove17h74e186578bc8f9a2E CGU sizes [889, 613, 750]
+Destinations ['0x51d6f00', '0x57f47c0', '0x5ba66c0', '0x51db960', '0x580cf10', '0x63f0a50']
+Helpers (address, bytes, raw equal, differing outside fields)
+0x51d6f00 308 280 0
+0x57f47c0 289 289 0
+0x5ba66c0 641 593 0
+0x51db960 938 145 766
+0x580cf10 627 600 0
+FDE, CIE, LSDA [('0x12fa77c', 84), ('0x103d604', 32), ('0x379568', 24)]
+Removal roots {'bytes': 1226, 'raw_equal_bytes': 1188, 'relocation_bytes': 48, 'non_relocation_bytes': 1178, 'equal_non_relocation_bytes': 1178, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+
+python3 -m pytest --tb=short -q tests/test_l1map_scalar_removal_115.py tests/test_l1map_replacements_115.py tests/test_node115_foundation_l1map_exchange.py tests/test_node115_foundation_l1map_insert_calls.py tests/test_base_foundation_map_115.py tests/test_foundation_mapped_inventory_115.py tests/test_sibling_driver_115.py tests/test_chunked_array_teardown_triplet_5a200_115.py tests/test_foundation_debug_bindings_115.py tests/test_byte_window_overlaps.py tests/test_rule_h_cgu_copy_split_115.py tests/test_fde_twins_rule_h_115.py
+........................................................................ [ 82%]
+...............                                                          [100%]
+87 passed in 23.96s
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-base/Cargo.toml --target-dir work/rt --test map_search
+running 5 tests
+test direct_removal_demotes_before_the_next_entry_lookup ... ok
+test tree_miss_also_rechecks_the_length_but_occupied_removal_does_not ... ok
+test insertion_returns_previous_values_across_both_switches ... ok
+test insert_moves_float_bits_without_normalizing_the_value ... ok
+test hit_and_insertion_point_across_every_split ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
+
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-base/Cargo.toml --target-dir work/rt --lib l1_map::
+running 2 tests
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.00s

@@ -1,0 +1,27 @@
+     Running unittests src/lib.rs (work/w6/remove/target/release/deps/node115_db-6e8a9e1f615e1ea7)
+
+running 7 tests
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_large_maintenance.rs (work/w6/remove/target/release/deps/checkpoint_large_maintenance-563b0094973e9976)
+
+running 1 test
+test keep_one_hundred_splits_aliases_before_retry_and_recheck ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_maintenance.rs (work/w6/remove/target/release/deps/checkpoint_maintenance-4b3988a464bfdbc0)
+
+running 2 tests
+test recheck_each_alias_and_continue_after_four_failures ... ok
+test scan_errors_survive_even_when_keep_exceeds_count ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

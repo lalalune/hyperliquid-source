@@ -1,0 +1,110 @@
+# RE-004 #3908 offline checks, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# base e9802ee72ee3c78b1f0f01df7bb9d42a26abc364; Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); rustc 1.94.1 (e408947bf 2026-03-25)
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-heap-replay/verify.py --check
+verify: committed vectors and records reproduced
+{
+ "cases": 2048,
+ "controls": {
+  "patch: date setl/setg -> setb/seta": [
+   516,
+   0
+  ],
+  "patch: key seta -> setb": [
+   54,
+   0
+  ],
+  "patch: memcmp length 20 -> 19": [
+   36,
+   0
+  ],
+  "patch: minimum capacity 4 -> 5": [
+   271,
+   0
+  ],
+  "patch: nanoseconds seta -> setb": [
+   236,
+   0
+  ],
+  "patch: seconds seta -> setb": [
+   481,
+   0
+  ],
+  "spec: key_first": 121,
+  "spec: max_heap": 1790,
+  "spec: no_account": 168,
+  "spec: parent_half": 799,
+  "spec: unsigned_date": 516
+ },
+ "interpreted": {
+  "bytes": [
+   508,
+   546
+  ],
+  "instructions": [
+   145,
+   151
+  ],
+  "uninterpreted": [
+   [
+    "0x24b97f4",
+    "0x24b9800"
+   ],
+   [
+    "0x24b9806",
+    "0x24b9810"
+   ],
+   [
+    "0x43bbcb4",
+    "0x43bbcc4"
+   ]
+  ]
+ },
+ "stats": {
+  "grown": 1039,
+  "key_cases": 230,
+  "memcmp_cases": 510,
+  "moved": 958,
+  "to_root": 343,
+  "unordered": 512
+ },
+ "vectors_sha256": "6c6878ac2351e4b4a1ff4f8726ceaff81c5985f5b8163d60181223a5b7d45758"
+}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test heap_vectors
+running 2 tests
+test queue_push_matches_machine_replay ... ok
+test corrupted_queues_are_rejected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.94.1 test --offline --locked --release --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test heap_vectors
+running 2 tests
+test queue_push_matches_machine_replay ... ok
+test corrupted_queues_are_rejected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --all-targets -- -D warnings
+error: this `if` statement can be collapsed
+   --> src/lib.rs:852:9
+error: could not compile `node115-spot-scalar-conversions` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `node115-spot-scalar-conversions` (lib test) due to 1 previous error
+exit 101
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --all-targets -- -D warnings -A clippy::collapsible_if
+exit 0
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-heap-replay/controls.py
+unmodified: exit 0, passed ['corrupted_queues_are_rejected', 'queue_push_matches_machine_replay'], failed []
+control date compared unsigned: exit 101, rejected, failed ['corrupted_queues_are_rejected', 'queue_push_matches_machine_replay']
+control seconds ignored: exit 101, rejected, failed ['corrupted_queues_are_rejected', 'queue_push_matches_machine_replay']
+control nanoseconds ignored: exit 101, rejected, failed ['corrupted_queues_are_rejected', 'queue_push_matches_machine_replay']
+control account ignored: exit 101, rejected, failed ['corrupted_queues_are_rejected', 'queue_push_matches_machine_replay']
+control key ignored: exit 101, rejected, failed ['corrupted_queues_are_rejected', 'queue_push_matches_machine_replay']
+control maximum heap: exit 101, rejected, failed ['corrupted_queues_are_rejected', 'queue_push_matches_machine_replay']
+control parent index halved: exit 101, rejected, failed ['corrupted_queues_are_rejected', 'queue_push_matches_machine_replay']
+control entry left at the end: exit 101, rejected, failed ['queue_push_matches_machine_replay']
+controls ok

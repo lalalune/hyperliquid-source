@@ -1,0 +1,37 @@
+[package]
+name = "node-runtime-first-party-logic-wave13"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+rand = { path = "../../../../src/node115-l1-block-number-precompile/vendor/rand-0.8.8" }
+
+[patch.crates-io]
+cc = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+find-msvc-tools = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+getrandom = { path = "../../../../src/net-utils/vendor/getrandom-0.2.17" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+ppv-lite86 = { path = "../../../../src/net-utils/vendor/ppv-lite86-0.2.21" }
+rand_chacha = { path = "../../../../src/net-utils/vendor/rand_chacha-0.3.1" }
+rand_core = { path = "../../../../src/net-utils/vendor/rand_core-0.6.4" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+shlex = { path = "../../../../src/node115-consensus/vendor/shlex-2.0.1" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+zerocopy = { path = "../../../../src/net-utils/vendor/zerocopy-0.8.66" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.rand]
+codegen-units = 1

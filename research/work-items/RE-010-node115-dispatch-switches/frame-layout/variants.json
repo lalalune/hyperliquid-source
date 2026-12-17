@@ -1,0 +1,1104 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "--edition",
+  "2021"
+ ],
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "steps": [
+  {
+   "step": "baseline",
+   "source_sha256": "c68155bf87ccae0402a0aa56ebfae228553ce22f545dc3be491973b58e9b5f04",
+   "rust_tests": "test result: ok. 5 passed",
+   "direct": {
+    "target_bytes": 4293,
+    "source_bytes": 4173,
+    "target_instructions": 1010,
+    "source_instructions": 992,
+    "shape_equal_instructions": 971,
+    "source_frame": [
+     "rsp, 0x128"
+    ],
+    "hunks": [
+     {
+      "kind": "replace",
+      "target": [
+       "2bdbaaa sub rsp, 0x118"
+      ],
+      "source": [
+       "a sub rsp, 0x128"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdbd4e mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "2ae mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdbd5a movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "2ba movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdbd65 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "2c2 lea rdx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "2bdbdcd cmp word ptr [rsp], 0x1a2",
+       "2bdbdd3 jne 0x2bdc8ee"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc1ef mov dword ptr [rsp + 0x10], eax"
+      ],
+      "source": [
+       "73d mov dword ptr [rsp + 0x120], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc1f8 movaps xmmword ptr [rsp], xmm0"
+      ],
+      "source": [
+       "749 movaps xmmword ptr [rsp + 0x110], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc2f1 mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "846 mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc2fd movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "852 movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc31e lea rcx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "870 lea rcx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "2bdc3a2 cmp word ptr [rsp], 0x1a2",
+       "2bdc3a8 je 0x2bdbb2f",
+       "2bdc3ae movaps xmm0, xmmword ptr [rsp + 0x60]",
+       "2bdc3b3 movaps xmmword ptr [rsp + 0xe0], xmm0",
+       "2bdc3bb movaps xmm0, xmmword ptr [rsp + 0x50]",
+       "2bdc3c0 movaps xmmword ptr [rsp + 0xd0], xmm0",
+       "2bdc3c8 movaps xmm0, xmmword ptr [rsp + 0x40]",
+       "2bdc3cd movaps xmmword ptr [rsp + 0xc0], xmm0",
+       "2bdc3d5 movaps xmm0, xmmword ptr [rsp]",
+       "2bdc3d9 movaps xmm1, xmmword ptr [rsp + 0x10]",
+       "2bdc3de movaps xmm2, xmmword ptr [rsp + 0x20]",
+       "2bdc3e3 movaps xmm3, xmmword ptr [rsp + 0x30]",
+       "2bdc3e8 movaps xmmword ptr [rsp + 0xb0], xmm3",
+       "2bdc3f0 movaps xmmword ptr [rsp + 0xa0], xmm2",
+       "2bdc3f8 movaps xmmword ptr [rsp + 0x90], xmm1",
+       "2bdc400 movaps xmmword ptr [rsp + 0x80], xmm0",
+       "2bdc408 mov byte ptr [rsp + 0x70], 0xf"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc8ba mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "d9e mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc8c6 movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "daa movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc8d1 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "db2 lea rdx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc960 mov qword ptr [rsp + 0x108], rax",
+       "2bdc968 mov dword ptr [rsp + 0x110], edx",
+       "2bdc96f mov qword ptr [rsp + 0xf0], r14",
+       "2bdc977 mov dword ptr [rsp + 0xf8], ebp"
+      ],
+      "source": [
+       "e3e mov qword ptr [rsp + 0xf0], rax",
+       "e46 mov dword ptr [rsp + 0xf8], edx",
+       "e4d mov qword ptr [rsp + 0x100], r14",
+       "e55 mov dword ptr [rsp + 0x108], ebp"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc981 lea rsi, [rsp + 0x108]",
+       "2bdc989 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "e5f lea rsi, [rsp + 0xf0]",
+       "e67 lea rdx, [rsp + 0x100]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc9f5 add rsp, 0x118"
+      ],
+      "source": [
+       "ed3 add rsp, 0x128"
+      ]
+     },
+     {
+      "kind": "insert",
+      "target": [],
+      "source": [
+       "fd0 mov byte ptr [rsp + 0x70], 0xf"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdcb1b mov rcx, rsp"
+      ],
+      "source": [
+       "ffe lea rcx, [rsp + 0x110]"
+      ]
+     }
+    ]
+   },
+   "timed": {
+    "target_bytes": 4297,
+    "source_bytes": 4177,
+    "target_instructions": 1013,
+    "source_instructions": 995,
+    "shape_equal_instructions": 974,
+    "source_frame": [
+     "rsp, 0x128"
+    ],
+    "hunks": [
+     {
+      "kind": "replace",
+      "target": [
+       "55f99ba sub rsp, 0x118"
+      ],
+      "source": [
+       "a sub rsp, 0x128"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55f9c4a mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "29a mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55f9c56 movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "2a6 movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55f9c61 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "2ae lea rdx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "55f9cc9 cmp word ptr [rsp], 0x1a2",
+       "55f9ccf jne 0x55fa802"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa0eb mov dword ptr [rsp + 0x10], eax"
+      ],
+      "source": [
+       "729 mov dword ptr [rsp + 0x120], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa0f4 movaps xmmword ptr [rsp], xmm0"
+      ],
+      "source": [
+       "735 movaps xmmword ptr [rsp + 0x110], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa1ed mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "832 mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa1f9 movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "83e movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa21a lea rcx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "85c lea rcx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "55fa29e cmp word ptr [rsp], 0x1a2",
+       "55fa2a4 je 0x55f9a2b",
+       "55fa2aa movaps xmm0, xmmword ptr [rsp + 0x60]",
+       "55fa2af movaps xmmword ptr [rsp + 0xe0], xmm0",
+       "55fa2b7 movaps xmm0, xmmword ptr [rsp + 0x50]",
+       "55fa2bc movaps xmmword ptr [rsp + 0xd0], xmm0",
+       "55fa2c4 movaps xmm0, xmmword ptr [rsp + 0x40]",
+       "55fa2c9 movaps xmmword ptr [rsp + 0xc0], xmm0",
+       "55fa2d1 movaps xmm0, xmmword ptr [rsp]",
+       "55fa2d5 movaps xmm1, xmmword ptr [rsp + 0x10]",
+       "55fa2da movaps xmm2, xmmword ptr [rsp + 0x20]",
+       "55fa2df movaps xmm3, xmmword ptr [rsp + 0x30]",
+       "55fa2e4 movaps xmmword ptr [rsp + 0xb0], xmm3",
+       "55fa2ec movaps xmmword ptr [rsp + 0xa0], xmm2",
+       "55fa2f4 movaps xmmword ptr [rsp + 0x90], xmm1",
+       "55fa2fc movaps xmmword ptr [rsp + 0x80], xmm0",
+       "55fa304 mov byte ptr [rsp + 0x70], 0xf"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa7ce mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "da2 mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa7da movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "dae movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa7e5 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "db6 lea rdx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa874 mov qword ptr [rsp + 0x108], rax",
+       "55fa87c mov dword ptr [rsp + 0x110], edx",
+       "55fa883 mov qword ptr [rsp + 0xf0], r14",
+       "55fa88b mov dword ptr [rsp + 0xf8], ebp"
+      ],
+      "source": [
+       "e42 mov qword ptr [rsp + 0xf0], rax",
+       "e4a mov dword ptr [rsp + 0xf8], edx",
+       "e51 mov qword ptr [rsp + 0x100], r14",
+       "e59 mov dword ptr [rsp + 0x108], ebp"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa895 lea rsi, [rsp + 0x108]",
+       "55fa89d lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "e63 lea rsi, [rsp + 0xf0]",
+       "e6b lea rdx, [rsp + 0x100]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa909 add rsp, 0x118"
+      ],
+      "source": [
+       "ed7 add rsp, 0x128"
+      ]
+     },
+     {
+      "kind": "insert",
+      "target": [],
+      "source": [
+       "fd4 mov byte ptr [rsp + 0x70], 0xf"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55faa2f mov rcx, rsp"
+      ],
+      "source": [
+       "1002 lea rcx, [rsp + 0x110]"
+      ]
+     }
+    ]
+   },
+   "central_bytes": 2661
+  },
+  {
+   "step": "cuser_by_value",
+   "source_sha256": "e068112f74a04fa0e2a6f90ab233ef85a913a356ed8f984af2dc9889593660b3",
+   "rust_tests": "test result: ok. 5 passed",
+   "direct": {
+    "target_bytes": 4293,
+    "source_bytes": 4161,
+    "target_instructions": 1010,
+    "source_instructions": 992,
+    "shape_equal_instructions": 976,
+    "source_frame": [
+     "rsp, 0x118"
+    ],
+    "hunks": [
+     {
+      "kind": "replace",
+      "target": [
+       "2bdbd4e mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "2ae mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdbd5a movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "2ba movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdbd65 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "2c2 lea rdx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "2bdbdcd cmp word ptr [rsp], 0x1a2",
+       "2bdbdd3 jne 0x2bdc8ee"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc2f1 mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "83f mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc2fd movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "84b movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc31e lea rcx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "869 lea rcx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "2bdc3a2 cmp word ptr [rsp], 0x1a2",
+       "2bdc3a8 je 0x2bdbb2f",
+       "2bdc3ae movaps xmm0, xmmword ptr [rsp + 0x60]",
+       "2bdc3b3 movaps xmmword ptr [rsp + 0xe0], xmm0",
+       "2bdc3bb movaps xmm0, xmmword ptr [rsp + 0x50]",
+       "2bdc3c0 movaps xmmword ptr [rsp + 0xd0], xmm0",
+       "2bdc3c8 movaps xmm0, xmmword ptr [rsp + 0x40]",
+       "2bdc3cd movaps xmmword ptr [rsp + 0xc0], xmm0",
+       "2bdc3d5 movaps xmm0, xmmword ptr [rsp]",
+       "2bdc3d9 movaps xmm1, xmmword ptr [rsp + 0x10]",
+       "2bdc3de movaps xmm2, xmmword ptr [rsp + 0x20]",
+       "2bdc3e3 movaps xmm3, xmmword ptr [rsp + 0x30]",
+       "2bdc3e8 movaps xmmword ptr [rsp + 0xb0], xmm3",
+       "2bdc3f0 movaps xmmword ptr [rsp + 0xa0], xmm2",
+       "2bdc3f8 movaps xmmword ptr [rsp + 0x90], xmm1",
+       "2bdc400 movaps xmmword ptr [rsp + 0x80], xmm0",
+       "2bdc408 mov byte ptr [rsp + 0x70], 0xf"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc8ba mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "d97 mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc8c6 movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "da3 movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc8d1 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "dab lea rdx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc960 mov qword ptr [rsp + 0x108], rax",
+       "2bdc968 mov dword ptr [rsp + 0x110], edx",
+       "2bdc96f mov qword ptr [rsp + 0xf0], r14",
+       "2bdc977 mov dword ptr [rsp + 0xf8], ebp"
+      ],
+      "source": [
+       "e37 mov qword ptr [rsp + 0xf8], rax",
+       "e3f mov dword ptr [rsp + 0x100], edx",
+       "e46 mov qword ptr [rsp + 0x108], r14",
+       "e4e mov dword ptr [rsp + 0x110], ebp"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc981 lea rsi, [rsp + 0x108]",
+       "2bdc989 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "e58 lea rsi, [rsp + 0xf8]",
+       "e60 lea rdx, [rsp + 0x108]"
+      ]
+     },
+     {
+      "kind": "insert",
+      "target": [],
+      "source": [
+       "fc9 mov byte ptr [rsp + 0x70], 0xf"
+      ]
+     }
+    ]
+   },
+   "timed": {
+    "target_bytes": 4297,
+    "source_bytes": 4165,
+    "target_instructions": 1013,
+    "source_instructions": 995,
+    "shape_equal_instructions": 979,
+    "source_frame": [
+     "rsp, 0x118"
+    ],
+    "hunks": [
+     {
+      "kind": "replace",
+      "target": [
+       "55f9c4a mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "29a mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55f9c56 movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "2a6 movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55f9c61 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "2ae lea rdx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "55f9cc9 cmp word ptr [rsp], 0x1a2",
+       "55f9ccf jne 0x55fa802"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa1ed mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "82b mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa1f9 movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "837 movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa21a lea rcx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "855 lea rcx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "55fa29e cmp word ptr [rsp], 0x1a2",
+       "55fa2a4 je 0x55f9a2b",
+       "55fa2aa movaps xmm0, xmmword ptr [rsp + 0x60]",
+       "55fa2af movaps xmmword ptr [rsp + 0xe0], xmm0",
+       "55fa2b7 movaps xmm0, xmmword ptr [rsp + 0x50]",
+       "55fa2bc movaps xmmword ptr [rsp + 0xd0], xmm0",
+       "55fa2c4 movaps xmm0, xmmword ptr [rsp + 0x40]",
+       "55fa2c9 movaps xmmword ptr [rsp + 0xc0], xmm0",
+       "55fa2d1 movaps xmm0, xmmword ptr [rsp]",
+       "55fa2d5 movaps xmm1, xmmword ptr [rsp + 0x10]",
+       "55fa2da movaps xmm2, xmmword ptr [rsp + 0x20]",
+       "55fa2df movaps xmm3, xmmword ptr [rsp + 0x30]",
+       "55fa2e4 movaps xmmword ptr [rsp + 0xb0], xmm3",
+       "55fa2ec movaps xmmword ptr [rsp + 0xa0], xmm2",
+       "55fa2f4 movaps xmmword ptr [rsp + 0x90], xmm1",
+       "55fa2fc movaps xmmword ptr [rsp + 0x80], xmm0",
+       "55fa304 mov byte ptr [rsp + 0x70], 0xf"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa7ce mov dword ptr [rsp + 0x100], eax"
+      ],
+      "source": [
+       "d9b mov dword ptr [rsp + 0x80], eax"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa7da movaps xmmword ptr [rsp + 0xf0], xmm0"
+      ],
+      "source": [
+       "da7 movaps xmmword ptr [rsp + 0x70], xmm0"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa7e5 lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "daf lea rdx, [rsp + 0x70]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa874 mov qword ptr [rsp + 0x108], rax",
+       "55fa87c mov dword ptr [rsp + 0x110], edx",
+       "55fa883 mov qword ptr [rsp + 0xf0], r14",
+       "55fa88b mov dword ptr [rsp + 0xf8], ebp"
+      ],
+      "source": [
+       "e3b mov qword ptr [rsp + 0xf8], rax",
+       "e43 mov dword ptr [rsp + 0x100], edx",
+       "e4a mov qword ptr [rsp + 0x108], r14",
+       "e52 mov dword ptr [rsp + 0x110], ebp"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa895 lea rsi, [rsp + 0x108]",
+       "55fa89d lea rdx, [rsp + 0xf0]"
+      ],
+      "source": [
+       "e5c lea rsi, [rsp + 0xf8]",
+       "e64 lea rdx, [rsp + 0x108]"
+      ]
+     },
+     {
+      "kind": "insert",
+      "target": [],
+      "source": [
+       "fcd mov byte ptr [rsp + 0x70], 0xf"
+      ]
+     }
+    ]
+   },
+   "central_bytes": 2661
+  },
+  {
+   "step": "owned_key_folds",
+   "source_sha256": "9247d84f47605d65b2a5d39df0442d3e5c6707bf527eb7e0921e5725c30ad2b2",
+   "rust_tests": "test result: ok. 5 passed",
+   "direct": {
+    "target_bytes": 4293,
+    "source_bytes": 4179,
+    "target_instructions": 1010,
+    "source_instructions": 992,
+    "shape_equal_instructions": 991,
+    "source_frame": [
+     "rsp, 0x118"
+    ],
+    "hunks": [
+     {
+      "kind": "delete",
+      "target": [
+       "2bdbdcd cmp word ptr [rsp], 0x1a2",
+       "2bdbdd3 jne 0x2bdc8ee"
+      ],
+      "source": []
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "2bdc3a2 cmp word ptr [rsp], 0x1a2",
+       "2bdc3a8 je 0x2bdbb2f",
+       "2bdc3ae movaps xmm0, xmmword ptr [rsp + 0x60]",
+       "2bdc3b3 movaps xmmword ptr [rsp + 0xe0], xmm0",
+       "2bdc3bb movaps xmm0, xmmword ptr [rsp + 0x50]",
+       "2bdc3c0 movaps xmmword ptr [rsp + 0xd0], xmm0",
+       "2bdc3c8 movaps xmm0, xmmword ptr [rsp + 0x40]",
+       "2bdc3cd movaps xmmword ptr [rsp + 0xc0], xmm0",
+       "2bdc3d5 movaps xmm0, xmmword ptr [rsp]",
+       "2bdc3d9 movaps xmm1, xmmword ptr [rsp + 0x10]",
+       "2bdc3de movaps xmm2, xmmword ptr [rsp + 0x20]",
+       "2bdc3e3 movaps xmm3, xmmword ptr [rsp + 0x30]",
+       "2bdc3e8 movaps xmmword ptr [rsp + 0xb0], xmm3",
+       "2bdc3f0 movaps xmmword ptr [rsp + 0xa0], xmm2",
+       "2bdc3f8 movaps xmmword ptr [rsp + 0x90], xmm1",
+       "2bdc400 movaps xmmword ptr [rsp + 0x80], xmm0",
+       "2bdc408 mov byte ptr [rsp + 0x70], 0xf"
+      ],
+      "source": []
+     },
+     {
+      "kind": "insert",
+      "target": [],
+      "source": [
+       "fdb mov byte ptr [rsp + 0x70], 0xf"
+      ]
+     }
+    ]
+   },
+   "timed": {
+    "target_bytes": 4297,
+    "source_bytes": 4183,
+    "target_instructions": 1013,
+    "source_instructions": 995,
+    "shape_equal_instructions": 994,
+    "source_frame": [
+     "rsp, 0x118"
+    ],
+    "hunks": [
+     {
+      "kind": "delete",
+      "target": [
+       "55f9cc9 cmp word ptr [rsp], 0x1a2",
+       "55f9ccf jne 0x55fa802"
+      ],
+      "source": []
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "55fa29e cmp word ptr [rsp], 0x1a2",
+       "55fa2a4 je 0x55f9a2b",
+       "55fa2aa movaps xmm0, xmmword ptr [rsp + 0x60]",
+       "55fa2af movaps xmmword ptr [rsp + 0xe0], xmm0",
+       "55fa2b7 movaps xmm0, xmmword ptr [rsp + 0x50]",
+       "55fa2bc movaps xmmword ptr [rsp + 0xd0], xmm0",
+       "55fa2c4 movaps xmm0, xmmword ptr [rsp + 0x40]",
+       "55fa2c9 movaps xmmword ptr [rsp + 0xc0], xmm0",
+       "55fa2d1 movaps xmm0, xmmword ptr [rsp]",
+       "55fa2d5 movaps xmm1, xmmword ptr [rsp + 0x10]",
+       "55fa2da movaps xmm2, xmmword ptr [rsp + 0x20]",
+       "55fa2df movaps xmm3, xmmword ptr [rsp + 0x30]",
+       "55fa2e4 movaps xmmword ptr [rsp + 0xb0], xmm3",
+       "55fa2ec movaps xmmword ptr [rsp + 0xa0], xmm2",
+       "55fa2f4 movaps xmmword ptr [rsp + 0x90], xmm1",
+       "55fa2fc movaps xmmword ptr [rsp + 0x80], xmm0",
+       "55fa304 mov byte ptr [rsp + 0x70], 0xf"
+      ],
+      "source": []
+     },
+     {
+      "kind": "insert",
+      "target": [],
+      "source": [
+       "fdf mov byte ptr [rsp + 0x70], 0xf"
+      ]
+     }
+    ]
+   },
+   "central_bytes": 2661
+  },
+  {
+   "step": "withdraw_match",
+   "source_sha256": "17ae054d0f91abcaf2d99757f57883d978d9a6eefc43963bd1e6abb4714ad0dc",
+   "rust_tests": "test result: ok. 5 passed",
+   "direct": {
+    "target_bytes": 4293,
+    "source_bytes": 4317,
+    "target_instructions": 1010,
+    "source_instructions": 1009,
+    "shape_equal_instructions": 994,
+    "source_frame": [
+     "rsp, 0x198"
+    ],
+    "hunks": [
+     {
+      "kind": "replace",
+      "target": [
+       "2bdbaaa sub rsp, 0x118"
+      ],
+      "source": [
+       "a sub rsp, 0x198"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "2bdbdcd cmp word ptr [rsp], 0x1a2",
+       "2bdbdd3 jne 0x2bdc8ee"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc394 mov rdi, rsp"
+      ],
+      "source": [
+       "8e8 lea rdi, [rsp + 0x120]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc3a2 cmp word ptr [rsp], 0x1a2"
+      ],
+      "source": [
+       "8fb cmp word ptr [rsp + 0x120], 0x1a2"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc3ae movaps xmm0, xmmword ptr [rsp + 0x60]"
+      ],
+      "source": [
+       "90b movaps xmm0, xmmword ptr [rsp + 0x180]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc3bb movaps xmm0, xmmword ptr [rsp + 0x50]"
+      ],
+      "source": [
+       "91b movaps xmm0, xmmword ptr [rsp + 0x170]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc3c8 movaps xmm0, xmmword ptr [rsp + 0x40]"
+      ],
+      "source": [
+       "92b movaps xmm0, xmmword ptr [rsp + 0x160]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc3d5 movaps xmm0, xmmword ptr [rsp]",
+       "2bdc3d9 movaps xmm1, xmmword ptr [rsp + 0x10]",
+       "2bdc3de movaps xmm2, xmmword ptr [rsp + 0x20]",
+       "2bdc3e3 movaps xmm3, xmmword ptr [rsp + 0x30]"
+      ],
+      "source": [
+       "93b movaps xmm0, xmmword ptr [rsp + 0x120]",
+       "943 movaps xmm1, xmmword ptr [rsp + 0x130]",
+       "94b movaps xmm2, xmmword ptr [rsp + 0x140]",
+       "953 movaps xmm3, xmmword ptr [rsp + 0x150]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc960 mov qword ptr [rsp + 0x108], rax",
+       "2bdc968 mov dword ptr [rsp + 0x110], edx"
+      ],
+      "source": [
+       "ed3 mov qword ptr [rsp + 0x110], rax",
+       "edb mov dword ptr [rsp + 0x118], edx"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc981 lea rsi, [rsp + 0x108]"
+      ],
+      "source": [
+       "ef4 lea rsi, [rsp + 0x110]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "2bdc9f5 add rsp, 0x118"
+      ],
+      "source": [
+       "f68 add rsp, 0x198"
+      ]
+     },
+     {
+      "kind": "insert",
+      "target": [],
+      "source": [
+       "1065 mov byte ptr [rsp + 0x70], 0xf"
+      ]
+     }
+    ]
+   },
+   "timed": {
+    "target_bytes": 4297,
+    "source_bytes": 4321,
+    "target_instructions": 1013,
+    "source_instructions": 1012,
+    "shape_equal_instructions": 997,
+    "source_frame": [
+     "rsp, 0x198"
+    ],
+    "hunks": [
+     {
+      "kind": "replace",
+      "target": [
+       "55f99ba sub rsp, 0x118"
+      ],
+      "source": [
+       "a sub rsp, 0x198"
+      ]
+     },
+     {
+      "kind": "delete",
+      "target": [
+       "55f9cc9 cmp word ptr [rsp], 0x1a2",
+       "55f9ccf jne 0x55fa802"
+      ],
+      "source": []
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa290 mov rdi, rsp"
+      ],
+      "source": [
+       "8d4 lea rdi, [rsp + 0x120]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa29e cmp word ptr [rsp], 0x1a2"
+      ],
+      "source": [
+       "8e7 cmp word ptr [rsp + 0x120], 0x1a2"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa2aa movaps xmm0, xmmword ptr [rsp + 0x60]"
+      ],
+      "source": [
+       "8f7 movaps xmm0, xmmword ptr [rsp + 0x180]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa2b7 movaps xmm0, xmmword ptr [rsp + 0x50]"
+      ],
+      "source": [
+       "907 movaps xmm0, xmmword ptr [rsp + 0x170]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa2c4 movaps xmm0, xmmword ptr [rsp + 0x40]"
+      ],
+      "source": [
+       "917 movaps xmm0, xmmword ptr [rsp + 0x160]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa2d1 movaps xmm0, xmmword ptr [rsp]",
+       "55fa2d5 movaps xmm1, xmmword ptr [rsp + 0x10]",
+       "55fa2da movaps xmm2, xmmword ptr [rsp + 0x20]",
+       "55fa2df movaps xmm3, xmmword ptr [rsp + 0x30]"
+      ],
+      "source": [
+       "927 movaps xmm0, xmmword ptr [rsp + 0x120]",
+       "92f movaps xmm1, xmmword ptr [rsp + 0x130]",
+       "937 movaps xmm2, xmmword ptr [rsp + 0x140]",
+       "93f movaps xmm3, xmmword ptr [rsp + 0x150]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa874 mov qword ptr [rsp + 0x108], rax",
+       "55fa87c mov dword ptr [rsp + 0x110], edx"
+      ],
+      "source": [
+       "ed7 mov qword ptr [rsp + 0x110], rax",
+       "edf mov dword ptr [rsp + 0x118], edx"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa895 lea rsi, [rsp + 0x108]"
+      ],
+      "source": [
+       "ef8 lea rsi, [rsp + 0x110]"
+      ]
+     },
+     {
+      "kind": "replace",
+      "target": [
+       "55fa909 add rsp, 0x118"
+      ],
+      "source": [
+       "f6c add rsp, 0x198"
+      ]
+     },
+     {
+      "kind": "insert",
+      "target": [],
+      "source": [
+       "1069 mov byte ptr [rsp + 0x70], 0xf"
+      ]
+     }
+    ]
+   },
+   "central_bytes": 2661
+  }
+ ]
+}

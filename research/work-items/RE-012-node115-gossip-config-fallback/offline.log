@@ -1,0 +1,27 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash build.sh /tmp/gcf/out2
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --model /tmp/gcf/out2/hl --check
+{"target_bytes": 903, "model_bytes": 891, "target_instructions": 161, "model_instructions": 160, "aligned_equal_instructions": 130, "multiset_equal": false, "residual_hunks": 19, "stack_masked_equal_instructions": 159, "stack_masked_hunks": 2, "controls_rejected": 4}
+$ bash experiments.sh /tmp/gcf/exp
+variant: committed model
+{"target_bytes": 903, "model_bytes": 891, "target_instructions": 161, "model_instructions": 160, "aligned_equal_instructions": 130, "multiset_equal": false, "residual_hunks": 19, "stack_masked_equal_instructions": 159, "stack_masked_hunks": 2, "controls_rejected": 4}
+variant: codegen-units=1
+{"target_bytes": 903, "model_bytes": 887, "target_instructions": 161, "model_instructions": 159, "aligned_equal_instructions": 128, "multiset_equal": false, "residual_hunks": 19, "stack_masked_equal_instructions": 156, "stack_masked_hunks": 5, "controls_rejected": 4}
+variant: codegen-units=2
+{"target_bytes": 903, "model_bytes": 887, "target_instructions": 161, "model_instructions": 159, "aligned_equal_instructions": 128, "multiset_equal": false, "residual_hunks": 19, "stack_masked_equal_instructions": 156, "stack_masked_hunks": 5, "controls_rejected": 4}
+variant: codegen-units=3
+{"target_bytes": 903, "model_bytes": 896, "target_instructions": 161, "model_instructions": 162, "aligned_equal_instructions": 129, "multiset_equal": false, "residual_hunks": 19, "stack_masked_equal_instructions": 158, "stack_masked_hunks": 4, "controls_rejected": 4}
+variant: codegen-units=8
+{"target_bytes": 903, "model_bytes": 891, "target_instructions": 161, "model_instructions": 160, "aligned_equal_instructions": 130, "multiset_equal": false, "residual_hunks": 19, "stack_masked_equal_instructions": 159, "stack_masked_hunks": 2, "controls_rejected": 4}
+variant: Holder without repr(C) (rustc moves version after tracker)
+{"target_bytes": 903, "model_bytes": 904, "target_instructions": 161, "model_instructions": 160, "aligned_equal_instructions": 129, "multiset_equal": false, "residual_hunks": 18, "stack_masked_equal_instructions": 157, "stack_masked_hunks": 3, "controls_rejected": 4}
+variant: Tracker drop cannot unwind (16-byte Option<(Box<u64>, u64)> instead of Box<dyn Any>)
+{"target_bytes": 903, "model_bytes": 885, "target_instructions": 161, "model_instructions": 159, "aligned_equal_instructions": 129, "multiset_equal": false, "residual_hunks": 20, "stack_masked_equal_instructions": 158, "stack_masked_hunks": 3, "controls_rejected": 4}
+variant: DateTime<Utc>::format (offset string built, off = Some)
+{"target_bytes": 903, "model_bytes": 1085, "target_instructions": 161, "model_instructions": 193, "aligned_equal_instructions": 77, "multiset_equal": false, "residual_hunks": 32, "stack_masked_equal_instructions": 136, "stack_masked_hunks": 20, "controls_rejected": 4}
+variant: None spelled Default::default()
+{"target_bytes": 903, "model_bytes": 891, "target_instructions": 161, "model_instructions": 160, "aligned_equal_instructions": 130, "multiset_equal": false, "residual_hunks": 19, "stack_masked_equal_instructions": 159, "stack_masked_hunks": 2, "controls_rejected": 4}
+variant: Arc::from instead of Arc::new
+{"target_bytes": 903, "model_bytes": 891, "target_instructions": 161, "model_instructions": 160, "aligned_equal_instructions": 130, "multiset_equal": false, "residual_hunks": 19, "stack_masked_equal_instructions": 159, "stack_masked_hunks": 2, "controls_rejected": 4}

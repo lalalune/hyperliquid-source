@@ -63,7 +63,7 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
     def test_nested_driftsort_placement_requires_matching_extent_and_digest(self):
         from census_evidence import own_placements
         uid = 'node115-coll-w12-5cc8b40'
-        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        db = byte_progress.load_registry(ROOT)
         row, = [r for r in db['windows'] if r['id'] == uid]
         db['windows'] = [row]
         prior = row['prior_candidate']
@@ -101,6 +101,47 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         self.assertFalse(check(dict(repeat, source_body_sha256='0' * 64), owner))
         self.assertFalse(check(dict(failed, target_body_sha256='0' * 64), owner))
         self.assertFalse(check(dict(repeat, source_size=127), owner))
+
+    def test_btree_drop_repeat_requires_exact_linked_elf_body(self):
+        check = self.mod.repeats_btree_drop
+        row = {'size': 139, 'sha256': 'a' * 64}
+        owner = dict(start=0x1537060, end=0x15370eb, target_body_sha256=row['sha256'],
+                     source=dict(body_sha256=row['sha256']))
+        self.assertTrue(check(owner, row))
+        self.assertFalse(check(None, row))
+        self.assertFalse(check(dict(owner, end=owner['end'] + 1), row))
+        self.assertFalse(check(owner, dict(row, sha256='b' * 64)))
+        self.assertFalse(check(dict(owner, source=dict(body_sha256='b' * 64)), row))
+
+    def test_reader_replays_require_original_model_and_linked_owner(self):
+        check = self.mod.repeats_reader_model
+        live = byte_progress.load_registry(ROOT)['windows']
+        for packet, start, end in (
+            ('RE-002-node115-elf-json-small-map', 0x23a5040, 0x23a51b7),
+            ('RE-001-node115-foundation-small-map-json-wave2', 0x23a5040, 0x23a51b7),
+            ('RE-001-node115-foundation-small-map-json-wave3', 0x23a5040, 0x23a51b7),
+            ('RE-002-node115-elf-rmp-action-readers', 0x5ca92d0, 0x5ca933c),
+            ('RE-002-node115-elf-rmp-message-readers', 0x5ca92d0, 0x5ca933c),
+            ('RE-002-node115-elf-rmp-struct-readers', 0x5ca92d0, 0x5ca933c),
+        ):
+            data = json.loads((PACKET.parent / packet / 'records.json').read_bytes())
+            row, = [r for r in data['records'] if r['start'] == start]
+            model = data['models'][row['model']]
+            original, = [w for w in self.doc['windows'] if w['start'] == start]
+            owner, = [w for w in live if w['start'] < end and start < w['end']]
+            src = owner['source']
+            offset = self.text['offset'] + start - self.text['address']
+            linked = (ROOT / src['path']).read_bytes()[src['offset']:src['offset'] + src['length']]
+            self.assertEqual(self.fde_by_start[start], end)
+            self.assertEqual(linked, self.target[offset:offset + end - start])
+            self.assertTrue(check(row, model, owner, original))
+            for bad in (None, dict(owner, id='other'), dict(owner, end=end - 1),
+                        dict(owner, target='other'), dict(owner, source=dict(body_sha256='0' * 64))):
+                self.assertFalse(check(row, model, bad, original))
+            for bad in (dict(row, id='new'), dict(row, sha256='0' * 64), dict(row, start=start + 1)):
+                self.assertFalse(check(bad, model, owner, original))
+            for bad in (dict(model, body=model['body'][2:]), dict(model, fields=model['fields'][1:])):
+                self.assertFalse(check(row, bad, owner, original))
 
     def test_raw_negative_requires_distinct_lengths_and_both_hashes(self):
         check = self.mod.raw_length_mismatch

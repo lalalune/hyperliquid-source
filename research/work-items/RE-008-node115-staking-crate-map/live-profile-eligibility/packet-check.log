@@ -1,0 +1,35 @@
+test_live_binary_verification_and_negative_controls (tests.test_node115_staking_crate_map.TestNode115StakingCrateMap.test_live_binary_verification_and_negative_controls) ... FAIL
+test_manifest_covers_all_packet_files (tests.test_node115_staking_crate_map.TestNode115StakingCrateMap.test_manifest_covers_all_packet_files) ... ok
+test_rust_lifecycle_constants_match_records (tests.test_node115_staking_crate_map.TestNode115StakingCrateMap.test_rust_lifecycle_constants_match_records) ... ok
+test_no_pycache_in_packet_dir (tests.test_node115_staking_crate_map.TestNode115StakingCrateMap.test_no_pycache_in_packet_dir) ... ok
+test_manifest_and_inventory_counts (tests.test_staking_closure_115.TestStakingClosure115.test_manifest_and_inventory_counts) ... ok
+test_verifier_self_test (tests.test_staking_closure_115.TestStakingClosure115.test_verifier_self_test) ... ok
+
+======================================================================
+FAIL: test_live_binary_verification_and_negative_controls (tests.test_node115_staking_crate_map.TestNode115StakingCrateMap.test_live_binary_verification_and_negative_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_node115_staking_crate_map.py", line 41, in test_live_binary_verification_and_negative_controls
+    summary = mod.verify_all(generate=False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-008-node115-staking-crate-map/verify.py", line 483, in verify_all
+    raise AssertionError("records.json does not match live node #115 binary")
+AssertionError: records.json does not match live node #115 binary
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.033s
+
+FAILED (failures=1)
+facts 10 negative controls 6
+--- recorded
++++ fresh
+@@ -2,3 +2,3 @@
+   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+-  "capstone_version": "5.0.7",
++  "capstone_version": "4.0.2",
+   "inventory": {
+@@ -942,3 +942,3 @@
+           "mnemonic": "mov",
+-          "op_str": "rdx, 0xfffffffffffffc17"
++          "op_str": "rdx, -0x3e9"
+         },

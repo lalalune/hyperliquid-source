@@ -1,0 +1,13 @@
+Python 3.14.10
+python3 -B tests/test_record_insert_115.py
+Before
+AssertionError: check failed: TryAgain stores status and preserves padding at slot 0x10
+After
+ALL 186 CHECKS PASSED
+Independent mutations
+commit exit 1 AssertionError: check failed: TryAgain stores status and preserves padding at slot 0x30
+map exit 1 AssertionError: check failed: TryAgain stores status and preserves padding at slot 0x20
+direct exit 1 AssertionError: check failed: TryAgain stores status and preserves padding at slot 0x10
+padding exit 1 AssertionError: check failed: TryAgain stores status and preserves padding at slot 0x10
+code exit 1 AssertionError: check failed: TryAgain stores status and preserves padding at slot 0x10
+stale exit 1 AssertionError: check failed: TryAgain stores status and preserves padding at slot 0x10

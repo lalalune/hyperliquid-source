@@ -1,0 +1,129 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ bash research/work-items/RE-009-node115-archive-index-read/build.sh /tmp/airA
+/tmp/airA/target/release/deps
+    Finished `release` profile [optimized] target(s) in 37.45s
+
+$ python3 -B research/work-items/RE-009-node115-archive-index-read/match.py --object /tmp/airA/target/release/deps
+object .text._ZN21node115_archive_block5index5table5Table4read: 950 B, sha256 bc1c6c7d6a7dbb81bb98cd2c7e9dcfd256ffd2851ed159d553a58427b0560dfc, equals read-rebuilt.bin and relocations: True
+read 0x2698760..0x2698b16: 950 B, rebuilt 950 B, raw equal 815, masked 140, unmasked equal True, relocations bound 34/35
+target sha256 5e2f46d5779e301a4ae51c2bf437eb63848b21dc93ac82b8da318d6dcbed8d24
+  +0x031 type 9 _rjem_malloc -> 0x64df480 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0315)
+  +0x04c type 9 memcpy -> 0x64df508 ok (.rela.dyn GLOB_DAT memcpy)
+  +0x057 type 9 _rjem_malloc -> 0x64df480 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0315)
+  +0x0a9 type 4 _ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$G -> 0x231fef0 ok (registered window node115-sysroot-storage-block-231fef0)
+  +0x0bc type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x0cc type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x10c type 4 _ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$G -> 0x231fef0 ok (registered window node115-sysroot-storage-block-231fef0)
+  +0x126 type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x13b type 4 _ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17h46a34fa41c33 -> 0x2a0d810 ok (registered window node115-vendored-crates-storage-pin-2a0d810)
+  +0x170 type 9 rocksdb_pinnableslice_value -> 0x64e61b0 ok (.rela.dyn RELATIVE to registered window node115-rocksdb-link-5d35050)
+  +0x1aa type 4 _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h423e -> 0x1a17fb0 UNBOUND (unbound: no registered window for this symbol)
+  +0x1cb type 9 rocksdb_pinnableslice_destroy -> 0x64e61b8 ok (.rela.dyn RELATIVE to registered window node115-vendor-5d35010)
+  +0x1f0 type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x203 type 9 _rjem_malloc -> 0x64df480 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0315)
+  +0x21c type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498 ok (.rela.dyn RELATIVE to registered window node115-std-141e264)
+  +0x263 type 4 .text._ZN21node115_archive_block5index5table13encoded_input17h0b -> 0x26e2a80 ok (registered window node115-vendored-crates-storage-errors-26e2a80)
+  +0x26e type 9 _ZN63_$LT$rmp_serde..decode..Error$u20$as$u20$core..fmt..Display -> 0x64e0a40 ok (.rela.dyn RELATIVE to registered window node115-vendored-crates-storage-errors-5c3ee30)
+  +0x27f type 2 .text._RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEm -> 0x262da70 ok (registered window node115-rust-core-storage-errors-262da70)
+  +0x28b type 2 .Lanon.86bc0fbbee758129989ed2b51b5ddaa8.9 -> 0x4304a5 ok (rodata bytes equal to the rebuilt object (6 B))
+  +0x29c type 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x64df6e8 ok (.rela.dyn RELATIVE to registered window node115-thinlto-141e3a0)
+  +0x2b6 type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x2f1 type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x2fd type 4 .text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17 -> 0x26ae520 ok (registered window node115-w20-unattributed-a-26ae520)
+  +0x306 type 9 rocksdb_pinnableslice_destroy -> 0x64e61b8 ok (.rela.dyn RELATIVE to registered window node115-vendor-5d35010)
+  +0x32f type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498 ok (.rela.dyn RELATIVE to registered window node115-std-141e264)
+  +0x34c type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x35b type 4 .text._ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT -> 0x26ae850 ok (registered window node115-rust-core-storage-errors-26ae850)
+  +0x363 type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 ok (.rela.dyn RELATIVE to registered window node115-std-1680cab)
+  +0x36f type 9 rocksdb_pinnableslice_destroy -> 0x64e61b8 ok (.rela.dyn RELATIVE to registered window node115-vendor-5d35010)
+  +0x377 type 4 _Unwind_Resume -> 0x63f0a50 ok (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+  +0x384 type 4 .text._ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$ -> 0x26a9b50 ok (registered window node115-sysroot-storage-block-26a9b50)
+  +0x38c type 4 _Unwind_Resume -> 0x63f0a50 ok (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+  +0x39c type 4 _Unwind_Resume -> 0x63f0a50 ok (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+  +0x3aa type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x3b2 type 4 _Unwind_Resume -> 0x63f0a50 ok (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+match.json reproduces: True
+[exit 0]
+
+$ python3 -B research/work-items/RE-009-node115-archive-index-read/match.py --verify
+read 0x2698760..0x2698b16: 950 B, rebuilt 950 B, raw equal 815, masked 140, unmasked equal True, relocations bound 34/35
+target sha256 5e2f46d5779e301a4ae51c2bf437eb63848b21dc93ac82b8da318d6dcbed8d24
+  +0x031 type 9 _rjem_malloc -> 0x64df480 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0315)
+  +0x04c type 9 memcpy -> 0x64df508 ok (.rela.dyn GLOB_DAT memcpy)
+  +0x057 type 9 _rjem_malloc -> 0x64df480 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0315)
+  +0x0a9 type 4 _ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$G -> 0x231fef0 ok (registered window node115-sysroot-storage-block-231fef0)
+  +0x0bc type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x0cc type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x10c type 4 _ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$G -> 0x231fef0 ok (registered window node115-sysroot-storage-block-231fef0)
+  +0x126 type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x13b type 4 _ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17h46a34fa41c33 -> 0x2a0d810 ok (registered window node115-vendored-crates-storage-pin-2a0d810)
+  +0x170 type 9 rocksdb_pinnableslice_value -> 0x64e61b0 ok (.rela.dyn RELATIVE to registered window node115-rocksdb-link-5d35050)
+  +0x1aa type 4 _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h423e -> 0x1a17fb0 UNBOUND (unbound: no registered window for this symbol)
+  +0x1cb type 9 rocksdb_pinnableslice_destroy -> 0x64e61b8 ok (.rela.dyn RELATIVE to registered window node115-vendor-5d35010)
+  +0x1f0 type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x203 type 9 _rjem_malloc -> 0x64df480 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0315)
+  +0x21c type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498 ok (.rela.dyn RELATIVE to registered window node115-std-141e264)
+  +0x263 type 4 .text._ZN21node115_archive_block5index5table13encoded_input17h0b -> 0x26e2a80 ok (registered window node115-vendored-crates-storage-errors-26e2a80)
+  +0x26e type 9 _ZN63_$LT$rmp_serde..decode..Error$u20$as$u20$core..fmt..Display -> 0x64e0a40 ok (.rela.dyn RELATIVE to registered window node115-vendored-crates-storage-errors-5c3ee30)
+  +0x27f type 2 .text._RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEm -> 0x262da70 ok (registered window node115-rust-core-storage-errors-262da70)
+  +0x28b type 2 .Lanon.86bc0fbbee758129989ed2b51b5ddaa8.9 -> 0x4304a5 ok (rodata bytes equal to the rebuilt object (6 B))
+  +0x29c type 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x64df6e8 ok (.rela.dyn RELATIVE to registered window node115-thinlto-141e3a0)
+  +0x2b6 type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x2f1 type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x2fd type 4 .text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17 -> 0x26ae520 ok (registered window node115-w20-unattributed-a-26ae520)
+  +0x306 type 9 rocksdb_pinnableslice_destroy -> 0x64e61b8 ok (.rela.dyn RELATIVE to registered window node115-vendor-5d35010)
+  +0x32f type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498 ok (.rela.dyn RELATIVE to registered window node115-std-141e264)
+  +0x34c type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x35b type 4 .text._ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT -> 0x26ae850 ok (registered window node115-rust-core-storage-errors-26ae850)
+  +0x363 type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 ok (.rela.dyn RELATIVE to registered window node115-std-1680cab)
+  +0x36f type 9 rocksdb_pinnableslice_destroy -> 0x64e61b8 ok (.rela.dyn RELATIVE to registered window node115-vendor-5d35010)
+  +0x377 type 4 _Unwind_Resume -> 0x63f0a50 ok (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+  +0x384 type 4 .text._ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$ -> 0x26a9b50 ok (registered window node115-sysroot-storage-block-26a9b50)
+  +0x38c type 4 _Unwind_Resume -> 0x63f0a50 ok (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+  +0x39c type 4 _Unwind_Resume -> 0x63f0a50 ok (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+  +0x3aa type 9 _rjem_sdallocx -> 0x64df4a0 ok (.rela.dyn RELATIVE to registered window node115-native-w3-tls-0320)
+  +0x3b2 type 4 _Unwind_Resume -> 0x63f0a50 ok (.rela.plt JUMP_SLOT 0x64ee178, .plt stub)
+match.json reproduces: True
+[exit 0]
+
+$ python3 -B research/work-items/RE-009-node115-archive-index-read/controls.py /tmp/airC
+no-module-split: .text._ZN21node115_archive_block5index5Table4read 946 B (target 950 B), raw equal 120, epilogue mov rax,rbx present: False
+err-wildcard: .text._ZN21node115_archive_block5index5table5Table4read 950 B (target 950 B), raw equal 802, epilogue mov rax,rbx present: True
+[exit 0]
+$ (cd src/node115-db/archive-block && ROCKSDB_LIB_DIR=<prebuilt librocksdb.a dir> SNAPPY_LIB_DIR=<same> ROCKSDB_STATIC=1 SNAPPY_STATIC=1 cargo +1.95.0 test --offline --locked --release --features archive-index) | grep -E "^(test |test result|     Running)"
+     Running unittests lib.rs (/tmp/abt/release/deps/node115_archive_block-a561af6c0414b060)
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/admission.rs (/tmp/abt/release/deps/admission-c3bf901a384645af)
+test archive_header_and_body_boundaries ... ok
+test x86_64_row_strides ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/archive_index.rs (/tmp/abt/release/deps/archive_index-7867cd503ee368f4)
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/envelope.rs (/tmp/abt/release/deps/envelope-0f5976ef28243627)
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test positional_fields_require_the_nil_slot ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/payload.rs (/tmp/abt/release/deps/payload-0ada809e787c109b)
+test hash_before_header_and_withdrawal_slot ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test legacy_map_alias_and_missing_price ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[exit 0]

@@ -1,0 +1,121 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "release, lto=thin, codegen-units=1, opt-level 3, overflow-checks; jemalloc ABI stub as shared object",
+  "harness_sha256": {
+    "harness/Cargo.lock": "6a790c6f9a689a409de6a0ba97736841629ae6bd509c59faa9f2db4aca91bcfc",
+    "harness/Cargo.toml": "d8c936b4a46142af869eae9af1c44b3bdf1431ca2279c2205f246333857b6e85",
+    "harness/app/Cargo.toml": "e83799016feceb3736afaf01c203fac11c4bef1c455c527b681194ffacb2f441",
+    "harness/app/build.rs": "8c21cca51110f1a4efd09bd8c7d536559e2cb309b21865493d07d4ac13736d24",
+    "harness/app/fakejem.c": "360891277fc192cc65419f4270fe27cfa5b036df05d4f7327b5647a146565e92",
+    "harness/app/src/main.rs": "3a97375f6ee04f5b393ad28a90edf8c707df3007ebfafecc5a49994ceca52ca2"
+  },
+  "records": [
+    {
+      "name": "derived Clone for {String, 0xb0-byte field} (5b5c100)",
+      "start": 95797504,
+      "end": 95797687,
+      "source_symbol": "_ZN49_$LT$pair..Pair$u20$as$u20$core..clone..Clone$GT$5clone17h71ff95a58b0836dcE",
+      "source_offset": 0,
+      "source_body_sha256": "ca454c001b55f8ade6cc07382a4b41ddff7dbc99a9596912b656e4b8aae3589e",
+      "target_body_sha256": "fa3ec42d895f5ac13c5ba2ffedeba648b81229a995ea112fb338e1f5a7cced57",
+      "prediction_sha256": "fa3ec42d895f5ac13c5ba2ffedeba648b81229a995ea112fb338e1f5a7cced57",
+      "direct_callers": [
+        "0x5b3fc9c"
+      ],
+      "destinations": [
+        "+40 _rjem_malloc type 9: GOT 64df480 -> 6355830 registered as .0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc",
+        "+63 memcpy type 9: GOT 64df508 GLOB_DAT memcpy",
+        "+86 _ZN54_$LT$pair..Opaque176$u20$as$u20$cor type 4: call 5b5ce60 (complete FDE; out-of-line clone of the 0xb0-byte field, identity not established)",
+        "+118 memcpy type 9: GOT 64df508 GLOB_DAT memcpy",
+        "+149 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12hand type 9: GOT 64df498 -> 141e264 registered as ustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "+171 _rjem_sdallocx type 9: GOT 64df4a0 -> 635de30 registered as -1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx",
+        "+179 _Unwind_Resume type 4: PLT 63f0a50 -> JUMP_SLOT 64ee178 _Unwind_Resume"
+      ],
+      "comparison": {
+        "bytes": 183,
+        "raw_equal_bytes": 163,
+        "relocation_bytes": 28,
+        "non_relocation_bytes": 155,
+        "equal_non_relocation_bytes": 155,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          40,
+          41,
+          42,
+          63,
+          64,
+          65,
+          86,
+          87,
+          118,
+          119,
+          120,
+          149,
+          150,
+          151,
+          171,
+          172,
+          173,
+          179,
+          180,
+          181
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 40,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "type": 4,
+          "width": 4,
+          "addend": 39164
+        },
+        {
+          "offset": 118,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

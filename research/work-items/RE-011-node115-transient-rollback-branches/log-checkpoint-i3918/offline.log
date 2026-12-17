@@ -1,0 +1,98 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+004b67f0 0000000000000050 001200c8 FDE cie=0039672c pc=00000000029710e0..00000000029712bc
+0039672c 000000000000001c 00000000 CIE
+  Version:               1
+  Augmentation:          "zPLR"
+  Code alignment factor: 1
+  Data alignment factor: -8
+  Return address column: 16
+  Augmentation data:     9b 11 24 4b 05 1b 1b
+LSDA 0x2461dc ff9b1d01178c020d9b0300f70203b50300fa024b0000c5030cd603017f000000
+site 0x29711ec 0x29711f9 0x297127b 0x0
+site 0x2971257 0x297125a 0x2971295 0x0
+site 0x297125a 0x29712a5 0x0 0x0
+site 0x29712a5 0x29712b1 0x29712b6 0x1
+rejected LSDA byte 13
+rejected LSDA byte 24
+0x29710e0 55 push rbp
+0x29710e1 4157 push r15
+0x29710e3 4156 push r14
+0x29710e5 4155 push r13
+0x29710e7 4154 push r12
+0x29710e9 53 push rbx
+0x29710ea 4881ec88000000 sub rsp, 0x88
+0x29710f1 4989f6 mov r14, rsi
+0x29710f4 4889fb mov rbx, rdi
+0x29710f7 0fb68726010000 movzx eax, byte ptr [rdi + 0x126]
+0x29710fe 88442407 mov byte ptr [rsp + 7], al
+0x2971102 488b8718010000 mov rax, qword ptr [rdi + 0x118]
+0x2971109 4883f801 cmp rax, 1
+0x297110d 4883d0ff adc rax, -1
+0x2971111 4c8b6710 mov r12, qword ptr [rdi + 0x10]
+0x2971115 48898718010000 mov qword ptr [rdi + 0x118], rax
+0x297111c 488b06 mov rax, qword ptr [rsi]
+0x297111f 4c39e0 cmp rax, r12
+0x2971122 0f86ed000000 jbe 0x2971215
+0x2971128 498b4610 mov rax, qword ptr [r14 + 0x10]
+0x297112c 483b4340 cmp rax, qword ptr [rbx + 0x40]
+0x2971130 7704 ja 0x2971136
+0x2971132 48894340 mov qword ptr [rbx + 0x40], rax
+0x2971136 498b4e08 mov rcx, qword ptr [r14 + 8]
+0x297113a 488b4328 mov rax, qword ptr [rbx + 0x28]
+0x297113e 4839c1 cmp rcx, rax
+0x2971141 0f83bc000000 jae 0x2971203
+0x2971215 4c8d3c80 lea r15, [rax + rax*4]
+0x2971219 49c1e704 shl r15, 4
+0x297121d 4c037b08 add r15, qword ptr [rbx + 8]
+0x2971221 48894310 mov qword ptr [rbx + 0x10], rax
+0x2971225 4929c4 sub r12, rax
+0x2971228 49ffc4 inc r12
+0x297122b 4c8b2d6ee2b603 mov r13, qword ptr [rip + 0x3b6e26e]
+0x2971232 eb26 jmp 0x297125a
+0x2971234 6666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x2971240 498b4718 mov rax, qword ptr [r15 + 0x18]
+0x2971244 498b7720 mov rsi, qword ptr [r15 + 0x20]
+0x2971248 498d7f30 lea rdi, [r15 + 0x30]
+0x297124c 498b5728 mov rdx, qword ptr [r15 + 0x28]
+0x2971250 4983c750 add r15, 0x50
+0x2971254 49ffcc dec r12
+0x2971257 ff5020 call qword ptr [rax + 0x20]
+0x297125a 4983fc01 cmp r12, 1
+0x297125e 0f84c4feffff je 0x2971128
+0x2971264 498b37 mov rsi, qword ptr [r15]
+0x2971267 4885f6 test rsi, rsi
+0x297126a 74d4 je 0x2971240
+0x297126c 498b7f08 mov rdi, qword ptr [r15 + 8]
+0x2971270 48c1e605 shl rsi, 5
+0x2971274 31d2 xor edx, edx
+0x2971276 41ffd5 call r13
+0x2971279 ebc5 jmp 0x2971240
+0x297127b 4889c3 mov rbx, rax
+0x297127e 4c896c2410 mov qword ptr [rsp + 0x10], r13
+0x2971283 488d7c2408 lea rdi, [rsp + 8]
+0x2971288 e8a3090700 call 0x29e1c30
+0x297128d 4889df mov rdi, rbx
+0x2971290 e8bbf7a703 call 0x63f0a50
+0x2971295 4889c3 mov rbx, rax
+0x2971298 0f1f840000000000 nop dword ptr [rax + rax]
+0x29712a0 49ffcc dec r12
+0x29712a3 74e8 je 0x297128d
+0x29712a5 4d8d7750 lea r14, [r15 + 0x50]
+0x29712a9 4c89ff mov rdi, r15
+0x29712ac e8ffbf0700 call 0x29ed2b0
+0x29712b1 4d89f7 mov r15, r14
+0x29712b4 ebea jmp 0x29712a0
+0x29712b6 ff1504e2b603 call qword ptr [rip + 0x3b6e204]
+cases 30720 a11cd2c34f3105e6c62d3c0df176642e0eb0e1a361f5b9ab7a8cc0f1fdb5a73d
+build 1 normal=25760 resumed=3840 double=1120 restored=10304
+rejected self.depth.saturating_sub(1) => self.depth.wrapping_sub(1)
+rejected self.log_len..end => (self.log_len..end).rev()
+rejected row[0].wrapping_mul(32) => row[0].wrapping_mul(16)
+rejected table: row[3] => table: row[2]
+rejected pending = Some(err); => pending = Some(err); break;
+rejected self.secondary_len.min(secondary) => secondary
+rejected .revert(journal, transient => .revert(journal.min(logs), transient
+build 2 normal=25760 resumed=3840 double=1120 restored=10304

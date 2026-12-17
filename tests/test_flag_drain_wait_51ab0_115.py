@@ -123,6 +123,24 @@ def test_wait_skipped_when_watched_already_null():
     assert routine.trace == [("entry_noop", LOCK_SLOT)]
 
 
+def test_wait_skipped_when_watched_is_null_qword_spelling():
+    # H+0x1508 is a qword: 0 (and 2**64, wrapping to the null
+    # qword) is the cleared field, exactly like None. Reading it
+    # as a live token took the mutex and waited on a null field.
+    for watched in (0, 2 ** 64, False):
+        routine = DrainWait()
+        assert routine.run(Holder(flag_wait=True, watched=watched)) is None
+        assert routine.trace == [("entry_noop", LOCK_SLOT)]
+
+
+def test_wait_ends_when_watched_clears_to_zero():
+    holder = Holder(flag_wait=True, watched=object())
+    routine = DrainWait(
+        on_wait=lambda: setattr(holder, "watched", 0))
+    assert routine.run(holder) is None
+    assert routine.trace.count(("condvar_wait", CONDVAR_OFFSET)) == 1
+
+
 def test_wait_loops_until_watched_clears():
     holder = Holder(flag_wait=True, watched=object())
     waits = []

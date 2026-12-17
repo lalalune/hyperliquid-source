@@ -1,0 +1,5 @@
+error[E0599]: no method named `event_quantities` found for mutable reference `&mut node115_spot_scalar_conversions::SideTwoStore` in the current scope
+  --> research/work-items/RE-004-node115-spot-amount-batch-handoff/quantity-event/check.rs:38:23
+   |
+38 |                 store.event_quantities(v[14], tag, word, rows, &pairs, &tokens)
+   |                       ^^^^^^^^^^^^^^^^ method not found in `&mut node115_spot_scalar_conversions::SideTwoStore`

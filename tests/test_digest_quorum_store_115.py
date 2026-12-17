@@ -77,6 +77,24 @@ class DigestQuorumStoreTests(unittest.TestCase):
         # mov esi, 2 -> 1
         self._rejects(self._patch(0x5392020 + 1, b'\x01'))
 
+    def test_pinned_tables_inputs_and_census_are_exact(self):
+        # The pinned instruction/call tables cannot be rewritten in
+        # place before bind() reads them.
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x5afa208] = '488b4670'
+        with self.assertRaises(TypeError):
+            packet.CALLS[0x5afa260] = packet.EXTRACT
+        # A mutable image and a torn FDE record are refused.
+        self._rejects(bytearray(self.data))
+        with self.assertRaises(ValueError):
+            packet.bind(self.data, [{'start': True, 'end': 2}])
+        # Direct callers outside CALLS are pinned by the census: the
+        # insert's second caller and one take caller.  Their rel32
+        # operands (0x0062fd43 / 0x00671419) contain no 0xe8 byte, so
+        # clearing the opcode removes exactly that one census hit.
+        self._rejects(self._patch(0x54ca888, b'\x90'))
+        self._rejects(self._patch(0x5488dd2, b'\x90'))
+
 
 if __name__ == '__main__':
     unittest.main()

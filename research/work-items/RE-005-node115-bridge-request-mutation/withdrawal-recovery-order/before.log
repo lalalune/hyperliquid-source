@@ -1,0 +1,26 @@
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling global-constants v0.1.0 (src/global-constants)
+   Compiling bridge v0.1.0 (src/bridge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.28s
+     Running tests/withdrawal_signing.rs (src/bridge/target/debug/deps/withdrawal_signing-eb94ba59e6a47ce9)
+
+running 1 test
+test withdrawal_recovery_before_membership ... FAILED
+
+failures:
+
+---- withdrawal_recovery_before_membership stdout ----
+
+thread 'withdrawal_recovery_before_membership' (150654) panicked at tests/withdrawal_signing.rs:31:9:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    withdrawal_recovery_before_membership
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test withdrawal_signing`

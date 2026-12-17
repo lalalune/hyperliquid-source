@@ -1,0 +1,10 @@
+$ rebuild.py --rebuild
+REBUILT size_map 0x52014f0 841 B: +45 -> 0x5822b90 (node115-fp-w6-serialization-5822b90), +553 -> 0x58220e0 (node115-fp-w6-serialization-58220e0), +631 -> 0x5822b90 (node115-fp-w6-serialization-5822b90)
+REBUILD OK: 1 windows, 841 B relocation-qualified
+$ rebuild.py --check
+OK 0x52014f0..0x5201839 793/793 non-relocation B, 796/841 raw, 12 relocations
+CHECK OK: 1 windows, 841 B relocation-qualified
+$ rebuild.py --negatives
+NEGATIVE neg_size_map_forward (7 units) vs 0x52014f0: 858 B (target 841 B), 49 bytes differ in the common prefix
+NEGATIVE size_map (4 units) vs 0x52014f0: 810 B (target 841 B), 243 bytes differ in the common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x52014f0 relocation-qualified

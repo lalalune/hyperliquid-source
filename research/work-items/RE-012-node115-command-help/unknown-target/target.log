@@ -1,0 +1,131 @@
+artifacts/node/115/hl-node: OK
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+00000000064e1b98  0000000000000008 R_X86_64_RELATIVE                         166abb0
+00000000064df9f8  0000000b00000006 R_X86_64_GLOB_DAT      0000000000000000 bcmp@GLIBC_2.2.5 + 0
+FDE 0x163a4b0 0x163a66c
+ 163a560:	48 c7 87 e8 01 00 00 00 07 02 01    	mov    QWORD PTR [rdi+0x1e8],0x1020700
+FDE 0x166abb0 0x166accd
+ 166abb7:	48 8d 15 66 25 e0 fe                	lea    rdx,[rip+0xfffffffffee02566]        # 46d124
+ 166abbe:	48 63 0c 8a                         	movsxd rcx,DWORD PTR [rdx+rcx*4]
+ 166abc2:	48 01 d1                            	add    rcx,rdx
+ 166abc5:	ff e1                               	jmp    rcx
+ 166abd4:	c1 e8 0a                            	shr    eax,0xa
+ 166abd7:	24 01                               	and    al,0x1
+ 166abd9:	c3                                  	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 46d1b0 b0da1f01                             ....
+FDE 0x1630c90 0x16352c2
+ 163331d:	49 83 fd 04                         	cmp    r13,0x4
+ 1633327:	41 81 3e 68 65 6c 70                	cmp    DWORD PTR [r14],0x706c6568
+ 1633339:	be 23 00 00 00                      	mov    esi,0x23
+ 163333e:	ff 15 54 e8 ea 04                   	call   QWORD PTR [rip+0x4eae854]        # 64e1b98
+ 1633346:	0f 84 75 15 00 00                   	je     16348c1
+ 1633351:	4c 89 e6                            	mov    rsi,r12
+ 163335c:	e8 ff 30 00 00                      	call   1636460
+ 1633373:	0f 84 48 15 00 00                   	je     16348c1
+ 163338f:	e9 57 12 00 00                      	jmp    16345eb
+ 16345fd:	48 8b 8c 24 a0 00 00 00             	mov    rcx,QWORD PTR [rsp+0xa0]
+ 1634605:	48 89 4a 30                         	mov    QWORD PTR [rdx+0x30],rcx
+FDE 0x1636460 0x1637ad1
+ 1636471:	49 89 f4                            	mov    r12,rsi
+ 163648c:	49 8d 4c 24 38                      	lea    rcx,[r12+0x38]
+ 1636491:	4d 8d 6c 24 20                      	lea    r13,[r12+0x20]
+ 163649d:	48 89 8c 24 d0 00 00 00             	mov    QWORD PTR [rsp+0xd0],rcx
+ 16364b3:	4c 89 6c 24 10                      	mov    QWORD PTR [rsp+0x10],r13
+ 1636511:	4c 89 a4 24 c8 00 00 00             	mov    QWORD PTR [rsp+0xc8],r12
+ 1636551:	4d 89 e7                            	mov    r15,r12
+ 163658d:	48 8b 4c 24 18                      	mov    rcx,QWORD PTR [rsp+0x18]
+ 1636592:	49 89 cc                            	mov    r12,rcx
+ 16365aa:	49 8b 5c 24 08                      	mov    rbx,QWORD PTR [r12+0x8]
+ 16365af:	4d 8b 74 24 10                      	mov    r14,QWORD PTR [r12+0x10]
+ 16365d9:	48 89 5c 24 30                      	mov    QWORD PTR [rsp+0x30],rbx
+ 16365de:	4c 89 74 24 58                      	mov    QWORD PTR [rsp+0x58],r14
+ 163660e:	49 8b 87 68 01 00 00                	mov    rax,QWORD PTR [r15+0x168]
+ 1636618:	0f 84 6c 02 00 00                   	je     163688a
+ 163661e:	49 8d 4c 24 18                      	lea    rcx,[r12+0x18]
+ 1636635:	49 8b 9f 60 01 00 00                	mov    rbx,QWORD PTR [r15+0x160]
+ 163663c:	4c 69 f8 50 02 00 00                	imul   r15,rax,0x250
+ 1636660:	48 81 c3 50 02 00 00                	add    rbx,0x250
+ 163666e:	74 40                               	je     16366b0
+ 1636670:	4c 3b 73 30                         	cmp    r14,QWORD PTR [rbx+0x30]
+ 1636674:	75 ea                               	jne    1636660
+ 1636685:	ff 15 6d 93 ea 04                   	call   QWORD PTR [rip+0x4ea936d]        # 64df9f8
+ 163668d:	75 d1                               	jne    1636660
+ 163669c:	0f 84 62 0a 00 00                   	je     1637104
+ 16366a2:	49 89 df                            	mov    r15,rbx
+ 16366d1:	0f 84 b3 01 00 00                   	je     163688a
+ 16366e0:	74 de                               	je     16366c0
+ 1636755:	ff 15 9d 92 ea 04                   	call   QWORD PTR [rip+0x4ea929d]        # 64df9f8
+ 163686d:	e9 fe fc ff ff                      	jmp    1636570
+ 1636892:	48 8b 74 24 30                      	mov    rsi,QWORD PTR [rsp+0x30]
+ 1636897:	48 8b 54 24 58                      	mov    rdx,QWORD PTR [rsp+0x58]
+ 163689c:	ff 15 9e 8d ea 04                   	call   QWORD PTR [rip+0x4ea8d9e]        # 64df640
+ 16368aa:	4c 8b bc 24 c8 00 00 00             	mov    r15,QWORD PTR [rsp+0xc8]
+ 16368b2:	4c 8b a4 24 d0 00 00 00             	mov    r12,QWORD PTR [rsp+0xd0]
+ 16368ba:	0f 85 c7 00 00 00                   	jne    1636987
+ 16368cb:	0f 89 b6 02 00 00                   	jns    1636b87
+ 1636987:	48 8b 84 24 50 01 00 00             	mov    rax,QWORD PTR [rsp+0x150]
+ 163699f:	0f 29 84 24 c0 05 00 00             	movaps XMMWORD PTR [rsp+0x5c0],xmm0
+ 16369a7:	e9 ab 07 00 00                      	jmp    1637157
+ 1636b87:	0f 84 ad 05 00 00                   	je     163713a
+ 1636bb3:	ff 15 4f 89 ea 04                   	call   QWORD PTR [rip+0x4ea894f]        # 64df508
+ 1636bb9:	e9 81 05 00 00                      	jmp    163713f
+ 163713f:	4c 89 ac 24 c0 05 00 00             	mov    QWORD PTR [rsp+0x5c0],r13
+ 1637147:	48 89 9c 24 c8 05 00 00             	mov    QWORD PTR [rsp+0x5c8],rbx
+ 163714f:	4c 89 ac 24 d0 05 00 00             	mov    QWORD PTR [rsp+0x5d0],r13
+ 1637157:	49 39 6f 38                         	cmp    QWORD PTR [r15+0x38],rbp
+ 163715b:	4c 0f 44 64 24 10                   	cmove  r12,QWORD PTR [rsp+0x10]
+ 16371a1:	48 8d b4 24 c0 05 00 00             	lea    rsi,[rsp+0x5c0]
+ 16371a9:	4c 89 e2                            	mov    rdx,r12
+ 16371ac:	e8 7f db 03 00                      	call   1674d30
+ 16371b1:	48 8b 84 24 70 01 00 00             	mov    rax,QWORD PTR [rsp+0x170]
+ 16371c1:	48 89 41 30                         	mov    QWORD PTR [rcx+0x30],rax
+FDE 0x1674d30 0x1674f22
+ 1674d47:	48 89 54 24 08                      	mov    QWORD PTR [rsp+0x8],rdx
+ 1674d53:	4c 8b 76 08                         	mov    r14,QWORD PTR [rsi+0x8]
+ 1674d57:	4c 8b 6e 10                         	mov    r13,QWORD PTR [rsi+0x10]
+ 1674d68:	48 8d 0d cf 86 df fe                	lea    rcx,[rip+0xfffffffffedf86cf]        # 46d43e
+ 1674d74:	48 c7 44 24 38 06 00 00 00          	mov    QWORD PTR [rsp+0x38],0x6
+ 1674d99:	4c 89 74 24 48                      	mov    QWORD PTR [rsp+0x48],r14
+ 1674d9e:	4c 89 6c 24 50                      	mov    QWORD PTR [rsp+0x50],r13
+ 1674da8:	48 8d 05 ce 86 df fe                	lea    rax,[rip+0xfffffffffedf86ce]        # 46d47d
+ 1674db4:	48 c7 44 24 68 06 00 00 00          	mov    QWORD PTR [rsp+0x68],0x6
+ 1674dc2:	48 8d 05 7b 86 df fe                	lea    rax,[rip+0xfffffffffedf867b]        # 46d444
+ 1674dce:	48 c7 84 24 80 00 00 00 06 00 00 00 	mov    QWORD PTR [rsp+0x80],0x6
+ 1674ddf:	48 8d 44 24 28                      	lea    rax,[rsp+0x28]
+ 1674dfb:	48 8d 4c 24 40                      	lea    rcx,[rsp+0x40]
+ 1674e10:	48 8d 4c 24 58                      	lea    rcx,[rsp+0x58]
+ 1674e25:	48 8d 4c 24 08                      	lea    rcx,[rsp+0x8]
+ 1674e41:	48 8d 4c 24 70                      	lea    rcx,[rsp+0x70]
+ 1674e56:	48 8d 35 1a 7e dc fe                	lea    rsi,[rip+0xfffffffffedc7e1a]        # 43cc77
+ 1674e6a:	ff 15 78 a8 e6 04                   	call   QWORD PTR [rip+0x4e6a878]        # 64df6e8
+ 1674eab:	41 c6 47 30 03                      	mov    BYTE PTR [r15+0x30],0x3
+FDE 0x2ae41e0 0x2ae6d66
+ 2ae6092:	04 f1                               	add    al,0xf1
+ 2ae6094:	3c 02                               	cmp    al,0x2
+ 2ae6096:	0f 83 22 01 00 00                   	jae    2ae61be
+ 2ae62f9:	ff 15 b9 93 9f 03                   	call   QWORD PTR [rip+0x39f93b9]        # 64df6b8
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 43cc77 c0 11205468 65207375 62636f6d 6d616e .. The subcomman
+ 43cc87 64 2027c015 27207761 736e2774 207265 d '..' wasn't re
+ 43cc97 63 6f676e69 7a65640a 0ac0020a 09c031 cognized.......1
+ 43cca7 20 68656c70 203c7375 62636f6d 6d616e  help <subcomman
+ 43ccb7 64 733e2e2e 2e0a0a46 6f72206d 6f7265 ds>.....For more
+ 43ccc7 20 696e666f 726d6174 696f6e20 747279  information try
+ 43ccd7 20 c000                               ..
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 46d43e 6572 726f723a 2d2d6865 6c702c20 6173 error:--help, as
+ 46d44e 6572 656f6e65 206f7220 6d6f7265 206f ereone or more o
+ 46d45e 6620 74686520 6f746865 72207370 6563 f the other spec
+ 46d46e 6966 69656420 61726775 6d656e74 7355 ified argumentsU
+ 46d47e 5341 47453a                          SAGE:
+node #115 omitted subcommand: root setting, renderer edge, failure kind, 2 corruption controls

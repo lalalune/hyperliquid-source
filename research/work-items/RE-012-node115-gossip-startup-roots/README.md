@@ -133,3 +133,23 @@ cleanup. It remains unmatched. The 189-byte isolated probe used the original
 runtime error module and did not establish identity. No whole-crate
 identity gate is requested. Next, reconstruct the 22-way error ownership
 dispatch and its nested cleanup arms in the second caller.
+
+## Record correction
+
+On main b120053efb the verifier stopped at `evidence drift in
+records.json`. The records pinned three values of the reconstruction:
+the NodeError Display size, 1,327 bytes; the NodeError drop size,
+105 bytes; and the source panic Location, src/gossip_config/startup.rs
+line 69, column 5. Two builds of b120053efb and two of 4c7628a4f0 give
+1,488 bytes, 105 bytes and line 101, column 5. The 73-byte adapter, its
+six relocation fields and every target binding are unchanged, as is
+[rebuilt.hex](rebuilt.hex).
+
+These values describe the reconstruction, not #115. Both builds must
+still agree on them, and the verifier prints them. The records keep the
+helper fragments and the Location file, but not these values. The
+target sizes 1,177 and 213 and the native Location
+node/src/startup.rs:355:17 remain pinned through the FDE and adapter
+records. The previous verifier rejects both pairs of builds. The new
+one accepts both without rewriting any file. See
+[validation.txt](validation.txt).

@@ -1,0 +1,242 @@
+{
+  "work_item": "RE-007-node115-risk-leverage-update",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "risk",
+  "crate": "src/node115-risk-leverage-update",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "rustc",
+    "-q",
+    "--release",
+    "--locked",
+    "--offline",
+    "-p",
+    "leverage_update_l1",
+    "--",
+    "--emit=obj",
+    "(cwd src/node115-risk-leverage-update, CARGO_TARGET_DIR=TMPDIR)"
+  ],
+  "sources": {
+    "src/node115-risk-leverage-update/Cargo.toml": "f8ef9ec4f03078f1f5c8d7e5c1094711bdb80230db00c7742756f49acf584c58",
+    "src/node115-risk-leverage-update/Cargo.lock": "8ae586942611fcd5c43707838d99d2b9ca7f2f2e308930210bd95918636d72cb",
+    "src/node115-risk-leverage-update/l1/Cargo.toml": "85a478cbd6b8a4ac15353f8728e91047c6e9fb131ef05e9d4465b3c59707d4e1",
+    "src/node115-risk-leverage-update/l1/src/lib.rs": "53b9385a3af51e159dbb9fa771dce562906a784e89b7b215221594ffcc0f2e63",
+    "src/node115-risk-leverage-update/l1/src/qtys/mod.rs": "b90a752ded0284f6bfa5862f365ea33e6fae2483e6fe2e89180d4df8bf7bbbf7",
+    "src/node115-risk-leverage-update/l1/src/qtys/impl_sz.rs": "02fb3e9e8b9f6021f780d7e987903491fe57859ac8caf678aef6dfed43ad1099",
+    "src/node115-risk-leverage-update/l1/src/qtys/impl_ntl.rs": "98882b0106702e99e8ea5addbf6ddb3c06b769bc2bbdb9ea0e3cd639cde871b0",
+    "src/node115-risk-leverage-update/sink/Cargo.toml": "011a9a13d80a35ea302574067476df703752a93daab89b750aae39b2d09ae895",
+    "src/node115-risk-leverage-update/sink/src/lib.rs": "539469709d4c2ec51f27dbeaa5ae2cc97109756f18d72cb5a437f12b3ba42996",
+    "src/node115-risk-leverage-update/bin/Cargo.toml": "6083d8e2ad4d052adcc6ce4f1f35f443ebc6ffc06c8428362cbe1ee74a38616c",
+    "src/node115-risk-leverage-update/bin/src/main.rs": "c277ffeaeeb87f962e92fb6fdb937fd833448612d211dc045911d097c3fe55f6"
+  },
+  "records": [
+    {
+      "id": "node115-risk-leverage-update-44831a0",
+      "component": "risk",
+      "role": "Per-user position leverage update: look up the user (20-byte key) and the asset position, return when the leverage is unchanged, otherwise store it and move the margin aggregate of the user from old to new margin (saturating, reported)",
+      "function": "leverage_update_l1::update_leverage",
+      "symbol": "_ZN18leverage_update_l115update_leverage17h2a5e6df0c030ef9fE",
+      "start": 71840160,
+      "end": 71841011,
+      "fde": {
+        "fde": 15452332,
+        "cie": 13266648,
+        "start": 71840160,
+        "end": 71841011,
+        "lsda": null
+      },
+      "file_offset": 71836064,
+      "source_offset": 0,
+      "built_bytes": 851,
+      "target_fde_bytes": 851,
+      "source_body_sha256": "8b51721f5366e89199bcd201e0164bdcded608bd3a5135fa9f4fc91e2c721201",
+      "target_body_sha256": "31a93f5f461ecf4bc4ebbaf6b3f0df33635cc12af9d36f2cb82f7b1a6cee8b91",
+      "status": "relocation-qualified",
+      "relocation_qualified": true,
+      "raw_equal_bytes": 805,
+      "non_relocation_bytes": 799,
+      "equal_non_relocation_bytes": 799,
+      "relocation_bytes": 52,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 118,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 584,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 592,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN20leverage_update_sink14quantity_alert17h9aeca0220fdb92b4E"
+        },
+        {
+          "offset": 653,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 661,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN20leverage_update_sink14quantity_alert17h9aeca0220fdb92b4E"
+        },
+        {
+          "offset": 684,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 711,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN20leverage_update_sink14quantity_alert17h9aeca0220fdb92b4E"
+        },
+        {
+          "offset": 763,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 790,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN20leverage_update_sink14quantity_alert17h9aeca0220fdb92b4E"
+        },
+        {
+          "offset": 832,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 847,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+        }
+      ],
+      "target_calls": [
+        {
+          "site": "0x44831b8",
+          "dest": "0x4717860",
+          "role": "IndexMap<[u8; 20], _>::get_mut (user map), registered vendored window"
+        },
+        {
+          "site": "0x4483205",
+          "dest": "0x47172c0",
+          "role": "IndexMap::hash for a u64 key, registered vendored window"
+        },
+        {
+          "site": "0x4483215",
+          "dest": "0x3ed2d10",
+          "role": "IndexMapCore<u64, _>::get_index_of (position map), registered vendored window"
+        },
+        {
+          "site": "0x44833ee",
+          "slot": "0x64e4ea8",
+          "dest": "0x4524e40"
+        },
+        {
+          "site": "0x4483433",
+          "slot": "0x64e4ea8",
+          "dest": "0x4524e40"
+        },
+        {
+          "site": "0x4483465",
+          "slot": "0x64e4ea8",
+          "dest": "0x4524e40"
+        },
+        {
+          "site": "0x44834b4",
+          "slot": "0x64e4ea8",
+          "dest": "0x4524e40"
+        },
+        {
+          "site": "0x44834ed",
+          "slot": "0x64df620",
+          "dest": "0x1680cbf"
+        }
+      ],
+      "target_locations": [
+        {
+          "site": "0x44833e5",
+          "va": "0x648ba68",
+          "file": "l1/src/qtys/impl_ntl.rs",
+          "line": 26,
+          "col": 1
+        },
+        {
+          "site": "0x448342a",
+          "va": "0x648bd40",
+          "file": "l1/src/qtys/mod.rs",
+          "line": 833,
+          "col": 1
+        },
+        {
+          "site": "0x4483449",
+          "va": "0x648bb70",
+          "file": "l1/src/qtys/impl_sz.rs",
+          "line": 9,
+          "col": 1
+        },
+        {
+          "site": "0x4483498",
+          "va": "0x648bb70",
+          "file": "l1/src/qtys/impl_sz.rs",
+          "line": 9,
+          "col": 1
+        },
+        {
+          "site": "0x44834dd",
+          "va": "0x6493b48",
+          "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "line": 820,
+          "col": 30
+        }
+      ],
+      "negative_controls": {
+        "free_byte_flip_offset": 0,
+        "controls_rejected": 3
+      },
+      "note": "Relocation-qualified whole-FDE match (851/851 B, 13 ELF relocations = 52 B, 799/799 non-relocation bytes equal, 0 non-relocation differences). Target keeps IndexMap::get_mut inlined while keeping IndexMap::hash (0x47172c0) and IndexMapCore::get_index_of (0x3ed2d10) out of line via sibling entry()/raw_entry_v1() callers under codegen-units=1."
+    }
+  ]
+}

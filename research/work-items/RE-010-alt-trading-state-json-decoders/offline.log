@@ -1,0 +1,10 @@
+# RE-010-alt-trading-state-json-decoders offline verification log
+# Target: artifacts/node/115/hl-node SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# Toolchain: rustc 1.95.0 (x86_64-unknown-linux-gnu), --offline --locked, 0 crates.io registry entries
+# Builds: Band 1 (default: by-ref io::Error drop) + Band 2 (--features alt_trading_json_decode/second: by-value io::Error drop)
+verified 834 windows 841909 bytes 761765 raw-equal
+  assets / first-party: 2 windows, 364 bytes (318 raw-equal)
+  foundation / first-party: 107 windows, 58925 bytes (54472 raw-equal)
+  foundation / rust-alloc: 2 windows, 520 bytes (463 raw-equal)
+  foundation / rust-core: 194 windows, 43400 bytes (37717 raw-equal)
+  foundation / vendored-crates: 529 windows, 738700 bytes (668795 raw-equal)

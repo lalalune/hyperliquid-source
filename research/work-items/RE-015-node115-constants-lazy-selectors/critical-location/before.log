@@ -1,0 +1,40 @@
+347aadbdbf base filter critical_location
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+bound
+test critical_location_dispatch ... FAILED
+thread 'critical_location_dispatch' (91749) panicked at tests/critical_location.rs:63:9:
+"Ee":
+test critical_location_dispatch ... FAILED
+thread 'critical_location_dispatch' (91787) panicked at tests/critical_location.rs:37:9:
+assertion `left == right` failed
+  left: false
+ right: true
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+exit=101
+mask
+test critical_location_dispatch ... FAILED
+thread 'critical_location_dispatch' (91885) panicked at tests/critical_location.rs:63:9:
+"Ec":
+test critical_location_dispatch ... FAILED
+thread 'critical_location_dispatch' (91887) panicked at tests/critical_location.rs:37:9:
+assertion `left == right` failed
+  left: false
+ right: true
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=101
+eager
+test critical_location_dispatch ... FAILED
+thread 'critical_location_dispatch' (91985) panicked at tests/critical_location.rs:63:9:
+"Ec":
+test critical_location_dispatch ... FAILED
+thread 'critical_location_dispatch' (91987) panicked at tests/critical_location.rs:22:9:
+assertion failed: !std::path::Path::new("hl").exists()
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=101

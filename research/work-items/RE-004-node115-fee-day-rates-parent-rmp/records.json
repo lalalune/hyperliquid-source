@@ -1,0 +1,211 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "harness": "harness/src/main.rs",
+  "harness_sha256": "14855d48578521b8ba49014f154401b808e5e9f783bcbc32297160ceb5038266",
+  "toolchain": "rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen objects via -C save-temps",
+  "crates": "serde 1.0.229, rmp-serde 1.3.0, tikv-jemallocator 0.6.0, chrono 0.4.38 (vendored path) (harness/Cargo.lock)",
+  "negative_control": {
+    "change": "b and t without skip_serializing_if",
+    "sizes": [
+      869
+    ]
+  },
+  "records": [
+    {
+      "id": "node115-fees-day-rates-parent-rmp-549a430",
+      "start": 88712240,
+      "end": 88712979,
+      "source_offset": 0,
+      "target_body_sha256": "4f7f2c4df2e187d23c47a5224b7908be0c4369c5d20368630176e59ee7a1b560",
+      "source_body_sha256": "58ba550aac98223b7dad77012e670e155a5ef538053468000e206a44c53bd905",
+      "relocations": [
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_map_len",
+          "symbol_va": 92070144
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_array_len",
+          "symbol_va": 92072864
+        },
+        {
+          "offset": 302,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "r",
+          "symbol_va": 9604997
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 92076128
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "FeeRateMapSerde",
+          "symbol_va": 9608166
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "serialize_newtype_struct",
+          "symbol_va": 87001312
+        },
+        {
+          "offset": 422,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "b",
+          "symbol_va": 9605000
+        },
+        {
+          "offset": 435,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 92076128
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496
+        },
+        {
+          "offset": 487,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "t",
+          "symbol_va": 9606482
+        },
+        {
+          "offset": 500,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 92076128
+        },
+        {
+          "offset": 528,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "DayRates",
+          "symbol_va": 88703472
+        },
+        {
+          "offset": 575,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "s",
+          "symbol_va": 9606487
+        },
+        {
+          "offset": 588,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_str",
+          "symbol_va": 92076128
+        },
+        {
+          "offset": 608,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496
+        }
+      ],
+      "comparison": {
+        "bytes": 739,
+        "raw_equal_bytes": 685,
+        "relocation_bytes": 60,
+        "non_relocation_bytes": 679,
+        "equal_non_relocation_bytes": 679,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          209,
+          210,
+          211,
+          251,
+          252,
+          253,
+          302,
+          303,
+          304,
+          305,
+          315,
+          316,
+          317,
+          353,
+          354,
+          355,
+          356,
+          374,
+          375,
+          376,
+          377,
+          422,
+          423,
+          424,
+          425,
+          435,
+          436,
+          437,
+          459,
+          460,
+          461,
+          462,
+          487,
+          488,
+          489,
+          490,
+          500,
+          501,
+          502,
+          528,
+          529,
+          530,
+          531,
+          575,
+          576,
+          577,
+          578,
+          588,
+          589,
+          590,
+          608,
+          609,
+          610,
+          611
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

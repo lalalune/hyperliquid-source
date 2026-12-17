@@ -1,0 +1,64 @@
+   Compiling node115-transient-rollback-branches v0.1.0 (./src/node115-transient-rollback-branches)
+    Finished `release` profile [optimized] target(s) in 0.60s
+     Running unittests lib.rs (src/node115-transient-rollback-branches/target/release/deps/node115_transient_rollback_branches-67f9072110703e78)
+
+running 13 tests
+test rehash::compact::tests::failed_slot_hash_preserves_unprocessed_tags ... ok
+test rehash::compact::tests::short_groups_skip_old_tombstones_and_keep_padding ... ok
+test rehash::compact::tests::short_table_gap_alias_retries_from_zero ... ok
+test rehash::tests::null_drop_recounts_growth_without_scanning_deleted_tags ... ok
+test rehash::tests::only_signed_overflow_of_zero_minus_control_triggers_drop ... ok
+test rehash::tests::reverse_bucket_offsets_and_wrapping_mirror_indices ... ok
+test tests::all_neighbor_empty_distances_match_probe_span_rule ... ok
+test tests::invalid_source_inputs_do_not_mutate ... ok
+test tests::nonzero_recreates_address_and_key_without_journal_mutation ... ok
+test tests::sparse_delete_empty_dense_delete_tombstone_and_mirror ... ok
+test tests::tag_and_all_three_lane_offsets ... ok
+test tests::zero_old_missing_address_does_not_create ... ok
+test tests::zero_removal_retains_outer_entry_and_other_slots ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_transient_rollback_branches
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Finished `release` profile [optimized] target(s) in 0.03s
+     Running unittests lib.rs (src/node115-transient-rollback-branches/physical/target/release/deps/node115_transient_rollback_physical-ed75b5a810a156df)
+
+running 7 tests
+test remove::tests::remove_returns_both_words_and_checks_all_lanes ... ok
+test tests::grow_replace_then_erase ... ok
+test tests::lookups_preserve_membership_and_distinguish_every_address_bit ... ok
+test tests::reserve_reclaims_tombstones_through_half_capacity_only ... ok
+test tests::tag_ten_selects_only_record_fields_and_ignores_absent_context ... ok
+test tests::vacancy_reserves_before_insertion_only_on_miss ... ok
+test tests::zero_rollback_projects_value_and_keeps_empty_address ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/slot_reserve.rs (src/node115-transient-rollback-branches/physical/target/release/deps/slot_reserve-a65f52239f215006)
+
+running 1 test
+test replace_at_zero_growth_left ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_transient_rollback_physical
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+address-growth identical
+compact identical
+rehash-unwind identical
+bucket-release identical
+slot-image identical
+slot-erase identical
+mixed-images identical
+checkpoint-images identical

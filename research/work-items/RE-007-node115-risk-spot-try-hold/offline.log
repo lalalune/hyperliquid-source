@@ -1,0 +1,107 @@
+RE-007 #3916 node115 spot try hold, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-spot-try-hold/verify.py --write
+RE-007-node115-risk-spot-try-hold: 1/1 complete FDEs relocation-qualified (0 raw-equal), 118 target bytes, 110 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-spot-try-hold/verify.py --rebuild --report
+node115-risk-spot-try-hold-3c0de20 0x3c0de20..0x3c0de96 status=relocation-qualified built=118 target=118
+  reloc +0x0035 kind=9  addend=-4  built=00000000 target=9f708d02 -> 0x64e4ef8 _ZN3ext14spot_token_wei17h0aa5ef428bb067d5E
+  reloc +0x0055 kind=9  addend=-4  built=00000000 target=7f7c8d02 -> 0x64e5af8 _ZN3ext15spot_hold_raise17he258049bf7871ed7E
+  bytes=118 raw_equal=110 relocation_field=8 non_relocation_differences=[]
+RE-007-node115-risk-spot-try-hold: 1/1 complete FDEs relocation-qualified (0 raw-equal), 118 target bytes, 110 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-spot-try-hold/scan.sh
+form direct
+  built 118 target 118
+  raw equal 96 of 118 non-reloc diffs 14 first ['0x1e', '0x1f', '0x20', '0x21', '0x22', '0x23', '0x24', '0x25', '0x26', '0x27', '0x28', '0x29']
+  built sha fed19a51c707c47301ff8d4953e6fd74f7f9d09005b1ea78913177d79dc35416
+form base_first
+  built 118 target 118
+  raw equal 100 of 118 non-reloc diffs 10 first ['0x22', '0x23', '0x24', '0x25', '0x26', '0x27', '0x28', '0x29', '0x2a', '0x2b']
+  built sha e62de68c6d5d727b738755aec42f211c7bae779d5619e05640223fdb723317f0
+form eq_false
+  built 118 target 118
+  raw equal 96 of 118 non-reloc diffs 14 first ['0x1e', '0x1f', '0x20', '0x21', '0x22', '0x23', '0x24', '0x25', '0x26', '0x27', '0x28', '0x29']
+  built sha fed19a51c707c47301ff8d4953e6fd74f7f9d09005b1ea78913177d79dc35416
+form match_bool
+  built 118 target 118
+  raw equal 100 of 118 non-reloc diffs 10 first ['0x22', '0x23', '0x24', '0x25', '0x26', '0x27', '0x28', '0x29', '0x2a', '0x2b']
+  built sha e62de68c6d5d727b738755aec42f211c7bae779d5619e05640223fdb723317f0
+form fields_then_meta
+  built 118 target 118
+  raw equal 110 of 118 non-reloc diffs 0 first []
+  built sha e00e6146b54f159f00d3a9e2b64242d1545105dab797e1f12abd221e77d78298
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-spot-try-hold/cfi.sh
+built FDE rows (pc range is section-relative)
+00000018 0000000000000034 0000001c FDE cie=00000000 pc=0000000000000000..0000000000000076
+   LOC           CFA      rbx   r12   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     c-8   
+0000000000000002 rsp+16   u     u     u     u     c-8   
+0000000000000004 rsp+24   u     u     u     u     c-8   
+0000000000000006 rsp+32   u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     c-8   
+000000000000000b rsp+64   c-40  c-32  c-24  c-16  c-8   
+000000000000006e rsp+40   c-40  c-32  c-24  c-16  c-8   
+000000000000006f rsp+32   c-40  c-32  c-24  c-16  c-8   
+0000000000000071 rsp+24   c-40  c-32  c-24  c-16  c-8   
+0000000000000073 rsp+16   c-40  c-32  c-24  c-16  c-8   
+0000000000000075 rsp+8    c-40  c-32  c-24  c-16  c-8   
+
+target FDE rows
+001a9e70 0000000000000034 001a9e74 FDE cie=00000000 pc=0000000003c0de20..0000000003c0de96
+   LOC           CFA      rbx   r12   r14   r15   ra    
+0000000003c0de20 rsp+8    u     u     u     u     c-8   
+0000000003c0de22 rsp+16   u     u     u     u     c-8   
+0000000003c0de24 rsp+24   u     u     u     u     c-8   
+0000000003c0de26 rsp+32   u     u     u     u     c-8   
+0000000003c0de27 rsp+40   u     u     u     u     c-8   
+0000000003c0de2b rsp+64   c-40  c-32  c-24  c-16  c-8   
+0000000003c0de8e rsp+40   c-40  c-32  c-24  c-16  c-8   
+0000000003c0de8f rsp+32   c-40  c-32  c-24  c-16  c-8   
+0000000003c0de91 rsp+24   c-40  c-32  c-24  c-16  c-8   
+0000000003c0de93 rsp+16   c-40  c-32  c-24  c-16  c-8   
+0000000003c0de95 rsp+8    c-40  c-32  c-24  c-16  c-8   
+
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-spot-try-hold/callers.py 0x3c0de20
+0x3c0de20 call/jmp rel32 sites 0 []
+0x3c0de20 R_X86_64_RELATIVE pointers 1 ['00000000064e5b10']
+0x3c0de20 indirect call/jmp [rip] via 0x64e5b10 3 [('0x23f308e', '0x23f0a80', 18899), ('0x5907fed', '0x5905cf0', 15921), ('0x590fd4d', '0x590da50', 15921)]
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-spot-try-hold/Cargo.toml --offline --locked --target-dir work/risk-try-hold-test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/main.rs (work/risk-try-hold-test/debug/deps/spot_try_hold-fd6c7f4af3136961)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (work/risk-try-hold-test/debug/deps/target_vectors-1cce69679ce76bcd)
+
+running 2 tests
+test layouts_match_target_offsets ... ok
+test status_follows_hold_raise_and_overflow ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+

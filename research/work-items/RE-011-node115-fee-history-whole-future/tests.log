@@ -1,0 +1,166 @@
+## cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+     Running unittests src/lib.rs (src/evm-rpc/target/debug/deps/evm_rpc)
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test permit_pools::tests::reload_updates_both_slots_before_cloning_and_preserves_old_handles ... ok
+test permit_pools::tests::clipped_counts_and_independent_timeout_selection ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/base_fee_params_native.rs (src/evm-rpc/target/debug/deps/base_fee_params_native)
+test every_chain_uses_the_built_constant_kind ... ok
+test near_miss_lookups_are_rejected ... ok
+test lookup_matches_every_native_vector ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_id_text.rs (src/evm-rpc/target/debug/deps/block_id_text)
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test hash_width_is_checked_before_its_digits ... ok
+test fixed_hash_keeps_wire_byte_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_read.rs (src/evm-rpc/target/debug/deps/block_read)
+test cancel_drops_reader ... ok
+test pending_selector_bypasses_read_and_failure_preserves_payload ... ok
+test selector_jump_table_and_resume ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_block_native.rs (src/evm-rpc/target/debug/deps/fee_history_block_native)
+test near_miss_models_are_rejected ... ok
+test block_rewards_match_the_reward_window_vectors ... ok
+test tail_entries_match_every_native_vector ... ok
+test helper_matches_every_native_vector ... ok
+test body_entries_match_every_native_vector ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+     Running tests/fee_history_future_native.rs (src/evm-rpc/target/debug/deps/fee_history_future_native)
+test whole_fee_history_values_equal_the_driven_future ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/fee_history_handler.rs (src/evm-rpc/target/debug/deps/fee_history_handler)
+test a_block_missing_from_the_range_rejects_the_request ... ok
+test percentile_pairs_gate_weighted_rewards ... ok
+test complete_ranges_ignore_neighbouring_blocks ... ok
+test rewards_subtract_the_block_base_fee ... ok
+test rewards_follow_the_native_reward_window ... ok
+test percentile_order_is_checked_before_the_range_read ... ok
+test missing_block_precedes_reward_underflow ... ok
+test next_base_fee_overflow_is_not_a_result ... ok
+test next_base_fee_uses_the_parameters_active_at_the_last_block ... ok
+test per_block_entries_and_next_block_tail_follow_the_native_vectors ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_native.rs (src/evm-rpc/target/debug/deps/fee_history_native)
+test selection_matches_native_rows_total_and_rewards ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_result.rs (src/evm-rpc/target/debug/deps/fee_history_result)
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test optional_blob_fields_are_independent ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_zero_count.rs (src/evm-rpc/target/debug/deps/fee_history_zero_count)
+test zero_omits_rewards_even_when_requested ... ok
+test zero_still_requires_typed_parameters ... ok
+test zero_skips_semantic_checks_that_reject_one_block ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_params.rs (src/evm-rpc/target/debug/deps/forward_params)
+test argument_type_errors_keep_the_first_value_and_map_cleanup_position ... ok
+test invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll ... ok
+test byte_type_errors_consume_only_scalars ... ok
+test duplicate_position_stops_before_colon_only_after_a_valid_first_value ... ok
+test named_missing_position_is_relative_to_params_and_includes_brace ... ok
+test missing_data_tracks_only_the_outer_request_in_a_batch ... ok
+test named_and_positional_values_share_the_forward_poll ... ok
+test integer_position_precedes_array_cleanup_and_duplicate_keys ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/forward_response.rs (src/evm-rpc/target/debug/deps/forward_response)
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+test only_admitted_forwards_consume_completions ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handlers_and_routing.rs (src/evm-rpc/target/debug/deps/handlers_and_routing)
+test system_transaction_objects ... ok
+test system_archive_presence ... ok
+test block_number_archive_routes ... ok
+test transaction_number_archive_routes ... ok
+test all_29_node115_methods_registered_and_exercised ... ok
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/integration.rs (src/evm-rpc/target/debug/deps/integration)
+test all_29_methods_register_and_reject_duplicates ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test fee_history_and_store_key_codecs ... ok
+test permit_limiter_and_filter_bounds ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transaction.rs (src/evm-rpc/target/debug/deps/transaction)
+test cancellation_releases_once_without_resolving_again ... ok
+test acquisition_error_and_absent_keys_skip_inner_poll ... ok
+test resume_in_place_and_release_after_ready ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## model near misses: each handler mutation applied alone, then the new test (sources restored after each)
+### tail-ignores-chain-params
+applied tail-ignores-chain-params to src/evm-rpc/src/handlers.rs
+thread 'whole_fee_history_values_equal_the_driven_future' (tid) panicked at tests/fee_history_future_native.rs:174:17:
+assertion `left == right` failed: params-50-6
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x11e1a300\",\"0x141dd760\"],\"gasUsedRatio\":[1.0],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0],\"oldestBlock\":\"0x82\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x11e1a300\",\"0x13ab6680\"],\"gasUsedRatio\":[1.0],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0],\"oldestBlock\":\"0x82\"}}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+### reward-rows-only-with-transactions
+applied reward-rows-only-with-transactions to src/evm-rpc/src/handlers.rs
+thread 'whole_fee_history_values_equal_the_driven_future' (tid) panicked at tests/fee_history_future_native.rs:174:17:
+assertion `left == right` failed: three-blocks-rewards
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x64\",\"0x5f\",\"0x65\",\"0x59\"],\"gasUsedRatio\":[0.0315,0.75,0.0],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\",\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0,0.0,0.0],\"oldestBlock\":\"0xa\",\"reward\":[[\"0x14\",\"0x32\",\"0xc8\"],[\"0x0\",\"0x69\",\"0x69\"]]}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x64\",\"0x5f\",\"0x65\",\"0x59\"],\"gasUsedRatio\":[0.0315,0.75,0.0],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\",\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0,0.0,0.0],\"oldestBlock\":\"0xa\",\"reward\":[[\"0x14\",\"0x32\",\"0xc8\"],[\"0x0\",\"0x69\",\"0x69\"],[\"0x0\",\"0x0\",\"0x0\"]]}}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+### oldest-is-newest
+applied oldest-is-newest to src/evm-rpc/src/handlers.rs
+thread 'whole_fee_history_values_equal_the_driven_future' (tid) panicked at tests/fee_history_future_native.rs:174:17:
+assertion `left == right` failed: three-blocks-rewards
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x64\",\"0x5f\",\"0x65\",\"0x59\"],\"gasUsedRatio\":[0.0315,0.75,0.0],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\",\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0,0.0,0.0],\"oldestBlock\":\"0xc\",\"reward\":[[\"0x14\",\"0x32\",\"0xc8\"],[\"0x0\",\"0x69\",\"0x69\"],[\"0x0\",\"0x0\",\"0x0\"]]}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x64\",\"0x5f\",\"0x65\",\"0x59\"],\"gasUsedRatio\":[0.0315,0.75,0.0],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\",\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0,0.0,0.0],\"oldestBlock\":\"0xa\",\"reward\":[[\"0x14\",\"0x32\",\"0xc8\"],[\"0x0\",\"0x69\",\"0x69\"],[\"0x0\",\"0x0\",\"0x0\"]]}}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+### no-next-block-entries
+applied no-next-block-entries to src/evm-rpc/src/handlers.rs
+thread 'whole_fee_history_values_equal_the_driven_future' (tid) panicked at tests/fee_history_future_native.rs:174:17:
+assertion `left == right` failed: one-block
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x3b9aca00\"],\"gasUsedRatio\":[0.5],\"baseFeePerBlobGas\":[\"0x0\"],\"blobGasUsedRatio\":[0.0],\"oldestBlock\":\"0xa\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x3b9aca00\",\"0x3b9aca00\"],\"gasUsedRatio\":[0.5],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0],\"oldestBlock\":\"0xa\"}}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+### six-block-cap
+applied six-block-cap to src/evm-rpc/src/fee_history.rs
+thread 'whole_fee_history_values_equal_the_driven_future' (tid) panicked at tests/fee_history_future_native.rs:174:17:
+assertion `left == right` failed: capped-seven
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x41\",\"0x42\",\"0x43\",\"0x44\",\"0x45\",\"0x46\",\"0x46\"],\"gasUsedRatio\":[0.375,0.4,0.425,0.45,0.475,0.5],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\",\"0x0\",\"0x0\",\"0x0\",\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0,0.0,0.0,0.0,0.0,0.0],\"oldestBlock\":\"0xf\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x42\",\"0x43\",\"0x44\",\"0x45\",\"0x46\",\"0x46\"],\"gasUsedRatio\":[0.4,0.425,0.45,0.475,0.5],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\",\"0x0\",\"0x0\",\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0,0.0,0.0,0.0,0.0],\"oldestBlock\":\"0x10\"}}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+### trailing-percentile-bound
+applied trailing-percentile-bound to src/evm-rpc/src/fee_history.rs
+thread 'whole_fee_history_values_equal_the_driven_future' (tid) panicked at tests/fee_history_future_native.rs:174:17:
+assertion `left == right` failed: percentile-101
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32602,\"message\":\"invalid reward percentiles\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x0\",\"0x0\"],\"gasUsedRatio\":[0.5],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0],\"oldestBlock\":\"0x1\",\"reward\":[[\"0x2\"]]}}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+## src/evm-rpc/src/fee_history.rs of f23a17c10d (the trailing bound, before a1956008f6): whole suite, --no-fail-fast
+test whole_fee_history_values_equal_the_driven_future ... FAILED
+thread 'whole_fee_history_values_equal_the_driven_future' (tid) panicked at tests/fee_history_future_native.rs:174:17:
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32602,\"message\":\"invalid reward percentiles\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x0\",\"0x0\"],\"gasUsedRatio\":[0.5],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0],\"oldestBlock\":\"0x1\",\"reward\":[[\"0x2\"]]}}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test percentile_pairs_gate_weighted_rewards ... FAILED
+thread 'percentile_pairs_gate_weighted_rewards' (tid) panicked at tests/fee_history_handler.rs:227:9:
+[101] -> {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"invalid reward percentiles"}}
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test evm_rpc_boundary_and_corruption_behaviors ... FAILED
+thread 'evm_rpc_boundary_and_corruption_behaviors' (tid) panicked at tests/integration.rs:211:9:
+  left: Err(InvalidRewardPercentiles)
+ right: Ok(())
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+## python3 -B research/work-items/RE-011-node115-fee-history-request-admission/percentile-pair-exits/check.py
+### the same f23a17c10d file
+exit 1
+cases 404 mismatches 73
+AssertionError
+### this tree
+exit 0
+cases 404 mismatches 0
+
+## sources after the mutant runs
+ M src/evm-rpc/tests/fee_history_future_native.rs

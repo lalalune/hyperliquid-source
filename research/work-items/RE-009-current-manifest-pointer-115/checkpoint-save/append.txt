@@ -1,0 +1,21 @@
+running 1 test
+test checkpoint_replaces_current_with_the_captured_descriptor ... FAILED
+
+failures:
+
+---- checkpoint_replaces_current_with_the_captured_descriptor stdout ----
+
+thread 'checkpoint_replaces_current_with_the_captured_descriptor' (319461) panicked at tests/checkpoint_current.rs:26:9:
+assertion `left == right` failed
+  left: [77, 65, 78, 73, 70, 69, 83, 84, 45, 49, 56, 52, 52, 54, 55, 52, 52, 48, 55, 51, 55, 48, 57, 53, 53, 49, 54, 49, 53, 10, 77, 65, 78, 73, 70, 69, 83, 84, 45, 48, 48, 48, 48, 48, 55, 10]
+ right: [77, 65, 78, 73, 70, 69, 83, 84, 45, 48, 48, 48, 48, 48, 55, 10]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    checkpoint_replaces_current_with_the_captured_descriptor
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test checkpoint_current`
+exit=101

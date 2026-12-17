@@ -3,7 +3,7 @@ use std::num::NonZeroI64;
 
 use info_api::position::{
     project_position_integers, scan_risk_candidates, DivisionWidth, EntryDivision,
-    PositionIntegerObservation, RiskCandidateRow, RiskCandidateStop,
+    PositionIntegerObservation, RiskCandidateRow,
 };
 use info_api::request::{
     parse_info_request_kind, FileSnapshotKind, InfoRequestKind, RequestParseError,
@@ -226,7 +226,7 @@ fn position_projection_and_replica_response_json_integration() {
     );
     assert_eq!(
         scan_risk_candidates(&rows, 1, 0, 1, 22),
-        Err(RiskCandidateStop::Decimals)
+        Ok(None)
     );
 
     let hash = [0xabu8; 32];

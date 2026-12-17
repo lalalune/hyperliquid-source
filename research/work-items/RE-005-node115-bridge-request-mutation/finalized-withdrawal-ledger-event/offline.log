@@ -1,0 +1,195 @@
+# offline.log: finalized-withdrawal-ledger-event (RE-005, #3917)
+date (UTC): 2026-12-17T03:45:43Z
+repository base: 073eaed4cf437c70a624033d4caa7239c89c38fd
+host: Linux x86_64; python 3.12.3
+Static analysis and offline tests only. The node binary was read as bytes and never executed.
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-ledger-event/verify.py
+target artifacts/node/115/hl-node: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7, numpy 2.3.5, python 3.12.3
+FDE ranges: 14; anchors: 184/184; RIP targets: 33; listing 0x2c02dd0: 138 instructions
+  duplicate 0x54f2b10 differences: [['0x2c03076', 'call 0x2c97170', '0x54f2db6', 'call 0x5631820']]
+  sink 0x3fbb2a0 entry reads: ['r12', 'r13', 'r14', 'r15', 'r8', 'rax', 'rbp', 'rbx', 'rsi', 'rsp']; memory writes: []; slot calls: ['0x64df4a0']
+  Location 0x648b990: l1/src/dex_registry/clearinghouses.rs:11:29
+  vtable 0x648c5f8: {'drop': '0x44e0810', 'size': '0x70', 'align': '0x10', 'fmt': '0x46ef6d0'}
+  table 0x7bf998[0x0] -> 0x3fbb3a4
+  table 0x9237b4[0x0] -> 0x53d3028
+  table 0x7d8c1c[0x154] -> 0x46f08fd
+  table 0x7d8c1c[0x156] -> 0x46f0d64
+  slot 0x64e7a68: RELATIVE 0x44d7b10
+  slot 0x64e6ad0: RELATIVE 0x3fbb2a0
+  slot 0x64ebc18: RELATIVE 0x51fb310
+  slot 0x64df480: RELATIVE 0x6355830
+  slot 0x64df490: RELATIVE 0x141e251
+  slot 0x64df4a0: RELATIVE 0x635de30
+  slot 0x64df508: GLOB_DAT memcpy
+  slot 0x64df6a0: RELATIVE 0x1680c30
+  slot 0x64df6f0: RELATIVE 0x1680500
+  slot 0x64e28a0: RELATIVE 0x46ef710
+  slot 0x64e0990: RELATIVE 0x1629690
+  direct callers of 0x2c02dd0: ['0x2bdbd73', '0x2c08451']
+  direct callers of 0x54f2b10: ['0x551fb28', '0x55f9c6f']
+  direct callers of 0x54f2840: ['0x551c978', '0x55fad3f']
+  calls through slots: 0x64e7a68=3; 0x64e6ad0=52; 0x64ebc18=26 (0x64e6ad0 below 0x3000000 / at or above 0x5000000: [26, 26])
+  Rust constants: {'AMOUNT_LIMIT': '0xccccccccccccccc', 'WITHDRAW_DELTA_TAG': '0x8000000000000000', 'INVALID_INPUT_NUMBER': '0x154', 'INVALID_PERP_DEX': '0x156', 'DELTA_IMAGE_LEN': '0xb0', 'USD_SCALE': 1000000.0, 'MISSING_PERP_DEX_PANIC': 'called `Result::unwrap()` on an `Err` value: Invalid perp DEX'}
+negative controls: 21 single-byte patches + truncated target + dropped anchor
+PASS
+exit 0
+
+## cargo test (debug, release) for src/bridge
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+     Running unittests src/lib.rs (src/bridge/target/debug/deps/bridge-ecf4be1755df2c57)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/agent_builder.rs (src/bridge/target/debug/deps/agent_builder-46023d37e411c6bf)
+test caller_tests_nonzero_without_assuming_the_producers_tag_range ... ok
+test missing_registry_entry_panics_before_encoding - should panic ... ok
+test native_layout_and_chain_selection ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalized_withdrawal.rs (src/bridge/target/debug/deps/finalized_withdrawal-fcc0a4a68861e6cf)
+test amount_gate_precedes_the_state_step ... ok
+test composed_with_the_vote_model_only_the_deciding_vote_records ... ok
+test conversions_match_independent_f64_expectations ... ok
+test decision_records_one_withdraw_delta_from_native_lanes ... ok
+test errors_are_forwarded_whole_before_the_decision_flag ... ok
+test missing_perp_dex_panics_on_a_decision - should panic ... ok
+test only_flag_value_one_is_a_decision ... ok
+test panic_text_uses_the_display_form ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/finished_flat.rs (src/bridge/target/debug/deps/finished_flat-e094a3c9df4b11a4)
+test full_hit_precedes_conversion_and_growth_only_on_miss ... ok
+test full_ring_every_head_and_insertion_rank ... ok
+test present_return_replaces_wrapped_value_and_preserves_caller_payload ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+     Running tests/integration.rs (src/bridge/target/debug/deps/integration-071fc1c926928704)
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/raw_signature_tracker.rs (src/bridge/target/debug/deps/raw_signature_tracker-6070b47d2690bd33)
+test an_already_quorate_set_records_without_deciding ... ok
+test decided_entries_reject_other_values_and_accept_late_votes ... ok
+test decision_needs_a_strict_two_thirds_stake_crossing ... ok
+test finalized_withdrawal_vote_runs_followups_once ... ok
+test guards_before_the_entry_leave_state_untouched ... ok
+test handoff_with_zero_tag_reaches_no_voter ... ok
+test outstanding_vote_limit_applies_only_to_new_pairs ... ok
+test repeated_votes_and_split_values_do_not_combine ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/state_machine.rs (src/bridge/target/debug/deps/state_machine-110a802b7d8b6135)
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test deposit_voting_quorum_dedup_overflow_and_replay_protection ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test validator_set_signing_finalization_and_pruning_match_node115 ... ok
+test withdrawal_request_signing_adversarial_errors_and_finalization ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/validator_tuple.rs (src/bridge/target/debug/deps/validator_tuple-e2d5cb2a86a73ead)
+test validator_update_keeps_the_three_array_lengths_and_odd_tails_independent ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal.rs (src/bridge/target/debug/deps/withdrawal-83b7581ad97966f3)
+test debit_precedes_mode_initialization_even_if_initialization_panics ... ok
+test underflow_keeps_insertion_and_duplicate_skips_debit ... ok
+test zero_and_positive_debits_force_the_cell ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_entry.rs (src/bridge/target/debug/deps/withdrawal_entry-1dca9da88ac9284a)
+test amount_gate_precedes_lookup ... ok
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_followups.rs (src/bridge/target/debug/deps/withdrawal_followups-ed10a7e22e351726)
+test ordered_effects_of_one_decision ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_lookup.rs (src/bridge/target/debug/deps/withdrawal_lookup-5562a83af32868d9)
+test earlier_errors_win_over_empty_map ... ok
+test fresh_request_requires_both_keys_but_preserves_independent_prefix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_return.rs (src/bridge/target/debug/deps/withdrawal_return-b6b64f0aa25f7920)
+test every_single_bit_neighbor_forwards_key_and_last_two_lanes ... ok
+test sentinel_returns_absent_without_touching_payload_or_calling_followups ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_rows.rs (src/bridge/target/debug/deps/withdrawal_rows-98a7ea99de8aae1e)
+test all_small_ring_splits_and_removal_positions ... ok
+test sentinel_width_and_post_removal_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/withdrawal_selection.rs (src/bridge/target/debug/deps/withdrawal_selection-6e2ec2fc14b1e6d9)
+test both_wrapped_lookups_feed_finished_update ... ok
+test cleanup_stops_at_tall_tree_after_prior_calls ... ok
+test discarded_handles_release_each_leaf_once_and_ignore_null_metadata ... ok
+test drain_child_edges_and_final_ancestor_chain ... ok
+test payload_is_rootless_only_on_selection ... ok
+test release_both_spans_before_backing_even_on_miss_or_skip ... ok
+test selected_second_tree_checks_root_before_length_and_cleanup ... ok
+test skip_miss_and_stops_keep_outer_removal ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/withdrawal_tree_lookup.rs (src/bridge/target/debug/deps/withdrawal_tree_lookup-6a47b7d2bb34e30d)
+test all_eleven_value_offsets ... ok
+test drain_separator_and_final_spine ... ok
+test enclosing_cleanup_respects_selected_stops_and_null_roots ... ok
+test last_child_and_address_precedence ... ok
+test null_empty_and_corrupt_paths ... ok
+test separator_hits_and_both_sides_of_every_edge ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+     Running unittests src/lib.rs (src/bridge/target/release/deps/bridge-2b45fe84caf73671)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/agent_builder.rs (src/bridge/target/release/deps/agent_builder-de9862418fe165fa)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalized_withdrawal.rs (src/bridge/target/release/deps/finalized_withdrawal-77ca5cdb9bb132a4)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/finished_flat.rs (src/bridge/target/release/deps/finished_flat-a21b8c068bda0704)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/integration.rs (src/bridge/target/release/deps/integration-9fe460741e6b75dc)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/raw_signature_tracker.rs (src/bridge/target/release/deps/raw_signature_tracker-ec08a98b08d50c79)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_machine.rs (src/bridge/target/release/deps/state_machine-051371ce983970e0)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/validator_tuple.rs (src/bridge/target/release/deps/validator_tuple-1720129c3184ca62)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal.rs (src/bridge/target/release/deps/withdrawal-59a80f3182ed8fb4)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_entry.rs (src/bridge/target/release/deps/withdrawal_entry-0ca99d5a435b6be5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_followups.rs (src/bridge/target/release/deps/withdrawal_followups-5c735987a01f3a3d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_lookup.rs (src/bridge/target/release/deps/withdrawal_lookup-809ba4c1b561ac26)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_return.rs (src/bridge/target/release/deps/withdrawal_return-a8f583f2ea6c1249)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_rows.rs (src/bridge/target/release/deps/withdrawal_rows-cc3bd9d5f1269bac)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_selection.rs (src/bridge/target/release/deps/withdrawal_selection-0a867600ca6fe579)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/withdrawal_tree_lookup.rs (src/bridge/target/release/deps/withdrawal_tree_lookup-a5f6b3575f6d8818)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+## cargo clippy --all-targets for src/bridge: findings per file
+      1 src/machine.rs
+      9 tests/state_machine.rs
+      1 tests/withdrawal_rows.rs
+files without findings are not listed; finalized_withdrawal files must not appear
+
+## rustfmt --check on the new files
+rustfmt clean
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-ledger-event/rust_mutants.py
+mutant gate jae to ja (0x2c02df7): killed by amount_gate_precedes_the_state_step
+mutant gate removed (0x2c02df7): killed by amount_gate_precedes_the_state_step
+mutant errors not forwarded (0x2c02e62): killed by composed_with_the_vote_model_only_the_deciding_vote_records, errors_are_forwarded_whole_before_the_decision_flag
+mutant low byte of the word only (0x2c02e5c): killed by errors_are_forwarded_whole_before_the_decision_flag
+mutant any nonzero flag decides (0x2c02e68): killed by only_flag_value_one_is_a_decision
+mutant fee of the last perp DEX (0x2c02e97): killed by decision_records_one_withdraw_delta_from_native_lanes
+mutant missing perp DEX tolerated (0x2c02e78): killed by missing_perp_dex_panics_on_a_decision
+mutant Debug not Display (0x46ef6d0): killed by missing_perp_dex_panics_on_a_decision, panic_text_uses_the_display_form
+mutant signed fee conversion (0x2c02eb9): killed by conversions_match_independent_f64_expectations
+mutant reciprocal scaling (0x2c02e8a): killed by conversions_match_independent_f64_expectations
+mutant nonce from +0x28 (0x2c02e7e): killed by decision_records_one_withdraw_delta_from_native_lanes, composed_with_the_vote_model_only_the_deciding_vote_records, conversions_match_independent_f64_expectations
+mutant user from destination (0x2c02f33): killed by composed_with_the_vote_model_only_the_deciding_vote_records, decision_records_one_withdraw_delta_from_native_lanes
+mutant hash from the input (0x2c02f86): killed by decision_records_one_withdraw_delta_from_native_lanes
+13/13 mutants killed
+exit 0

@@ -1,0 +1,186 @@
+{
+  "work_item": "RE-007-node115-dex-registry-slot-set",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "b3e94867d0f5a44e60b6aa4f296767de402349825bf9f54fd82ab59b70bf1ac6",
+  "bodies_bytes": 421,
+  "records": [
+    {
+      "id": "node115-fp-dexreg-slot-set-38b4a40",
+      "label": "l1/dex_registry clearinghouse slot step: by-value slot (new boxed perp dex + clearinghouse, or existing index with registry; Err 0x156 unwraps), i64::MIN at clearinghouse +0x378 -> Err 0x156 (new slot dropped: perp dex drop, clearinghouse drop, sized free 0x710), else store at +0x448, flag +0x469, return slot (0x38b4a40)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 59460160,
+      "end": 59460581,
+      "start_hex": "0x38b4a40",
+      "end_hex": "0x38b4be5",
+      "bytes": 421,
+      "unit": "main",
+      "instance": "Slot",
+      "compiled_symbol": "_ZN11dexreg_slot15dexreg_slot_set",
+      "source_offset": 0,
+      "source_body_sha256": "b3e94867d0f5a44e60b6aa4f296767de402349825bf9f54fd82ab59b70bf1ac6",
+      "target_body_sha256": "4a9efb12663e25d8ec88c8515c15823202840d2efec660195d1c79a7d21a86ec",
+      "raw_equal": false,
+      "raw_equal_bytes": 340,
+      "relocation_bytes": 88,
+      "non_relocation_bytes": 333,
+      "equal_non_relocation_bytes": 333,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 297,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 367,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 392,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 417,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild"
+    }
+  ],
+  "summary": {
+    "window_count": 1,
+    "first_party_windows": 1,
+    "first_party_bytes": 421,
+    "dependency_windows": 0,
+    "dependency_bytes": 0,
+    "raw_equal_windows": 0,
+    "total_bytes": 421,
+    "raw_equal_bytes": 340,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 333
+  }
+}

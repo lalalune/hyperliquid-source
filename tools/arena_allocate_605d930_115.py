@@ -73,8 +73,12 @@ def arena_allocate(arena, size, slow):
     # stored after construction reads back mod 2**64, and the
     # slow path writes neither field.
     remaining = _exact_qword(arena.remaining, "remaining")
-    end = _exact_qword(arena.end, "end")
     if remaining >= size:
+        # The end field is loaded only on the fast arm
+        # (mov 0x8c0(%rdi),%rdx at 0x605d940, after the
+        # cmp/jb): the slow tail-jump never reads it, so a
+        # malformed end spelling stays unread there.
+        end = _exact_qword(arena.end, "end")
         arena.remaining = (remaining - size) & MASK64
         arena.end = (end - size) & MASK64
         return arena.end

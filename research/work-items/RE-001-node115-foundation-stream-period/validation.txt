@@ -1,0 +1,65 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build a
+
+running 1 test
+None -> 4633641066610819072
+Some([255]) -> 4633641066610819072
+Some([48]) -> 0
+Some([45, 48]) -> 9223372036854775808
+Some([53, 101, 45, 51, 50, 52]) -> 1
+Some([50, 46, 50, 50, 53, 48, 55, 51, 56, 53, 56, 53, 48, 55, 50, 48, 49, 101, 45, 51, 48, 56]) -> 4503599627370495
+Some([50, 46, 50, 50, 53, 48, 55, 51, 56, 53, 56, 53, 48, 55, 50, 48, 49, 52, 101, 45, 51, 48, 56]) -> 4503599627370496
+Some([49, 46, 55, 57, 55, 54, 57, 51, 49, 51, 52, 56, 54, 50, 51, 49, 53, 55, 101, 51, 48, 56]) -> 9218868437227405311
+Some([43, 49, 46, 50, 53]) -> 4608308318706860032
+Some([]) -> panic
+Some([32, 54, 48]) -> panic
+Some([45, 53, 101, 45, 51, 50, 52]) -> panic
+Some([45, 49]) -> panic
+Some([105, 110, 102]) -> panic
+Some([45, 105, 110, 102]) -> panic
+Some([78, 97, 78]) -> panic
+Some([49, 101, 51, 48, 57]) -> panic
+test checks::compare_periods ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+Period cell, two failure sites, parse error vtable, 20 identical LSDA bytes.
+Rejected 11 code changes and 15 redirects.
+Initializer {'bytes': 349, 'raw_equal_bytes': 289, 'relocation_bytes': 60, 'non_relocation_bytes': 289, 'equal_non_relocation_bytes': 289, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 1686, 'raw_equal_bytes': 1562, 'relocation_bytes': 128, 'non_relocation_bytes': 1558, 'equal_non_relocation_bytes': 1558, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+Environment helper 519 versus 489.
+build b
+
+running 1 test
+None -> 4633641066610819072
+Some([255]) -> 4633641066610819072
+Some([48]) -> 0
+Some([45, 48]) -> 9223372036854775808
+Some([53, 101, 45, 51, 50, 52]) -> 1
+Some([50, 46, 50, 50, 53, 48, 55, 51, 56, 53, 56, 53, 48, 55, 50, 48, 49, 101, 45, 51, 48, 56]) -> 4503599627370495
+Some([50, 46, 50, 50, 53, 48, 55, 51, 56, 53, 56, 53, 48, 55, 50, 48, 49, 52, 101, 45, 51, 48, 56]) -> 4503599627370496
+Some([49, 46, 55, 57, 55, 54, 57, 51, 49, 51, 52, 56, 54, 50, 51, 49, 53, 55, 101, 51, 48, 56]) -> 9218868437227405311
+Some([43, 49, 46, 50, 53]) -> 4608308318706860032
+Some([]) -> panic
+Some([32, 54, 48]) -> panic
+Some([45, 53, 101, 45, 51, 50, 52]) -> panic
+Some([45, 49]) -> panic
+Some([105, 110, 102]) -> panic
+Some([45, 105, 110, 102]) -> panic
+Some([78, 97, 78]) -> panic
+Some([49, 101, 51, 48, 57]) -> panic
+test checks::compare_periods ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+Period cell, two failure sites, parse error vtable, 20 identical LSDA bytes.
+Rejected 11 code changes and 15 redirects.
+Initializer {'bytes': 349, 'raw_equal_bytes': 289, 'relocation_bytes': 60, 'non_relocation_bytes': 289, 'equal_non_relocation_bytes': 289, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 1686, 'raw_equal_bytes': 1562, 'relocation_bytes': 128, 'non_relocation_bytes': 1558, 'equal_non_relocation_bytes': 1558, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+Environment helper 519 versus 489.

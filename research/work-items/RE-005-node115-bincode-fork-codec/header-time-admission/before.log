@@ -1,0 +1,26 @@
+   Compiling bincode-fork v0.1.0 (src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running tests/header_time.rs (src/bincode-fork/target/debug/deps/header_time-b41e096d31921e15)
+
+running 3 tests
+test hash_reservation_and_second_row_shortfall ... ok
+test timestamp_failure_leaves_parent_unread ... ok
+test negative_seconds_roll_back_before_calendar ... FAILED
+
+failures:
+
+---- negative_seconds_roll_back_before_calendar stdout ----
+
+thread 'negative_seconds_roll_back_before_calendar' (42395) panicked at tests/header_time.rs:27:9:
+assertion `left == right` failed
+  left: 719163
+ right: 719162
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    negative_seconds_roll_back_before_calendar
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test header_time`

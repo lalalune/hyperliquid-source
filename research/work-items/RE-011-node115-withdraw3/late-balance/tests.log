@@ -1,0 +1,110 @@
+RE-011 #3929 #3917 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+Offline build CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=2
+Source SHA256 after controls
+52277e6647f2aef1aec9df289e3f8e26c24a61963ab58b6786200a6712217212  src/action-dispatch/src/withdraw.rs
+27fc33f3807b018df228d08ba1a42a062b9eed15af98404f3d9b940cc23b5963  src/hl-node/src/withdraw3.rs
+2ee55e113c8977f3c71b8ae883e3c4ef9152a9197394cbd809edeef8e95b798c  src/hl-node/Cargo.lock
+f78cec474b74d081da40467f49d68fbafd72085fc53ddb3e46b4b4e37b5a35ae  src/action-dispatch/Cargo.lock
+affb0fd6264b161cc501f71d0b235c82e212a3924003cb38cb242e83ef6f4f27  research/work-items/RE-011-node115-withdraw3/oracle.tsv
+afdbc67fcd28af3047a6db107e2c40509971f83e8a395da8c028342e652e3f27  research/work-items/RE-011-node115-withdraw3/mutants.py
+229 research/work-items/RE-011-node115-withdraw3/oracle.tsv
+Adapter command
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib withdraw3::tests -- --test-threads=1
+Row command
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test withdraw_emulated
+
+=== before ===
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-122323a84a22a9aa)
+running 2 tests
+test withdraw3::tests::a_withdrawal_shares_its_times_with_sends ... ok
+test withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read ... FAILED
+failures:
+---- withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read stdout ----
+thread 'withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read' (1343477) panicked at src/withdraw3.rs:135:17:
+assertion `left == right` failed
+  left: Err("Stop { row: Some(0), stage: NetOverflow }")
+ right: Ok(Err(344))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+failures:
+    withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 106 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--lib`
+
+=== after ===
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-122323a84a22a9aa)
+running 2 tests
+test withdraw3::tests::a_withdrawal_shares_its_times_with_sends ... ok
+test withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 106 filtered out; finished in 0.00s
+
+=== rows ===
+     Running tests/withdraw_emulated.rs (work/target/debug/deps/withdraw_emulated-fbf0317f40dff2e5)
+running 1 test
+test every_row_matches_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== mutants ===
+python3 -Bu research/work-items/RE-011-node115-withdraw3/mutants.py
+killed   request.destination.len() > MAX_TEXT -> request.destination.len() >= MAX_TEXT
+killed   request.amount.len() > MAX_TEXT -> request.amount.len() >= MAX_TEXT
+killed   gate.now < gate.open_time -> gate.now <= gate.open_time
+killed   gate.height < gate.open_height -> gate.height <= gate.open_height
+killed   gate.height >= gate.base_height -> gate.height > gate.base_height
+killed   base_height.saturating_add(5_000) -> base_height.wrapping_add(5_000)
+killed   gate.latched && !gate.latch_ignored -> gate.latched
+killed   checked_mul(1_000) -> checked_mul(1_001)
+killed   nonce <= account.last_nonce -> nonce < account.last_nonce
+killed   unwrap_or(0).saturating_add(amount) -> unwrap_or(0).wrapping_add(amount)
+killed   needed > gate.bridge_balance -> needed >= gate.bridge_balance
+killed   amount > MAX_UNITS -> amount >= MAX_UNITS
+killed   destination == [0; 20] || destination == USDC -> destination == [0; 20]
+killed   destination == [0; 20] || destination == USDC -> destination == USDC
+killed   amount <= gate.fee -> amount < gate.fee
+killed   account.withdrawable < amount -> account.withdrawable <= amount
+killed   account.withdrawable < amount -> account.withdrawable < amount - gate.fee
+killed   net: amount - gate.fee -> net: amount
+killed   rows.sort_by_key(|row| row.key); ->
+killed   sum.saturating_add(row.stake) -> sum.wrapping_add(row.stake)
+killed   .filter(|row| row.stake != 0) ->
+killed   row.stake as f64 / total as f64 * fee as f64 -> row.stake as f64 * fee as f64 / total as f64
+killed   * fee as f64) as i64 -> * fee as f64).round() as i64
+23/23 killed
+
+=== control-rows ===
+     Running tests/withdraw_emulated.rs (work/target/debug/deps/withdraw_emulated-fbf0317f40dff2e5)
+running 1 test
+test every_row_matches_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== fee-control ===
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-122323a84a22a9aa)
+running 2 tests
+test withdraw3::tests::a_withdrawal_shares_its_times_with_sends ... ok
+test withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read ... FAILED
+failures:
+---- withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read stdout ----
+thread 'withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read' (1381088) panicked at src/withdraw3.rs:141:17:
+assertion `left == right` failed
+  left: Err("Stop { row: Some(0), stage: NetOverflow }")
+ right: Ok(Err(95))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+failures:
+    withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 106 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--lib`
+
+=== adapter-final ===
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-122323a84a22a9aa)
+running 2 tests
+test withdraw3::tests::a_withdrawal_shares_its_times_with_sends ... ok
+test withdraw3::tests::refusal_precedes_a_fallible_withdrawable_read ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 106 filtered out; finished in 0.00s
+
+=== restore-rows ===
+     Running tests/withdraw_emulated.rs (work/target/debug/deps/withdraw_emulated-fbf0317f40dff2e5)
+running 1 test
+test every_row_matches_the_target ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

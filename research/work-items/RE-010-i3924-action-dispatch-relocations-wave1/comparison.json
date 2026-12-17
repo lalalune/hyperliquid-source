@@ -1,0 +1,5287 @@
+{
+  "schema_version": 1,
+  "packet_id": "RE-010-i3924-action-dispatch-relocations-wave1",
+  "issue": 3924,
+  "component": "action-dispatch",
+  "target_release": "hl-node-115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "zero_peeking": {
+    "target_text_reads_during_prediction": 0,
+    "witness_target_overlap": 0,
+    "twin_witness_count": 17,
+    "elf_anchor_window_count": 116
+  },
+  "witness_vas": [
+    "0x141e264",
+    "0x1536a90",
+    "0x1562120",
+    "0x1680c10",
+    "0x1680cab",
+    "0x1680cbf",
+    "0x2385530",
+    "0x2392200",
+    "0x2399250",
+    "0x2424400",
+    "0x243d590",
+    "0x2443a40",
+    "0x2445350",
+    "0x2457b20",
+    "0x245b670",
+    "0x245b750",
+    "0x246add0",
+    "0x246ce50",
+    "0x2474630",
+    "0x25bfd90",
+    "0x25c0200",
+    "0x25f77a0",
+    "0x2668210",
+    "0x26d5bb0",
+    "0x26fe6d0",
+    "0x2784740",
+    "0x27848b0",
+    "0x27852b0",
+    "0x2785a10",
+    "0x2785b80",
+    "0x2825090",
+    "0x28291e0",
+    "0x283ad10",
+    "0x283b2e0",
+    "0x283cbf0",
+    "0x285c210",
+    "0x285d1a0",
+    "0x285e110",
+    "0x285e370",
+    "0x294fdd0",
+    "0x296e160",
+    "0x2986330",
+    "0x2a1eb80",
+    "0x2a8a770",
+    "0x2a8ab70",
+    "0x2b6e540",
+    "0x2bda7c0",
+    "0x2bdb5b0",
+    "0x2bdbaa0",
+    "0x2c00d20",
+    "0x2c202b0",
+    "0x2c206b0",
+    "0x2c33690",
+    "0x2c69040",
+    "0x2c6bbf0",
+    "0x2c74a70",
+    "0x2c77640",
+    "0x2c87a20",
+    "0x2c9b570",
+    "0x2ca2b20",
+    "0x2db5da0",
+    "0x36c30f0",
+    "0x36c5a80",
+    "0x38d2920",
+    "0x38d2b00",
+    "0x3c18390",
+    "0x3c3f420",
+    "0x3ed25b0",
+    "0x446af70",
+    "0x44d7f10",
+    "0x451e890",
+    "0x4524e40",
+    "0x4716880",
+    "0x4717440",
+    "0x4da56b0",
+    "0x4dc91f0",
+    "0x4e2b210",
+    "0x4ef4480",
+    "0x50a57e0",
+    "0x50a5c20",
+    "0x5132f80",
+    "0x514bb70",
+    "0x514dac0",
+    "0x5208370",
+    "0x52087b0",
+    "0x523bda0",
+    "0x52563e0",
+    "0x532ec80",
+    "0x532f800",
+    "0x532fa40",
+    "0x532fbf0",
+    "0x532fd80",
+    "0x5330160",
+    "0x5342cd0",
+    "0x5344a10",
+    "0x5344f90",
+    "0x53451d0",
+    "0x534aef0",
+    "0x534b0f0",
+    "0x534b540",
+    "0x534bb70",
+    "0x534bc90",
+    "0x543a8a0",
+    "0x543aae0",
+    "0x543aed0",
+    "0x54edd90",
+    "0x5569c10",
+    "0x55772d0",
+    "0x55f4580",
+    "0x567c830",
+    "0x57f8390",
+    "0x57f8ff0",
+    "0x58c07d0",
+    "0x58c1410",
+    "0x58c1540",
+    "0x58c1e20",
+    "0x58c2160",
+    "0x58c2300",
+    "0x58c2ba0",
+    "0x59d7ab0",
+    "0x59d7b80",
+    "0x59d99d0",
+    "0x59da3e0",
+    "0x59da7b0",
+    "0x5aad730",
+    "0x5c84210",
+    "0x5c842e0",
+    "0x5c87d50",
+    "0x6355830",
+    "0x635de30"
+  ],
+  "summary": {
+    "window_count": 121,
+    "family_count": 17,
+    "total_bytes": 113092,
+    "baseline_raw_equal_bytes": 109062,
+    "raw_equal_bytes": 111643,
+    "raw_equal_gain_bytes": 2581,
+    "non_reloc_diff_bytes": 0,
+    "placed_reloc_count": 714,
+    "surviving_reloc_count": 388,
+    "newly_raw_equal_windows": 10,
+    "newly_raw_equal_bytes": 1892,
+    "placed_bin_sha256": "d653ae2ea5a0178473cf92364e69a99007110495a670ad5579625151323a3410",
+    "by_shard": {
+      "": 121
+    }
+  },
+  "negative_controls": {
+    "truncation": {
+      "status": "detected"
+    },
+    "va_plus_1_shift": {
+      "tested": 50,
+      "detected": 50
+    },
+    "tva_plus_4_perturb": {
+      "tested": 50,
+      "detected": 50
+    },
+    "non_reloc_bitflip": {
+      "tested": 50,
+      "detected": 50
+    },
+    "reversibility": {
+      "tested": 121,
+      "verified": 121
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fp-action-dispatch-cloid-250f370",
+      "label": "Action dispatch cloid selector at 0x250f370",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 38859632,
+      "end": 38859719,
+      "target_start": "0x250f370",
+      "target_end": "0x250f3c7",
+      "length": 87,
+      "source_offset": 0,
+      "source_body_sha256": "a6522dfe3de8babb703a485ace45f8060523cdf003d8df9b168e99a8fa187240",
+      "target_body_sha256": "a6522dfe3de8babb703a485ace45f8060523cdf003d8df9b168e99a8fa187240",
+      "baseline_raw_equal_bytes": 84,
+      "raw_equal_bytes": 87,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-cancel-2608ee0",
+      "label": "Action dispatch cancel selector at 0x2608ee0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 39882464,
+      "end": 39882550,
+      "target_start": "0x2608ee0",
+      "target_end": "0x2608f36",
+      "length": 86,
+      "source_offset": 87,
+      "source_body_sha256": "006c0cecdae3f37463e57b13031e85fa22429e7e2abe684ff45488d8b8770762",
+      "target_body_sha256": "006c0cecdae3f37463e57b13031e85fa22429e7e2abe684ff45488d8b8770762",
+      "baseline_raw_equal_bytes": 83,
+      "raw_equal_bytes": 86,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-stream-caller-27048a0",
+      "label": "Stream action caller 0x27048a0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 40913056,
+      "end": 40914511,
+      "target_start": "0x27048a0",
+      "target_end": "0x2704e4f",
+      "length": 1455,
+      "source_offset": 173,
+      "source_body_sha256": "2cab052fdd829974bb6842deb3fcca77f526fb31c9662599d8d20b6468883c94",
+      "target_body_sha256": "5d96d55c956af9854ffb89d633e1f1c17a1dfde0f4e9812f2f80d125a34384bf",
+      "baseline_raw_equal_bytes": 1387,
+      "raw_equal_bytes": 1430,
+      "raw_equal_gain_bytes": 43,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 12,
+      "surviving_reloc_count": 7,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 90,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 992,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1074,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1386,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1410,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-liquidator_keys-direct-285e480",
+      "label": "Action dispatch liquidator_keys request wrapper (direct copy) at 0x285e480",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 42329216,
+      "end": 42329535,
+      "target_start": "0x285e480",
+      "target_end": "0x285e5bf",
+      "length": 319,
+      "source_offset": 1628,
+      "source_body_sha256": "32de24f28a78028dab93ca89890d4291300e6300b9f7480a25a5492dc6788a99",
+      "target_body_sha256": "32de24f28a78028dab93ca89890d4291300e6300b9f7480a25a5492dc6788a99",
+      "baseline_raw_equal_bytes": 299,
+      "raw_equal_bytes": 319,
+      "raw_equal_gain_bytes": 20,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 5,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-sub_account_modify-2c03970",
+      "label": "SubAccountModify admission, optional name clone and child key dispatch",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46152048,
+      "end": 46153410,
+      "target_start": "0x2c03970",
+      "target_end": "0x2c03ec2",
+      "length": 1362,
+      "source_offset": 1947,
+      "source_body_sha256": "10a206c9ef869443a46b1b27e4eacaed8e57f68c145c99fc616142966eec020c",
+      "target_body_sha256": "e4a2be82a9959c28d391d7c794964b82cce9a916d3e6eced244b68e0b9492443",
+      "baseline_raw_equal_bytes": 1324,
+      "raw_equal_bytes": 1354,
+      "raw_equal_gain_bytes": 30,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1175,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1299,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-claim_rewards-2c03ed0",
+      "label": "Action dispatch claim_rewards handler at 0x2c03ed0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46153424,
+      "end": 46154575,
+      "target_start": "0x2c03ed0",
+      "target_end": "0x2c0434f",
+      "length": 1151,
+      "source_offset": 3309,
+      "source_body_sha256": "7448097a4163d42c6d7385c74d6d5a19b8bee24ab473d1014374384c964516aa",
+      "target_body_sha256": "11d8cacdace00757ce788a488c8cc62b591ed1f42940f8f9007dbf0cccfb39d5",
+      "baseline_raw_equal_bytes": 1117,
+      "raw_equal_bytes": 1143,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 737,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1102,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-send_to_evm_with_data-2c04350",
+      "label": "Action dispatch send_to_evm_with_data handler at 0x2c04350",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46154576,
+      "end": 46155929,
+      "target_start": "0x2c04350",
+      "target_end": "0x2c04899",
+      "length": 1353,
+      "source_offset": 4460,
+      "source_body_sha256": "6b3cb668c274fcbd27b8afbc0903c5998fc6d9d57439e708040e71bec41855a3",
+      "target_body_sha256": "f08c086165fcd85056ba29841a4b89051f36ebd00df7e64f9bfbbf7984151679",
+      "baseline_raw_equal_bytes": 1295,
+      "raw_equal_bytes": 1333,
+      "raw_equal_gain_bytes": 38,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 10,
+      "surviving_reloc_count": 5,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 403,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1304,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_user_portfolio_margin-2c048a0",
+      "label": "Action dispatch central_user_portfolio_margin handler at 0x2c048a0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46155936,
+      "end": 46157347,
+      "target_start": "0x2c048a0",
+      "target_end": "0x2c04e23",
+      "length": 1411,
+      "source_offset": 5813,
+      "source_body_sha256": "e8745462e5244dd4199627a6c38db6bc5f2b1cc228a50834f76e69ad1615ffc3",
+      "target_body_sha256": "ac1c0b11546898446ac4585d3915b5c6ab6489500afa464bce9eb227c91e6ef8",
+      "baseline_raw_equal_bytes": 1374,
+      "raw_equal_bytes": 1400,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1145,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1362,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1393,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-reference-oracle-2c04e30",
+      "label": "ValidatorL1UpdateReferenceOracle admission and vector result",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46157360,
+      "end": 46158697,
+      "target_start": "0x2c04e30",
+      "target_end": "0x2c05369",
+      "length": 1337,
+      "source_offset": 7224,
+      "source_body_sha256": "e0075d4a24de6cf1f639df2a1c1dc7376e50506c15e2054edab0925c7a2a0bcd",
+      "target_body_sha256": "8cdd56a6dc44eb3917615134e67731be00ba20019d196f9a85859ac54c09f89c",
+      "baseline_raw_equal_bytes": 1303,
+      "raw_equal_bytes": 1329,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 841,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1288,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-dex_ref-2c057b0",
+      "label": "Action dispatch dex_ref admission wrapper at 0x2c057b0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46159792,
+      "end": 46161005,
+      "target_start": "0x2c057b0",
+      "target_end": "0x2c05c6d",
+      "length": 1213,
+      "source_offset": 8561,
+      "source_body_sha256": "155fb3983a31597ed69a57aacb3cbb9b50c19bcdd06dd3a7dc3355aeebc79251",
+      "target_body_sha256": "8d21eaec45e7c8f875f9e2a464669784b109f190dc47784471923d199b1002f2",
+      "baseline_raw_equal_bytes": 1147,
+      "raw_equal_bytes": 1189,
+      "raw_equal_gain_bytes": 42,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 11,
+      "surviving_reloc_count": 6,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 809,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1143,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1174,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1195,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-delegate-2c060b0",
+      "label": "action-dispatch TokenDelegate amount wrapper",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46162096,
+      "end": 46163242,
+      "target_start": "0x2c060b0",
+      "target_end": "0x2c0652a",
+      "length": 1146,
+      "source_offset": 9774,
+      "source_body_sha256": "e6367b5fffe0974070d4d48d02858500baeee52ef7cf616fdc8071f53fa74bdb",
+      "target_body_sha256": "f6d0b88786db2238cc02f0cf749e5c6a57125b3a09e8d1d047131f949736fc55",
+      "baseline_raw_equal_bytes": 1113,
+      "raw_equal_bytes": 1139,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 811,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1097,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_schedule_cancel-2c06530",
+      "label": "Action dispatch central_schedule_cancel handler at 0x2c06530",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46163248,
+      "end": 46164129,
+      "target_start": "0x2c06530",
+      "target_end": "0x2c068a1",
+      "length": 881,
+      "source_offset": 10920,
+      "source_body_sha256": "e10a948fc205e73eee633fe78db0ef2d75924606ad8c536f1e134315e935a56d",
+      "target_body_sha256": "0729f670485e41ccbe1954df0fa50ad6581a0ef5bf65f05342fc9021b3ad6727",
+      "baseline_raw_equal_bytes": 848,
+      "raw_equal_bytes": 870,
+      "raw_equal_gain_bytes": 22,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 6,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 714,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 832,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 863,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_finalize_evm_contract-2c068b0",
+      "label": "Action dispatch central_finalize_evm_contract handler at 0x2c068b0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46164144,
+      "end": 46165394,
+      "target_start": "0x2c068b0",
+      "target_end": "0x2c06d92",
+      "length": 1250,
+      "source_offset": 11801,
+      "source_body_sha256": "7ff2ea43ae045834ab4d0d7dac2c15618c21ed47ade915b6a11be9b92e3c7343",
+      "target_body_sha256": "7d695f63722ee0a9796b3c29146f0ed3a3a9ea45ea9f837efeae497450792b4b",
+      "baseline_raw_equal_bytes": 1217,
+      "raw_equal_bytes": 1239,
+      "raw_equal_gain_bytes": 22,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 6,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1070,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1201,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1232,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-reg-2c06da0",
+      "label": "RegisterValidator admission and validator registration call",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46165408,
+      "end": 46166623,
+      "target_start": "0x2c06da0",
+      "target_end": "0x2c0725f",
+      "length": 1215,
+      "source_offset": 13051,
+      "source_body_sha256": "65844f97862ba95e255196a06007d40778422078613641a91fd9e4beaed47b56",
+      "target_body_sha256": "33ea965470e6aa686fa119f412c0a8d76d5bf2824f9f3363c618451167af2d59",
+      "baseline_raw_equal_bytes": 1181,
+      "raw_equal_bytes": 1207,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1166,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-dex_value-2c07730",
+      "label": "Action dispatch dex_value admission wrapper at 0x2c07730",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46167856,
+      "end": 46169101,
+      "target_start": "0x2c07730",
+      "target_end": "0x2c07c0d",
+      "length": 1245,
+      "source_offset": 14266,
+      "source_body_sha256": "0f22a227fe8fcbcc313309c49fc1a794e860d9260623e44caf6b05fa4577b07b",
+      "target_body_sha256": "951c79f137e1b5ce195a496a71a70e706ff25bcc3b70590a957920f5ca0ad0eb",
+      "baseline_raw_equal_bytes": 1179,
+      "raw_equal_bytes": 1221,
+      "raw_equal_gain_bytes": 42,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 11,
+      "surviving_reloc_count": 6,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 830,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1175,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1227,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-set_vote-2c07c10",
+      "label": "VoteEthFinalizedValidatorSetUpdate admission and profile set clone",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46169104,
+      "end": 46170408,
+      "target_start": "0x2c07c10",
+      "target_end": "0x2c08128",
+      "length": 1304,
+      "source_offset": 15511,
+      "source_body_sha256": "5f0251d372aee185b81bb852aaaf95b544da4d7d967fce1027befcf0b1d09749",
+      "target_body_sha256": "62170013e6e1b4b010ffff5e91824d923beb02d60110d34122861d0df0c3b6b9",
+      "baseline_raw_equal_bytes": 1262,
+      "raw_equal_bytes": 1296,
+      "raw_equal_gain_bytes": 34,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 9,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1242,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1255,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-name-2c08600",
+      "label": "SetDisplayName admission, text limit and account write handoff",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46171648,
+      "end": 46172872,
+      "target_start": "0x2c08600",
+      "target_end": "0x2c08ac8",
+      "length": 1224,
+      "source_offset": 16815,
+      "source_body_sha256": "088a64877f62036de12e74cfa9e78b36218a81e016c82b76dccca0b90a52e911",
+      "target_body_sha256": "f0cb7c55e4cf7da18d3064ed5edd4e2b7bd859397d7bc7dfd454197fe3d03499",
+      "baseline_raw_equal_bytes": 1191,
+      "raw_equal_bytes": 1217,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1161,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_convert_to_multi_sig_user-2c08f00",
+      "label": "Action dispatch central_convert_to_multi_sig_user handler at 0x2c08f00",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46173952,
+      "end": 46175226,
+      "target_start": "0x2c08f00",
+      "target_end": "0x2c093fa",
+      "length": 1274,
+      "source_offset": 18039,
+      "source_body_sha256": "fccaf97fb57707c80e2cffb807262897315dd6b26b55707ff0ee6b8a61277a99",
+      "target_body_sha256": "383aa1a321c20631e7fde6029ff4bab2b08348c8bbdb8b8f0aa670df8777bdbd",
+      "baseline_raw_equal_bytes": 1237,
+      "raw_equal_bytes": 1259,
+      "raw_equal_gain_bytes": 22,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 6,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1003,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1108,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1225,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1256,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-top_up_strict_isolated_margin-2c09400",
+      "label": "Action dispatch top_up_strict_isolated_margin handler at 0x2c09400",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46175232,
+      "end": 46176633,
+      "target_start": "0x2c09400",
+      "target_end": "0x2c09979",
+      "length": 1401,
+      "source_offset": 19313,
+      "source_body_sha256": "b1e06d2eba6e97bff2ae01a81171a60fd287c5b96cf4bd062e73b91d4546b980",
+      "target_body_sha256": "2a59ef8f27ae070b48d548628f8a7bb71bc1c30aec30bba369d01311de8f7b8e",
+      "baseline_raw_equal_bytes": 1363,
+      "raw_equal_bytes": 1389,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 895,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1352,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central-spot-send-2c09980",
+      "label": "Action dispatch central SpotSend admission at 0x2c09980",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46176640,
+      "end": 46178285,
+      "target_start": "0x2c09980",
+      "target_end": "0x2c09fed",
+      "length": 1645,
+      "source_offset": 20714,
+      "source_body_sha256": "2ec7cc623533fd1e88d6a59b8711121464e5205d14ae3821ce81d28b67dfd44c",
+      "target_body_sha256": "f30de2d40458c5dd90f2c999b406751c6b7a6728fdc18f48105ee41fa4b6e7b6",
+      "baseline_raw_equal_bytes": 1571,
+      "raw_equal_bytes": 1625,
+      "raw_equal_gain_bytes": 54,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 14,
+      "surviving_reloc_count": 5,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 563,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 762,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1063,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1582,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-modify-2c09ff0",
+      "label": "Modify admission, reducing flag and order submission",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46178288,
+      "end": 46179856,
+      "target_start": "0x2c09ff0",
+      "target_end": "0x2c0a610",
+      "length": 1568,
+      "source_offset": 22359,
+      "source_body_sha256": "59ea6e00ba5f9820360ee70530a97da29a76e445356a3b55d792d4c9b9b105ba",
+      "target_body_sha256": "e5ff683fdcec4bd368586247689d37ed36b6c837e35c876f0e2339f8f2400d1d",
+      "baseline_raw_equal_bytes": 1531,
+      "raw_equal_bytes": 1557,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 916,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1519,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1550,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-twap-cancel-2c0a610",
+      "label": "TwapCancel admission, ID bound and nested cancellation result",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46179856,
+      "end": 46181191,
+      "target_start": "0x2c0a610",
+      "target_end": "0x2c0ab47",
+      "length": 1335,
+      "source_offset": 23927,
+      "source_body_sha256": "c84bd7f3c554ad93c1d22ccdeb511289c720a9789c9e3e6ee6c34fdf9640418d",
+      "target_body_sha256": "bc885f1dbbffebceeb57c91c03532a68641c0d79d2001ed0efca52dada838198",
+      "baseline_raw_equal_bytes": 1294,
+      "raw_equal_bytes": 1320,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 535,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 601,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1286,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1317,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_approve_builder_fee-2c0b030",
+      "label": "Action dispatch central_approve_builder_fee handler at 0x2c0b030",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46182448,
+      "end": 46183840,
+      "target_start": "0x2c0b030",
+      "target_end": "0x2c0b5a0",
+      "length": 1392,
+      "source_offset": 25262,
+      "source_body_sha256": "28f29c8e0ab015aa097cbf70a91cf644981b3a02b028fae5f788789ba52bbdfc",
+      "target_body_sha256": "bc2db586911ba63dded457575868963f2090d8ebac92ef8f3218939d9d78564a",
+      "baseline_raw_equal_bytes": 1355,
+      "raw_equal_bytes": 1380,
+      "raw_equal_gain_bytes": 25,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1064,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1343,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1374,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-reserve-2c0b5a0",
+      "label": "action-dispatch ReserveRequestWeight amount wrapper",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46183840,
+      "end": 46185021,
+      "target_start": "0x2c0b5a0",
+      "target_end": "0x2c0ba3d",
+      "length": 1181,
+      "source_offset": 26654,
+      "source_body_sha256": "d1ef3bd413a992dee2171fa10a91f99acb9eb7d1be444a4ca77dd9c34af97176",
+      "target_body_sha256": "1bc1a4f2355134b83a75408b77a0fe9eb33aa843f676fb21556717d5d6268b99",
+      "baseline_raw_equal_bytes": 1148,
+      "raw_equal_bytes": 1174,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 830,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1132,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_system_bole-2c0ba40",
+      "label": "Action dispatch central_system_bole handler at 0x2c0ba40",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46185024,
+      "end": 46186396,
+      "target_start": "0x2c0ba40",
+      "target_end": "0x2c0bf9c",
+      "length": 1372,
+      "source_offset": 27835,
+      "source_body_sha256": "512ca0dec113e1c99a958e8b9c74e2aaaeb3c893aaa7237a922be95dce1506fd",
+      "target_body_sha256": "d32789800d437f3ad210db75a16f71d9908a5fcf7d9e3ebb1ddefdf50d9247b3",
+      "baseline_raw_equal_bytes": 1339,
+      "raw_equal_bytes": 1361,
+      "raw_equal_gain_bytes": 22,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 6,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1299,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1323,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1354,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-trailing_stop_order-2c0bfa0",
+      "label": "Action dispatch trailing_stop_order handler at 0x2c0bfa0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46186400,
+      "end": 46187801,
+      "target_start": "0x2c0bfa0",
+      "target_end": "0x2c0c519",
+      "length": 1401,
+      "source_offset": 29207,
+      "source_body_sha256": "64954ccf8174c79bf3b33101418c34b876fd515d5a9e2361c39f46dd4d64eba6",
+      "target_body_sha256": "760163b12829df157a682c1fe9c384d872d485a05e817fb72f9c7438dade3130",
+      "baseline_raw_equal_bytes": 1363,
+      "raw_equal_bytes": 1389,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 895,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1352,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-system_send-2c0c520",
+      "label": "SystemSendAsset endpoint, token and prior-key admission",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46187808,
+      "end": 46189343,
+      "target_start": "0x2c0c520",
+      "target_end": "0x2c0cb1f",
+      "length": 1535,
+      "source_offset": 30608,
+      "source_body_sha256": "8c67464ea1958d4fc14093c4a3c9133a5adf91cb8f2dc8848026e97da5599af9",
+      "target_body_sha256": "6342ba2b67acb65e1154a6b0901e87b5fcd764fc440bca7bbacff3c7e5a56eef",
+      "baseline_raw_equal_bytes": 1474,
+      "raw_equal_bytes": 1515,
+      "raw_equal_gain_bytes": 41,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 11,
+      "surviving_reloc_count": 5,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 729,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 799,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1486,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central-hip3-liquidator-transfer-2c0cb20",
+      "label": "Action dispatch central HIP-3 liquidator transfer admission at 0x2c0cb20",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46189344,
+      "end": 46190980,
+      "target_start": "0x2c0cb20",
+      "target_end": "0x2c0d184",
+      "length": 1636,
+      "source_offset": 32143,
+      "source_body_sha256": "b7026712946da95cde68ccd5bd0690bd1fabaf1d8939b29245ce44f5b9e657c6",
+      "target_body_sha256": "e2f139718967da3fab6ce999b4bb8e21c7f64c1e2fb81232c5a44b75d0dac9dd",
+      "baseline_raw_equal_bytes": 1566,
+      "raw_equal_bytes": 1620,
+      "raw_equal_gain_bytes": 54,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 14,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 565,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 731,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1566,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-register-2c0d190",
+      "label": "RegisterReferrer admission, text limit and account write handoff",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46190992,
+      "end": 46192171,
+      "target_start": "0x2c0d190",
+      "target_end": "0x2c0d62b",
+      "length": 1179,
+      "source_offset": 33779,
+      "source_body_sha256": "fbc99680ab9629d57eec864eb943fd8efb0b9d6239a12b2b48905ce6fbb79809",
+      "target_body_sha256": "b8e4437e222ff8a95a482a465cfdc943f2d938d29560d967945f012adf7d5b54",
+      "baseline_raw_equal_bytes": 1145,
+      "raw_equal_bytes": 1171,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1004,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1130,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_user_set_abstraction-2c0e420",
+      "label": "Action dispatch central_user_set_abstraction handler at 0x2c0e420",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46195744,
+      "end": 46197148,
+      "target_start": "0x2c0e420",
+      "target_end": "0x2c0e99c",
+      "length": 1404,
+      "source_offset": 34958,
+      "source_body_sha256": "7ea1914788d7235ada93726fafbea69ab46d0c729f8969f572cfba9edf5312f0",
+      "target_body_sha256": "469541c3d9f4595a79a323330853cf5ff004ebfbc74a23ad2de3c3f998aa6929",
+      "baseline_raw_equal_bytes": 1367,
+      "raw_equal_bytes": 1393,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1138,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1355,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1386,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-cancel-2c0ede0",
+      "label": "Action dispatch cancel handler at 0x2c0ede0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46198240,
+      "end": 46199627,
+      "target_start": "0x2c0ede0",
+      "target_end": "0x2c0f34b",
+      "length": 1387,
+      "source_offset": 36362,
+      "source_body_sha256": "d03ab13823ef6d7e8eb7cf7ca305abda6158948521eea2ac6ea81f5e4e7225f6",
+      "target_body_sha256": "83276f44e001a7dc7d8005f3fd9320fb5431269eff056fbb6a75cbf24e2197c4",
+      "baseline_raw_equal_bytes": 1350,
+      "raw_equal_bytes": 1376,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1125,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1324,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1369,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-cvalidator-2c0f350",
+      "label": "Action dispatch cvalidator handler at 0x2c0f350",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46199632,
+      "end": 46200834,
+      "target_start": "0x2c0f350",
+      "target_end": "0x2c0f802",
+      "length": 1202,
+      "source_offset": 37749,
+      "source_body_sha256": "d6c276b80525530f9fbb4f000d2902cc9f7b2b33a73a2024485671cb71b9fba4",
+      "target_body_sha256": "cb94c0ec4c334fbaca7b233f0bde36a37ef9d54156c15232a18eb212c2928ffb",
+      "baseline_raw_equal_bytes": 1169,
+      "raw_equal_bytes": 1198,
+      "raw_equal_gain_bytes": 29,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1153,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-cdeposit2-2c0f810",
+      "label": "Action dispatch cdeposit2 handler at 0x2c0f810",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46200848,
+      "end": 46202281,
+      "target_start": "0x2c0f810",
+      "target_end": "0x2c0fda9",
+      "length": 1433,
+      "source_offset": 38951,
+      "source_body_sha256": "b8cd4660b72bac7ec9009d91e3e802904b8fad6a3f0de4fade7292af0bff43bf",
+      "target_body_sha256": "75450c9cf7146eae1b53799475a18b583417432749cd0e7cdec3a6da588f9a80",
+      "baseline_raw_equal_bytes": 1396,
+      "raw_equal_bytes": 1425,
+      "raw_equal_gain_bytes": 29,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1384,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-agent_send_asset-2c0fdb0",
+      "label": "AgentSendAsset name checks and dispatch",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46202288,
+      "end": 46203819,
+      "target_start": "0x2c0fdb0",
+      "target_end": "0x2c103ab",
+      "length": 1531,
+      "source_offset": 40384,
+      "source_body_sha256": "54e15a9055c2f8e5ae4bcc169670a2b90692db82e8de4fa87e7ea51357521a13",
+      "target_body_sha256": "9acd9bdeadf56a68ff0c48f7747897bb9a595fa5dfdc370e5314c07a1594819d",
+      "baseline_raw_equal_bytes": 1495,
+      "raw_equal_bytes": 1521,
+      "raw_equal_gain_bytes": 26,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 911,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1074,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1482,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-sign-2c103b0",
+      "label": "ValidatorSignWithdrawal admission and signing call",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46203824,
+      "end": 46205073,
+      "target_start": "0x2c103b0",
+      "target_end": "0x2c10891",
+      "length": 1249,
+      "source_offset": 41915,
+      "source_body_sha256": "7bf7eaef70755958967da1687e4e50f808ff1665b23de352fa82ac18bf67b99d",
+      "target_body_sha256": "4f32adf3e8c927ef6e18b295f12f8ce00ef365458c073f123bf20b357e4f198b",
+      "baseline_raw_equal_bytes": 1217,
+      "raw_equal_bytes": 1241,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 824,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1200,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-outcome-2c108a0",
+      "label": "Action dispatch outcome admission wrapper at 0x2c108a0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46205088,
+      "end": 46206318,
+      "target_start": "0x2c108a0",
+      "target_end": "0x2c10d6e",
+      "length": 1230,
+      "source_offset": 43164,
+      "source_body_sha256": "e1a8582725f14e3827ab94ba75662fb429b47869b9da320209f367277e19d7a7",
+      "target_body_sha256": "8946952cbf68bfe8c00e453232a01af65723a3305f2974536668ab9ae2a89c6b",
+      "baseline_raw_equal_bytes": 1166,
+      "raw_equal_bytes": 1206,
+      "raw_equal_gain_bytes": 40,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 11,
+      "surviving_reloc_count": 6,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 822,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1191,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1212,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-sys_spot-2c10d70",
+      "label": "SystemSpotSend token and exchange key admission",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46206320,
+      "end": 46207628,
+      "target_start": "0x2c10d70",
+      "target_end": "0x2c1128c",
+      "length": 1308,
+      "source_offset": 44394,
+      "source_body_sha256": "b542a9bc42fe104b214c93fb50df88a7bae60cc7f763e0a33d5ac0806851cc33",
+      "target_body_sha256": "069d57139fc558ccf89f3fca5771c69d80d6d0ba163524432cdf78c78b1045de",
+      "baseline_raw_equal_bytes": 1256,
+      "raw_equal_bytes": 1292,
+      "raw_equal_gain_bytes": 36,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 10,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 403,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 911,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1259,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-reassess_fees-2c116b0",
+      "label": "Action dispatch reassess_fees handler at 0x2c116b0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46208688,
+      "end": 46209767,
+      "target_start": "0x2c116b0",
+      "target_end": "0x2c11ae7",
+      "length": 1079,
+      "source_offset": 45702,
+      "source_body_sha256": "7fb077f5136d33c3289e7b32bfefa83c6e7588e69afbea3b9ae52faa79c963c5",
+      "target_body_sha256": "a2954a7aae3ec4b85f28109cf7a00ed1057a55cef5c549ed4fd2daeb5a9c3109",
+      "baseline_raw_equal_bytes": 1043,
+      "raw_equal_bytes": 1067,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 993,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1001,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1030,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-update_user_leverage-2c11af0",
+      "label": "Action dispatch update_user_leverage handler at 0x2c11af0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46209776,
+      "end": 46211145,
+      "target_start": "0x2c11af0",
+      "target_end": "0x2c12049",
+      "length": 1369,
+      "source_offset": 46781,
+      "source_body_sha256": "6c234fe3a298ff1c799adc37ef49f9b4a6deb04b85b81eee0dbc2c1bd1c04d44",
+      "target_body_sha256": "995f091e5a028eba778cce376e9be56766a775d7fa8ece4958b69a1f62f6d79b",
+      "baseline_raw_equal_bytes": 1333,
+      "raw_equal_bytes": 1361,
+      "raw_equal_gain_bytes": 28,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1320,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1351,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-batch_modify-2c12050",
+      "label": "Action dispatch batch_modify handler at 0x2c12050",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46211152,
+      "end": 46212747,
+      "target_start": "0x2c12050",
+      "target_end": "0x2c1268b",
+      "length": 1595,
+      "source_offset": 48150,
+      "source_body_sha256": "6cc66dc9cc4f0db282cbd14eb136cf46c665a1f0da70a597f97be50d8547ec35",
+      "target_body_sha256": "4f033e96390265f9d606d6c50f79ae0ec44456fbe442490ff91a078ac0bb018a",
+      "baseline_raw_equal_bytes": 1556,
+      "raw_equal_bytes": 1580,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 294,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1029,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1546,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1577,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-multi_sig-2c12690",
+      "label": "Action dispatch multi_sig handler at 0x2c12690",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46212752,
+      "end": 46214153,
+      "target_start": "0x2c12690",
+      "target_end": "0x2c12c09",
+      "length": 1401,
+      "source_offset": 49745,
+      "source_body_sha256": "a3b1e860ae0b6681315d411da39d2db9b571eb3041c7b4eccdf1bd29ca6f4336",
+      "target_body_sha256": "269bbdb3e1f2f45cd681405c6ec77919b1212ec70bc6a07cc255b8d553c19df2",
+      "baseline_raw_equal_bytes": 1361,
+      "raw_equal_bytes": 1393,
+      "raw_equal_gain_bytes": 32,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 9,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1352,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-spot_user-2c12c10",
+      "label": "Action dispatch spot_user handler at 0x2c12c10",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46214160,
+      "end": 46215269,
+      "target_start": "0x2c12c10",
+      "target_end": "0x2c13065",
+      "length": 1109,
+      "source_offset": 51146,
+      "source_body_sha256": "9740094d13b98a1a97c7cc3d55d1ff8203c000916c326e178b1d332e092999ea",
+      "target_body_sha256": "574a52c9dce947cb2c23ae58361f9dbf3a853fea3ef33c424fab3910e633ad9b",
+      "baseline_raw_equal_bytes": 1078,
+      "raw_equal_bytes": 1102,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 778,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1060,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_system_approve_builder_fee-2c13070",
+      "label": "Action dispatch central_system_approve_builder_fee handler at 0x2c13070",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46215280,
+      "end": 46216548,
+      "target_start": "0x2c13070",
+      "target_end": "0x2c13564",
+      "length": 1268,
+      "source_offset": 52255,
+      "source_body_sha256": "7424eb609c54623ddd220b135dd0b8d4de8166f9977cd36354bf398dd0e98260",
+      "target_body_sha256": "91920c39f44ca015ab9dd23f35004ae1e779aa1a293ef52707aaaa4f2832eb43",
+      "baseline_raw_equal_bytes": 1237,
+      "raw_equal_bytes": 1260,
+      "raw_equal_gain_bytes": 23,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1219,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1250,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-update_isolated_margin-2c13e70",
+      "label": "Action dispatch update_isolated_margin handler at 0x2c13e70",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46218864,
+      "end": 46220233,
+      "target_start": "0x2c13e70",
+      "target_end": "0x2c143c9",
+      "length": 1369,
+      "source_offset": 53523,
+      "source_body_sha256": "45d7ddcc756e64b256ebcdbb8a7bf0c383012d54fcc1a9d93141a68e617c04f4",
+      "target_body_sha256": "07969335af550ea6857b7c2bf4d998abbf2c2e97165ca42df0ceeb92e5b34e8a",
+      "baseline_raw_equal_bytes": 1333,
+      "raw_equal_bytes": 1361,
+      "raw_equal_gain_bytes": 28,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1320,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1351,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-validator_status-2c143d0",
+      "label": "ValidatorL1Status admission, membership and timestamped update",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46220240,
+      "end": 46221736,
+      "target_start": "0x2c143d0",
+      "target_end": "0x2c149a8",
+      "length": 1496,
+      "source_offset": 54892,
+      "source_body_sha256": "d93b3b0cbd4866fd9259ead0d78af5a831451e17b5a67a3361f420fe9092f41e",
+      "target_body_sha256": "fe83efd2fa639468f57b597f1ad3b7d354ecfee2746d8f07f6849d540d202c65",
+      "baseline_raw_equal_bytes": 1465,
+      "raw_equal_bytes": 1489,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1397,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1447,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-agent_set-2c15660",
+      "label": "Action dispatch agent_set handler at 0x2c15660",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46224992,
+      "end": 46226226,
+      "target_start": "0x2c15660",
+      "target_end": "0x2c15b32",
+      "length": 1234,
+      "source_offset": 56388,
+      "source_body_sha256": "733df33d880c620ab51181911fa712fd2c2cef2cf5e7605ea98d2e940e90d539",
+      "target_body_sha256": "d6895ed442d465a265ecaabc3231963722ed41f426ba198f8bcf9c78df0296eb",
+      "baseline_raw_equal_bytes": 1203,
+      "raw_equal_bytes": 1227,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 812,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-outcome_deploy-2c15b40",
+      "label": "Action dispatch outcome_deploy handler at 0x2c15b40",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46226240,
+      "end": 46227473,
+      "target_start": "0x2c15b40",
+      "target_end": "0x2c16011",
+      "length": 1233,
+      "source_offset": 57622,
+      "source_body_sha256": "053329048dce04e9c7080a33fdf064aa348932311630e6faee98ff7875801412",
+      "target_body_sha256": "a698b39b11eb1616cc34905a433a44ca79738fb17d33bceef7567d16ee089ee6",
+      "baseline_raw_equal_bytes": 1193,
+      "raw_equal_bytes": 1217,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 822,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1194,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1215,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-cwithdraw-2c16460",
+      "label": "CWithdraw admission, amount bound and withdrawal result",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46228576,
+      "end": 46229723,
+      "target_start": "0x2c16460",
+      "target_end": "0x2c168db",
+      "length": 1147,
+      "source_offset": 58855,
+      "source_body_sha256": "f21b0a2f9f879c823bef7d9c7a2ebefa98db3aeb62e9fa7e329d16a6f4662161",
+      "target_body_sha256": "a94935d24da735d96a34f46a03a62000fb19e41286eee543de0b58f172ffe9fc",
+      "baseline_raw_equal_bytes": 1116,
+      "raw_equal_bytes": 1140,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 797,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1098,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-order-2c168e0",
+      "label": "Action dispatch order handler at 0x2c168e0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46229728,
+      "end": 46231209,
+      "target_start": "0x2c168e0",
+      "target_end": "0x2c16ea9",
+      "length": 1481,
+      "source_offset": 60002,
+      "source_body_sha256": "b27d045ec649839e5fdfdd7f65566334a9dbce00213185476797dbae90f7e7be",
+      "target_body_sha256": "6385a8a01217b26331ae17072d53524e758698645bff561cc47313cb40e90a4f",
+      "baseline_raw_equal_bytes": 1446,
+      "raw_equal_bytes": 1470,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 950,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1432,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1463,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-csigner-2c172e0",
+      "label": "CSigner admission, membership check and clocked signer action",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46232288,
+      "end": 46233622,
+      "target_start": "0x2c172e0",
+      "target_end": "0x2c17816",
+      "length": 1334,
+      "source_offset": 61483,
+      "source_body_sha256": "16777cfb00f0570fedf67b2de0ca9b254ed55e9a7c5546f4c0bf71f11a0048ed",
+      "target_body_sha256": "8c626fabcaaee8de031f31a7f9b2674560b113d6232189706c0e976384a96271",
+      "baseline_raw_equal_bytes": 1300,
+      "raw_equal_bytes": 1323,
+      "raw_equal_gain_bytes": 23,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 838,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 899,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1285,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-cdeposit-2c17820",
+      "label": "Action dispatch cdeposit handler at 0x2c17820",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46233632,
+      "end": 46235065,
+      "target_start": "0x2c17820",
+      "target_end": "0x2c17db9",
+      "length": 1433,
+      "source_offset": 62817,
+      "source_body_sha256": "17edccccf10a1819254ae0a67c8716a6ab1803e3992de00826568c8cffc3abc0",
+      "target_body_sha256": "55912b5f600557331be5d7dcea5af2577cddaf364985c389256c9092e4f32af0",
+      "baseline_raw_equal_bytes": 1398,
+      "raw_equal_bytes": 1425,
+      "raw_equal_gain_bytes": 27,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1384,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-usd-2c17dc0",
+      "label": "UsdSend token and exchange key admission",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46235072,
+      "end": 46236329,
+      "target_start": "0x2c17dc0",
+      "target_end": "0x2c182a9",
+      "length": 1257,
+      "source_offset": 64250,
+      "source_body_sha256": "3c8d2cd573468f45032a216883d07ee1f4cd0cfc7b628f42b37e8c59cb906060",
+      "target_body_sha256": "b71cd33abd6c9796f64b1e2a31d04f6046f903d9364147cc2c494ce8fa5933c9",
+      "baseline_raw_equal_bytes": 1205,
+      "raw_equal_bytes": 1245,
+      "raw_equal_gain_bytes": 40,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 11,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 41,
+          "addend": -4
+        },
+        {
+          "offset": 1208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_sub_account_spot_transfer-2c186f0",
+      "label": "Action dispatch central_sub_account_spot_transfer handler at 0x2c186f0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46237424,
+      "end": 46238773,
+      "target_start": "0x2c186f0",
+      "target_end": "0x2c18c35",
+      "length": 1349,
+      "source_offset": 65507,
+      "source_body_sha256": "ffb7113d1f1c7f5a608d7059b1c70b611b0810cab5ecf333c044ea496d9160e7",
+      "target_body_sha256": "97afc2220ea59b20cadd31e4bfbc1e0714d6d03ee67bbb6ccd8d1e36af8962f3",
+      "baseline_raw_equal_bytes": 1309,
+      "raw_equal_bytes": 1337,
+      "raw_equal_gain_bytes": 28,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1194,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1331,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-gov-vote-2c19100",
+      "label": "GovVote admission, mode guard and staking vote result",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46240000,
+      "end": 46241290,
+      "target_start": "0x2c19100",
+      "target_end": "0x2c1960a",
+      "length": 1290,
+      "source_offset": 66856,
+      "source_body_sha256": "8efd02ebc4c3634d2b52758e0c1e5ddfbab2b9af3641cf16ecc9ebd641c54084",
+      "target_body_sha256": "bab41513a4af8dec464cfe66bf728849de8fcf552b7768a8710fcc0af46f7e71",
+      "baseline_raw_equal_bytes": 1258,
+      "raw_equal_bytes": 1282,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1118,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1241,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_deployer_send_to_evm_for_frozen_user-2c19a40",
+      "label": "Action dispatch central_deployer_send_to_evm_for_frozen_user handler at 0x2c19a40",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46242368,
+      "end": 46243605,
+      "target_start": "0x2c19a40",
+      "target_end": "0x2c19f15",
+      "length": 1237,
+      "source_offset": 68146,
+      "source_body_sha256": "ddfafc50a24f2eff68cd55ef6a092287be63224262ed86167b7fa50845d4dfeb",
+      "target_body_sha256": "cfe16e90b8ef374b150c998a7ac249ba9e63c434344ee8f38e48ec68d930a3ef",
+      "baseline_raw_equal_bytes": 1206,
+      "raw_equal_bytes": 1226,
+      "raw_equal_gain_bytes": 20,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 6,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 799,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1188,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1219,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-vault_modify-2c1a3f0",
+      "label": "Action dispatch vault_modify handler at 0x2c1a3f0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46244848,
+      "end": 46246189,
+      "target_start": "0x2c1a3f0",
+      "target_end": "0x2c1a92d",
+      "length": 1341,
+      "source_offset": 69383,
+      "source_body_sha256": "552af86b1e899f9d5cd08b1bdf57ec43929fa981893da5d1424601bd24313e27",
+      "target_body_sha256": "2572d5da95adae0583a1c7b3480b738b3ed045b9f84d61d2414231c1a937977e",
+      "baseline_raw_equal_bytes": 1301,
+      "raw_equal_bytes": 1325,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 846,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1271,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1302,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1323,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-send_asset-2c1a930",
+      "label": "SendAsset name checks and dispatch",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46246192,
+      "end": 46247643,
+      "target_start": "0x2c1a930",
+      "target_end": "0x2c1aedb",
+      "length": 1451,
+      "source_offset": 70724,
+      "source_body_sha256": "57ac13f46bcfa6860742e877cd868b6eccbcf5ef1ffc42c355a17f10373e702b",
+      "target_body_sha256": "81d5ca358c4523c9e8ffe137a3521158f7d4906cf8c152225cfae36be8a21d40",
+      "baseline_raw_equal_bytes": 1416,
+      "raw_equal_bytes": 1444,
+      "raw_equal_gain_bytes": 28,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 911,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1402,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-referrer-2c1b320",
+      "label": "SetReferrer admission, text limit and account write handoff",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46248736,
+      "end": 46249923,
+      "target_start": "0x2c1b320",
+      "target_end": "0x2c1b7c3",
+      "length": 1187,
+      "source_offset": 72175,
+      "source_body_sha256": "fdcd28e8fd72bb6e406b918208888a97ac474d57811923937cd8eed31b5bb5ef",
+      "target_body_sha256": "a23d150fd39a379403baebdf3e810ba5b9bbf275b3940a2ba35c447ab26dfcc0",
+      "baseline_raw_equal_bytes": 1155,
+      "raw_equal_bytes": 1179,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1015,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1138,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_user_dex_abstraction-2c1bcb0",
+      "label": "Action dispatch central_user_dex_abstraction handler at 0x2c1bcb0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46251184,
+      "end": 46252594,
+      "target_start": "0x2c1bcb0",
+      "target_end": "0x2c1c232",
+      "length": 1410,
+      "source_offset": 73362,
+      "source_body_sha256": "05806879d1ce8f7937b55a7f90156b914b5c1753f6eaf48bb772ac2a85f01b1d",
+      "target_body_sha256": "b39a8a2ab53d2e6ab01e25e668fc89e0ce706ac9d400909112cb6a55d16451f5",
+      "baseline_raw_equal_bytes": 1375,
+      "raw_equal_bytes": 1399,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1144,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1361,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1392,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-lock-2c1cbd0",
+      "label": "CUserModify admission, mode gate and staking update call",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46255056,
+      "end": 46256228,
+      "target_start": "0x2c1cbd0",
+      "target_end": "0x2c1d064",
+      "length": 1172,
+      "source_offset": 74772,
+      "source_body_sha256": "18b8a192ef26c1d2d1664f1235b52779524a42c339e6dcefca74bff462eb26b4",
+      "target_body_sha256": "b49c1ca0fd2bb358be834425921f52eeed584322f343af5f1712ae259e130bdc",
+      "baseline_raw_equal_bytes": 1140,
+      "raw_equal_bytes": 1168,
+      "raw_equal_gain_bytes": 28,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1123,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-link_staking_user-2c1d070",
+      "label": "LinkStakingUser admission, request and confirmation key ordering",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46256240,
+      "end": 46257546,
+      "target_start": "0x2c1d070",
+      "target_end": "0x2c1d58a",
+      "length": 1306,
+      "source_offset": 75944,
+      "source_body_sha256": "50a3568df7a13b68910d8e5c70c4a93fddb81fbebdc1aaf8d7374de65ce31187",
+      "target_body_sha256": "d6d3f7da5b669e0c7fda4772c88e9ba23b8a8de381a97ee44412ae7c027d9c17",
+      "baseline_raw_equal_bytes": 1271,
+      "raw_equal_bytes": 1295,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1215,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1257,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-central_evm_user_modify-2c1d590",
+      "label": "Action dispatch central_evm_user_modify handler at 0x2c1d590",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46257552,
+      "end": 46258763,
+      "target_start": "0x2c1d590",
+      "target_end": "0x2c1da4b",
+      "length": 1211,
+      "source_offset": 77250,
+      "source_body_sha256": "c57aaaf51fcb64c85391c697ae067f5ea5cbf485c5fe4ba49a2282c7df73b5e9",
+      "target_body_sha256": "d8db02e4254186dbf7306210d3664171ba36e36c29931d505efa562ac395ec18",
+      "baseline_raw_equal_bytes": 1176,
+      "raw_equal_bytes": 1203,
+      "raw_equal_gain_bytes": 27,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1162,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1193,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-global_vote-2c1da50",
+      "label": "VoteGlobal admission, action clone and vote result",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46258768,
+      "end": 46260009,
+      "target_start": "0x2c1da50",
+      "target_end": "0x2c1df29",
+      "length": 1241,
+      "source_offset": 78461,
+      "source_body_sha256": "2b8be8f9e8994ab21fbdb97fa8d4269a45c3a12d6cd1c2124bd33917e93ad252",
+      "target_body_sha256": "982f8726417f4a2578c4cba4ad93865d2bee2ddd1dce5ba54273d461537f456c",
+      "baseline_raw_equal_bytes": 1205,
+      "raw_equal_bytes": 1229,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 755,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 774,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1195,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-stream-2c1df30",
+      "label": "ValidatorL1Stream admission and owned rate submission",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46260016,
+      "end": 46261306,
+      "target_start": "0x2c1df30",
+      "target_end": "0x2c1e43a",
+      "length": 1290,
+      "source_offset": 79702,
+      "source_body_sha256": "293c6233cc8b1c2f9231754e5f6dd186ac61f53274a36ed95d46bb6c069b708e",
+      "target_body_sha256": "0e794ed5bcf13750df21c32e220288259f5d5312f32cf2e70d8a8d97a92979b7",
+      "baseline_raw_equal_bytes": 1254,
+      "raw_equal_bytes": 1282,
+      "raw_equal_gain_bytes": 28,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-agent_enable-2c1e920",
+      "label": "Action dispatch agent_enable handler at 0x2c1e920",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46262560,
+      "end": 46263742,
+      "target_start": "0x2c1e920",
+      "target_end": "0x2c1edbe",
+      "length": 1182,
+      "source_offset": 80992,
+      "source_body_sha256": "b1feb562bb5262cf1a158e0afc5aab8f905bd4da3f1550c586ff5ae6376fe091",
+      "target_body_sha256": "877ca3b3154636db5c6b5c43cdd7348316579a46ad0e2971a966b797f483edd9",
+      "baseline_raw_equal_bytes": 1151,
+      "raw_equal_bytes": 1175,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 767,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1133,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-set_sign-2c1edc0",
+      "label": "SignValidatorSetUpdate admission and profile set clone",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46263744,
+      "end": 46265190,
+      "target_start": "0x2c1edc0",
+      "target_end": "0x2c1f366",
+      "length": 1446,
+      "source_offset": 82174,
+      "source_body_sha256": "4eea36a2bc4ff80e5691197e6b77ac0a2f5f4acbacd9cbe822bccdbf9c79d0bc",
+      "target_body_sha256": "7696e8df9cce6c81704d82ab6cf940e531841a871e297aea93422ccabf13bfd1",
+      "baseline_raw_equal_bytes": 1406,
+      "raw_equal_bytes": 1434,
+      "raw_equal_gain_bytes": 28,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 8,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1261,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1384,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1397,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-twap_order-2c1f370",
+      "label": "Action dispatch twap_order handler at 0x2c1f370",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46265200,
+      "end": 46266633,
+      "target_start": "0x2c1f370",
+      "target_end": "0x2c1f909",
+      "length": 1433,
+      "source_offset": 83620,
+      "source_body_sha256": "bba2d96e1196b0a4ab4bc9724564ba6829576ffea16483914c018ee86af3b9d8",
+      "target_body_sha256": "363104124c96ea88a937a2ebf2059f99cb11c8a3e1bbd6924328355a01d333c2",
+      "baseline_raw_equal_bytes": 1397,
+      "raw_equal_bytes": 1421,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 901,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1384,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-cancel_by_cloid-2c1fd40",
+      "label": "Action dispatch cancel_by_cloid handler at 0x2c1fd40",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46267712,
+      "end": 46269092,
+      "target_start": "0x2c1fd40",
+      "target_end": "0x2c202a4",
+      "length": 1380,
+      "source_offset": 85053,
+      "source_body_sha256": "00f4ac49e576479d5a75a740a2553d894c8dc4e4b223af482a98fb051ebbef40",
+      "target_body_sha256": "51cf074b3bc35505f3d95ffabef0161a3ed436046204b3592ec49a6d4d8c29a3",
+      "baseline_raw_equal_bytes": 1346,
+      "raw_equal_bytes": 1370,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 7,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 1118,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1317,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1362,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-wrapped-caller-2c69220",
+      "label": "Action dispatch wrapped action caller at 0x2c69220",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46567968,
+      "end": 46569363,
+      "target_start": "0x2c69220",
+      "target_end": "0x2c69793",
+      "length": 1395,
+      "source_offset": 86433,
+      "source_body_sha256": "1439e7606ffb50c63a85e3aab6587457b5ec52f836bf3156e761a27bd6001386",
+      "target_body_sha256": "7d176d11a5646afffc94afa92ff01a259e2a93c2e70c42946b424a17dc5295ee",
+      "baseline_raw_equal_bytes": 1340,
+      "raw_equal_bytes": 1380,
+      "raw_equal_gain_bytes": 40,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 10,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 504,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 912,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1346,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1377,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-end-block-caller-2c71250",
+      "label": "Block-end action caller 0x2c71250",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 46600784,
+      "end": 46603941,
+      "target_start": "0x2c71250",
+      "target_end": "0x2c71ea5",
+      "length": 3157,
+      "source_offset": 87828,
+      "source_body_sha256": "abd3eeb8904e39cf3ebfc95dcfba3e925aac451db63e9c427d9106d40319f831",
+      "target_body_sha256": "a94a85af1fb68f0afdab2729d7d4f0016c3a21d80ad864e337528fc49b0f1800",
+      "baseline_raw_equal_bytes": 2961,
+      "raw_equal_bytes": 3063,
+      "raw_equal_gain_bytes": 102,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 27,
+      "surviving_reloc_count": 25,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 338,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 420,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 454,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 585,
+          "width": 4,
+          "kind": 2,
+          "addend": 20
+        },
+        {
+          "offset": 658,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 690,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1442,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1819,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2196,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2297,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2454,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2570,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2635,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2662,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2741,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2772,
+          "width": 4,
+          "kind": 2,
+          "addend": 20
+        },
+        {
+          "offset": 2779,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2786,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2885,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2942,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2960,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3024,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3068,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-batch-2cf0440",
+      "label": "Action dispatch batch selector at 0x2cf0440",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 47121472,
+      "end": 47121562,
+      "target_start": "0x2cf0440",
+      "target_end": "0x2cf049a",
+      "length": 90,
+      "source_offset": 90985,
+      "source_body_sha256": "169f9c6796ca8fd4056399306a1ac846f2c809fb6910150e1d5c987b82fce08a",
+      "target_body_sha256": "169f9c6796ca8fd4056399306a1ac846f2c809fb6910150e1d5c987b82fce08a",
+      "baseline_raw_equal_bytes": 86,
+      "raw_equal_bytes": 90,
+      "raw_equal_gain_bytes": 4,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-freeze-pair-3c48920",
+      "label": "action-dispatch spot pair token freeze helper",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 63211808,
+      "end": 63212337,
+      "target_start": "0x3c48920",
+      "target_end": "0x3c48b31",
+      "length": 529,
+      "source_offset": 91075,
+      "source_body_sha256": "2a8689ce9d2a515d58bd6299d816d66f26af246d2bc7d356d5281ab50328274f",
+      "target_body_sha256": "7705e6e6359360ce6111a11184974ff2cc4c78dbec0bbc158baeebef8daba73c",
+      "baseline_raw_equal_bytes": 505,
+      "raw_equal_bytes": 513,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 42,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 42,
+          "addend": -4
+        },
+        {
+          "offset": 500,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-sub_account_modify-timed-4d52680",
+      "label": "Action dispatch sub_account_modify request wrapper (timed copy) at 0x4d52680",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 81077888,
+      "end": 81078194,
+      "target_start": "0x4d52680",
+      "target_end": "0x4d527b2",
+      "length": 306,
+      "source_offset": 91604,
+      "source_body_sha256": "64a9d5db52efd5fb9f7e78688769c83913e914ccd37dc3577b4ea0e3d2ed457c",
+      "target_body_sha256": "ba49e6b78b00ee633ce6e1705e6932d3eb693404f390e8dabf5372532827271c",
+      "baseline_raw_equal_bytes": 290,
+      "raw_equal_bytes": 298,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-recording-sub_account_modify-recording-4d527c0",
+      "label": "Action dispatch sub_account_modify recording (recording copy) at 0x4d527c0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 81078208,
+      "end": 81078514,
+      "target_start": "0x4d527c0",
+      "target_end": "0x4d528f2",
+      "length": 306,
+      "source_offset": 91910,
+      "source_body_sha256": "a1c5610b9d7254ac79cadb11b14ff593e4da89f1fe811e753c53c0c952f24c80",
+      "target_body_sha256": "7710faf9d4a159ac57a3846ae42c2ecd12f8b295aebfc77d470e47f8c7b45e60",
+      "baseline_raw_equal_bytes": 290,
+      "raw_equal_bytes": 298,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-user_entry_handler-50a5a00",
+      "label": "Action dispatch user entry handler at 0x50a5a00 (second timed 0x55faa80 router)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 84564480,
+      "end": 84565014,
+      "target_start": "0x50a5a00",
+      "target_end": "0x50a5c16",
+      "length": 534,
+      "source_offset": 92216,
+      "source_body_sha256": "48c953f58f48d54ea2d7a3b2b1e24bd833fa828f64a4c1487b63016efbe60ffe",
+      "target_body_sha256": "dbae893d2aefc825a21fd88aba99181394909571ae05d91adc2585ee93fdec87",
+      "baseline_raw_equal_bytes": 520,
+      "raw_equal_bytes": 523,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 147,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 422,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-cancel_by_cloid-recording-5133120",
+      "label": "Action dispatch cancel_by_cloid request wrapper (recording copy) at 0x5133120",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 85143840,
+      "end": 85144254,
+      "target_start": "0x5133120",
+      "target_end": "0x51332be",
+      "length": 414,
+      "source_offset": 92750,
+      "source_body_sha256": "9d931ed6489d28140972ce1db31f24269007288efc94c8b8d99a63c4d74cfad8",
+      "target_body_sha256": "eb3755cbceb212baee0e3edc976501e912761103b57cc309c048986af6022c03",
+      "baseline_raw_equal_bytes": 395,
+      "raw_equal_bytes": 407,
+      "raw_equal_gain_bytes": 12,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 3,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-recording-start_fee_trial-recording-5133510",
+      "label": "Action dispatch start_fee_trial recording (recording copy) at 0x5133510",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 85144848,
+      "end": 85145239,
+      "target_start": "0x5133510",
+      "target_end": "0x5133697",
+      "length": 391,
+      "source_offset": 93164,
+      "source_body_sha256": "8c54e4f25f4ad4c8402217d3227e3afb00f918cf55418941612a50121b28b198",
+      "target_body_sha256": "8c54e4f25f4ad4c8402217d3227e3afb00f918cf55418941612a50121b28b198",
+      "baseline_raw_equal_bytes": 375,
+      "raw_equal_bytes": 391,
+      "raw_equal_gain_bytes": 16,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 4,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-start_fee_trial-timed-51336a0",
+      "label": "Action dispatch start_fee_trial request wrapper (timed copy) at 0x51336a0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 85145248,
+      "end": 85145639,
+      "target_start": "0x51336a0",
+      "target_end": "0x5133827",
+      "length": 391,
+      "source_offset": 93555,
+      "source_body_sha256": "4eee24e0786d61726a90f1c40b47cbd103571a94a1893bb782964f93091897b3",
+      "target_body_sha256": "4eee24e0786d61726a90f1c40b47cbd103571a94a1893bb782964f93091897b3",
+      "baseline_raw_equal_bytes": 375,
+      "raw_equal_bytes": 391,
+      "raw_equal_gain_bytes": 16,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 4,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-stream-timed-514b820",
+      "label": "Action dispatch stream request wrapper (timed copy) at 0x514b820",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 85243936,
+      "end": 85244189,
+      "target_start": "0x514b820",
+      "target_end": "0x514b91d",
+      "length": 253,
+      "source_offset": 93946,
+      "source_body_sha256": "2dac264675837026428c25f688e3c039fb8550b55a913c8375ed125f4caae9f7",
+      "target_body_sha256": "eed171d3c685dbe0411c9290ba1a78b1ebc5c87a86b9e1f45d02868fdb086984",
+      "baseline_raw_equal_bytes": 238,
+      "raw_equal_bytes": 246,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-stream-recording-514b920",
+      "label": "Action dispatch stream request wrapper (recording copy) at 0x514b920",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 85244192,
+      "end": 85244445,
+      "target_start": "0x514b920",
+      "target_end": "0x514ba1d",
+      "length": 253,
+      "source_offset": 94199,
+      "source_body_sha256": "3c157b7257a9296c5b1f62de43d6bc2027e65fa178aaf94c6822b754b155fb84",
+      "target_body_sha256": "2c7914f17b91cbca0862ee04da977148c26bdcf29604989d243d5e3f48e259d7",
+      "baseline_raw_equal_bytes": 238,
+      "raw_equal_bytes": 246,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-cancel-timed-5208530",
+      "label": "Action dispatch cancel request wrapper (timed copy) at 0x5208530",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 86017328,
+      "end": 86017764,
+      "target_start": "0x5208530",
+      "target_end": "0x52086e4",
+      "length": 436,
+      "source_offset": 94452,
+      "source_body_sha256": "ae0d06fcf78ed2a7326d65f103a998a61a1540317cedc48a264bbf417edb2c26",
+      "target_body_sha256": "59d94e4e3dc3c45e7331974c1af38a4b5012962df615ff25100efab592265f0b",
+      "baseline_raw_equal_bytes": 417,
+      "raw_equal_bytes": 429,
+      "raw_equal_gain_bytes": 12,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 3,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 174,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-class_gate_handler-52562e0",
+      "label": "Action dispatch user class gate handler at 0x52562e0 (second timed router 0x55faa80)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 86336224,
+      "end": 86336472,
+      "target_start": "0x52562e0",
+      "target_end": "0x52563d8",
+      "length": 248,
+      "source_offset": 94888,
+      "source_body_sha256": "dedfef2a737fbca6213521779ae127a980be6037325cdf31ab144e95a15018d5",
+      "target_body_sha256": "fd41676e358279456c1476bdc237f5b52b8fea76a7a48bacaa57049976928a38",
+      "baseline_raw_equal_bytes": 221,
+      "raw_equal_bytes": 229,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 5,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-pair_clone_handler-532e770",
+      "label": "Action dispatch pair clone handler at 0x532e770 (timed 0x55f99b0 router)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87222128,
+      "end": 87222549,
+      "target_start": "0x532e770",
+      "target_end": "0x532e915",
+      "length": 421,
+      "source_offset": 95136,
+      "source_body_sha256": "228abc41c96de000fe16eba632dc8b8438197d1dd4c9c5b0d4a74c01c1582b10",
+      "target_body_sha256": "ea5e5a41aa60ade347b805ea3d459be6970703b50598de5d796fa454cdfc9896",
+      "baseline_raw_equal_bytes": 386,
+      "raw_equal_bytes": 410,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 6,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 90,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-pair_clone_handler-532e920",
+      "label": "Action dispatch pair clone handler at 0x532e920 (timed 0x55faa80 router)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87222560,
+      "end": 87222981,
+      "target_start": "0x532e920",
+      "target_end": "0x532eac5",
+      "length": 421,
+      "source_offset": 95557,
+      "source_body_sha256": "88677174c83cc187c119e51a167a166520463fd6420d0bd52fbb51a243c0b25f",
+      "target_body_sha256": "d110613e0cc6197b5d32c23ae9b7a0806ca2968d796ce94f121cd77487a82c08",
+      "baseline_raw_equal_bytes": 386,
+      "raw_equal_bytes": 410,
+      "raw_equal_gain_bytes": 24,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 6,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 90,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-user_flag_handler-532fc60",
+      "label": "Action dispatch user flag handler at 0x532fc60 (second timed router 0x55faa80)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87227488,
+      "end": 87227592,
+      "target_start": "0x532fc60",
+      "target_end": "0x532fcc8",
+      "length": 104,
+      "source_offset": 95978,
+      "source_body_sha256": "9066b7a13a0f95d3f2c924fa0a286ac306078be1f3eaa78f53760249ae92116a",
+      "target_body_sha256": "9066b7a13a0f95d3f2c924fa0a286ac306078be1f3eaa78f53760249ae92116a",
+      "baseline_raw_equal_bytes": 96,
+      "raw_equal_bytes": 104,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-router-copy-schedule_cancel-recording-532fcd0",
+      "label": "Action dispatch schedule_cancel router copy (recording copy) at 0x532fcd0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87227600,
+      "end": 87227771,
+      "target_start": "0x532fcd0",
+      "target_end": "0x532fd7b",
+      "length": 171,
+      "source_offset": 96082,
+      "source_body_sha256": "7ea9a235e811d6cef077d7d7508db661a33cc5aca22f5b4d549e5962a904598e",
+      "target_body_sha256": "7ea9a235e811d6cef077d7d7508db661a33cc5aca22f5b4d549e5962a904598e",
+      "baseline_raw_equal_bytes": 168,
+      "raw_equal_bytes": 171,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-name_clone_handler-532fe80",
+      "label": "Action dispatch name clone handler at 0x532fe80 (second timed router 0x55faa80)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87228032,
+      "end": 87228296,
+      "target_start": "0x532fe80",
+      "target_end": "0x532ff88",
+      "length": 264,
+      "source_offset": 96253,
+      "source_body_sha256": "fb7d1c8915b85edba83e3a5de18cd28e8b91a43c3d3f118adf66ca34fac706a1",
+      "target_body_sha256": "1a530f21784c5cf294330d0422985e1bb2b03272b01d40238a37f34c1cf59a12",
+      "baseline_raw_equal_bytes": 249,
+      "raw_equal_bytes": 257,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-display_name-timed-532ff90",
+      "label": "Action dispatch display_name-timed request wrapper (timed copy) at 0x532ff90",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87228304,
+      "end": 87228568,
+      "target_start": "0x532ff90",
+      "target_end": "0x5330098",
+      "length": 264,
+      "source_offset": 96517,
+      "source_body_sha256": "9a0ddddaec3b31063ae4695abd4e13bc66e63ee7e8765fcb4835eccccb931322",
+      "target_body_sha256": "9ebd75f736c8cd880ce794d7206b985a609b10599e50d786407a58e2f104e5cb",
+      "baseline_raw_equal_bytes": 250,
+      "raw_equal_bytes": 257,
+      "raw_equal_gain_bytes": 7,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-gated-sub_transfer-recording-5344c00",
+      "label": "Action dispatch sub_transfer gated (recording copy) at 0x5344c00",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87313408,
+      "end": 87313895,
+      "target_start": "0x5344c00",
+      "target_end": "0x5344de7",
+      "length": 487,
+      "source_offset": 96781,
+      "source_body_sha256": "5324b9fc089edd86a3e21a97f5bb52671eceb88a710d6dcb9d8732d00dbacb7d",
+      "target_body_sha256": "0d8e44fb01d97cccf935dc2ed24428b970745b044a121eef5009a15bd9c418c4",
+      "baseline_raw_equal_bytes": 444,
+      "raw_equal_bytes": 460,
+      "raw_equal_gain_bytes": 16,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 4,
+      "surviving_reloc_count": 7,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-router-copy-user_set_abstraction-recording-5344df0",
+      "label": "Action dispatch user_set_abstraction router copy (recording copy) at 0x5344df0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87313904,
+      "end": 87314312,
+      "target_start": "0x5344df0",
+      "target_end": "0x5344f88",
+      "length": 408,
+      "source_offset": 97268,
+      "source_body_sha256": "7df2fbb7fc73f55d7c2f7a8b823c8e685f4b1583f7fe72c83d41e0aee744c0b2",
+      "target_body_sha256": "0ec0fd01c487887dfd616c8397b656005b24a6d38cdb7132c9671dbaf1c8be7f",
+      "baseline_raw_equal_bytes": 402,
+      "raw_equal_bytes": 405,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-selection-liquidator-timed-5349b70",
+      "label": "Action dispatch liquidator-timed selection (timed copy) at 0x5349b70",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87333744,
+      "end": 87334011,
+      "target_start": "0x5349b70",
+      "target_end": "0x5349c7b",
+      "length": 267,
+      "source_offset": 97676,
+      "source_body_sha256": "3e442eb6e0bc754c9355c8b36149a73e1701dbb32997b1a9593cc0dee4de1a8f",
+      "target_body_sha256": "eed2fc7e842c91f7e6eb1b6d2e36660215cddfb5533ab4802560c3aae27eb658",
+      "baseline_raw_equal_bytes": 252,
+      "raw_equal_bytes": 260,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-name_spec_handler-5349c80",
+      "label": "Action dispatch name spec handler at 0x5349c80 (second timed router 0x55faa80)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87334016,
+      "end": 87334283,
+      "target_start": "0x5349c80",
+      "target_end": "0x5349d8b",
+      "length": 267,
+      "source_offset": 97943,
+      "source_body_sha256": "fa5b667e34bd99870632c1eba31c9fb971617cc95e144841d27310900a1b3c34",
+      "target_body_sha256": "7a52db98471f890a64e90a934a1c63d178b7a82b1aa0ad451698399e5c4a0ea9",
+      "baseline_raw_equal_bytes": 252,
+      "raw_equal_bytes": 260,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-dex-name-key-5349d90",
+      "label": "action-dispatch dex_name_key_7c0 dex-name key selector at 0x5349d90",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87334288,
+      "end": 87334579,
+      "target_start": "0x5349d90",
+      "target_end": "0x5349eb3",
+      "length": 291,
+      "source_offset": 98210,
+      "source_body_sha256": "5f6c919419a12111ad48d973ac02533fed8194b563f92586d6ed84f5d5794270",
+      "target_body_sha256": "be6d6966ac91651895c55e7fcc97d5b96c5dcf70d50ea5e5069c8e62ca065d1a",
+      "baseline_raw_equal_bytes": 279,
+      "raw_equal_bytes": 283,
+      "raw_equal_gain_bytes": 4,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-dex-name-key-5349ec0",
+      "label": "action-dispatch dex_name_key_1330 dex-name key selector at 0x5349ec0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87334592,
+      "end": 87334883,
+      "target_start": "0x5349ec0",
+      "target_end": "0x5349fe3",
+      "length": 291,
+      "source_offset": 98501,
+      "source_body_sha256": "75457a44299fa26b1bfd285e2e64ea436ef79b08919e5cc0cfc40b88c96f8ff1",
+      "target_body_sha256": "80331552b85377a72b17c41937406e19ea0c8ee2d64fa9dfcfd515c3f4985e66",
+      "baseline_raw_equal_bytes": 279,
+      "raw_equal_bytes": 283,
+      "raw_equal_gain_bytes": 4,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-gated-sub_spot_transfer-recording-534acf0",
+      "label": "Action dispatch sub_spot_transfer gated (recording copy) at 0x534acf0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87338224,
+      "end": 87338730,
+      "target_start": "0x534acf0",
+      "target_end": "0x534aeea",
+      "length": 506,
+      "source_offset": 98792,
+      "source_body_sha256": "f6a2c77132f45cbb6ce692030193e85597a4bd57f23b43de82f4bbc280aeec66",
+      "target_body_sha256": "89cc3ef123b09c7d08014d4c66e04eeb688570611816654727024b13f1d861ed",
+      "baseline_raw_equal_bytes": 463,
+      "raw_equal_bytes": 479,
+      "raw_equal_gain_bytes": 16,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 4,
+      "surviving_reloc_count": 7,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-gated-class_transfer-recording-534b280",
+      "label": "Action dispatch class_transfer gated (recording copy) at 0x534b280",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87339648,
+      "end": 87340035,
+      "target_start": "0x534b280",
+      "target_end": "0x534b403",
+      "length": 387,
+      "source_offset": 99298,
+      "source_body_sha256": "3fb40fa6888852453f60264769e1ee753614bf6af8ed3347e0a3e3d04eb793d3",
+      "target_body_sha256": "d72f42a9f37cbc6867c052ff9df5d6210d017d02212055c902c409f31b8aee8c",
+      "baseline_raw_equal_bytes": 364,
+      "raw_equal_bytes": 372,
+      "raw_equal_gain_bytes": 8,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 296,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-router-copy-system_approve_builder_fee-recording-534b490",
+      "label": "Action dispatch system_approve_builder_fee router copy (recording copy) at 0x534b490",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 87340176,
+      "end": 87340346,
+      "target_start": "0x534b490",
+      "target_end": "0x534b53a",
+      "length": 170,
+      "source_offset": 99685,
+      "source_body_sha256": "b5f9bdec29472705b3c2a58d1f3849d5cb92ad747a8108b19549bcf63c058a7c",
+      "target_body_sha256": "b5f9bdec29472705b3c2a58d1f3849d5cb92ad747a8108b19549bcf63c058a7c",
+      "baseline_raw_equal_bytes": 167,
+      "raw_equal_bytes": 170,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-token-token_keys-timed-5434c30",
+      "label": "Action dispatch token_keys token (timed copy) at 0x5434c30",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 88296496,
+      "end": 88296716,
+      "target_start": "0x5434c30",
+      "target_end": "0x5434d0c",
+      "length": 220,
+      "source_offset": 99855,
+      "source_body_sha256": "42276d37025e36b451773380c16c21d1367d98b88960ec325d359bd65bfbe9dd",
+      "target_body_sha256": "069d3cc9e7098e3397a59f512e1986027daeb380179d71f494713eb87adde037",
+      "baseline_raw_equal_bytes": 197,
+      "raw_equal_bytes": 204,
+      "raw_equal_gain_bytes": 7,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 90,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-recording-resolve-recording-55e9020",
+      "label": "Action dispatch resolve recording (recording copy) at 0x55e9020",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 90083360,
+      "end": 90084101,
+      "target_start": "0x55e9020",
+      "target_end": "0x55e9305",
+      "length": 741,
+      "source_offset": 100075,
+      "source_body_sha256": "55d62873fcffe6a5b6d39047bf3ad0bf62822687072212f7c4e7284292db8cf7",
+      "target_body_sha256": "b2985a2af7c12a12a36df0da516e2d2352bdfc8bb6b7c6d14011c724063f4098",
+      "baseline_raw_equal_bytes": 732,
+      "raw_equal_bytes": 738,
+      "raw_equal_gain_bytes": 6,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-timed-55f99b0",
+      "label": "Action dispatch timed router at 0x55f99b0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 90151344,
+      "end": 90155641,
+      "target_start": "0x55f99b0",
+      "target_end": "0x55faa79",
+      "length": 4297,
+      "source_offset": 100816,
+      "source_body_sha256": "459c157e02c299f9514e7b90460eea634c80d386d8f815b50219a04117073ca4",
+      "target_body_sha256": "bd6aabef676273f6fd227a1bc1f0dcd8954be9b0014d5df123ed4eeaa89e4a66",
+      "baseline_raw_equal_bytes": 3953,
+      "raw_equal_bytes": 4118,
+      "raw_equal_gain_bytes": 165,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 46,
+      "surviving_reloc_count": 50,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 550,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 704,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 789,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 891,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 981,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1068,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1186,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1349,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1403,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1431,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1575,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1583,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1658,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1703,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1793,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1931,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1976,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2021,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2066,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2092,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2408,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2477,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2522,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2567,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2612,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2685,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2730,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2848,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2876,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2904,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2932,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3005,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3050,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3445,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3541,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3597,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3652,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3983,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4118,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4163,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4279,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-name_request-recording-560a170",
+      "label": "Action dispatch name_request request wrapper (recording copy) at 0x560a170",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 90218864,
+      "end": 90219353,
+      "target_start": "0x560a170",
+      "target_end": "0x560a359",
+      "length": 489,
+      "source_offset": 105113,
+      "source_body_sha256": "ee68954f2c7f3644aa3a98aa2df4eb267c7562fee7e1c0c2f6f81151a2edc6fb",
+      "target_body_sha256": "dde6901d1eed7cddc3e87705f6c3540b90355a452b545599a2a3727943a2aa66",
+      "baseline_raw_equal_bytes": 484,
+      "raw_equal_bytes": 487,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-name_request-timed-560a360",
+      "label": "Action dispatch name_request request wrapper (timed copy) at 0x560a360",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 90219360,
+      "end": 90219849,
+      "target_start": "0x560a360",
+      "target_end": "0x560a549",
+      "length": 489,
+      "source_offset": 105602,
+      "source_body_sha256": "3fd26d66661422780744619d380d2b4b9cea48df1b03e4f5e579f58591927407",
+      "target_body_sha256": "f5c51d0af6d079424b83ca7302268e8af0fc1d81c3ebb92cc6bfa250d35c7e2c",
+      "baseline_raw_equal_bytes": 484,
+      "raw_equal_bytes": 487,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-router-copy-l1_vote-timed-5862560",
+      "label": "Action dispatch l1_vote router copy (timed copy) at 0x5862560",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 92677472,
+      "end": 92677998,
+      "target_start": "0x5862560",
+      "target_end": "0x586276e",
+      "length": 526,
+      "source_offset": 106091,
+      "source_body_sha256": "7c4f71de8ddb769f816ef18f5e9b01586307b7c793f955186784de049bc1b7d0",
+      "target_body_sha256": "b77a518686812fae76b02e3da98a9692354f4328f46ccac216aebc2f56c40bf4",
+      "baseline_raw_equal_bytes": 516,
+      "raw_equal_bytes": 523,
+      "raw_equal_gain_bytes": 7,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-recording-l1_vote-recording-5862770",
+      "label": "Action dispatch l1_vote recording (recording copy) at 0x5862770",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 92678000,
+      "end": 92678526,
+      "target_start": "0x5862770",
+      "target_end": "0x586297e",
+      "length": 526,
+      "source_offset": 106617,
+      "source_body_sha256": "fe1386acef60bcabb723d77953677ab078a929617cb82fbddaac635c7a659508",
+      "target_body_sha256": "58da65759e44e6aa6194a81d6bd4c51b269debd769f6527265d4b469df131f49",
+      "baseline_raw_equal_bytes": 516,
+      "raw_equal_bytes": 523,
+      "raw_equal_gain_bytes": 7,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-token_keys-58693a0",
+      "label": "Action dispatch token-key arm at 0x58693a0 (bounds check, then BTreeSet of Token key)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 92705696,
+      "end": 92705779,
+      "target_start": "0x58693a0",
+      "target_end": "0x58693f3",
+      "length": 83,
+      "source_offset": 107143,
+      "source_body_sha256": "835449a129f21f04da594dd6b58f62c4cfe8b2eb26accdf2e3457a74074b91c8",
+      "target_body_sha256": "835449a129f21f04da594dd6b58f62c4cfe8b2eb26accdf2e3457a74074b91c8",
+      "baseline_raw_equal_bytes": 79,
+      "raw_equal_bytes": 83,
+      "raw_equal_gain_bytes": 4,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-action-dispatch-router-copy-abci_vote-timed-5869400",
+      "label": "Action dispatch abci_vote router copy (timed copy) at 0x5869400",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 92705792,
+      "end": 92706318,
+      "target_start": "0x5869400",
+      "target_end": "0x586960e",
+      "length": 526,
+      "source_offset": 107226,
+      "source_body_sha256": "64d09ee7a54f15ad27716fbc3af9d1cc37117b24a85db3db09b06c1d2d04cee6",
+      "target_body_sha256": "768ae89f0e240be6bb9a05368e3af1564fa111b72990847fa21b528b29219e21",
+      "baseline_raw_equal_bytes": 516,
+      "raw_equal_bytes": 523,
+      "raw_equal_gain_bytes": 7,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-recording-abci_vote-recording-5869610",
+      "label": "Action dispatch abci_vote recording (recording copy) at 0x5869610",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 92706320,
+      "end": 92706846,
+      "target_start": "0x5869610",
+      "target_end": "0x586981e",
+      "length": 526,
+      "source_offset": 107752,
+      "source_body_sha256": "151ec41399b7f8fba5cd3bcd3f0a56d9987619abd22e1ac96ba4bce5e8a86427",
+      "target_body_sha256": "738871e21435f3bd4e39f871a0f9bb3a05d43345345f083793a20ed930d8827e",
+      "baseline_raw_equal_bytes": 516,
+      "raw_equal_bytes": 523,
+      "raw_equal_gain_bytes": 7,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-asset_keys-58c08c0",
+      "label": "Action dispatch SystemSendAsset key selector twin at 0x58c08c0 (same body as 0x285c210)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 93063360,
+      "end": 93063585,
+      "target_start": "0x58c08c0",
+      "target_end": "0x58c09a1",
+      "length": 225,
+      "source_offset": 108278,
+      "source_body_sha256": "29c2e60353087c79fe22e5ef3e0b97dd12ae9f171255c43f0613173afe51094f",
+      "target_body_sha256": "7a61cc9057c45b194b988de5f1abf9d6db9d50c303dd6f7579b411a036734327",
+      "baseline_raw_equal_bytes": 213,
+      "raw_equal_bytes": 217,
+      "raw_equal_gain_bytes": 4,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-recording-asset_keys-recording-58c09b0",
+      "label": "Action dispatch asset_keys recording (recording copy) at 0x58c09b0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 93063600,
+      "end": 93063825,
+      "target_start": "0x58c09b0",
+      "target_end": "0x58c0a91",
+      "length": 225,
+      "source_offset": 108503,
+      "source_body_sha256": "ab3ec10ef2190dd44475129669255cdc5644330485c0f1a8a9e9eae816f3ad8c",
+      "target_body_sha256": "29715448bdd5cc057238f3cf18e1dfd2c5ff72c7b44e364946241f4d95b38128",
+      "baseline_raw_equal_bytes": 213,
+      "raw_equal_bytes": 217,
+      "raw_equal_gain_bytes": 4,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-router-copy-approve_builder_fee-recording-58c12e0",
+      "label": "Action dispatch approve_builder_fee router copy (recording copy) at 0x58c12e0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 93065952,
+      "end": 93066256,
+      "target_start": "0x58c12e0",
+      "target_end": "0x58c1410",
+      "length": 304,
+      "source_offset": 108728,
+      "source_body_sha256": "0e719fda0d02f73923c99fdae491e5d9ffc4b05bd6d44c69ed2f6fb3653c04a6",
+      "target_body_sha256": "c69179dfa01b6cdba4c6508dca04d55af1258ea3c2dd36b43281bdae5a789055",
+      "baseline_raw_equal_bytes": 297,
+      "raw_equal_bytes": 301,
+      "raw_equal_gain_bytes": 4,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-router-copy-user_dex_abstraction-recording-58c1c80",
+      "label": "Action dispatch user_dex_abstraction router copy (recording copy) at 0x58c1c80",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 93068416,
+      "end": 93068831,
+      "target_start": "0x58c1c80",
+      "target_end": "0x58c1e1f",
+      "length": 415,
+      "source_offset": 109032,
+      "source_body_sha256": "11dfb6dc3f0eb00f449fc4c6f72f798f7f9bc53fef737115fd19268afde52276",
+      "target_body_sha256": "24db8721f7028a7a667648e8b0aeb6c341b2bf780ff50495062484922252d9bb",
+      "baseline_raw_equal_bytes": 407,
+      "raw_equal_bytes": 411,
+      "raw_equal_gain_bytes": 4,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-router-copy-user_portfolio_margin-recording-58c1fc0",
+      "label": "Action dispatch user_portfolio_margin router copy (recording copy) at 0x58c1fc0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 93069248,
+      "end": 93069662,
+      "target_start": "0x58c1fc0",
+      "target_end": "0x58c215e",
+      "length": 414,
+      "source_offset": 109447,
+      "source_body_sha256": "66aaaecf72573b54dc419077d0f04c7baea4c83fccce2bd7e4804758a63d7092",
+      "target_body_sha256": "3e3d19c787a59e9124c5d13603bb31d2531811b1d7165433eec0a64b9a41b279",
+      "baseline_raw_equal_bytes": 406,
+      "raw_equal_bytes": 410,
+      "raw_equal_gain_bytes": 4,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-sign_validators-timed-58c2cc0",
+      "label": "Action dispatch sign_validators-timed request wrapper (timed copy) at 0x58c2cc0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 93072576,
+      "end": 93072897,
+      "target_start": "0x58c2cc0",
+      "target_end": "0x58c2e01",
+      "length": 321,
+      "source_offset": 109861,
+      "source_body_sha256": "bde46f0f206bb2565b6c308a8e4c01e7c49dc7a7dc39d3cd13262ea52accfa17",
+      "target_body_sha256": "fdd7237e913938650b7df4bf8d3d497aeb7d895f9b61cc2307c5bd87c1286bdd",
+      "baseline_raw_equal_bytes": 308,
+      "raw_equal_bytes": 311,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-recording-sign_validators-recording-58c2e10",
+      "label": "Action dispatch sign_validators recording (recording copy) at 0x58c2e10",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 93072912,
+      "end": 93073233,
+      "target_start": "0x58c2e10",
+      "target_end": "0x58c2f51",
+      "length": 321,
+      "source_offset": 110182,
+      "source_body_sha256": "6ba0f79bd7e1a66ec02948ada314510f8a3c5916bfeba855e16b314febea0805",
+      "target_body_sha256": "b59384d36c9898f35fb244d984246a29224a646e7a4658516412c47cd7bfc07d",
+      "baseline_raw_equal_bytes": 308,
+      "raw_equal_bytes": 311,
+      "raw_equal_gain_bytes": 3,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 1,
+      "surviving_reloc_count": 3,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-spec_clone_handler-58c39e0",
+      "label": "Action dispatch spec clone handler at 0x58c39e0 (second timed router 0x55faa80)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 93075936,
+      "end": 93076170,
+      "target_start": "0x58c39e0",
+      "target_end": "0x58c3aca",
+      "length": 234,
+      "source_offset": 110503,
+      "source_body_sha256": "c5b1663a0a681c04ef68149b3a78476ba1f90499ee4fc63cb5927149ef3f2a49",
+      "target_body_sha256": "69b537a43f0d0506b79b26c370b619709e163b2fd6ae9368c8e03685b5368e7a",
+      "baseline_raw_equal_bytes": 221,
+      "raw_equal_bytes": 231,
+      "raw_equal_gain_bytes": 10,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 3,
+      "surviving_reloc_count": 1,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-request-wrapper-finalized-timed-58c3ad0",
+      "label": "Action dispatch finalized request wrapper (timed copy) at 0x58c3ad0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 93076176,
+      "end": 93076410,
+      "target_start": "0x58c3ad0",
+      "target_end": "0x58c3bba",
+      "length": 234,
+      "source_offset": 110737,
+      "source_body_sha256": "77f9e8b5fecc448f6245497b4c256983820e86eada05753b1a3281e5885f8c03",
+      "target_body_sha256": "463bb5ac1462348cd9f21c441b095d139a735d9b9611e01f6d04e21810ee76f5",
+      "baseline_raw_equal_bytes": 221,
+      "raw_equal_bytes": 227,
+      "raw_equal_gain_bytes": 6,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 2,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-gated-usd_send-recording-59d7d80",
+      "label": "Action dispatch usd_send gated (recording copy) at 0x59d7d80",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 94207360,
+      "end": 94207857,
+      "target_start": "0x59d7d80",
+      "target_end": "0x59d7f71",
+      "length": 497,
+      "source_offset": 110971,
+      "source_body_sha256": "7da50e83f47c569443407db4a1aa866b94c89237c8c913bc044a90cbff8d4cf7",
+      "target_body_sha256": "61230abdc8b871d698d84a666f3e939d545d93eafb9bb7afc52f732153ed8464",
+      "baseline_raw_equal_bytes": 465,
+      "raw_equal_bytes": 481,
+      "raw_equal_gain_bytes": 16,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 5,
+      "surviving_reloc_count": 5,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 286,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-token-token_keys-recording-59d9710",
+      "label": "Action dispatch token_keys token (recording copy) at 0x59d9710",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 94213904,
+      "end": 94214124,
+      "target_start": "0x59d9710",
+      "target_end": "0x59d97ec",
+      "length": 220,
+      "source_offset": 111468,
+      "source_body_sha256": "4af24e871325ddb89bcdf2fc2f498753b205221bbda5442686868da18b0819d9",
+      "target_body_sha256": "b665454fc8a697eba71a96c5dc5c97b52de276a26d270f2ec68718463cca2bcd",
+      "baseline_raw_equal_bytes": 198,
+      "raw_equal_bytes": 204,
+      "raw_equal_gain_bytes": 6,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 4,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 90,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-gated-send_asset-recording-59d97f0",
+      "label": "Action dispatch send_asset gated (recording copy) at 0x59d97f0",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 94214128,
+      "end": 94214600,
+      "target_start": "0x59d97f0",
+      "target_end": "0x59d99c8",
+      "length": 472,
+      "source_offset": 111688,
+      "source_body_sha256": "71cec318a8baad0bb862cf84da71d27086f0409ad072fa9c0f458f379380e326",
+      "target_body_sha256": "5697ee614c18a7cd1f36faa108e83bbe9a75d35dcfa073b71492b640e4882c13",
+      "baseline_raw_equal_bytes": 449,
+      "raw_equal_bytes": 456,
+      "raw_equal_gain_bytes": 7,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 2,
+      "surviving_reloc_count": 5,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 137,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 364,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-venue_name_handler-59f6fa0",
+      "label": "Action dispatch venue name handler at 0x59f6fa0 (timed 0x55f99b0 router)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 94334880,
+      "end": 94335346,
+      "target_start": "0x59f6fa0",
+      "target_end": "0x59f7172",
+      "length": 466,
+      "source_offset": 112160,
+      "source_body_sha256": "86fcb9345e6f677d5dac83b40f88f47d4ac0d319d56f4e7ea591eafe5476d7aa",
+      "target_body_sha256": "3041c06c224ab5b9ac0b042f0f12464701308ada82c0fbbd696b87f15a0640af",
+      "baseline_raw_equal_bytes": 418,
+      "raw_equal_bytes": 436,
+      "raw_equal_gain_bytes": 18,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 6,
+      "surviving_reloc_count": 8,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 207,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-action-dispatch-venue_name_handler-59f7180",
+      "label": "Action dispatch venue name handler at 0x59f7180 (timed 0x55faa80 router)",
+      "shard": "",
+      "component": "action-dispatch",
+      "start": 94335360,
+      "end": 94335826,
+      "target_start": "0x59f7180",
+      "target_end": "0x59f7352",
+      "length": 466,
+      "source_offset": 112626,
+      "source_body_sha256": "0f4f984c4d493e4d244163db62bd1c5f07e0c59969432fa2a8e68ed79a0c5c82",
+      "target_body_sha256": "e6aaa00034414c5a7477acad2dc15a37aaf3173b5c79385e559ae2910dd5e482",
+      "baseline_raw_equal_bytes": 418,
+      "raw_equal_bytes": 436,
+      "raw_equal_gain_bytes": 18,
+      "non_reloc_diff_bytes": 0,
+      "placed_reloc_count": 6,
+      "surviving_reloc_count": 8,
+      "is_raw_equal": false,
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 207,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

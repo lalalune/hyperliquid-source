@@ -6,8 +6,8 @@
 //!   (`+0x50`, `+0x58`, stride `0x510`) and the spot clearinghouse (`+0x40`, `+0x48`), saturating
 //!   at `u64::MAX` with overflow reports to `0x64e4ea8` (`0x6492e68` / `0x6483fe0`).
 //!   Lane identity is pinned by the native trace: the DEX loop loads `+0x50` into the first sum (`0x2a8aedc`) and `+0x58` into the second (`0x2a8aee0`); the first-sum spot add (`0x2a8afec`) carries to `0x2a8b048`, which loads Location `0x6492e68` (`l1/src/scaled_vlm.rs:16:21`), and the second-sum spot add (`0x2a8aff4`) carries to `0x2a8b06d`, loading `0x6483fe0` (`l1/src/raw_vlm.rs:17:21`). See `research/work-items/RE-010-schedule-cancel-core-115/source-locations.tsv` (`base_first_overflow` / `base_second_overflow`) and `branches.tsv` (`jb 0x2a8afef` to `0x2a8b048`, `jb 0x2a8aff7` to `0x2a8b06d`).
-//! - `0x56195a0` (672B FDE): same cross-DEX + spot fold plus saturating add of an extra `raw_vlm`.
-//! - `0x543dc50` (1200B FDE): folds `raw_vlm` across a slice of user records (stride `0x40`,
+//! - `0x56195a0` (663B FDE): same cross-DEX + spot fold plus saturating add of a scaled seed.
+//! - `0x543dc50` (1188B FDE): folds `scaled_vlm` across a slice of user records (stride `0x40`,
 //!   user address at `+0x18..+0x2c`), saturating at `u64::MAX`.
 //! - `0x5495210` / `0x5495680` (`fees-open-order-threshold-115`): open order cap is
 //!   `1000 + min(scaled_vlm / 500_000_000, 4000)` or flat `10_000` for 8 `.rodata` addresses.
@@ -123,6 +123,13 @@ pub struct UserVolumeTotals {
     pub scaled: ScaledVlm,
 }
 
+impl UserVolumeTotals {
+    fn accumulate(&mut self, row: Self, sink: &mut impl OverflowSink) {
+        self.scaled = self.scaled.sat_add(row.scaled, sink);
+        self.raw = self.raw.sat_add(row.raw, sink);
+    }
+}
+
 /// Fold a user's volume across all perp DEX clearinghouses plus the spot clearinghouse,
 /// matching `#115` `0x2a8b0a0` (`raw_vlm.rs:17` + `scaled_vlm.rs:16`).
 pub fn fold_user_volumes(
@@ -130,31 +137,29 @@ pub fn fold_user_volumes(
     spot_volume: UserVolumeTotals,
     sink: &mut impl OverflowSink,
 ) -> UserVolumeTotals {
-    let mut raw = RawVlm::ZERO;
-    let mut scaled = ScaledVlm::ZERO;
-    for entry in perp_dex_volumes {
-        raw = raw.sat_add(entry.raw, sink);
-        scaled = scaled.sat_add(entry.scaled, sink);
+    let mut total = UserVolumeTotals::default();
+    for &entry in perp_dex_volumes {
+        total.accumulate(entry, sink);
     }
-    raw = raw.sat_add(spot_volume.raw, sink);
-    scaled = scaled.sat_add(spot_volume.scaled, sink);
-    UserVolumeTotals { raw, scaled }
+    total.accumulate(spot_volume, sink);
+    total
 }
 
-/// Fold `raw_vlm` across a batch of users (each with its perp DEX + spot volume entries),
+/// Fold `scaled_vlm` across a batch of users (each with its perp DEX + spot volume entries).
+/// Raw carries still report even though only the scaled sum enters RAX,
 /// matching `#115` `0x543dc50` / `0x56195a0`.
-pub fn fold_users_raw_volume<'a, I>(
-    initial: RawVlm,
+pub fn fold_users_scaled_volume<'a, I>(
+    initial: ScaledVlm,
     users: I,
     sink: &mut impl OverflowSink,
-) -> RawVlm
+) -> ScaledVlm
 where
     I: IntoIterator<Item = (&'a [UserVolumeTotals], UserVolumeTotals)>,
 {
     let mut total = initial;
     for (perps, spot) in users {
         let user_totals = fold_user_volumes(perps, spot, sink);
-        total = total.sat_add(user_totals.raw, sink);
+        total = total.sat_add(user_totals.scaled, sink);
     }
     total
 }
@@ -252,3 +257,227 @@ pub fn check_open_order_cap(
         OpenOrderDecision::Reject
     }
 }
+
+/// Resolved descriptor for #115 0x5ab7f60 and 0x5ab80d0. The leading
+/// tag/address come from +0x30/+0x31. Null or exhausted ranges are empty.
+/// Callers supply valid records, without exposing native pointers to Rust.
+pub struct VolumeSegments<'a> {
+    pub leading_tag: u8,
+    pub leading: UserAddress,
+    pub range_tag: u64,
+    pub first: &'a [[u8; 64]],
+    pub middle: &'a [[u8; 64]],
+    pub last: &'a [[u8; 64]],
+}
+
+/// Preserve lookup order and multiplicity, including after a carry.
+/// The resolver supplies the per-DEX rows and spot row for each key.
+pub fn fold_volume_segments<'a>(
+    initial: ScaledVlm,
+    segments: &VolumeSegments<'_>,
+    mut resolve: impl FnMut(UserAddress) -> (&'a [UserVolumeTotals], UserVolumeTotals),
+    sink: &mut impl OverflowSink,
+) -> ScaledVlm {
+    fold_users_scaled_volume(initial, segments.keys().map(&mut resolve), sink)
+}
+
+impl VolumeSegments<'_> {
+    fn keys(&self) -> impl Iterator<Item = UserAddress> {
+        let leading = (self.leading_tag == 1).then_some(self.leading);
+        let ranges = self.range_tag != 2;
+        let first = if ranges { self.first } else { &[] };
+        let middle = if self.range_tag as u32 == 1 { self.middle } else { &[] };
+        let last = if ranges { self.last } else { &[] };
+        leading.into_iter().chain(
+            first.iter().chain(middle).chain(last)
+                .map(|row| row[24..44].try_into().unwrap()),
+        )
+    }
+
+    /// #115 0x5ab7f60 threads the scaled result through every lookup.
+    /// The middle loop inlines the perp probe but shares the same maps.
+    /// Raw totals reset per key, including repeated keys across ranges.
+    pub fn fold_maps(
+        &self,
+        initial: ScaledVlm,
+        perps: &[VolumeMap<'_, 152>],
+        spot: &VolumeMap<'_, 112>,
+        sink: &mut impl OverflowSink,
+    ) -> ScaledVlm {
+        self.keys().fold(initial, |sum, key| {
+            fold_user_maps(sum, &key, perps, spot, sink)
+        })
+    }
+}
+
+/// Selects the index provider for multi-row volume tables.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VolumeTable {
+    Perp(usize),
+    Spot,
+}
+
+fn lookup_row<'a, const N: usize>(
+    rows: &'a [[u8; N]],
+    key: &UserAddress,
+    key_offset: usize,
+    lookup_index: impl FnOnce() -> Option<usize>,
+) -> Option<&'a [u8; N]> {
+    match rows {
+        [] => None,
+        [only] => (&only[key_offset..key_offset + key.len()] == key).then_some(only),
+        _ => lookup_index().map(|index| &rows[index]),
+    }
+}
+
+fn lookup_volume<const N: usize>(
+    rows: &[[u8; N]],
+    key: &UserAddress,
+    key_offset: usize,
+    scaled_offset: usize,
+    lookup_index: impl FnOnce() -> Option<usize>,
+) -> Option<UserVolumeTotals> {
+    let row = lookup_row(rows, key, key_offset, lookup_index)?;
+    Some(volume_lanes(row, scaled_offset))
+}
+
+fn volume_lanes(row: &[u8], scaled_offset: usize) -> UserVolumeTotals {
+    let word = |offset| u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap());
+    UserVolumeTotals {
+        scaled: ScaledVlm(word(scaled_offset)),
+        raw: RawVlm(word(scaled_offset + 8)),
+    }
+}
+
+/// #115 0x561dba0 with resolved table storage and initialized miss values.
+/// The index callback represents the hash/probe helpers, invoked only for
+/// tables with at least two rows. A missing bucket selects the fallback.
+///
+/// # Panics
+/// An out-of-range bucket index takes the bounds failure path, not a miss.
+pub fn fold_indexed_user_volume(
+    initial: ScaledVlm,
+    key: &UserAddress,
+    perps: &[&[[u8; 0x98]]],
+    spot: &[[u8; 0x70]],
+    (perp_default, spot_default): (UserVolumeTotals, UserVolumeTotals),
+    mut lookup_index: impl FnMut(VolumeTable, &UserAddress) -> Option<usize>,
+    sink: &mut impl OverflowSink,
+) -> ScaledVlm {
+    let mut total = UserVolumeTotals::default();
+    for (dex, rows) in perps.iter().enumerate() {
+        let entry = lookup_volume(rows, key, 0x80, 0x50, || {
+            lookup_index(VolumeTable::Perp(dex), key)
+        });
+        total.accumulate(entry.unwrap_or(perp_default), sink);
+    }
+    let entry = lookup_volume(spot, key, 0x58, 0x40, || {
+        lookup_index(VolumeTable::Spot, key)
+    });
+    total.accumulate(entry.unwrap_or(spot_default), sink);
+    initial.sat_add(total.scaled, sink)
+}
+
+/// #115 table storage in logical bucket order. Bucket i is the qword
+/// i+1 words before the first control byte. Include the control tail so
+/// an unaligned 16-byte load at the final bucket remains valid.
+pub struct VolumeIndex<'a> {
+    pub controls: &'a [u8],
+    pub buckets: &'a [usize],
+}
+
+impl VolumeIndex<'_> {
+    /// Probe multi-row tables at 0x3ee6740, 0x3ee69c0 and 0x3ee6c20.
+    /// Supply the hash returned by 0x4717440 for this table and user.
+    ///
+    /// # Panics
+    /// Invalid storage, a candidate outside the rows, or a complete
+    /// unsuccessful cycle without an empty marker indicates corrupt input.
+    pub fn probe<const N: usize>(
+        &self,
+        hash: u64,
+        key: &UserAddress,
+        rows: &[[u8; N]],
+    ) -> Option<usize> {
+        probe_rows(hash, key, rows, self.controls, self.buckets.len(), |i| {
+            self.buckets[i]
+        })
+    }
+}
+
+fn probe_rows<const N: usize>(
+    hash: u64,
+    key: &UserAddress,
+    rows: &[[u8; N]],
+    controls: &[u8],
+    count: usize,
+    bucket: impl Fn(usize) -> usize,
+) -> Option<usize> {
+    assert!(matches!(N, 0x98 | 0x70 | 0x38));
+    assert!(count.is_power_of_two());
+    let mask = count - 1;
+    let tag = (hash >> 57) as u8;
+    let mut start = hash as usize & mask;
+    for step in 1..=count.div_ceil(16) {
+        let group = &controls[start..start + 16];
+        for (lane, &byte) in group.iter().enumerate() {
+            if byte == tag {
+                let index = bucket((start + lane) & mask);
+                if &rows[index][N - 24..N - 4] == key {
+                    return Some(index);
+                }
+            }
+        }
+        if group.contains(&0xff) {
+            return None;
+        }
+        start = (start + step * 16) & mask;
+    }
+    panic!("volume probe exhausted all groups")
+}
+
+/// Table at state +0x3c58 in the #115 tag-four path.
+pub struct VolumeBatches<'a> {
+    pub rows: &'a [[u8; 56]],
+    pub index: VolumeIndex<'a>,
+}
+
+impl VolumeBatches<'_> {
+    /// Resolve the middle input to check_tag_four_volume_gate. Hash only
+    /// for multiple rows. Missing and zero-length batches leave the leading
+    /// sum intact without consulting batch storage (0x543e111..0x543e12c).
+    ///
+    /// The storage resolver maps a native address token to a valid backing
+    /// slice. Truncated fixtures or corrupt candidate indices panic.
+    pub fn middle<'a>(
+        &self,
+        key: &UserAddress,
+        hash: impl FnOnce(&UserAddress) -> u64,
+        storage: impl FnOnce(u64) -> &'a [[u8; 64]],
+    ) -> &'a [[u8; 64]] {
+        let row = lookup_row(self.rows, key, 32, || self.index.probe(hash(key), key, self.rows));
+        batch_storage(row, storage)
+    }
+}
+
+fn batch_storage<'a>(
+    row: Option<&[u8; 56]>,
+    storage: impl FnOnce(u64) -> &'a [[u8; 64]],
+) -> &'a [[u8; 64]] {
+    let Some(row) = row else {
+        return &[];
+    };
+    let count = u64::from_le_bytes(row[16..24].try_into().unwrap());
+    if count == 0 {
+        return &[];
+    }
+    let address = u64::from_le_bytes(row[8..16].try_into().unwrap());
+    &storage(address)[..count as usize]
+}
+
+mod table_hash;
+pub use table_hash::VolumeHash;
+
+mod table_fold;
+pub use table_fold::{SpotQuote, VolumeMap, fold_volume_maps, fold_user_maps};
+pub mod defaults;

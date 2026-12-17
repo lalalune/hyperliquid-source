@@ -1,0 +1,21 @@
+running 2 tests
+test refused_amounts_saturate_by_user_and_flag_without_changing_stake ... ok
+test reward_crosses_minimum_but_cannot_reverse_a_runtime_block ... FAILED
+
+failures:
+
+---- reward_crosses_minimum_but_cannot_reverse_a_runtime_block stdout ----
+
+thread 'reward_crosses_minimum_but_cannot_reverse_a_runtime_block' (270355) panicked at tests/reward_delegation.rs:64:9:
+assertion `left == right` failed
+  left: false
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    reward_crosses_minimum_but_cannot_reverse_a_runtime_block
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test reward_delegation`

@@ -89,3 +89,25 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
 0x5c3ee30 454 454 (377, 'raw equal, all byte changes rejected')
 0x262da70 20 20 (16, 'raw equal, all byte changes rejected')
 0x26ae850 56 56 (44, 'raw equal, all byte changes rejected')
+
+Rerun on main 2c4ddb9eb8 plus the verifier change, /home/user/w6, Rust 1.95.0
+Native archives: prebuilt librocksdb-sys 0.11.0+8.1.1 out dir (ROCKSDB_STATIC=1 SNAPPY_STATIC=1)
+cargo metadata --offline --locked before the lock refresh: cannot update the lock file
+  (node115-latency-ema-projection gained node115-checkpoint-clock-text and vendored zmij 1.0.23 in 41190e80a0)
+cargo +1.95.0 build --offline --locked --release: archive-admission ok, archive-errors ok
+6 stored decode failures checked, including unread suffixes
+previous verify_stored.py: ValueError: repeat alternate build comparison (isolated encoder 430 B, recorded 12 B)
+isolated encoder by codegen units at w6: 16 (default) 430 B; 32, 64, 256 12 B; 1 430 B; incremental 5 B
+  32, 64 and 256 units: ValueError: callback (decoder Display callback in another object)
+isolated encoder, 16 units: 430 B at 9 checkout paths, also with the 224d1a3020 sources
+430-B isolated encoder equals the native encoder: sha256 7b629dbf86b98f5249bb18bd18572c8a08d5fd75c7543c5f958cd38f3d950e9d, 15 equal relocation fields
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x26985d0 398 398 (342, 'raw equal, all byte changes rejected')
+0x26e2a80 430 430 (370, 'raw equal, all byte changes rejected')
+0x5c3ee30 454 454 (377, 'raw equal, all byte changes rejected')
+0x262da70 20 20 (16, 'raw equal, all byte changes rejected')
+0x26ae850 56 56 (44, 'raw equal, all byte changes rejected')
+second checkout work/d6/sae-head, own probe build: same five lines; records.json and rebuilt.hex unchanged
+controls: one flipped bit in the isolated encoder rejected (repeat alternate build comparison);
+  same_export rejects a digest change and a name change, accepts symbol-hash and anon-label changes
+pinned-block-value/check.sh (first step of check.sh) still stops on this box at its slice link: cannot find -llz4

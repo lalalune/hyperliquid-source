@@ -1,0 +1,74 @@
+s/if !no_lockup {/if no_lockup { entry.locked_until = now; } else {/
+   Compiling node115-staking-weight-comparison v0.1.0 (./src/node115-staking-weight-comparison)
+   Compiling node115-link-staking-state v0.1.0 (./src/node115-link-staking-state)
+   Compiling node115-staking-projection v0.1.0 (./src/node115-staking-projection)
+   Compiling node115-validator-snapshot-publication v0.1.0 (./src/node115-validator-snapshot-publication)
+   Compiling node115-vote-choice-weight v0.1.0 (./src/node115-vote-choice-weight)
+   Compiling node115-validator-unregister v0.1.0 (./src/node115-validator-unregister)
+   Compiling node115-staking-error-text v0.1.0 (./src/node115-staking-error-text)
+   Compiling node115-governance-vote-state v0.1.0 (./src/node115-governance-vote-state)
+   Compiling node115-validator-epoch-ring v0.1.0 (./src/node115-validator-epoch-ring)
+   Compiling node115-governance-codec v0.1.0 (./src/node115-governance-codec)
+   Compiling node115-staking v0.1.0 (./work/reward-lock/mutant)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.65s
+     Running tests/reward_delegation.rs (work/reward-lock/control/debug/deps/reward_delegation-80d5b13037c8dff3)
+
+running 3 tests
+test one_reward_batch_keeps_the_old_lock_and_allows_immediate_exit_on_a_new_row ... FAILED
+test refused_amounts_saturate_by_user_and_flag_without_changing_stake ... ok
+test reward_crosses_minimum_but_cannot_reverse_a_runtime_block ... ok
+
+failures:
+
+---- one_reward_batch_keeps_the_old_lock_and_allows_immediate_exit_on_a_new_row stdout ----
+
+thread 'one_reward_batch_keeps_the_old_lock_and_allows_immediate_exit_on_a_new_row' (154388) panicked at tests/reward_delegation.rs:175:5:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(LockupActive { locked_until: JailingTime { major: 719164, seconds: 220, nanos: 8 } })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    one_reward_batch_keeps_the_old_lock_and_allows_immediate_exit_on_a_new_row
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test reward_delegation`
+exit 101
+s/let locked_until = if no_lockup {/let locked_until = if false {/
+   Compiling node115-staking v0.1.0 (./work/reward-lock/mutant)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests/reward_delegation.rs (work/reward-lock/control/debug/deps/reward_delegation-80d5b13037c8dff3)
+
+running 3 tests
+test one_reward_batch_keeps_the_old_lock_and_allows_immediate_exit_on_a_new_row ... FAILED
+test refused_amounts_saturate_by_user_and_flag_without_changing_stake ... ok
+test reward_crosses_minimum_but_cannot_reverse_a_runtime_block ... FAILED
+
+failures:
+
+---- one_reward_batch_keeps_the_old_lock_and_allows_immediate_exit_on_a_new_row stdout ----
+
+thread 'one_reward_batch_keeps_the_old_lock_and_allows_immediate_exit_on_a_new_row' (154685) panicked at tests/reward_delegation.rs:170:5:
+assertion `left == right` failed
+  left: JailingTime { major: 719164, seconds: 340, nanos: 7 }
+ right: JailingTime { major: 719164, seconds: 220, nanos: 7 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- reward_crosses_minimum_but_cannot_reverse_a_runtime_block stdout ----
+
+thread 'reward_crosses_minimum_but_cannot_reverse_a_runtime_block' (154687) panicked at tests/reward_delegation.rs:67:5:
+assertion `left == right` failed
+  left: JailingTime { major: 719164, seconds: 220, nanos: 0 }
+ right: JailingTime { major: 719164, seconds: 100, nanos: 0 }
+
+
+failures:
+    one_reward_batch_keeps_the_old_lock_and_allows_immediate_exit_on_a_new_row
+    reward_crosses_minimum_but_cannot_reverse_a_runtime_block
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test reward_delegation`
+exit 101

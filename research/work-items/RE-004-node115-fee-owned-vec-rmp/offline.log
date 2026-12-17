@@ -1,0 +1,47 @@
+$ python3 verify.py
+#115 callee do_reserve_and_handle 0x5963a10 142 B
+#115 callee serialize_newtype_struct 0x52f6ef0 772 B
+#115 callee write_uint 0x57cfd20 901 B
+node115-fees-maker-fraction-tier-owned-rmp-5495e50 0x5495e50 {'bytes': 787, 'raw_equal_bytes': 756, 'relocation_qualified': True} 10 relocations bound, 787 one-bit corruptions rejected
+  twin 0x36a3440 raw-equal 756 of 787 callees canonical->twin 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x2764870 raw-equal 747 of 787 callees canonical->twin 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+node115-fees-vip-fees-owned-rmp-54961f0 0x54961f0 {'bytes': 836, 'raw_equal_bytes': 790, 'relocation_qualified': True} 14 relocations bound, 836 one-bit corruptions rejected
+  twin 0x36a38a0 raw-equal 790 of 836 callees canonical->twin 0x52f6ef0 772 B -> 0x41a6090 708 B, 0x57cfd20 901 B -> 0x3d51450 901 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x2764c10 raw-equal 781 of 836 callees canonical->twin 0x52f6ef0 772 B -> 0x2276490 772 B, 0x57cfd20 901 B -> 0x25e9f10 901 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+node115-fees-stake-discount-tier-owned-rmp-5496ff0 0x5496ff0 {'bytes': 771, 'raw_equal_bytes': 744, 'relocation_qualified': True} 9 relocations bound, 771 one-bit corruptions rejected
+  twin 0x36a4b50 raw-equal 744 of 771 callees canonical->twin 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x2766180 raw-equal 735 of 771 callees canonical->twin 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3 window(s), 2394 bytes relocation-qualified
+[exit 0]
+$ python3 verify.py --build
+#115 callee do_reserve_and_handle 0x5963a10 142 B
+#115 callee serialize_newtype_struct 0x52f6ef0 772 B
+#115 callee write_uint 0x57cfd20 901 B
+rebuilt callee serialize_newtype_struct 606 B; #115 0x52f6ef0 FDE (size printed by replay)
+rebuilt callee write_uint 926 B; #115 0x57cfd20 FDE (size printed by replay)
+rebuilt callee do_reserve_and_handle 142 B; #115 0x5963a10 FDE (size printed by replay)
+built re..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..tier..MakerFractionTier$GT$9serialize17h11b77c2c52df2cf3E 787 bytes
+built 20$serde_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..VipFees$GT$9serialize17h0523efb6a09198dcE 836 bytes
+built ore..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..StakeDiscountTier$GT$9serialize17h6ca77bd740e89593E 771 bytes
+negative control (borrowed &mut Vec writer in ser_rmp_owned) serialize sizes: {'MakerFractionTier': [3, 275, 655, 688], 'VipFees': [3, 418, 737, 801], 'StakeDiscountTier': [3, 255, 632, 672]}
+node115-fees-maker-fraction-tier-owned-rmp-5495e50 0x5495e50 {'bytes': 787, 'raw_equal_bytes': 756, 'relocation_qualified': True} 10 relocations bound, 787 one-bit corruptions rejected
+  twin 0x36a3440 raw-equal 756 of 787 callees canonical->twin 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x2764870 raw-equal 747 of 787 callees canonical->twin 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+node115-fees-vip-fees-owned-rmp-54961f0 0x54961f0 {'bytes': 836, 'raw_equal_bytes': 790, 'relocation_qualified': True} 14 relocations bound, 836 one-bit corruptions rejected
+  twin 0x36a38a0 raw-equal 790 of 836 callees canonical->twin 0x52f6ef0 772 B -> 0x41a6090 708 B, 0x57cfd20 901 B -> 0x3d51450 901 B, 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x2764c10 raw-equal 781 of 836 callees canonical->twin 0x52f6ef0 772 B -> 0x2276490 772 B, 0x57cfd20 901 B -> 0x25e9f10 901 B, 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+node115-fees-stake-discount-tier-owned-rmp-5496ff0 0x5496ff0 {'bytes': 771, 'raw_equal_bytes': 744, 'relocation_qualified': True} 9 relocations bound, 771 one-bit corruptions rejected
+  twin 0x36a4b50 raw-equal 744 of 771 callees canonical->twin 0x5963a10 142 B -> 0x43bd910 142 B ; not credited (rule h)
+  twin 0x2766180 raw-equal 735 of 771 callees canonical->twin 0x5963a10 142 B -> 0x231e050 142 B ; not credited (rule h)
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3 window(s), 2394 bytes relocation-qualified
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs
+4bb25f46d17170dc1a4b3e1f3355f5b9c6dde9464b0178b82cfe164b67a59de5  harness/Cargo.lock
+eab6b40a5ff4bb20f0e4144b46f1e7aa9e5c113955de7d9f2bd28ea7097d5508  harness/Cargo.toml
+7681043c4f8a0a3d36d2481e329f3228b40c66b03f9d32d4c1f4585648c33f3c  harness/src/main.rs
+[exit 0]
+$ python3 tools/byte_window_overlaps.py   (from the repository root, after registering the windows)
+[exit 0, no output = no overlapping node115 windows]

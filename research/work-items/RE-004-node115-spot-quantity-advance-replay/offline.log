@@ -1,0 +1,63 @@
+# RE-004 #3908 offline checks, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# base 01cb3b58f01b8470d170035377fb4663a18b0d4f; Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); rustc 1.94.1 (e408947bf 2026-03-25)
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-advance-replay/verify.py --check
+verify: committed vectors and records reproduced
+{
+ "cases": 2048,
+ "mutant_effects": {
+  "inclusive": 264,
+  "no_normal": 21,
+  "no_plus_one": 248,
+  "round": 56,
+  "strict": 128,
+  "wrapping": 51
+ },
+ "outcomes": {
+  "limit": 786,
+  "queue": 517,
+  "reached": 745
+ },
+ "patch_effects": {
+  "count cmovne -> cmove": 1998,
+  "divisor 60.0 -> 61.0": 104,
+  "limit +1 dropped (inc -> nop)": 550,
+  "limit jbe -> jb": 248,
+  "reached jae -> jb": 831,
+  "sign test jns -> js": 298
+ },
+ "seconds_classes": {
+  "+inf": 46,
+  "+nan": 77,
+  "+normal": 1223,
+  "+subnormal": 122,
+  "+zero": 66,
+  "-inf": 35,
+  "-nan": 41,
+  "-normal": 258,
+  "-subnormal": 87,
+  "-zero": 93
+ },
+ "vectors_sha256": "2236fea5e5eb7ff3f3e1fb72950d9cfadcaf3df6cb36338387d57b5a4340c904"
+}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test advance_vectors
+running 2 tests
+test advance_matches_machine_replay ... ok
+test perturbed_rows_are_rejected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.94.1 test --offline --locked --release --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test advance_vectors
+running 2 tests
+test advance_matches_machine_replay ... ok
+test perturbed_rows_are_rejected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-advance-replay/controls.py
+unmodified: exit 0, passed ['advance_matches_machine_replay', 'perturbed_rows_are_rejected'], failed []
+control non-normal minute quotients converted directly: exit 101, rejected, failed ['advance_matches_machine_replay', 'perturbed_rows_are_rejected']
+control minutes rounded instead of truncated: exit 101, rejected, failed ['advance_matches_machine_replay', 'perturbed_rows_are_rejected']
+control limit without the extra minute: exit 101, rejected, failed ['advance_matches_machine_replay', 'perturbed_rows_are_rejected']
+control count equal to the limit signals: exit 101, rejected, failed ['advance_matches_machine_replay', 'perturbed_rows_are_rejected']
+control reached requires a strict excess: exit 101, rejected, failed ['advance_matches_machine_replay', 'perturbed_rows_are_rejected']
+control count wraps: exit 101, rejected, failed ['advance_matches_machine_replay']
+control seconds divided by 61: exit 101, rejected, failed ['advance_matches_machine_replay', 'perturbed_rows_are_rejected']
+controls ok

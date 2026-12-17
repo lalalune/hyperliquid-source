@@ -1,0 +1,1013 @@
+{
+ "census": {
+  "calls": {
+   "0x1dbe700": [
+    "0x1ed1a53",
+    "0x1ed1c48",
+    "0x1ed2330",
+    "0x1ed23fa",
+    "0x1ed2df1"
+   ],
+   "0x1e2c090": [
+    "0x1ed16e3",
+    "0x1ed21bd"
+   ],
+   "0x1e2e860": [
+    "0x1ed1953",
+    "0x1ed2a5b"
+   ],
+   "0x1e30f40": [
+    "0x1ed176a",
+    "0x1ed236a"
+   ],
+   "0x1e33cd0": [
+    "0x1ed1877",
+    "0x1ed2e87"
+   ],
+   "0x1e363c0": [
+    "0x1ed17f0",
+    "0x1ed1b05"
+   ],
+   "0x29af3c0": [
+    "0x1ed2251",
+    "0x1ed2580",
+    "0x1ed2818",
+    "0x1ed2d87",
+    "0x1ed2f77"
+   ],
+   "0x2cf1300": [
+    "0x1ed25da",
+    "0x1ed25fa"
+   ]
+  },
+  "element1_default_arm": [
+   [
+    "0x1ed22b0",
+    "mov",
+    "rbx, 0xfffffffffffffbb0"
+   ],
+   [
+    "0x1ed22b7",
+    "cmp",
+    "byte ptr fs:[rbx + 0x10], 0"
+   ],
+   [
+    "0x1ed22bc",
+    "je",
+    "0x1ed3304"
+   ],
+   [
+    "0x1ed22c2",
+    "mov",
+    "qword ptr [rsp + 0x1f8], 0"
+   ],
+   [
+    "0x1ed22ce",
+    "mov",
+    "qword ptr [rsp + 0x200], 8"
+   ],
+   [
+    "0x1ed22da",
+    "mov",
+    "qword ptr [rsp + 0x208], 0"
+   ],
+   [
+    "0x1ed22e6",
+    "movups",
+    "xmm0, xmmword ptr [rip + 0x4550743]"
+   ],
+   [
+    "0x1ed22ed",
+    "movups",
+    "xmmword ptr [rsp + 0x210], xmm0"
+   ],
+   [
+    "0x1ed22f5",
+    "movdqu",
+    "xmm0, xmmword ptr [rip + 0x4550743]"
+   ],
+   [
+    "0x1ed22fd",
+    "movdqu",
+    "xmm1, xmmword ptr fs:[rbx]"
+   ],
+   [
+    "0x1ed2302",
+    "inc",
+    "qword ptr fs:[rbx]"
+   ],
+   [
+    "0x1ed2306",
+    "movdqu",
+    "xmmword ptr [rsp + 0x220], xmm0"
+   ],
+   [
+    "0x1ed230f",
+    "movdqu",
+    "xmmword ptr [rsp + 0x230], xmm1"
+   ],
+   [
+    "0x1ed2318",
+    "mov",
+    "ebx, 8"
+   ],
+   [
+    "0x1ed231d",
+    "xor",
+    "r13d, r13d"
+   ]
+  ],
+  "missing_template": [
+   "0x1ed1dc2",
+   "0x1ed250e"
+  ]
+ },
+ "data": {
+  "empty_table": [
+   [
+    "0x6422a30",
+    "0000000000000000",
+    "0x450150"
+   ],
+   [
+    "0x6422a38",
+    "0000000000000000",
+    "0x0"
+   ],
+   [
+    "0x6422a40",
+    "0000000000000000",
+    "0x0"
+   ],
+   [
+    "0x6422a48",
+    "0000000000000000",
+    "0x0"
+   ]
+  ],
+  "missing_template": "0f6d697373696e67206669656c642060c0016000",
+  "names": "user_to_main_agentuser_to_extra_agentsagent_to_useraddress_to_nonce_setuser_to_pending_agent_removals"
+ },
+ "engine": "99663a9db0c4d5b19f72dd5355a60cdf92a420d819c2761d3ffd4cd5f9ed3cff",
+ "facts": {
+  "labels": {
+   "element 0 absent": [
+    [
+     "0x1ed1ae7",
+     "cmp",
+     "[rsp+0x241]",
+     "0x1"
+    ],
+    [
+     "0x1ed1aef",
+     "jne",
+     "0x1ed25ca"
+    ],
+    [
+     "0x1ed25d8",
+     "xor",
+     "rdi",
+     "rdi"
+    ],
+    [
+     "0x1ed25da",
+     "call",
+     "0x2cf1300"
+    ]
+   ],
+   "element 1 absent": [
+    [
+     "0x1ed219f",
+     "cmp",
+     "[rsp+0x241]",
+     "0x1"
+    ],
+    [
+     "0x1ed21a7",
+     "jne",
+     "0x1ed22b0"
+    ],
+    [
+     "0x1ed22c2",
+     "mov",
+     "[rsp+0x1f8]",
+     "0x0"
+    ],
+    [
+     "0x1ed22ce",
+     "mov",
+     "[rsp+0x200]",
+     "0x8"
+    ],
+    [
+     "0x1ed22da",
+     "mov",
+     "[rsp+0x208]",
+     "0x0"
+    ]
+   ],
+   "element 2 absent": [
+    [
+     "0x1ed234c",
+     "cmp",
+     "[rsp+0x241]",
+     "0x1"
+    ],
+    [
+     "0x1ed2354",
+     "jne",
+     "0x1ed25e7"
+    ],
+    [
+     "0x1ed25f5",
+     "mov",
+     "rdi",
+     "0x2"
+    ],
+    [
+     "0x1ed25fa",
+     "call",
+     "0x2cf1300"
+    ]
+   ],
+   "element 3 absent": [
+    [
+     "0x1ed2a3d",
+     "cmp",
+     "[rsp+0x241]",
+     "0x1"
+    ],
+    [
+     "0x1ed2a45",
+     "jne",
+     "0x1ed2d80"
+    ],
+    [
+     "0x1ed2d80",
+     "lea",
+     "rdi",
+     "[abs 0x6420040]"
+    ],
+    [
+     "0x1ed2d87",
+     "call",
+     "0x29af3c0"
+    ]
+   ],
+   "element 4 absent": [
+    [
+     "0x1ed2e69",
+     "cmp",
+     "[rsp+0x241]",
+     "0x1"
+    ],
+    [
+     "0x1ed2e71",
+     "jne",
+     "0x1ed2f70"
+    ],
+    [
+     "0x1ed2f70",
+     "lea",
+     "rdi",
+     "[abs 0x6420040]"
+    ],
+    [
+     "0x1ed2f77",
+     "call",
+     "0x29af3c0"
+    ]
+   ],
+   "object missing 0x12": [
+    [
+     "0x1ed1d8e",
+     "lea",
+     "rax",
+     "[abs 0x5d2e07]"
+    ],
+    [
+     "0x1ed1d9a",
+     "mov",
+     "[rsp+0x48]",
+     "0x12"
+    ],
+    [
+     "0x1ed1dc2",
+     "lea",
+     "rdi",
+     "[abs 0x4325c4]"
+    ],
+    [
+     "0x1ed1dd4",
+     "call",
+     "0x2e31fb0"
+    ]
+   ],
+   "object missing 0xd": [
+    [
+     "0x1ed24dd",
+     "lea",
+     "rax",
+     "[abs 0x5d2e2d]"
+    ],
+    [
+     "0x1ed24e9",
+     "mov",
+     "[rsp+0x48]",
+     "0xd"
+    ],
+    [
+     "0x1ed250e",
+     "lea",
+     "rdi",
+     "[abs 0x4325c4]"
+    ],
+    [
+     "0x1ed251d",
+     "call",
+     "0x2e31fb0"
+    ]
+   ],
+   "object opener": [
+    [
+     "0x1ed1227",
+     "cmp",
+     "rsi",
+     "0x7b"
+    ],
+    [
+     "0x1ed122a",
+     "jne",
+     "0x1ed32bd"
+    ]
+   ],
+   "sequence opener": [
+    [
+     "0x1ed121e",
+     "cmp",
+     "rsi",
+     "0x5b"
+    ],
+    [
+     "0x1ed1221",
+     "je",
+     "0x1ed19ff"
+    ]
+   ]
+  },
+  "paths": {
+   "element 3 absent, element 4 absent": {
+    "branches": 25,
+    "calls": [
+     [
+      "0x1ed1a53",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed1b05",
+      "0x1e363c0",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed1c48",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed21bd",
+      "0x1e2c090",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed2330",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed236a",
+      "0x1e30f40",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed23fa",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed2d87",
+      "0x29af3c0",
+      "('abs', 104988736)",
+      "ret:0x1dbe700@0x1ed23fa:rsi"
+     ],
+     [
+      "0x1ed2df1",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed2f77",
+      "0x29af3c0",
+      "('abs', 104988736)",
+      "ret:0x1dbe700@0x1ed2df1:rsi"
+     ],
+     [
+      "0x1ed30f7",
+      "memcpy",
+      "('rsp', 1400)",
+      "('rsp', 576)"
+     ],
+     [
+      "0x1ed1b63",
+      "0x1d77cf0",
+      "in:rsi",
+      "ret:memcpy@0x1ed30f7:rsi"
+     ],
+     [
+      "0x1ed1b80",
+      "memcpy",
+      "('rsp', 576)",
+      "('rsp', 1400)"
+     ],
+     [
+      "0x1ed2153",
+      "memcpy",
+      "('rsp', 1760)",
+      "('rsp', 1416)"
+     ],
+     [
+      "0x1ed217d",
+      "memcpy",
+      "('*in:rdi', 16)",
+      "('rsp', 1760)"
+     ]
+    ],
+    "output": {
+     "all": true,
+     "mismatched": [],
+     "words": 45
+    },
+    "r14": "in:rdi",
+    "rax": "in:rdi",
+    "slots": {
+     "elements 0..3 assembled": {
+      "all": true,
+      "mismatched": [],
+      "words": 36
+     },
+     "final copy source": {
+      "all": true,
+      "mismatched": [],
+      "words": 43
+     },
+     "result after end_seq": {
+      "all": true,
+      "mismatched": [],
+      "words": 45
+     },
+     "result before end_seq": {
+      "all": true,
+      "mismatched": [],
+      "words": 45
+     }
+    }
+   },
+   "element 3 absent, element 4 present": {
+    "branches": 26,
+    "calls": [
+     [
+      "0x1ed1a53",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed1b05",
+      "0x1e363c0",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed1c48",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed21bd",
+      "0x1e2c090",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed2330",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed236a",
+      "0x1e30f40",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed23fa",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed2d87",
+      "0x29af3c0",
+      "('abs', 104988736)",
+      "ret:0x1dbe700@0x1ed23fa:rsi"
+     ],
+     [
+      "0x1ed2df1",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed2e87",
+      "0x1e33cd0",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed30f7",
+      "memcpy",
+      "('rsp', 1400)",
+      "('rsp', 576)"
+     ],
+     [
+      "0x1ed1b63",
+      "0x1d77cf0",
+      "in:rsi",
+      "ret:memcpy@0x1ed30f7:rsi"
+     ],
+     [
+      "0x1ed1b80",
+      "memcpy",
+      "('rsp', 576)",
+      "('rsp', 1400)"
+     ],
+     [
+      "0x1ed2153",
+      "memcpy",
+      "('rsp', 1760)",
+      "('rsp', 1416)"
+     ],
+     [
+      "0x1ed217d",
+      "memcpy",
+      "('*in:rdi', 16)",
+      "('rsp', 1760)"
+     ]
+    ],
+    "output": {
+     "all": true,
+     "mismatched": [],
+     "words": 45
+    },
+    "r14": "in:rdi",
+    "rax": "in:rdi",
+    "slots": {
+     "elements 0..3 assembled": {
+      "all": true,
+      "mismatched": [],
+      "words": 36
+     },
+     "final copy source": {
+      "all": true,
+      "mismatched": [],
+      "words": 43
+     },
+     "result after end_seq": {
+      "all": true,
+      "mismatched": [],
+      "words": 45
+     },
+     "result before end_seq": {
+      "all": true,
+      "mismatched": [],
+      "words": 45
+     }
+    }
+   },
+   "element 3 present, element 4 absent": {
+    "branches": 26,
+    "calls": [
+     [
+      "0x1ed1a53",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed1b05",
+      "0x1e363c0",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed1c48",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed21bd",
+      "0x1e2c090",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed2330",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed236a",
+      "0x1e30f40",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed23fa",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed2a5b",
+      "0x1e2e860",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed2df1",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed2f77",
+      "0x29af3c0",
+      "('abs', 104988736)",
+      "ret:0x1dbe700@0x1ed2df1:rsi"
+     ],
+     [
+      "0x1ed30f7",
+      "memcpy",
+      "('rsp', 1400)",
+      "('rsp', 576)"
+     ],
+     [
+      "0x1ed1b63",
+      "0x1d77cf0",
+      "in:rsi",
+      "ret:memcpy@0x1ed30f7:rsi"
+     ],
+     [
+      "0x1ed1b80",
+      "memcpy",
+      "('rsp', 576)",
+      "('rsp', 1400)"
+     ],
+     [
+      "0x1ed2153",
+      "memcpy",
+      "('rsp', 1760)",
+      "('rsp', 1416)"
+     ],
+     [
+      "0x1ed217d",
+      "memcpy",
+      "('*in:rdi', 16)",
+      "('rsp', 1760)"
+     ]
+    ],
+    "output": {
+     "all": true,
+     "mismatched": [],
+     "words": 45
+    },
+    "r14": "in:rdi",
+    "rax": "in:rdi",
+    "slots": {
+     "element 3 saved": {
+      "all": true,
+      "mismatched": [],
+      "words": 9
+     },
+     "elements 0..3 assembled": {
+      "all": true,
+      "mismatched": [],
+      "words": 36
+     },
+     "final copy source": {
+      "all": true,
+      "mismatched": [],
+      "words": 43
+     },
+     "result after end_seq": {
+      "all": true,
+      "mismatched": [],
+      "words": 45
+     },
+     "result before end_seq": {
+      "all": true,
+      "mismatched": [],
+      "words": 45
+     }
+    }
+   },
+   "element 3 present, element 4 present": {
+    "branches": 27,
+    "calls": [
+     [
+      "0x1ed1a53",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed1b05",
+      "0x1e363c0",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed1c48",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed21bd",
+      "0x1e2c090",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed2330",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed236a",
+      "0x1e30f40",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed23fa",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed2a5b",
+      "0x1e2e860",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed2df1",
+      "0x1dbe700",
+      "('rsp', 576)",
+      "('rsp', 464)"
+     ],
+     [
+      "0x1ed2e87",
+      "0x1e33cd0",
+      "('rsp', 576)",
+      "in:rsi"
+     ],
+     [
+      "0x1ed30f7",
+      "memcpy",
+      "('rsp', 1400)",
+      "('rsp', 576)"
+     ],
+     [
+      "0x1ed1b63",
+      "0x1d77cf0",
+      "in:rsi",
+      "ret:memcpy@0x1ed30f7:rsi"
+     ],
+     [
+      "0x1ed1b80",
+      "memcpy",
+      "('rsp', 576)",
+      "('rsp', 1400)"
+     ],
+     [
+      "0x1ed2153",
+      "memcpy",
+      "('rsp', 1760)",
+      "('rsp', 1416)"
+     ],
+     [
+      "0x1ed217d",
+      "memcpy",
+      "('*in:rdi', 16)",
+      "('rsp', 1760)"
+     ]
+    ],
+    "output": {
+     "all": true,
+     "mismatched": [],
+     "words": 45
+    },
+    "r14": "in:rdi",
+    "rax": "in:rdi",
+    "slots": {
+     "element 3 saved": {
+      "all": true,
+      "mismatched": [],
+      "words": 9
+     },
+     "elements 0..3 assembled": {
+      "all": true,
+      "mismatched": [],
+      "words": 36
+     },
+     "final copy source": {
+      "all": true,
+      "mismatched": [],
+      "words": 43
+     },
+     "result after end_seq": {
+      "all": true,
+      "mismatched": [],
+      "words": 45
+     },
+     "result before end_seq": {
+      "all": true,
+      "mismatched": [],
+      "words": 45
+     }
+    }
+   }
+  }
+ },
+ "patch_controls": [
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent"
+   ],
+   "bytes": "40->38",
+   "va": "0x1ed2ac7",
+   "what": "element 3 save word 0 rsp+0x40 -> rsp+0x38"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "40->48",
+   "va": "0x1ed30af",
+   "what": "assembly reads element 3 from rsp+0x48"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "18->10",
+   "va": "0x1ed30de",
+   "what": "assembly writes element 3 at rsp+0x310 (+0xd0)"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "20->18",
+   "va": "0x1ed30f3",
+   "what": "assembly copy 0x120 -> 0x118 bytes"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "98->90",
+   "va": "0x1ed3101",
+   "what": "element 4 word 0 at rsp+0x690"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "68->60",
+   "va": "0x1ed1b7c",
+   "what": "end_seq copy 0x168 -> 0x160 bytes"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "e0->e8",
+   "va": "0x1ed2174",
+   "what": "final copy source rsp+0x6e0 -> rsp+0x6e8"
+  },
+  {
+   "broken": [
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "08->09",
+   "va": "0x1ed2d9a",
+   "what": "element 3 default word 1: 8 -> 9"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "08->09",
+   "va": "0x1ed2f84",
+   "what": "element 4 default word 1: 8 -> 9"
+  },
+  {
+   "broken": [
+    "labels"
+   ],
+   "bytes": "85->84",
+   "va": "0x1ed2a46",
+   "what": "element 3 presence test jne -> je"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent"
+   ],
+   "bytes": "00->01",
+   "va": "0x1ed2a5c",
+   "what": "element 3 decoder 0x1e2e860 -> 0x1e2e861"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "b8->b0",
+   "va": "0x1ed1c2c",
+   "what": "element 0 save word 0 rsp+0x3b8 -> rsp+0x3b0"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "f8->f0",
+   "va": "0x1ed222d",
+   "what": "element 1 save word 0 rsp+0x1f8 -> rsp+0x1f0"
+  },
+  {
+   "broken": [
+    "element 3 present, element 4 present",
+    "element 3 present, element 4 absent",
+    "element 3 absent, element 4 present",
+    "element 3 absent, element 4 absent"
+   ],
+   "bytes": "80->88",
+   "va": "0x1ed23de",
+   "what": "element 2 save word 0 rsp+0x180 -> rsp+0x188"
+  }
+ ],
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

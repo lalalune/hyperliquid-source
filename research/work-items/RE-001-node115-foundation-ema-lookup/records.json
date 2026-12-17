@@ -1,0 +1,91 @@
+{
+ "work_item": "RE-001-node115-foundation-ema-lookup",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0",
+ "totals": {
+  "windows": 1,
+  "bytes": 568,
+  "relocation_fields": 5
+ },
+ "records": [
+  {
+   "start": 94578592,
+   "end": 94579160,
+   "source_offset": 0,
+   "source_size": 568,
+   "target_body_sha256": "5ac7705ebb0b56235f4a8c6e917008ba38561e6bbc253cbfaceb912f1ddccf56",
+   "source_body_sha256": "a292b6126d190d4d34a125f3f1ebcc8873217cb72510ff5414067f6bf5541607",
+   "exception_table": "",
+   "relocations": [
+    {
+     "offset": 71,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcmp"
+    },
+    {
+     "offset": 242,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNt16ema_lookup_probe3KeyNtB19_3RowEE16binary_search_byNCNvMs_Nt4base6l1_mapINtB2k_5L1MapB17_B1J_E3get0EB19_"
+    },
+    {
+     "offset": 546,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "constant",
+     "constant": {
+      "bytes": "617373657274696f6e206661696c65643a2073656c662e64656e6f6d203e20302e"
+     }
+    },
+    {
+     "offset": 553,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "constant",
+     "constant": {
+      "location": "base/src/ema_tracker.rs"
+     }
+    },
+    {
+     "offset": 564,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+    }
+   ],
+   "operands": [
+    {
+     "offset": 71,
+     "slot": "0x64dfb50",
+     "imported": "memcmp"
+    },
+    {
+     "offset": 242,
+     "destination": "0x57f8090"
+    },
+    {
+     "offset": 546,
+     "destination": "0x466dc4",
+     "text": "assertion failed: self.denom > 0."
+    },
+    {
+     "offset": 553,
+     "destination": "0x63fdc38",
+     "location": "base/src/ema_tracker.rs:58:13"
+    },
+    {
+     "offset": 564,
+     "slot": "0x64df730",
+     "destination": "0x1680e60"
+    }
+   ]
+  }
+ ]
+}

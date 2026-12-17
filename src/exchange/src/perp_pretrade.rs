@@ -229,8 +229,9 @@ impl Exchange {
                 |_| {},
             )? {
             PerpInsertion::Ready(entry) => {
+                let oid = entry.pending.oid;
                 let mut placement = execute(ex, gate, book, entry)?;
-                placement.oid = entry.pending.oid;
+                placement.oid = oid;
                 Ok(placement)
             }
             PerpInsertion::Rejected { error, .. } => Err(error),

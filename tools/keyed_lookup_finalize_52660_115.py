@@ -43,6 +43,15 @@ TAIL_HELPER = 0x606C190
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_pointer(value):
+    # Key slots and tree links are qword pointers with observed
+    # null tests: wide-zero integer spellings take those null arms.
+    # The top-level node argument has no target null test and is not
+    # normalized here. Node/key objects and tree tokens stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -106,34 +115,41 @@ def lookup_52660(key, value1, value2, node, hooks,
     out1_present or out2_present as False models a null out
     pointer, which returns 0 before any callee runs.
     """
-    if key is None:
-        raise ValueError("null key")
+    # 0x5d52672..0x5d52699 returns before forming key + 0x988.
     if not out1_present or not out2_present:
         return 0
+    if _is_null_pointer(key):
+        raise ValueError("null key")
     # value1/value2 arrive in registers and the compared field is a
     # qword, so all three are read at unsigned 64-bit width.
     value1 = _exact(value1, "value1")
     value2 = _exact(value2, "value2")
     hooks.aux_lookup(key, value1, value2, node)
-    current = key.root
-    candidate = key.header
-    while current is not None:
-        if _exact(current.key, "node key") < value1:
-            current = current.right
-        else:
-            candidate = current
-            current = current.left
-    if candidate is key.header:
+    # The aux callee is the acquire half of the 0x606ca40/0x60d52f0
+    # pair, so its release must run on every exit after it -- in
+    # particular when the payload callee (or a node-key guard in the
+    # walk) raises, not only on the three normal return paths.
+    try:
+        current = key.root
+        candidate = key.header
+        # Root, left and right each have their own qword test. A null
+        # child terminates the walk while keeping any earlier candidate.
+        while not _is_null_pointer(current):
+            if _exact(current.key, "node key") < value1:
+                current = current.right
+            else:
+                candidate = current
+                current = current.left
+        if candidate is key.header:
+            return 0
+        candidate_key = _exact(candidate.key, "candidate key")
+        if candidate_key >= value2:
+            return 0
+        node.fields[OUT1_OFFSET] = candidate_key
+        hooks.payload(node, candidate)
+        return 1
+    finally:
         hooks.aux_release(key)
-        return 0
-    candidate_key = _exact(candidate.key, "candidate key")
-    if candidate_key >= value2:
-        hooks.aux_release(key)
-        return 0
-    node.fields[OUT1_OFFSET] = candidate_key
-    hooks.payload(node, candidate)
-    hooks.aux_release(key)
-    return 1
 
 
 def finalize_6c680(node, value1, value2, hooks):
@@ -146,7 +162,7 @@ def finalize_6c680(node, value1, value2, hooks):
     if node is None:
         raise ValueError("null node")
     key = node.key
-    if key is None:
+    if _is_null_pointer(key):
         node.fields[FLAG_OFFSET] = 0
         return 0
     result = lookup_52660(key, value1, value2, node, hooks)

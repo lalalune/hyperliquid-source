@@ -1,0 +1,59 @@
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cc --version
++ head -1
+cc (GCC) 16.2.1 20260810
++ python3 -B research/work-items/RE-008-node115-string-pair-clone/verify.py
+host pair 0x1acf0 .text 0x11730 body b677f1ca4daa92dcc1f43d2f773593908de2f7621a74a7c48e5b87d06f03a364
+host raw bytes 4157415641554154534881ecb00000004989fe488b5e104885db742c4989f54c8b66084889dfff150c7303004885c0745a4989c74889c74c89e64889daff15fd7203004c89eeeb0641bf010000004883c6184889e7e8f602000049891e4d897e0849895e104983c6184889e6bab00000004c89f7ff15c67203004881c4b00000005b415c415d415e415fc3bf010000004889deff157f7203004989c64885db740e4c89ff4889de31d2ff15b97203004c89f7e819450300
+host +40 -> 0x52028 _rjem_malloc addend -4
+host +63 -> 0x52030 memcpy addend -4
+host +86 -> 0x1b040 _ZN54_$LT$pair..Opaque176$u20$as$u20$core..clone..Clone$GT$5clone17h34d60fab7f739c13E addend 39180
+host +118 -> 0x52030 memcpy addend -4
+host +149 -> 0x52008 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error addend -4
+host +171 -> 0x52058 _rjem_sdallocx addend -4
+host +179 -> 0x4f2c0 _Unwind_Resume addend -4
++40 _rjem_malloc type 9: GOT 64df480 -> 6355830 registered as .0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
++63 memcpy type 9: GOT 64df508 GLOB_DAT memcpy
++86 _ZN54_$LT$pair..Opaque176$u20$as$u20$cor type 4: call 5b5ce60 (complete FDE; out-of-line clone of the 0xb0-byte field, identity not established)
++118 memcpy type 9: GOT 64df508 GLOB_DAT memcpy
++149 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12hand type 9: GOT 64df498 -> 141e264 registered as ustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
++171 _rjem_sdallocx type 9: GOT 64df4a0 -> 635de30 registered as -1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
++179 _Unwind_Resume type 4: PLT 63f0a50 -> JUMP_SLOT 64ee178 _Unwind_Resume
+5b5c100 183 B raw 163/183, non-reloc 155/155, linked equal, 183 mutation controls, caller 0x5b3fc9c
+PASS 1 window, 183 B, two builds, 7 relocation destinations identified or bound, mutation controls
+
+Selected symbol and relocation rows from a separate offline build of the same harness
+GNU readelf (GNU Binutils) 2.47
+   129: 000000000001acf0   183 FUNC    LOCAL  DEFAULT   15 _ZN49_$LT$pair..Pair$u20$as$u20$core..clone..Clone$GT$5clone17h71ff95a58b0836dcE
+   130: 000000000001b040    68 FUNC    LOCAL  DEFAULT   15 _ZN54_$LT$pair..Opaque176$u20$as$u20$core..clone..Clone$GT$5clone17h34d60fab7f739c13E
+   632: 0000000000012386    21 FUNC    GLOBAL DEFAULT   15 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+0000000000052008  0000000000000008 R_X86_64_RELATIVE                         12386
+0000000000052028  0000000600000006 R_X86_64_GLOB_DAT      0000000000000000 _rjem_malloc + 0
+0000000000052030  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+0000000000052058  0000000800000006 R_X86_64_GLOB_DAT      0000000000000000 _rjem_sdallocx + 0
+00000000000527b0  0000000900000007 R_X86_64_JUMP_SLOT     0000000000000000 _Unwind_Resume@GCC_3.0 + 0
+000000000001ad18  0000027c00000009 R_X86_64_GOTPCREL      0000000000000000 _rjem_malloc - 4
+000000000001ad2f  0000027d00000009 R_X86_64_GOTPCREL      0000000000000000 memcpy - 4
+000000000001ad46  0000000200000004 R_X86_64_PLT32         0000000000011730 .text + 990c
+000000000001ad66  0000027d00000009 R_X86_64_GOTPCREL      0000000000000000 memcpy - 4
+000000000001ad85  0000027800000009 R_X86_64_GOTPCREL      0000000000012386 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error - 4
+000000000001ad9b  0000028200000009 R_X86_64_GOTPCREL      0000000000000000 _rjem_sdallocx - 4
+000000000001ada3  0000028300000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4
+
+$ python3 -B -m unittest -v tests.test_consensus_string_pair_clone_115
+test_exact_host_layouts_and_corruption (tests.test_consensus_string_pair_clone_115.StringPairClone115.test_exact_host_layouts_and_corruption) ... ok
+test_verify_reproduces_records (tests.test_consensus_string_pair_clone_115.StringPairClone115.test_verify_reproduces_records) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 8.472s
+
+OK

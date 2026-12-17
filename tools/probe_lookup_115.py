@@ -36,9 +36,9 @@ research/work-items/RE-014-probe-gated-lookup-115/):
 The hash 0x61c34a0 is byte-identical to node #94's 0x5422e70, so
 its transcription here is the #115 function itself, not a borrow:
 eax = length * 0xc6a4a793 XOR seed; per 4-byte word: add the word,
-multiply by 0xc6a4a793, xor with (value >> 16); tail bytes added
-with shifts 0/8/16, final multiply by 0xc6a4a793, xor with
-(value >> 24). Empty input returns the seed.
+multiply by 0xc6a4a793, xor with (value >> 16); tail bytes are
+sign-extended (movsbl) and added with shifts 0/8/16, final multiply
+by 0xc6a4a793, xor with (value >> 24). Empty input returns the seed.
 
 Contract callees (the transform, the probe virtuals, the driver)
 are injected as callables, so the tests exercise the pinned
@@ -92,12 +92,17 @@ def hash115(data, seed):
         eax = (eax * HASH_MULT) & MASK32
         eax ^= eax >> 16
     tail = data[nwords * 4:]
+    # The body loads tail bytes with movsbl: each contributes its
+    # signed value (a 0xff tail byte adds -1, not 255), as pinned
+    # by the dedicated model tools/hash_entry_61c34a0_115.py.
+    def s8(byte):
+        return byte - 0x100 if byte >= 0x80 else byte
     if len(tail) >= 3:
-        eax = (eax + (tail[2] << 16)) & MASK32
+        eax = (eax + (s8(tail[2]) << 16)) & MASK32
     if len(tail) >= 2:
-        eax = (eax + (tail[1] << 8)) & MASK32
+        eax = (eax + (s8(tail[1]) << 8)) & MASK32
     if len(tail) >= 1:
-        edx = (eax + tail[0]) & MASK32
+        edx = (eax + s8(tail[0])) & MASK32
         edx = (edx * HASH_MULT) & MASK32
         eax = edx ^ (edx >> 24)
     return eax

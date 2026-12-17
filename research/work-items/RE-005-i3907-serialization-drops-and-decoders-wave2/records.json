@@ -1,0 +1,330 @@
+{
+  "schema_version": 1,
+  "packet": "RE-005-i3907-serialization-drops-and-decoders-wave2",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "serialization",
+  "toolchain": "rustc 1.95.0 (opt-level=3, overflow-checks=true, lto=thin)",
+  "bodies_path": "research/work-items/RE-005-i3907-serialization-drops-and-decoders-wave2/bodies.bin",
+  "bodies_sha256": "3370e0544786a7acfddfc295fe8e580cbb6997ce05c18012a04abf6d80b7ec48",
+  "bodies_bytes": 1461,
+  "summary": {
+    "windows": 4,
+    "bytes": 1461,
+    "raw_equal_bytes": 1458,
+    "full_raw_equal_windows": 3,
+    "full_raw_equal_bytes": 1032,
+    "relocations_total": 24,
+    "relocations_placed": 23,
+    "relocations_remaining": 1,
+    "non_relocation_differences": 0
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3907-ser-drop-struct2aa-vec-arc40-2aa0ec0",
+      "label": "serialization drop_in_place::<Struct2aa> (Vec<Elem40> with Arc, 0x2aa0ec0)",
+      "component": "serialization",
+      "target": "node115",
+      "start": 44699328,
+      "end": 44699584,
+      "size": 256,
+      "symbol": "_ZN4core3ptr53drop_in_place$LT$ser_drops_decoders_w2..Struct2aa$GT$17h281b72ee09ad6b4eE",
+      "source_offset": 0,
+      "source_body_sha256": "751e1cbd197a8a178a5f7fa4c3c9d9e580f4dd97c7f4bc196c98871f5df3eb9a",
+      "unlinked_body_sha256": "e2f3a6b0ca3b80b8b5818246052bb4c924fab73f229f3d76614cbec03e51a18a",
+      "target_body_sha256": "751e1cbd197a8a178a5f7fa4c3c9d9e580f4dd97c7f4bc196c98871f5df3eb9a",
+      "relocations_total": 5,
+      "relocations_placed": 5,
+      "relocations_remaining": 0,
+      "raw_equal_bytes": 256,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "placed": [
+        {
+          "offset": 52,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h241d31d87210c340E",
+          "basis": "got_registered_window:node115-w2-thinlto-5a8e7c0",
+          "predicted_va": "0x64e4cb8",
+          "displacement": 61095360
+        },
+        {
+          "offset": 137,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "basis": "got_registered_window:node115-native-w3-tls-0320",
+          "predicted_va": "0x64df4a0",
+          "displacement": 61072723
+        },
+        {
+          "offset": 189,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "basis": "got_registered_window:node115-native-w3-tls-0320",
+          "predicted_va": "0x64df4a0",
+          "displacement": 61072671
+        },
+        {
+          "offset": 198,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "basis": "plt_stub:_Unwind_Resume",
+          "predicted_va": "0x63f0a50",
+          "displacement": 60095174
+        },
+        {
+          "offset": 252,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "basis": "got_registered_window:node115-std-1680cab",
+          "predicted_va": "0x64df4c0",
+          "displacement": 61072640
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-i3907-ser-decode-box-arr3-struct2064-4e05c10",
+      "label": "serialization <Box<[Struct2064; 3]> as bincode_fork::Decode>::decode (0x4e05c10)",
+      "component": "serialization",
+      "target": "node115",
+      "start": 81812496,
+      "end": 81812952,
+      "size": 456,
+      "symbol": "_ZN21ser_drops_decoders_w226decode_box_arr3_struct206417hd846ce66b17be1eaE",
+      "source_offset": 256,
+      "source_body_sha256": "4a4ab6e48d56b52cc42948beec94eecd1f2a2d459b1f95132ed22d9d57e73359",
+      "unlinked_body_sha256": "f05be4464c3b56f621572431a86117947e88843019c13615ea19cb4781f5d88c",
+      "target_body_sha256": "4a4ab6e48d56b52cc42948beec94eecd1f2a2d459b1f95132ed22d9d57e73359",
+      "relocations_total": 9,
+      "relocations_placed": 9,
+      "relocations_remaining": 0,
+      "raw_equal_bytes": 456,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "placed": [
+        {
+          "offset": 71,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN21ser_drops_decoders_w217decode_struct206417hee9bc0c4f265cf13E",
+          "basis": "packet_sibling:0x5968840",
+          "predicted_va": "0x5968840",
+          "displacement": 11938789
+        },
+        {
+          "offset": 132,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "basis": "got_glob_dat:memcpy",
+          "predicted_va": "0x64df508",
+          "displacement": 23959664
+        },
+        {
+          "offset": 145,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN21ser_drops_decoders_w217decode_struct206417hee9bc0c4f265cf13E",
+          "basis": "packet_sibling:0x5968840",
+          "predicted_va": "0x5968840",
+          "displacement": 11938715
+        },
+        {
+          "offset": 201,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "basis": "got_glob_dat:memcpy",
+          "predicted_va": "0x64df508",
+          "displacement": 23959595
+        },
+        {
+          "offset": 214,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN21ser_drops_decoders_w217decode_struct206417hee9bc0c4f265cf13E",
+          "basis": "packet_sibling:0x5968840",
+          "predicted_va": "0x5968840",
+          "displacement": 11938646
+        },
+        {
+          "offset": 302,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "basis": "got_glob_dat:memcpy",
+          "predicted_va": "0x64df508",
+          "displacement": 23959494
+        },
+        {
+          "offset": 394,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "basis": "got_registered_window:node115-native-w3-tls-0315",
+          "predicted_va": "0x64df480",
+          "displacement": 23959266
+        },
+        {
+          "offset": 424,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "basis": "got_glob_dat:memcpy",
+          "predicted_va": "0x64df508",
+          "displacement": 23959372
+        },
+        {
+          "offset": 452,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+          "basis": "got_registered_window:node115-reserve-failure-141e251",
+          "predicted_va": "0x64df490",
+          "displacement": 23959224
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-i3907-ser-decode-struct2064-5968840",
+      "label": "serialization <Struct2064 as bincode_fork::Decode>::decode (0x5968840)",
+      "component": "serialization",
+      "target": "node115",
+      "start": 93751360,
+      "end": 93751680,
+      "size": 320,
+      "symbol": "_ZN21ser_drops_decoders_w217decode_struct206417hee9bc0c4f265cf13E",
+      "source_offset": 712,
+      "source_body_sha256": "0c2c5b75b9ab949f169bd4ba08335209461a5b7db6c06397ce9a85e7ab6cbc78",
+      "unlinked_body_sha256": "202576401bdb2b42cc4336bfc3a44ae4078bf36b8939d7167f1da4fd91ea57eb",
+      "target_body_sha256": "0c2c5b75b9ab949f169bd4ba08335209461a5b7db6c06397ce9a85e7ab6cbc78",
+      "relocations_total": 4,
+      "relocations_placed": 4,
+      "relocations_remaining": 0,
+      "raw_equal_bytes": 320,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "placed": [
+        {
+          "offset": 51,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN21ser_drops_decoders_w27dec_u6417hfa03c64c75cdcc1dE",
+          "basis": "registered_window:node115-fp-w6-serialization-5821340",
+          "predicted_va": "0x5821340",
+          "displacement": -1340727
+        },
+        {
+          "offset": 75,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN21ser_drops_decoders_w27dec_u6417hfa03c64c75cdcc1dE",
+          "basis": "registered_window:node115-fp-w6-serialization-5821340",
+          "predicted_va": "0x5821340",
+          "displacement": -1340751
+        },
+        {
+          "offset": 99,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN21ser_drops_decoders_w211dec_buf204817h61e27ea98207a87eE",
+          "basis": "registered_window:node115-fp-w6-serialization-58214b0",
+          "predicted_va": "0x58214b0",
+          "displacement": -1340407
+        },
+        {
+          "offset": 224,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "basis": "got_glob_dat:memcpy",
+          "predicted_va": "0x64df508",
+          "displacement": 12020708
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-i3907-ser-size-vec-block-arcs400-5b57470",
+      "label": "serialization <Vec<BlockAndArcs400> as bincode_fork::Encode>::encode::<SizeWriter> (0x5b57470)",
+      "component": "serialization",
+      "target": "node115",
+      "start": 95777904,
+      "end": 95778333,
+      "size": 429,
+      "symbol": "_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Encode$GT$6encode17ha266877015a61767E",
+      "source_offset": 1032,
+      "source_body_sha256": "6fdd05bd4c6f30759a08b84481615eebf9997a70297ed3de9105d3f383f43467",
+      "unlinked_body_sha256": "f37cbd1e0db9bf510a5489daf7734adc9db8de7b6c7d4a7c176287be9ccb2575",
+      "target_body_sha256": "2af9d01036d8ab5a8cb3bd9a68ad827c3791d7f820e0bf094a89816e965ac4c3",
+      "relocations_total": 6,
+      "relocations_placed": 5,
+      "relocations_remaining": 1,
+      "raw_equal_bytes": 426,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "placed": [
+        {
+          "offset": 43,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN12bincode_fork19varint_encode_usize17h0df0089df2a4706bE",
+          "basis": "registered_window:node115-fp-w6-serialization-5822b90",
+          "predicted_va": "0x5822b90",
+          "displacement": -3361039
+        },
+        {
+          "offset": 155,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN71_$LT$ser_drops_decoders_w2..Head376$u20$as$u20$bincode_fork..Encode$GT$6encode17hbb8a88b0e86d920aE",
+          "basis": "registered_window:node115-fp-w9-consensus-58292c0",
+          "predicted_va": "0x58292c0",
+          "displacement": -3334735
+        },
+        {
+          "offset": 203,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN12bincode_fork19varint_encode_usize17h0df0089df2a4706bE",
+          "basis": "registered_window:node115-fp-w6-serialization-5822b90",
+          "predicted_va": "0x5822b90",
+          "displacement": -3361199
+        },
+        {
+          "offset": 258,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN12bincode_fork19varint_encode_usize17h0df0089df2a4706bE",
+          "basis": "registered_window:node115-fp-w6-serialization-5822b90",
+          "predicted_va": "0x5822b90",
+          "displacement": -3361254
+        },
+        {
+          "offset": 425,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "basis": "got_registered_window:node115-std-1681da0",
+          "predicted_va": "0x64df520",
+          "displacement": 9993987
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

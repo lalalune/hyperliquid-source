@@ -1,0 +1,30 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-named-map-eq-283c9b0/verify.py
+{"start": "0x283c9b0", "router": "enum PartialEq 0x293a3a0 (tail jump)", "layout": "a", "raw_equal": 67, "size": 74, "relocation_bytes": 8, "fields": [["bcmp", "0x64df9f8", "GLOB_DAT bcmp"], ["l1map_eq", "0x2e3b250", "direct"]]}
+exit=0
+$ python3 research/work-items/RE-010-node115-named-map-eq-283c9b0/verify.py --negative
+{"variant": "pub map: L1Map<u64, [u64; 5]>,\n    pub name: String,", "size": 74, "relocation_qualified": false, "failed_check": "field bcmp"}
+exit=0
+$ python3 -c (records summary)
+{"raw_equal_bytes": 67, "relocation_bytes": 8, "fields": [["bcmp", 30, "0x64df9f8", "GLOB_DAT bcmp"], ["l1map_eq", 70, "0x2e3b250", "direct"]]}
+$ python3 work-free disassembly of 0x293a41f..0x293a43f (enum arm)
+0x293a41f mov rax, qword ptr [rdi + 0x40]
+0x293a423 cmp rax, qword ptr [rsi + 0x40]
+0x293a427 jne 0x293a7ed
+0x293a42d add rsi, 8
+0x293a431 add rdi, 8
+0x293a435 pop rbx
+0x293a436 pop r14
+0x293a438 pop r15
+0x293a43a jmp 0x283c9b0
+exit=0
+$ python3 research/work-items/RE-010-node115-named-map-eq-283c9b0/refs.py
+jmp 0x293a43a
+text references: 1; .rela.dyn addends: 0
+exit=0
+$ python3 -m pytest -q tests/test_action_dispatch_named_map_eq_115.py
+...                                                                      [100%]
+3 passed in 1.80s
+exit=0

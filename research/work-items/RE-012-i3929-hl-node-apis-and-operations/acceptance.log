@@ -1,0 +1,44 @@
+=== RE-012-i3929-hl-node-apis-and-operations (RR-10) Empty-CARGO_HOME Release Verification ===
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+SUITE http_load: result=ok passed=4 failed=0 ignored=0
+  test idle_connections_do_not_delay_health ... ok
+  test incomplete_and_oversized_requests_never_reach_a_handler ... ok
+  test concurrent_readers_see_one_coherent_block_at_a_time ... ok
+  test connections_beyond_the_cap_are_refused_and_capacity_returns ... ok
+SUITE offline_server_and_state_api: result=ok passed=2 failed=0 ignored=0
+  test compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection ... ok
+  test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... ok
+SUITE orderbook_and_spot_api: result=ok passed=1 failed=0 ignored=0
+  test orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards ... ok
+SUITE info_request: result=ok passed=4 failed=0 ignored=0
+  test the_members_of_a_snapshot_request_are_read_too ... ok
+  test a_refused_body_is_data_or_syntax ... ok
+  test each_type_needs_the_members_that_node_115_needs ... ok
+  test a_refused_request_gets_the_status_and_text_of_node_115 ... ok
+SUITE info_state: result=ok passed=2 failed=0 ignored=0
+  test spot_balances_are_answered_in_the_json_of_node_115 ... ok
+  test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+SUITE s7_bridge_evm_rpc_integration: result=ok passed=3 failed=0 ignored=0
+  test info_api_server_from_live_node_engine_snapshot_and_new_mit_crates ... ok
+  test bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine ... ok
+  test evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit ... ok
+SUITE evm_executor: result=ok passed=1 failed=0 ignored=0
+  test node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects ... ok
+SUITE evm_restart: result=ok passed=2 failed=0 ignored=0
+  test altered_adapter_state_is_refused ... ok
+  test served_code_and_storage_survive_a_restart ... ok
+SUITE ledger_restart: result=ok passed=4 failed=0 ignored=0
+  test every_ledger_change_moves_the_root ... ok
+  test checkpoints_without_ledgers_keep_their_root ... ok
+  test account_state_continues_after_a_restart ... ok
+  test altered_missing_or_foreign_ledgers_are_refused ... ok
+SUITE market_restart: result=ok passed=3 failed=0 ignored=0
+  test each_market_change_moves_the_root_and_undoing_it_moves_it_back ... ok
+  test a_restarted_node_trades_like_one_that_kept_running ... ok
+  test altered_markets_are_refused ... ok
+SUITE bridge_restart: result=ok passed=4 failed=0 ignored=0
+  test member_votes_continue ... ok
+  test open_votes_continue ... ok
+  test finished_bridge_events_stay_finished ... ok
+  test altered_bridge_state_is_refused ... ok
+TOTAL_SUITES=11 TOTAL_PASSED=30 TOTAL_FAILED=0 TOTAL_IGNORED=0

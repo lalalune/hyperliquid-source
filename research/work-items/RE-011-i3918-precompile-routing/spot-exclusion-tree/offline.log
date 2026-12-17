@@ -1,0 +1,90 @@
+RE-011 #115 bash research/work-items/RE-011-i3918-precompile-routing/spot-exclusion-tree/replay.sh
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+0059c380 0000000000000050 00205c58 FDE cie=0039672c pc=0000000003c11570..0000000003c118d7
+00000000064e4e90  0000000000000008 R_X86_64_RELATIVE                         3c11570
+ 38e3870:	49 8b 57 28          	mov    rdx,QWORD PTR [r15+0x28]
+ 38e3874:	4c 89 e7             	mov    rdi,r12
+ 38e3877:	48 89 c6             	mov    rsi,rax
+ 38e387a:	ff 15 10 16 c0 02    	call   QWORD PTR [rip+0x2c01610]        # 64e4e90
+ 3c11570:	55                   	push   rbp
+ 3c11571:	41 57                	push   r15
+ 3c11573:	41 56                	push   r14
+ 3c11575:	41 55                	push   r13
+ 3c11577:	41 54                	push   r12
+ 3c11579:	53                   	push   rbx
+ 3c1157a:	48 81 ec d8 00 00 00 	sub    rsp,0xd8
+ 3c11581:	48 8b 47 20          	mov    rax,QWORD PTR [rdi+0x20]
+ 3c11585:	48 39 c6             	cmp    rsi,rax
+ 3c11588:	0f 83 ec 02 00 00    	jae    3c1187a
+ 3c1158e:	48 8b 47 18          	mov    rax,QWORD PTR [rdi+0x18]
+ 3c11592:	48 89 f1             	mov    rcx,rsi
+ 3c11595:	48 c1 e1 05          	shl    rcx,0x5
+ 3c11599:	48 8b 04 08          	mov    rax,QWORD PTR [rax+rcx*1]
+ 3c1159d:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 3c115a2:	48 8b 8f 10 02 00 00 	mov    rcx,QWORD PTR [rdi+0x210]
+ 3c115a9:	48 85 c9             	test   rcx,rcx
+ 3c115ac:	74 62                	je     3c11610
+ 3c115ae:	4c 8b 87 18 02 00 00 	mov    r8,QWORD PTR [rdi+0x218]
+ 3c115b5:	44 0f b7 51 62       	movzx  r10d,WORD PTR [rcx+0x62]
+ 3c115ba:	45 89 d3             	mov    r11d,r10d
+ 3c115bd:	41 c1 e3 03          	shl    r11d,0x3
+ 3c115c1:	49 c7 c1 ff ff ff ff 	mov    r9,0xffffffffffffffff
+ 3c115c8:	0f 1f 84 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+ 3c115cf:	00
+ 3c115d0:	4d 85 db             	test   r11,r11
+ 3c115d3:	74 2b                	je     3c11600
+ 3c115d5:	4a 3b 44 c9 10       	cmp    rax,QWORD PTR [rcx+r9*8+0x10]
+ 3c115da:	0f 97 c3             	seta   bl
+ 3c115dd:	80 db 00             	sbb    bl,0x0
+ 3c115e0:	49 ff c1             	inc    r9
+ 3c115e3:	49 83 c3 f8          	add    r11,0xfffffffffffffff8
+ 3c115e7:	80 fb 01             	cmp    bl,0x1
+ 3c115ea:	74 e4                	je     3c115d0
+ 3c115ec:	44 0f b6 d3          	movzx  r10d,bl
+ 3c115f0:	45 85 d2             	test   r10d,r10d
+ 3c115f3:	0f 84 54 02 00 00    	je     3c1184d
+ 3c115f9:	eb 08                	jmp    3c11603
+ 3c115fb:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+ 3c11600:	4d 89 d1             	mov    r9,r10
+ 3c11603:	49 83 e8 01          	sub    r8,0x1
+ 3c11607:	72 07                	jb     3c11610
+ 3c11609:	4a 8b 4c c9 68       	mov    rcx,QWORD PTR [rcx+r9*8+0x68]
+ 3c1160e:	eb a5                	jmp    3c115b5
+ 3c11610:	4c 8b 77 68          	mov    r14,QWORD PTR [rdi+0x68]
+ 3c11614:	4d 85 f6             	test   r14,r14
+ 3c11617:	0f 84 30 02 00 00    	je     3c1184d
+ 3c1184d:	48 8b 42 10          	mov    rax,QWORD PTR [rdx+0x10]
+ 3c11851:	48 39 c6             	cmp    rsi,rax
+ 3c11854:	73 37                	jae    3c1188d
+ 3c11856:	48 8d 3c f6          	lea    rdi,[rsi+rsi*8]
+ 3c1185a:	48 c1 e7 05          	shl    rdi,0x5
+ 3c1185e:	48 03 7a 08          	add    rdi,QWORD PTR [rdx+0x8]
+ 3c11862:	ff 15 f0 7c 8d 02    	call   QWORD PTR [rip+0x28d7cf0]        # 64e9558
+ 3c11868:	48 81 c4 d8 00 00 00 	add    rsp,0xd8
+ 3c1186f:	5b                   	pop    rbx
+ 3c11870:	41 5c                	pop    r12
+ 3c11872:	41 5d                	pop    r13
+ 3c11874:	41 5e                	pop    r14
+ 3c11876:	41 5f                	pop    r15
+ 3c11878:	5d                   	pop    rbp
+ 3c11879:	c3                   	ret
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+debug
+
+running 2 tests
+test every_unsigned_edge_and_separator ... ok
+test exclusion_changes_the_median ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release
+
+running 2 tests
+test every_unsigned_edge_and_separator ... ok
+test exclusion_changes_the_median ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

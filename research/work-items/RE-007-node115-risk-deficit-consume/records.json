@@ -1,0 +1,114 @@
+{
+ "work_item": "RE-007-node115-risk-deficit-consume",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-deficit-consume",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": "default"
+  },
+  "locked": {
+   "indexmap": "2.7.1",
+   "rayon": "1.10.0",
+   "rayon-core": "1.12.1",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 144,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 128,
+  "relocation_bytes": 16,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-deficit-consume-442db80",
+   "function": "consume",
+   "component": "risk",
+   "role": "rayon 1.10.0 FlatMapIterFolder<ListVecFolder<Deficit>, F>::consume with F = |(user, state)| state.margin_deficits(user, p.req, p.cap, o, st)",
+   "attribution": "Calls the registered risk window 0x3beb390 (UserState::margin_deficits) and the registered 0x35c3200 (ListVecFolder<Deficit>::consume_iter, RE-007-node115-risk-deficit-collect); called only from the twin 946-byte bridge helpers 0x3ec0260 and 0x3ec0cf0. Upstream rayon code instantiated for a risk closure: dependency vendored-crates, not first-party credit.",
+   "dependency": "vendored-crates",
+   "start": 71490432,
+   "end": 71490576,
+   "start_hex": "0x442db80",
+   "end_hex": "0x442dc10",
+   "target_fde_bytes": 144,
+   "built_bytes": 144,
+   "source_offset": 0,
+   "source_body_sha256": "afa7ed1c40700f9b2ef0df70bc748ab4c641cb040f445f50a0e498cf2b5b0706",
+   "target_body_sha256": "b179fda43c9e626c23e3a7f817270df730456391c7c4bf43858fd29e2fea2a72",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 65,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs3_NtCsbmlgA9BjCNZ_5recon2amNtB5_9UserState15margin_deficits",
+     "resolved": "0x3beb390"
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXs0_NtNtCscVkGRKBntkG_5rayon4iter6extendINtB6_13ListVecFolderNtNtCsbmlgA9BjCNZ_5recon2am7DeficitEINtNtB8_8plumbing6FolderB11_E12consume_iterINtNtCslNYArtu3iFV_5alloc3vec3VecB11_EEB15_",
+     "resolved": "0x35c3200"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 144,
+   "raw_equal_bytes": 128,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 128,
+   "equal_non_relocation_bytes": 128,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

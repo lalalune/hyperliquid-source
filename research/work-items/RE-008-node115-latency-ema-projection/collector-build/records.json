@@ -1,0 +1,47 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs": {
+    "research/work-items/RE-008-node115-latency-ema-projection/collector-build/batch.rs": "4a6e70c6915aed5e2b5383b4419e638d7000a443b7708a1f2a014c0d69ec0605",
+    "src/node115-latency-ema-projection/lib.rs": "fd57efebe76b63b0007be03088c26b89814669a4546a0b51eb40d436510e6a11",
+    "src/node115-latency-ema-projection/line.rs": "70c2dc313a0cf1cc8bc6537b292a1a55d74b4f809aabdf92125863d0e620438f",
+    "src/node115-latency-ema-projection/Cargo.lock": "6d5ac31e70512f3e31c07c032555f76b2b1eab299dea62135499989c01922860"
+  },
+  "bodies": [
+    {
+      "start": 81091408,
+      "end": 81091762,
+      "label": "batch",
+      "dependency": null,
+      "size": 354,
+      "source_size": 366,
+      "source_offset": 0,
+      "source_sha256": "be1ffaca469954d32093bff022d43123e8d4ea937e681e76809bd5c3be4ad4e3",
+      "target_body_sha256": "9cd4e38f4730af80b023a772d417621036f7a495433e2ad4c41ee7685cabecd9",
+      "raw_equal": null,
+      "placed_equal": null,
+      "fields": []
+    },
+    {
+      "start": 87970656,
+      "end": 87970913,
+      "label": "insertion_sort_shift_left",
+      "dependency": "rust-core",
+      "size": 257,
+      "source_size": 257,
+      "source_offset": 366,
+      "source_sha256": "85269c58bf92cfb89564494f29a6664de5656dd5434384da65fe0648490ceb74",
+      "target_body_sha256": "d120f9e7ba053aa8a3d7e140c520f4ca6496e5d755b0c2bd829ac9a131da7ccd",
+      "raw_equal": 253,
+      "placed_equal": 257,
+      "fields": [
+        {
+          "offset": 74,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "memcmp",
+          "destination": 105773904,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

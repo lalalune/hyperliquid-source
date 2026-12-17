@@ -1,5 +1,9 @@
 //! Method-specific continuation after the separately credited JsonRpcResult
 //! decoder. This module does not parse arbitrary JSON or operate a transport.
+pub mod collect;
+pub mod member;
+pub mod select;
+pub mod value;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Data {
     Null,
@@ -16,7 +20,6 @@ pub enum Data {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Boundary {
     String,
-    FiniteFloat,
     Object,
 }
 #[derive(Debug, PartialEq, Eq)]
@@ -54,7 +57,8 @@ fn append(value: &Data, out: &mut Vec<u8>) -> Result<(), Boundary> {
             decimal(n.unsigned_abs(), out);
         }
         Data::Float(n) if !n.is_finite() => out.extend_from_slice(b"null"),
-        Data::Float(_) => return Err(Boundary::FiniteFloat),
+        // 0x173f1fb uses the same finite formatter as fee-history ratios.
+        Data::Float(n) => out.extend_from_slice(zmij::Buffer::new().format_finite(*n).as_bytes()),
         Data::Array(values) => {
             out.push(b'[');
             for (i, value) in values.iter().enumerate() {
@@ -113,7 +117,7 @@ pub enum Decoded {
         data: Option<Data>,
     },
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Response {
     Success {
         tag: u64,
@@ -127,11 +131,31 @@ pub enum Response {
         data: Option<Vec<u8>>,
     },
 }
+/// 0x173f9b0 forwards positioned parser diagnostics to 0x17024e0.
+/// The consumed prefix starts at the first byte of the params value.
+pub fn invalid_params_at(detail: &str, consumed: &[u8]) -> Response {
+    let (line, column) = node115_json_error_position::position(consumed, consumed.len())
+        .expect("end of prefix is in bounds");
+    let text = format!("{detail} at line {line} column {column}");
+    let data = encode_selected(&Data::String(text)).expect("string is a supported scalar");
+    Response::Error {
+        tag: 1,
+        category: category(-32602),
+        code: -32602,
+        message: b"Invalid params".to_vec(),
+        data: Some(data),
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Finished<E> {
     Response(Response),
     DecodeError(E),
-    BeforeTrailingError22 { cursor: usize },
+    TrailingError22 {
+        cursor: usize,
+        line: u64,
+        column: u64,
+    },
     BeforeDataHelper(BeforeHelper),
     InvalidCursor,
 }
@@ -155,7 +179,14 @@ pub fn finish_decoded<E>(
         if matches!(input[cursor], b' ' | b'\t' | b'\r' | b'\n') {
             cursor += 1;
         } else {
-            return Finished::BeforeTrailingError22 { cursor };
+            // 0x16ffc91 peeks one byte ahead without updating the reader.
+            let (line, column) = node115_json_error_position::position(input, cursor + 1)
+                .expect("cursor is strictly inside input");
+            return Finished::TrailingError22 {
+                cursor,
+                line,
+                column,
+            };
         }
     }
     match decoded {
@@ -305,21 +336,35 @@ mod tests {
         );
     }
     #[test]
-    fn stop_keeps_already_written_prefix() {
-        let d = Data::Array(vec![Data::Unsigned(1), Data::Float(1.5)]);
+    fn finite_error_data_continues_through_nested_values() {
+        let data = Data::ObjectEntries(vec![
+            ("fee".into(), Data::Array(vec![
+                Data::Float(-0.0), Data::Float(1.5), Data::Float(1e-6),
+                Data::Float(1e-5), Data::Float(1e16), Data::Float(f64::INFINITY),
+            ])),
+            ("retry".into(), Data::Bool(false)),
+        ]);
         assert_eq!(
-            encode_selected(&d),
-            Err(BeforeHelper {
-                boundary: Boundary::FiniteFloat,
-                prefix: b"[1,".to_vec()
+            finish_decoded(b" ", 0, error(Some(data), -32603)),
+            Finished::Response(Response::Error {
+                tag: 1,
+                category: 6,
+                code: -32603,
+                message: b"server message".to_vec(),
+                data: Some(br#"{"fee":[-0.0,1.5,1e-6,0.00001,1e+16,null],"retry":false}"#.to_vec()),
             })
         );
-        let structured = Data::ObjectEntries(vec![
-            ("z".into(), Data::String("line\n".into())),
-            ("a".into(), Data::Float(1.5)),
-        ]);
-        assert_eq!(encode_selected(&structured),
-                   Err(BeforeHelper { boundary: Boundary::FiniteFloat, prefix: br#"{"z":"line\n","a":"#.to_vec() }));
+    }
+    #[test]
+    fn stop_keeps_already_written_prefix() {
+        let value = Data::Array(vec![Data::Float(1.5), Data::Object]);
+        assert_eq!(
+            encode_selected(&value),
+            Err(BeforeHelper {
+                boundary: Boundary::Object,
+                prefix: b"[1.5,".to_vec()
+            })
+        );
     }
     #[test]
     fn response_keeps_object_entry_order_and_recursively_quotes_text() {
@@ -340,7 +385,14 @@ mod tests {
             if matches!(b, 9 | 10 | 13 | 32) {
                 assert!(matches!(got, Finished::Response(_)));
             } else {
-                assert_eq!(got, Finished::BeforeTrailingError22 { cursor: 0 });
+                assert_eq!(
+                    got,
+                    Finished::TrailingError22 {
+                        cursor: 0,
+                        line: 1,
+                        column: 1
+                    }
+                );
             }
         }
         let fail: Result<Decoded, _> = Err(99);
@@ -350,7 +402,23 @@ mod tests {
         );
         assert_eq!(
             finish_decoded(b" \tX", 0, error(None, 0)),
-            Finished::BeforeTrailingError22 { cursor: 2 }
+            Finished::TrailingError22 {
+                cursor: 2,
+                line: 1,
+                column: 3
+            }
+        );
+    }
+    #[test]
+    fn trailing_error_peeks_one_byte_after_crlf() {
+        let buf = "é\r\n \t中".as_bytes();
+        assert_eq!(
+            finish_decoded(buf, 2, error(None, 0)),
+            Finished::TrailingError22 {
+                cursor: 6,
+                line: 2,
+                column: 3
+            }
         );
     }
     #[test]

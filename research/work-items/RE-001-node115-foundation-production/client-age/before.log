@@ -1,0 +1,10 @@
+error[E0432]: unresolved imports `node115_base::production::ClientRestart`, `node115_base::production::client_age_restart`
+ --> tests/production_client_age.rs:1:32
+  |
+1 | use node115_base::production::{ClientRestart, client_age_restart};
+  |                                ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^ no `client_age_restart` in `production`
+  |                                |
+  |                                no `ClientRestart` in `production`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node115-base` (test "production_client_age") due to 1 previous error

@@ -10,6 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry
 import keepalive_source115 as k
 
 PACKET = ROOT / 'research/work-items/RE-012-keepalive-source-115'
@@ -100,7 +101,7 @@ class KeepaliveEvidence(unittest.TestCase):
     def test_registered_alternatives_and_corruption_controls(self):
         spec = importlib.util.spec_from_file_location('keepalive_verify', PACKET / 'verify.py')
         verifier = importlib.util.module_from_spec(spec); spec.loader.exec_module(verifier)
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        registry = load_registry(ROOT)
         expected = json.loads((PACKET / 'comparison/comparison.json').read_text())
         actual = verifier.registry_checks(registry, expected, self.golden)
         self.assertEqual((actual['target_intervals'], actual['alternative_comparisons']), (2, 4))

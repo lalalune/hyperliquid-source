@@ -1,0 +1,10 @@
+0x5a8d2d0 Arc<()>::drop_slow (consensus unit-payload release) 30 bytes, 27 raw, 1 edges
+0x5a8ddb0 Arc<String + [u64; 2]>::drop_slow (consensus named payload release) 57 bytes, 51 raw, 2 edges
+0x5a8d420 Arc<#[repr(align(128))] DropInner>::drop_slow (consensus 128B-aligned inner release) 109 bytes, 96 raw, 4 edges
+0x5a8b480 Arc<TwoFieldDrop>::drop_slow (consensus two-field inner release) 130 bytes, 107 raw, 7 edges
+0x5a8d060 Arc<Vec<Elem168> + [u64; 4]>::drop_slow (consensus vector-element drop) 240 bytes, 217 raw, 8 edges
+0x582a020 Bounded 10,000-byte Debug wrapper (consensus type 1, 0x5941440) 120 bytes, 103 raw, 5 edges
+0x582a0a0 Bounded 10,000-byte Debug wrapper (consensus type 2, 0x5a2e340) 120 bytes, 103 raw, 5 edges
+0x5a41b00 drop_in_place<String + Option<TaskHandle>> (consensus task handle drop) 41 bytes, 38 raw, 1 edges
+0x5a473c0 drop_in_place<ResetPart + Box<dyn Trait>> (consensus 3-variant boxed trait drop) 188 bytes, 179 raw, 3 edges
+PASS #115 consensus identity batch-29, 9 FDEs, 1035 bytes, 1035 corruption controls, two fresh builds, source control differs

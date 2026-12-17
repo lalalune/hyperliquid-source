@@ -1,0 +1,87 @@
+{
+ "schema_version": 1,
+ "packet": "RE-011-i3922-jsonrpsee-methods-drop",
+ "component": "evm-rpc",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, jsonrpsee-core 0.26.1 (server), jsonrpsee-types 0.26.1, http 1.6.0 (from Cargo.lock); path crate inner stands in for the 0xc8-byte context built by 0x15a02d0",
+ "summary": {
+  "windows": 1,
+  "total_bytes": 126,
+  "raw_equal_bytes": 94,
+  "relocation_bytes": 32,
+  "relocation_qualified_windows": 1,
+  "non_relocation_differences": 0
+ },
+ "records": [
+  {
+   "symbol_key": "drop_in_place$LT$jsonrpsee_core..server..rpc_module..Methods$GT$",
+   "type": "drop_in_place::<jsonrpsee_core::server::Methods>",
+   "start": 24439840,
+   "end": 24439966,
+   "source_offset": 0,
+   "start_va": "0x174ec20",
+   "end_va": "0x174ec9e",
+   "size": 126,
+   "target_body_sha256": "f68f1bcb251dcad1e1b0f52dbd6b55a0ec7c2fb627502ef4fd4122a370ba744d",
+   "source_body_sha256": "4900879157e9444e07e68f861a736ccd9718f30d5d26fc08a231dd95eff07a51",
+   "raw_equal_bytes": 94,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 21,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 38,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 61,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 81,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 89,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 95,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 114,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 122,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174d4f7",
+    "0x174d506"
+   ],
+   "caller_note": "tail jmp and landing-pad call in 0x174d4d0 (drop of RpcModule<Ctx>), which the landing pad of 0x17512c0 calls at 0x175136b"
+  }
+ ]
+}

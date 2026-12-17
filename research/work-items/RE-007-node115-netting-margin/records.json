@@ -1,0 +1,120 @@
+{
+  "work_item": "RE-007-node115-netting-margin",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=lib",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "--emit=obj",
+    "research/work-items/RE-007-node115-netting-margin/probe.rs"
+  ],
+  "uncredited_helper": {
+    "fde": {
+      "fde": 15676320,
+      "cie": 13266648,
+      "start": 74037648,
+      "end": 74038431,
+      "lsda": null
+    },
+    "target_sha256": "1864973a882a32ad43c72e5eddfbce116bf4dd6f9f15db19cef2519941667481",
+    "source_sha256": "acf51f8f5b65b32738c75a4a61d2f04edeb6686a4b0fcfcaaddfb7e1fea72be5",
+    "source_bytes": 335,
+    "target_bytes": 783
+  },
+  "sources": {
+    "research/work-items/RE-007-node115-netting-margin/probe.rs": "4cf73c9843d209f03412b6c6b3d11946c542eb1e90d352b6abadcf1aab63df16",
+    "src/clearinghouse/src/netting_margin.rs": "f6121a3b1e3d2636bffd3204840289b4633728ce3eb548973eee84819b70ee2d",
+    "src/clearinghouse/src/oracle_notional.rs": "3fdca74aa0e9d2682718eca68057403103cbe7b6a7a8256dbbe7e69f53381876",
+    "src/clearinghouse/src/position_risk.rs": "ae24f32f8821e84b60a173fbcddb3be49086f344d3f788ea6959311ebffc6104"
+  },
+  "records": [
+    {
+      "start": 71853968,
+      "end": 71854311,
+      "fde": {
+        "fde": 15453300,
+        "cie": 13266648,
+        "start": 71853968,
+        "end": 71854311,
+        "lsda": null
+      },
+      "file_offset": 71849872,
+      "source_offset": 0,
+      "source_body_sha256": "40bb333d0ea6765e5e18de9f1ec9977d3ca784adea76099054b9ad4f93ea7873",
+      "target_body_sha256": "636719de0000bc894ce5bb7568623b1d143be0ef501fe82b1dc3a34d23c71af0",
+      "relocations": [
+        {
+          "offset": 281,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 296,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x469b990",
+        "0x469b990",
+        "0x648ba20",
+        "0x64df620"
+      ],
+      "location": [
+        "l1/src/clearinghouse/oracle/oracle.rs",
+        433,
+        18
+      ],
+      "rejected": [
+        "short source",
+        "second side",
+        "redirected helper",
+        "missing relocation"
+      ],
+      "bytes": 343,
+      "raw_equal_bytes": 330,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 327,
+      "equal_non_relocation_bytes": 327,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        281,
+        282,
+        283,
+        296,
+        297,
+        298,
+        330,
+        331,
+        333,
+        339,
+        340,
+        341,
+        342
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

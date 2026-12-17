@@ -1,0 +1,1115 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-i3919-exchange-relocations-wave1",
+  "component": "exchange",
+  "issue": 3919,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "summary": {
+    "windows": 17,
+    "total_bytes": 3062,
+    "raw_equal_bytes_before": 2714,
+    "raw_equal_bytes_after": 3062,
+    "raw_equal_gain_bytes": 348,
+    "raw_equal_windows_after": 17,
+    "non_relocation_diffs_total": 0,
+    "total_relocations": 87,
+    "relocations_placed": 87,
+    "relocations_remaining": 0,
+    "shift8_controls_failed": 87,
+    "bitflip_controls_failed": 17,
+    "va_shift1_controls_failed": 17,
+    "reversibility_verified": 17
+  },
+  "records": [
+    {
+      "id": "node115-upper-twin-3d13490",
+      "label": "masked twin of FDE 0x2ca5dd0 (0x3d13490)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64042128,
+      "end": 64042223,
+      "size": 95,
+      "target_body_sha256": "8e45b7e2ba969128f4961fcb5481788d302f24fc0e468a3a7ea08161e12ed069",
+      "placed_offset": 0,
+      "placed_body_sha256": "8e45b7e2ba969128f4961fcb5481788d302f24fc0e468a3a7ea08161e12ed069",
+      "source_offset": 0,
+      "source_body_sha256": "8e45b7e2ba969128f4961fcb5481788d302f24fc0e468a3a7ea08161e12ed069",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 79,
+      "raw_equal_bytes_after": 95,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-3d262b0",
+      "label": "masked twin of FDE 0x2cdc020 (0x3d262b0)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 64119472,
+      "end": 64119744,
+      "size": 272,
+      "target_body_sha256": "56af8430ad0e7fdce1a3be34407c2c2f535ecf4a77a0e83435c21310c85e8944",
+      "placed_offset": 95,
+      "placed_body_sha256": "56af8430ad0e7fdce1a3be34407c2c2f535ecf4a77a0e83435c21310c85e8944",
+      "source_offset": 95,
+      "source_body_sha256": "56af8430ad0e7fdce1a3be34407c2c2f535ecf4a77a0e83435c21310c85e8944",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 240,
+      "raw_equal_bytes_after": 272,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-46eea80",
+      "label": "masked twin of FDE 0x2ca5dd0 (0x46eea80)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 74377856,
+      "end": 74377951,
+      "size": 95,
+      "target_body_sha256": "5a28e06dfb9c0d149d5613bb890d08cd41e2490f3721a43ac3a4980d5cddbb59",
+      "placed_offset": 367,
+      "placed_body_sha256": "5a28e06dfb9c0d149d5613bb890d08cd41e2490f3721a43ac3a4980d5cddbb59",
+      "source_offset": 367,
+      "source_body_sha256": "5a28e06dfb9c0d149d5613bb890d08cd41e2490f3721a43ac3a4980d5cddbb59",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 79,
+      "raw_equal_bytes_after": 95,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-4fce190",
+      "label": "masked twin of FDE 0x2b7c200 (0x4fce190)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 83681680,
+      "end": 83681852,
+      "size": 172,
+      "target_body_sha256": "c3d1dab1c3ad12b457b24316e09c71bdb83db5f8c8e582368322a62e6f53dfc0",
+      "placed_offset": 462,
+      "placed_body_sha256": "c3d1dab1c3ad12b457b24316e09c71bdb83db5f8c8e582368322a62e6f53dfc0",
+      "source_offset": 462,
+      "source_body_sha256": "c3d1dab1c3ad12b457b24316e09c71bdb83db5f8c8e582368322a62e6f53dfc0",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 160,
+      "raw_equal_bytes_after": 172,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-50f2240",
+      "label": "masked twin of FDE 0x2ca5dd0 (0x50f2240)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 84877888,
+      "end": 84877983,
+      "size": 95,
+      "target_body_sha256": "2d92024ab2e9f7d454f8ed44caab4894f0ea8af6ee598697307283c0fe540237",
+      "placed_offset": 634,
+      "placed_body_sha256": "2d92024ab2e9f7d454f8ed44caab4894f0ea8af6ee598697307283c0fe540237",
+      "source_offset": 634,
+      "source_body_sha256": "2d92024ab2e9f7d454f8ed44caab4894f0ea8af6ee598697307283c0fe540237",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 79,
+      "raw_equal_bytes_after": 95,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-510ccd0",
+      "label": "masked twin of FDE 0x2cdc020 (0x510ccd0)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 84987088,
+      "end": 84987360,
+      "size": 272,
+      "target_body_sha256": "c9246e236d060153ece1f029dc27ac95e7127f14d55bd37312cb12b72edea675",
+      "placed_offset": 729,
+      "placed_body_sha256": "c9246e236d060153ece1f029dc27ac95e7127f14d55bd37312cb12b72edea675",
+      "source_offset": 729,
+      "source_body_sha256": "c9246e236d060153ece1f029dc27ac95e7127f14d55bd37312cb12b72edea675",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 240,
+      "raw_equal_bytes_after": 272,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-5132ed0",
+      "label": "masked twin of FDE 0x2b7c200 (0x5132ed0)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 85143248,
+      "end": 85143420,
+      "size": 172,
+      "target_body_sha256": "612ea265549f958cc0e40b22b09cb9970a981c1e740212145b481b9ef9ffbc7f",
+      "placed_offset": 1001,
+      "placed_body_sha256": "612ea265549f958cc0e40b22b09cb9970a981c1e740212145b481b9ef9ffbc7f",
+      "source_offset": 1001,
+      "source_body_sha256": "612ea265549f958cc0e40b22b09cb9970a981c1e740212145b481b9ef9ffbc7f",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 160,
+      "raw_equal_bytes_after": 172,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-51c7a10",
+      "label": "masked twin of FDE 0x2ca5dd0 (0x51c7a10)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 85752336,
+      "end": 85752431,
+      "size": 95,
+      "target_body_sha256": "d2b05fbea85e3bf202481714c5d22e7f82e571b19d71cd2599d23b757256c2c3",
+      "placed_offset": 1173,
+      "placed_body_sha256": "d2b05fbea85e3bf202481714c5d22e7f82e571b19d71cd2599d23b757256c2c3",
+      "source_offset": 1173,
+      "source_body_sha256": "d2b05fbea85e3bf202481714c5d22e7f82e571b19d71cd2599d23b757256c2c3",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 79,
+      "raw_equal_bytes_after": 95,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-52064d0",
+      "label": "masked twin of FDE 0x2cdc020 (0x52064d0)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 86009040,
+      "end": 86009312,
+      "size": 272,
+      "target_body_sha256": "a4f110a3a309511cd026d6c5af0c67807046169f592d4961cf06cd526be86302",
+      "placed_offset": 1268,
+      "placed_body_sha256": "a4f110a3a309511cd026d6c5af0c67807046169f592d4961cf06cd526be86302",
+      "source_offset": 1268,
+      "source_body_sha256": "a4f110a3a309511cd026d6c5af0c67807046169f592d4961cf06cd526be86302",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 240,
+      "raw_equal_bytes_after": 272,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-532ee90",
+      "label": "masked twin of FDE 0x2b7c200 (0x532ee90)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 87223952,
+      "end": 87224124,
+      "size": 172,
+      "target_body_sha256": "3c8fbb17537962140bf7f9744c65829e0bc47961430d6370ddcd0a5d2d11ca9f",
+      "placed_offset": 1540,
+      "placed_body_sha256": "3c8fbb17537962140bf7f9744c65829e0bc47961430d6370ddcd0a5d2d11ca9f",
+      "source_offset": 1540,
+      "source_body_sha256": "3c8fbb17537962140bf7f9744c65829e0bc47961430d6370ddcd0a5d2d11ca9f",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 160,
+      "raw_equal_bytes_after": 172,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-542fe50",
+      "label": "masked twin of FDE 0x2cdc020 (0x542fe50)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 88276560,
+      "end": 88276832,
+      "size": 272,
+      "target_body_sha256": "883ba4c62b33a310182ba3c7c45cf2465b160dc51c20e43cf904dd44d27ffae7",
+      "placed_offset": 1712,
+      "placed_body_sha256": "883ba4c62b33a310182ba3c7c45cf2465b160dc51c20e43cf904dd44d27ffae7",
+      "source_offset": 1712,
+      "source_body_sha256": "883ba4c62b33a310182ba3c7c45cf2465b160dc51c20e43cf904dd44d27ffae7",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 240,
+      "raw_equal_bytes_after": 272,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-5441930",
+      "label": "masked twin of FDE 0x2b7c200 (0x5441930)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 88348976,
+      "end": 88349148,
+      "size": 172,
+      "target_body_sha256": "25abd313b3dccc046aff568f02080685cd2fd457874c7c01324c8e407deb2892",
+      "placed_offset": 1984,
+      "placed_body_sha256": "25abd313b3dccc046aff568f02080685cd2fd457874c7c01324c8e407deb2892",
+      "source_offset": 1984,
+      "source_body_sha256": "25abd313b3dccc046aff568f02080685cd2fd457874c7c01324c8e407deb2892",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 160,
+      "raw_equal_bytes_after": 172,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-5640730",
+      "label": "masked twin of FDE 0x2ca5dd0 (0x5640730)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 90441520,
+      "end": 90441615,
+      "size": 95,
+      "target_body_sha256": "d577cbb20c2e145de2d2a92c071a864becacb506e5ca52b3a4d0e28a49d91b21",
+      "placed_offset": 2156,
+      "placed_body_sha256": "d577cbb20c2e145de2d2a92c071a864becacb506e5ca52b3a4d0e28a49d91b21",
+      "source_offset": 2156,
+      "source_body_sha256": "d577cbb20c2e145de2d2a92c071a864becacb506e5ca52b3a4d0e28a49d91b21",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 79,
+      "raw_equal_bytes_after": 95,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-566d9d0",
+      "label": "masked twin of FDE 0x2cdc020 (0x566d9d0)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 90626512,
+      "end": 90626784,
+      "size": 272,
+      "target_body_sha256": "f39da945dc098f06f924fc5d16f5e0af8b0c30d4d34c123c6d02470dc7331f60",
+      "placed_offset": 2251,
+      "placed_body_sha256": "f39da945dc098f06f924fc5d16f5e0af8b0c30d4d34c123c6d02470dc7331f60",
+      "source_offset": 2251,
+      "source_body_sha256": "f39da945dc098f06f924fc5d16f5e0af8b0c30d4d34c123c6d02470dc7331f60",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 240,
+      "raw_equal_bytes_after": 272,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-5ab7e60",
+      "label": "masked twin of FDE 0x2b7c200 (0x5ab7e60)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 95125088,
+      "end": 95125260,
+      "size": 172,
+      "target_body_sha256": "54bdb2a0a28f5d8a6822d118d24d3a454e6f0711169c84f7e732c4f480d38ce1",
+      "placed_offset": 2523,
+      "placed_body_sha256": "54bdb2a0a28f5d8a6822d118d24d3a454e6f0711169c84f7e732c4f480d38ce1",
+      "source_offset": 2523,
+      "source_body_sha256": "54bdb2a0a28f5d8a6822d118d24d3a454e6f0711169c84f7e732c4f480d38ce1",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 160,
+      "raw_equal_bytes_after": 172,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-5b26680",
+      "label": "masked twin of FDE 0x2ca5dd0 (0x5b26680)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 95577728,
+      "end": 95577823,
+      "size": 95,
+      "target_body_sha256": "6e889a63af4cfc1894d3093aa843274f3542a33d36050c0a5231662556365cba",
+      "placed_offset": 2695,
+      "placed_body_sha256": "6e889a63af4cfc1894d3093aa843274f3542a33d36050c0a5231662556365cba",
+      "source_offset": 2695,
+      "source_body_sha256": "6e889a63af4cfc1894d3093aa843274f3542a33d36050c0a5231662556365cba",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 79,
+      "raw_equal_bytes_after": 95,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-upper-twin-5b5bf30",
+      "label": "masked twin of FDE 0x2cdc020 (0x5b5bf30)",
+      "component": "exchange",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 95797040,
+      "end": 95797312,
+      "size": 272,
+      "target_body_sha256": "186ea7c178045e067c91427bbb123d6eab34c2921b86a4c38844b7b412c09994",
+      "placed_offset": 2790,
+      "placed_body_sha256": "186ea7c178045e067c91427bbb123d6eab34c2921b86a4c38844b7b412c09994",
+      "source_offset": 2790,
+      "source_body_sha256": "186ea7c178045e067c91427bbb123d6eab34c2921b86a4c38844b7b412c09994",
+      "relocations": [],
+      "fields": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772160,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772296,
+          "oracle": "elf_rela_dyn_dynsym:memcpy"
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772184,
+          "oracle": "rela_dyn_got_to_foundation:node115-std-141e264"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "rela_dyn_got_to_foundation:node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 104794704,
+          "oracle": "elf_plt:_Unwind_Resume"
+        }
+      ],
+      "raw_equal": true,
+      "raw_equal_bytes_before": 240,
+      "raw_equal_bytes_after": 272,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

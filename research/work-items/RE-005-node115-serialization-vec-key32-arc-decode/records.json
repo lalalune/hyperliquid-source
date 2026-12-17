@@ -1,0 +1,202 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "profile": "release (opt-level=3, lto=thin, overflow-checks=true, codegen-units=16, tikv-jemallocator 0.6.0)",
+ "records": [
+  {
+   "function": "vec_key_arc40_decode",
+   "start": 36887856,
+   "end": 36888461,
+   "bytes": 605,
+   "raw_equal_bytes": 555,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "190f7eeed2b69d13dd880bc44587804a5096572467ad9989243e85578c1542ea",
+   "source_offset": 0,
+   "source_length": 605,
+   "source_body_sha256": "caeb3037cdcc690b232b7785e6e4ec2b97158cb59f42e2bfc08b5275bd99319f",
+   "relocations": [
+    {
+     "offset": 29,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 175,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 314,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 402,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 493,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 521,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 527,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 543,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 564,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 572,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 587,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 595,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 601,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_details": [
+    {
+     "offset": 29,
+     "type": 4,
+     "target_destination": "0x2cd7ac0",
+     "registry_window": "node115-fp-w6-serialization-2cd7ac0",
+     "role": "<u64 as Decode>::decode"
+    },
+    {
+     "offset": 175,
+     "type": 9,
+     "target_destination": "0x64df480",
+     "registry_window": null,
+     "role": "GOT _rjem_malloc"
+    },
+    {
+     "offset": 314,
+     "type": 4,
+     "target_destination": "0x2e37230",
+     "registry_window": "node115-fp-re005-key32-arc-vec-2e37230",
+     "role": "<KeyArc40 as Decode>::decode (node115-fp-re005-key32-arc-vec-2e37230)"
+    },
+    {
+     "offset": 402,
+     "type": 9,
+     "target_destination": "0x64e5028",
+     "registry_window": null,
+     "role": "GOT RawVec::grow_one"
+    },
+    {
+     "offset": 493,
+     "type": 4,
+     "target_destination": "0x22fdb10",
+     "registry_window": "node115-fde-twin-22fdb10",
+     "role": "drop_in_place<Vec<KeyArc40>> (node115-fde-twin-22fdb10)"
+    },
+    {
+     "offset": 521,
+     "type": 2,
+     "target_destination": "0x642e2a0",
+     "registry_window": null,
+     "role": "Location z_forks/bincode-fork/src/de/decoder.rs:93:13"
+    },
+    {
+     "offset": 527,
+     "type": 9,
+     "target_destination": "0x64df848",
+     "registry_window": null,
+     "role": "GOT panic_const_sub_overflow"
+    },
+    {
+     "offset": 543,
+     "type": 9,
+     "target_destination": "0x64df498",
+     "registry_window": null,
+     "role": "GOT raw_vec::handle_error"
+    },
+    {
+     "offset": 564,
+     "type": 9,
+     "target_destination": "0x64e4cb8",
+     "registry_window": null,
+     "role": "GOT Arc::drop_slow"
+    },
+    {
+     "offset": 572,
+     "type": 9,
+     "target_destination": "0x64df4c0",
+     "registry_window": null,
+     "role": "GOT panic_in_cleanup"
+    },
+    {
+     "offset": 587,
+     "type": 4,
+     "target_destination": "0x22fdb10",
+     "registry_window": "node115-fde-twin-22fdb10",
+     "role": "drop_in_place<Vec<KeyArc40>> (node115-fde-twin-22fdb10)"
+    },
+    {
+     "offset": 595,
+     "type": 4,
+     "target_destination": "0x63f0a50",
+     "registry_window": null,
+     "role": "PLT _Unwind_Resume"
+    },
+    {
+     "offset": 601,
+     "type": 9,
+     "target_destination": "0x64df4c0",
+     "registry_window": null,
+     "role": "GOT panic_in_cleanup"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO, 16 CGUs, tikv-jemallocator 0.6.0), unlinked; all 13 relocations verified against target FDEs/GOT/PLT/Location, not placed"
+  }
+ ],
+ "total": {
+  "windows": 1,
+  "bytes": 605,
+  "raw_equal_bytes": 555,
+  "relocations": 13
+ }
+}

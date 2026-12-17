@@ -523,12 +523,18 @@ def selected_precedence(flag, active, conversion_word, accepted, prior_date,
         return ('word', conversion_word)
     if not accepted:
         return ('word', 0x14a)
-    if prior_date:
-        if adjusted_90 == 0:
+    for date in (prior_date, adjusted_90, adjusted_14):
+        require(type(date) is int, 'date is not a dword')
+    # The date helpers hand back dwords, as signed32 and date_fast_path
+    # already read them: high bits never participate, so a dword of zero
+    # carried in a wider word is still the zero result (and a prior date
+    # whose dword is zero is still no prior date), not a live date.
+    if prior_date & 0xFFFFFFFF:
+        if adjusted_90 & 0xFFFFFFFF == 0:
             return ('panic90', None)
         if signed32(adjusted_90) > signed32(now_date):
             return ('word', 0x14c)
-    if adjusted_14 == 0:
+    if adjusted_14 & 0xFFFFFFFF == 0:
         return ('panic14', None)
     if not improves:
         return ('word', 0x14b)

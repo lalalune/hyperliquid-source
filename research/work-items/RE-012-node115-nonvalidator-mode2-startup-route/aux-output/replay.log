@@ -1,0 +1,35 @@
++ sha256sum artifacts/node/115/hl-node src/hl-node/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+47027dd82b980438a3dd34f384b83ab79cd86b7a1bc20bc526a9df357489ad49  src/hl-node/Cargo.lock
++ python3 -B tools/output_flags_115.py --check
+lookups=14 gates=7
++ python3 -B tools/output_flags_origin_115.py --check
+cases={'2': '0x2ae45b7', '3': '0x2ae5421'}
++ python3 -B tools/output_flags_path_115.py --check
+setter +0x18 = constant 0; setter +0x23 = argument 0x22 = serve-evm-rpc
++ python3 -B research/work-items/RE-012-node115-nonvalidator-mode2-startup-route/verify.py
+OK: authenticated a6e2897cd051213d...; tag 2 sets mode 2; carry reaches 0x2af0660 input +0; mode-2 arm 80 instructions never reach 0x2af0a5f; result +0x380 reaches 0x5a6bfb0 rdi over 101 path instructions; 10/10 corruption controls rejected
++ python3 -B research/work-items/RE-012-node115-nonvalidator-mode2-startup-route/listener-to-roots/trace.py
++ diff research/work-items/RE-012-node115-nonvalidator-mode2-startup-route/listener-to-roots/trace.log work/w7/aux/roots.log
++ python3 -B research/work-items/RE-012-node115-aux-output/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'accepted': 6144, 'conflict': 2048, 'rpc': 3072, 'clearing': 4608, 'samplers': 3072, 'bucket': 3072}
+{'None': [], '[]': [], '[0]': [], '[2]': [5], '[3]': [18], '[2, 3]': [5, 18], '[1, 2, 3, 4]': [5, 18]}
+controls 22 steps 3314355 visited 1065
++ echo passed
+passed
+--- research/work-items/RE-012-node115-nonvalidator-mode2-startup-route/first-listener/trace.log	2026-12-17 10:32:28.619510307 +0000
++++ work/w7/aux/first-listener.log	2026-12-17 11:06:56.051556842 +0000
+@@ -1,4 +1,4 @@
+-a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
++a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 4.0.2
+ FDE 0x2ae41e0 0x2ae6d66 file 0x2ae31e0 90ae09003ca680bd4b5f32fec22ee1f7146cc1f67b758f8e2f2ac880545b730b
+ FDE 0x2aeaef0 0x2af0654 file 0x2ae9ef0 d1b4e3ecb40fb4027b69240f48eacf2de2cf5f7e8c3ae5c0e6910a784fdcce29
+ FDE 0x4ec71b0 0x4ec79f7 file 0x4ec61b0 6834b58c26cb93063b2479b9de38156700f7ae266cb8efab0e244a956812324f
+--- research/work-items/RE-012-node115-nonvalidator-mode2-startup-route/alerter-gate/trace.log	2026-12-17 10:32:28.614884259 +0000
++++ work/w7/aux/alerter-gate.log	2026-12-17 11:07:09.788964316 +0000
+@@ -1,4 +1,4 @@
+-a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
++a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 4.0.2
+ FDE 0x2aeaef0 0x2af0654 file 0x2ae9ef0 d1b4e3ecb40fb4027b69240f48eacf2de2cf5f7e8c3ae5c0e6910a784fdcce29
+ FDE 0x50dad90 0x50db0e4 file 0x50d9d90 d8c4c4fe1c0ea614b27f51300836516020f81163a2fc5f6312b7157d6c02ca52
+ FDE 0x5a69e60 0x5a6a635 file 0x5a68e60 b31826b262a180ba0717d1e16249fb14a7b12163a7afbe29285d6779e2c1231d

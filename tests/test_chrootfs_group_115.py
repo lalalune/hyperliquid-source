@@ -165,3 +165,38 @@ def test_native_width_exactness_2300():
                 pass
             else:
                 raise AssertionError(f"accepted {args!r}")
+
+
+
+def test_register_refuses_broken_vector_shape_before_mutating():
+    vec = build_chrootfs()
+    vec.groups = tuple(vec.groups)
+    try:
+        vec.register("x", 0x30, CHROOT_MAP, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple groups accepted")
+    assert vec.capacity == 2  # not grown to 4 before the append failed
+
+    vec = GroupVector()
+    vec.groups = [object()]
+    vec.capacity = 1
+    try:
+        vec.register("x", 0x30, CHROOT_MAP, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("phantom element counted in size")
+    assert vec.capacity == 1 and len(vec.groups) == 1
+
+    for bad_capacity in (-1, MAX_SIZE + 1):
+        vec = GroupVector()
+        vec.capacity = bad_capacity
+        try:
+            vec.register("x", 0x30, CHROOT_MAP, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"capacity {bad_capacity} accepted")
+        assert vec.groups == [] and vec.capacity == bad_capacity

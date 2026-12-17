@@ -1,0 +1,107 @@
+{
+ "packet": "research/work-items/RE-001-i3925-vaults-perp-dex-state-json",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-i3925-vaults-perp-dex-state-json-2f13010",
+   "start": 49360912,
+   "end": 49361269,
+   "start_va": "0x2f13010",
+   "size": 357,
+   "symbol": "_ZN32hl_node115_vaults_perp_dex_state1_103_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_perp_dex_state..PerpDexState$GT$9serialize17hef0d36a46c467d79E",
+   "body_offset": 0,
+   "body_sha256": "267eeaa8466dac8779c68395ed772e4c2d52fad508ce1bbb880e0336278822c7",
+   "source_offset": 0,
+   "source_body_sha256": "267eeaa8466dac8779c68395ed772e4c2d52fad508ce1bbb880e0336278822c7",
+   "target_body_sha256": "5fd44d90c562a8e85b202360fe7d3ac31e6d53856444560181f6fea80798c4ef",
+   "relocations": [
+    {
+     "offset": 74,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 89,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 135,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 150,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 192,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 311,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 347,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "target_relocation_destinations": [
+    "0x452490",
+    "0x2ebfd30",
+    "0x64415e",
+    "0x2ec6df0",
+    "0x644174",
+    "0x2ec1690",
+    "0x64e0b08",
+    "0x2ef3770",
+    "0x2ef3770"
+   ],
+   "json_keys": [
+    "totalVaultEquity",
+    "perpsAtOpenInterestCap",
+    "leadingVaults"
+   ],
+   "comparison": {
+    "bytes": 357,
+    "raw_equal_bytes": 321,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 321,
+    "equal_non_relocation_bytes": 321,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "non_relocation_difference_offsets": []
+   },
+   "negative_controls": {
+    "bit_flips_rejected": 321,
+    "bit_flip_sites": 321,
+    "reloc_shifts_rejected": 9,
+    "truncation_rejected": 1
+   }
+  }
+ ]
+}

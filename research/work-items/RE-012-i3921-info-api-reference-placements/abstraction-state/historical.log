@@ -1,0 +1,16 @@
+position-miss-index/replay
+Traceback (most recent call last):
+  File "./research/work-items/RE-012-i3921-info-api-reference-placements/position-miss-index/replay.py", line 87, in <module>
+    h.compare(list(cases()))
+  File "./research/work-items/RE-012-i3921-info-api-reference-placements/position-store-ring/compare.py", line 65, in compare
+    assert a==b,(i,a,b)
+           ^^^^
+AssertionError: (4, '2000000 666666 500000 4622424694112865893', 'GroupModeTwo')
+src/node115-risk-candidate-scan/tree.rs 346780116e980725691ad788652066e097565228ba39d5ab2303401a446c2d11
+inputs 3902758394cd4c92dbf0361bd412f7c26cea8f58f0d4fbb40707691cf146370e Counter({'hit': 320, 'GroupModeTwo': 256, 'AccountIndex': 192, 'ContextSnapshot': 128, 'UserInitialization': 64, 'GroupAggregate': 64})
+1
+Verified 7669 evidence-packet manifests and 53937 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Stale catalogue: README.md; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+2

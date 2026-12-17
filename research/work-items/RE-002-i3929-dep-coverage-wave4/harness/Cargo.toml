@@ -1,0 +1,11 @@
+[workspace]
+members = ["lib_p", "bin_a", "bin_b"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.hl_i3929_dw4_lib]
+codegen-units = 1

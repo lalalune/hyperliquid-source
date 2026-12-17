@@ -1,0 +1,99 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+5f7400d10bc702892e36848fb42b054f8c7bce8227ad02ab6e77c2b09a5b1ad7  src/exchange/Cargo.lock
+1f85020975891763c1a0a3767376263cbb02267a82e9736794744188a2957c11  src/exchange/src/begin_block.rs
+658c8141118d9001bd995eaab4f133cb8187dbaf93e6b79eae499297f52a43e2  src/exchange/src/funding_settlement.rs
+802faa7be47abd9c4dd65cf159efaddcd5e4aa5a21ca34591810ff6cb417cd7a  src/exchange/tests/funding.rs
+RE-010 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x2bdf8f0 0x2beafa1
+FDE 0x44770f0 0x4477927
+FDE 0x44831a0 0x44834f3
+FDE 0x635de30 0x635ded5
+slots [('0x64e78a8', '0x44770f0'), ('0x64df4a0', '0x635de30')]
+stop 0 [('call', 0, [2, 2]), ('stop', 0, {'fault': 'division by zero at 0x44833fd', 'before': 7, 'after': 0, 'aggregate': 1000, 'cross': 76, 'isolated': 124})] lengths [2, 2]
+stop 1 [('call', 0, [2, 2]), ('return', [4, 25770262528, 2], '-13 0 1 0 2 0 -37 3 4533496323136832300 3000000 1 0 24 -2 4533496323136832300 -2000000 2 76 100 37 37 37 100 124 -24 -24 -24 0 1 1'), ('release', [25770262528, 288, 0], [2, 2]), ('call', 1, [0, 2]), ('stop', 1, {'fault': 'division by zero at 0x44833fd', 'before': 7, 'after': 0, 'aggregate': 1000, 'cross': 76, 'isolated': 124})] lengths [0, 2]
+stop 2 [('call', 0, [2, 2]), ('return', [4, 25770262528, 2], '-13 0 1 0 2 0 -37 3 4533496323136832300 3000000 1 0 24 -2 4533496323136832300 -2000000 2 76 100 37 37 37 100 124 -24 -24 -24 0 1 1'), ('release', [25770262528, 288, 0], [2, 2]), ('call', 1, [0, 2]), ('return', [4, 25770262528, 2], '-13 0 1 0 2 0 -37 3 4533496323136832300 3000000 1 0 24 -2 4533496323136832300 -2000000 2 76 100 37 37 37 100 124 -24 -24 -24 0 1 1'), ('release', [25770262528, 288, 0], [0, 2])] lengths [0, 0]
+wrong capacity shift detected
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002bdfe60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31685d0>:
+ 2bdfe60:	49 39 dc             	cmp    r12,rbx
+ 2bdfe63:	0f 84 4b 03 00 00    	je     2be01b4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x316827c>
+ 2bdfe69:	49 69 f4 10 05 00 00 	imul   rsi,r12,0x510
+ 2bdfe70:	4c 01 ee             	add    rsi,r13
+ 2bdfe73:	8b 84 24 08 03 00 00 	mov    eax,DWORD PTR [rsp+0x308]
+ 2bdfe7a:	89 44 24 68          	mov    DWORD PTR [rsp+0x68],eax
+ 2bdfe7e:	48 8b 84 24 00 03 00 00 	mov    rax,QWORD PTR [rsp+0x300]
+ 2bdfe86:	48 89 44 24 60       	mov    QWORD PTR [rsp+0x60],rax
+ 2bdfe8b:	48 8d bc 24 f0 03 00 00 	lea    rdi,[rsp+0x3f0]
+ 2bdfe93:	44 89 fa             	mov    edx,r15d
+ 2bdfe96:	48 8d 4c 24 60       	lea    rcx,[rsp+0x60]
+ 2bdfe9b:	4d 89 f0             	mov    r8,r14
+ 2bdfe9e:	ff 15 04 7a 90 03    	call   QWORD PTR [rip+0x3907a04]        # 64e78a8 <__register_atfork@plt+0xf5d18>
+ 2bdfea4:	48 8b 84 24 f0 03 00 00 	mov    rax,QWORD PTR [rsp+0x3f0]
+ 2bdfeac:	48 85 c0             	test   rax,rax
+ 2bdfeaf:	74 18                	je     2bdfec9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3168567>
+ 2bdfeb1:	48 8b bc 24 f8 03 00 00 	mov    rdi,QWORD PTR [rsp+0x3f8]
+ 2bdfeb9:	48 c1 e0 03          	shl    rax,0x3
+ 2bdfebd:	48 8d 34 c0          	lea    rsi,[rax+rax*8]
+ 2bdfec1:	31 d2                	xor    edx,edx
+ 2bdfec3:	ff 15 d7 f5 8f 03    	call   QWORD PTR [rip+0x38ff5d7]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2bdfec9:	4c 89 e2             	mov    rdx,r12
+ 2bdfecc:	48 c1 e2 09          	shl    rdx,0x9
+ 2bdfed0:	48 01 ea             	add    rdx,rbp
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002bdff80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31684b0>:
+ 2bdff80:	49 ff c4             	inc    r12
+ 2bdff83:	eb 2d                	jmp    2bdffb2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x316847e>
+ 2bdff85:	4c 8d 4a 01          	lea    r9,[rdx+0x1]
+ 2bdff89:	4c 89 c6             	mov    rsi,r8
+ 2bdff8c:	48 ff c9             	dec    rcx
+ 2bdff8f:	48 8d 14 52          	lea    rdx,[rdx+rdx*2]
+ 2bdff93:	49 8d 14 d0          	lea    rdx,[r8+rdx*8]
+ 2bdff97:	48 83 c2 60          	add    rdx,0x60
+ 2bdff9b:	41 b8 01 00 00 00    	mov    r8d,0x1
+ 2bdffa1:	45 31 d2             	xor    r10d,r10d
+ 2bdffa4:	48 c7 42 10 00 00 00 00 	mov    QWORD PTR [rdx+0x10],0x0
+ 2bdffac:	4c 89 d7             	mov    rdi,r10
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044833fd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5033>:
+ 44833fd:	f7 f1                	div    ecx
+ 44833ff:	41                   	rex.B
+ 4483400:	89                   	.byte 0x89
+
+running 6 tests
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test clocks_and_unsigned_bucket_boundaries ... ok
+test only_normally_returning_rows_reset ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test residual_notifies_zero_leverage_after_size_writes ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

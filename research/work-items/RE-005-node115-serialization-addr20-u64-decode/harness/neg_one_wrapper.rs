@@ -1,0 +1,28 @@
+use bincode_fork::*;
+
+pub struct Inner(pub [u8; 20]);
+
+impl Decode for Inner {
+    fn decode<R: Reader>(d: &mut DecoderImpl<R, Configuration>) -> Result<Self, DecodeError> {
+        Ok(Inner(decode_u8_array::<20, _>(d)?))
+    }
+}
+
+pub type Addr = Inner;
+
+#[repr(C)]
+pub struct S {
+    pub a: Addr,
+    pub n: u64,
+}
+
+impl Decode for S {
+    #[inline(never)]
+    fn decode<R: Reader>(d: &mut DecoderImpl<R, Configuration>) -> Result<Self, DecodeError> {
+        Ok(S { a: Addr::decode(d)?, n: u64::decode(d)? })
+    }
+}
+
+pub fn dg(d: &mut DecoderImpl<SliceReader<'_>, Configuration>) -> Result<S, DecodeError> {
+    S::decode(d)
+}

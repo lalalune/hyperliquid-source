@@ -1,0 +1,34 @@
+# base ccea7b919ecec0e87a34d9b3d8814a136cdcacaa: unmodified src/node115-rng-buffer-selection/src/lib.rs (sha256 712d1639d9ae8a0279af93812fb7fe50c1a29941d8186eb96b6cc2047aff32d5) with the new target-derived test
+# cargo +1.95.0 test --offline --locked --manifest-path src/node115-rng-buffer-selection/Cargo.toml --test target_emulation
+
+running 2 tests
+test corrupted_target_rows_are_rejected ... FAILED
+test safe_policy_matches_every_emulated_node115_row ... FAILED
+
+failures:
+
+---- corrupted_target_rows_are_rejected stdout ----
+
+thread corrupted_target_rows_are_rejected panicked at tests/target_emulation.rs:149:5:
+assertion failed: replay(&row).is_empty()
+
+---- safe_policy_matches_every_emulated_node115_row stdout ----
+
+thread 'safe_policy_matches_every_emulated_node115_row' (118222) panicked at tests/target_emulation.rs:137:5:
+7 mismatches:
+reseed-b-9223372036854775808-ok: remaining 0 != target -9223372036854775808
+reseed-b-9223372036854775807-ok: remaining 0 != target -9223372036854775807
+reseed-b-9223372036854775553-ok: remaining 0 != target -9223372036854775553
+arm-detect-sse-b-9223372036854775553: remaining 0 != target -9223372036854775553
+arm-detect-avx-b-9223372036854775553: remaining 0 != target -9223372036854775553
+arm-cached-avx-b-9223372036854775553: remaining 0 != target -9223372036854775553
+arm-cached-no-avx-b-9223372036854775553: remaining 0 != target -9223372036854775553
+
+
+failures:
+    corrupted_target_rows_are_rejected
+    safe_policy_matches_every_emulated_node115_row
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test target_emulation`

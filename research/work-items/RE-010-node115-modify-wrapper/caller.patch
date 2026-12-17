@@ -1,0 +1,43 @@
+--- main.rs
++++ main.rs
+@@ -273,11 +273,16 @@
+         iter: [a.order.asset].into_iter(),
+         ctx: ex,
+     })?;
+-    check1(ex, &effective, &keys)?;
++    if let Err(e) = check1(ex, &effective, &keys) {
++        return Err(e);
++    }
+     check2(ex, effective, keys, reducing as u8)?;
+-
+-    modify(ex, *user, &a.key, &a.order, a.mode)?;
+-    Ok(Success::Unit)
++    return (|| {
++        let u = *user;
++        let mode = a.mode;
++        modify(ex, u, &a.key, &a.order, mode)?;
++        Ok(Success::Unit)
++    })();
+ }
+ #[inline(never)]
+ pub fn route_35(ex: &mut Exchange, user: &User, id: u64, asset: u32) -> ActionResultWrap {
+@@ -342,7 +347,18 @@
+     other::touch_other(&mut ex.alias_table, u);
+     let _ = black_box(check2(&ex, u, AuxMap::new(), black_box(1)));
+ 
+-    black_box(route_12 as *const ());
++    let action = black_box(Modify {
++        key: [0; 3],
++        order: Order {
++            fields: [0; 4],
++            asset: 1,
++            more: [0; 18],
++            reduce: true,
++            end: 0,
++        },
++        mode: false,
++    });
++    let _ = black_box(route_12(&mut ex, &u, &action));
+     black_box(route_35 as *const ());
+     black_box(inner_12 as *const ());
+     black_box(inner_35 as *const ());

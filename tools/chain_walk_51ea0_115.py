@@ -102,12 +102,28 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
         raise ValueError("null source pointer")
     if dest is None:
         raise ValueError("null destination pointer")
+    # The zero path writes dest bytes 0-15 and appends to events
+    # before anything else can fail, so refuse a dest/events shape
+    # that cannot take those writes up front: a short bytearray
+    # would be half-zeroed before IndexError, and a non-list events
+    # would raise only after the destination was already zeroed.
+    if type(dest) is not bytearray or len(dest) < 16:
+        raise ValueError("dest must be a bytearray of at least 16 bytes")
+    if type(events) is not list:
+        raise ValueError("events must be a list")
     if _exact(source["field_0x418"], "field_0x418") & MASK64 == 0 \
             and _exact(source["field_0x420"], "field_0x420") & MASK64 == 0:
         for index in list(range(0, 6)) + list(range(8, 16)):
             dest[index] = 0
         events.append("zero path: destination bytes 0-5, 8-15 zeroed")
         return "returned"
+    # Past the gate the setup and virtual callees are all reached,
+    # so refuse a non-callable one before setup1 runs instead of
+    # discovering it after the setup calls and temp disposal.
+    for callee, name in ((setup1, "setup1"), (setup2, "setup2"),
+                         (virtual, "virtual")):
+        if not callable(callee):
+            raise ValueError("%s must be callable" % name)
     value = setup1(source["field_0x330"], source)
     events.append("setup1 called (0x60a1500)")
     temp = setup2("temp-slot", value)

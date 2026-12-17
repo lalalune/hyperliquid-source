@@ -1,0 +1,198 @@
+//! Origin-prefixed #115 frames (writer 0x581f160). Use standard configuration.
+//! Decode is an offline inverse for the selected writer branches. Its tag
+//! consumption and budget are local policy, not a native receiver contract.
+use crate::{
+    Decode, DecodeError, DecoderImpl, Encode, EncodeError, EncoderImpl, Reader, Writer,
+    de::{BlockHeaderWire, BlockSignature, QuorumWire, TimeoutWire},
+};
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct ForwardFrame {
+    pub origin: [u8; 20],
+    pub body: Body,
+}
+
+/// Vote rows retain wire order. No signature or consensus validation.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Body {
+    Opaque(Vec<u8>),
+    Timeout(TimeoutWire),
+    Header(BlockSignature, Box<BlockHeaderWire>),
+    Vote(BlockSignature, [u8; 20], [u64; 5], [u8; 32]),
+    TimeoutVote(BlockSignature, [u8; 20], [u64; 3], QuorumWire),
+    Status(BlockSignature, StatusWire),
+    Pair(BlockSignature, [u8; 20], [u8; 20], u32, u64),
+}
+
+impl Decode for ForwardFrame {
+    fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        let origin = Decode::decode(d)?;
+        let body = match d.read_u8()? {
+            0 => Body::Opaque(d.decode_byte_vec()?),
+            1 => Body::Timeout(Decode::decode(d)?),
+            2 => Body::Header(Decode::decode(d)?, Decode::decode(d)?),
+            3 => Body::Vote(
+                Decode::decode(d)?,
+                Decode::decode(d)?,
+                Decode::decode(d)?,
+                Decode::decode(d)?,
+            ),
+            4 => Body::TimeoutVote(
+                Decode::decode(d)?,
+                Decode::decode(d)?,
+                Decode::decode(d)?,
+                Decode::decode(d)?,
+            ),
+            5 => Body::Status(Decode::decode(d)?, Decode::decode(d)?),
+            6 => Body::Pair(
+                Decode::decode(d)?,
+                Decode::decode(d)?,
+                Decode::decode(d)?,
+                d.read_u32()?,
+                d.read_u64()?,
+            ),
+            _ => return Err(DecodeError::Other("unsupported forward frame tag")),
+        };
+        Ok(Self { origin, body })
+    }
+}
+
+impl Encode for ForwardFrame {
+    fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        e.write_bytes(&self.origin)?;
+        match &self.body {
+            Body::Opaque(bytes) => {
+                e.write_u8(0)?;
+                bytes.as_slice().encode(e)
+            }
+            Body::Timeout(t) => {
+                e.write_u8(1)?;
+                t.encode(e)
+            }
+            Body::Header(sig, h) => {
+                e.write_u8(2)?;
+                sig.encode(e)?;
+                h.encode(e)
+            }
+            Body::Vote(sig, a, words, hash) => {
+                e.write_u8(3)?;
+                sig.encode(e)?;
+                e.write_bytes(a)?;
+                words.encode(e)?;
+                e.write_bytes(hash)
+            }
+            Body::TimeoutVote(sig, a, words, q) => {
+                e.write_u8(4)?;
+                sig.encode(e)?;
+                e.write_bytes(a)?;
+                words.encode(e)?;
+                q.encode(e)
+            }
+            Body::Status(sig, status) => {
+                e.write_u8(5)?;
+                sig.encode(e)?;
+                status.encode(e)
+            }
+            Body::Pair(sig, a, b, x, y) => {
+                e.write_u8(6)?;
+                sig.encode(e)?;
+                e.write_bytes(a)?;
+                e.write_bytes(b)?;
+                e.write_u32(*x)?;
+                e.write_u64(*y)
+            }
+        }
+    }
+}
+
+type Address = [u8; 20];
+type Rows = Vec<(Address, u64)>;
+
+/// Status at 0x5b561e0. Numeric suffixes denote native offsets in hex.
+#[derive(Debug, PartialEq, Eq)]
+pub struct StatusWire {
+    pub sender: Address,
+    pub word_78: u64,
+    pub word_a4: u32,
+    pub signed_80: i64,
+    pub word_88: u64,
+    pub snapshot: Option<SnapshotWire>,
+}
+
+/// Preserve traversal order. Wire bytes do not distinguish tree from ring.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SnapshotWire {
+    pub map_and_set: Option<(Rows, Vec<Address>)>,
+    pub addresses: Option<Vec<Address>>,
+    pub values: Rows,
+}
+
+impl Decode for StatusWire {
+    fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            sender: Decode::decode(d)?,
+            word_78: d.read_u64()?,
+            word_a4: d.read_u32()?,
+            signed_80: d.read_i64()?,
+            word_88: d.read_u64()?,
+            snapshot: Decode::decode(d)?,
+        })
+    }
+}
+
+impl Decode for SnapshotWire {
+    fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            map_and_set: Decode::decode(d)?,
+            addresses: Decode::decode(d)?,
+            values: Decode::decode(d)?,
+        })
+    }
+}
+
+impl Encode for StatusWire {
+    fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        e.write_bytes(&self.sender)?;
+        e.write_u64(self.word_78)?;
+        e.write_u32(self.word_a4)?;
+        e.write_i64(self.signed_80)?;
+        e.write_u64(self.word_88)?;
+        self.snapshot.encode(e)
+    }
+}
+
+fn write_rows<W: Writer>(
+    e: &mut EncoderImpl<W>,
+    rows: &[(Address, u64)],
+) -> Result<(), EncodeError> {
+    e.write_usize(rows.len())?;
+    for (key, value) in rows {
+        e.write_bytes(key)?;
+        e.write_u64(*value)?;
+    }
+    Ok(())
+}
+
+fn write_addresses<W: Writer>(e: &mut EncoderImpl<W>, keys: &[Address]) -> Result<(), EncodeError> {
+    e.write_usize(keys.len())?;
+    for key in keys {
+        e.write_bytes(key)?;
+    }
+    Ok(())
+}
+
+impl Encode for SnapshotWire {
+    fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        // 0x59cdf40 emits the pair at +0x20 before the independent set at +0.
+        e.write_u8(u8::from(self.map_and_set.is_some()))?;
+        if let Some((rows, keys)) = &self.map_and_set {
+            write_rows(e, rows)?;
+            write_addresses(e, keys)?;
+        }
+        e.write_u8(u8::from(self.addresses.is_some()))?;
+        if let Some(keys) = &self.addresses {
+            write_addresses(e, keys)?;
+        }
+        write_rows(e, &self.values)
+    }
+}

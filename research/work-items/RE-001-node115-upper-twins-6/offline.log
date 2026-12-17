@@ -1,0 +1,16 @@
+$ git rev-parse HEAD (selection base)
+9044b447e9a9683cf92717159c6a5838048019db
+$ python3 work/prsodd/clus.py   (clusters, bytes, unregistered upper-half twins sharing a masked key with a registered window)
+144 84304 437
+$ python3 work/prsodd/twins.py  (qualifying twins, bytes, non-qualifying)
+232 59765 Counter({'nq': 205})
+$ exclusions: twins appearing as "start": N in other work-items
+117
+$ python3 work/prsodd/callers.py
+218 20 0
+$ python3 work/prsodd/mkpairs.py research/work-items/RE-001-node115-upper-twins-6  (records, component==sibling component)
+114 Counter({True: 97, False: 17})
+$ python3 build.py
+records 114 bytes 15393 bodies 33 6972
+$ python3 verify.py
+records 114 bytes 15393 raw_equal 0 sites 450 same_resolved 291 controls rejected 147 / 147

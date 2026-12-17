@@ -7,7 +7,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-from deep_tree_teardown_55d50_115 import Node, Ref, dispose_node, teardown
+from deep_tree_teardown_55d50_115 import Node, Ref, dispose_node, teardown as run_teardown
 
 
 def _names(events):
@@ -16,14 +16,14 @@ def _names(events):
 
 def test_null_root_is_noop():
     events = []
-    teardown(None, events)
+    run_teardown(None, events)
     assert events == []
 
 
 def test_single_node_sso_null_ref():
     node = Node("R")
     events = []
-    teardown(node, events)
+    run_teardown(node, events)
     assert events == [("delete_node", "R", 0x50)]
     assert node.disposed is True
 
@@ -32,7 +32,7 @@ def test_single_node_heap_string_and_ref():
     ref = Ref("P", owners=1)
     node = Node("R", ref=ref, heap_string=True, capacity=15)
     events = []
-    teardown(node, events)
+    run_teardown(node, events)
     assert events == [("release", "P"), ("destroy", "P"),
                       ("delete_string", 16), ("delete_node", "R", 0x50)]
     assert ref.destroyed is True
@@ -42,7 +42,7 @@ def test_ref_survives_when_owners_remain():
     ref = Ref("P", owners=2)
     node = Node("R", ref=ref)
     events = []
-    teardown(node, events)
+    run_teardown(node, events)
     assert ref.owners == 1 and ref.destroyed is False
     assert ("destroy", "P") not in events
 
@@ -55,7 +55,7 @@ def test_post_order_tree():
     a = Node("A", down=c, next=b)
     r = Node("R", down=a)
     events = []
-    teardown(r, events)
+    run_teardown(r, events)
     assert _names(events) == ["C", "A", "D", "B", "R"]
 
 
@@ -64,7 +64,7 @@ def test_sibling_chain_in_order():
     s1 = Node("S1", next=s2)
     r = Node("R", next=s1)
     events = []
-    teardown(r, events)
+    run_teardown(r, events)
     assert _names(events) == ["R", "S1", "S2"]
 
 
@@ -78,7 +78,7 @@ def test_deep_chain_beyond_eight_level_unroll():
         cur.down = nxt
         cur = nxt
     events = []
-    teardown(head, events)
+    run_teardown(head, events)
     assert _names(events) == [f"N{i}" for i in range(11, -1, -1)]
 
 
@@ -102,30 +102,30 @@ def _assert_value_error(fn):
 def test_heap_capacity_read_at_native_qword_width():
     for capacity, size in (((1 << 64) + 7, 8), (-1, 0), (1 << 64, 1)):
         events = []
-        teardown(Node("R", heap_string=True, capacity=capacity), events)
+        run_teardown(Node("R", heap_string=True, capacity=capacity), events)
         assert ("delete_string", size) in events, events
     # Inline capacity is never read, whatever it holds.
     events = []
-    teardown(Node("R", heap_string=False, capacity="junk"), events)
+    run_teardown(Node("R", heap_string=False, capacity="junk"), events)
     assert _names(events) == ["R"]
 
 
 def test_invalid_heap_capacity_rejected():
     for capacity in (True, 1.5, "15", None):
         node = Node("R", heap_string=True, capacity=capacity)
-        _assert_value_error(lambda n=node: teardown(n, []))
+        _assert_value_error(lambda n=node: run_teardown(n, []))
         assert node.disposed is False
 
 
 def test_non_bool_heap_string_rejected():
     for heap_string in ("yes", 1):
         node = Node("R", heap_string=heap_string, capacity=3)
-        _assert_value_error(lambda n=node: teardown(n, []))
+        _assert_value_error(lambda n=node: run_teardown(n, []))
 
 
 def test_capacity_wraps_at_qword_width():
     events = []
-    teardown(Node("R", heap_string=True, capacity=2 ** 64 - 1), events)
+    run_teardown(Node("R", heap_string=True, capacity=2 ** 64 - 1), events)
     assert ("delete_string", 0) in events
 
 
@@ -133,8 +133,8 @@ def test_second_teardown_rejected_without_double_free():
     ref = Ref("P", owners=1)
     node = Node("R", ref=ref, heap_string=True, capacity=15)
     events = []
-    teardown(node, events)
-    _assert_value_error(lambda: teardown(node, events))
+    run_teardown(node, events)
+    _assert_value_error(lambda: run_teardown(node, events))
     assert events.count(("delete_node", "R", 0x50)) == 1
     assert ref.owners == 0
 
@@ -142,32 +142,32 @@ def test_second_teardown_rejected_without_double_free():
 def test_ref_without_live_owner_rejected():
     for owners in (0, -1, True, 1.5):
         node = Node("R", ref=Ref("P", owners=owners))
-        _assert_value_error(lambda n=node: teardown(n, []))
+        _assert_value_error(lambda n=node: run_teardown(n, []))
 
 
 def test_shared_or_cyclic_node_rejected_before_disposal():
     shared = Node("S")
     events = []
     _assert_value_error(
-        lambda: teardown(Node("R", down=shared, next=shared), events))
+        lambda: run_teardown(Node("R", down=shared, next=shared), events))
     assert events == [] and shared.disposed is False
     cyclic = Node("A")
     cyclic.down = cyclic
-    _assert_value_error(lambda: teardown(cyclic, []))
+    _assert_value_error(lambda: run_teardown(cyclic, []))
 
 
 def test_ref_released_more_than_owners_rejected_before_disposal():
     ref = Ref("P", owners=1)
     root = Node("R", ref=ref, down=Node("C", ref=ref))
     events = []
-    _assert_value_error(lambda: teardown(root, events))
+    _assert_value_error(lambda: run_teardown(root, events))
     assert events == [] and ref.owners == 1
 
 
 def test_invalid_deep_node_rejected_without_partial_disposal():
     root = Node("R", down=Node("C", heap_string=True, capacity=True))
     events = []
-    _assert_value_error(lambda: teardown(root, events))
+    _assert_value_error(lambda: run_teardown(root, events))
     assert events == []
 
 
@@ -194,7 +194,7 @@ def test_sibling_loaded_after_child_and_before_release():
                     parent.capacity = 31
 
         events = Trace()
-        teardown(root, events)
+        run_teardown(root, events)
         assert _names(events) == ["child", "parent", "saved", *range(depth)]
         assert ("delete_string", 32) in events
         assert not original.disposed and not late.disposed
@@ -206,10 +206,10 @@ def test_long_sibling_chain_including_invalid_tail():
         root = Node(i, next=root)
     tail.next = root
     events = []
-    _assert_value_error(lambda: teardown(root, events))
+    _assert_value_error(lambda: run_teardown(root, events))
     assert events == [] and not root.disposed
     tail.next = None
-    teardown(root, events)
+    run_teardown(root, events)
     assert _names(events) == list(range(4096))
 
 
@@ -218,5 +218,5 @@ def test_deep_chain_returns_to_pending_siblings():
     for i in range(2048):
         root = Node(i, down=root, next=Node(i + 2048))
     events = []
-    teardown(root, events)
+    run_teardown(root, events)
     assert _names(events) == [k for i in range(2048) for k in (i, i + 2048)]

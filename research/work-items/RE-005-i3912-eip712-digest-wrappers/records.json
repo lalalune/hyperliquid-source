@@ -1,0 +1,9252 @@
+{
+ "work_item": "RE-005-i3912-eip712-digest-wrappers",
+ "issue": 3912,
+ "component": "action-wire",
+ "target_binary": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "flags": "network, fields and typed rlibs: -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=8 -Cembed-bitcode=yes; driver: -Clto=thin",
+ "rebuilt_sha256": "26f4900f22aa0670a6b47f2723be22a674e5478764eaa864c97b0f46fe63e27f",
+ "rebuilt_bytes": 11280,
+ "records": [
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e4ce0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:GovVote (0x46e4ce0, encode_eip712 0x4431640)",
+   "start": 74337504,
+   "end": 74338068,
+   "length": 564,
+   "lsda": 3443320,
+   "builder": "0x43d2680",
+   "encode_eip712": "0x4431640",
+   "source_offset": 0,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "de15020d2ddf19e04e1cddf729247d0eb6e8ebb09d70eb07e8a4040c97dd997f",
+   "compiled_symbol": "_ZN7e712drv6digest17h654b13d870818c5cE",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4431640",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d8414",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "4ec9f003b4c9f00396c9f003a5c9f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e3660",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:UsdSend (0x46e3660, encode_eip712 0x44338b0)",
+   "start": 74331744,
+   "end": 74332308,
+   "length": 564,
+   "lsda": 3442840,
+   "builder": "0x43d3130",
+   "encode_eip712": "0x44338b0",
+   "source_offset": 564,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "41bf6238daf5764b8f25f3b033597d9300704231c5dd721b45fd6ec5968c2b5a",
+   "compiled_symbol": "_ZN7e712drv6digest17h088c94e7c81f5538E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x44338b0",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d8324",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "beb3f00324b4f00306b4f00315b4f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e3ae0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:CDeposit (0x46e3ae0, encode_eip712 0x442e980)",
+   "start": 74332896,
+   "end": 74333460,
+   "length": 564,
+   "lsda": 3442936,
+   "builder": "0x43d5840",
+   "encode_eip712": "0x442e980",
+   "source_offset": 1128,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "d9eec4674f0b92ea1ecaa891b7271ef45d9da746519059bcff25c46e8f56dd82",
+   "compiled_symbol": "_ZN7e712drv6digest17hfb09e8a0d89a555fE",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x442e980",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d8354",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "0eb8f00374b8f00356b8f00365b8f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e3420",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:SpotSend (0x46e3420, encode_eip712 0x4432400)",
+   "start": 74331168,
+   "end": 74331732,
+   "length": 564,
+   "lsda": 3442792,
+   "builder": "0x43d6220",
+   "encode_eip712": "0x4432400",
+   "source_offset": 1692,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "9b4b8be915630df93ff41499bf4f6acc394986151349377c6b632bedc483739e",
+   "compiled_symbol": "_ZN7e712drv6digest17h6eabe526efc373feE",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4432400",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d830c",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "96b1f003fcb1f003deb1f003edb1f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e28e0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:Withdraw (0x46e28e0, encode_eip712 0x4430870)",
+   "start": 74328288,
+   "end": 74328852,
+   "length": 564,
+   "lsda": 3442552,
+   "builder": "0x43d7170",
+   "encode_eip712": "0x4430870",
+   "source_offset": 2256,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "4f6084dd9c21ac3fc5f9a4e7d446882841060ba91fb330cc6d7f9a85d51de96d",
+   "compiled_symbol": "_ZN7e712drv6digest17hbce7e8f6baa024e8E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4430870",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d8294",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "cea6f00334a7f00316a7f00325a7f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e41a0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:CWithdraw (0x46e41a0, encode_eip712 0x4435b50)",
+   "start": 74334624,
+   "end": 74335188,
+   "length": 564,
+   "lsda": 3443080,
+   "builder": "0x43d8140",
+   "encode_eip712": "0x4435b50",
+   "source_offset": 2820,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "9f75a282989cf97a4371e681324ba315e640a1b442d390d05d187b056899a6a7",
+   "compiled_symbol": "_ZN7e712drv6digest17h74a09f94fe77c36aE",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4435b50",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d839c",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "86bef003ecbef003cebef003ddbef003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e3d20",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:SendAsset (0x46e3d20, encode_eip712 0x44331c0)",
+   "start": 74333472,
+   "end": 74334036,
+   "length": 564,
+   "lsda": 3442984,
+   "builder": "0x43d98a0",
+   "encode_eip712": "0x44331c0",
+   "source_offset": 3384,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "ffde64ad070dd90b875d0431ca741a13b0536140e7054b86a8a0981d9242fcdd",
+   "compiled_symbol": "_ZN7e712drv6digest17h2ec8f083283bcf9eE",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x44331c0",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d836c",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "36baf0039cbaf0037ebaf0038dbaf003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e1a70",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:GovPropose (0x46e1a70, encode_eip712 0x44357e0)",
+   "start": 74324592,
+   "end": 74325156,
+   "length": 564,
+   "lsda": 3442272,
+   "builder": "0x43dbfa0",
+   "encode_eip712": "0x44357e0",
+   "source_offset": 3948,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "4d16c1058c343d9be61120c4057063949e19a2d4425c955518773d271b2ab3a1",
+   "compiled_symbol": "_ZN7e712drv6digest17h7492905e98de1981E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x44357e0",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d821c",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "d698f0033c99f0031e99f0032d99f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e31e0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:CUserModify (0x46e31e0, encode_eip712 0x4436910)",
+   "start": 74330592,
+   "end": 74331156,
+   "length": 564,
+   "lsda": 3442744,
+   "builder": "0x442a730",
+   "encode_eip712": "0x4436910",
+   "source_offset": 4512,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "9f300d25124b72e183e671ce556f7664256144baa81969234e86669bd53e5bbc",
+   "compiled_symbol": "_ZN7e712drv6digest17h146f45bc51c0427fE",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4436910",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d82f4",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6eaff003d4aff003b6aff003c5aff003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e2d60",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:ApproveAgent (0x46e2d60, encode_eip712 0x442e610)",
+   "start": 74329440,
+   "end": 74330004,
+   "length": 564,
+   "lsda": 3442648,
+   "builder": "0x442b7a0",
+   "encode_eip712": "0x442e610",
+   "source_offset": 5076,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "4d89184be42e4989e07ac2146aa2fce32e440221c177678f600df10529f759a8",
+   "compiled_symbol": "_ZN7e712drv6digest17h189b3bc13d7ece61E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x442e610",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d82c4",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1eabf00384abf00366abf00375abf003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e2b20",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:TokenDelegate (0x46e2b20, encode_eip712 0x4434a00)",
+   "start": 74328864,
+   "end": 74329428,
+   "length": 564,
+   "lsda": 3442600,
+   "builder": "0x442ca30",
+   "encode_eip712": "0x4434a00",
+   "source_offset": 5640,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "da9be658201c12f661e5d253f0d59d5de778e2ed59b3382396389bcf87dfe574",
+   "compiled_symbol": "_ZN7e712drv6digest17hb203018aa7b315d9E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4434a00",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d82ac",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "f6a8f0035ca9f0033ea9f0034da9f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e43e0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:LinkStakingUser (0x46e43e0, encode_eip712 0x4430be0)",
+   "start": 74335200,
+   "end": 74335764,
+   "length": 564,
+   "lsda": 3443128,
+   "builder": "0x44372e0",
+   "encode_eip712": "0x4430be0",
+   "source_offset": 6204,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "752124c609cdbb8cbf4941abd0570e5928c3b665a1494c861e04422e2e69bec4",
+   "compiled_symbol": "_ZN7e712drv6digest17h585fbf65e8175649E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4430be0",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d83b4",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "aec0f00314c1f003f6c0f00305c1f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e26a0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:UsdClassTransfer (0x46e26a0, encode_eip712 0x4430190)",
+   "start": 74327712,
+   "end": 74328276,
+   "length": 564,
+   "lsda": 3442504,
+   "builder": "0x4437d50",
+   "encode_eip712": "0x4430190",
+   "source_offset": 6768,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "71ad5f39104500e717d1290a7dfe8086c801d5e082cace93c1ad9a7b3122cd48",
+   "compiled_symbol": "_ZN7e712drv6digest17haf2d73ef85268985E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4430190",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d827c",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "a6a4f0030ca5f003eea4f003fda4f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e4aa0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:ApproveBuilderFee (0x46e4aa0, encode_eip712 0x44365a0)",
+   "start": 74336928,
+   "end": 74337492,
+   "length": 564,
+   "lsda": 3443272,
+   "builder": "0x4438f80",
+   "encode_eip712": "0x44365a0",
+   "source_offset": 7332,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "8574c2be3f031af507c74a9559504b67babeac4a2549cd68ed05312045259368",
+   "compiled_symbol": "_ZN7e712drv6digest17h6774633027aea649E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x44365a0",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d83fc",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "26c7f0038cc7f0036ec7f0037dc7f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e38a0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:SendToEvmWithData (0x46e38a0, encode_eip712 0x4434d70)",
+   "start": 74332320,
+   "end": 74332884,
+   "length": 564,
+   "lsda": 3442888,
+   "builder": "0x443a170",
+   "encode_eip712": "0x4434d70",
+   "source_offset": 7896,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "a52e7bffe3aecb73ee2a42f1b30c7ec18923341971a14a668e7c49045ab3869f",
+   "compiled_symbol": "_ZN7e712drv6digest17hd6ef8a111881d34eE",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4434d70",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d833c",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "e6b5f0034cb6f0032eb6f0033db6f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e4620",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:UserDexAbstraction (0x46e4620, encode_eip712 0x4432090)",
+   "start": 74335776,
+   "end": 74336340,
+   "length": 564,
+   "lsda": 3443176,
+   "builder": "0x443ad00",
+   "encode_eip712": "0x4432090",
+   "source_offset": 8460,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "d69cf357d1c09bee50a96ca0a4c67548d8e84762cac2ffd50f6f4d633ee21535",
+   "compiled_symbol": "_ZN7e712drv6digest17h6f941fe4b70ea4e3E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4432090",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d83cc",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "d6c2f0033cc3f0031ec3f0032dc3f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e2fa0",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:UserSetAbstraction (0x46e2fa0, encode_eip712 0x4434690)",
+   "start": 74330016,
+   "end": 74330580,
+   "length": 564,
+   "lsda": 3442696,
+   "builder": "0x443b560",
+   "encode_eip712": "0x4434690",
+   "source_offset": 9024,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "973bb978ce2a64b190f1bed74a32d12cf2ec3e5d680ee5ead97d7af6859302d9",
+   "compiled_symbol": "_ZN7e712drv6digest17hc4686fe1355d4a95E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4434690",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d82dc",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "46adf003acadf0038eadf0039dadf003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 481,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e2220",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:UserPortfolioMargin (0x46e2220, encode_eip712 0x4432ae0)",
+   "start": 74326560,
+   "end": 74327124,
+   "length": 564,
+   "lsda": 3442408,
+   "builder": "0x443bec0",
+   "encode_eip712": "0x4432ae0",
+   "source_offset": 9588,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "1367adeabdc6cbf32f5a683196ba4007304d3c78478bf27c02e0a6c70c99f423",
+   "compiled_symbol": "_ZN7e712drv6digest17h50b3e39dd5d6086eE",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x4432ae0",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d824c",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "56a0f003bca0f0039ea0f003ada0f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e3f60",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:ConvertToMultiSigUser (0x46e3f60, encode_eip712 0x442e2a0)",
+   "start": 74334048,
+   "end": 74334612,
+   "length": 564,
+   "lsda": 3443032,
+   "builder": "0x443ccc0",
+   "encode_eip712": "0x442e2a0",
+   "source_offset": 10152,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "7c868bc83f9522b56b7d8298ce2f1112172f10511b487aea358e019483b86e9a",
+   "compiled_symbol": "_ZN7e712drv6digest17hf847277a9fe791f1E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x442e2a0",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d8384",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "5ebcf003c4bcf003a6bcf003b5bcf003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-digest-wrapper-46e4860",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 signing-digest wrapper HyperliquidTransaction:StakingLinkDisableTradingUser (0x46e4860, encode_eip712 0x442fab0)",
+   "start": 74336352,
+   "end": 74336916,
+   "length": 564,
+   "lsda": 3443224,
+   "builder": "0x443db40",
+   "encode_eip712": "0x442fab0",
+   "source_offset": 10716,
+   "source_body_sha256": "b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9",
+   "target_body_sha256": "11c76e6502e674aa19b8dcc15b865a3eebd1f7b906fe1be304d358fb57715119",
+   "compiled_symbol": "_ZN7e712drv6digest17hbb6d799053be68e7E",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x442fab0",
+     "section": ".text",
+     "binding_kind": "encode_eip712_call"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7d83e4",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "fec4f00364c5f00346c5f00355c5f003"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b812",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to serialize serde JSON object"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b89e",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Nested Eip712 struct not implemented. Failed to parse."
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b851",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to make struct hash from values"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b877",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to convert slice into byte array"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x47b837",
+     "section": ".rodata",
+     "binding_kind": "eip712_error_message",
+     "text": "Failed to decode hex value"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x43bd910",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x16a22a0",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493700",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x443e54",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "1a4572726f722066726f6d2045697037"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7db90e",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493748",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6493730",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x46ee560",
+     "section": ".text",
+     "binding_kind": "fde_call"
+    },
+    {
+     "offset": 554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4c0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 564,
+    "raw_equal_bytes": 480,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 476,
+    "equal_non_relocation_bytes": 476,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     23,
+     24,
+     25,
+     26,
+     117,
+     118,
+     119,
+     120,
+     139,
+     140,
+     141,
+     142,
+     196,
+     197,
+     198,
+     199,
+     211,
+     212,
+     213,
+     214,
+     226,
+     227,
+     228,
+     229,
+     241,
+     242,
+     243,
+     244,
+     267,
+     268,
+     269,
+     270,
+     292,
+     293,
+     294,
+     295,
+     330,
+     331,
+     428,
+     429,
+     430,
+     431,
+     440,
+     441,
+     442,
+     443,
+     447,
+     448,
+     449,
+     450,
+     463,
+     464,
+     465,
+     466,
+     478,
+     479,
+     480,
+     481,
+     485,
+     486,
+     487,
+     488,
+     492,
+     493,
+     494,
+     495,
+     508,
+     509,
+     510,
+     511,
+     536,
+     537,
+     538,
+     539,
+     546,
+     547,
+     554,
+     555,
+     556,
+     557,
+     560,
+     561,
+     562,
+     563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ],
+ "summary": {
+  "fdes": 20,
+  "total_bytes": 11280,
+  "relocation_qualified_fdes": 20,
+  "non_relocation_bytes": 9520,
+  "equal_non_relocation_bytes": 9520,
+  "total_relocations": 440,
+  "encode_eip712_matching_in_this_build": 40
+ }
+}

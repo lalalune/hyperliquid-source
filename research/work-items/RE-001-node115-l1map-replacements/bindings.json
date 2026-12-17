@@ -1,0 +1,3576 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "caller": {
+    "address": 90060656,
+    "size": 4960,
+    "sha256": "8bbad0402c82e8a7f4cff483782d653a7c4f7dec7254d13e8f2ddc6cbafca03d",
+    "edges": [
+      {
+        "instruction": 90061006,
+        "destination": 105555392,
+        "location": {
+          "address": 105555392,
+          "pointer": 4448491,
+          "path": "l1/src/exchange/simulate_portfolio_margin.rs",
+          "line": 66,
+          "column": 33
+        }
+      },
+      {
+        "instruction": 90061013,
+        "destination": 81520304
+      },
+      {
+        "instruction": 90061857,
+        "destination": 105555392,
+        "location": {
+          "address": 105555392,
+          "pointer": 4448491,
+          "path": "l1/src/exchange/simulate_portfolio_margin.rs",
+          "line": 66,
+          "column": 33
+        }
+      },
+      {
+        "instruction": 90061864,
+        "destination": 81520304
+      },
+      {
+        "instruction": 90064575,
+        "destination": 90063358
+      },
+      {
+        "instruction": 90064722,
+        "destination": 90063358
+      },
+      {
+        "instruction": 90063780,
+        "destination": 90063376
+      },
+      {
+        "instruction": 90064239,
+        "destination": 90063376
+      },
+      {
+        "instruction": 90063384,
+        "destination": 105555488,
+        "location": {
+          "address": 105555488,
+          "pointer": 4448491,
+          "path": "l1/src/exchange/simulate_portfolio_margin.rs",
+          "line": 130,
+          "column": 48
+        }
+      },
+      {
+        "instruction": 90064635,
+        "destination": 105555464,
+        "location": {
+          "address": 105555464,
+          "pointer": 4448491,
+          "path": "l1/src/exchange/simulate_portfolio_margin.rs",
+          "line": 127,
+          "column": 53
+        }
+      },
+      {
+        "instruction": 90064642,
+        "destination": 90063391
+      },
+      {
+        "instruction": 90063397,
+        "destination": 81520608
+      },
+      {
+        "instruction": 90063580,
+        "destination": 81646336
+      },
+      {
+        "instruction": 90064741,
+        "destination": 105555440,
+        "location": {
+          "address": 105555440,
+          "pointer": 4448491,
+          "path": "l1/src/exchange/simulate_portfolio_margin.rs",
+          "line": 113,
+          "column": 30
+        }
+      },
+      {
+        "instruction": 90064748,
+        "destination": 105555416,
+        "location": {
+          "address": 105555416,
+          "pointer": 4448491,
+          "path": "l1/src/exchange/simulate_portfolio_margin.rs",
+          "line": 110,
+          "column": 49
+        }
+      },
+      {
+        "instruction": 90064909,
+        "destination": 90064768
+      },
+      {
+        "instruction": 90064926,
+        "destination": 81646336
+      },
+      {
+        "instruction": 90064983,
+        "destination": 81520608
+      }
+    ]
+  },
+  "removal": {
+    "address": 81646336,
+    "size": 613,
+    "sha256": "8a0278b670e4f65fa24ac7b556c2d3d036722a9959a6ac365bcec31d26c7682e",
+    "calls": [
+      {
+        "instruction": 81646371,
+        "destination": 85813040
+      },
+      {
+        "instruction": 81646512,
+        "destination": 92227520
+      },
+      {
+        "instruction": 81646662,
+        "destination": 95972592
+      },
+      {
+        "instruction": 81646790,
+        "destination": 85834080
+      },
+      {
+        "instruction": 81646892,
+        "destination": 92327696
+      },
+      {
+        "instruction": 81646944,
+        "destination": 104794704
+      }
+    ]
+  },
+  "records": [
+    {
+      "start": 81520304,
+      "end": 81520593,
+      "mode": "signed",
+      "symbol": "_ZN5probe7replace17h21eacbde71a10a5aE",
+      "size": 289,
+      "source_body_sha256": "ecc1a868948039f0ec3affc7e5f0b7fbb3b1a83828681cf3122d26e6a54384f1",
+      "relocations": [
+        {
+          "offset": 27,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h9c2fb673415e2c61E",
+          "size": 4706,
+          "sha256": "cc2ba25c1ad51f5ef188023719d13505eed15d384433965790974e99c4bc47b3"
+        },
+        {
+          "offset": 117,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h4e72a583093ff184E",
+          "size": 2717,
+          "sha256": "9bb196b636ac6eb73292a14ce745ff82ee7b811676a4d6602e9d046cf6fc20ab"
+        },
+        {
+          "offset": 214,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h5f15e4fb8b722b3dE",
+          "size": 290,
+          "sha256": "02b29be76ec2e24d6cd421735ba5a3a5ea0bea10295a6690a329ff9fd86c4693"
+        },
+        {
+          "offset": 242,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.0603eca1c1003ec32012eba701e3f431.1",
+          "literal": "Out of bounds access"
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0603eca1c1003ec32012eba701e3f431.2",
+          "path": "src/l1_map.rs",
+          "line": 165,
+          "column": 63
+        },
+        {
+          "offset": 260,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed"
+        },
+        {
+          "offset": 267,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.0603eca1c1003ec32012eba701e3f431.1",
+          "literal": "Out of bounds access"
+        },
+        {
+          "offset": 274,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0603eca1c1003ec32012eba701e3f431.34",
+          "path": "research/work-items/RE-001-node115-l1map-replacements/probe.rs",
+          "line": 11,
+          "column": 9
+        },
+        {
+          "offset": 285,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed"
+        }
+      ],
+      "frame": {
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "3400000060030000000000002101000000420e10420e18410e20470ea00183048e038f0202dd0e20410e18420e10420e08410ea001000000"
+      },
+      "ordinary_insert": {
+        "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6insert17ha69c2a45dc8a86a9E",
+        "size": 254,
+        "sha256": "25ea7c232be04c31e7b383a29092a9e4012a3d70b5fd3813bae8d5947eca0997"
+      },
+      "target_body_sha256": "8f62be53c3585f52deab66187848af057c9ab08787dd472ddd235fce104e1263",
+      "comparison": {
+        "bytes": 289,
+        "raw_equal_bytes": 257,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 253,
+        "equal_non_relocation_bytes": 253,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          27,
+          28,
+          117,
+          118,
+          119,
+          214,
+          215,
+          216,
+          242,
+          243,
+          244,
+          245,
+          249,
+          250,
+          251,
+          252,
+          260,
+          261,
+          262,
+          263,
+          267,
+          268,
+          269,
+          270,
+          274,
+          275,
+          276,
+          277,
+          285,
+          286,
+          287,
+          288
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": [
+        {
+          "offset": 27,
+          "address": 81583056,
+          "size": 995,
+          "same_extent": false
+        },
+        {
+          "offset": 117,
+          "address": 85936256,
+          "size": 263,
+          "same_extent": false
+        },
+        {
+          "offset": 214,
+          "address": 92189216,
+          "size": 271,
+          "same_extent": false
+        },
+        {
+          "offset": 242,
+          "address": 9531810
+        },
+        {
+          "offset": 249,
+          "address": 105499656,
+          "location": {
+            "address": 105499656,
+            "pointer": 4457165,
+            "path": "base/src/l1_map/entry.rs",
+            "line": 64,
+            "column": 17
+          },
+          "same_location": false
+        },
+        {
+          "offset": 260,
+          "address": 105772912,
+          "function": 23595984
+        },
+        {
+          "offset": 267,
+          "address": 9531810
+        },
+        {
+          "offset": 274,
+          "address": 105499632,
+          "location": {
+            "address": 105499632,
+            "pointer": 4457165,
+            "path": "base/src/l1_map/entry.rs",
+            "line": 60,
+            "column": 13
+          },
+          "same_location": false
+        },
+        {
+          "offset": 285,
+          "address": 105772912,
+          "function": 23595984
+        }
+      ],
+      "unwind": {
+        "fde_va": 15869544,
+        "cie_va": 13266648,
+        "placed_fde": "3400000094b7270040c0e9032101000000420e10420e18410e20470ea00183048e038f0202dd0e20410e18420e10420e08410ea001000000",
+        "target_fde": "3400000094b7270040c0e9032101000000420e10420e18410e20470ea00183048e038f0202dd0e20410e18420e10420e08410ea001000000",
+        "extra_compiler_nops": 0
+      }
+    },
+    {
+      "start": 81520608,
+      "end": 81520897,
+      "mode": "unsigned",
+      "symbol": "_ZN5probe7replace17h2de652af166bd372E",
+      "size": 289,
+      "source_body_sha256": "ecc1a868948039f0ec3affc7e5f0b7fbb3b1a83828681cf3122d26e6a54384f1",
+      "relocations": [
+        {
+          "offset": 27,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h4030ea6f7f4b99aaE",
+          "size": 4706,
+          "sha256": "cc2ba25c1ad51f5ef188023719d13505eed15d384433965790974e99c4bc47b3"
+        },
+        {
+          "offset": 117,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h3734ac63333614c3E",
+          "size": 2717,
+          "sha256": "9bb196b636ac6eb73292a14ce745ff82ee7b811676a4d6602e9d046cf6fc20ab"
+        },
+        {
+          "offset": 214,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h49cd7d36afa20e29E",
+          "size": 290,
+          "sha256": "02b29be76ec2e24d6cd421735ba5a3a5ea0bea10295a6690a329ff9fd86c4693"
+        },
+        {
+          "offset": 242,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.0603eca1c1003ec32012eba701e3f431.1",
+          "literal": "Out of bounds access"
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0603eca1c1003ec32012eba701e3f431.2",
+          "path": "src/l1_map.rs",
+          "line": 165,
+          "column": 63
+        },
+        {
+          "offset": 260,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed"
+        },
+        {
+          "offset": 267,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.0603eca1c1003ec32012eba701e3f431.1",
+          "literal": "Out of bounds access"
+        },
+        {
+          "offset": 274,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.0603eca1c1003ec32012eba701e3f431.34",
+          "path": "research/work-items/RE-001-node115-l1map-replacements/probe.rs",
+          "line": 11,
+          "column": 9
+        },
+        {
+          "offset": 285,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed"
+        }
+      ],
+      "frame": {
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "3400000060030000000000002101000000420e10420e18410e20470ea00183048e038f0202dd0e20410e18420e10420e08410ea001000000"
+      },
+      "ordinary_insert": {
+        "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6insert17hd3de14006ee3a22aE",
+        "size": 254,
+        "sha256": "25ea7c232be04c31e7b383a29092a9e4012a3d70b5fd3813bae8d5947eca0997"
+      },
+      "target_body_sha256": "9dc50b9e25bec3012d8d76c8db737cac688f1fdecf1e7d55bd628259f6de2eb1",
+      "comparison": {
+        "bytes": 289,
+        "raw_equal_bytes": 257,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 253,
+        "equal_non_relocation_bytes": 253,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          27,
+          28,
+          117,
+          118,
+          119,
+          214,
+          215,
+          216,
+          242,
+          243,
+          244,
+          245,
+          249,
+          250,
+          251,
+          252,
+          260,
+          261,
+          262,
+          263,
+          267,
+          268,
+          269,
+          270,
+          274,
+          275,
+          276,
+          277,
+          285,
+          286,
+          287,
+          288
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": [
+        {
+          "offset": 27,
+          "address": 81530064,
+          "size": 995,
+          "same_extent": false
+        },
+        {
+          "offset": 117,
+          "address": 85921968,
+          "size": 263,
+          "same_extent": false
+        },
+        {
+          "offset": 214,
+          "address": 92184384,
+          "size": 271,
+          "same_extent": false
+        },
+        {
+          "offset": 242,
+          "address": 9531810
+        },
+        {
+          "offset": 249,
+          "address": 105499656,
+          "location": {
+            "address": 105499656,
+            "pointer": 4457165,
+            "path": "base/src/l1_map/entry.rs",
+            "line": 64,
+            "column": 17
+          },
+          "same_location": false
+        },
+        {
+          "offset": 260,
+          "address": 105772912,
+          "function": 23595984
+        },
+        {
+          "offset": 267,
+          "address": 9531810
+        },
+        {
+          "offset": 274,
+          "address": 105499632,
+          "location": {
+            "address": 105499632,
+            "pointer": 4457165,
+            "path": "base/src/l1_map/entry.rs",
+            "line": 60,
+            "column": 13
+          },
+          "same_location": false
+        },
+        {
+          "offset": 285,
+          "address": 105772912,
+          "function": 23595984
+        }
+      ],
+      "unwind": {
+        "fde_va": 15869600,
+        "cie_va": 13266648,
+        "placed_fde": "34000000ccb7270038c1e9032101000000420e10420e18410e20470ea00183048e038f0202dd0e20410e18420e10420e08410ea001000000",
+        "target_fde": "34000000ccb7270038c1e9032101000000420e10420e18410e20470ea00183048e038f0202dd0e20410e18420e10420e08410ea001000000",
+        "extra_compiler_nops": 0
+      }
+    }
+  ],
+  "helpers": [
+    {
+      "address": 23595984,
+      "size": 52,
+      "archive": "RE-002-node115-std-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "records",
+        82
+      ],
+      "offset": 30319,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+      "source_sha256": "ddffe7b5f96f4362b22a31d40611b74ee77d73d0a3e619bc4efbab74c40d6cdb",
+      "target_sha256": "6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2",
+      "comparison": {
+        "bytes": 52,
+        "raw_equal_bytes": 42,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 40,
+        "equal_non_relocation_bytes": 40,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          27,
+          28,
+          38,
+          39,
+          40,
+          41,
+          48,
+          49,
+          50,
+          51
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "27": {
+          "kind": 2,
+          "address": 23623056
+        },
+        "38": {
+          "kind": 2,
+          "address": 4438103
+        },
+        "48": {
+          "kind": 9,
+          "address": 105772728,
+          "function": 23596672
+        }
+      }
+    },
+    {
+      "address": 57662848,
+      "size": 268,
+      "archive": "RE-001-node115-wave20-unattributed-b-census",
+      "file": "bodies.bin",
+      "record": [
+        "windows.json",
+        "records",
+        247
+      ],
+      "offset": 7357,
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h1a2f95e55d9138f4E",
+      "source_sha256": "16050c5345b2b5b9756940ed8759c6a3153eabf0d8c90d928400de33cd7a4d20",
+      "target_sha256": "e1d3dc29cd0196f381125f6afb7cca18f0603522d74d85550c9688af8ebf9e16",
+      "comparison": {
+        "bytes": 268,
+        "raw_equal_bytes": 241,
+        "relocation_bytes": 28,
+        "non_relocation_bytes": 240,
+        "equal_non_relocation_bytes": 240,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          104,
+          105,
+          106,
+          107,
+          129,
+          130,
+          131,
+          132,
+          168,
+          169,
+          170,
+          195,
+          196,
+          197,
+          198,
+          226,
+          227,
+          228,
+          229,
+          256,
+          257,
+          258,
+          259,
+          264,
+          265,
+          266,
+          267
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "104": {
+          "kind": 9,
+          "address": 105772184,
+          "function": 21095012
+        },
+        "129": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "168": {
+          "kind": 4,
+          "address": 65207840
+        },
+        "195": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "226": {
+          "kind": 9,
+          "address": 105772184,
+          "function": 21095012
+        },
+        "256": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "264": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 71023600,
+      "size": 100,
+      "archive": "RE-002-node115-collections-monomorph-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "windows",
+        2334
+      ],
+      "offset": 575,
+      "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h624237d4844a3cb3E",
+      "source_sha256": "2bee2f75a1004741dcefb95dbccc4f10a20103bd4517e8483ebc93860d09604b",
+      "target_sha256": "270ccf1145f535574c3c2fa933d3570a0f3c7f41f565a439eceef113d3c92f0e",
+      "comparison": {
+        "bytes": 100,
+        "raw_equal_bytes": 94,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 92,
+        "equal_non_relocation_bytes": 92,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          54,
+          55,
+          96,
+          97,
+          98,
+          99
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "54": {
+          "kind": 4,
+          "address": 71030096
+        },
+        "96": {
+          "kind": 9,
+          "address": 105772184,
+          "function": 21095012
+        }
+      }
+    },
+    {
+      "address": 72750576,
+      "size": 152,
+      "archive": "RE-002-node115-collections-monomorph-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "windows",
+        2455
+      ],
+      "offset": 292673,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17h737a274883ff21c8E",
+      "source_sha256": "f05d7bee8d07c2cedd9fa05e322602f6c58a3b2af0085492e9c53623972d48cf",
+      "target_sha256": "808875b5618ef13ac53647fc9d7a50bc6a955379e7f029e0cc1e24af148766c3",
+      "comparison": {
+        "bytes": 152,
+        "raw_equal_bytes": 140,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 140,
+        "equal_non_relocation_bytes": 140,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          13,
+          14,
+          15,
+          16,
+          109,
+          110,
+          111,
+          112,
+          148,
+          149,
+          150,
+          151
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "13": {
+          "kind": 9,
+          "address": 105800920,
+          "function": 71023600
+        },
+        "109": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "148": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        }
+      }
+    },
+    {
+      "address": 79928992,
+      "size": 2518,
+      "archive": "RE-002-node115-collections-monomorph-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "windows",
+        2496
+      ],
+      "offset": 39584,
+      "symbol": "_ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17h5f28b9dfb31768c0E",
+      "source_sha256": "9614f732c8dca1d622cdf39ceb6ba770d3e3a2fece9876432b81c05d90eb3411",
+      "target_sha256": "6922cfe676154a3d9c8eee378718b6ef7f48883fffa980756e485e89871eb60a",
+      "comparison": {
+        "bytes": 2518,
+        "raw_equal_bytes": 2354,
+        "relocation_bytes": 164,
+        "non_relocation_bytes": 2354,
+        "equal_non_relocation_bytes": 2354,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          107,
+          108,
+          109,
+          110,
+          140,
+          141,
+          142,
+          143,
+          296,
+          297,
+          298,
+          299,
+          419,
+          420,
+          421,
+          422,
+          531,
+          532,
+          533,
+          534,
+          839,
+          840,
+          841,
+          842,
+          985,
+          986,
+          987,
+          988,
+          1091,
+          1092,
+          1093,
+          1094,
+          1214,
+          1215,
+          1216,
+          1217,
+          1595,
+          1596,
+          1597,
+          1598,
+          1824,
+          1825,
+          1826,
+          1827,
+          1861,
+          1862,
+          1863,
+          1864,
+          1914,
+          1915,
+          1916,
+          1917,
+          2201,
+          2202,
+          2203,
+          2204,
+          2217,
+          2218,
+          2219,
+          2220,
+          2229,
+          2230,
+          2231,
+          2232,
+          2245,
+          2246,
+          2247,
+          2248,
+          2257,
+          2258,
+          2259,
+          2260,
+          2264,
+          2265,
+          2266,
+          2267,
+          2275,
+          2276,
+          2277,
+          2278,
+          2291,
+          2292,
+          2293,
+          2294,
+          2298,
+          2299,
+          2300,
+          2301,
+          2305,
+          2306,
+          2307,
+          2308,
+          2316,
+          2317,
+          2318,
+          2319,
+          2325,
+          2326,
+          2327,
+          2328,
+          2341,
+          2342,
+          2343,
+          2344,
+          2359,
+          2360,
+          2361,
+          2362,
+          2366,
+          2367,
+          2368,
+          2369,
+          2372,
+          2373,
+          2374,
+          2375,
+          2388,
+          2389,
+          2390,
+          2391,
+          2397,
+          2398,
+          2399,
+          2400,
+          2403,
+          2404,
+          2405,
+          2406,
+          2412,
+          2413,
+          2414,
+          2415,
+          2419,
+          2420,
+          2421,
+          2422,
+          2430,
+          2431,
+          2432,
+          2433,
+          2437,
+          2438,
+          2439,
+          2440,
+          2444,
+          2445,
+          2446,
+          2447,
+          2455,
+          2456,
+          2457,
+          2458,
+          2471,
+          2472,
+          2473,
+          2474,
+          2506,
+          2507,
+          2508,
+          2509,
+          2514,
+          2515,
+          2516,
+          2517
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "107": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "140": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "296": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "419": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        },
+        "531": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "839": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "985": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        },
+        "1091": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        },
+        "1214": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "1595": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "1824": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "1861": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "1914": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "2201": {
+          "kind": 2,
+          "address": 105489752
+        },
+        "2217": {
+          "kind": 9,
+          "address": 105772400,
+          "function": 23599072
+        },
+        "2229": {
+          "kind": 2,
+          "address": 105489776
+        },
+        "2245": {
+          "kind": 9,
+          "address": 105772400,
+          "function": 23599072
+        },
+        "2257": {
+          "kind": 2,
+          "address": 9516129
+        },
+        "2264": {
+          "kind": 2,
+          "address": 105489800
+        },
+        "2275": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "2291": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "2298": {
+          "kind": 2,
+          "address": 9516089
+        },
+        "2305": {
+          "kind": 2,
+          "address": 105489728
+        },
+        "2316": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "2325": {
+          "kind": 2,
+          "address": 105489752
+        },
+        "2341": {
+          "kind": 9,
+          "address": 105772400,
+          "function": 23599072
+        },
+        "2359": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "2366": {
+          "kind": 2,
+          "address": 105489560
+        },
+        "2372": {
+          "kind": 9,
+          "address": 105773104,
+          "function": 23596048
+        },
+        "2388": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "2397": {
+          "kind": 2,
+          "address": 105489656
+        },
+        "2403": {
+          "kind": 9,
+          "address": 105773104,
+          "function": 23596048
+        },
+        "2412": {
+          "kind": 2,
+          "address": 9515947
+        },
+        "2419": {
+          "kind": 2,
+          "address": 105489608
+        },
+        "2430": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "2437": {
+          "kind": 2,
+          "address": 4556224
+        },
+        "2444": {
+          "kind": 2,
+          "address": 105489632
+        },
+        "2455": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "2471": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "2506": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "2514": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 80049536,
+      "size": 2518,
+      "archive": "RE-002-node115-collections-monomorph-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "windows",
+        2505
+      ],
+      "offset": 39584,
+      "symbol": "_ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17h5f28b9dfb31768c0E",
+      "source_sha256": "9614f732c8dca1d622cdf39ceb6ba770d3e3a2fece9876432b81c05d90eb3411",
+      "target_sha256": "a5313379acda827708a2c91c72e9e87886dabf06c3675379e1fbbb8d67aebc40",
+      "comparison": {
+        "bytes": 2518,
+        "raw_equal_bytes": 2354,
+        "relocation_bytes": 164,
+        "non_relocation_bytes": 2354,
+        "equal_non_relocation_bytes": 2354,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          107,
+          108,
+          109,
+          110,
+          140,
+          141,
+          142,
+          143,
+          296,
+          297,
+          298,
+          299,
+          419,
+          420,
+          421,
+          422,
+          531,
+          532,
+          533,
+          534,
+          839,
+          840,
+          841,
+          842,
+          985,
+          986,
+          987,
+          988,
+          1091,
+          1092,
+          1093,
+          1094,
+          1214,
+          1215,
+          1216,
+          1217,
+          1595,
+          1596,
+          1597,
+          1598,
+          1824,
+          1825,
+          1826,
+          1827,
+          1861,
+          1862,
+          1863,
+          1864,
+          1914,
+          1915,
+          1916,
+          1917,
+          2201,
+          2202,
+          2203,
+          2204,
+          2217,
+          2218,
+          2219,
+          2220,
+          2229,
+          2230,
+          2231,
+          2232,
+          2245,
+          2246,
+          2247,
+          2248,
+          2257,
+          2258,
+          2259,
+          2260,
+          2264,
+          2265,
+          2266,
+          2267,
+          2275,
+          2276,
+          2277,
+          2278,
+          2291,
+          2292,
+          2293,
+          2294,
+          2298,
+          2299,
+          2300,
+          2301,
+          2305,
+          2306,
+          2307,
+          2308,
+          2316,
+          2317,
+          2318,
+          2319,
+          2325,
+          2326,
+          2327,
+          2328,
+          2341,
+          2342,
+          2343,
+          2344,
+          2359,
+          2360,
+          2361,
+          2362,
+          2366,
+          2367,
+          2368,
+          2369,
+          2372,
+          2373,
+          2374,
+          2375,
+          2388,
+          2389,
+          2390,
+          2391,
+          2397,
+          2398,
+          2399,
+          2400,
+          2403,
+          2404,
+          2405,
+          2406,
+          2412,
+          2413,
+          2414,
+          2415,
+          2419,
+          2420,
+          2421,
+          2422,
+          2430,
+          2431,
+          2432,
+          2433,
+          2437,
+          2438,
+          2439,
+          2440,
+          2444,
+          2445,
+          2446,
+          2447,
+          2455,
+          2456,
+          2457,
+          2458,
+          2471,
+          2472,
+          2473,
+          2474,
+          2506,
+          2507,
+          2508,
+          2509,
+          2514,
+          2515,
+          2516,
+          2517
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "107": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "140": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "296": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "419": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        },
+        "531": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "839": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "985": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        },
+        "1091": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        },
+        "1214": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "1595": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "1824": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "1861": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "1914": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "2201": {
+          "kind": 2,
+          "address": 105489752
+        },
+        "2217": {
+          "kind": 9,
+          "address": 105772400,
+          "function": 23599072
+        },
+        "2229": {
+          "kind": 2,
+          "address": 105489776
+        },
+        "2245": {
+          "kind": 9,
+          "address": 105772400,
+          "function": 23599072
+        },
+        "2257": {
+          "kind": 2,
+          "address": 9516129
+        },
+        "2264": {
+          "kind": 2,
+          "address": 105489800
+        },
+        "2275": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "2291": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "2298": {
+          "kind": 2,
+          "address": 9516089
+        },
+        "2305": {
+          "kind": 2,
+          "address": 105489728
+        },
+        "2316": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "2325": {
+          "kind": 2,
+          "address": 105489752
+        },
+        "2341": {
+          "kind": 9,
+          "address": 105772400,
+          "function": 23599072
+        },
+        "2359": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "2366": {
+          "kind": 2,
+          "address": 105489560
+        },
+        "2372": {
+          "kind": 9,
+          "address": 105773104,
+          "function": 23596048
+        },
+        "2388": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "2397": {
+          "kind": 2,
+          "address": 105489656
+        },
+        "2403": {
+          "kind": 9,
+          "address": 105773104,
+          "function": 23596048
+        },
+        "2412": {
+          "kind": 2,
+          "address": 9515947
+        },
+        "2419": {
+          "kind": 2,
+          "address": 105489608
+        },
+        "2430": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "2437": {
+          "kind": 2,
+          "address": 4556224
+        },
+        "2444": {
+          "kind": 2,
+          "address": 105489632
+        },
+        "2455": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "2471": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "2506": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "2514": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 80514320,
+      "size": 1632,
+      "archive": "RE-002-node115-rust-vendor-wave7-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "records",
+        188
+      ],
+      "offset": 134217,
+      "symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h1d93d2246aa2361cE",
+      "source_sha256": "46489d68b18e79a1f9886d60cd37efac13cd7de1afe884e2a808728aa284f3c3",
+      "target_sha256": "4878c6a2333a3052b8dd869b64678372ca08627ca8e19a5ba70ffc610b084815",
+      "comparison": {
+        "bytes": 1632,
+        "raw_equal_bytes": 1557,
+        "relocation_bytes": 76,
+        "non_relocation_bytes": 1556,
+        "equal_non_relocation_bytes": 1556,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          671,
+          672,
+          673,
+          674,
+          748,
+          749,
+          750,
+          751,
+          807,
+          808,
+          809,
+          810,
+          1264,
+          1265,
+          1266,
+          1267,
+          1407,
+          1408,
+          1409,
+          1410,
+          1461,
+          1462,
+          1463,
+          1464,
+          1470,
+          1471,
+          1472,
+          1473,
+          1477,
+          1478,
+          1479,
+          1480,
+          1488,
+          1489,
+          1490,
+          1491,
+          1504,
+          1505,
+          1506,
+          1507,
+          1513,
+          1514,
+          1515,
+          1516,
+          1520,
+          1521,
+          1522,
+          1523,
+          1531,
+          1532,
+          1533,
+          1534,
+          1549,
+          1550,
+          1551,
+          1552,
+          1558,
+          1559,
+          1560,
+          1561,
+          1565,
+          1566,
+          1567,
+          1582,
+          1583,
+          1584,
+          1585,
+          1618,
+          1619,
+          1620,
+          1621,
+          1626,
+          1627,
+          1628,
+          1629
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "671": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "748": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "807": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "1264": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "1407": {
+          "kind": 4,
+          "address": 80293408
+        },
+        "1461": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "1470": {
+          "kind": 2,
+          "address": 9515832
+        },
+        "1477": {
+          "kind": 2,
+          "address": 105489512
+        },
+        "1488": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "1504": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "1513": {
+          "kind": 2,
+          "address": 4556224
+        },
+        "1520": {
+          "kind": 2,
+          "address": 105489632
+        },
+        "1531": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "1549": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "1558": {
+          "kind": 2,
+          "address": 105489656
+        },
+        "1564": {
+          "kind": 9,
+          "address": 105773104,
+          "function": 23596048
+        },
+        "1582": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "1618": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "1626": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 80629488,
+      "size": 2072,
+      "archive": "RE-002-node115-sysroot-residual-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "records",
+        2190
+      ],
+      "offset": 132683,
+      "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedxxNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterxxINtNtNtB9_3vec9into_iter8IntoIterTxxEEENtNtB9_5alloc6GlobalECs6JcASkuWZJC_15hl_rsc2_b_b_lib",
+      "source_sha256": "38bc89151c131dfc8148b57ea29eb44a431317fe5ac159d3c54db9d2dd0d041e",
+      "target_sha256": "11516fb8f458b56110d6b7d4621e7d1bf6ad370c298243be7e80ff5c8e8ca4f7",
+      "comparison": {
+        "bytes": 2072,
+        "raw_equal_bytes": 1964,
+        "relocation_bytes": 108,
+        "non_relocation_bytes": 1964,
+        "equal_non_relocation_bytes": 1964,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          671,
+          672,
+          673,
+          674,
+          748,
+          749,
+          750,
+          751,
+          807,
+          808,
+          809,
+          810,
+          1264,
+          1265,
+          1266,
+          1267,
+          1332,
+          1333,
+          1334,
+          1335,
+          1364,
+          1365,
+          1366,
+          1367,
+          1646,
+          1647,
+          1648,
+          1649,
+          1675,
+          1676,
+          1677,
+          1678,
+          1729,
+          1730,
+          1731,
+          1732,
+          1760,
+          1761,
+          1762,
+          1763,
+          1876,
+          1877,
+          1878,
+          1879,
+          1894,
+          1895,
+          1896,
+          1897,
+          1903,
+          1904,
+          1905,
+          1906,
+          1910,
+          1911,
+          1912,
+          1913,
+          1921,
+          1922,
+          1923,
+          1924,
+          1930,
+          1931,
+          1932,
+          1933,
+          1937,
+          1938,
+          1939,
+          1940,
+          1948,
+          1949,
+          1950,
+          1951,
+          1964,
+          1965,
+          1966,
+          1967,
+          1973,
+          1974,
+          1975,
+          1976,
+          1979,
+          1980,
+          1981,
+          1982,
+          1988,
+          1989,
+          1990,
+          1991,
+          1995,
+          1996,
+          1997,
+          1998,
+          2006,
+          2007,
+          2008,
+          2009,
+          2022,
+          2023,
+          2024,
+          2025,
+          2058,
+          2059,
+          2060,
+          2061,
+          2066,
+          2067,
+          2068,
+          2069
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "671": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "748": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "807": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "1264": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "1332": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "1364": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        },
+        "1646": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "1675": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "1729": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        },
+        "1760": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        },
+        "1876": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "1894": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "1903": {
+          "kind": 2,
+          "address": 4556224
+        },
+        "1910": {
+          "kind": 2,
+          "address": 105489632
+        },
+        "1921": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "1930": {
+          "kind": 2,
+          "address": 9515832
+        },
+        "1937": {
+          "kind": 2,
+          "address": 105489512
+        },
+        "1948": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "1964": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "1973": {
+          "kind": 2,
+          "address": 105489656
+        },
+        "1979": {
+          "kind": 9,
+          "address": 105773104,
+          "function": 23596048
+        },
+        "1988": {
+          "kind": 2,
+          "address": 9516312
+        },
+        "1995": {
+          "kind": 2,
+          "address": 105489872
+        },
+        "2006": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        },
+        "2022": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "2058": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "2066": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 81530064,
+      "size": 995,
+      "archive": "RE-001-node115-foundation-map-lookup",
+      "file": "rebuilt.hex",
+      "record": [
+        "records.json",
+        "records",
+        105
+      ],
+      "offset": 60845,
+      "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h727f948d6bcf8a8aE",
+      "source_sha256": "2fa82f823115639f1851ee16b28cc4578ac9b8d99e18a5161ef165025a25c587",
+      "target_sha256": "fa2a7a9841e94af7acc7daa80ec3284ac7cf62b72417a0004b7421d2002f0f0f",
+      "comparison": {
+        "bytes": 995,
+        "raw_equal_bytes": 968,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 963,
+        "equal_non_relocation_bytes": 963,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          202,
+          203,
+          204,
+          279,
+          280,
+          281,
+          351,
+          352,
+          353,
+          432,
+          433,
+          434,
+          589,
+          590,
+          591,
+          592,
+          647,
+          648,
+          649,
+          954,
+          955,
+          956,
+          957,
+          991,
+          992,
+          993,
+          994
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "202": {
+          "kind": 4,
+          "address": 95972592
+        },
+        "279": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "351": {
+          "kind": 4,
+          "address": 92227520
+        },
+        "432": {
+          "kind": 4,
+          "address": 85302128
+        },
+        "589": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "647": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "954": {
+          "kind": 4,
+          "address": 104794704
+        },
+        "991": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 81583056,
+      "size": 995,
+      "archive": "RE-001-node115-foundation-map-lookup",
+      "file": "rebuilt.hex",
+      "record": [
+        "records.json",
+        "records",
+        133
+      ],
+      "offset": 90318,
+      "symbol": "_ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry17h727f948d6bcf8a8aE",
+      "source_sha256": "2fa82f823115639f1851ee16b28cc4578ac9b8d99e18a5161ef165025a25c587",
+      "target_sha256": "973ddc2b983d9ca564bc9382f13c6b4993dfa7fe544bf18f829b6e67b95fc0ca",
+      "comparison": {
+        "bytes": 995,
+        "raw_equal_bytes": 968,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 963,
+        "equal_non_relocation_bytes": 963,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          202,
+          203,
+          204,
+          279,
+          280,
+          281,
+          351,
+          352,
+          353,
+          432,
+          433,
+          434,
+          589,
+          590,
+          591,
+          592,
+          647,
+          648,
+          649,
+          954,
+          955,
+          956,
+          957,
+          991,
+          992,
+          993,
+          994
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "202": {
+          "kind": 4,
+          "address": 96015968
+        },
+        "279": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "351": {
+          "kind": 4,
+          "address": 92227520
+        },
+        "432": {
+          "kind": 4,
+          "address": 85288576
+        },
+        "589": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "647": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "954": {
+          "kind": 4,
+          "address": 104794704
+        },
+        "991": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 83087760,
+      "size": 276,
+      "archive": "RE-002-node115-collections-monomorph-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "windows",
+        2622
+      ],
+      "offset": 27384,
+      "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h0a9f90af74d264bdE",
+      "source_sha256": "1bb780d9b0d02d22e6ac40094e3c9b5181f0e2d4ac3132f90c8a75c4b6c15aad",
+      "target_sha256": "13f87c9432807e757b8ad282aa7a8a98ab0ff8849f7dbd88df6e8d7c6f2abde0",
+      "comparison": {
+        "bytes": 276,
+        "raw_equal_bytes": 245,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 244,
+        "equal_non_relocation_bytes": 244,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          114,
+          115,
+          116,
+          117,
+          129,
+          130,
+          131,
+          132,
+          168,
+          169,
+          170,
+          195,
+          196,
+          197,
+          198,
+          226,
+          227,
+          228,
+          229,
+          246,
+          247,
+          248,
+          249,
+          264,
+          265,
+          266,
+          267,
+          272,
+          273,
+          274,
+          275
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "114": {
+          "kind": 9,
+          "address": 105772184,
+          "function": 21095012
+        },
+        "129": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "168": {
+          "kind": 4,
+          "address": 83210144
+        },
+        "195": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "226": {
+          "kind": 9,
+          "address": 105772184,
+          "function": 21095012
+        },
+        "246": {
+          "kind": 4,
+          "address": 104794704
+        },
+        "264": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "272": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 85288576,
+      "size": 397,
+      "archive": "RE-001-node115-foundation-map-promotion",
+      "file": "rebuilt.hex",
+      "record": [
+        "records.json",
+        "records",
+        89
+      ],
+      "offset": 23246,
+      "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17he7f9a09ff69603ebE",
+      "source_sha256": "d141f592c721465582ea222eb126ab486b458622e468c3e95337ea9bddc77c8d",
+      "target_sha256": "5e03efe9d07ac646fafe978160e1b7ee08db47c8417978dbe306451fb4c844a9",
+      "comparison": {
+        "bytes": 397,
+        "raw_equal_bytes": 363,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 361,
+        "equal_non_relocation_bytes": 361,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          42,
+          43,
+          44,
+          97,
+          98,
+          99,
+          100,
+          201,
+          202,
+          203,
+          204,
+          262,
+          263,
+          264,
+          265,
+          304,
+          305,
+          306,
+          325,
+          326,
+          327,
+          328,
+          344,
+          345,
+          346,
+          347,
+          385,
+          386,
+          387,
+          388,
+          393,
+          394,
+          395,
+          396
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "42": {
+          "kind": 4,
+          "address": 95920544
+        },
+        "97": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "201": {
+          "kind": 4,
+          "address": 80629488
+        },
+        "262": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "304": {
+          "kind": 4,
+          "address": 87972368
+        },
+        "325": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "344": {
+          "kind": 9,
+          "address": 105796936,
+          "function": 83087760
+        },
+        "385": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "393": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 85302128,
+      "size": 397,
+      "archive": "RE-001-node115-foundation-map-promotion",
+      "file": "rebuilt.hex",
+      "record": [
+        "records.json",
+        "records",
+        95
+      ],
+      "offset": 25740,
+      "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17he7f9a09ff69603ebE",
+      "source_sha256": "d141f592c721465582ea222eb126ab486b458622e468c3e95337ea9bddc77c8d",
+      "target_sha256": "43a047f4bd5d48e58d860f97fbc5fb58c6a89310b78806ff035449a26fb63cd7",
+      "comparison": {
+        "bytes": 397,
+        "raw_equal_bytes": 363,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 361,
+        "equal_non_relocation_bytes": 361,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          42,
+          43,
+          44,
+          97,
+          98,
+          99,
+          100,
+          201,
+          202,
+          203,
+          204,
+          262,
+          263,
+          264,
+          265,
+          304,
+          305,
+          306,
+          325,
+          326,
+          327,
+          328,
+          344,
+          345,
+          346,
+          347,
+          385,
+          386,
+          387,
+          388,
+          393,
+          394,
+          395,
+          396
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "42": {
+          "kind": 4,
+          "address": 95920544
+        },
+        "97": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "201": {
+          "kind": 4,
+          "address": 80514320
+        },
+        "262": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "304": {
+          "kind": 4,
+          "address": 87972368
+        },
+        "325": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "344": {
+          "kind": 9,
+          "address": 105796528,
+          "function": 57662848
+        },
+        "385": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "393": {
+          "kind": 4,
+          "address": 104794704
+        }
+      }
+    },
+    {
+      "address": 85813040,
+      "size": 308,
+      "archive": "RE-002-node115-thinlto-wave4-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "records",
+        1009
+      ],
+      "offset": 586227,
+      "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17hbd718345d9d50f9aE",
+      "source_sha256": "7dcbb9cf70cad33f3ae39fca1c2874bece29732862180e12997509fe1b746558",
+      "target_sha256": "3354a40d0031385d1ae70485e7926422f36000fa801edc8f8918c8bfa883f07d",
+      "comparison": {
+        "bytes": 308,
+        "raw_equal_bytes": 280,
+        "relocation_bytes": 28,
+        "non_relocation_bytes": 280,
+        "equal_non_relocation_bytes": 280,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          176,
+          177,
+          178,
+          179,
+          246,
+          247,
+          248,
+          249,
+          273,
+          274,
+          275,
+          276,
+          279,
+          280,
+          281,
+          282,
+          286,
+          287,
+          288,
+          289,
+          293,
+          294,
+          295,
+          296,
+          304,
+          305,
+          306,
+          307
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "176": {
+          "kind": 4,
+          "address": 80959024
+        },
+        "246": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "273": {
+          "kind": 2,
+          "address": 105526992
+        },
+        "279": {
+          "kind": 9,
+          "address": 105773104,
+          "function": 23596048
+        },
+        "286": {
+          "kind": 2,
+          "address": 9516056
+        },
+        "293": {
+          "kind": 2,
+          "address": 105489704
+        },
+        "304": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        }
+      }
+    },
+    {
+      "address": 85834080,
+      "size": 938,
+      "archive": "RE-002-node115-wave20-sysroot-mono-census",
+      "file": "bodies.bin",
+      "record": [
+        "windows.json",
+        "records",
+        946
+      ],
+      "offset": 59884,
+      "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h660862cf928859a9E",
+      "source_sha256": "0ae57940ea9766cd77cb5a7295572bfcaf34d78c3077691cd21d2a484c0192e0",
+      "target_sha256": "409316c059cbcd7cba56f9981a881a547c3f5082c18ffe63786dd4a2b0ee349b",
+      "comparison": {
+        "bytes": 938,
+        "raw_equal_bytes": 906,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 906,
+        "equal_non_relocation_bytes": 906,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          229,
+          230,
+          231,
+          232,
+          298,
+          299,
+          300,
+          301,
+          499,
+          500,
+          501,
+          502,
+          904,
+          905,
+          906,
+          907,
+          911,
+          912,
+          913,
+          914,
+          917,
+          918,
+          919,
+          920,
+          926,
+          927,
+          928,
+          929,
+          932,
+          933,
+          934,
+          935
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "229": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "298": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "499": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "904": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "911": {
+          "kind": 2,
+          "address": 105527016
+        },
+        "917": {
+          "kind": 9,
+          "address": 105773104,
+          "function": 23596048
+        },
+        "926": {
+          "kind": 2,
+          "address": 105527208
+        },
+        "932": {
+          "kind": 9,
+          "address": 105773104,
+          "function": 23596048
+        }
+      }
+    },
+    {
+      "address": 85921968,
+      "size": 263,
+      "archive": "RE-002-node115-collections-monomorph-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "windows",
+        3003
+      ],
+      "offset": 103835,
+      "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h45dc7a1fa06c51a6E",
+      "source_sha256": "76bf892251677551d2fa5e705b072605455f2a37e53548703712bef02b18f71e",
+      "target_sha256": "1d1d467a4321b39c2fe293fbdc7a1d88466b1fe45ef36cb326e794b8384efeb4",
+      "comparison": {
+        "bytes": 263,
+        "raw_equal_bytes": 239,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 239,
+        "equal_non_relocation_bytes": 239,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          73,
+          74,
+          75,
+          76,
+          107,
+          108,
+          109,
+          110,
+          234,
+          235,
+          236,
+          237,
+          241,
+          242,
+          243,
+          244,
+          248,
+          249,
+          250,
+          251,
+          259,
+          260,
+          261,
+          262
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "73": {
+          "kind": 4,
+          "address": 79928992
+        },
+        "107": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "234": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "241": {
+          "kind": 2,
+          "address": 4556224
+        },
+        "248": {
+          "kind": 2,
+          "address": 105489584
+        },
+        "259": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        }
+      }
+    },
+    {
+      "address": 85936256,
+      "size": 263,
+      "archive": "RE-002-node115-collections-monomorph-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "windows",
+        3015
+      ],
+      "offset": 103835,
+      "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h45dc7a1fa06c51a6E",
+      "source_sha256": "76bf892251677551d2fa5e705b072605455f2a37e53548703712bef02b18f71e",
+      "target_sha256": "79656945f9c4cf215c581c8b3717e29594c812bf910c742e57aac7d2a94d6998",
+      "comparison": {
+        "bytes": 263,
+        "raw_equal_bytes": 239,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 239,
+        "equal_non_relocation_bytes": 239,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          73,
+          74,
+          75,
+          76,
+          107,
+          108,
+          109,
+          110,
+          234,
+          235,
+          236,
+          237,
+          241,
+          242,
+          243,
+          244,
+          248,
+          249,
+          250,
+          251,
+          259,
+          260,
+          261,
+          262
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "73": {
+          "kind": 4,
+          "address": 80049536
+        },
+        "107": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "234": {
+          "kind": 9,
+          "address": 105772176,
+          "function": 21094993
+        },
+        "241": {
+          "kind": 2,
+          "address": 4556224
+        },
+        "248": {
+          "kind": 2,
+          "address": 105489584
+        },
+        "259": {
+          "kind": 9,
+          "address": 105772848,
+          "function": 23596640
+        }
+      }
+    },
+    {
+      "address": 92184384,
+      "size": 271,
+      "archive": "RE-001-node115-l1map-pairs",
+      "file": "helpers.bin",
+      "record": [
+        "linked-comparison.json",
+        "records",
+        117
+      ],
+      "offset": 34922,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17hc77404d88af57868E",
+      "source_sha256": "41a5f3dbbaba8fba697cf4ac3c4ce861b7add510e5afd2376f9da92d007c88c9",
+      "target_sha256": "067e58f11c2cea7ba7230d1f3b2ffaadaa752d85561ae3477c326ea346040f8c",
+      "comparison": {
+        "bytes": 271,
+        "raw_equal_bytes": 252,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 247,
+        "equal_non_relocation_bytes": 247,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          47,
+          48,
+          49,
+          122,
+          123,
+          124,
+          185,
+          186,
+          187,
+          249,
+          250,
+          251,
+          252,
+          256,
+          257,
+          258,
+          267,
+          268,
+          269
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "47": {
+          "kind": 9,
+          "address": 105798896,
+          "function": 72750576
+        },
+        "122": {
+          "kind": 4,
+          "address": 92327696
+        },
+        "185": {
+          "kind": 4,
+          "address": 92327696
+        },
+        "249": {
+          "kind": 2,
+          "address": 9659579
+        },
+        "256": {
+          "kind": 2,
+          "address": 105581808
+        },
+        "267": {
+          "kind": 9,
+          "address": 105772728,
+          "function": 23596672
+        }
+      }
+    },
+    {
+      "address": 92189216,
+      "size": 271,
+      "archive": "RE-002-node115-sysroot-residual-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "records",
+        3005
+      ],
+      "offset": 393231,
+      "symbol": "_RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeINtNtCsgEmfK2I1SDS_4core6option6OptionyEE10insert_mutCshiibuXHCjBD_16hl_rsc_c_dq1_lib",
+      "source_sha256": "41a5f3dbbaba8fba697cf4ac3c4ce861b7add510e5afd2376f9da92d007c88c9",
+      "target_sha256": "66e99e0530d4657d784ae6f73bb81e4f2f629945bfe0c9c4d186b92a977d5fe3",
+      "comparison": {
+        "bytes": 271,
+        "raw_equal_bytes": 252,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 247,
+        "equal_non_relocation_bytes": 247,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          47,
+          48,
+          49,
+          122,
+          123,
+          124,
+          185,
+          186,
+          187,
+          249,
+          250,
+          251,
+          252,
+          256,
+          257,
+          258,
+          267,
+          268,
+          269
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "47": {
+          "kind": 9,
+          "address": 105799392,
+          "function": 92271312
+        },
+        "122": {
+          "kind": 4,
+          "address": 92327696
+        },
+        "185": {
+          "kind": 4,
+          "address": 92327696
+        },
+        "249": {
+          "kind": 2,
+          "address": 9659579
+        },
+        "256": {
+          "kind": 2,
+          "address": 105581808
+        },
+        "267": {
+          "kind": 9,
+          "address": 105772728,
+          "function": 23596672
+        }
+      }
+    },
+    {
+      "address": 92227520,
+      "size": 289,
+      "archive": "RE-002-node115-l1map-ring-search",
+      "file": "bodies.bin",
+      "record": [
+        "comparisons.json",
+        "source_methods",
+        0
+      ],
+      "offset": 0,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h73877d8ff32b2696E",
+      "source_sha256": "efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541",
+      "target_sha256": "efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541",
+      "comparison": {
+        "bytes": 289,
+        "raw_equal_bytes": 289,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 289,
+        "equal_non_relocation_bytes": 289,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {}
+    },
+    {
+      "address": 92271312,
+      "size": 152,
+      "archive": "RE-002-node115-collections-monomorph-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "windows",
+        3291
+      ],
+      "offset": 292673,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17h737a274883ff21c8E",
+      "source_sha256": "f05d7bee8d07c2cedd9fa05e322602f6c58a3b2af0085492e9c53623972d48cf",
+      "target_sha256": "31ec7140753582b685e74bb23e6590a51d4243949c09fad9ed0422b1cf801bd3",
+      "comparison": {
+        "bytes": 152,
+        "raw_equal_bytes": 143,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 140,
+        "equal_non_relocation_bytes": 140,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          13,
+          14,
+          15,
+          109,
+          110,
+          111,
+          148,
+          149,
+          150
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "13": {
+          "kind": 9,
+          "address": 105823912,
+          "function": 93726240
+        },
+        "109": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "148": {
+          "kind": 9,
+          "address": 105772296,
+          "import": "memcpy"
+        }
+      }
+    },
+    {
+      "address": 92327696,
+      "size": 627,
+      "archive": "RE-001-node115-wave20-unattributed-b-census",
+      "file": "bodies.bin",
+      "record": [
+        "windows.json",
+        "records",
+        2281
+      ],
+      "offset": 27581,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h018c9d496ccd5767E",
+      "source_sha256": "a13fc57b780c6928600862f255a333b4d688e3241e310029c37287cf9b1c79d7",
+      "target_sha256": "6dcc34ade5f478a315bd728feb7de934bcc864b59a9279089002426ba6054007",
+      "comparison": {
+        "bytes": 627,
+        "raw_equal_bytes": 600,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 591,
+        "equal_non_relocation_bytes": 591,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          123,
+          124,
+          125,
+          148,
+          149,
+          150,
+          183,
+          184,
+          185,
+          250,
+          251,
+          252,
+          329,
+          330,
+          331,
+          431,
+          432,
+          433,
+          457,
+          458,
+          459,
+          509,
+          510,
+          511,
+          570,
+          571,
+          572
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "123": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "148": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "183": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "250": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "329": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "431": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "457": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "509": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        },
+        "570": {
+          "kind": 9,
+          "address": 105772392,
+          "import": "memmove"
+        }
+      }
+    },
+    {
+      "address": 93726240,
+      "size": 100,
+      "archive": "RE-002-node115-collections-monomorph-census",
+      "file": "bodies.bin",
+      "record": [
+        "census.json",
+        "windows",
+        3333
+      ],
+      "offset": 575,
+      "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h624237d4844a3cb3E",
+      "source_sha256": "2bee2f75a1004741dcefb95dbccc4f10a20103bd4517e8483ebc93860d09604b",
+      "target_sha256": "f47d4c34699b1486156de23b7cc6043192e7e42994eed109d685f1103f981bdd",
+      "comparison": {
+        "bytes": 100,
+        "raw_equal_bytes": 95,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 92,
+        "equal_non_relocation_bytes": 92,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          54,
+          55,
+          96,
+          97,
+          98
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "54": {
+          "kind": 4,
+          "address": 93730384
+        },
+        "96": {
+          "kind": 9,
+          "address": 105772184,
+          "function": 21095012
+        }
+      }
+    },
+    {
+      "address": 95972592,
+      "size": 641,
+      "archive": "RE-001-node115-foundation-map-lookup",
+      "file": "rebuilt.hex",
+      "record": [
+        "records.json",
+        "records",
+        145
+      ],
+      "offset": 153330,
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hcd9ae8419eaf63deE",
+      "source_sha256": "425fb5262dff8e33f3c36d795e9fed73c64056ee65b698a80a92af09cf0ee5ab",
+      "target_sha256": "a80225186cd6acf50324d9d5249ad03f6c968dbaead9f804c0356445ea0a5d3c",
+      "comparison": {
+        "bytes": 641,
+        "raw_equal_bytes": 593,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 585,
+        "equal_non_relocation_bytes": 585,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          64,
+          65,
+          66,
+          86,
+          87,
+          88,
+          295,
+          296,
+          297,
+          298,
+          375,
+          376,
+          377,
+          378,
+          443,
+          444,
+          445,
+          446,
+          485,
+          486,
+          487,
+          488,
+          501,
+          502,
+          503,
+          535,
+          536,
+          537,
+          538,
+          570,
+          571,
+          572,
+          578,
+          579,
+          580,
+          584,
+          585,
+          586,
+          615,
+          616,
+          617,
+          618,
+          631,
+          632,
+          633,
+          637,
+          638,
+          639
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "64": {
+          "kind": 9,
+          "address": 105772184,
+          "function": 21095012
+        },
+        "86": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "295": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "375": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "443": {
+          "kind": 4,
+          "address": 93731344
+        },
+        "485": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "501": {
+          "kind": 9,
+          "address": 105772224,
+          "function": 23596203
+        },
+        "535": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "570": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "578": {
+          "kind": 4,
+          "address": 104794704
+        },
+        "584": {
+          "kind": 9,
+          "address": 105772224,
+          "function": 23596203
+        },
+        "615": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "631": {
+          "kind": 4,
+          "address": 104794704
+        },
+        "637": {
+          "kind": 9,
+          "address": 105772224,
+          "function": 23596203
+        }
+      }
+    },
+    {
+      "address": 96015968,
+      "size": 641,
+      "archive": "RE-001-node115-foundation-map-lookup",
+      "file": "rebuilt.hex",
+      "record": [
+        "records.json",
+        "records",
+        149
+      ],
+      "offset": 156519,
+      "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hcd9ae8419eaf63deE",
+      "source_sha256": "425fb5262dff8e33f3c36d795e9fed73c64056ee65b698a80a92af09cf0ee5ab",
+      "target_sha256": "32acdad2c71ae2533889b7188e90d88be3c36c24db97e1dc971a9b89cb8047d1",
+      "comparison": {
+        "bytes": 641,
+        "raw_equal_bytes": 593,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 585,
+        "equal_non_relocation_bytes": 585,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          64,
+          65,
+          66,
+          86,
+          87,
+          88,
+          295,
+          296,
+          297,
+          298,
+          375,
+          376,
+          377,
+          378,
+          443,
+          444,
+          445,
+          446,
+          485,
+          486,
+          487,
+          488,
+          501,
+          502,
+          503,
+          535,
+          536,
+          537,
+          538,
+          570,
+          571,
+          572,
+          578,
+          579,
+          580,
+          584,
+          585,
+          586,
+          615,
+          616,
+          617,
+          618,
+          631,
+          632,
+          633,
+          637,
+          638,
+          639
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": {
+        "64": {
+          "kind": 9,
+          "address": 105772184,
+          "function": 21095012
+        },
+        "86": {
+          "kind": 9,
+          "address": 105772160,
+          "function": 104159280
+        },
+        "295": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "375": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "443": {
+          "kind": 4,
+          "address": 93731344
+        },
+        "485": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "501": {
+          "kind": 9,
+          "address": 105772224,
+          "function": 23596203
+        },
+        "535": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "570": {
+          "kind": 9,
+          "address": 105772192,
+          "function": 104193584
+        },
+        "578": {
+          "kind": 4,
+          "address": 104794704
+        },
+        "584": {
+          "kind": 9,
+          "address": 105772224,
+          "function": 23596203
+        },
+        "615": {
+          "kind": 4,
+          "address": 85834080
+        },
+        "631": {
+          "kind": 4,
+          "address": 104794704
+        },
+        "637": {
+          "kind": 9,
+          "address": 105772224,
+          "function": 23596203
+        }
+      }
+    }
+  ],
+  "thin": {
+    "signed": [
+      {
+        "address": 81520304,
+        "node_size": 289,
+        "local_size": 284,
+        "same_size": false
+      },
+      {
+        "address": 81583056,
+        "node_size": 995,
+        "local_size": 995,
+        "same_size": true,
+        "raw_equal_bytes": 968
+      },
+      {
+        "address": 85936256,
+        "node_size": 263,
+        "local_size": 263,
+        "same_size": true,
+        "raw_equal_bytes": 239
+      },
+      {
+        "address": 92189216,
+        "node_size": 271,
+        "local_size": 270,
+        "same_size": false
+      },
+      {
+        "address": 81646336,
+        "node_size": 613,
+        "local_size": 750,
+        "same_size": false
+      }
+    ],
+    "unsigned": [
+      {
+        "address": 81520608,
+        "node_size": 289,
+        "local_size": 284,
+        "same_size": false
+      },
+      {
+        "address": 81530064,
+        "node_size": 995,
+        "local_size": 995,
+        "same_size": true,
+        "raw_equal_bytes": 968
+      },
+      {
+        "address": 85921968,
+        "node_size": 263,
+        "local_size": 263,
+        "same_size": true,
+        "raw_equal_bytes": 239
+      },
+      {
+        "address": 92184384,
+        "node_size": 271,
+        "local_size": 270,
+        "same_size": false
+      },
+      {
+        "address": 81646336,
+        "node_size": 613,
+        "local_size": 750,
+        "same_size": false
+      }
+    ]
+  }
+}

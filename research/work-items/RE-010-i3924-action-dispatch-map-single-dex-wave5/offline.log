@@ -1,0 +1,49 @@
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling ext v0.1.0 (<TMP_PATH>
+   Compiling cc v1.12.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling app v0.1.0 (<TMP_PATH>
+    Finished `release` profile [optimized] target(s) in 1m 50s
+     Running unittests src/main.rs (target/release/deps/app-a467535e146a249c)
+
+running 3 tests
+test tests::empty_small_and_large_maps_return_tag_f8 ... ok
+test tests::entry_strides_and_dex_offset_match_node115 ... ok
+test tests::unval_l1map_10000_boundary_matches_node115 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/ext-f550a602ea3cf673)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ext
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling app v0.1.0 (<TMP_PATH>
+    Finished `release` profile [optimized] target(s) in 35.26s
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling ext v0.1.0 (<TMP_PATH>
+   Compiling cc v1.12.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling app v0.1.0 (<TMP_PATH>
+    Finished `release` profile [optimized] target(s) in 1m 35s
+staged action-dispatch: windows=368 bytes=257081 raw_equal_bytes=250062 raw_equal_windows=29
+PASS RE-010-i3924-action-dispatch-map-single-dex-wave5: 15 FDEs (11043 B, 10889 raw-equal B, 0 raw-equal FDEs, 45/90 relocs placed, 0 non-reloc diffs)

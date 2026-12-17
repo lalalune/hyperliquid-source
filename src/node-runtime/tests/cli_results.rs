@@ -23,7 +23,10 @@ fn action_borrows_from_the_command_and_rejects_invalid_and_trailing_input() {
             count: u64::MAX
         })
     );
-    assert_eq!(Command::ApproveNonExpiringAgent { max: false }.parse_action::<Fixture>(), None);
+    assert_eq!(
+        Command::ApproveNonExpiringAgent.parse_action::<Fixture>(),
+        None
+    );
     for (input, diagnostic) in [
         ("", "EOF while parsing a value"),
         (r#"{"label":"a"}"#, "missing field `count`"),

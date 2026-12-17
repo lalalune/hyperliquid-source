@@ -1,0 +1,357 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "hardfork_serialize",
+      "start": 69206624,
+      "end": 69207285,
+      "source_offset": 0,
+      "source_body_sha256": "218271cc4d8b138e374ac18536fb4204e603c1859f57036320fe15a6a9237030",
+      "target_body_sha256": "f93ed4f98ce3f1e248da94903aa474e84472a9092ffc1910504ccc2739209df1",
+      "target_hex": "554157415641554154534883ec28488b46184883f8ff0f845f0200004889fb4c8b3648ffc048894618c6462000498b46104939060f8495010000498b4e08c604017b48ffc04989461066c7042400014889742408488d3522855cfc4889e7ba070000004889d9e8558944004885c00f8532010000803c24010f8437010000488d35a77e5cfc4889e7ba05000000e8ae385100803c24010f845d0100004c8b6424084d8b3424498b06498b76104829f04883f8010f8659010000498b460866c704303a204883c60249897610498b3c24488b7308e8e84a300041c644242001807c2401000f84bb0000004d8b6c24184d85ed0f8491010000498b1c2449ffcd4d896c24184c8b73104c39330f8423010000488b430842c604300a49ffc64c8973104d85ed74664d8b7c24104d85ff74584d8b642408488b2d6df12d020f1f440000488b034c29f04939c7771d488b7b084c01f74c89e64c89faffd54d01fe4c89731049ffcd75daeb23b90100000041b8010000004889df4c89f64c89fae82fd51b004c8b7310ebc44c8973104c39330f84c3000000488b430842c604307d49ffc64c89731031c04883c4285b415c415d415e415f5dc348c74424100a000000488d7c241031f631d2ff15db062e02ebd7ba01000000b90100000041b8010000004c89f74989f74889c6e8c3d41b004c89fe498b4610e941feffff488d3d86b45dfc488d1569362902be28000000ff15bef22d02ba02000000b90100000041b8010000004c89f7e886d41b00498b7610e986feffffba01000000b90100000041b8010000004889df4c89f6e862d41b004c8b7310e9b9feffffba01000000b90100000041b8010000004889df4c89f6e83ed41b004c8b7310e919ffffff488d3da6432802ff1538f02d02488d3d81432802ff1553f32d02",
+      "relocations": [
+        {
+          "offset": 87,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 103,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 129,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 142,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 212,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 311,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 381,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 457,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 489,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 508,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 515,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 526,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 550,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 586,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 622,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 638,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 644,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 651,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 657,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 87,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x7c87dd",
+          "key": "version"
+        },
+        {
+          "offset": 103,
+          "kind": 4,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+          "address": "0x4648c20",
+          "callee_window": "node115-w20-serde-json-b-4648c20"
+        },
+        {
+          "offset": 129,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x7c818c",
+          "key": "round"
+        },
+        {
+          "offset": 142,
+          "kind": 4,
+          "symbol": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key",
+          "address": "0x4713ba0",
+          "callee_window": "node115-w5-thinlto-vendored-crates-4713ba0"
+        },
+        {
+          "offset": 212,
+          "kind": 4,
+          "symbol": "_ZN8exch_ctx9round_u64",
+          "address": "0x4504e20",
+          "callee_window": "node115-json-vec-integers-4504e20"
+        },
+        {
+          "offset": 311,
+          "kind": 9,
+          "symbol": "memcpy",
+          "address": "0x64df508",
+          "slot_value": "sym:memcpy"
+        },
+        {
+          "offset": 381,
+          "kind": 4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+          "address": "0x43bd910",
+          "callee_window": "node115-coll-w12-43bd910"
+        },
+        {
+          "offset": 457,
+          "kind": 9,
+          "symbol": "_ZN10serde_json5error5Error6syntax",
+          "address": "0x64e0b08",
+          "slot_value": "0x5c54800",
+          "callee_window": "node115-thinlto-5c54800"
+        },
+        {
+          "offset": 489,
+          "kind": 4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+          "address": "0x43bd910",
+          "callee_window": "node115-coll-w12-43bd910"
+        },
+        {
+          "offset": 508,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x7db8e6"
+        },
+        {
+          "offset": 515,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x6493ad0"
+        },
+        {
+          "offset": 526,
+          "kind": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "address": "0x64df730",
+          "slot_value": "0x1680e60",
+          "callee_window": "node115-std-1680e60"
+        },
+        {
+          "offset": 550,
+          "kind": 4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+          "address": "0x43bd910",
+          "callee_window": "node115-coll-w12-43bd910"
+        },
+        {
+          "offset": 586,
+          "kind": 4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+          "address": "0x43bd910",
+          "callee_window": "node115-coll-w12-43bd910"
+        },
+        {
+          "offset": 622,
+          "kind": 4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+          "address": "0x43bd910",
+          "callee_window": "node115-coll-w12-43bd910"
+        },
+        {
+          "offset": 638,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x6484888"
+        },
+        {
+          "offset": 644,
+          "kind": 9,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "address": "0x64df520",
+          "slot_value": "0x1681da0",
+          "callee_window": "node115-std-1681da0"
+        },
+        {
+          "offset": 651,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x6484870"
+        },
+        {
+          "offset": 657,
+          "kind": 9,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "address": "0x64df848",
+          "slot_value": "0x1681e40",
+          "callee_window": "node115-crypto-overflow-1681e40"
+        }
+      ],
+      "comparison": {
+        "bytes": 661,
+        "raw_equal_bytes": 593,
+        "relocation_bytes": 76,
+        "non_relocation_bytes": 585,
+        "equal_non_relocation_bytes": 585,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          87,
+          88,
+          89,
+          90,
+          103,
+          104,
+          105,
+          129,
+          130,
+          131,
+          132,
+          142,
+          143,
+          144,
+          212,
+          213,
+          214,
+          311,
+          312,
+          313,
+          314,
+          381,
+          382,
+          383,
+          457,
+          458,
+          459,
+          460,
+          489,
+          490,
+          491,
+          508,
+          509,
+          510,
+          511,
+          515,
+          516,
+          517,
+          518,
+          526,
+          527,
+          528,
+          529,
+          550,
+          551,
+          552,
+          586,
+          587,
+          588,
+          622,
+          623,
+          624,
+          638,
+          639,
+          640,
+          641,
+          644,
+          645,
+          646,
+          647,
+          651,
+          652,
+          653,
+          654,
+          657,
+          658,
+          659,
+          660
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 585,
+        "linked operand": 76,
+        "source symbol": 19
+      },
+      "direct_callers": [
+        "0x421d7ff"
+      ],
+      "caller_windows": [
+        "node115-exchange-context-serialize-421d730"
+      ]
+    }
+  ]
+}

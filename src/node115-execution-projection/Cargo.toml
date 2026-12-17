@@ -1,0 +1,15 @@
+# Local #115 package unifying the execution-projection subcrates.
+[package]
+name = "node115-execution-projection"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+
+[dependencies]
+node115-compact-five = { path = "compact-five" }
+node115-execution-row-selector = { path = "row-selector" }
+
+[workspace]
+exclude = ["compact-five", "row-selector"]

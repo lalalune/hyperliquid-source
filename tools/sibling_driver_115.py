@@ -51,6 +51,18 @@ def _exact(value, name):
 
 
 
+def _is_null_qword(value):
+    """True when a modelled qword pointer reads as null.
+
+    The lazy arg's ``inner`` mirrors [arg] and its ``first``
+    mirrors [inner], so a plain integer 0 (or a wide spelling
+    wrapping to it) is the same null the binary tests, not only
+    ``None``; opaque non-integer tokens stay live.
+    """
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _flag_byte(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an integer: %r" % (name, value))
@@ -98,11 +110,11 @@ def lazy_init(arg, callback):
     or not the callback ran.
     """
     inner = arg["inner"]
-    if inner is None:
+    if _is_null_qword(inner):
         return
     if _flag_byte(arg["flag"], "lazy flag") != 0:
         return
-    if inner["first"] is not None or \
+    if not _is_null_qword(inner["first"]) or \
             _exact(inner["field20"], "field20") & MASK64 != 0:
         callback(inner, arg["cb_arg"])
     arg["flag"] = 1

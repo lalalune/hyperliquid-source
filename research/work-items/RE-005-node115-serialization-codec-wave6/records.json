@@ -1,0 +1,675 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "flags": [
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Csymbol-mangling-version=v0",
+  "-Clto=thin",
+  "--crate-type=bin"
+ ],
+ "external_crates": 0,
+ "records": [
+  {
+   "function": "gossip_rpc_response_dec",
+   "attribution": "first-party",
+   "codegen_units": 4,
+   "start": 95078336,
+   "end": 95079458,
+   "bytes": 1122,
+   "raw_equal_bytes": 1024,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "3e0159ca16b60928de905e585f823776c42d39b592da8d78895ba5644a335668",
+   "source_offset": 0,
+   "source_length": 1122,
+   "source_body_sha256": "71733a0b8eefc4aea1fbaa7ce78d3269d719d9ffbaa742bb00058becf838ad4c",
+   "relocations": [
+    {
+     "offset": 22,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 94,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 141,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 199,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 322,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 386,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 431,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 442,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 516,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 535,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 563,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 604,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 627,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 640,
+     "type": 2,
+     "addend": -5,
+     "width": 4
+    },
+    {
+     "offset": 648,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 709,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 803,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 833,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 885,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 898,
+     "type": 2,
+     "addend": -5,
+     "width": 4
+    },
+    {
+     "offset": 906,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 922,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 948,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 984,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1010,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "calls": [
+    {
+     "offset": 22,
+     "target_destination": "0x5821150",
+     "registry_window": "node115-fp-w6-serialization-5821150",
+     "section": ".text"
+    },
+    {
+     "offset": 199,
+     "target_destination": "0x5aabd20",
+     "registry_window": "node115-re005-gossip-status-cgu2-5aabd20",
+     "section": ".text"
+    },
+    {
+     "offset": 322,
+     "target_destination": "0x4de6210",
+     "registry_window": "node115-re005-map-peers-decode-4de6210",
+     "section": ".text"
+    },
+    {
+     "offset": 386,
+     "target_destination": "0x5821150",
+     "registry_window": "node115-fp-w6-serialization-5821150",
+     "section": ".text"
+    },
+    {
+     "offset": 442,
+     "target_destination": "0x5824f20",
+     "registry_window": "node115-serialization-owned-element-5824f20",
+     "section": ".text"
+    },
+    {
+     "offset": 563,
+     "target_destination": "0x5821150",
+     "registry_window": "node115-fp-w6-serialization-5821150",
+     "section": ".text"
+    },
+    {
+     "offset": 803,
+     "target_destination": "0x5821250",
+     "registry_window": "node115-fp-w6-serialization-5821250",
+     "section": ".text"
+    },
+    {
+     "offset": 833,
+     "target_destination": "0x5821250",
+     "registry_window": "node115-fp-w6-serialization-5821250",
+     "section": ".text"
+    },
+    {
+     "offset": 922,
+     "target_destination": "0x5821250",
+     "registry_window": "node115-fp-w6-serialization-5821250",
+     "section": ".text"
+    },
+    {
+     "offset": 948,
+     "target_destination": "0x5821250",
+     "registry_window": "node115-fp-w6-serialization-5821250",
+     "section": ".text"
+    },
+    {
+     "offset": 984,
+     "target_destination": "0x5821250",
+     "registry_window": "node115-fp-w6-serialization-5821250",
+     "section": ".text"
+    },
+    {
+     "offset": 1010,
+     "target_destination": "0x5821250",
+     "registry_window": "node115-fp-w6-serialization-5821250",
+     "section": ".text"
+    }
+   ],
+   "data_operands": [
+    {
+     "offset": 94,
+     "target_destination": "0x451270",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 141,
+     "target_destination": "0x451270",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 431,
+     "target_destination": "0x5ab7f10",
+     "section": ".text",
+     "operand": "fn pointer in .text"
+    },
+    {
+     "offset": 516,
+     "target_destination": "0x93c571",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 535,
+     "target_destination": "0x456bb0",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 604,
+     "target_destination": "0x939f28",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 627,
+     "target_destination": "0x93c428",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 640,
+     "target_destination": "0x45065f",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 648,
+     "target_destination": "0x451270",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 709,
+     "target_destination": "0x917481",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 885,
+     "target_destination": "0x93c560",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 898,
+     "target_destination": "0x45172f",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 906,
+     "target_destination": "0x451c60",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO, 4 CGUs, v0 mangling, zero-dep jem_shim), unlinked; 12 recorded calls and 13 recorded data/GOT operands, not placed"
+  },
+  {
+   "function": "commit_proof_dec",
+   "attribution": "first-party",
+   "codegen_units": 16,
+   "start": 83603472,
+   "end": 83604215,
+   "bytes": 743,
+   "raw_equal_bytes": 706,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "3d94ef9d02e96f92d8d81f820a0fe0c834c5c4ccbd7569f47c8469617e826aba",
+   "source_offset": 1122,
+   "source_length": 743,
+   "source_body_sha256": "6982abc61aa3836c3be8fedc856a7432bb88ce6957221dd0984c573d9d3de04f",
+   "relocations": [
+    {
+     "offset": 45,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 292,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 463,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 567,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 580,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 697,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 725,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 733,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 739,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "calls": [
+    {
+     "offset": 45,
+     "target_destination": "0x5821020",
+     "registry_window": "node115-fp-w9-consensus-5821020",
+     "section": ".text"
+    },
+    {
+     "offset": 160,
+     "target_destination": "0x59d5ea0",
+     "registry_window": null,
+     "section": ".text"
+    },
+    {
+     "offset": 463,
+     "target_destination": "0x5968d20",
+     "registry_window": null,
+     "section": ".text"
+    },
+    {
+     "offset": 580,
+     "target_destination": "0x4f34080",
+     "registry_window": "node115-re008-cleanup-4f34080",
+     "section": ".text"
+    },
+    {
+     "offset": 725,
+     "target_destination": "0x4f35b70",
+     "registry_window": "node115-re008-cleanup-4f35b70",
+     "section": ".text"
+    },
+    {
+     "offset": 733,
+     "target_destination": "0x63f0a50",
+     "registry_window": null,
+     "section": ".plt"
+    }
+   ],
+   "data_operands": [
+    {
+     "offset": 292,
+     "target_destination": "0x64df508",
+     "section": ".got",
+     "operand": "GOT slot of memcpy"
+    },
+    {
+     "offset": 567,
+     "target_destination": "0x64df4a0",
+     "section": ".got",
+     "operand": "GOT slot of _rjem_sdallocx"
+    },
+    {
+     "offset": 697,
+     "target_destination": "0x64df508",
+     "section": ".got",
+     "operand": "GOT slot of memcpy"
+    },
+    {
+     "offset": 739,
+     "target_destination": "0x64df4c0",
+     "section": ".got",
+     "operand": "GOT slot of _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO, 16 CGUs, v0 mangling, zero-dep jem_shim), unlinked; 6 recorded calls and 4 recorded data/GOT operands, not placed"
+  },
+  {
+   "function": "block_wire_dec",
+   "attribution": "first-party",
+   "codegen_units": 16,
+   "start": 83588960,
+   "end": 83589974,
+   "bytes": 1014,
+   "raw_equal_bytes": 963,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "a1a71052c4d5d9aee6d9a0c3c4c255b40c7ab9e063eda032a1b541ee8bb33548",
+   "source_offset": 1865,
+   "source_length": 1014,
+   "source_body_sha256": "bb71a607dbf4f3b3136e1826e6dfafdee9d20bfab049c7e769881835804936b6",
+   "relocations": [
+    {
+     "offset": 45,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 290,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 483,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 530,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 596,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 726,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 768,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 884,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 946,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 959,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 996,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1004,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1010,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "calls": [
+    {
+     "offset": 45,
+     "target_destination": "0x5821020",
+     "registry_window": "node115-fp-w9-consensus-5821020",
+     "section": ".text"
+    },
+    {
+     "offset": 160,
+     "target_destination": "0x59d5ea0",
+     "registry_window": null,
+     "section": ".text"
+    },
+    {
+     "offset": 596,
+     "target_destination": "0x4fbb010",
+     "registry_window": null,
+     "section": ".text"
+    },
+    {
+     "offset": 959,
+     "target_destination": "0x4f34080",
+     "registry_window": "node115-re008-cleanup-4f34080",
+     "section": ".text"
+    },
+    {
+     "offset": 996,
+     "target_destination": "0x4f35b70",
+     "registry_window": "node115-re008-cleanup-4f35b70",
+     "section": ".text"
+    },
+    {
+     "offset": 1004,
+     "target_destination": "0x63f0a50",
+     "registry_window": null,
+     "section": ".plt"
+    }
+   ],
+   "data_operands": [
+    {
+     "offset": 290,
+     "target_destination": "0x64df508",
+     "section": ".got",
+     "operand": "GOT slot of memcpy"
+    },
+    {
+     "offset": 483,
+     "target_destination": "0x451270",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 530,
+     "target_destination": "0x451270",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 726,
+     "target_destination": "0x64df508",
+     "section": ".got",
+     "operand": "GOT slot of memcpy"
+    },
+    {
+     "offset": 768,
+     "target_destination": "0x64df508",
+     "section": ".got",
+     "operand": "GOT slot of memcpy"
+    },
+    {
+     "offset": 884,
+     "target_destination": "0x917411",
+     "section": ".rodata",
+     "operand": "rodata constant/jump table"
+    },
+    {
+     "offset": 946,
+     "target_destination": "0x64df4a0",
+     "section": ".got",
+     "operand": "GOT slot of _rjem_sdallocx"
+    },
+    {
+     "offset": 1010,
+     "target_destination": "0x64df4c0",
+     "section": ".got",
+     "operand": "GOT slot of _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO, 16 CGUs, v0 mangling, zero-dep jem_shim), unlinked; 6 recorded calls and 8 recorded data/GOT operands, not placed"
+  }
+ ],
+ "total": {
+  "windows": 3,
+  "bytes": 2879,
+  "raw_equal_bytes": 2693,
+  "relocations": 49
+ }
+}

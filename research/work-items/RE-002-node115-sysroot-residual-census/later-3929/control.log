@@ -1,0 +1,18 @@
+test_residual_verdicts_agree_with_census_and_registry (__main__.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... FAIL
+
+======================================================================
+FAIL: test_residual_verdicts_agree_with_census_and_registry (__main__.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 431, in test_residual_verdicts_agree_with_census_and_registry
+    self.assertEqual({int(va, 16): uid for va, uid in later.items() if uid.startswith(prefix)},
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     {va: f'{prefix}{va:x}' for va in addresses})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {43291552: 'node115-deps-wave-copies-29493[1057 chars]c20'} != {80415616: 'node115-deps-wave-copies-4cb0b[1057 chars]e70'}
+Diff is 1321 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 1.955s
+
+FAILED (failures=1)

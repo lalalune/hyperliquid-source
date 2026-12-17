@@ -1,0 +1,135 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e8de0745a464a95217321db90a09d904926a53298b534c263b9fce46782c0c7b  src/node115-base/Cargo.lock
+aca1b8ccdfb80737c940e987dcd41a25c60f10bbbffec58617428a3f7072f858  src/node115-base/src/api_url.rs
+68ff329d21901e8839777600a256fd1e9eb6f552e5341405be56af4b924b61d2  src/node115-base/tests/api_url_socket.rs
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+0x154afa0	0x154b3ac	1036	.text	0xcb5ed8	0xca6ed8		2547
+0x1560930	0x156094d	29	.text	0xcb7b10	0xca6ed8		2745
+0x16882a0	0x1688395	245	.text	0xcc38ac	0xca6ed8		5454
+0x16884d0	0x16885ea	282	.text	0xcc3928	0xca6ed8		5459
+0x1688810	0x1688a20	528	.text	0xcc39e4	0xca6ed8		5465
+0x1688a20	0x1688b1b	251	.text	0xcc3a14	0xca6ed8		5466
+0x2ae7fd0	0x2aeaef0	12064	.text	0x117c544	0x103d604	0x25eec8	36495
+0x2cb37d0	0x2cb64f1	11553	.text	0x1196888	0x103d604	0x2753fc	39018
+00000000064df6e8  0000000000000008 R_X86_64_RELATIVE                         141e3a0
+00000000064e0270  0000000000000008 R_X86_64_RELATIVE                         1688a20
+00000000064e11c0  0000000000000008 R_X86_64_RELATIVE                         1688810
+00000000064e11c8  0000000000000008 R_X86_64_RELATIVE                         16884d0
+00000000064e1370  0000000000000008 R_X86_64_RELATIVE                         16882a0
+ 154afb1:	0f b7 06             	movzx  eax,WORD PTR [rsi]
+ 154afb4:	66 83 e8 02          	sub    ax,0x2
+ 154afb8:	b9 05 00 00 00       	mov    ecx,0x5
+ 154afbd:	0f 43 c8             	cmovae ecx,eax
+ 154afc0:	0f b7 c1             	movzx  eax,cx
+ 154afc3:	48 8d 0d 46 bd f1 fe 	lea    rcx,[rip+0xfffffffffef1bd46]        # 466d10
+ 154afca:	48 63 04 81          	movsxd rax,DWORD PTR [rcx+rax*4]
+ 154afce:	48 01 c8             	add    rax,rcx
+ 154afd1:	ff e0                	jmp    rax
+ 154b2a1:	eb 2d                	jmp    154b2d0
+ 154b2a3:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 154b2a7:	48 89 e0             	mov    rax,rsp
+ 154b2aa:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 154b2af:	48 8d 05 7a 56 01 00 	lea    rax,[rip+0x1567a]        # 1560930
+ 154b2b6:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+ 154b2bb:	48 8d 35 00 b9 ef fe 	lea    rsi,[rip+0xfffffffffeefb900]        # 446bc2
+ 154b2c2:	48 8d 54 24 10       	lea    rdx,[rsp+0x10]
+ 154b2c7:	48 89 df             	mov    rdi,rbx
+ 154b2ca:	ff 15 18 44 f9 04    	call   QWORD PTR [rip+0x4f94418]        # 64df6e8
+ 1560930:	48 8b 3f             	mov    rdi,QWORD PTR [rdi]
+ 1560933:	66 83 3f 01          	cmp    WORD PTR [rdi],0x1
+ 1560937:	75 0a                	jne    1560943
+ 1560939:	48 83 c7 04          	add    rdi,0x4
+ 156093d:	ff 25 7d 08 f8 04    	jmp    QWORD PTR [rip+0x4f8087d]        # 64e11c0
+ 1560943:	48 83 c7 02          	add    rdi,0x2
+ 1560947:	ff 25 7b 08 f8 04    	jmp    QWORD PTR [rip+0x4f8087b]        # 64e11c8
+ 1688562:	0f b7 47 04          	movzx  eax,WORD PTR [rdi+0x4]
+ 1688572:	48 8d 05 f7 ef ff ff 	lea    rax,[rip+0xffffffffffffeff7]        # 1687570
+ 1688585:	48 8b 05 e4 8d e5 04 	mov    rax,QWORD PTR [rip+0x4e58de4]        # 64e1370
+ 1688597:	48 8d 15 d3 bf da fe 	lea    rdx,[rip+0xfffffffffedabfd3]        # 434571
+ 168881f:	f6 46 13 18          	test   BYTE PTR [rsi+0x13],0x18
+ 1688823:	74 71                	je     1688896
+ 1688830:	8b 47 14             	mov    eax,DWORD PTR [rdi+0x14]
+ 1688833:	85 c0                	test   eax,eax
+ 1688835:	0f 84 ca 00 00 00    	je     1688905
+ 1688865:	48 8b 05 04 7a e5 04 	mov    rax,QWORD PTR [rip+0x4e57a04]        # 64e0270
+ 168888a:	48 8d 15 9c 5c dc fe 	lea    rdx,[rip+0xfffffffffedc5c9c]        # 44e52d
+ 1688896:	8b 47 14             	mov    eax,DWORD PTR [rdi+0x14]
+ 1688899:	85 c0                	test   eax,eax
+ 168889b:	0f 84 e4 00 00 00    	je     1688985
+ 16888a1:	89 45 e8             	mov    DWORD PTR [rbp-0x18],eax
+ 16888a8:	0f b7 47 18          	movzx  eax,WORD PTR [rdi+0x18]
+ 16888bb:	48 8d 05 be ec ff ff 	lea    rax,[rip+0xffffffffffffecbe]        # 1687580
+ 16888c9:	48 8d 45 e8          	lea    rax,[rbp-0x18]
+ 16888cd:	48 89 85 78 ff ff ff 	mov    QWORD PTR [rbp-0x88],rax
+ 16888d4:	48 8b 05 95 79 e5 04 	mov    rax,QWORD PTR [rip+0x4e57995]        # 64e0270
+ 16888db:	48 89 45 80          	mov    QWORD PTR [rbp-0x80],rax
+ 16888df:	48 8d 45 f4          	lea    rax,[rbp-0xc]
+ 16888e7:	48 8b 05 82 8a e5 04 	mov    rax,QWORD PTR [rip+0x4e58a82]        # 64e1370
+ 16888f9:	48 8d 15 2d 5c dc fe 	lea    rdx,[rip+0xfffffffffedc5c2d]        # 44e52d
+ 1688989:	0f b7 47 18          	movzx  eax,WORD PTR [rdi+0x18]
+ 168899c:	48 8d 05 dd eb ff ff 	lea    rax,[rip+0xffffffffffffebdd]        # 1687580
+ 16889b5:	48 8b 05 b4 89 e5 04 	mov    rax,QWORD PTR [rip+0x4e589b4]        # 64e1370
+ 16889c7:	48 8d 15 02 30 dc fe 	lea    rdx,[rip+0xfffffffffedc3002]        # 44b9d0
+ 16882a8:	0f b7 07             	movzx  eax,WORD PTR [rdi]
+ 16882ab:	3d e8 03 00 00       	cmp    eax,0x3e8
+ 16882c1:	69 d1 10 27 00 00    	imul   edx,ecx,0x2710
+ 16882e1:	4c 8d 05 2a 67 de fe 	lea    r8,[rip+0xfffffffffede672a]        # 46ea12
+ 168830e:	66 83 f8 0a          	cmp    ax,0xa
+ 1688312:	72 2d                	jb     1688341
+ 1688341:	66 85 c9             	test   cx,cx
+ 1688344:	40 0f 94 c7          	sete   dil
+ 1688348:	66 85 c0             	test   ax,ax
+ 168834b:	0f 95 c0             	setne  al
+ 168834e:	40 84 f8             	test   al,dil
+ 1688351:	75 16                	jne    1688369
+ 168835d:	0f b6 44 48 01       	movzx  eax,BYTE PTR [rax+rcx*2+0x1]
+ 1688a29:	8b 0f                	mov    ecx,DWORD PTR [rdi]
+ 1688a30:	48 8d 05 db 5f de fe 	lea    rax,[rip+0xfffffffffede5fdb]        # 46ea12
+ 1688a37:	89 cf                	mov    edi,ecx
+ 1688a39:	81 f9 e8 03 00 00    	cmp    ecx,0x3e8
+ 1688a3f:	72 64                	jb     1688aa5
+ 1688aa5:	83 ff 09             	cmp    edi,0x9
+ 1688aa8:	76 2d                	jbe    1688ad7
+ 1688ad7:	85 c9                	test   ecx,ecx
+ 1688ad9:	74 04                	je     1688adf
+ 1688adb:	85 ff                	test   edi,edi
+ 1688add:	74 0f                	je     1688aee
+ 1688adf:	83 e7 0f             	and    edi,0xf
+ 1688ae2:	0f b6 44 78 01       	movzx  eax,BYTE PTR [rax+rdi*2+0x1]
+ 1688ae7:	88 44 15 ed          	mov    BYTE PTR [rbp+rdx*1-0x13],al
+ 2ae800d:	41 0f b6 9f f8 06 00 00 	movzx  ebx,BYTE PTR [r15+0x6f8]
+ 2ae8015:	c0 e3 04             	shl    bl,0x4
+ 2ae8030:	48 b8 06 00 04 00 03 00 02 00 	movabs rax,0x2000300040006
+ 2ae803a:	89 d9                	mov    ecx,ebx
+ 2ae803c:	48 d3 e8             	shr    rax,cl
+ 2ae803f:	66 89 44 24 70       	mov    WORD PTR [rsp+0x70],ax
+ 2ae804c:	48 8d 6c 24 70       	lea    rbp,[rsp+0x70]
+ 2ae8054:	48 89 ee             	mov    rsi,rbp
+ 2ae8057:	e8 44 2f a6 fe       	call   154afa0
+ 2ae8073:	48 8d 35 2c 64 96 fd 	lea    rsi,[rip+0xfffffffffd96642c]        # 44e4a6
+ 2ae8090:	ff 15 52 76 9f 03    	call   QWORD PTR [rip+0x39f7652]        # 64df6e8
+ 2cb380d:	41 0f b6 9d f8 06 00 00 	movzx  ebx,BYTE PTR [r13+0x6f8]
+ 2cb3815:	c0 e3 04             	shl    bl,0x4
+ 2cb3830:	48 b8 06 00 04 00 03 00 02 00 	movabs rax,0x2000300040006
+ 2cb383a:	89 d9                	mov    ecx,ebx
+ 2cb383c:	48 d3 e8             	shr    rax,cl
+ 2cb383f:	66 89 44 24 70       	mov    WORD PTR [rsp+0x70],ax
+ 2cb384c:	48 8d 6c 24 70       	lea    rbp,[rsp+0x70]
+ 2cb3854:	48 89 ee             	mov    rsi,rbp
+ 2cb3857:	e8 44 77 89 fe       	call   154afa0
+ 2cb3873:	48 8d 35 2c ac 79 fd 	lea    rsi,[rip+0xfffffffffd79ac2c]        # 44e4a6
+ 2cb3890:	ff 15 52 be 82 03    	call   QWORD PTR [rip+0x382be52]        # 64df6e8
+0x2ae8057 e8442fa6fe
+0x2cb3857 e8447789fe
+0x466d10 c3420e0155450e0143430e0132440e0107430e0193450e01 b'\xc3B\x0e\x01UE\x0e\x01CC\x0e\x012D\x0e\x01\x07C\x0e\x01\x93E\x0e\x01'
+0x446bc2 033a2f2fc0012f00 b'\x03://\xc0\x01/\x00'
+0x434571 c0013ac000 b'\xc0\x01:\xc0\x00'
+0x44b9d0 015bc0025d3ac000 b'\x01[\xc0\x02]:\xc0\x00'
+0x44e52d 015bc00125c0025d3ac000 b'\x01[\xc0\x01%\xc0\x02]:\xc0\x00'
+0x44e4a6 0468747470c000 b'\x04http\xc0\x00'
+0x46ea12 3030303130323033303430353036303730383039 b'00010203040506070809'
+['0x154afd3', '0x154b265', '0x154b053', '0x154b142', '0x154b017', '0x154b2a3']

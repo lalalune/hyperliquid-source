@@ -86,6 +86,37 @@ pub const fn proposal_voting_duration_secs(chain: StakingChain, long_window: boo
     }
 }
 
+/// Proposal kind byte (request `+0x79`, proposal `+0x78`). The quorum table at
+/// `0x457660` has four entries. What each kind means is unknown.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum ProposalKind {
+    Kind0 = 0,
+    Kind1 = 1,
+    Kind2 = 2,
+    Kind3 = 3,
+}
+
+impl ProposalKind {
+    /// Only kind 0 gets the short voting window (`0x3c34c83`, `0x3c34c99`).
+    pub const fn long_window(self) -> bool {
+        !matches!(self, Self::Kind0)
+    }
+
+    /// Share of the base stake needed for a quorum.
+    pub const fn quorum_share(self) -> f64 {
+        match self {
+            Self::Kind0 | Self::Kind2 => 0.05,
+            Self::Kind1 | Self::Kind3 => 0.1,
+        }
+    }
+
+    /// Quorum stored at proposal `+0x50`, truncated and saturated to `u64`.
+    pub fn quorum(self, base_stake: u64) -> u64 {
+        (base_stake as f64 * self.quorum_share()) as u64
+    }
+}
+
 /// Evaluates `0x3c348b0`'s admission predicates in exact native order and returns
 /// the proposal voting deadline (`now + duration`).
 #[allow(clippy::too_many_arguments)]
@@ -160,6 +191,8 @@ pub struct GovernanceProposal {
     pub description: String,
     pub end_time: JailingTime,
     pub votes: BTreeMap<Address, RecordedVote>,
+    pub quorum: u64,
+    pub kind: ProposalKind,
 }
 
 /// Outcome of a successful `gov_vote` call (`0x3c33f10`).
@@ -208,7 +241,8 @@ impl GovernanceState {
         title: String,
         description: String,
         proposer_delegated_stake: u64,
-        long_window: bool,
+        base_stake: u64,
+        kind: ProposalKind,
     ) -> Result<JailingTime, ProposeError> {
         let existing_for_user = self
             .proposals
@@ -223,7 +257,7 @@ impl GovernanceState {
             proposer_delegated_stake,
             self.proposals.contains_key(&proposal_id),
             existing_for_user,
-            long_window,
+            kind.long_window(),
         )?;
         self.proposals.insert(
             proposal_id,
@@ -233,6 +267,8 @@ impl GovernanceState {
                 description,
                 end_time,
                 votes: BTreeMap::new(),
+                quorum: kind.quorum(base_stake),
+                kind,
             },
         );
         Ok(end_time)
@@ -472,5 +508,31 @@ mod tests {
             ),
             Ok(t(10, 305))
         );
+    }
+
+    #[test]
+    fn proposal_kind_selects_window_and_quorum() {
+        use ProposalKind::*;
+        let rows = [Kind0, Kind1, Kind2, Kind3].map(|k| (k.long_window(), k.quorum(1_000)));
+        assert_eq!(rows, [(false, 50), (true, 100), (true, 50), (true, 100)]);
+        assert_eq!(Kind0.quorum(19), 0);
+
+        let mut state = GovernanceState::new();
+        let end = state
+            .propose(
+                StakingChain::Mainnet,
+                t(10, 5),
+                [7; 32],
+                [1; 20],
+                "title".into(),
+                "description".into(),
+                PROPOSAL_MIN_DELEGATED_STAKE,
+                2_000,
+                Kind2,
+            )
+            .unwrap();
+        assert_eq!(end, t(16, 5));
+        let stored = &state.proposals[&[7; 32]];
+        assert_eq!((stored.quorum, stored.kind), (100, Kind2));
     }
 }

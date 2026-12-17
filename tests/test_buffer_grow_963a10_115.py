@@ -30,6 +30,15 @@ class TestMinCapacity(unittest.TestCase):
         self.assertEqual(min_capacity(0x402), 1)
         self.assertEqual(min_capacity(1 << 32), 1)
 
+    def test_zero_element_size_takes_failure_transfer(self):
+        # Size 0 (including spellings that mask to 0 at qword
+        # width) never reaches the table; it is the same
+        # GrowthFailure new_capacity raises, not the 4 of the
+        # < 0x401 arm.
+        for size in (0, 1 << 64, -(1 << 64)):
+            with self.assertRaises(GrowthFailure):
+                min_capacity(size)
+
 
 class TestNewCapacity(unittest.TestCase):
     def test_zero_element_size_fails(self):

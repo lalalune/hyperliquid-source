@@ -1,0 +1,190 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 15011680,
+    "cie": 13266648,
+    "start": 62986464,
+    "end": 62986850,
+    "lsda": null
+  },
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "profile": "[profile.release]\nopt-level = 3\noverflow-checks = true\nlto = \"thin\"\n\n[profile.release.package.hl_l1s_entry_ntl_l1]\ncodegen-units = 256",
+  "builds": 2,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "relocations": [
+    {
+      "offset": 45,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x4716cc0"
+    },
+    {
+      "offset": 51,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64fd9a8"
+    },
+    {
+      "offset": 69,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64fd958"
+    },
+    {
+      "offset": 218,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x45584b0"
+    },
+    {
+      "offset": 303,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64fd958"
+    },
+    {
+      "offset": 324,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64fd9a8"
+    },
+    {
+      "offset": 331,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6476b20"
+    },
+    {
+      "offset": 338,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6476b48"
+    },
+    {
+      "offset": 355,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df9f0"
+    },
+    {
+      "offset": 370,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6476678"
+    },
+    {
+      "offset": 382,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df620"
+    }
+  ],
+  "target_locations": [
+    [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      219,
+      20
+    ],
+    [
+      "l1/src/spot_meta.rs",
+      590,
+      25
+    ]
+  ],
+  "got_slot": "0x64e5b68",
+  "indirect_callers": [
+    "0x241acaf",
+    "0x2c25b7f",
+    "0x555b5aa",
+    "0x555c76a",
+    "0x593c6e6",
+    "0x593d376"
+  ],
+  "probe_location_lines": [
+    [
+      219,
+      20
+    ],
+    [
+      71,
+      24
+    ]
+  ],
+  "target_body_sha256": "56252f9e2bcecea7d6bb81761a11691cecd98f00bbeb822bfb5c657108003f1a",
+  "source_body_sha256": "482cfdda0642294e6b5741e3ef3faaaa81a0e3b00041e39a4bd4fca53350c560",
+  "comparison": {
+    "bytes": 386,
+    "raw_equal_bytes": 342,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 342,
+    "equal_non_relocation_bytes": 342,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      45,
+      46,
+      47,
+      48,
+      51,
+      52,
+      53,
+      54,
+      69,
+      70,
+      71,
+      72,
+      218,
+      219,
+      220,
+      221,
+      303,
+      304,
+      305,
+      306,
+      324,
+      325,
+      326,
+      327,
+      331,
+      332,
+      333,
+      334,
+      338,
+      339,
+      340,
+      341,
+      355,
+      356,
+      357,
+      358,
+      370,
+      371,
+      372,
+      373,
+      382,
+      383,
+      384,
+      385
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "rejected_mutations": 16
+}

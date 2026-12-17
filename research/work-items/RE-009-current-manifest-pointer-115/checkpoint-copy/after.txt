@@ -1,0 +1,32 @@
+running 3 tests
+test a_short_descriptor_stops_before_current ... ok
+test stages_the_selected_prefix_and_current_in_the_same_private_directory ... ok
+test checkpoint_replaces_current_with_the_captured_descriptor ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_file_inventory.rs (work/w6/target/debug/deps/checkpoint_file_inventory-33eb5721532eaa29)
+
+running 3 tests
+test classifies_checkpoint_filenames_and_preserves_archive_identity ... ok
+test excludes_names_outside_the_supported_syntax ... ok
+test retains_rocksdb_aliases_without_treating_them_as_unique_paths ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/current_manifest_pointer.rs (work/w6/target/debug/deps/current_manifest_pointer-25b3c0886a50114e)
+
+running 2 tests
+test preserves_newline_and_descriptor_error_classes ... ok
+test matches_the_pinned_version_set_on_every_reference_input ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/manifest_live_table_reader.rs (work/w6/target/debug/deps/manifest_live_table_reader-300b0b8b7c845aff)
+
+running 3 tests
+test rejects_broken_countdowns_and_unsupported_required_fields ... ok
+test rejects_conflicting_live_table_edits_and_preserves_trivial_moves ... ok
+test checkpoint_manifest_agrees_with_live_files_metadata ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

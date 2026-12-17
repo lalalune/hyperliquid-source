@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.8 Capstone 5.0.6 pyelftools 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Link a
+Finished `release` profile [optimized] target(s) in 41.19s
+e713a354477bc26502601f3b0eb0bd6e1da9707470671cf7677bf5fe3d67f427  a.elf
+Link b
+Finished `release` profile [optimized] target(s) in 1m 21s
+330d9b375a9cea2392e67e401bf87d15980dc9fdcd580aed7b73489b27390188  b.elf
+Two linked builds checked independently against node #115
+0x25f77a0  raw 490/586  24 relocations  490 equal outside relocations
+  418 jumps and codes, 44 LSDA bytes, 5 methods and 3 nested copies agree
+  linked allocation helpers 0x231e050 0x231dc90
+0x46de430  raw 490/586  24 relocations  490 equal outside relocations
+  418 jumps and codes, 44 LSDA bytes, 5 methods and 3 nested copies agree
+  linked allocation helpers 0x43bd910 0x43bd550
+0x4e4c690  raw 490/586  24 relocations  490 equal outside relocations
+  418 jumps and codes, 44 LSDA bytes, 5 methods and 3 nested copies agree
+  linked allocation helpers 0x5963a10 0x5963650
+test_linked_copies (__main__.ReplyConverters.test_linked_copies) ... ok
+test_misdirected_vtable_entries (__main__.ReplyConverters.test_misdirected_vtable_entries) ... ok
+test_only_new_converters_registered (__main__.ReplyConverters.test_only_new_converters_registered) ... ok
+test_table_and_unwind_corruption (__main__.ReplyConverters.test_table_and_unwind_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.974s
+
+OK

@@ -1,0 +1,42 @@
+$ python3 research/work-items/RE-009-node115-abci-bucket-guard-rmp-serialize/record.py --out /tmp/bgv --write   (rustc +1.95.0: rustc 1.95.0 (59807616e 2026-04-14), cargo cargo 1.95.0 (f2d3ce0bd 2026-03-21))
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 14.17s
+    Finished `release` profile [optimized] target(s) in 14.33s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c7dd90 bucket_guard_rmp_2c7dd90 _ZN3app1_73_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$app..BucketGuard$GT$9serialize17hbb2e6e574ae221e6E 271 {'bytes': 271, 'raw_equal_bytes': 239, 'relocation_bytes': 32, 'non_relocation_bytes': 239, 'equal_non_relocation_bytes': 239, 'raw_equal': False, 'relocation_qualified': True}
+  link 50 _ZN3rmp6encode13write_map_len17h638fe89d23ba47ffE 0x25e7670
+  link 97 _ZN3rmp6encode15write_array_len17h99a2ce990621d689E 0x25e7940
+  link 125 anon.59ab6f534e8428f6ccc8942e87cea16d.3.llvm.5024637571449242978 0x60eb72
+  link 138 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 158 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x25e9c70
+  link 182 anon.59ab6f534e8428f6ccc8942e87cea16d.4.llvm.5024637571449242978 0x60eb7d
+  link 195 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 215 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x25e9c70
+  call sites [('0x275ced7', []), ('0x2a1d13d', []), ('0x2bad9c7', []), ('0x2bc203d', ['node115-i3920-hip3-serde-2bc1e40']), ('0x2c6c09b', ['node115-fp-i3923-abci-exloc-w6-2c6bee0']), ('0x2ce9b1d', []), ('0x2d1fb2a', []), ('0x2d213e1', []), ('0x2d21aa9', [])]
+  census 271 ['0x2c7dd90', '0x4229ed0', '0x5617020']
+0x4229ed0 bucket_guard_rmp_4229ed0 _ZN3app1_73_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$app..BucketGuard$GT$9serialize17hbb2e6e574ae221e6E 271 {'bytes': 271, 'raw_equal_bytes': 239, 'relocation_bytes': 32, 'non_relocation_bytes': 239, 'equal_non_relocation_bytes': 239, 'raw_equal': False, 'relocation_qualified': True}
+  link 50 _ZN3rmp6encode13write_map_len17h638fe89d23ba47ffE 0x3d4f6d0
+  link 97 _ZN3rmp6encode15write_array_len17h99a2ce990621d689E 0x3d50270
+  link 125 anon.59ab6f534e8428f6ccc8942e87cea16d.3.llvm.5024637571449242978 0x7c959b
+  link 138 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x41c6110
+  link 158 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x3d517e0
+  link 182 anon.59ab6f534e8428f6ccc8942e87cea16d.4.llvm.5024637571449242978 0x7c95a6
+  link 195 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x41c6110
+  link 215 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x3d517e0
+  call sites [('0x36733b1', []), ('0x36736d9', []), ('0x3690f67', []), ('0x38bd83a', ['node115-fde-comptwin-38bd690']), ('0x3be5c17', []), ('0x3c14bfc', []), ('0x3d2f340', []), ('0x43cba2d', []), ('0x44fc429', [])]
+  census 271 ['0x2c7dd90', '0x4229ed0', '0x5617020']
+0x5617020 bucket_guard_rmp_5617020 _ZN3app1_73_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$app..BucketGuard$GT$9serialize17hbb2e6e574ae221e6E 271 {'bytes': 271, 'raw_equal_bytes': 245, 'relocation_bytes': 32, 'non_relocation_bytes': 239, 'equal_non_relocation_bytes': 239, 'raw_equal': False, 'relocation_qualified': True}
+  link 50 _ZN3rmp6encode13write_map_len17h638fe89d23ba47ffE 0x57ce100
+  link 97 _ZN3rmp6encode15write_array_len17h99a2ce990621d689E 0x57ceba0
+  link 125 anon.59ab6f534e8428f6ccc8942e87cea16d.3.llvm.5024637571449242978 0x92a6e0
+  link 138 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 158 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x57d00b0
+  link 182 anon.59ab6f534e8428f6ccc8942e87cea16d.4.llvm.5024637571449242978 0x92a6eb
+  link 195 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 215 _ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E 0x57d00b0
+  call sites [('0x5188eba', ['node115-fp-i3923-abci-struct-w4-5188d10']), ('0x518c977', []), ('0x5480e7a', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x5481e2a', ['node115-fp-i3923-abci-large-w5-5481900']), ('0x549d4fd', ['node115-i3920-hip3-serde-549d300']), ('0x5675b2d', []), ('0x567891d', []), ('0x5a01657', []), ('0x5a03569', []), ('0x5a03881', [])]
+  census 271 ['0x2c7dd90', '0x4229ed0', '0x5617020']
+control bucket_millis: u64 (declaration order layout) [274] relocation_qualified False
+control fields declared in the other order [279] relocation_qualified False
+bodies.bin 49f5c58f225c6dc42086105e24b6b52bfbad4558ff2c62d745b83c12018c9fc5
+compiled.json 9d3e8036e0fff25c46df90592eaaaae0ad9e22ee99683d0c4bceb8558ff77994

@@ -1,0 +1,36 @@
+# Offline log. Linux x86-64, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3. Base a79d072bf01119e1c983ec2e957a9deec6dfb7d7. Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rebuild.py --target-dir work/t3911/rd-a
+RE-012-node115-transport-response-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x26ff210 0x26ff830
+object raw 1345 placed {'bytes': 1568, 'raw_equal_bytes': 1568, 'relocation_bytes': 0, 'non_relocation_bytes': 1568, 'equal_non_relocation_bytes': 1568, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+0x26a9c30 56 equal 44 of 44 outside relocations
+0x57d7990 56 equal 44 of 44 outside relocations
+0x26a8c60 51 equal 43 of 43 outside relocations
+0x57d7770 51 equal 43 of 43 outside relocations
+0x26ca410 188 equal 188 of 188 outside relocations
+0x53ef680 188 equal 188 of 188 outside relocations
+$ rebuild.py --target-dir work/t3911/rd-b
+RE-012-node115-transport-response-decode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x26ff210 0x26ff830
+object raw 1345 placed {'bytes': 1568, 'raw_equal_bytes': 1568, 'relocation_bytes': 0, 'non_relocation_bytes': 1568, 'equal_non_relocation_bytes': 1568, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+0x26a9c30 56 equal 44 of 44 outside relocations
+0x57d7990 56 equal 44 of 44 outside relocations
+0x26a8c60 51 equal 43 of 43 outside relocations
+0x57d7770 51 equal 43 of 43 outside relocations
+0x26ca410 188 equal 188 of 188 outside relocations
+0x53ef680 188 equal 188 of 188 outside relocations
+$ cargo +1.95.0 test --offline --locked
+test tests::result_is_three_xmm_words ... ok
+test tests::sixty_five_peers_use_the_tree ... ok
+test tests::blocking_outside_a_runtime_matches ... ok
+test tests::direct_matches_the_fork ... ok
+test tests::blocking_on_a_worker_matches ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ python3 -B -m unittest -v tests.test_transport_response_decode_115
+test_callee_corruption (tests.test_transport_response_decode_115.ResponseDecode.test_callee_corruption) ... ok
+test_every_operand_matters (tests.test_transport_response_decode_115.ResponseDecode.test_every_operand_matters) ... ok
+test_replay_without_reading_the_wrapper (tests.test_transport_response_decode_115.ResponseDecode.test_replay_without_reading_the_wrapper) ... ok
+test_wrapper_corruption (tests.test_transport_response_decode_115.ResponseDecode.test_wrapper_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.828s
+
+OK

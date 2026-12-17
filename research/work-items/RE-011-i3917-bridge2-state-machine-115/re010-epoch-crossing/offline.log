@@ -1,0 +1,64 @@
+0fa6b4caa5e2aa1b6d4b78b83555ec1839b5f72a
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+0381fcbbda738b06ac051b5f3b6405f4d5ad7f4945404cc8a5cbe3f77707df5b  src/bridge/Cargo.lock
+15e0b51eebf6f3077f3674f254b4b5858c99a3896fb615feba9c8755374f7967  src/bridge/src/machine.rs
+6b30138690c1c1751138ebb752d9672e40a64afccc92315535e57f4a421993e8  src/bridge/tests/state_machine.rs
+OK: RE-011-i3917-bridge2-state-machine-115 verified 8 FDEs, 14 instruction anchors, and 4 negative controls against node #115.
+RE-010 #3917 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+70 instruction matches
+rejected inverted branch at 0x368c106
+rejected inverted branch at 0x368c11b
+Before (exit 101) and after (exit 0)
+cargo +stable test --locked --offline --manifest-path src/bridge/Cargo.toml --test state_machine validator_epoch_crossing -- --test-threads=1
+running 1 test
+test validator_epoch_crossing_after_reweight ... FAILED
+
+failures:
+
+---- validator_epoch_crossing_after_reweight stdout ----
+
+thread 'validator_epoch_crossing_after_reweight' (87723) panicked at tests/state_machine.rs:427:9:
+assertion `left == right` failed
+  left: Ok(QuorumReached { votes: 1, ok_discriminant: 418 })
+ right: Ok(Pending { votes: 1, ok_discriminant: 418 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    validator_epoch_crossing_after_reweight
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test state_machine`
+
+running 1 test
+test validator_epoch_crossing_after_reweight ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/bridge/Cargo.toml --test state_machine --test finalize_set --test vote_decision --test quorum_rules -- --skip signing --test-threads=1
+test active_and_older_epochs_are_accepted_without_a_vote ... ok
+test decision_advances_the_epoch_then_prunes ... ok
+test lookup_failure_is_returned_unchanged ... ok
+test members_and_epoch_must_both_match ... ok
+test set_check_precedes_the_recorded_lookup ... ok
+test signer_failure_precedes_every_other_check ... ok
+test undecided_vote_keeps_the_epoch ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_forms_iterate_in_key_order ... ok
+test both_map_forms_give_the_same_voters ... ok
+test only_the_ordinary_rule_counts_without_hard_voters ... ok
+test the_hard_rule_can_still_fail ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test a_finished_deposit_is_credited_once ... ok
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test validator_epoch_crossing_after_reweight ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+test decision_releases_both_maps_once_in_order ... ok
+test decision_returns_the_recorded_value_not_the_submitted_one ... ok
+test undecided_vote_reports_nothing_and_releases_nothing ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

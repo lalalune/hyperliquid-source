@@ -26,7 +26,16 @@ binary has no null checks and would fault on a dangling pointer,
 and a chain that never returns to its head would loop forever;
 the model raises KeyError for a missing link (mirroring a fault
 on an out-of-range read) and ValueError for a cycle that never
-returns to head (mirroring the unbounded loop). Counts use plain
+returns to head (mirroring the unbounded loop). A null head or a
+null link the walk actually dereferences faults the same way,
+even when a record is filed under the null address in the chain
+map: only returning to the head ends the +0x1028 walk, so null
+is not a terminator, and a null-address record the walk never
+reaches stays unread. Pointer spellings
+that would alias a distinct node in the chain map (floats and int
+subclasses, which hash/compare equal to plain ints) and containers
+aliasing the documented plain dict/list shapes are refused with
+ValueError. Counts use plain
 Python integers (the binary wraps at 64 bits; tests stay inside
 the range where wrapping is invisible).
 """
@@ -37,22 +46,50 @@ MASK64 = (1 << 64) - 1
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
-    if isinstance(value, bool):
+    # A float or int-subclass spelling is neither: 1.0 hashes and
+    # compares equal to node 1, so it would alias that node in the
+    # chain map instead of naming a distinct (missing) pointer.
+    if isinstance(value, bool) or isinstance(value, float):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if type(value) is int:
         masked = value & MASK64
         return masked
+    if isinstance(value, int):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
     return value
 
 
-def _masked_map(mapping, name):
-    out = {}
-    for key, value in mapping.items():
-        masked = _ptr(key, name)
-        if masked in out:
-            raise ValueError("%s keys collide at %r" % (name, masked))
-        out[masked] = value
-    return out
+def _exact_shape(value, kind, name):
+    """Reject containers aliasing a documented plain shape."""
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _lookup(chain, node):
+    """Resolve one node the walk actually reaches.
+
+    Only the reached node's record is read: records the walk never
+    reaches stay unread, so two unreachable spellings of one address
+    (or a malformed unreachable key) cannot refuse a walk that
+    returns to the head without touching them. Two spellings of the
+    reached node itself still collide, as before.
+    """
+    matches = []
+    for key, value in chain.items():
+        try:
+            masked = _ptr(key, "node address")
+        except ValueError:
+            if key == node:
+                raise
+            continue
+        if masked == node:
+            matches.append(value)
+    if len(matches) > 1:
+        raise ValueError("node address keys collide at %r" % (node,))
+    if not matches:
+        raise KeyError(node)
+    return matches[0]
 
 
 def chain_length(head, chain):
@@ -63,16 +100,26 @@ def chain_length(head, chain):
     without ever returning to head (model-only guard; the binary
     would loop forever), and KeyError for a missing link.
     """
-    chain = _masked_map(chain, "node address")
+    _exact_shape(chain, dict, "node address")
     head = _ptr(head, "head")
+    # The counter's first read is [head + 0x1028] with no null
+    # check: a null head faults instead of reading a record filed
+    # under the null address.
+    if head is None or head == 0:
+        raise KeyError("null head dereferenced at +0x1028")
     count = 0
-    node = _ptr(chain[head], "link")
+    node = _ptr(_lookup(chain, head), "link")
     seen = set()
     while node != head:
+        # Likewise each step reads [node + 0x1028] unguarded: a
+        # null link faults instead of following into the record
+        # filed under the null address.
+        if node is None or node == 0:
+            raise KeyError("null link dereferenced at +0x1028")
         if node in seen:
             raise ValueError("chain never returns to head")
         seen.add(node)
-        node = _ptr(chain[node], "link")
+        node = _ptr(_lookup(chain, node), "link")
         count += 1
     return count
 
@@ -83,6 +130,7 @@ def forwarding_stub(member, chain):
     Loads the chain head at [member + 0x28] and returns the
     counter's result unchanged.
     """
+    _exact_shape(member, dict, "member object")
     return chain_length(member["field28"], chain)
 
 
@@ -94,6 +142,14 @@ def chain_length_getter(outer, out, chain):
     1 unconditionally. There is no null check anywhere in this
     behavior; a missing field raises KeyError, mirroring a fault.
     """
+    _exact_shape(outer, dict, "outer object")
     member = outer["field788"]
-    out[0] = forwarding_stub(member, chain)
+    result = forwarding_stub(member, chain)
+    # Validate the store target before mutating it: ``out`` is the
+    # documented one-element list, not any object accepting [0] = x
+    # (a dict would silently take the store at key 0).
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    out[0] = result
     return 1

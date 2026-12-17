@@ -128,6 +128,19 @@ def main():
           element_visit_reset({0x00: 1, 0x08: limit + 0x1000, 0x10: limit + 0x1000}, lambda p: None) == [])
     check("skipped arm leaves stack unread", site2_call_arg(object(), empty_arm_byte=1) is None)
 
+    # Non-callable visit refuses before field 0 is zeroed.
+    obj = {0x00: 7, 0x08: 0x1000, 0x10: 0x1180}
+    try:
+        element_visit_reset(obj, None)
+        raise AssertionError("non-callable visit not raised")
+    except ValueError:
+        pass
+    check("non-callable visit leaves object untouched",
+          obj == {0x00: 7, 0x08: 0x1000, 0x10: 0x1180})
+    check("empty range leaves visit unread",
+          element_visit_reset({0x00: 7, 0x08: 0x1000, 0x10: 0x1000},
+                              None) == [])
+
     # Packet checks: semantic records only, no per-instruction list.
     import json
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-element-visit-reset-115"

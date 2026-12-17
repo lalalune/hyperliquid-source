@@ -10,10 +10,18 @@
 //! with the complete 55-variant `InfoRequest` schema, 2-variant `FileSnapshotRequest`
 //! schema, and HTTP handler / snapshot-guard invariants statically observed in #115.
 
+pub mod follow_up_query;
+pub mod handler;
+pub mod named_request;
+pub mod outcome_refresh;
 pub mod position;
 pub mod request;
+pub mod request_run;
 pub mod response;
+pub mod role_cache;
 pub mod router;
+pub mod save_l4_snapshots;
+pub mod service;
 
 pub use global_constants;
 pub use node115_json_error_position;

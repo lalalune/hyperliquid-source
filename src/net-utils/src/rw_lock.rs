@@ -3,12 +3,14 @@
 
 #[cfg(feature = "profiled-lock")]
 pub mod minute;
+#[cfg(feature = "profiled-lock")]
+mod profiles;
 
 use crate::ip_semaphore::Cadence;
 use node115_base::{
     l1_map::L1Map,
     lock_id::CodeLocation,
-    time::{NaiveDateTime, utc_now},
+    time::{NaiveDateTime, Sample, utc_now},
 };
 use std::{
     collections::HashMap,
@@ -126,20 +128,54 @@ pub struct WriterDelay {
 }
 
 impl WriterDelay {
-    // The input is an elapsed u64 nanosecond count divided by 1e9.
+    // 0x4771f70..0x4772146: saturating count, positive-infinite cap at u64::MAX
+    // as f64, non-finite/negative sums sanitized to 0.0, and single-instruction
+    // maxsd selection for max_seconds.
     fn add(&mut self, seconds: f64) {
         self.count = self.count.saturating_add(1);
         let sum = self.total_seconds + seconds;
-        self.total_seconds = if sum.is_infinite() {
+        self.total_seconds = if sum.is_infinite() && sum.is_sign_positive() {
             u64::MAX as f64
-        } else {
+        } else if sum.is_finite() && sum >= 0.0 {
             sum
+        } else {
+            0.0
         };
-        self.max_seconds = self.max_seconds.max(seconds);
+        self.max_seconds = if self.max_seconds > seconds {
+            self.max_seconds
+        } else {
+            seconds
+        };
     }
 }
 
 pub type Delays = HashMap<ReadSite, WriterDelay>;
+
+/// Render the typed drain returned by `compute_write` into sorted, unique rows.
+/// Both #115 sort paths (0x476bf18) preserve ties. Collapse (0x477c6b0)
+/// keeps the last drained payload for each name. Map order is not chronological.
+pub fn delay_report(
+    drained: impl IntoIterator<Item = (ReadSite, WriterDelay)>,
+) -> Vec<(String, WriterDelay)> {
+    let mut rows: Vec<_> = drained
+        .into_iter()
+        .map(|(site, delay)| (site.report_key(), delay))
+        .collect();
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    collapse_report_runs(&mut rows);
+    rows
+}
+
+fn collapse_report_runs(rows: &mut Vec<(String, WriterDelay)>) {
+    // 0x477c6b0 swaps the entire incoming row into the retained slot.
+    rows.dedup_by(|incoming, retained| {
+        if incoming.0 != retained.0 {
+            return false;
+        }
+        std::mem::swap(incoming, retained);
+        true
+    });
+}
 
 #[derive(Debug)]
 struct Samples {
@@ -150,7 +186,7 @@ struct Samples {
 impl Samples {
     fn take_due(&mut self, now: &NaiveDateTime) -> Option<Delays> {
         // 0x47718cf advances the cadence even on an empty map.
-        if self.cadence.tick(now) && !self.by_reader.is_empty() {
+        if self.cadence.tick(Sample(*now)) && !self.by_reader.is_empty() {
             Some(std::mem::take(&mut self.by_reader))
         } else {
             None
@@ -193,6 +229,8 @@ pub struct ProfiledRwLock<T> {
     tracking: Option<Tracking>,
     #[cfg(feature = "profiled-lock")]
     minute: minute::MinuteCounter,
+    #[cfg(feature = "profiled-lock")]
+    profiles: profiles::Profiles,
     read_acquisitions: AtomicU64,
     write_acquisitions: AtomicU64,
     blocked_writers: AtomicU64,
@@ -201,8 +239,49 @@ pub struct ProfiledRwLock<T> {
 impl<T> ProfiledRwLock<T> {
     /// Both observed ABCI constructors put the disabled sentinel at +0x128.
     pub fn new(name: impl Into<String>, value: T) -> Self {
+        let name = name.into();
+        #[cfg(feature = "profiled-lock")]
+        let profiles = profiles::Profiles::new(&name, None, None, true);
+        Self::from_parts(
+            name,
+            value,
+            #[cfg(feature = "profiled-lock")]
+            profiles,
+        )
+    }
+
+    /// Convert just the write profile to unweighted measurements. The read
+    /// profile and the shared enable flag survive the move at 0x567bb70.
+    #[cfg(feature = "profiled-lock")]
+    pub fn without_write_sampling(mut self) -> Self {
+        self.profiles = self.profiles.without_write_sampling();
+        self
+    }
+
+    /// Both maps use the complete compute key. The enable byte is captured
+    /// once by the constructor (0x5649864), separately from either profile.
+    #[cfg(feature = "profiled-lock")]
+    pub fn with_thresholds(
+        name: impl Into<String>,
+        value: T,
+        primary: Option<Limits>,
+        secondary: Option<Limits>,
+        sample_timing: bool,
+    ) -> Self {
+        let name = name.into();
+        let profiles = profiles::Profiles::new(&name, primary, secondary, sample_timing);
+        Self::from_parts(name, value, profiles)
+    }
+
+    fn from_parts(
+        name: String,
+        value: T,
+        #[cfg(feature = "profiled-lock")] profiles: profiles::Profiles,
+    ) -> Self {
         Self {
-            name: format!("profiled_rw_lock/{}", name.into()),
+            name: format!("profiled_rw_lock/{name}"),
+            #[cfg(feature = "profiled-lock")]
+            profiles,
             inner: RwLock::new(value),
             tracking: None,
             #[cfg(feature = "profiled-lock")]
@@ -262,6 +341,9 @@ impl<T> ProfiledRwLock<T> {
             let result = read(&guard);
             drop(guard);
             #[cfg(feature = "profiled-lock")]
+            self.profiles
+                .finish(Access::Read, crate::ip_semaphore::sample_one_in);
+            #[cfg(feature = "profiled-lock")]
             self.minute.increment();
             return result;
         };
@@ -272,6 +354,9 @@ impl<T> ProfiledRwLock<T> {
         let writer = t.writer.load(Ordering::SeqCst);
         let delay = (writer != 0).then(|| overlap(start, writer, t.now()));
         drop(guard);
+        #[cfg(feature = "profiled-lock")]
+        self.profiles
+            .finish(Access::Read, crate::ip_semaphore::sample_one_in);
         if let Some(delay) = delay {
             t.lock_samples()
                 .by_reader
@@ -288,6 +373,9 @@ impl<T> ProfiledRwLock<T> {
     /// Return the drained report to the caller after releasing the writer.
     pub fn compute_write<R>(&self, write: impl FnOnce(&mut T) -> R) -> (R, Option<Delays>) {
         let result = write(&mut self.write());
+        #[cfg(feature = "profiled-lock")]
+        self.profiles
+            .finish(Access::Write, crate::ip_semaphore::sample_one_in);
         let report = self
             .tracking
             .as_ref()
@@ -318,3 +406,15 @@ impl<T> ProfiledRwLock<T> {
 
 #[cfg(test)]
 mod tests;
+
+impl ReadSite {
+    /// Owned key for the drained delay report. Distinct sites can render alike,
+    /// so keep the original site as the accumulator key.
+    pub fn report_key(self) -> String {
+        // 0x477cc06 and 0x477cf4b format only the caller variant.
+        match self {
+            Self::Caller(CodeLocation { fln, line }) => format!("{fln}:{line}").replace('/', ":"),
+            Self::Named(name) => name.to_owned(),
+        }
+    }
+}

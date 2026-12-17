@@ -1,0 +1,11 @@
+[package]
+name = "hl_chrono_fmt_probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+chrono = "=0.4.38"
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

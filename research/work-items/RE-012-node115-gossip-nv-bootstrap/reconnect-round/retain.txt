@@ -1,0 +1,17 @@
+
+running 1 test
+test reconnect_requeries_from_last_publication ... FAILED
+
+failures:
+
+---- reconnect_requeries_from_last_publication stdout ----
+
+thread 'reconnect_requeries_from_last_publication' (111478) panicked at tests/nv_bootstrap.rs:366:19:
+live block cannot bypass the gap
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    reconnect_requeries_from_last_publication
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s

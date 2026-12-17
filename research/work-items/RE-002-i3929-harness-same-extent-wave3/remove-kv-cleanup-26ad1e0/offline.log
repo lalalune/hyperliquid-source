@@ -1,0 +1,59 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1882c6298dbe2a8810639a48efbe2163e2783e658e97441f302ccb3e67214a7b  research/work-items/RE-002-node115-btree-once-wave2-census/harness/Cargo.toml
+637d36ae69df195c099b97e474aea8c6e7e8510df7fdfbc29cd3c96ea004c10f  research/work-items/RE-002-node115-btree-once-wave2-census/harness/Cargo.lock
+86e1f39ba1451dd7d55acb2a09af0dba1b1a7d8cbc0a363873c126c9e02cf82f  research/work-items/RE-002-i3929-harness-same-extent-wave3/remove-kv-26dfaf0/replay.py
+c592844188e005f65a3218af3799b85d61249599e702726c585cd6af3bef4045  research/work-items/RE-002-i3929-harness-same-extent-wave3/remove-kv-26dfaf0/comparison.json
+2127b7460a2382129e2d558f7c2e2b97b1e88e16a51e177ea3237ecc088d37f4  research/work-items/RE-008-alt-global-votes/census.json
+4ff508bb79e6acdf523118b9e7c48ddeddeb8e43ca600ddb06287fb00458e881  research/work-items/RE-008-alt-global-votes/bodies.bin
+
+Offline clean build
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling cc v1.12.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 45.95s
+
+Independent comparison runs
+ef11734cf76a7104a224c047cea5814fe3b774841b775af702a8c7281099c151  full.json
+ef11734cf76a7104a224c047cea5814fe3b774841b775af702a8c7281099c151  final.json
+
+Original wave 3 and residual census tests
+test_classifier_negative_controls (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_staged_load_coverage (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_verify_and_manifest) ... ok
+test_workspace_members_excluded (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_workspace_members_excluded) ... ok
+test_external_symbols_are_registered_jemalloc (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_harness_descriptions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_harness_descriptions) ... ok
+test_manifest_covers_every_harness_file (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_manifest_covers_every_harness_file) ... ok
+test_names_root_in_sysroot_crates (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_names_root_in_sysroot_crates)
+The recorded (hash-stripped) names root every path in a sysroot crate or a harness stand-in. ... ok
+test_referenced_locations_are_sysroot (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_referenced_locations_are_sysroot)
+Every panic Location a matched #115 function takes the address of is rustc library or std's vendored deps. ... ok
+test_residual_verdicts_agree_with_census_and_registry (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... ok
+test_sysroot_peer_predictions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_sysroot_peer_predictions)
+Reconstruct the relative operands from separate FDEs and compare the complete output. ... ok
+test_tls_offsets_consistent_and_in_segment (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tls_offsets_consistent_and_in_segment) ... ok
+test_tpoff32_is_a_plain_field (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tpoff32_is_a_plain_field) ... ok
+test_windows_do_not_overlap (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_registered_and_qualified) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 29.582s
+
+OK
+VERIFIED: 247 same-extent windows, 70,426 B, 43 relocation-qualified, 62,152 raw-equal B

@@ -1,0 +1,20 @@
+[package]
+name = "node"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+name = "node"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hl"
+path = "src/main.rs"
+
+[dependencies]
+ext = { path = "../ext" }
+global-constants = { path = "../../../../../src/global-constants" }
+anyhow = "=1.0.86"
+tikv-jemallocator = "=0.6.0"

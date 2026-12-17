@@ -1,0 +1,32 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+0x5373e40 0x5374b63 d0e88b32f3c4ee18d63535882d766739c31f5844b85c4e4e5e862ee00fe45dc4 722
+0x5afa3b0 0x5afa5cf eeaa97badb05e71208b33b1d33487489b65306c2069714dba63bf1d42e2a7c8a 120
+0x5374018 e8434eaaff call 0x4e18e60
+0x537401d 4885c0 test rax, rax
+0x5374020 0f84460a0000 je 0x5374a6c
+0x53740c3 488b00 mov rax, qword ptr [rax]
+0x53740c6 4889842478010000 mov qword ptr [rsp + 0x178], rax
+0x5374a31 488b8c2478010000 mov rcx, qword ptr [rsp + 0x178]
+0x5374a39 48894c2410 mov qword ptr [rsp + 0x10], rcx
+0x5374a53 0f854af5ffff jne 0x5373fa3
+0x5374a67 e937f5ffff jmp 0x5373fa3
+0x5373fa3 488b8424b0000000 mov rax, qword ptr [rsp + 0xb0]
+0x5373fab 486bcb68 imul rcx, rbx, 0x68
+0x5373fcd 660f10442410 movupd xmm0, xmmword ptr [rsp + 0x10]
+0x5373ff7 660f110408 movupd xmmword ptr [rax + rcx], xmm0
+0x5374a80 0f108424a8000000 movups xmm0, xmmword ptr [rsp + 0xa8]
+0x5374a88 0f1100 movups xmmword ptr [rax], xmm0
+0x5afa3c7 488d7c2460 lea rdi, [rsp + 0x60]
+0x5afa3d4 e8679a87ff call 0x5373e40
+0x5afa3de 4c8b642468 mov r12, qword ptr [rsp + 0x68]
+0x5afa422 4983c468 add r12, 0x68
+0x5afa435 498b4424a0 mov rax, qword ptr [r12 - 0x60]
+0x5afa447 0f843c010000 je 0x5afa589
+0x5afa44d 4d8b6c2498 mov r13, qword ptr [r12 - 0x68]
+0x5afa4be 4c89ea mov rdx, r13
+0x5afa4cb e8103d2cff call 0x4dbe1e0
+0x5afa4e1 4981ed50c30000 sub r13, 0xc350
+0x5afa4ed 4c0f42e8 cmovb r13, rax
+0x5afa504 4c89ea mov rdx, r13
+0x5afa50f e86cca87ff call 0x5376f80
+last-byte mutations rejected 28

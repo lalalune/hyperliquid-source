@@ -34,3 +34,7 @@ python3 research/work-items/RE-012-node115-nonvalidator-checkpoint-storage-chain
 The verifier authenticates the full artifact digest, maps VAs through ELF load segments, checks eight instruction windows, resolves the tag-2 relative-table entry, and parses `.rela.dyn` to verify both relocated call targets. It performs nine one-byte corruption controls. `windows.txt` preserves the selected disassembly and relocation rows. The verifier reads but never executes the target. Static inspection used GNU objdump 2.47; no objdump output is an input to the verifier.
 
 No component progress gate is requested. The next bounded gap is to prove the complete selected result-object transfer through all intervening aliases and identify the builder's storage effects and cleanup/failure ordering, with independent review before broadening.
+
+## Correction (later review)
+
+Step 3 does not hold for tag 2. `0x2ae45b7` stores mode byte 2, which reaches input byte `+0` of `0x2af0660`. At `0x2af06d9`, mode 2 selects the `0x2af45f0` arm. The [mode-2 route packet](../RE-012-node115-nonvalidator-mode2-startup-route/README.md) shows by reachability that this arm and its state-4 resume never reach the `0x2b41b70` call at `0x2af0a5f`, and therefore never reach the `0x3c12800` call at `0x2b41f2d`. The eight pinned instruction windows and both relocations remain correct. The step 4 handoff of output `+0x380` to `0x5a6bfb0` holds for the mode-2 result. On this route, that word comes from `0x2af45f0` and not from the loader.

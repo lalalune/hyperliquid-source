@@ -15,11 +15,21 @@ pub(super) fn retry(
         sleep(Duration::from_secs_f64(seconds));
         result = remove();
     }
-    result
+    // Both path lengths converge at 0x156179e. Format before the caller
+    // drops the diagnostic, even when it never inspects the error.
+    result.map_err(|last| {
+        let times = REMOVE_DELAYS
+            .map(|seconds| format!("Duration({seconds:?})"))
+            .join(", ");
+        io::Error::new(
+            last.kind(),
+            format!("sleep_retry retried remove_dir for sleep times [{times}] last err {last}"),
+        )
+    })
 }
 
 /// The caller at 0x1698c6e discards a final removal error and proceeds
-/// to checkpoint creation. Keep the last IO error until that boundary.
+/// to checkpoint creation. Preserve the last error kind for offline callers.
 #[inline(never)]
 pub(super) fn remove_stale(path: &str) -> io::Result<()> {
     retry(|| fs::remove_dir_all(path), thread::sleep)
@@ -53,8 +63,49 @@ mod tests {
             if success <= 4 {
                 result.unwrap();
             } else {
-                assert_eq!(result.unwrap_err().raw_os_error(), Some(4));
+                let error = result.unwrap_err();
+                let last = io::Error::from_raw_os_error(4);
+                assert_eq!(error.kind(), last.kind());
+                assert_eq!(
+                    error.to_string(),
+                    format!(
+                        "sleep_retry retried remove_dir for sleep times [Duration(0.001), Duration(0.05), Duration(1.0)] last err {last}"
+                    )
+                );
             }
+        }
+    }
+
+    #[test]
+    fn only_exhaustion_formats_the_last_error_before_the_caller_discards_it() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        static FORMATTED: AtomicUsize = AtomicUsize::new(0);
+        #[derive(Debug)]
+        struct Failure(usize);
+        impl std::fmt::Display for Failure {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                assert_eq!(self.0, 4);
+                FORMATTED.fetch_add(1, Ordering::Relaxed);
+                write!(f, "attempt {}", self.0)
+            }
+        }
+        impl std::error::Error for Failure {}
+
+        for recover in [true, false] {
+            let mut attempt = 0;
+            let _ = retry(
+                || {
+                    attempt += 1;
+                    if recover && attempt == 4 {
+                        Ok(())
+                    } else {
+                        Err(io::Error::other(Failure(attempt)))
+                    }
+                },
+                |_| {},
+            );
+            assert_eq!(FORMATTED.load(Ordering::Relaxed), usize::from(!recover));
         }
     }
 

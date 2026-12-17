@@ -1,0 +1,158 @@
+fact	elf_entry	0x1419300	lea rdi => 0x2cef8f0 at 0x1419318
+fde	0x2ae1690	0x2ae27b2	4386
+fde	0x2ae41e0	0x2ae6d66	11142
+fde	0x2aeaef0	0x2af0654	22372
+fde	0x2af0660	0x2af45e1	16257
+fde	0x2afa140	0x2afae1e	3294
+fde	0x2cb6500	0x2cbbbdf	22239
+fde	0x2cd8370	0x2cd83af	63
+fde	0x2cde430	0x2ce0dd1	10657
+fde	0x2cef8f0	0x2cef917	39
+fde	0x4f0e050	0x4f0e985	2357
+fde	0x4fc4e60	0x4fc577f	2335
+fde	0x5cf93f0	0x5cf959f	431
+fde	0x5cf9600	0x5cfa8b1	4785
+fact	0x2ae16cc	mov esi, 1
+fact	0x2ae16d1	call 0x5cf93f0
+fact	0x2ae16d6	mov word ptr [rsp + 0x215], 0x101
+fact	0x2ae16f2	call qword ptr [rip + 0x3a00068] => 0x64e1760
+fact	0x2ae16f8	cmp dword ptr [rsp + 0x5aa8], 2
+fact	0x2ae1716	movups xmm0, xmmword ptr [rsp + 0x5aa8]
+fact	0x2ae174e	movaps xmmword ptr [rsp + 0xe0], xmm0
+fact	0x2ae18cb	cmp qword ptr [rsp + 0xe0], 1
+fact	0x2ae18d9	jne 0x2ae1b0a
+fact	0x2ae1a47	call 0x2ae41e0
+fact	0x2ae1eeb	call 0x2cde430
+fact	0x2ae2306	call 0x24535c0
+fact	0x2ae4604	mov byte ptr [rbx + 0x248], 2
+fact	0x2ae4627	call 0x2aeaef0
+fact	0x2ae5469	mov byte ptr [rbx + 0x248], 1
+fact	0x2ae548c	call 0x2aeaef0
+fact	0x2aec151	call 0x2af0660
+fact	0x2af06c2	movzx edx, byte ptr [rbx]
+fact	0x2af06d9	cmp dl, 2
+fact	0x2af06dc	jne 0x2af07eb
+fact	0x2af072f	call 0x2af45f0
+fact	0x2af0a5f	call 0x2b41b70
+fact	0x2af2250	mov rdi, qword ptr [rax + 0xc0]
+fact	0x2af2261	mov qword ptr [rbx + 0x1080], rdi
+fact	0x2af22fa	call 0x2a64130
+fact	0x2af237e	call 0x2a64130
+fact	0x2af2402	call 0x2a64130
+fact	0x2af25e8	mov rcx, qword ptr [rbx + 0x1080]
+fact	0x2af25ef	mov qword ptr [rsp + 0x6b0], rcx
+fact	0x2af2652	mov edi, 0x9a0
+fact	0x2af268d	lea r8, [rip + 0x3954b7c] => 0x6447210
+fact	0x2af26a2	call 0x15d6730
+fact	0x2afa754	mov rdi, qword ptr [rbx + 0xc0]
+fact	0x2afa75b	mov dword ptr [rsp + 0x60], r15d
+fact	0x2afa769	lea rax, [rdi + 0x10]
+fact	0x2afa76d	lea rcx, [rip - 0x21bf1b3] => 0x93b5c1
+fact	0x2afa794	add rdi, 0x140
+fact	0x2afa7a3	lea rax, [rsp + 0x60]
+fact	0x2afa7c0	lea rcx, [rip + 0x39be5d1] => 0x64b8d98
+fact	0x2afa7d1	call 0x4f0e050
+fact	0x2afa7d6	test al, al
+fact	0x2cb7771	call 0x2cbbbe0
+fact	0x2cd83a2	call 0x2ae1690
+fact	0x2cde6f4	call 0x2cb6500
+fact	0x2cdf58b	call 0x2cb6500
+fact	0x2cef8f7	lea rax, [rip - 0x1758e] => 0x2cd8370
+fact	0x4f0e069	cmp byte ptr [rdi + 0x20], 0
+fact	0x4f0e06d	je 0x4f0e0c5
+fact	0x4f0e0c5	mov rdi, rsi
+fact	0x4f0e0d9	jmp 0x4fc4e60
+fact	0x4f0e867	call 0x4fc4e60
+fact	0x4f0e86c	mov ebx, eax
+fact	0x4f0e878	mov eax, ebx
+fact	0x4fc4e71	mov rbx, qword ptr [rdi]
+fact	0x4fc4e74	mov rax, qword ptr [rdi + 8]
+fact	0x4fc4e78	mov rcx, qword ptr [rdi + 0x10]
+fact	0x4fc4e95	movzx ecx, byte ptr [rbx + 0x718]
+fact	0x4fc4ea0	mov ebp, dword ptr [rax]
+fact	0x4fc4ec2	and ecx, 8
+fact	0x4fc4ec8	cmp rax, -0x10
+fact	0x4fc4ed8	mov ecx, 0x3b9aca00
+fact	0x4fc4edd	call qword ptr [rip + 0x151c0f5] => 0x64e0fd8
+fact	0x4fc4ee5	lea rcx, [rax + 0x10]
+fact	0x4fc4ee9	lock cmpxchg qword ptr [r15], rcx
+fact	0x4fc4f5e	cmp dword ptr [rbx + 0x128], 0x3b9aca00
+fact	0x4fc4f6e	mov rax, qword ptr [rbx + 0x6b0]
+fact	0x4fc4f7b	jno 0x4fc50a4
+fact	0x4fc50a4	mov rsi, qword ptr [rbx + 0x6c8]
+fact	0x4fc50b0	mov rcx, qword ptr [rbx + 0x6c0]
+fact	0x4fc50bc	cmovae rdx, rax
+fact	0x4fc5123	mov rsi, qword ptr [rbx + 0x6b8]
+fact	0x4fc5142	mov r8d, 2
+fact	0x4fc51e3	call 0x5135060
+fact	0x4fc51f1	cmp dword ptr [rdx], ebp
+fact	0x4fc5200	cmp dword ptr [rcx + 0x14], ebp
+fact	0x4fc5212	lea rdx, [rcx + 0x18]
+fact	0x4fc524f	xor r12d, r12d
+fact	0x4fc5254	mov r12b, 1
+fact	0x4fc5257	mov rax, 0xfffffffffffffff0
+fact	0x4fc5265	lock xadd qword ptr [rdi], rax
+fact	0x4fc526a	and rax, 0xfffffffffffffff2
+fact	0x4fc5270	cmp rax, 0x12
+fact	0x4fc527a	je 0x4fc568a
+fact	0x4fc533f	call qword ptr [rip + 0x151bce3] => 0x64e1028
+fact	0x4fc5392	call qword ptr [rip + 0x1521cc0] => 0x64e7058
+fact	0x4fc53ab	ucomisd xmm0, qword ptr [rip - 0x4b6bdab] => 0x459608
+fact	0x4fc53ef	mov eax, r12d
+fact	0x4fc54e3	call 0x5135060
+fact	0x4fc54f1	cmp dword ptr [rdx], ebp
+fact	0x4fc5500	cmp dword ptr [rcx + 0x14], ebp
+fact	0x4fc5554	mov r12b, 1
+fact	0x4fc556c	xor r12d, r12d
+fact	0x4fc564c	xor r12d, r12d
+fact	0x4fc5677	lock xadd qword ptr [rdi], rax
+fact	0x4fc568a	call qword ptr [rip + 0x151b958] => 0x64e0fe8
+fact	0x5cf93fc	mov ebp, esi
+fact	0x5cf948e	mov byte ptr [rbx + 0xe4], bpl
+fact	0x5cf94b2	mov qword ptr [rbx + 0x68], 0x200
+fact	0x5cf9517	mov dword ptr [rbx + 0xe0], 0x3d
+fact	0x5cf961e	cmp byte ptr [rsi + 0xe4], 1
+fact	0x5cf9625	jne 0x5cf9635
+fact	0x5cf964e	mov byte ptr [rsp + 0x7a], 1
+fact	0x5cf9688	mov eax, 2
+fact	0x5cf970e	mov qword ptr [rbx], 2
+fact	0x5cfa1c3	xor eax, eax
+fact	0x5cfa1c9	mov qword ptr [rbx], rax
+fact	0x5cfa472	mov qword ptr [rax], 1
+fact	0x5cfa479	mov qword ptr [rax + 0x30], 1
+literal	0x93b5c1	server_is_node_ip
+literal	0x459608	f64 3.0
+location	0x64b8d98	node/src/consensus/server.rs:515:14
+slot	0x64e0fd8	RELATIVE 0x5bb1a60
+slot	0x64e0fe8	RELATIVE 0x5bb2110
+slot	0x64e1028	RELATIVE 0x1562120
+slot	0x64e7058	RELATIVE 0x4771f70
+slot	0x64e1760	RELATIVE 0x5cf9600
+census	r12_writes	0x4fc4eaf:mov r12d, edx | 0x4fc51eb:setne r12b | 0x4fc524f:xor r12d, r12d | 0x4fc5254:mov r12b, 1 | 0x4fc53fa:pop r12 | 0x4fc54eb:setne r12b | 0x4fc5554:mov r12b, 1 | 0x4fc556c:xor r12d, r12d | 0x4fc564c:xor r12d, r12d
+census	closure_rbx_fields	0x48,0x50,0x118,0x120,0x128,0x6a0,0x6a8,0x6b0,0x6b8,0x6c0,0x6c8,0x718
+census	rel32_to	0x24535c0	0x2ae2306
+census	rel32_to	0x2ae1690	0x2cd83a2
+census	rel32_to	0x2ae41e0	0x2ae1a47,0x2b40577
+census	rel32_to	0x2aeaef0	0x2ae4627,0x2ae548c
+census	rel32_to	0x2af0660	0x2aec151
+census	rel32_to	0x2b404b0	0x2453673
+census	rel32_to	0x2cb6500	0x2cde6f4,0x2cdf58b
+census	rel32_to	0x2cbbbe0	0x2cb7771
+census	rel32_to	0x2cde430	0x2ae1eeb
+census	rel32_to	0x4f0e050	0x2afa7d1
+census	rel32_to	0x4fc4e60	0x4f0e0d9,0x4f0e867
+census	rel32_to	0x5cf93f0	0x15d7007,0x15d70a3,0x2ae16d1
+census	slot_call	0x64e1760	0x15d7026,0x15d70c2,0x2ae16f2
+census	lea_rip	0x2cd8370	0x2cef8f7
+census	lea_rip	0x2cef8f0	0x1419318
+census	relative_slots	14 targets	none
+route	builder_kind	0x2ae16cc	1
+route	build_kind_eq	0x5cf9627	285 insns	tag 1	error store 0x5cf970e
+route	build_kind_ne	0x5cf9635	392 insns	tag 0	error store 0x5cf9688
+route	build_result_tag	kind 1 vs 1	1
+route	block_on_eq	0x2ae18df	164 insns	0x2ae1a47:shaper_A
+route	block_on_ne	0x2ae1b0a	394 insns	0x2ae1eeb:shaper_B,0x2ae2306:fallback_0x24535c0
+route	block_on_taken	tag 1 vs 1	shaper_A
+route	run-non-validator	table[0]=0x2ae45b7	mode 2	poller 0x2aeaef0@0x2ae4627 state0 0x2aeaf5e (2698 insns, indirect stops none)	ctor 0x2af0660	arm 0x2af06e2,0x2af071d 80 insns	call_0x2af45f0
+route	run-validator	table[1]=0x2ae5421	mode 1	poller 0x2aeaef0@0x2ae548c state0 0x2aeaf5e (2698 insns, indirect stops none)	ctor 0x2af0660	arm 0x2af07eb 1922 insns	call_0x2b41b70,bind5,bind2,bind3,server_obj_c0,alloc_0x9a0,server_vtable,spawn
+route	other_executor_entries_reaching_a_poller	12 checked	none

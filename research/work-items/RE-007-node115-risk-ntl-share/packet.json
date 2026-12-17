@@ -1,0 +1,15 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-ntl-share",
+ "windows": [
+  {
+   "id": "node115-risk-ntl-share-44dcf80",
+   "function": "share",
+   "symbol": ["12ntl_share_l1", "l15share"],
+   "start": "0x44dcf80",
+   "role": "clearinghouse notional share: ntl = px*sz with unwrap at clearinghouse.rs:179, scale*|ntl|/total clamped to i64, saturating Ntl subtractions reported at impl_ntl.rs:70",
+   "attribution": "Panic locations l1/src/clearinghouse/clearinghouse.rs:179:98 and l1/src/clearinghouse/oracle/oracle.rs:433:18, the per-asset row index asset % 10000, both decoded from target relocations; Ntl overflow reports at l1/src/qtys/impl_ntl.rs:70:1. Leaf function: no direct calls, only GOT calls to the overflow sink and two core panics."
+  }
+ ]
+}

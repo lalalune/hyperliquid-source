@@ -1,0 +1,42 @@
+RE-001 #3913 python3 research/work-items/RE-001-node115-fees-discount-debug/codegen/check.py
+Linux x86_64 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14) GNU objdump (GNU Binutils for Ubuntu) 2.42
+rustc +1.95.0 --edition=2021 -O -C overflow-checks=yes -C lto=thin -C save-temps probe.rs
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+max_stake_discount 0x79dc9e vtable 0x646a1e0 RELATIVE +24 -> 0x3713980
+baseline 573 0dec2f800ecd33a96c1ab62aeeae80e8d5364419e57e888320acb4ae30513902 relocations ['0x22', '0x4e', '0x7a', '0x86', '0x98', '0xc6', '0xd2', '0x11a', '0x134', '0x140', '0x152', '0x17b', '0x19c', '0x1b4', '0x1d3', '0x1e9', '0x202', '0x21e']
+owned 295 89cb264cdb2befdc8b336eaf9a645e2b5829e8d2ebb8688b38bccd7534271277 relocations ['0x22', '0x52', '0x6f', '0x8a', '0xcc', '0xe1', '0xfa', '0x111']
+borrowed 293 491aaa617bd3b91e0e36fb05a7a5c95fc2d497e94de551c671b4dd4d6fa665d0 relocations ['0x23', '0x52', '0x6e', '0x89', '0xcb', '0xdf', '0xf8', '0x10f']
+probe 0x459050 446973636f756e74
+probe 0x450180 ffffffffffffff7fffffffffffffff7f
+probe 0x459298 0080e03779c34143
+probe 0x459b50 2d431cebe2361a3f
+core 0x46e7c4 28
+core 0x46e7c5 280a
+core 0x64078f8 000000000000000018000000000000000800000000000000
+0000000000000018 R_X86_64_64       _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str
+0000000000000020 R_X86_64_64       _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write10write_char
+0000000000000028 R_X86_64_64       _RNvYNtNtNtCsgEmfK2I1SDS_4core3fmt8builders10PadAdapterNtB6_5Write9write_fmtB8_.llvm.5844774155465566772
+core 0x46e7c2 2c0a
+core 0x46e84d 29
+borrowed helper identical to &f64 object code
+0x23 R_X86_64_PC32 .Lanon.0603eca1c1003ec32012eba701e3f431.2 -4
+0x52 R_X86_64_PC32 anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772 -4
+0x6e R_X86_64_PLT32 .text._ZN52_$LT$$RF$probe..Rate$u20$as$u20$core..fmt..Debug$GT$3fmt17hacdcd6024c4a5887E -4
+0x89 R_X86_64_PC32 anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772 -4
+0xcb R_X86_64_PC32 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 -4
+0xdf R_X86_64_PLT32 .text._ZN52_$LT$$RF$probe..Rate$u20$as$u20$core..fmt..Debug$GT$3fmt17hacdcd6024c4a5887E -4
+0xf8 R_X86_64_PC32 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 -4
+0x10f R_X86_64_PC32 anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772 -4
+.text._ZN52_$LT$probe..Discount$u20$as$u20$core..fmt..Debug$GT$3fmt17hbb3479d10e5018b0E 0x3713980 293 raw 491aaa617bd3b91e0e36fb05a7a5c95fc2d497e94de551c671b4dd4d6fa665d0 target 33e069e645d48d86fc8a9156564798b5cb53778ee7c27095c313d9571fc71b8a
+equal bytes raw 263 placed 293
+rejected 8 destination shifts and opcode flip
+0x19 R_X86_64_PC32 .LCPI4_0 -4
+0x25 R_X86_64_PC32 .LCPI4_2 -4
+0x33 R_X86_64_PC32 .LCPI4_1 -5
+0x59 R_X86_64_PLT32 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float32float_to_decimal_common_shortestdEB6_.llvm.5844774155465566772 -4
+0x6b R_X86_64_PLT32 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_.llvm.5844774155465566772 -4
+0x7b R_X86_64_PLT32 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float36float_to_exponential_common_shortestdEB6_.llvm.5844774155465566772 -4
+.text._ZN52_$LT$$RF$probe..Rate$u20$as$u20$core..fmt..Debug$GT$3fmt17hacdcd6024c4a5887E 0x46dc810 127 raw eb01c6a9d66527d3b035fee6dab1d23228d81e430d736f4a012656ebef67c4b1 target 8cc329cbd1a389e6ae73588a0f676fa8f505916e833ec6b4fd738793019145ff
+equal bytes raw 103 placed 127
+rejected 6 destination shifts and opcode flip

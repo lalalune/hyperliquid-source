@@ -1,0 +1,9 @@
+   Compiling bincode-fork v0.1.0 (/home/user/project/src/bincode-fork)
+error[E0599]: no variant or associated item named `Status` found for enum `Body` in the current scope
+  --> tests/forward_status.rs:40:19
+   |
+40 |         let Body::Status(_, status) = &f.body else {
+   |                   ^^^^^^ variant or associated item not found in `Body`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `bincode-fork` (test "forward_status") due to 1 previous error

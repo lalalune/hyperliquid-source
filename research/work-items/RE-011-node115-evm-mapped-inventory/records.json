@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-mapped-inventory",
+  "component": "evm",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "total_function_windows_for_identity": null,
+  "summary": {
+    "source_files_verified": 4,
+    "locations_verified_via_rela_dyn": 9,
+    "unified_fdes": 1200,
+    "unified_bytes": 808705,
+    "evm_owned_fdes": 1130,
+    "evm_owned_bytes": 768183,
+    "registered_evm_windows": 1064,
+    "registered_evm_bytes": 550864,
+    "registered_extent_mismatches": 0,
+    "closure_fdes_total": 30,
+    "closure_fdes_evm_owned": 24,
+    "closure_fdes_registered_elsewhere": 6,
+    "implementation_paths_verified": 15,
+    "src_cited_fdes_total": 104,
+    "src_cited_fdes_evm_owned": 68,
+    "fork_and_execution_boundary_fdes": 15,
+    "read_precompile_cluster_fdes": 23,
+    "sibling_boundary_fdes_excluded_from_owned": 38,
+    "sibling_boundary_bytes": 20055,
+    "bracketed_uncompared_residual_fdes": 32,
+    "bracketed_uncompared_residual_bytes": 20467,
+    "instruction_anchors_verified": 10,
+    "rodata_literals_verified": 7,
+    "rodata_guard_pairs_verified": 2,
+    "system_contracts_verified": 3,
+    "core_writer_jump_table_entries_verified": 17,
+    "e8_internal_edges": 165,
+    "e8_sibling_components": 13,
+    "e8_uncompared_outbound_callees": 325
+  },
+  "source_files": [
+    "l1/src/evm/evm_db.rs",
+    "l1/src/evm/evm_state.rs",
+    "l1/src/evm/hash.rs",
+    "l1/src/evm/hyper_evm.rs"
+  ],
+  "locations": [
+    {
+      "va": "0x6443ca8",
+      "file": "l1/src/evm/hyper_evm.rs",
+      "line": 182,
+      "column": 62
+    },
+    {
+      "va": "0x6443cc0",
+      "file": "l1/src/evm/hyper_evm.rs",
+      "line": 120,
+      "column": 17
+    },
+    {
+      "va": "0x646e800",
+      "file": "l1/src/evm/hash.rs",
+      "line": 68,
+      "column": 27
+    },
+    {
+      "va": "0x646e818",
+      "file": "l1/src/evm/evm_db.rs",
+      "line": 189,
+      "column": 67
+    },
+    {
+      "va": "0x646ec68",
+      "file": "l1/src/evm/evm_db.rs",
+      "line": 91,
+      "column": 14
+    },
+    {
+      "va": "0x646ec80",
+      "file": "l1/src/evm/evm_db.rs",
+      "line": 94,
+      "column": 14
+    },
+    {
+      "va": "0x648be28",
+      "file": "l1/src/evm/evm_state.rs",
+      "line": 183,
+      "column": 9
+    },
+    {
+      "va": "0x64aa1d8",
+      "file": "l1/src/evm/hyper_evm.rs",
+      "line": 182,
+      "column": 62
+    },
+    {
+      "va": "0x64aa1f0",
+      "file": "l1/src/evm/hyper_evm.rs",
+      "line": 120,
+      "column": 17
+    }
+  ],
+  "fork_and_execution_boundaries": [
+    {
+      "start": "0x2962aa0",
+      "end": "0x296754d",
+      "size": 19117,
+      "name": "revm_call_frame_continuation",
+      "layer": "revm_interpreter",
+      "crate": "revm-interpreter call-result reserve-word continuation",
+      "registered_component": null
+    },
+    {
+      "start": "0x2a1fd20",
+      "end": "0x2a21c6d",
+      "size": 8013,
+      "name": "reth_rpc_eth_types_fee_history",
+      "layer": "reth_fork",
+      "crate": "reth-rpc-eth-types (sync calculate_reward_percentiles_for_block)",
+      "registered_component": null
+    },
+    {
+      "start": "0x2b93030",
+      "end": "0x2b931c1",
+      "size": 401,
+      "name": "mode13_gas_admission",
+      "layer": "revm_gas",
+      "crate": "revm/EIP-7623 mode-13 gas admission gate",
+      "registered_component": "foundation"
+    },
+    {
+      "start": "0x2c71250",
+      "end": "0x2c71ea5",
+      "size": 3157,
+      "name": "dual_block_builder_inner",
+      "layer": "hyperevm_exec",
+      "crate": "l1/src/evm/hyper_evm.rs (shared small/big block execution body)",
+      "registered_component": "action-dispatch"
+    },
+    {
+      "start": "0x2c71eb0",
+      "end": "0x2c74a69",
+      "size": 11193,
+      "name": "dual_block_builder_dispatch",
+      "layer": "hyperevm_exec",
+      "crate": "l1/src/evm/hyper_evm.rs (build_small/big_evm_block_and_apply_l1_effects)",
+      "registered_component": null
+    },
+    {
+      "start": "0x38be030",
+      "end": "0x38be494",
+      "size": 1124,
+      "name": "read_precompile_dispatcher",
+      "layer": "revm_precompile",
+      "crate": "l1/src/evm/hyper_evm.rs (0x0800..=0x0814 router)",
+      "registered_component": "evm"
+    },
+    {
+      "start": "0x38bf120",
+      "end": "0x38c044c",
+      "size": 4908,
+      "name": "core_writer_raw_action_parser",
+      "layer": "hyperevm_exec",
+      "crate": "l1/src/evm/hyper_evm.rs (RawAction v1 parser + JT 0x79e340)",
+      "registered_component": null
+    },
+    {
+      "start": "0x38c2690",
+      "end": "0x38c2a3e",
+      "size": 942,
+      "name": "evmdb_loader_keyspaces_lt_hashes",
+      "layer": "evmdb_adapter",
+      "crate": "l1/src/evm/evm_db.rs (Ea/Ec/Es 0x1a/0x1b/0x1c + /lt_hashes.json)",
+      "registered_component": "evm"
+    },
+    {
+      "start": "0x433dc40",
+      "end": "0x433e79c",
+      "size": 2908,
+      "name": "hyperevm_dual_block_spec_and_base_fee",
+      "layer": "hyperevm_exec",
+      "crate": "l1/src/evm/hyper_evm.rs (3M/30M gas, SpecId, Osaka cap, 0.1 gwei floor)",
+      "registered_component": null
+    },
+    {
+      "start": "0x434bda0",
+      "end": "0x434cfe6",
+      "size": 4678,
+      "name": "hyperevm_system_contracts_installer",
+      "layer": "hyperevm_exec",
+      "crate": "l1/src/evm/hyper_evm.rs (CoreWriter/HypeSystem/WHype installer)",
+      "registered_component": null
+    },
+    {
+      "start": "0x46a0eb0",
+      "end": "0x46a0fa1",
+      "size": 241,
+      "name": "scaled_precompile_divisor_selector",
+      "layer": "revm_precompile",
+      "crate": "revm-precompile 36.0.x scaled standard precompile divisor selector",
+      "registered_component": "evm"
+    },
+    {
+      "start": "0x5bccf90",
+      "end": "0x5bcd9e5",
+      "size": 2645,
+      "name": "reth_chainspec_hardfork_table",
+      "layer": "reth_fork",
+      "crate": "reth-chainspec (v2.3.0/v2.4.1 era, -14 lines src/spec.rs)",
+      "registered_component": null
+    },
+    {
+      "start": "0x5bd51a0",
+      "end": "0x5bd5668",
+      "size": 1224,
+      "name": "reth_ethereum_forks_mod",
+      "layer": "reth_fork",
+      "crate": "reth-ethereum-forks (src/hardforks/mod.rs:150:20)",
+      "registered_component": null
+    },
+    {
+      "start": "0x5bda990",
+      "end": "0x5bdaabd",
+      "size": 301,
+      "name": "reth_rpc_server_types_result",
+      "layer": "reth_fork",
+      "crate": "reth-rpc-server-types (-7 lines src/result.rs)",
+      "registered_component": null
+    },
+    {
+      "start": "0x5be2560",
+      "end": "0x5be29c7",
+      "size": 1127,
+      "name": "mode13_intrinsic_gas_calc",
+      "layer": "revm_gas",
+      "crate": "revm/EIP-7623 mode-13 intrinsic + floor gas calculator",
+      "registered_component": "foundation"
+    }
+  ],
+  "core_writer_jump_table": {
+    "va": "0x79e340",
+    "entries": 17,
+    "slot_14_reject_target": "0x38c0323",
+    "targets": [
+      "0x38bf533",
+      "0x38bfa48",
+      "0x38bf889",
+      "0x38bfcac",
+      "0x38bfcc8",
+      "0x38bf93f",
+      "0x38bfad7",
+      "0x38bfb17",
+      "0x38bfdb6",
+      "0x38bfd20",
+      "0x38bf6da",
+      "0x38bf9c8",
+      "0x38bf745",
+      "0x38c0323",
+      "0x38bf665",
+      "0x38bfb6d",
+      "0x38bfc35"
+    ]
+  },
+  "instruction_anchors": [
+    {
+      "name": "dual_block_gas_limits_primary",
+      "va": "0x433dd30",
+      "bytes_hex": "b880c3c901b9c0c62d00480f45c8",
+      "description": "mov $0x1c9c380,%eax (30M); mov $0x2dc6c0,%ecx (3M); cmovne %rax,%rcx"
+    },
+    {
+      "name": "dual_block_gas_limits_secondary",
+      "va": "0x2a1e37b",
+      "bytes_hex": "b880c3c901b9c0c62d00480f45c8",
+      "description": "mov $0x1c9c380,%eax (30M); mov $0x2dc6c0,%ecx (3M); cmovne %rax,%rcx"
+    },
+    {
+      "name": "core_writer_max_len_1000",
+      "va": "0x38bf48f",
+      "bytes_hex": "4881efe9030000",
+      "description": "sub $0x3e9, %rdi (CORE_WRITER_MAX_RAW_LEN = 1000 range check)"
+    },
+    {
+      "name": "core_writer_version_v1",
+      "va": "0x38bf508",
+      "bytes_hex": "4180fd01",
+      "description": "cmp $0x1, %r13b (CORE_WRITER_VERSION_V1 == 1)"
+    },
+    {
+      "name": "core_writer_action_id_range_1_to_17",
+      "va": "0x38bf512",
+      "bytes_hex": "48ffcb4883fb10",
+      "description": "dec %rbx; cmp $0x10, %rbx (action_id in 1..=17 jump table 0x79e340)"
+    },
+    {
+      "name": "read_precompile_max_input_2000",
+      "va": "0x38e3b4e",
+      "bytes_hex": "4881f9d0070000",
+      "description": "cmp $0x7d0, %rcx (READ_PRECOMPILE_MAX_INPUT_LEN = 2000)"
+    },
+    {
+      "name": "read_precompile_gas_1000_plus_33_len",
+      "va": "0x38e3b5d",
+      "bytes_hex": "49c1e5054a8d04294805e8030000",
+      "description": "shl $0x5,%r13; lea (%rcx,%r13,1),%rax; add $0x3e8,%rax (1000 + 33*len)"
+    },
+    {
+      "name": "lt_hash_struct_copy_0x810",
+      "va": "0x38c25e8",
+      "bytes_hex": "ba10080000",
+      "description": "mov $0x810, %edx (LtHash 2048 B + n_elements + n_bytes = 0x810 B)"
+    },
+    {
+      "name": "scaled_precompile_0x01_match",
+      "va": "0x46a0eb3",
+      "bytes_hex": "483500000001",
+      "description": "xor $0x1000000, %rax (ecrecover 0x01 scaled precompile match)"
+    },
+    {
+      "name": "mode13_create_gas_32000",
+      "va": "0x5be2578",
+      "bytes_hex": "41bf007d0000",
+      "description": "mov $0x7d00, %r15d (CREATE 32,000 gas base in mode-13 calculator)"
+    }
+  ],
+  "rodata_literals": [
+    {
+      "name": "build_small_evm_block_label",
+      "va": "0x60ea04",
+      "text": "build_small_evm_block_and_apply_l1_effects"
+    },
+    {
+      "name": "build_big_evm_block_label",
+      "va": "0x60ea2e",
+      "text": "build_big_evm_block_and_apply_l1_effects"
+    },
+    {
+      "name": "core_writer_raw_action_event",
+      "va": "0x7a0b19",
+      "text": "RawAction(address,bytes)"
+    },
+    {
+      "name": "hype_received_event",
+      "va": "0x7a0bab",
+      "text": "Received(address,uint256)"
+    },
+    {
+      "name": "reth_chainspec_hardfork_names",
+      "va": "0x45a5af",
+      "text": "ParisCancunPragueOsakaAmsterdam"
+    },
+    {
+      "name": "evmdb_lt_hashes_filename",
+      "va": "0x44f3cb",
+      "text": "/lt_hashes.json"
+    },
+    {
+      "name": "reth_rpc_server_types_literal",
+      "va": "0x9418a3",
+      "text": "serializing String can't fail"
+    }
+  ],
+  "rodata_guard_pairs": [
+    {
+      "name": "small_block_guard_pair",
+      "va": "0x4554f0",
+      "values": [
+        0.03,
+        0.07
+      ]
+    },
+    {
+      "name": "big_block_guard_pair",
+      "va": "0x453520",
+      "values": [
+        0.05,
+        0.05
+      ]
+    }
+  ],
+  "system_contracts": [
+    {
+      "name": "CoreWriter",
+      "addr_rodata_va": "0x7cab27",
+      "address_hex": "3333333333333333333333333333333333333333",
+      "bytecode_rodata_va": "0x7a08f9",
+      "bytecode_len": 544,
+      "bytecode_sha256": "fd053fae53aa5ff797c8de9d38f5180d3c280228ae2d669ef9a83ab7834dac83"
+    },
+    {
+      "name": "HypeSystem",
+      "addr_rodata_va": "0x7caac9",
+      "address_hex": "2222222222222222222222222222222222222222",
+      "bytecode_rodata_va": "0x7a0b31",
+      "bytecode_len": 122,
+      "bytecode_sha256": "89c9f51d82a9ec4b4f386d157c477ac7e396bff125e461f691be57bc5d2f816a"
+    },
+    {
+      "name": "WHype",
+      "addr_rodata_va": "0x7cab3b",
+      "address_hex": "5555555555555555555555555555555555555555",
+      "bytecode_rodata_va": "0x7a0be5",
+      "bytecode_len": 2041,
+      "bytecode_sha256": "f7d3c155f5cbc8c04736f97f628e0547f2c7cd6d7bc38acfaf74d7e975f81d6b"
+    }
+  ],
+  "sibling_boundary_breakdown": {
+    "action-dispatch": 2,
+    "action-wire": 1,
+    "assets": 1,
+    "exchange": 3,
+    "foundation": 25,
+    "orderbook": 2,
+    "risk": 2,
+    "storage": 2
+  },
+  "e8_outbound_by_component": {
+    "abci": 1,
+    "action-dispatch": 3,
+    "action-wire": 12,
+    "assets": 3,
+    "consensus": 2,
+    "evm-rpc": 1,
+    "exchange": 2,
+    "fees": 1,
+    "foundation": 850,
+    "l1-shared": 3,
+    "node-runtime": 1,
+    "risk": 3,
+    "storage": 32
+  },
+  "implementation_paths": [
+    "src/evm",
+    "src/node115-alt-chain-fields",
+    "src/node115-alt-chain-visitors",
+    "src/node115-bole-reserve-reply",
+    "src/node115-bole-user-reply",
+    "src/node115-child-reserve-fold",
+    "src/node115-evm-precompile-outcome-names",
+    "src/node115-evm-tx-type-names",
+    "src/node115-read-precompile-result",
+    "src/node115-sstore-warm",
+    "src/node115-sstore-journaled",
+    "src/node115-storage-value-decode",
+    "src/node115-transient-rollback-branches",
+    "src/node115-evm-scaled-precompile-selector",
+    "src/node115-l1-block-number-precompile"
+  ],
+  "negative_controls": [
+    "NC1_corrupted_fde_extent_rejected",
+    "NC2_corrupted_location_line_rejected",
+    "NC3_corrupted_core_writer_jt_slot14_rejected",
+    "NC4_corrupted_system_contract_sha256_rejected",
+    "NC5_corrupted_reth_chainspec_literal_rejected",
+    "NC6_dropped_required_evm_fde_rejected"
+  ]
+}

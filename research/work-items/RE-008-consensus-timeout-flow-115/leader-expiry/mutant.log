@@ -1,0 +1,21 @@
+running 2 tests
+test leader_expiry_allows_an_empty_proposal_only_after_the_guards ... ok
+test leader_expiry_refresh_can_clear_empty_permission_and_rearm ... FAILED
+
+failures:
+
+---- leader_expiry_refresh_can_clear_empty_permission_and_rearm stdout ----
+
+thread 'leader_expiry_refresh_can_clear_empty_permission_and_rearm' (165517) panicked at tests/timeout_ingress.rs:788:9:
+assertion `left == right` failed
+  left: 252
+ right: 250
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    leader_expiry_refresh_can_clear_empty_permission_and_rearm
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test timeout_ingress`

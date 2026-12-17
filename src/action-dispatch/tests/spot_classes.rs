@@ -71,3 +71,53 @@ fn class_check_collapses_both_nonzero_values() {
         }
     }
 }
+
+/// 0x2c208b3 merges contributions before any account exemption or lookup.
+#[test]
+fn mixed_keys_precede_exemptions_and_user_errors() {
+    use action_dispatch::checks::{INCOMPATIBLE_ASSETS, MISSING_USER};
+
+    let mut special = [0; 20];
+    special[0] = 0x20;
+    for user in [[0; 20], special, [9; 20]] {
+        let mut state = TradingState::default();
+        let mixed = [AdmissionKey::Outcome, AdmissionKey::Explicit(true)];
+        assert_eq!(
+            state.check_class(user, mixed.into(), false),
+            Err(INCOMPATIBLE_ASSETS)
+        );
+        let single = [AdmissionKey::Explicit(true)];
+        let expected = if user == [9; 20] {
+            Err(MISSING_USER)
+        } else {
+            Ok(())
+        };
+        assert_eq!(state.check_class(user, single.into(), false), expected);
+        assert!(state.users.is_empty());
+    }
+}
+
+/// 0x2c2098f reads the optional class. Only a value of 2 permits a write.
+#[test]
+fn first_class_is_sticky_and_unclassified_keys_skip_the_user() {
+    use action_dispatch::checks::INCOMPATIBLE_USER;
+
+    let user = [9; 20];
+    for old in [None, Some(false), Some(true)] {
+        for next in [false, true] {
+            let mut state = TradingState::default();
+            let ignored = [AdmissionKey::Token(7)];
+            state.check_class(user, ignored.into(), false).unwrap();
+            assert!(state.users.is_empty());
+            state.users.insert(user, old);
+            let keys = [AdmissionKey::Token(7), AdmissionKey::Explicit(!next)];
+            let result = state.check_class(user, keys.into(), false);
+            if old.is_some_and(|v| v != next) {
+                assert_eq!(result, Err(INCOMPATIBLE_USER));
+            } else {
+                result.unwrap();
+            }
+            assert_eq!(state.users[&user], old.or(Some(next)));
+        }
+    }
+}

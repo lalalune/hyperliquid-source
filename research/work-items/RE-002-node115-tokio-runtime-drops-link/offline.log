@@ -1,0 +1,129 @@
+RE-002 node #115 Tokio runtime drop glue
+First offline compiler root
+214bf458c7ad18f6654eb5fe1c0b256bd6f99800f495e9af564bd32fd62762be unlinked-code.bin
+82b1386d0c0622f8fb0f330093ac21b6450885b8c4c9ef1679e9cff0fec5e820 linked-code.bin
+5992e5860bb10a0ce4ff18126570d8d8695323a0f44016ad270cc3913390701f linked-comparison.json
+Second offline compiler root
+214bf458c7ad18f6654eb5fe1c0b256bd6f99800f495e9af564bd32fd62762be unlinked-code.bin
+82b1386d0c0622f8fb0f330093ac21b6450885b8c4c9ef1679e9cff0fec5e820 linked-code.bin
+5992e5860bb10a0ce4ff18126570d8d8695323a0f44016ad270cc3913390701f linked-comparison.json
+Independent FDE, ELF and corruption checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ELF trials 685 exact 115 previously exact 9
+new 0x1471ba0 0x1471bcb 35 to 43 fields 2
+new 0x14729c0 0x1472a51 113 to 145 fields 8
+new 0x1472b90 0x1472c18 112 to 136 fields 6
+new 0x14d5940 0x14d596b 37 to 43 fields 2
+new 0x14d5970 0x14d5a01 119 to 145 fields 8
+new 0x14d5ba0 0x14d5c28 116 to 136 fields 6
+new 0x14f0680 0x14f06ab 35 to 43 fields 2
+new 0x14f08f0 0x14f0981 114 to 145 fields 8
+new 0x14f09c0 0x14f0a48 113 to 136 fields 6
+new 0x152c280 0x152c2ab 35 to 43 fields 2
+new 0x152c640 0x152c6d1 113 to 145 fields 8
+new 0x152c710 0x152c798 112 to 136 fields 6
+new 0x158b580 0x158b5ab 35 to 43 fields 2
+new 0x158bdd0 0x158be58 112 to 136 fields 6
+new 0x15ac360 0x15ac38b 35 to 43 fields 2
+new 0x15aca90 0x15acb21 113 to 145 fields 8
+new 0x15acd10 0x15acd98 112 to 136 fields 6
+new 0x15bef70 0x15bef9b 35 to 43 fields 2
+new 0x15bf340 0x15bf3d1 114 to 145 fields 8
+new 0x15bf440 0x15bf4c8 112 to 136 fields 6
+new 0x15de520 0x15de54b 35 to 43 fields 2
+new 0x15deac0 0x15deaeb 35 to 43 fields 2
+new 0x15df090 0x15df121 113 to 145 fields 8
+new 0x15df190 0x15df218 112 to 136 fields 6
+new 0x15f4bc0 0x15f4beb 35 to 43 fields 2
+new 0x15f5920 0x15f59b1 113 to 145 fields 8
+new 0x15f5af0 0x15f5b78 112 to 136 fields 6
+new 0x16a7200 0x16a722b 35 to 43 fields 2
+new 0x16a8020 0x16a80b1 113 to 145 fields 8
+new 0x16a81f0 0x16a8278 112 to 136 fields 6
+new 0x16b9f70 0x16b9f9b 35 to 43 fields 2
+new 0x16ba110 0x16ba1a1 113 to 145 fields 8
+new 0x16ba2f0 0x16ba378 112 to 136 fields 6
+new 0x16cefc0 0x16cefeb 35 to 43 fields 2
+new 0x16ceff0 0x16cf081 113 to 145 fields 8
+new 0x16cf250 0x16cf2d8 112 to 136 fields 6
+new 0x16de430 0x16de45b 35 to 43 fields 2
+new 0x16df1e0 0x16df271 113 to 145 fields 8
+new 0x16df2e0 0x16df368 112 to 136 fields 6
+new 0x16e6f30 0x16e6f5b 35 to 43 fields 2
+new 0x16e7040 0x16e70d1 113 to 145 fields 8
+new 0x16e7110 0x16e7198 112 to 136 fields 6
+new 0x16f3e50 0x16f3e7b 35 to 43 fields 2
+new 0x16f4080 0x16f4111 113 to 145 fields 8
+new 0x16f4310 0x16f4398 112 to 136 fields 6
+new 0x171a7a0 0x171a7cb 35 to 43 fields 2
+new 0x171acb0 0x171ad41 113 to 145 fields 8
+new 0x171af00 0x171af88 112 to 136 fields 6
+new 0x1726a30 0x1726a5b 35 to 43 fields 2
+new 0x1726a60 0x1726af1 113 to 145 fields 8
+new 0x1726b30 0x1726bb8 112 to 136 fields 6
+new 0x17333e0 0x173340b 35 to 43 fields 2
+new 0x1733410 0x17334a1 113 to 145 fields 8
+new 0x1733510 0x1733598 112 to 136 fields 6
+new 0x1741290 0x17412bb 35 to 43 fields 2
+new 0x1741360 0x17413f1 113 to 145 fields 8
+new 0x174e7b0 0x174e7db 35 to 43 fields 2
+new 0x174eca0 0x174ed31 113 to 145 fields 8
+new 0x174edb0 0x174ee38 112 to 136 fields 6
+new 0x1757db0 0x1757ddb 35 to 43 fields 2
+new 0x1757de0 0x1757e71 113 to 145 fields 8
+new 0x1767360 0x176738b 35 to 43 fields 2
+new 0x1767390 0x1767421 113 to 145 fields 8
+new 0x26b0fd0 0x26b0ffb 35 to 43 fields 2
+new 0x26b35d0 0x26b3661 113 to 145 fields 8
+new 0x29edd50 0x29edd7b 35 to 43 fields 2
+new 0x29f01b0 0x29f0241 113 to 145 fields 8
+new 0x29f0e60 0x29f0ee8 112 to 136 fields 6
+Previous node115-foundation-blocking-handoff-2ab55b0 unlinked 43 78c38d0a796a225672a79402f09fc978b8581869728b4a63ab51b890eec3cebc
+upgrade 0x2ab55b0 0x2ab55db 35 to 43 fields 2
+new 0x2ab7550 0x2ab757b 35 to 43 fields 2
+new 0x2abbe70 0x2abbf01 113 to 145 fields 8
+Previous node115-listen-bind-2abc7e0 length mismatch 210 0abdbe6ee3fdeafb53badc2aba704bb0a59a6124a02ae2f934bfe67895b5be34
+upgrade 0x2abc7e0 0x2abc868 112 to 136 fields 6
+new 0x2c9bdc0 0x2c9bdeb 35 to 43 fields 2
+new 0x2c9f690 0x2c9f721 113 to 145 fields 8
+Previous node115-listen-bind-2ca0790 length mismatch 210 0abdbe6ee3fdeafb53badc2aba704bb0a59a6124a02ae2f934bfe67895b5be34
+upgrade 0x2ca0790 0x2ca0818 112 to 136 fields 6
+new 0x2dfb4a0 0x2dfb4cb 35 to 43 fields 2
+new 0x2dfe470 0x2dfe501 113 to 145 fields 8
+new 0x2dfec10 0x2dfec98 112 to 136 fields 6
+new 0x2e65da0 0x2e65dcb 35 to 43 fields 2
+new 0x2e65dd0 0x2e65e58 112 to 136 fields 6
+new 0x2e6b1f0 0x2e6b21b 35 to 43 fields 2
+new 0x2e6b3c0 0x2e6b451 113 to 145 fields 8
+new 0x2e6b460 0x2e6b4e8 112 to 136 fields 6
+new 0x2e7bf00 0x2e7bf2b 35 to 43 fields 2
+new 0x2e7bf30 0x2e7bfb8 112 to 136 fields 6
+new 0x2e82e50 0x2e82e7b 35 to 43 fields 2
+new 0x2e82e80 0x2e82f08 112 to 136 fields 6
+new 0x2e8d900 0x2e8d92b 35 to 43 fields 2
+new 0x36dc2a0 0x36dc2cb 35 to 43 fields 2
+new 0x4780e70 0x4780e9b 35 to 43 fields 2
+new 0x4780ef0 0x4780f78 112 to 136 fields 6
+new 0x4783ae0 0x4783b0b 35 to 43 fields 2
+Previous node115-tcp-4783c50 length mismatch 144 579d7a074f83539e3def7676ce70c9713f1b6e1ac6a4cfd765387b14ce573e37
+upgrade 0x4783c50 0x4783ce1 113 to 145 fields 8
+new 0x4783cf0 0x4783d78 112 to 136 fields 6
+new 0x4e50fd0 0x4e50ffb 35 to 43 fields 2
+new 0x4e51d00 0x4e51d88 112 to 136 fields 6
+new 0x5953bf0 0x5953c1b 37 to 43 fields 2
+new 0x5955940 0x59559d1 120 to 145 fields 8
+new 0x59564d0 0x5956558 117 to 136 fields 6
+new 0x5a4de00 0x5a4de2b 37 to 43 fields 2
+Previous node115-client-deadlines-5a4f0e0 unlinked 43 78c38d0a796a225672a79402f09fc978b8581869728b4a63ab51b890eec3cebc
+upgrade 0x5a4f0e0 0x5a4f10b 37 to 43 fields 2
+Previous node115-tcp-client-5a518e0 length mismatch 144 579d7a074f83539e3def7676ce70c9713f1b6e1ac6a4cfd765387b14ce573e37
+upgrade 0x5a518e0 0x5a51971 120 to 145 fields 8
+Previous node115-listen-bind-5a52490 length mismatch 210 0abdbe6ee3fdeafb53badc2aba704bb0a59a6124a02ae2f934bfe67895b5be34
+upgrade 0x5a52490 0x5a52518 117 to 136 fields 6
+new 0x5b1f940 0x5b1f96b 37 to 43 fields 2
+new 0x5b23530 0x5b235c1 120 to 145 fields 8
+new 0x5b245b0 0x5b24638 117 to 136 fields 6
+upgrade 7 unlinked 646 linked 784 different 0
+new 99 unlinked 8082 linked 10005 different 0
+Shifted fields 530 changed bytes 544 alternatives 3240 changed bytes 11779
+Single-bit failures 10789

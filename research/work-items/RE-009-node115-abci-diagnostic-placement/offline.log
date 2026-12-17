@@ -1,0 +1,129 @@
+RE-009-node115-abci-diagnostic-placement · Issue #3923 · Linux x86-64 #115
+python3 -B research/work-items/RE-009-node115-abci-diagnostic-placement/rebuild.py --rebuild --write
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-abci-diagnostic-probe v0.1.0 (research/work-items/RE-009-node115-abci-diagnostic-placement/probe)
+    Finished `release` profile [optimized] target(s) in 15.13s
+RE-009-node115-abci-diagnostic-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 18 FDEs 1480 -> 1758 raw equal, no masks
+python3 -B research/work-items/RE-009-node115-abci-diagnostic-placement/rebuild.py --rebuild
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-abci-diagnostic-probe v0.1.0 (research/work-items/RE-009-node115-abci-diagnostic-placement/probe)
+    Finished `release` profile [optimized] target(s) in 14.56s
+RE-009-node115-abci-diagnostic-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 18 FDEs 1480 -> 1758 raw equal, no masks
+cargo +1.95.0 test --offline --locked --target-dir work/abci-test --manifest-path src/node115-abci/Cargo.toml (selected lines)
+test state::diagnostic::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test state::diagnostic::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test link_warning_uses_debug_fields_and_a_literal_message ... ok
+test fields_truncate_independently_on_utf8_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+for s in diagnostic_placement closure visitor_placement batch_placement i3923_relocations; do python3 -B -m unittest -v tests/test_abci_${s}_115.py; done
+test_complete_replay (tests.test_abci_diagnostic_placement_115.DiagnosticPlacement.test_complete_replay) ... ok
+test_displacements_and_opcodes (tests.test_abci_diagnostic_placement_115.DiagnosticPlacement.test_displacements_and_opcodes) ... ok
+test_holdout (tests.test_abci_diagnostic_placement_115.DiagnosticPlacement.test_holdout) ... ok
+test_wrong_literal_length_and_display_slot (tests.test_abci_diagnostic_placement_115.DiagnosticPlacement.test_wrong_literal_length_and_display_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.930s
+
+OK
+test_manifest_sha256 (tests.test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (tests.test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.435s
+
+OK
+test_all_fdes_and_original_candidates (tests.test_abci_visitor_placement_115.VisitorPlacement.test_all_fdes_and_original_candidates) ... ok
+test_missing_extra_or_corrupt_inputs (tests.test_abci_visitor_placement_115.VisitorPlacement.test_missing_extra_or_corrupt_inputs) ... ok
+test_reject_plural_and_long_form (tests.test_abci_visitor_placement_115.VisitorPlacement.test_reject_plural_and_long_form) ... ok
+test_wrong_copy_changes_raw_match (tests.test_abci_visitor_placement_115.VisitorPlacement.test_wrong_copy_changes_raw_match) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.118s
+
+OK
+RE-009-node115-abci-visitor-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+36 complete FDEs, 757 raw before, 900 raw after, no masks
+test_complete_replay_and_prior_compiler_objects (tests.test_abci_batch_placement_115.BatchPlacement.test_complete_replay_and_prior_compiler_objects) ... ok
+test_reject_bad_extent_and_relocation_shapes (tests.test_abci_batch_placement_115.BatchPlacement.test_reject_bad_extent_and_relocation_shapes) ... ok
+test_wrong_collector_and_all_masked_field_changes_fail_raw (tests.test_abci_batch_placement_115.BatchPlacement.test_wrong_collector_and_all_masked_field_changes_fail_raw) ... ok
+test_zeroed_bodies_still_predict_all_fields (tests.test_abci_batch_placement_115.BatchPlacement.test_zeroed_bodies_still_predict_all_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.883s
+
+OK
+test_deterministic_check_and_negative_controls (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_deterministic_check_and_negative_controls) ... ok
+test_manifest_sha256 (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_manifest_sha256) ... ok
+test_staged_coverage_and_post_merge_idempotency (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.639s
+
+OK
+python3 -B research/work-items/RE-009-i3923-abci-relocations/rebuild.py --check
+CHECK PASS: RE-009-i3923-abci-relocations: upgraded=126/139 (33320 B), full_raw_equal=47 (3573 B), accepted=341/344, rejected=3, raw_gain=+1300 B (29134 -> 30434), shifts_rejected=341/341, bitflips_rejected=126/126, reversible=126/126 (replay Python 3.12.3)
+python3 -B research/work-items/RE-009-node115-abci-checkpoint-execution/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+history pair 1868 bytes each, 55 PC-relative fields each, insert / 7 + 43 steps / split verified
+ABCI windows 104 diagnostic FDEs 41 both 15
+{'anchored_bytes': 89230, 'both_aligned_bytes': 7854, 'bytes': 27109, 'extent_mismatches': 3, 'masked': 903, 'no_source_mask': 1930, 'raw_equal': 0, 'raw_equal_bytes': 23698, 'relocation_bytes': 3612, 'relocation_qualified': 101, 'unequal_target_bytes': 1545}
+restore opcode corruption rejected, masked operand corruption detected by destination readback
+ranges 130 7f6606cafc429bdd15d9368aa19b93ef1799ef11dd3ad97b5d02f1585766241d
+operands 2833 96d274aecf9f3dd08bc0ff1e087f04662573f92088087a0ed284205900d313e9
+destinations 824 ebc6f36da690b8fe81e76e5ebbedb340b2cc762435a0c81dcfbac8438b4985e4
+history 110 4e261b554bc4e0ab729d3390dd87e4deec2a7926d7a5812ec4ecc7c4b21ba533
+instructions 752 b45759850404d8d3ce926a21c3b99fecea6bfc066e5eea629f5b950a0a95745d
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

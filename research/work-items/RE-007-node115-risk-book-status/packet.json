@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-book-status",
+ "windows": [
+  {
+   "id": "node115-risk-book-status-3c0f670",
+   "function": "status",
+   "start": "0x3c0f670",
+   "role": "u8 status of slots[idx].key: 1 if in the BTreeSet<u64> at +0x210, else 0 if missing from the embedded book ids map, else 2 if the rows map has the id, else 1",
+   "attribution": "Embeds the Book of the registered 0x3c06980/0x3c09af0 at +0x58 (ids hasher +0x90, rows +0xe8 with core get_index_of 0x3ed2280); placement next to the risk book functions is the only risk attribution."
+  }
+ ]
+}

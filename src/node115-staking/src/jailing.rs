@@ -31,6 +31,10 @@ pub struct JailingTime {
 }
 
 impl JailingTime {
+    /// 1970-01-01T00:00:00 (day 719,163). #115's state deserializers store chrono's packed
+    /// `0xf6401a` for an absent time key (RE-008-node115-profile-clock-global-default).
+    pub const EPOCH: Self = Self::new(719_163, 0, 0);
+
     pub const fn new(major: i32, seconds: u32, nanos: u32) -> Self {
         Self {
             major,
@@ -39,17 +43,43 @@ impl JailingTime {
         }
     }
 
-    /// Adds whole seconds with day rollover (86,400 s/day), preserving `nanos`.
     pub fn add_seconds(self, secs: u32) -> Self {
-        const SECS_PER_DAY: u64 = 86_400;
-        let total = u64::from(self.seconds) + u64::from(secs);
-        let extra_days = (total / SECS_PER_DAY) as i32;
-        let rem_secs = (total % SECS_PER_DAY) as u32;
-        Self {
-            major: self.major.saturating_add(extra_days),
-            seconds: rem_secs,
-            nanos: self.nanos,
+        self.cooldown_deadline(u64::from(secs), 0)
+    }
+
+    // 0x3d66200, shared by profile changes and manual unjail.
+    pub(crate) fn cooldown_deadline(self, seconds: u64, remainder: u32) -> Self {
+        const BILLION: u64 = 1_000_000_000;
+        let duration = seconds
+            .saturating_mul(BILLION)
+            .saturating_add(u64::from(remainder))
+            .min(i64::MAX as u64);
+        let mut nanos = duration + u64::from(self.nanos);
+        if u64::from(self.nanos) >= BILLION {
+            // 0x162a9c9..0x162aa12 keeps the extended fraction until
+            // the extra second ends, then consumes it exactly once.
+            if nanos < 2 * BILLION {
+                return Self {
+                    nanos: nanos as u32,
+                    ..self
+                };
+            }
+            nanos -= BILLION;
         }
+        let mut end = crate::delegation::add_secs_saturating(self, nanos / BILLION);
+        if end.major > 95_745_399 {
+            // 0x3d662f8 selects the date maximum only on failed addition.
+            return Self::new(95_745_399, 86_399, 999_999_999);
+        }
+        end.nanos = (nanos % BILLION) as u32;
+        end
+    }
+}
+
+impl Default for JailingTime {
+    /// chrono's `NaiveDateTime::default()`, the value #115 deserializes for an absent time key.
+    fn default() -> Self {
+        Self::EPOCH
     }
 }
 
@@ -142,6 +172,41 @@ pub struct JailingState {
     pub jail_votes: BTreeMap<Address, BTreeMap<Address, JailingTime>>,
 }
 
+// 0x3c3ca33..0x3c3cf05. Resolve protected keys only for a live jail.
+// A failed occupied-entry check must preserve the previous timestamp.
+pub(crate) fn manual_unjail(
+    signer: Address,
+    now: JailingTime,
+    retired: bool,
+    is_exempt: impl FnOnce() -> bool,
+    jailed: &mut BTreeSet<Address>,
+    deadlines: &BTreeMap<Address, JailingTime>,
+    history: &mut BTreeMap<Address, JailingTime>,
+) -> Result<(), JailingError> {
+    if retired {
+        return Err(JailingError::Disabled);
+    }
+    if !jailed.contains(&signer) {
+        return Ok(());
+    }
+    if !is_exempt() {
+        if let Some(&until) = deadlines.get(&signer)
+            && until > now
+        {
+            return Err(JailingError::JailedUntil(until));
+        }
+        let entry = history.entry(signer);
+        if let std::collections::btree_map::Entry::Occupied(ref last) = entry
+            && last.get().add_seconds(MANUAL_UNJAIL_INTERVAL_SECS) > now
+        {
+            return Err(JailingError::ManualUnjailCooldown);
+        }
+        entry.insert_entry(now);
+    }
+    jailed.remove(&signer);
+    Ok(())
+}
+
 impl JailingState {
     pub fn new() -> Self {
         Self::default()
@@ -174,12 +239,12 @@ impl JailingState {
         if guard_blocks_exempt && self.exempt_validators.contains(&validator) {
             return false;
         }
-        self.jailed_validators.insert(validator);
-        if let Some(t) = until {
-            // 0x3c35fa5..0x3c35fc9 compares all three fields before replacing.
-            let deadline = self.jailed_until.entry(validator).or_insert(t);
-            *deadline = (*deadline).max(t);
-        }
+        record_jail(
+            &mut self.jailed_validators,
+            &mut self.jailed_until,
+            validator,
+            until,
+        );
         true
     }
 
@@ -192,40 +257,15 @@ impl JailingState {
         guard_blocks_exempt: bool,
     ) -> Result<(), JailingError> {
         match action {
-            JailingAction::ManualUnjail => {
-                // 1. Disabled validator check (`state+0x1e8`) -> status 0x99.
-                if self.disabled_validators.contains(&signer) {
-                    return Err(JailingError::Disabled);
-                }
-                // 2. Not currently jailed (`state+0x180`) -> idempotent Ok (0x1a2).
-                if !self.jailed_validators.contains(&signer) {
-                    return Ok(());
-                }
-                // 3. Exempt validator bypasses jail_until and 300s cooldown (`0x3c3cd02 -> 0x3c3cee4`).
-                if self.exempt_validators.contains(&signer) {
-                    self.jailed_validators.remove(&signer);
-                    return Ok(());
-                }
-                // 4. `jailed_until > now` -> status 0xa0 with payload Time.
-                if let Some(&until) = self.jailed_until.get(&signer)
-                    && until > now
-                {
-                    return Err(JailingError::JailedUntil(until));
-                }
-                // 5. `last_manual_unjail + 300s > now` -> status 0x9f.
-                if let Some(&last) = self.last_manual_unjail.get(&signer) {
-                    // 0x3d662f8 falls back to the maximal native timestamp.
-                    let next_allowed = last
-                        .add_seconds(MANUAL_UNJAIL_INTERVAL_SECS)
-                        .min(JailingTime::new(95_745_399, 86_399, 999_999_999));
-                    if next_allowed > now {
-                        return Err(JailingError::ManualUnjailCooldown);
-                    }
-                }
-                self.last_manual_unjail.insert(signer, now);
-                self.jailed_validators.remove(&signer);
-                Ok(())
-            }
+            JailingAction::ManualUnjail => manual_unjail(
+                signer,
+                now,
+                self.disabled_validators.contains(&signer),
+                || self.exempt_validators.contains(&signer),
+                &mut self.jailed_validators,
+                &self.jailed_until,
+                &mut self.last_manual_unjail,
+            ),
             JailingAction::SelfJail => {
                 self.jail_validator(signer, None, guard_blocks_exempt);
                 Ok(())
@@ -248,52 +288,87 @@ impl JailingState {
         weights: Option<&BTreeMap<Address, u64>>,
     ) {
         let weights = weights.unwrap_or(&self.active_validators);
-        if !self.active_validators.contains_key(&target)
-            || self.exempt_validators.contains(&target)
-            || !weights.contains_key(&signer)
+        if !self.active_validators.contains_key(&target) || self.exempt_validators.contains(&target)
         {
             return;
         }
-        // The unit-key tracker counts this signer's pending votes when
-        // starting a new target (0x4353610, 0x368ffa4). Replacements bypass it.
-        if self.jail_votes.get(&target).is_none_or(BTreeMap::is_empty)
-            && self
-                .jail_votes
-                .values()
-                .filter(|v| v.contains_key(&signer))
-                .count()
-                > 0x897
-        {
-            return;
-        }
-        let votes = self.jail_votes.entry(target).or_default();
-        let had_quorum = quorum(weights, votes);
-        votes.insert(signer, until);
-        if had_quorum || !quorum(weights, votes) {
-            return;
-        }
-        // 0x3676a30 drains this target on the first crossing. 0x3d6f520
-        // walks the submitted timestamps, skipping keys absent from weights.
-        let votes = self.jail_votes.remove(&target).unwrap();
-        let weighted: Vec<_> = votes
-            .into_iter()
-            .filter_map(|(voter, time)| weights.get(&voter).map(|&stake| (Some(time), stake)))
-            .collect();
-        if let Some(median) = weighted_median_jail_until(&weighted) {
+        if let Some(median) = submit_vote(&mut self.jail_votes, signer, target, until, weights) {
             self.jail_validator(target, Some(median), false);
         }
     }
 
-    /// Reconstructs `0x3c35fe0` (`jailing.rs:199`): prunes jail votes for
-    /// inactive targets/voters and removes expired `jailed_until` entries.
+    /// Drop expired vote targets before pruning jail and cooldown times (0x3c35fe0).
     pub fn expire_and_prune(&mut self, now: JailingTime) {
-        self.jail_votes
-            .retain(|target, _| self.active_validators.contains_key(target));
-        for votes in self.jail_votes.values_mut() {
-            votes.retain(|voter, _| self.active_validators.contains_key(voter));
-        }
-        self.jailed_until.retain(|_, until| *until > now);
+        prune_jail_votes(now, &mut self.jail_votes);
+        prune_jail_times(now, &mut self.jailed_until, &mut self.last_manual_unjail);
     }
+}
+
+// 0x3c361f5 (+0x1a8) and 0x3c36429 (+0x1c8). Only the latter stores
+// the start of an interval. Neither pass changes jail membership.
+pub(crate) fn prune_jail_times(
+    now: JailingTime,
+    deadlines: &mut BTreeMap<Address, JailingTime>,
+    history: &mut BTreeMap<Address, JailingTime>,
+) {
+    deadlines.retain(|_, until| *until > now);
+    history.retain(|_, last| last.add_seconds(MANUAL_UNJAIL_INTERVAL_SECS) > now);
+}
+
+// 0x4230410 and 0x3d3bb60 scan timestamps. A single future proposal
+// preserves the entire target, including votes whose deadlines have passed.
+pub(crate) fn prune_jail_votes(
+    now: JailingTime,
+    pending: &mut BTreeMap<Address, BTreeMap<Address, JailingTime>>,
+) {
+    pending.retain(|_, votes| votes.values().any(|&until| until > now));
+}
+
+pub(crate) fn record_jail(
+    jailed: &mut BTreeSet<Address>,
+    deadlines: &mut BTreeMap<Address, JailingTime>,
+    validator: Address,
+    until: Option<JailingTime>,
+) {
+    jailed.insert(validator);
+    if let Some(t) = until {
+        // 0x3c35fa5..0x3c35fc9 compares all three fields before replacing.
+        let deadline = deadlines.entry(validator).or_insert(t);
+        *deadline = (*deadline).max(t);
+    }
+}
+
+pub(crate) fn submit_vote(
+    pending: &mut BTreeMap<Address, BTreeMap<Address, JailingTime>>,
+    signer: Address,
+    target: Address,
+    until: JailingTime,
+    weights: &BTreeMap<Address, u64>,
+) -> Option<JailingTime> {
+    if !weights.contains_key(&signer) {
+        return None;
+    }
+    // The unit-key tracker counts this signer's pending votes when
+    // starting a new target (0x4353610, 0x368ffa4). Replacements bypass it.
+    if pending.get(&target).is_none_or(BTreeMap::is_empty)
+        && pending.values().filter(|v| v.contains_key(&signer)).count() > 0x897
+    {
+        return None;
+    }
+    let votes = pending.entry(target).or_default();
+    let had_quorum = quorum(weights, votes);
+    votes.insert(signer, until);
+    if had_quorum || !quorum(weights, votes) {
+        return None;
+    }
+    // 0x3676a30 drains this target on the first crossing. 0x3d6f520
+    // walks the submitted timestamps, skipping keys absent from weights.
+    let votes = pending.remove(&target).unwrap();
+    let weighted: Vec<_> = votes
+        .into_iter()
+        .filter_map(|(voter, time)| weights.get(&voter).map(|&stake| (Some(time), stake)))
+        .collect();
+    weighted_median_jail_until(&weighted)
 }
 
 // 0x43516d0 and 0x422e280 use checked sums and compare widened products.

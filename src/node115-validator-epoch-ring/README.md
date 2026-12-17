@@ -5,15 +5,17 @@ validator epoch ring routine in node #115, binary SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 `search` receives a physical ring slice, its head, live length, and an epoch.
-It returns the first matching logical index or the logical insertion index.
+It returns a matching logical index or the logical insertion index.
 The target evidence records the native result as `al = 0` on hit and `al = 1`
 on miss, with the logical index in `rdx`. The crate rejects malformed value
 views with host-only `Bounds` and `Order` errors; those errors are not native
 error behavior.
 
-The algorithm was independently expressed as lower-bound search over the live
-logical view. This preserves the target's externally observed search results,
-including wrapped storage. It does not reproduce the native pointer layout,
+If the live view wraps and physical slot zero matches, search returns that
+slot's logical index. Otherwise it returns the last matching index. See the
+[duplicate epoch differential](../../research/work-items/RE-008-node115-staking-closure/i3928-duplicate-epochs/README.md).
+Whether the writer permits duplicate epochs is unresolved. The model
+uses an upper bound after the pivot check. It does not reproduce the native pointer layout,
 ABI, branch sequence, or memory-access profile, and the Rust tests are not a
 binary comparison. For the target-grounded interpreter evidence, cases,
 negative controls, and known gaps, see

@@ -1,0 +1,141 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+
+$ python3 research/work-items/RE-007-node115-risk-ntl-share/verify.py --rebuild --report
+node115-risk-ntl-share-44dcf80 0x44dcf80..0x44dd1a4 status=relocation-qualified built=548 target=548
+  reloc +0x008f kind=2  addend=-4  built=00000000 target=fd41f7fb -> 0x451210 .LCPI1_0
+  reloc +0x009b kind=2  addend=-4  built=00000000 target=5131f7fb -> 0x450170 .LCPI1_1
+  reloc +0x0106 kind=2  addend=-4  built=00000000 target=7ec7f7fb -> 0x459808 .LCPI1_2
+  reloc +0x0114 kind=2  addend=-4  built=00000000 target=c8c2f7fb -> 0x459360 .LCPI1_3
+  reloc +0x012c kind=2  addend=-4  built=00000000 target=b0c2f7fb -> 0x459360 .LCPI1_3
+  reloc +0x013d kind=2  addend=-4  built=00000000 target=8fbdf7fb -> 0x458e50 .LCPI1_4
+  reloc +0x0199 kind=2  addend=-4  built=00000000 target=0beafa01 -> 0x648bb28 .data.rel.ro..Lanon.dfd9b1e36338aeddd08a9b882022b9ec.2
+  reloc +0x019f kind=9  addend=-4  built=00000000 target=0d270002 -> 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  reloc +0x01b5 kind=2  addend=-4  built=00000000 target=17e9fa01 -> 0x648ba50 .data.rel.ro..Lanon.dfd9b1e36338aeddd08a9b882022b9ec.6
+  reloc +0x01c8 kind=9  addend=-4  built=00000000 target=5c7d0002 -> 0x64e4ea8 _RNvCsgwArm26uU3l_12ntl_share_l114quantity_alert
+  reloc +0x01ee kind=2  addend=-4  built=00000000 target=dee8fa01 -> 0x648ba50 .data.rel.ro..Lanon.dfd9b1e36338aeddd08a9b882022b9ec.6
+  reloc +0x0201 kind=9  addend=-4  built=00000000 target=237d0002 -> 0x64e4ea8 _RNvCsgwArm26uU3l_12ntl_share_l114quantity_alert
+  reloc +0x0217 kind=2  addend=-4  built=00000000 target=85e8fa01 -> 0x648ba20 .data.rel.ro..Lanon.dfd9b1e36338aeddd08a9b882022b9ec.1
+  reloc +0x0220 kind=9  addend=-4  built=00000000 target=7c240002 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=548 raw_equal=496 relocation_field=56 non_relocation_differences=[]
+RE-007-node115-risk-ntl-share: 1/1 complete FDEs relocation-qualified (0 raw-equal), 548 target bytes, 496 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 14 negative controls rejected, rebuild identical
+[exit 0]
+
+$ python3 -m pytest -q tests/test_risk_ntl_share_115.py -k not manifest
+....                                                                     [100%]
+4 passed, 1 deselected in 3.36s
+[exit 0]
+
+$ cat q.rs   (negative probe: literal symmetric bounds)
+#[no_mangle]
+pub fn conv(v: f64) -> i64 {
+    let min = i64::MIN as f64;
+    let max = i64::MAX as f64;
+    let c = if !v.is_finite() { 0.0 } else if v < min || v > max { v.clamp(min, max) } else { v };
+    c as i64
+}
+$ rustc +1.95.0 --crate-type=lib -C opt-level=3 --emit=asm -C llvm-args=-x86-asm-syntax=intel q.rs -o q.s; conv body
+conv:
+	movq	rcx, xmm0
+	movabs	rax, 9223372036854775807
+	and	rcx, rax
+	xorpd	xmm1, xmm1
+	movabs	rdx, 9218868437227405311
+	cmp	rcx, rdx
+	jg	.LBB0_3
+	movdqa	xmm1, xmmword ptr [rip + .LCPI0_0]
+	pand	xmm1, xmm0
+	ucomisd	xmm1, qword ptr [rip + .LCPI0_1]
+	jbe	.LBB0_2
+	movsd	xmm2, qword ptr [rip + .LCPI0_2]
+	maxsd	xmm2, xmm0
+	movsd	xmm1, qword ptr [rip + .LCPI0_1]
+	minsd	xmm1, xmm2
+	jmp	.LBB0_3
+	movdqa	xmm1, xmm0
+	cvttsd2si	rcx, xmm1
+	ucomisd	xmm1, qword ptr [rip + .LCPI0_3]
+	cmova	rcx, rax
+	xor	eax, eax
+	ucomisd	xmm1, xmm1
+	cmovnp	rax, rcx
+	ret
+
+$ cat q2.rs   (bounds as helper parameters, as committed in qtys/src/lib.rs)
+pub fn clamp_finite(v: f64, min: f64, max: f64) -> f64 {
+    if !v.is_finite() { 0.0 } else if v < min || v > max { v.clamp(min, max) } else { v }
+}
+#[no_mangle]
+pub fn conv(v: f64) -> i64 {
+    clamp_finite(v, i64::MIN as f64, i64::MAX as f64) as i64
+}
+$ rustc +1.95.0 --crate-type=lib -C opt-level=3 --emit=asm -C llvm-args=-x86-asm-syntax=intel q2.rs -o q2.s; conv body
+conv:
+	movq	rcx, xmm0
+	movabs	rax, 9223372036854775807
+	and	rcx, rax
+	xorpd	xmm1, xmm1
+	movabs	rdx, 9218868437227405311
+	cmp	rcx, rdx
+	jg	.LBB1_5
+	movsd	xmm2, qword ptr [rip + .LCPI1_0]
+	ucomisd	xmm2, xmm0
+	ja	.LBB1_4
+	ucomisd	xmm0, qword ptr [rip + .LCPI1_1]
+	ja	.LBB1_4
+	movapd	xmm1, xmm0
+	jmp	.LBB1_5
+	maxsd	xmm2, xmm0
+	movsd	xmm1, qword ptr [rip + .LCPI1_1]
+	minsd	xmm1, xmm2
+	cvttsd2si	rcx, xmm1
+	ucomisd	xmm1, qword ptr [rip + .LCPI1_2]
+	cmova	rcx, rax
+	xor	eax, eax
+	ucomisd	xmm1, xmm1
+	cmovnp	rax, rcx
+	ret
+
+$ cat q3.rs   (negative probe: next_down upper bound; target compares and clamps against 0x43e0000000000000)
+#[no_mangle]
+pub fn conv(v: f64) -> i64 {
+    let min = i64::MIN as f64;
+    let max = (i64::MAX as f64).next_down();
+    let c = if !v.is_finite() { 0.0 } else if v < min || v > max { v.clamp(min, max) } else { v };
+    c as i64
+}
+$ rustc +1.95.0 --crate-type=lib -C opt-level=3 --emit=asm -C llvm-args=-x86-asm-syntax=intel q3.rs -o q3.s; constant pool and conv body
+.LCPI0_0:
+	.quad	0xc3e0000000000000
+.LCPI0_1:
+	.quad	0x43dfffffffffffff
+conv:
+	movq	rcx, xmm0
+	movabs	rax, 9223372036854775807
+	and	rcx, rax
+	xorpd	xmm1, xmm1
+	movabs	rdx, 9218868437227405311
+	cmp	rcx, rdx
+	jg	.LBB0_4
+	movsd	xmm2, qword ptr [rip + .LCPI0_0]
+	ucomisd	xmm2, xmm0
+	ja	.LBB0_5
+	ucomisd	xmm0, qword ptr [rip + .LCPI0_1]
+	ja	.LBB0_5
+	movapd	xmm1, xmm0
+	jmp	.LBB0_4
+	maxsd	xmm2, xmm0
+	movsd	xmm1, qword ptr [rip + .LCPI0_1]
+	minsd	xmm1, xmm2
+	cvttsd2si	rcx, xmm1
+	ucomisd	xmm1, qword ptr [rip + .LCPI0_1]
+	cmova	rcx, rax
+	xor	eax, eax
+	ucomisd	xmm1, xmm1
+	cmovnp	rax, rcx
+	ret

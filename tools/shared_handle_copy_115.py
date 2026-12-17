@@ -30,6 +30,15 @@ count is a dword, so integer inputs are read at that native width.
 """
 
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # Pointer qwords (the selector at holder +0x10 and the copied
+    # pair's control pointer) read an exact-int spelling wrapping
+    # to 0 as the same null as None; opaque tokens stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
 
 
 def _word(value, mask, name):
@@ -59,7 +68,9 @@ class Holder:
     """Two handle slots plus an optional selector.
 
     A handle is a (pointer, control) pair; pointer is an opaque
-    token, control is a ControlBlock or None.
+    token, control is a ControlBlock or a null qword (None, or an
+    exact int wrapping to 0). The selector is a Selector or the
+    same null qword.
     """
 
     def __init__(self, slot_a, selector, slot_b):
@@ -73,17 +84,19 @@ def copy_active_handle(holder, global_byte=0):
 
     Returns (pointer, control, add_form) where add_form is "lock"
     when the global byte is 0, "plain" when it is non-zero, and
-    None when no count was incremented (copied control is None).
-    The caller's destination pair is replaced by the returned pair;
-    the old destination pair is not released.
+    None when no count was incremented (copied control is a null
+    qword, returned as None). The caller's destination pair is
+    replaced by the returned pair; the old destination pair is
+    not released.
     """
     selector = holder.selector
-    if selector is None or _word(selector.flag, 0xFF, "flag") == 0:
+    if _is_null_qword(selector) \
+            or _word(selector.flag, 0xFF, "flag") == 0:
         pointer, control = holder.slot_a
     else:
         pointer, control = holder.slot_b
-    if control is None:
-        return pointer, control, None
+    if _is_null_qword(control):
+        return pointer, None, None
     # Both arms reach 0x5d50426 only after testing the copied control.
     global_byte = _word(global_byte, 0xFF, "global_byte")
     control.count = (_word(control.count, MASK32, "count") + 1) & MASK32

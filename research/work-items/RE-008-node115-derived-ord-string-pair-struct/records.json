@@ -1,0 +1,73 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--edition",
+    "2021",
+    "--crate-type",
+    "lib",
+    "--emit",
+    "obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=1"
+  ],
+  "harness_sha256": {
+    "harness/ord.rs": "3b67eb1f8084aedfb5704c3da7bd9a7e627329bfd7d85b4e4c61e8a4545d47c7"
+  },
+  "records": [
+    {
+      "name": "derived Ord::cmp for {String, u8, String, u32, fieldless enum} (5828f80)",
+      "start": 92442496,
+      "end": 92442675,
+      "source_symbol": "cmp_s",
+      "source_offset": 0,
+      "source_body_sha256": "934e18600a1ff49d139b6e884785aca09c2d285b35f7692215e45147ade2d2e2",
+      "target_body_sha256": "546a0120938283230e86035d741143aa3d24256c3a1f7e1d255a9c124901f87e",
+      "prediction_sha256": "546a0120938283230e86035d741143aa3d24256c3a1f7e1d255a9c124901f87e",
+      "tail_callers": [
+        "0x57d5bc9"
+      ],
+      "destinations": [
+        "+0x27 memcmp: GOT 64dfb50 GLOB_DAT memcmp",
+        "+0x76 memcmp: GOT 64dfb50 GLOB_DAT memcmp"
+      ],
+      "comparison": {
+        "bytes": 179,
+        "raw_equal_bytes": 173,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 171,
+        "equal_non_relocation_bytes": 171,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          39,
+          40,
+          41,
+          118,
+          119,
+          120
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 39,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+FAIL: test_crate_sources_reproduce_the_cgu (tests.test_constants_crate_identity_115.ConstantsCrateIdentity115.test_crate_sources_reproduce_the_cgu)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_constants_crate_identity_115.py", line 34, in test_crate_sources_reproduce_the_cgu
+    s = self.v.check_committed()
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-015-node115-constants-crate-identity/verify.py", line 99, in check_committed
+    assert rec["sources"] == source_digests(), "src/global-constants changed: rerun --rebuild --write"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: src/global-constants changed: rerun --rebuild --write
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.013s
+
+FAILED (failures=1)

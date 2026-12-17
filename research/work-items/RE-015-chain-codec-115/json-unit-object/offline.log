@@ -1,0 +1,650 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+f6029739175e93de8c9e3b57925f7d6097872e9efb9044dd85170ce540e6cf2f  src/node115-chain-name-codec/src/lib.rs
+a531f59d9eef568a900dea9c6dbb71e860b95eef2caaffb37ab9158028cf6790  src/node115-chain-name-codec/tests/reader.rs
+57b770c34b5497c3344cafa22beaf2f4c5e71b684e8c123e4c1d1811c35d6472  src/node115-chain-name-codec/Cargo.lock
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (src/node115-chain-name-codec/target/debug/deps/node115_chain_name_codec-f2ba1dcb54c072b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/owned.rs (src/node115-chain-name-codec/target/debug/deps/owned-0a94f9d8b843be62)
+
+running 2 tests
+test json_location_inside_the_name_is_preserved_as_text ... ok
+test tagged_visitor_owns_the_rejected_spelling ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reader.rs (src/node115-chain-name-codec/target/debug/deps/reader-9db6c7f1c067b2a1)
+
+running 7 tests
+test chain_value_stops_before_suffix_and_distinguishes_empty_input ... ok
+test depth_check_precedes_object_entry_only ... ok
+test escaped_key_reports_decoded_bytes_at_raw_position ... ok
+test map_key_cursor_distinguishes_peek_from_consumption ... ok
+test position_uses_raw_bytes_and_is_filled_only_once ... ok
+test unicode_chain_selection_and_pair_errors ... ok
+test unit_payload_commits_mismatch_but_leaves_bad_delimiter_unread ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (src/node115-chain-name-codec/target/debug/deps/target_vectors-3593ce12647bf2db)
+
+running 6 tests
+test all_target_serializer_rows_match_fixstr_bytes ... ok
+test all_target_visitor_rows_match_exact_name_rules ... ok
+test byte_layout_limit_applies_to_doubled_capacity ... ok
+test exact_names_tags_and_success_words_are_bounded ... ok
+test reserve_sites_match_serializer_traces ... ok
+test unknown_chain_preserves_spelling_and_declaration_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_chain_name_codec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+6ecba5c810d9626c37d6626ae4bed4d7342d5c294d83c883806e27aacde6317b  work/chain-key
+RE-015 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+FDE 0xcedce8 0x1e3e7c0 0x1e3e8ea 759db77056f8bf2527ac09367ecf687a217e056216393c5cc49234bb0e625340
+0x1e3e7c0 53 push rbx
+0x1e3e7c1 4883ec20 sub rsp, 0x20
+0x1e3e7c5 488b4f20 mov rcx, qword ptr [rdi + 0x20]
+0x1e3e7c9 488b4728 mov rax, qword ptr [rdi + 0x28]
+0x1e3e7cd 4839c8 cmp rax, rcx
+0x1e3e7d0 7342 jae 0x1e3e814
+0x1e3e7d2 488b5718 mov rdx, qword ptr [rdi + 0x18]
+0x1e3e7d6 4883c002 add rax, 2
+0x1e3e7da 4889ce mov rsi, rcx
+0x1e3e7dd 48f7de neg rsi
+0x1e3e7e0 49b80026000001000000 movabs r8, 0x100002600
+0x1e3e7ea 440fb64c02fe movzx r9d, byte ptr [rdx + rax - 2]
+0x1e3e7f0 4983f920 cmp r9, 0x20
+0x1e3e7f4 7737 ja 0x1e3e82d
+0x1e3e7f6 4d0fa3c8 bt r8, r9
+0x1e3e7fa 7331 jae 0x1e3e82d
+0x1e3e7fc 4c8d48ff lea r9, [rax - 1]
+0x1e3e800 4c894f28 mov qword ptr [rdi + 0x28], r9
+0x1e3e804 4c8d0c06 lea r9, [rsi + rax]
+0x1e3e808 49ffc1 inc r9
+0x1e3e80b 48ffc0 inc rax
+0x1e3e80e 4983f902 cmp r9, 2
+0x1e3e812 75d6 jne 0x1e3e7ea
+0x1e3e814 48c744240805000000 mov qword ptr [rsp + 8], 5
+0x1e3e81d 488d742408 lea rsi, [rsp + 8]
+0x1e3e822 e8f96bf3ff call 0x1d75420
+0x1e3e827 4883c420 add rsp, 0x20
+0x1e3e82b 5b pop rbx
+0x1e3e82c c3 ret -
+0x1e3e82d 4183f96e cmp r9d, 0x6e
+0x1e3e831 0f8581000000 jne 0x1e3e8b8
+0x1e3e837 4883f801 cmp rax, 1
+0x1e3e83b 0f849c000000 je 0x1e3e8dd
+0x1e3e841 488d70ff lea rsi, [rax - 1]
+0x1e3e845 48897728 mov qword ptr [rdi + 0x28], rsi
+0x1e3e849 4839ce cmp rsi, rcx
+0x1e3e84c 7346 jae 0x1e3e894
+0x1e3e84e 0fb67402ff movzx esi, byte ptr [rdx + rax - 1]
+0x1e3e853 48894728 mov qword ptr [rdi + 0x28], rax
+0x1e3e857 4080fe75 cmp sil, 0x75
+0x1e3e85b 7550 jne 0x1e3e8ad
+0x1e3e85d 4839c8 cmp rax, rcx
+0x1e3e860 7332 jae 0x1e3e894
+0x1e3e862 488d7001 lea rsi, [rax + 1]
+0x1e3e866 440fb60402 movzx r8d, byte ptr [rdx + rax]
+0x1e3e86b 48897728 mov qword ptr [rdi + 0x28], rsi
+0x1e3e86f 4180f86c cmp r8b, 0x6c
+0x1e3e873 7538 jne 0x1e3e8ad
+0x1e3e875 4839ce cmp rsi, rcx
+0x1e3e878 731a jae 0x1e3e894
+0x1e3e87a 0fb64c0201 movzx ecx, byte ptr [rdx + rax + 1]
+0x1e3e87f 4883c002 add rax, 2
+0x1e3e883 48894728 mov qword ptr [rdi + 0x28], rax
+0x1e3e887 80f96c cmp cl, 0x6c
+0x1e3e88a 7521 jne 0x1e3e8ad
+0x1e3e88c 31c0 xor eax, eax
+0x1e3e88e 4883c420 add rsp, 0x20
+0x1e3e892 5b pop rbx
+0x1e3e893 c3 ret -
+0x1e3e894 48c744240805000000 mov qword ptr [rsp + 8], 5
+0x1e3e89d 488d742408 lea rsi, [rsp + 8]
+0x1e3e8a2 e87992f3ff call 0x1d77b20
+0x1e3e8a7 4883c420 add rsp, 0x20
+0x1e3e8ab 5b pop rbx
+0x1e3e8ac c3 ret -
+0x1e3e8ad 48c744240809000000 mov qword ptr [rsp + 8], 9
+0x1e3e8b6 ebe5 jmp 0x1e3e89d
+0x1e3e8b8 488d15415b5e04 lea rdx, [rip + 0x45e5b41]
+0x1e3e8bf 488d742407 lea rsi, [rsp + 7]
+0x1e3e8c4 4889fb mov rbx, rdi
+0x1e3e8c7 e80487f3ff call 0x1d76fd0
+0x1e3e8cc 4889c7 mov rdi, rax
+0x1e3e8cf 4889de mov rsi, rbx
+0x1e3e8d2 e8b99aeb00 call 0x2cf8390
+0x1e3e8d7 4883c420 add rsp, 0x20
+0x1e3e8db 5b pop rbx
+0x1e3e8dc c3 ret -
+0x1e3e8dd 488d3d04415e04 lea rdi, [rip + 0x45e4104]
+0x1e3e8e4 ff15360c6a04 call qword ptr [rip + 0x46a0c36]
+FDE 0x10aecdc 0x1d77b20 0x1d77b67 4abc0f8565ea24bc09e78ff81e31fd540a7442e0566843ae90d55bff39199b8c
+0x1d77b20 4156 push r14
+0x1d77b22 53 push rbx
+0x1d77b23 50 push rax
+0x1d77b24 4889f3 mov rbx, rsi
+0x1d77b27 488b5728 mov rdx, qword ptr [rdi + 0x28]
+0x1d77b2b 488b4718 mov rax, qword ptr [rdi + 0x18]
+0x1d77b2f 488b7720 mov rsi, qword ptr [rdi + 0x20]
+0x1d77b33 4889c7 mov rdi, rax
+0x1d77b36 e8e5eded03 call 0x5c56920
+0x1d77b3b 4889df mov rdi, rbx
+0x1d77b3e 4889c6 mov rsi, rax
+0x1d77b41 4883c408 add rsp, 8
+0x1d77b45 5b pop rbx
+0x1d77b46 415e pop r14
+0x1d77b48 ff25ba8f7604 jmp qword ptr [rip + 0x4768fba]
+0x1d77b4e 4989c6 mov r14, rax
+0x1d77b51 4889df mov rdi, rbx
+0x1d77b54 e827700300 call 0x1daeb80
+0x1d77b59 4c89f7 mov rdi, r14
+0x1d77b5c e8ef8e6704 call 0x63f0a50
+0x1d77b61 ff1559797604 call qword ptr [rip + 0x4767959]
+FDE 0x1126b48 0x2674e40 0x26750ec ef4129aafbf559e1afc2d4016dd1d4d707ba3fed6d333987fd210b94096274a6
+0x2674e40 55 push rbp
+0x2674e41 4157 push r15
+0x2674e43 4156 push r14
+0x2674e45 4155 push r13
+0x2674e47 4154 push r12
+0x2674e49 53 push rbx
+0x2674e4a 4883ec18 sub rsp, 0x18
+0x2674e4e 4889fb mov rbx, rdi
+0x2674e51 488b4e20 mov rcx, qword ptr [rsi + 0x20]
+0x2674e55 488b4628 mov rax, qword ptr [rsi + 0x28]
+0x2674e59 4839c8 cmp rax, rcx
+0x2674e5c 7339 jae 0x2674e97
+0x2674e5e 488b5618 mov rdx, qword ptr [rsi + 0x18]
+0x2674e62 48ffc0 inc rax
+0x2674e65 48f7d9 neg rcx
+0x2674e68 49bf0026000001000000 movabs r15, 0x100002600
+0x2674e72 0fb67c02ff movzx edi, byte ptr [rdx + rax - 1]
+0x2674e77 4883ff22 cmp rdi, 0x22
+0x2674e7b 7764 ja 0x2674ee1
+0x2674e7d 490fa3ff bt r15, rdi
+0x2674e81 7333 jae 0x2674eb6
+0x2674e83 48894628 mov qword ptr [rsi + 0x28], rax
+0x2674e87 488d3c01 lea rdi, [rcx + rax]
+0x2674e8b 48ffc7 inc rdi
+0x2674e8e 48ffc0 inc rax
+0x2674e91 4883ff01 cmp rdi, 1
+0x2674e95 75db jne 0x2674e72
+0x2674e97 48c7042405000000 mov qword ptr [rsp], 5
+0x2674e9f 4889e0 mov rax, rsp
+0x2674ea2 4889f7 mov rdi, rsi
+0x2674ea5 4889c6 mov rsi, rax
+0x2674ea8 e8730570ff call 0x1d75420
+0x2674ead 48894308 mov qword ptr [rbx + 8], rax
+0x2674eb1 e934010000 jmp 0x2674fea
+0x2674eb6 4883ff22 cmp rdi, 0x22
+0x2674eba 7525 jne 0x2674ee1
+0x2674ebc 4889e7 mov rdi, rsp
+0x2674ebf e82cd27aff call 0x1e220f0
+0x2674ec4 0fb60424 movzx eax, byte ptr [rsp]
+0x2674ec8 488d0da1daf7fd lea rcx, [rip - 0x208255f]
+0x2674ecf 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x2674ed3 4801c8 add rax, rcx
+0x2674ed6 ffe0 jmp rax
+0x2674ed8 c6430100 mov byte ptr [rbx + 1], 0
+0x2674edc e972010000 jmp 0x2675053
+0x2674ee1 83ff7b cmp edi, 0x7b
+0x2674ee4 0f8597010000 jne 0x2675081
+0x2674eea 807e4800 cmp byte ptr [rsi + 0x48], 0
+0x2674eee 7517 jne 0x2674f07
+0x2674ef0 0fb64e49 movzx ecx, byte ptr [rsi + 0x49]
+0x2674ef4 84c9 test cl, cl
+0x2674ef6 0f84b6010000 je 0x26750b2
+0x2674efc fec9 dec cl
+0x2674efe 884e49 mov byte ptr [rsi + 0x49], cl
+0x2674f01 0f8487010000 je 0x267508e
+0x2674f07 4885c0 test rax, rax
+0x2674f0a 0f8495010000 je 0x26750a5
+0x2674f10 48894628 mov qword ptr [rsi + 0x28], rax
+0x2674f14 4889e7 mov rdi, rsp
+0x2674f17 4989f4 mov r12, rsi
+0x2674f1a e8718a77ff call 0x1ded990
+0x2674f1f 0fb60424 movzx eax, byte ptr [rsp]
+0x2674f23 4c8b742408 mov r14, qword ptr [rsp + 8]
+0x2674f28 40b501 mov bpl, 1
+0x2674f2b 488d0d52daf7fd lea rcx, [rip - 0x20825ae]
+0x2674f32 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x2674f36 4801c8 add rax, rcx
+0x2674f39 ffe0 jmp rax
+0x2674f3b 4c89f7 mov rdi, r14
+0x2674f3e e87d987cff call 0x1e3e7c0
+0x2674f43 4885c0 test rax, rax
+0x2674f46 0f8429010000 je 0x2675075
+0x2674f4c 4989c6 mov r14, rax
+0x2674f4f 40b501 mov bpl, 1
+0x2674f52 eb6d jmp 0x2674fc1
+0x2674f54 488b442408 mov rax, qword ptr [rsp + 8]
+0x2674f59 48894308 mov qword ptr [rbx + 8], rax
+0x2674f5d b001 mov al, 1
+0x2674f5f 8803 mov byte ptr [rbx], al
+0x2674f61 e9f1000000 jmp 0x2675057
+0x2674f66 c6430102 mov byte ptr [rbx + 1], 2
+0x2674f6a e9e4000000 jmp 0x2675053
+0x2674f6f c6430103 mov byte ptr [rbx + 1], 3
+0x2674f73 e9db000000 jmp 0x2675053
+0x2674f78 c6430101 mov byte ptr [rbx + 1], 1
+0x2674f7c e9d2000000 jmp 0x2675053
+0x2674f81 4c89f7 mov rdi, r14
+0x2674f84 e837987cff call 0x1e3e7c0
+0x2674f89 4885c0 test rax, rax
+0x2674f8c 7530 jne 0x2674fbe
+0x2674f8e 41b501 mov r13b, 1
+0x2674f91 b003 mov al, 3
+0x2674f93 31ed xor ebp, ebp
+0x2674f95 eb2d jmp 0x2674fc4
+0x2674f97 4c89f7 mov rdi, r14
+0x2674f9a e821987cff call 0x1e3e7c0
+0x2674f9f 4885c0 test rax, rax
+0x2674fa2 751a jne 0x2674fbe
+0x2674fa4 b001 mov al, 1
+0x2674fa6 31ed xor ebp, ebp
+0x2674fa8 41b501 mov r13b, 1
+0x2674fab eb17 jmp 0x2674fc4
+0x2674fad 4c89f7 mov rdi, r14
+0x2674fb0 e80b987cff call 0x1e3e7c0
+0x2674fb5 4885c0 test rax, rax
+0x2674fb8 0f84ab000000 je 0x2675069
+0x2674fbe 4989c6 mov r14, rax
+0x2674fc1 4531ed xor r13d, r13d
+0x2674fc4 4c89e7 mov rdi, r12
+0x2674fc7 41807c244800 cmp byte ptr [r12 + 0x48], 0
+0x2674fcd 7512 jne 0x2674fe1
+0x2674fcf 0fb64f49 movzx ecx, byte ptr [rdi + 0x49]
+0x2674fd3 80f9ff cmp cl, 0xff
+0x2674fd6 0f84e3000000 je 0x26750bf
+0x2674fdc fec1 inc cl
+0x2674fde 884f49 mov byte ptr [rdi + 0x49], cl
+0x2674fe1 4084ed test bpl, bpl
+0x2674fe4 7409 je 0x2674fef
+0x2674fe6 4c897308 mov qword ptr [rbx + 8], r14
+0x2674fea c60301 mov byte ptr [rbx], 1
+0x2674fed eb68 jmp 0x2675057
+0x2674fef 488b5720 mov rdx, qword ptr [rdi + 0x20]
+0x2674ff3 488b4f28 mov rcx, qword ptr [rdi + 0x28]
+0x2674ff7 4839d1 cmp rcx, rdx
+0x2674ffa 7330 jae 0x267502c
+0x2674ffc 488b7718 mov rsi, qword ptr [rdi + 0x18]
+0x2675000 48ffc1 inc rcx
+0x2675003 48f7da neg rdx
+0x2675006 440fb6440eff movzx r8d, byte ptr [rsi + rcx - 1]
+0x267500c 4983f820 cmp r8, 0x20
+0x2675010 772f ja 0x2675041
+0x2675012 4d0fa3c7 bt r15, r8
+0x2675016 7329 jae 0x2675041
+0x2675018 48894f28 mov qword ptr [rdi + 0x28], rcx
+0x267501c 4c8d040a lea r8, [rdx + rcx]
+0x2675020 49ffc0 inc r8
+0x2675023 48ffc1 inc rcx
+0x2675026 4983f801 cmp r8, 1
+0x267502a 75da jne 0x2675006
+0x267502c 48c7042403000000 mov qword ptr [rsp], 3
+0x2675034 4889e6 mov rsi, rsp
+0x2675037 e8e42a70ff call 0x1d77b20
+0x267503c e918ffffff jmp 0x2674f59
+0x2675041 4183f87d cmp r8d, 0x7d
+0x2675045 7554 jne 0x267509b
+0x2675047 4885c9 test rcx, rcx
+0x267504a 7459 je 0x26750a5
+0x267504c 48894f28 mov qword ptr [rdi + 0x28], rcx
+0x2675050 884301 mov byte ptr [rbx + 1], al
+0x2675053 31c0 xor eax, eax
+0x2675055 8803 mov byte ptr [rbx], al
+0x2675057 4889d8 mov rax, rbx
+0x267505a 4883c418 add rsp, 0x18
+0x267505e 5b pop rbx
+0x267505f 415c pop r12
+0x2675061 415d pop r13
+0x2675063 415e pop r14
+0x2675065 415f pop r15
+0x2675067 5d pop rbp
+0x2675068 c3 ret -
+0x2675069 41b501 mov r13b, 1
+0x267506c b002 mov al, 2
+0x267506e 31ed xor ebp, ebp
+0x2675070 e94fffffff jmp 0x2674fc4
+0x2675075 41b501 mov r13b, 1
+0x2675078 31c0 xor eax, eax
+0x267507a 31ed xor ebp, ebp
+0x267507c e943ffffff jmp 0x2674fc4
+0x2675081 48c704240a000000 mov qword ptr [rsp], 0xa
+0x2675089 e911feffff jmp 0x2674e9f
+0x267508e 48c7042418000000 mov qword ptr [rsp], 0x18
+0x2675096 e904feffff jmp 0x2674e9f
+0x267509b 48c704240a000000 mov qword ptr [rsp], 0xa
+0x26750a3 eb8f jmp 0x2675034
+0x26750a5 488d3db426dc03 lea rdi, [rip + 0x3dc26b4]
+0x26750ac ff156ea4e603 call qword ptr [rip + 0x3e6a46e]
+0x26750b2 488d3d0729dc03 lea rdi, [rip + 0x3dc2907]
+0x26750b9 ff1589a7e603 call qword ptr [rip + 0x3e6a789]
+0x26750bf 488d3dfa28dc03 lea rdi, [rip + 0x3dc28fa]
+0x26750c6 ff1554a4e603 call qword ptr [rip + 0x3e6a454]
+0x26750cc 0f0b ud2 -
+0x26750ce 4889c3 mov rbx, rax
+0x26750d1 4584ed test r13b, r13b
+0x26750d4 7508 jne 0x26750de
+0x26750d6 4c89f7 mov rdi, r14
+0x26750d9 e802980300 call 0x26ae8e0
+0x26750de 4889df mov rdi, rbx
+0x26750e1 e86ab9d703 call 0x63f0a50
+0x26750e6 ff15d4a3e603 call qword ptr [rip + 0x3e6a3d4]
+table 0x5f2984 b72508021326080229260802fd2508023d260802 ['0x2674f3b', '0x2674f97', '0x2674fad', '0x2674f81', '0x2674fc1']
+dispatch [0, 1, 2, 3] 4294977024 125 3 10 24
+unit unvisited ['0x1e3e827', '0x1e3e82b', '0x1e3e82c', '0x1e3e8a7', '0x1e3e8ab', '0x1e3e8ac', '0x1e3e8b8', '0x1e3e8bf', '0x1e3e8c4', '0x1e3e8c7', '0x1e3e8cc', '0x1e3e8cf', '0x1e3e8d2', '0x1e3e8d7', '0x1e3e8db', '0x1e3e8dc', '0x1e3e8dd', '0x1e3e8e4']
+FDE 0xe78e3c 0x3fd2750 0x3fd287a 95b35480bf5b1cb13d00bc91700e91631c9b59f0941a46261eabf9df4520513e
+0x3fd2750 53 push rbx
+0x3fd2751 4883ec20 sub rsp, 0x20
+0x3fd2755 488b4f20 mov rcx, qword ptr [rdi + 0x20]
+0x3fd2759 488b4728 mov rax, qword ptr [rdi + 0x28]
+0x3fd275d 4839c8 cmp rax, rcx
+0x3fd2760 7342 jae 0x3fd27a4
+0x3fd2762 488b5718 mov rdx, qword ptr [rdi + 0x18]
+0x3fd2766 4883c002 add rax, 2
+0x3fd276a 4889ce mov rsi, rcx
+0x3fd276d 48f7de neg rsi
+0x3fd2770 49b80026000001000000 movabs r8, 0x100002600
+0x3fd277a 440fb64c02fe movzx r9d, byte ptr [rdx + rax - 2]
+0x3fd2780 4983f920 cmp r9, 0x20
+0x3fd2784 7737 ja 0x3fd27bd
+0x3fd2786 4d0fa3c8 bt r8, r9
+0x3fd278a 7331 jae 0x3fd27bd
+0x3fd278c 4c8d48ff lea r9, [rax - 1]
+0x3fd2790 4c894f28 mov qword ptr [rdi + 0x28], r9
+0x3fd2794 4c8d0c06 lea r9, [rsi + rax]
+0x3fd2798 49ffc1 inc r9
+0x3fd279b 48ffc0 inc rax
+0x3fd279e 4983f902 cmp r9, 2
+0x3fd27a2 75d6 jne 0x3fd277a
+0x3fd27a4 48c744240805000000 mov qword ptr [rsp + 8], 5
+0x3fd27ad 488d742408 lea rsi, [rsp + 8]
+0x3fd27b2 e8d9f2f1ff call 0x3ef1a90
+0x3fd27b7 4883c420 add rsp, 0x20
+0x3fd27bb 5b pop rbx
+0x3fd27bc c3 ret -
+0x3fd27bd 4183f96e cmp r9d, 0x6e
+0x3fd27c1 0f8581000000 jne 0x3fd2848
+0x3fd27c7 4883f801 cmp rax, 1
+0x3fd27cb 0f849c000000 je 0x3fd286d
+0x3fd27d1 488d70ff lea rsi, [rax - 1]
+0x3fd27d5 48897728 mov qword ptr [rdi + 0x28], rsi
+0x3fd27d9 4839ce cmp rsi, rcx
+0x3fd27dc 7346 jae 0x3fd2824
+0x3fd27de 0fb67402ff movzx esi, byte ptr [rdx + rax - 1]
+0x3fd27e3 48894728 mov qword ptr [rdi + 0x28], rax
+0x3fd27e7 4080fe75 cmp sil, 0x75
+0x3fd27eb 7550 jne 0x3fd283d
+0x3fd27ed 4839c8 cmp rax, rcx
+0x3fd27f0 7332 jae 0x3fd2824
+0x3fd27f2 488d7001 lea rsi, [rax + 1]
+0x3fd27f6 440fb60402 movzx r8d, byte ptr [rdx + rax]
+0x3fd27fb 48897728 mov qword ptr [rdi + 0x28], rsi
+0x3fd27ff 4180f86c cmp r8b, 0x6c
+0x3fd2803 7538 jne 0x3fd283d
+0x3fd2805 4839ce cmp rsi, rcx
+0x3fd2808 731a jae 0x3fd2824
+0x3fd280a 0fb64c0201 movzx ecx, byte ptr [rdx + rax + 1]
+0x3fd280f 4883c002 add rax, 2
+0x3fd2813 48894728 mov qword ptr [rdi + 0x28], rax
+0x3fd2817 80f96c cmp cl, 0x6c
+0x3fd281a 7521 jne 0x3fd283d
+0x3fd281c 31c0 xor eax, eax
+0x3fd281e 4883c420 add rsp, 0x20
+0x3fd2822 5b pop rbx
+0x3fd2823 c3 ret -
+0x3fd2824 48c744240805000000 mov qword ptr [rsp + 8], 5
+0x3fd282d 488d742408 lea rsi, [rsp + 8]
+0x3fd2832 e8190cf2ff call 0x3ef3450
+0x3fd2837 4883c420 add rsp, 0x20
+0x3fd283b 5b pop rbx
+0x3fd283c c3 ret -
+0x3fd283d 48c744240809000000 mov qword ptr [rsp + 8], 9
+0x3fd2846 ebe5 jmp 0x3fd282d
+0x3fd2848 488d1521cd4a02 lea rdx, [rip + 0x24acd21]
+0x3fd284f 488d742407 lea rsi, [rsp + 7]
+0x3fd2854 4889fb mov rbx, rdi
+0x3fd2857 e85402f2ff call 0x3ef2ab0
+0x3fd285c 4889c7 mov rdi, rax
+0x3fd285f 4889de mov rsi, rbx
+0x3fd2862 e8d9e96900 call 0x4671240
+0x3fd2867 4883c420 add rsp, 0x20
+0x3fd286b 5b pop rbx
+0x3fd286c c3 ret -
+0x3fd286d 488d3d94b44a02 lea rdi, [rip + 0x24ab494]
+0x3fd2874 ff15a6cc5002 call qword ptr [rip + 0x250cca6]
+FDE 0x12719a8 0x3ef3450 0x3ef3497 29482c9885c30c06895b5c108a7e067a7d7e5ca80e6fc8101024d9b4116ca293
+0x3ef3450 4156 push r14
+0x3ef3452 53 push rbx
+0x3ef3453 50 push rax
+0x3ef3454 4889f3 mov rbx, rsi
+0x3ef3457 488b5728 mov rdx, qword ptr [rdi + 0x28]
+0x3ef345b 488b4718 mov rax, qword ptr [rdi + 0x18]
+0x3ef345f 488b7720 mov rsi, qword ptr [rdi + 0x20]
+0x3ef3463 4889c7 mov rdi, rax
+0x3ef3466 e8b534d601 call 0x5c56920
+0x3ef346b 4889df mov rdi, rbx
+0x3ef346e 4889c6 mov rsi, rax
+0x3ef3471 4883c408 add rsp, 8
+0x3ef3475 5b pop rbx
+0x3ef3476 415e pop r14
+0x3ef3478 ff258ad65e02 jmp qword ptr [rip + 0x25ed68a]
+0x3ef347e 4989c6 mov r14, rax
+0x3ef3481 4889df mov rdi, rbx
+0x3ef3484 e8078c0400 call 0x3f3c090
+0x3ef3489 4c89f7 mov rdi, r14
+0x3ef348c e8bfd54f02 call 0x63f0a50
+0x3ef3491 ff1529c05e02 call qword ptr [rip + 0x25ec029]
+FDE 0x12b7140 0x467f590 0x467f83c 494952966716d5ca9533f63d22c50963bdfa3a757568a9ac83422af6b6da35ec
+0x467f590 55 push rbp
+0x467f591 4157 push r15
+0x467f593 4156 push r14
+0x467f595 4155 push r13
+0x467f597 4154 push r12
+0x467f599 53 push rbx
+0x467f59a 4883ec18 sub rsp, 0x18
+0x467f59e 4889fb mov rbx, rdi
+0x467f5a1 488b4e20 mov rcx, qword ptr [rsi + 0x20]
+0x467f5a5 488b4628 mov rax, qword ptr [rsi + 0x28]
+0x467f5a9 4839c8 cmp rax, rcx
+0x467f5ac 7339 jae 0x467f5e7
+0x467f5ae 488b5618 mov rdx, qword ptr [rsi + 0x18]
+0x467f5b2 48ffc0 inc rax
+0x467f5b5 48f7d9 neg rcx
+0x467f5b8 49bf0026000001000000 movabs r15, 0x100002600
+0x467f5c2 0fb67c02ff movzx edi, byte ptr [rdx + rax - 1]
+0x467f5c7 4883ff22 cmp rdi, 0x22
+0x467f5cb 7764 ja 0x467f631
+0x467f5cd 490fa3ff bt r15, rdi
+0x467f5d1 7333 jae 0x467f606
+0x467f5d3 48894628 mov qword ptr [rsi + 0x28], rax
+0x467f5d7 488d3c01 lea rdi, [rcx + rax]
+0x467f5db 48ffc7 inc rdi
+0x467f5de 48ffc0 inc rax
+0x467f5e1 4883ff01 cmp rdi, 1
+0x467f5e5 75db jne 0x467f5c2
+0x467f5e7 48c7042405000000 mov qword ptr [rsp], 5
+0x467f5ef 4889e0 mov rax, rsp
+0x467f5f2 4889f7 mov rdi, rsi
+0x467f5f5 4889c6 mov rsi, rax
+0x467f5f8 e8932487ff call 0x3ef1a90
+0x467f5fd 48894308 mov qword ptr [rbx + 8], rax
+0x467f601 e934010000 jmp 0x467f73a
+0x467f606 4883ff22 cmp rdi, 0x22
+0x467f60a 7525 jne 0x467f631
+0x467f60c 4889e7 mov rdi, rsp
+0x467f60f e8fcb893ff call 0x3fbaf10
+0x467f614 0fb60424 movzx eax, byte ptr [rsp]
+0x467f618 488d0d7d4915fc lea rcx, [rip - 0x3eab683]
+0x467f61f 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x467f623 4801c8 add rax, rcx
+0x467f626 ffe0 jmp rax
+0x467f628 c6430100 mov byte ptr [rbx + 1], 0
+0x467f62c e972010000 jmp 0x467f7a3
+0x467f631 83ff7b cmp edi, 0x7b
+0x467f634 0f8597010000 jne 0x467f7d1
+0x467f63a 807e4800 cmp byte ptr [rsi + 0x48], 0
+0x467f63e 7517 jne 0x467f657
+0x467f640 0fb64e49 movzx ecx, byte ptr [rsi + 0x49]
+0x467f644 84c9 test cl, cl
+0x467f646 0f84b6010000 je 0x467f802
+0x467f64c fec9 dec cl
+0x467f64e 884e49 mov byte ptr [rsi + 0x49], cl
+0x467f651 0f8487010000 je 0x467f7de
+0x467f657 4885c0 test rax, rax
+0x467f65a 0f8495010000 je 0x467f7f5
+0x467f660 48894628 mov qword ptr [rsi + 0x28], rax
+0x467f664 4889e7 mov rdi, rsp
+0x467f667 4989f4 mov r12, rsi
+0x467f66a e8f1c78fff call 0x3f7be60
+0x467f66f 0fb60424 movzx eax, byte ptr [rsp]
+0x467f673 4c8b742408 mov r14, qword ptr [rsp + 8]
+0x467f678 40b501 mov bpl, 1
+0x467f67b 488d0d2e4915fc lea rcx, [rip - 0x3eab6d2]
+0x467f682 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x467f686 4801c8 add rax, rcx
+0x467f689 ffe0 jmp rax
+0x467f68b 4c89f7 mov rdi, r14
+0x467f68e e8bd3095ff call 0x3fd2750
+0x467f693 4885c0 test rax, rax
+0x467f696 0f8429010000 je 0x467f7c5
+0x467f69c 4989c6 mov r14, rax
+0x467f69f 40b501 mov bpl, 1
+0x467f6a2 eb6d jmp 0x467f711
+0x467f6a4 488b442408 mov rax, qword ptr [rsp + 8]
+0x467f6a9 48894308 mov qword ptr [rbx + 8], rax
+0x467f6ad b001 mov al, 1
+0x467f6af 8803 mov byte ptr [rbx], al
+0x467f6b1 e9f1000000 jmp 0x467f7a7
+0x467f6b6 c6430102 mov byte ptr [rbx + 1], 2
+0x467f6ba e9e4000000 jmp 0x467f7a3
+0x467f6bf c6430103 mov byte ptr [rbx + 1], 3
+0x467f6c3 e9db000000 jmp 0x467f7a3
+0x467f6c8 c6430101 mov byte ptr [rbx + 1], 1
+0x467f6cc e9d2000000 jmp 0x467f7a3
+0x467f6d1 4c89f7 mov rdi, r14
+0x467f6d4 e8773095ff call 0x3fd2750
+0x467f6d9 4885c0 test rax, rax
+0x467f6dc 7530 jne 0x467f70e
+0x467f6de 41b501 mov r13b, 1
+0x467f6e1 b003 mov al, 3
+0x467f6e3 31ed xor ebp, ebp
+0x467f6e5 eb2d jmp 0x467f714
+0x467f6e7 4c89f7 mov rdi, r14
+0x467f6ea e8613095ff call 0x3fd2750
+0x467f6ef 4885c0 test rax, rax
+0x467f6f2 751a jne 0x467f70e
+0x467f6f4 b001 mov al, 1
+0x467f6f6 31ed xor ebp, ebp
+0x467f6f8 41b501 mov r13b, 1
+0x467f6fb eb17 jmp 0x467f714
+0x467f6fd 4c89f7 mov rdi, r14
+0x467f700 e84b3095ff call 0x3fd2750
+0x467f705 4885c0 test rax, rax
+0x467f708 0f84ab000000 je 0x467f7b9
+0x467f70e 4989c6 mov r14, rax
+0x467f711 4531ed xor r13d, r13d
+0x467f714 4c89e7 mov rdi, r12
+0x467f717 41807c244800 cmp byte ptr [r12 + 0x48], 0
+0x467f71d 7512 jne 0x467f731
+0x467f71f 0fb64f49 movzx ecx, byte ptr [rdi + 0x49]
+0x467f723 80f9ff cmp cl, 0xff
+0x467f726 0f84e3000000 je 0x467f80f
+0x467f72c fec1 inc cl
+0x467f72e 884f49 mov byte ptr [rdi + 0x49], cl
+0x467f731 4084ed test bpl, bpl
+0x467f734 7409 je 0x467f73f
+0x467f736 4c897308 mov qword ptr [rbx + 8], r14
+0x467f73a c60301 mov byte ptr [rbx], 1
+0x467f73d eb68 jmp 0x467f7a7
+0x467f73f 488b5720 mov rdx, qword ptr [rdi + 0x20]
+0x467f743 488b4f28 mov rcx, qword ptr [rdi + 0x28]
+0x467f747 4839d1 cmp rcx, rdx
+0x467f74a 7330 jae 0x467f77c
+0x467f74c 488b7718 mov rsi, qword ptr [rdi + 0x18]
+0x467f750 48ffc1 inc rcx
+0x467f753 48f7da neg rdx
+0x467f756 440fb6440eff movzx r8d, byte ptr [rsi + rcx - 1]
+0x467f75c 4983f820 cmp r8, 0x20
+0x467f760 772f ja 0x467f791
+0x467f762 4d0fa3c7 bt r15, r8
+0x467f766 7329 jae 0x467f791
+0x467f768 48894f28 mov qword ptr [rdi + 0x28], rcx
+0x467f76c 4c8d040a lea r8, [rdx + rcx]
+0x467f770 49ffc0 inc r8
+0x467f773 48ffc1 inc rcx
+0x467f776 4983f801 cmp r8, 1
+0x467f77a 75da jne 0x467f756
+0x467f77c 48c7042403000000 mov qword ptr [rsp], 3
+0x467f784 4889e6 mov rsi, rsp
+0x467f787 e8c43c87ff call 0x3ef3450
+0x467f78c e918ffffff jmp 0x467f6a9
+0x467f791 4183f87d cmp r8d, 0x7d
+0x467f795 7554 jne 0x467f7eb
+0x467f797 4885c9 test rcx, rcx
+0x467f79a 7459 je 0x467f7f5
+0x467f79c 48894f28 mov qword ptr [rdi + 0x28], rcx
+0x467f7a0 884301 mov byte ptr [rbx + 1], al
+0x467f7a3 31c0 xor eax, eax
+0x467f7a5 8803 mov byte ptr [rbx], al
+0x467f7a7 4889d8 mov rax, rbx
+0x467f7aa 4883c418 add rsp, 0x18
+0x467f7ae 5b pop rbx
+0x467f7af 415c pop r12
+0x467f7b1 415d pop r13
+0x467f7b3 415e pop r14
+0x467f7b5 415f pop r15
+0x467f7b7 5d pop rbp
+0x467f7b8 c3 ret -
+0x467f7b9 41b501 mov r13b, 1
+0x467f7bc b002 mov al, 2
+0x467f7be 31ed xor ebp, ebp
+0x467f7c0 e94fffffff jmp 0x467f714
+0x467f7c5 41b501 mov r13b, 1
+0x467f7c8 31c0 xor eax, eax
+0x467f7ca 31ed xor ebp, ebp
+0x467f7cc e943ffffff jmp 0x467f714
+0x467f7d1 48c704240a000000 mov qword ptr [rsp], 0xa
+0x467f7d9 e911feffff jmp 0x467f5ef
+0x467f7de 48c7042418000000 mov qword ptr [rsp], 0x18
+0x467f7e6 e904feffff jmp 0x467f5ef
+0x467f7eb 48c704240a000000 mov qword ptr [rsp], 0xa
+0x467f7f3 eb8f jmp 0x467f784
+0x467f7f5 488d3d1c40e101 lea rdi, [rip + 0x1e1401c]
+0x467f7fc ff151efde501 call qword ptr [rip + 0x1e5fd1e]
+0x467f802 488d3dff4ae101 lea rdi, [rip + 0x1e14aff]
+0x467f809 ff153900e601 call qword ptr [rip + 0x1e60039]
+0x467f80f 488d3df24ae101 lea rdi, [rip + 0x1e14af2]
+0x467f816 ff1504fde501 call qword ptr [rip + 0x1e5fd04]
+0x467f81c 0f0b ud2 -
+0x467f81e 4889c3 mov rbx, rax
+0x467f821 4584ed test r13b, r13b
+0x467f824 7508 jne 0x467f82e
+0x467f826 4c89f7 mov rdi, r14
+0x467f829 e8b2d00600 call 0x46ec8e0
+0x467f82e 4889df mov rdi, rbx
+0x467f831 e81a12d701 call 0x63f0a50
+0x467f836 ff1584fce501 call qword ptr [rip + 0x1e5fc84]
+table 0x7d3fb0 dbb6ea0337b7ea034db7ea0321b7ea0361b7ea03 ['0x467f68b', '0x467f6e7', '0x467f6fd', '0x467f6d1', '0x467f711']
+dispatch [0, 1, 2, 3] 4294977024 125 3 10 24
+unit unvisited ['0x3fd27b7', '0x3fd27bb', '0x3fd27bc', '0x3fd2837', '0x3fd283b', '0x3fd283c', '0x3fd2848', '0x3fd284f', '0x3fd2854', '0x3fd2857', '0x3fd285c', '0x3fd285f', '0x3fd2862', '0x3fd2867', '0x3fd286b', '0x3fd286c', '0x3fd286d', '0x3fd2874']
+matched 33104 [((0, 0), 44), ((1, 0), 44), ((2, 0), 44), ((3, 0), 44), ((4, 0), 12), ((4, 3), 192), ((4, 5), 160), ((4, 9), 24480), ((4, 10), 8064), ((4, 24), 20)] 78118697b5f86f11c9317bfe4ab7d915fa67202e48888cb517107747b431f252
+rejected flipped byte 4
+rejected flipped byte 6
+rejected flipped byte 8
+rejected flipped byte 10
+rejected flipped byte 12
+rejected flipped byte 14

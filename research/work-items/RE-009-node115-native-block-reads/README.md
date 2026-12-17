@@ -106,3 +106,33 @@ a=research/work-items/RE-009-node115-native-block-reads
 bash "$a/check.sh"
 (cd "$a" && sha256sum -c MANIFEST.sha256)
 ```
+
+### Checkout-path sensitivity (2026-12-17)
+
+The lock gains the vendored snap 1.1.1 and twox-hash 2.1.5 path packages
+of node115-db (offline `cargo metadata`, no registry change), so
+`--locked` builds again. check.sh compares the regenerated records.json with
+legacy symbol hashes (`17h<16 hex>E`) and `.llvm.<N>` suffixes normalized.
+The first-party crates are path dependencies outside this packet's
+workspace, so Cargo derives those hashes from the absolute checkout path.
+
+The same sources and lock also compile get_pinned differently by checkout
+path. Rust 1.95.0 with the same target directory gives two results:
+
+| Checkout | get_pinned / 0x2a0d810 | Operation offsets | ReadOptions drop call |
+| --- | --- | --- | --- |
+| `work/d6/nbr-bisect` copy, two original trees | 498 / 576 B | 35, 94, 425 | 486 |
+| `/home/user/w6`, `work/d6/alt-clone` copy | 573 / 576 B | 45, 110, 476 | 561 |
+
+In the first case, all six comparisons and the 36 rejected mutations
+reproduce. rebuilt.hex is byte-identical, and records.json differs only
+in 15 symbol hashes. In the second case, verify_reads.py stops at the
+fixed caller offset 486 (line 105). Point (143 B) and scan (1,194 B) are
+byte-identical in both. Apart from relocation fields and shifted
+displacements, the 573-byte body differs from the 576-byte #115 body only
+around the memcpy call at 0x2a0d97c (slot 0x64df508). #115
+keeps the new allocation in rbx (`mov rbx, rax` at 0x2a0d970) and copies
+it to r14 after the call (`mov r14, rbx` at 0x2a0d982). The rebuilt body
+moves it to r14 just before the call, so later displacements shift by 3.
+Both variants remain unequal to #115 and excluded. Only the three
+destructor matches are credited.

@@ -1,0 +1,25 @@
+     Running tests/checkpoint_file_inventory.rs (work/re009/target/debug/deps/checkpoint_file_inventory-33eb5721532eaa29)
+
+running 4 tests
+test options_consume_a_decimal_prefix_after_testing_the_temporary_suffix ... FAILED
+test excludes_names_outside_the_supported_syntax ... ok
+test classifies_checkpoint_filenames_and_preserves_archive_identity ... ok
+test retains_rocksdb_aliases_without_treating_them_as_unique_paths ... ok
+
+failures:
+
+---- options_consume_a_decimal_prefix_after_testing_the_temporary_suffix stdout ----
+
+thread 'options_consume_a_decimal_prefix_after_testing_the_temporary_suffix' (40040) panicked at tests/checkpoint_file_inventory.rs:55:5:
+assertion `left == right` failed
+  left: None
+ right: Some((Options, 12))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    options_consume_a_decimal_prefix_after_testing_the_temporary_suffix
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test checkpoint_file_inventory`

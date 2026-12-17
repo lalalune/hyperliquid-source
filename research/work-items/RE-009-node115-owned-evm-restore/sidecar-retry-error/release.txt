@@ -1,0 +1,24 @@
+     Running tests/restore.rs (work/w6/sidecar/target/release/deps/restore-941e8348b3d97be7)
+
+running 8 tests
+test both_directory_failures_stop_before_publication ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/restore_publication.rs (work/w6/sidecar/target/release/deps/restore_publication-e527bc451023fb29)
+
+running 5 tests
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

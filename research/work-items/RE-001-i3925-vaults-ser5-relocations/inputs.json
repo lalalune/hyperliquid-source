@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-i3925-vaults-ser5-relocations",
+  "issue": "#3925",
+  "component": "vaults",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "witnesses": {
+    "write_array_len_bands": [
+      {
+        "id": "node115-w20-rmp-serde-a-25e7670",
+        "component": "foundation",
+        "start": 39745136,
+        "end": 39745849
+      },
+      {
+        "id": "node115-w20-rmp-serde-a-3d4f6d0",
+        "component": "foundation",
+        "start": 64288464,
+        "end": 64289177
+      },
+      {
+        "id": "node115-rmp-encode-57ce100",
+        "component": "foundation",
+        "start": 92070144,
+        "end": 92070879
+      }
+    ],
+    "write_map_len_bands": [
+      {
+        "id": "node115-w20-rmp-serde-a-25e7940",
+        "component": "foundation",
+        "start": 39745856,
+        "end": 39746569
+      },
+      {
+        "id": "node115-w20-rmp-serde-a-3d50270",
+        "component": "foundation",
+        "start": 64291440,
+        "end": 64292153
+      },
+      {
+        "id": "node115-rmp-encode-57ceba0",
+        "component": "foundation",
+        "start": 92072864,
+        "end": 92073599
+      }
+    ],
+    "nv_write_str_bands": [
+      {
+        "id": "node115-w20-rmp-serde-a-25e8750",
+        "component": "foundation",
+        "start": 39749456,
+        "end": 39750640
+      },
+      {
+        "id": "node115-rmp-encode-41c6110",
+        "component": "foundation",
+        "start": 68968720,
+        "end": 68969990
+      },
+      {
+        "id": "node115-rmp-encode-57cf860",
+        "component": "foundation",
+        "start": 92076128,
+        "end": 92077329
+      }
+    ]
+  },
+  "targets": [
+    {
+      "id": "node115-fp-ser5-vaults-274c780",
+      "label": "vaults struct serialize SubAccountTrackerRmp (0x274c780)",
+      "component": "vaults",
+      "start": 41207680,
+      "end": 41207981,
+      "target_body_sha256": "c372d05d22cb650f2746201fb563cb4ee33e6d6f72b212743f3a29c5e99228ee",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "db33ffe7a320fe0b4b19b014a8248cb0adfdfdde697fb434734b735f011119c9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 5 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 52,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 162,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 188,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser5-vaults-366bfa0",
+      "label": "vaults struct serialize SubAccountTrackerRmp (0x366bfa0)",
+      "component": "vaults",
+      "start": 57065376,
+      "end": 57065677,
+      "target_body_sha256": "77809843646109cf3af44aa5af383dd8f462472169d504f7214f734ac66db5f2",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 8283,
+        "body_sha256": "db33ffe7a320fe0b4b19b014a8248cb0adfdfdde697fb434734b735f011119c9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 5 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+        "pointer": [
+          "records",
+          12,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 52,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 162,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 188,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-ser5-vaults-4d6e720",
+      "label": "vaults struct serialize SubAccountTrackerRmp (0x4d6e720)",
+      "component": "vaults",
+      "start": 81192736,
+      "end": 81193037,
+      "target_body_sha256": "44fe9f1bca8042c763a63ed2f1205d4b83e973d407e6d9f57ca804cbfd9047b5",
+      "source": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 16860,
+        "body_sha256": "db33ffe7a320fe0b4b19b014a8248cb0adfdfdde697fb434734b735f011119c9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 5 rebuild (rodata anchored)",
+      "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+      "relocations_ref": {
+        "path": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/records.json",
+        "pointer": [
+          "records",
+          25,
+          "relocations"
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 52,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 162,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 188,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

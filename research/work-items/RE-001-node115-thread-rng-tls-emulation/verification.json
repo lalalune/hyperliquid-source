@@ -1,0 +1,202 @@
+{
+  "access_location": "library/std/src/thread/local.rs:479:25",
+  "call_sites": [
+    [
+      "0x15013df",
+      "0x1501459",
+      "0x15016b5",
+      0
+    ],
+    [
+      "0x150146f",
+      "0x1501478",
+      "0x15016ba",
+      0
+    ],
+    [
+      "0x1501478",
+      "0x15016d9",
+      null,
+      0
+    ],
+    [
+      "0x15016d9",
+      "0x15016e2",
+      "0x15016ea",
+      1
+    ],
+    [
+      "0x15016e2",
+      "0x15016f0",
+      null,
+      0
+    ]
+  ],
+  "capstone": "5.0.7",
+  "cleanup_message": "0x46e9bd panic in a destructor during cleanup",
+  "controls": {
+    "access-location-plus1": {
+      "expected_to_differ": true,
+      "first": "destroyed",
+      "patches": {
+        "0x15016a1": "3b->3c"
+      },
+      "policy_rows_changed": 0,
+      "tls_rows_changed": 3
+    },
+    "cleanup-dec-to-inc": {
+      "expected_to_differ": true,
+      "first": "reseed/reseed-b-9223372036854775808-ok",
+      "patches": {
+        "0x15016d6": "08->00"
+      },
+      "policy_rows_changed": 0,
+      "tls_rows_changed": 18
+    },
+    "format-loop-int3": {
+      "expected_to_differ": false,
+      "first": null,
+      "patches": {
+        "0x15014e6": "66->cc"
+      },
+      "policy_rows_changed": 0,
+      "tls_rows_changed": 0
+    },
+    "lazy-alive-compare-2": {
+      "expected_to_differ": true,
+      "first": "destroyed",
+      "patches": {
+        "0x5bb9359": "01->02"
+      },
+      "policy_rows_changed": 0,
+      "tls_rows_changed": 3
+    },
+    "overflow-je-to-jne": {
+      "expected_to_differ": true,
+      "first": "reseed/word-c0",
+      "patches": {
+        "0x1501394": "84->85"
+      },
+      "policy_rows_changed": 127,
+      "tls_rows_changed": 134
+    },
+    "release-dec-to-inc": {
+      "expected_to_differ": true,
+      "first": "release-strong2",
+      "patches": {
+        "0x1501663": "08->00"
+      },
+      "policy_rows_changed": 0,
+      "tls_rows_changed": 2
+    },
+    "slot-offset-0x4b0": {
+      "expected_to_differ": true,
+      "first": "reseed/word-c0",
+      "patches": {
+        "0x1501389": "58->50"
+      },
+      "policy_rows_changed": 127,
+      "tls_rows_changed": 132
+    },
+    "slow-path-xor-edi": {
+      "expected_to_differ": true,
+      "first": "initial",
+      "patches": {
+        "0x150168f": "f6->ff"
+      },
+      "policy_rows_changed": 0,
+      "tls_rows_changed": 5
+    },
+    "state-compare-2": {
+      "expected_to_differ": true,
+      "first": "reseed/word-c0",
+      "patches": {
+        "0x1501376": "01->02"
+      },
+      "policy_rows_changed": 0,
+      "tls_rows_changed": 133
+    },
+    "strong-inc-to-dec": {
+      "expected_to_differ": true,
+      "first": "reseed/word-c0",
+      "patches": {
+        "0x1501392": "06->0e"
+      },
+      "policy_rows_changed": 127,
+      "tls_rows_changed": 134
+    }
+  },
+  "coordinate_system": "ELF virtual addresses",
+  "ends": {
+    "abort:cleanup-panic": 1,
+    "abort:oom": 2,
+    "resume": 17,
+    "return(0x0)": 2,
+    "return(OUT)": 2,
+    "return(fs-0x4a8)": 4,
+    "stop": 116,
+    "ud2": 1,
+    "unwound": 3
+  },
+  "executed": {
+    "drop_slow": "9/9",
+    "lazy": "45/157",
+    "pads": "17/17",
+    "prologue": "14/14",
+    "release": "12/12",
+    "slow": "8/8",
+    "ud2": "1/1",
+    "window": "23/23"
+  },
+  "fde_bodies": {
+    "0x1501360": {
+      "bytes": 912,
+      "end": "0x15016f0",
+      "instructions": 218,
+      "sha256": "0742202524bc7cc0854bc55db6ca2219d690564f21e9243698b1527c97557555"
+    },
+    "0x5bb9340": {
+      "bytes": 738,
+      "end": "0x5bb9622",
+      "instructions": 157,
+      "sha256": "228247d48f29837191f445765792b6b4511f4f61df8232766bd1dc78b36942fb"
+    },
+    "0x5bb99c0": {
+      "bytes": 29,
+      "end": "0x5bb99dd",
+      "instructions": 9,
+      "sha256": "16559296a270c4f1a24911d0a2e4ea38c65f47f96a724d22ec4d7ee7bea59f8a"
+    }
+  },
+  "fs_base_model": {
+    "fs:0": "thread pointer (self)",
+    "state": "fs-0x4a0",
+    "value": "fs-0x4a8"
+  },
+  "fs_rows": {
+    "0x150136e": "cmp byte ptr fs:[0xfffffffffffffb60], 1",
+    "0x150137d": "mov rax, qword ptr fs:[0]",
+    "0x150167e": "mov rax, qword ptr fs:[0]"
+  },
+  "limits": "Hooks stand in for the TLS access panic, destructor registration, the cleanup abort, _Unwind_Resume and the init closure 0x5bb9387..0x5bb954d. Unwinding assumes a catching frame above 0x1501360 (std's thread entry provides one). The captured node is not run.",
+  "lsda": "0x175b88",
+  "policy_rows": {
+    "equal_to_target": true,
+    "path": "src/node115-rng-buffer-selection/tests/target_emulation.tsv",
+    "rows": 127,
+    "sha256": "0e6b059d086b426873fdbf5583373cae4534e7caf5ed9a8296df8ef4c4d4a7dc"
+  },
+  "slots": {
+    "0x64df4c0": "0x1680cab",
+    "0x64e0510": "0x5ca0d20",
+    "0x64e09a0": "0x5bb99c0",
+    "0x64e09a8": "0x5c9d1c0"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "tls_rows": 148,
+  "unwind_resume": {
+    "binding": "R_X86_64_JUMP_SLOT _Unwind_Resume",
+    "got": "0x64ee178",
+    "plt": "0x63f0a50"
+  }
+}

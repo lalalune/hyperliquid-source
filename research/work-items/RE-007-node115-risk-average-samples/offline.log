@@ -1,0 +1,114 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ python3 research/work-items/RE-007-node115-risk-average-samples/verify.py --rebuild --report
+node115-risk-average-samples-447f950 0x447f950..0x447fab8 status=relocation-qualified built=360 target=360
+  reloc +0x00df kind=4  addend=-4  built=00000000 target=cd4b85ff -> 0x3cd4600 .text._RNvMs_Cs4Ng7vAU5J7t_9hl_avs_l1NtB4_5L1Map5entry
+  reloc +0x00e7 kind=4  addend=-4  built=00000000 target=7560a9ff -> 0x3f15ab0 .text._RNvMs0_Cs4Ng7vAU5J7t_9hl_avs_l1NtB5_5Entry10or_default
+  reloc +0x010f kind=4  addend=-4  built=00000000 target=2d650a00 -> 0x4525f90 .text._RNvMCs4Ng7vAU5J7t_9hl_avs_l1NtB2_7Average6update
+  reloc +0x012e kind=9  addend=-4  built=00000000 target=1efa0502 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x015c kind=9  addend=-4  built=00000000 target=f0f90502 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x0164 kind=4  addend=-4  built=00000000 target=980ff701 -> 0x63f0a50 _Unwind_Resume
+  bytes=360 raw_equal=337 relocation_field=24 non_relocation_differences=[]
+RE-007-node115-risk-average-samples: 1/1 complete FDEs relocation-qualified (0 raw-equal), 360 target bytes, 337 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 8 negative controls rejected, rebuild identical
+exit 0
+$ python3 research/work-items/RE-007-node115-risk-average-samples/unwind.py
+target FDE program (39 lines)
+  Augmentation data:     67 5c 09 ff
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 40
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 48
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 56
+  DW_CFA_advance_loc: 4
+  DW_CFA_def_cfa_offset: 128
+  DW_CFA_offset: r3 (rbx) at cfa-56
+  DW_CFA_offset: r12 (r12) at cfa-48
+  DW_CFA_offset: r13 (r13) at cfa-40
+  DW_CFA_offset: r14 (r14) at cfa-32
+  DW_CFA_offset: r15 (r15) at cfa-24
+  DW_CFA_offset: r6 (rbp) at cfa-16
+  DW_CFA_advance_loc2: 296
+  DW_CFA_def_cfa_offset: 56
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 48
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 40
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 8
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 128
+  DW_CFA_nop
+  DW_CFA_nop
+built FDE program (43 lines)
+  Augmentation data:     4f ff ff ff
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 40
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 48
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 56
+  DW_CFA_advance_loc: 4
+  DW_CFA_def_cfa_offset: 128
+  DW_CFA_offset: r3 (rbx) at cfa-56
+  DW_CFA_offset: r12 (r12) at cfa-48
+  DW_CFA_offset: r13 (r13) at cfa-40
+  DW_CFA_offset: r14 (r14) at cfa-32
+  DW_CFA_offset: r15 (r15) at cfa-24
+  DW_CFA_offset: r6 (rbp) at cfa-16
+  DW_CFA_advance_loc2: 296
+  DW_CFA_def_cfa_offset: 56
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 48
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 40
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 2
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 8
+  DW_CFA_advance_loc: 1
+  DW_CFA_def_cfa_offset: 128
+  DW_CFA_nop
+  DW_CFA_nop
+  DW_CFA_nop
+  DW_CFA_nop
+  DW_CFA_nop
+  DW_CFA_nop
+LSDA pointer bytes (target, built): [4] [4]
+trailing DW_CFA_nop padding (target, built): 2 6
+CFI programs equal outside the LSDA pointer value and trailing nop padding: True
+exit 0
+$ python3 research/work-items/RE-007-node115-risk-average-samples/experiments.py
+target 0x447f950 FDE bytes: 360
+pub stand-ins (exported, GOT calls): built 363 B
+update takes now: &Time: built 342 B
+or_default without escaping its Entry: built 367 B
+exit 0
+$ overlaps.py (repository overlap check, prints nothing when clean)
+exit 0
+$ python3 -m pytest -q tests/test_risk_average_samples_115.py
+5 passed in 13.12s
+exit 0

@@ -1,0 +1,28 @@
+$ python3 --version
+Python 3.12.3
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ git rev-parse --short HEAD
+07b5569f37
+$ python3 research/work-items/RE-008-node115-link-staking-map-in-record/verify.py
+ok: the record pointer reaches 0x54f56c0 unchanged; finalize and request cores get REC+0x40a0 and pass it to the writer 0x3ce1080, which stores record words +0x40a0..+0x40c0; the whole-state encoder serializes that offset as staking_link_tracker; 15 controls rejected by their own checks
+exit status 0
+$ python3 research/work-items/RE-008-node115-link-staking-map-in-record/verify.py   # rerun
+ok: the record pointer reaches 0x54f56c0 unchanged; finalize and request cores get REC+0x40a0 and pass it to the writer 0x3ce1080, which stores record words +0x40a0..+0x40c0; the whole-state encoder serializes that offset as staking_link_tracker; 15 controls rejected by their own checks
+exit status 0
+$ python3 -c '<print each control and the check that rejected it, from records.json>'
+digest_flip -> sha256
+dispatch_edge_loads_other_spill_0x5489e9f -> edge_args
+encoder_field_offset_0x40a8_0x54813b9 -> snapshot_field
+encoder_gets_height_word_0x4e4b8d3 -> snapshot_field
+encoder_key_length_0x13_0x5675048 -> snapshot_field
+finalize_map_from_r14_0x54f5d25 -> edge_args
+finalize_slot_relocation_retargeted -> chain_targets
+map_offset_0x40a8_0x54f5ceb -> map_offset
+mode_branch_jne_0x54f5ce5 -> mode_split
+mode_byte_0x3e_0x54f5ce1 -> mode_split
+request_map_offset_0x40a8_0x5611d32 -> map_offset
+router_call_to_other_function_0x54a3dbc -> chain_targets
+router_table_first_entry_leaves_fde -> jump_tables
+writer_store_below_value_0x3ce10cf -> writer_header_stores
+writer_store_past_value_0x3ce15a0 -> writer_header_stores

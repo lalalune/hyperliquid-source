@@ -1,0 +1,63 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "dex-registry",
+  "dependency": "rust-alloc",
+  "label": "Vec<AssetRecord>::push via append_asset_record",
+  "address": "0x3d16b20",
+  "target_size": 100,
+  "target_body_sha256": "35d4416e6b1d1ae7a3b7d05510a150ac911796a63b5151d97b2ae41f5393da22",
+  "rust_sha256": "baf5f1917b9f6f29fc380ae453db4de6f65f95c95ae14d2e94cfe7f78d3fb928",
+  "probe_sha256": "8993df68321ccbc49bf92ee68ae5bc75e7665141ad8c21970c05dd21cdd4e14e",
+  "default": {
+    "source_size": 103,
+    "source_body_sha256": "6ecbfae427a700b571b9ff7c7821d74ede5139bfc1f453b72c58703f04ebb3de",
+    "source_offset": 0,
+    "compiler_hex": "41574156534889f34989fe4c8b7f104c3b3f75094c89f7ff1500000000498b46084c89f948c1e1050f10030f104b100f114c08100f11040849ffc74d897e105b415e415fc34989c6488b334885f6740f488b7b08ba01000000ff15000000004c89f7e800000000",
+    "symbol": "_ZN5probe5asset19append_asset_record17hc4f439f66d575663E",
+    "builds_equal": true,
+    "result": "extent-mismatch"
+  },
+  "jemalloc": {
+    "source_size": 100,
+    "source_body_sha256": "0d94561d7844bba8d6c51b370be3534ef9d8e07152b5d8afb404089ed7767899",
+    "source_offset": 0,
+    "compiler_hex": "41574156534889f34989fe4c8b7f104c3b3f75094c89f7ff1500000000498b46084c89f948c1e1050f10030f104b100f114c08100f11040849ffc74d897e105b415e415fc34989c6488b334885f6740c488b7b0831d2ff15000000004c89f7e800000000",
+    "symbol": "_ZN5probe5asset19append_asset_record17hc4f439f66d575663E",
+    "builds_equal": true,
+    "relocations": [
+      {
+        "offset": 25,
+        "width": 4,
+        "kind": "GOTPCREL",
+        "addend": -4,
+        "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h767c5ceb28af76e9E",
+        "binding": "0x64e60f0",
+        "helper": "0x43bbe20"
+      },
+      {
+        "offset": 88,
+        "width": 4,
+        "kind": "GOTPCREL",
+        "addend": -4,
+        "symbol": "_rjem_sdallocx",
+        "binding": "0x64df4a0",
+        "helper": "0x635de30"
+      },
+      {
+        "offset": 96,
+        "width": 4,
+        "kind": "PLT32",
+        "addend": -4,
+        "symbol": "_Unwind_Resume",
+        "binding": "0x63f0a50",
+        "helper": "dynamic"
+      }
+    ],
+    "raw_equal_bytes": 88,
+    "result": "relocation-qualified",
+    "placed_equal_bytes": 100,
+    "placed_sha256": "35d4416e6b1d1ae7a3b7d05510a150ac911796a63b5151d97b2ae41f5393da22",
+    "detected_single_byte_mutations": 100,
+    "wrong_bindings_rejected": 3
+  }
+}

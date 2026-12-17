@@ -1,0 +1,49 @@
+ELF VA coordinates; .text file offset = VA - 0x1000; selected immediate/option/return anchors only.
+FDE [0x46ac020,0x46ac252) SHA256 6cf87d2bfceefec3733260eb8fc8d9f45358e9cf16ccdde2d816516664688dbf
+46ac021 4157 push r15
+46ac02e 4989f7 mov r15, rsi
+46ac038 450fb6661b movzx r12d, byte ptr [r14 + 0x1b]
+46ac056 48bd0000000000000080 movabs rbp, 0x8000000000000000
+46ac077 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+46ac089 e882a5b1ff call 0x41c6610
+46ac0a1 e86aa5b1ff call 0x41c6610
+46ac0b0 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+46ac0cb c60431a1 mov byte ptr [rcx + rsi], 0xa1
+46ac0df c6043161 mov byte ptr [rcx + rsi], 0x61
+46ac0ea 418b5708 mov edx, dword ptr [r15 + 8]
+46ac0ee 488d7c2408 lea rdi, [rsp + 8]
+46ac0f6 e855536aff call 0x3d51450
+46ac0fb 488b442408 mov rax, qword ptr [rsp + 8]
+46ac106 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+46ac121 c60431a1 mov byte ptr [rcx + rsi], 0xa1
+46ac135 c6043174 mov byte ptr [rcx + rsi], 0x74
+46ac140 498b17 mov rdx, qword ptr [r15]
+46ac143 488d7c2408 lea rdi, [rsp + 8]
+46ac14b e800536aff call 0x3d51450
+46ac150 488b442408 mov rax, qword ptr [rsp + 8]
+46ac18f 415f pop r15
+46ac192 c3 ret
+46ac1a9 e86217d1ff call 0x43bd910
+46ac1cd e83e17d1ff call 0x43bd910
+46ac1f4 e81717d1ff call 0x43bd910
+46ac219 e8f216d1ff call 0x43bd910
+46ac240 e8cb16d1ff call 0x43bd910
+calls +0x6a->0x41c6610, +0x82->0x41c6610, +0xd7->0x3d51450, +0x12c->0x3d51450, +0x18a->0x43bd910, +0x1ae->0x43bd910, +0x1d5->0x43bd910, +0x1fa->0x43bd910, +0x221->0x43bd910
+Caller/uint ABI anchors (instruction addresses):
+46ac02e mov r15, rsi
+46ac034 mov r14, qword ptr [rdx + 0x40]
+46ac0ea mov edx, dword ptr [r15 + 8]
+46ac0ee lea rdi, [rsp + 8]
+46ac0f3 mov rsi, r14
+46ac0fb mov rax, qword ptr [rsp + 8]
+46ac100 cmp rax, 2
+46ac140 mov rdx, qword ptr [r15]
+46ac143 lea rdi, [rsp + 8]
+46ac148 mov rsi, r14
+3d51455 mov rax, rdi
+3d51458 cmp rdx, 0x100
+3d51461 test dl, dl
+3d5148f cmp rdx, 0x10000
+3d514e7 mov rcx, rdx
+3d514ea shr rcx, 0x20
+3d51579 mov qword ptr [rax], 2

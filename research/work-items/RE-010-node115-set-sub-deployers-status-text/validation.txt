@@ -1,0 +1,94 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+str formatter (GOT 0x64df720, from 0x44dbf81)                  0x167fa70..0x167fe99  1065 B sha256 6e5c443fec1c623515213c1faa9263a6b69cec8245df984221aceffd3bd7376a
+template interpreter (GOT 0x64df6f0)                           0x1680500..0x16806c0   448 B sha256 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561
+String grow (from 0x231e0af)                                   0x231dc90..0x231dd79   233 B sha256 0f2a47db215d48ed81fac04f08e22546bfb8d33b1e80a6e642d495c292cf7966
+String reserve (from 0x2505fde)                                0x231e050..0x231e0de   142 B sha256 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484
+<String as fmt::Write>::write_str (vtable 0x6433078 +0x18)     0x2505f80..0x2505fec   108 B sha256 1d2c80e332aa11ec45f661c15285525ed98419eedc9ec15bac0e1efc4681d3d4
+action error -> message String (table 0x5f0510)                0x25f77a0..0x25f79ea   586 B sha256 455229a927825e93cb411a0d174f2257d80fd257ce15209c7b47b67aa2345051
+action-error drop (0x2c70fe0 calls it at 0x2c7111f)            0x2df6730..0x2df6918   488 B sha256 f5caac39275569e90ee083ed66d2d9a000d536d57389cd2e0c89072c73627bae
+tag 240 argument formatter, on copy +8 (called at 0x1680666)   0x44dbf70..0x44dbf87    23 B sha256 55fb20fcb76605364a2bfef9e0c87415c5a393ed1a3b2bf0968a63cc12e6b5d4
+action-error Display (table 0x7d8c1c, 418 tags)                0x46ef710..0x46f312f 14879 B sha256 b3be984f6f1e3637e42d5a3576aeb39035d0972fff150fc033230a89e076bed4
+slot 0x6433090 relocates to 0x2505f80
+slot 0x64df6f0 relocates to 0x1680500
+slot 0x64df720 relocates to 0x167fa70
+slot 0x64e28a0 relocates to 0x46ef710
+consumer 0x2c70fe0:
+  0x2c71076  call 0x2c69220
+  0x2c7107b  cmp byte ptr [rsp + 0xe0], 0xf
+  0x2c710b9  movaps xmm0, xmmword ptr [rsp + 0xf0]
+  0x2c710eb  movaps xmmword ptr [rsp + 0x50], xmm0
+  0x2c710f5  lea rsi, [rsp + 0x50]
+  0x2c710fa  xor edx, edx
+  0x2c710fc  call 0x25f77a0
+  0x2c7111a  lea rdi, [rsp + 0x50]
+  0x2c7111f  call 0x2df6730
+call path to the dispatcher:
+  0x2c6923a  mov rbx, rdi
+  0x2c69738  mov rdi, rbx
+  0x2c69744  call 0x2bda7c0
+  0x2c696bc  mov rax, rbx
+  0x2bda7da  mov rbx, rdi
+  0x2bdb128  mov rdi, rsp
+  0x2bdb134  call 0x2c1c680
+  0x2bdb1d8  movaps xmm0, xmmword ptr [rsp]
+  0x2bdb1f7  movaps xmmword ptr [rbx], xmm0
+  0x2c1c69a  mov rbx, rdi
+  0x2c1c9d8  mov rdi, rbx
+  0x2c1c9e1  call 0x29467e0
+  0x2c1c9e6  jmp 0x2c1cb83
+  0x2c1ca4b  mov word ptr [rbx + 0x10], ax
+  0x2c1ca4f  mov byte ptr [rbx], 0xf
+  0x29467fa  mov r13, rdi
+  0x294767d  call 0x2c47660
+  0x2947682  mov rax, r13
+drop 0x2df6730:
+  0x2df6737  cmp eax, 0xef
+  0x2df676c  cmp eax, 0x15f
+  0x2df6773  add eax, 0xffffff10
+  0x2df6778  cmp eax, 0x19
+  0x2df677b  ja 0x2df68cf
+  0x2df68d6  ret
+status 0xf0 (tag 240): wrapper arm 0x25f77c7, Display arm 0x46f0a02
+status 0xf3 (tag 243): wrapper arm 0x25f783a, Display arm 0x46f1eb9
+status 0x156 (tag 342): wrapper arm 0x25f783a, Display arm 0x46f0d64
+status 0x158 (tag 344): wrapper arm 0x25f783a, Display arm 0x46f1f2d
+status 0x178 (tag 376): wrapper arm 0x25f783a, Display arm 0x46f1646
+Display arm 0x46f1f2d text 0x7ddd64 (0x14 bytes): 'Invalid input length'
+items-101                0x158  101  Invalid input length                                       wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words 3/3
+items-101-grant-first    0x158  101  Invalid input length                                       wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words 3/3
+items-101-deployer-first 0x158  101  Invalid input length                                       wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words 3/3
+items-101-stranger       0xf3   11   Invalid perp deployer                                      wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+items-101-unknown-dex    0x156  11936128518282651045 Invalid perp DEX                                           wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+items-101-disabled       0x178  11   Perp DEX disabled                                          wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+name-101                 0x158  11   Invalid input length                                       wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words 3/3
+name-101-items-102       0x158  11   Invalid input length                                       wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words 3/3
+name-101-stranger        0x158  11   Invalid input length                                       wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words 3/3
+name-101-unregistered    0x158  11   Invalid input length                                       wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words 3/3
+unknown-dex              0x156  11936128518282651045 Invalid perp DEX                                           wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+prefix-name              0x156  11936128518282651045 Invalid perp DEX                                           wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+empty-name               0xf3   11   Invalid perp deployer                                      wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+user-disabled            0x178  11   Perp DEX disabled                                          wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+validator-disabled       0x178  11   Perp DEX disabled                                          wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+migrated                 0x178  11   Perp DEX disabled                                          wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+disabled-stranger        0x178  11   Perp DEX disabled                                          wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+stranger                 0xf3   11   Invalid perp deployer                                      wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+sub-deployer-caller      0xf3   11   Invalid perp deployer                                      wrapper +0x0..+0x1     drop +0x0..+0x1 free -    words -
+deployer-item            0xf0   35   Error deploying perp: cannot set deployer as sub-deployer  wrapper +0x0..+0x1,+0x10..+0x1f drop +0x0..+0x1,+0x8..+0x17 free 35   words -
+too-many                 0xf0   22   Error deploying perp: too many sub-deployers               wrapper +0x0..+0x1,+0x10..+0x1f drop +0x0..+0x1,+0x8..+0x17 free 22   words -
+duplicate                0xf0   22   Error deploying perp: duplicate sub-deployer               wrapper +0x0..+0x1,+0x10..+0x1f drop +0x0..+0x1,+0x8..+0x17 free 22   words -
+steps 232014; consumer-side bodies executed: 0x167fa70:25, 0x1680500:67, 0x231dc90:54, 0x231e050:36, 0x2505f80:35, 0x25f77a0:66, 0x2df6730:35, 0x44dbf70:6, 0x46ef710:47
+control 0x158 Display arm length 0x14 -> 0x13 (mov edx at 0x46f1f3f)   7/22 records change
+    items-101                'Invalid input length' -> 'Invalid input lengt'
+    items-101-grant-first    'Invalid input length' -> 'Invalid input lengt'
+    items-101-deployer-first 'Invalid input length' -> 'Invalid input lengt'
+control Display table 0x7d8c1c entry 0x158 -> the 0x157 arm 0x46f1fba  7/22 records change
+    items-101                'Invalid input length' -> 'Invalid bytes'
+    items-101-grant-first    'Invalid input length' -> 'Invalid bytes'
+    items-101-deployer-first 'Invalid input length' -> 'Invalid bytes'
+messages.tsv sha256 323b129bf7a14e3b99ca3187c9822f7cc04bcc42562b04ab73734d63c2882089
+OK: messages.tsv re-derived from #115 bytes
+digest control: verify.py refuses another input
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+set_sub_deployers_action_emulated (oracle.tsv and messages.tsv): 1 passed
+mutation: 0x158 text "Invalid input" fails: assertion `left == right` failed: items-101: message

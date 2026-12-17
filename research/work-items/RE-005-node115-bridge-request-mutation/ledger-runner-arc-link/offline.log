@@ -1,0 +1,68 @@
+== 2026-12-17 ledger-runner-arc-link, base 4cbc853f63, Python 3.12.3, capstone 5.0.7, numpy 2.3.5 ==
+$ python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-runner-arc-link/verify.py
+4/4 rows match; 11/11 byte controls detected; {'fde': 8, 'slots': 14, 'pinned': 35, 'callers': 5}
+  control lock_word_1            4/4 rows changed
+  control s_copy_0x468           4/4 rows changed
+  control s_dest_0x6b0           4/4 rows changed
+  control s_move_0x470           4/4 rows changed
+  control flag_setne_to_sete     4/4 rows changed
+  control box_at_s_0x448         4/4 rows changed
+  control tracking_move_0xb20    4/4 rows changed
+  control observed_field_0x150   4/4 rows changed
+  control arc_strong_2           4/4 rows changed
+  control body_ptr_0x18          4/4 rows changed
+  control return_slow_runner     4/4 rows changed
+chain: 7/7 links match; 9/9 chain controls detected; {'pinned': 44, 'names': 2, 'vtable_words': 4, 'callers': 4}
+  b0_store        state+0x198=0x0 +0x838=A+0x0 +0x840=slow+0x0
+  b1_spawn        name=node handle client blocks vtable=0x64471a0 data=alloc0x718
+  b1_closure      prefix=state+0x198:True +0x6a0=A+0x0 +0x708=0x9a89a89a89a89a80 arc_strong=2
+  b2_shim         rdi=closure+0x0 r8=0x9a89a89a89a89a80
+  b3_locked_call  rdi=rsp+0x60 rsi=A+0x140 rdx=rsp+0x290 args+0x20=A+0x10 name=run_node_apply_abci_block r8=0x64b8be0
+  b4_untracked    apply rdi=out+0x0 rsi=args+0x0
+  b5_apply        lock A+0x6b8=0x8 closure+0x20=A+0x6c0 [+0x450]=box head=args[0:0x20]:True
+  chain control poller_r12_from_r15      changes b0_store,b1_closure,b1_spawn,b2_shim,b3_locked_call,b4_untracked,b5_apply,halt
+  chain control poller_state_copy_0x690  changes b0_store,b1_closure,b1_spawn,b2_shim,b3_locked_call,b4_untracked,b5_apply,halt
+  chain control closure_copy_0x6a0       changes b1_closure,b3_locked_call,b5_apply,halt
+  chain control shim_r8_from_0x700       changes b2_shim
+  chain control client_arc_from_0x6a8    changes b3_locked_call,b5_apply,halt
+  chain control client_body_0x18         changes b3_locked_call,b5_apply,halt
+  chain control apply_runner_from_0x18   changes b5_apply,halt
+  chain control apply_lock_0x6b0         changes b5_apply,halt
+  chain control apply_s_0x6b8            changes b5_apply
+exit 0
+$ python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-runner-arc-link/census.py
+0x5a6e1e0: 1793 instructions, linear decode covers the FDE
+  r15 reaching 0x5a6e9ad: ['0x5a6e865']
+  r14 reaching 0x5a6e865: ['0x5a6e72a', '0x5a6e7a3']
+  rbx reaching 0x5a6e27f: ['0x5a6e203']
+  [rsp+0x28] write: 0x5a6e27f mov qword ptr [rsp + 0x28], rbx
+  [rsp+0x28] read: 0x5a6e4d6 mov rdi, qword ptr [rsp + 0x28]
+  [rsp+0x28] read: 0x5a6e72a mov r14, qword ptr [rsp + 0x28]
+  [rsp+0x28] read: 0x5a6e7a3 mov r14, qword ptr [rsp + 0x28]
+  [rsp+0x28] read: 0x5a6ebae mov r15, qword ptr [rsp + 0x28]
+  [rsp+0x28] lea: 0x5a6f086 lea rax, [rsp + 0xf]
+  [rsp+0x28] read: 0x5a6f2ea mov r15, qword ptr [rsp + 0x28]
+  [rsp+0x28] read: 0x5a6f4d5 mov r15, qword ptr [rsp + 0x28]
+  [rsp+0x28] read: 0x5a6f700 mov r15, qword ptr [rsp + 0x28]
+  [rsp+0x28] read: 0x5a6ff2b mov rax, qword ptr [rsp + 0x28]
+  [rsp+0x28] read: 0x5a6ff58 mov rcx, qword ptr [rsp + 0x28]
+  [rsp+0x28] read: 0x5a7038b mov rax, qword ptr [rsp + 0x28]
+  [rsp+0x28] read: 0x5a703b7 mov rax, qword ptr [rsp + 0x28]
+  rsp write: 0x5a6e1ea sub rsp, 0xd58
+  rsp write: 0x5a700a9 add rsp, 0xd58
+0x4f122c0: 514 instructions, linear decode covers the FDE
+  rsi reaching 0x4f12b02: ['0x4f12afe']
+  rbp reaching 0x4f123b2: ['0x4f122d1']
+  rsi reaching 0x4f1234c: ['0x4f12349']
+  [rsp+0] write: 0x4f123b2 mov qword ptr [rsp], rbp
+  [rsp+0] read: 0x4f1246e mov rbp, qword ptr [rsp]
+  [rsp+0] read: 0x4f124de mov rbp, qword ptr [rsp]
+  [rsp+0] read: 0x4f126e7 mov rbp, qword ptr [rsp]
+  [rsp+0] read: 0x4f12afe mov rsi, qword ptr [rsp]
+  [rsp+0] read: 0x4f12b76 mov rbp, qword ptr [rsp]
+  [rsp+0] read: 0x4f12bad mov rbp, qword ptr [rsp]
+  [rsp+0] read: 0x4f12bb9 mov rbp, qword ptr [rsp]
+  [rsp+0] read: 0x4f12bea mov rbp, qword ptr [rsp]
+  rsp write: 0x4f122ca sub rsp, 0x198
+  rsp write: 0x4f12354 add rsp, 0x198
+exit 0

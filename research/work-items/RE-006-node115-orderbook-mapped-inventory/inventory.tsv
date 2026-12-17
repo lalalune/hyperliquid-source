@@ -1,0 +1,750 @@
+start_va	end_va	size	in_core_closure	in_extra_closure	in_registry	in_src_cited	in_bracket	in_books_rs_caller	categories	label
+0x22e7590	0x22e761a	138	0	0	1	1	0	1	registered_window;src_cited_nonpanic;books_rs_owned_or_bracketed	books_cursor (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)
+0x22eea60	0x22eef84	1316	1	0	1	0	0	0	closure:core_book_slab;registered_window	topord::first_opposite (RE-006 order-book reconstruction; lead l1/src/book/book/mod.rs:1148:79)
+0x22eef90	0x22ef4b4	1316	1	0	1	0	0	0	closure:core_book_slab;registered_window	topord::first_opposite (RE-006 order-book reconstruction; lead l1/src/book/book/mod.rs:1148:79)
+0x22f2000	0x22f215c	348	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	orderbook Books::cancel_perp_orders_for_user (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x22f2160	0x22f229e	318	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	orderbook Books::cancel_spot_orders_for_user (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x22f5f50	0x22f5fe7	151	0	0	1	0	0	0	registered_window	topord::top_orders (RE-006 order-book reconstruction; lead caller of 0x22eea60 (l1/src/book/book/mod.rs:1148:79))
+0x22f5ff0	0x22f6087	151	0	0	1	0	0	0	registered_window	topord::top_orders (RE-006 order-book reconstruction; lead caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79))
+0x2316890	0x23168ba	42	0	0	1	0	0	0	registered_window	Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)
+0x23171a0	0x23172a9	265	0	0	1	0	0	0	registered_window	Vec<Event712>::retain CGU 1 (orderbook #3915, 0x23171a0)
+0x2323be0	0x2323c91	177	0	0	1	0	0	0	registered_window	Half::fmt
+0x2323ca0	0x2323d51	177	0	0	1	0	0	0	registered_window	Half::fmt
+0x2323d60	0x2323e5d	253	0	0	1	0	0	0	registered_window	Relationships::fmt
+0x2329c50	0x2329e96	582	0	0	1	0	0	0	registered_window	OrderDescription::fmt
+0x2329ea0	0x232a155	693	0	0	1	0	0	0	registered_window	BookOrder::fmt
+0x232a160	0x232a415	693	0	0	1	0	0	0	registered_window	BookOrder::fmt
+0x232a420	0x232a69c	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x232a6a0	0x232a91c	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x233c2d0	0x233c46c	412	0	0	1	0	0	0	registered_window	Vec<u64>::extend_desugared over filtered SmallMapIter<u64, Order88> CGU 1 (orderbook #3915, 0x233c2d0)
+0x233c470	0x233c625	437	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x233c630	0x233c7cc	412	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x233c7d0	0x233c96b	411	0	0	1	0	0	0	registered_window	Vec<u64>::extend_desugared over filtered SmallMapIter<u64, Order104> CGU 1 (orderbook #3915, 0x233c7d0)
+0x23bc530	0x23bc6ca	410	0	0	1	0	0	0	registered_window	orderbook enum visit_bytes [na, normalTpsl, positionTpsl, ... (4 total)] (0x23bc530)
+0x23bc6d0	0x23bc85c	396	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [na, normalTpsl, positionTpsl, ... (4 total)] (0x23bc6d0)
+0x23bc860	0x23bc914	180	0	0	1	0	0	0	registered_window	l1/book OrderGrouping (4-variant) JSON visit_str (0x23bc860)
+0x23bc920	0x23bc9be	158	0	0	1	0	0	0	registered_window	l1/book OrderGrouping (4-variant) RMP visit_str (0x23bc920)
+0x23bc9c0	0x23bca79	185	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [tp, sl] (0x23bc9c0)
+0x23bca80	0x23bcb47	199	0	0	1	0	0	0	registered_window	orderbook enum visit_bytes [tp, sl] (0x23bca80)
+0x23bcb50	0x23bcb91	65	0	0	1	0	0	0	registered_window	l1/book TpslKind (tp/sl) RMP visit_str (0x23bcb50)
+0x23ccd10	0x23ccf38	552	0	0	1	0	0	0	registered_window	orderbook struct serialize BookSlabOrderList (0x23ccd10)
+0x23ccf40	0x23cd168	552	0	0	1	0	0	0	registered_window	orderbook struct serialize BookSlabOrderList (0x23ccf40)
+0x23cd2d0	0x23cd6f5	1061	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	Slab::link: put an order into its level queue, emit the New diff (0x2b8-byte events, cgu_a) (RE-006 order-book reconstruction)
+0x23cd700	0x23cdb25	1061	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	Slab::link: put an order into its level queue, emit the New diff (0x2c8-byte events, cgu_a) (RE-006 order-book reconstruction)
+0x23cdb30	0x23cdf69	1081	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23cdf70	0x23ce3d6	1126	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23ce3e0	0x23d05fa	8730	1	0	0	1	0	0	closure:core_book_slab;src_cited_nonpanic	Book_cancel_and_modify_order_cgu_a1
+0x23d0600	0x23d278a	8586	1	0	0	0	0	0	closure:core_book_slab	Book_cancel_and_modify_order_cgu_a2
+0x23d2790	0x23d2e4d	1725	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23d2e50	0x23d350d	1725	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23d3510	0x23d37fd	749	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23d3800	0x23d3aed	749	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23d3af0	0x23d4134	1604	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23d4140	0x23d4784	1604	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23d4790	0x23d76bc	12076	1	0	0	0	0	0	closure:core_book_slab	Book_assert_not_crossed_and_level_cleanup_cgu_a1
+0x23d76c0	0x23da5ec	12076	1	0	0	0	0	0	closure:core_book_slab	Book_assert_not_crossed_and_level_cleanup_cgu_a2
+0x23da5f0	0x23dafcc	2524	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23dafd0	0x23db9ac	2524	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23db9b0	0x23dbe85	1237	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23dbe90	0x23dc4db	1611	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23dc4e0	0x23dcd7d	2205	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23dcd80	0x23dd654	2260	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23dd660	0x23dd986	806	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23dd990	0x23ddcb6	806	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23ddcc0	0x23ddd8d	205	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23ddd90	0x23de35b	1483	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23de360	0x23de9e7	1671	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23de9f0	0x23def69	1401	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23def70	0x23df06a	250	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23df070	0x23df17f	271	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23df180	0x23dfa16	2198	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23dfa20	0x23e02b6	2198	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e02c0	0x23e0a22	1890	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e0a30	0x23e0c89	601	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e0c90	0x23e0ee9	601	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:Book_matching_helper_nonpanic
+0x23e0ef0	0x23e33aa	9402	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e33b0	0x23e3674	708	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e3680	0x23e3b31	1201	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e3b40	0x23e3f33	1011	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e3f40	0x23e4333	1011	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e4340	0x23e47d3	1171	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e47e0	0x23e4c73	1171	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e4c80	0x23e58e5	3173	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e58f0	0x23e5e3e	1358	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e5e40	0x23e638e	1358	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e6390	0x23e656d	477	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e6570	0x23e6734	452	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e6740	0x23e6cda	1434	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e6ce0	0x23e727a	1434	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e7280	0x23e793e	1726	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e7940	0x23e7ffe	1726	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e8000	0x23e8446	1094	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e8450	0x23e8896	1094	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23e88a0	0x23ea307	6759	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23ea310	0x23ebe9f	7055	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23ebea0	0x23f0a75	19413	1	0	0	1	0	0	closure:core_book_slab;src_cited_nonpanic	Book_insert_order_matching_engine_cgu_a1
+0x23f0a80	0x23f5453	18899	1	0	0	0	0	0	closure:core_book_slab	Book_insert_order_matching_engine_cgu_a2
+0x23f5460	0x23f64bc	4188	1	0	0	0	0	0	closure:core_book_slab	Book_insert_order_self_trade_prevention_cgu_a
+0x23f6ec0	0x23f716d	685	0	0	1	0	0	0	registered_window	orderbook struct serialize PriorityBookOrder (0x23f6ec0)
+0x23f7170	0x23f73c2	594	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23f73d0	0x23f75bd	493	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23f75c0	0x23f7956	918	0	0	1	0	0	0	registered_window	orderbook struct serialize OrderBookCore (0x23f75c0)
+0x23f7960	0x23f7bde	638	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23f7be0	0x23f7e5e	638	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23f7e60	0x23f824f	1007	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23f8250	0x23f863f	1007	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x23f8640	0x23f89d6	918	0	0	1	0	0	0	registered_window	orderbook struct serialize OrderBookCore (0x23f8640)
+0x23fea20	0x23ff508	2792	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:PriorityLevel_helper_nonpanic
+0x2401f40	0x2402019	217	0	0	1	0	0	0	registered_window	orderbook enum serialize TpslTpFirst (0x2401f40)
+0x2402020	0x240216d	333	0	0	1	0	0	0	registered_window	orderbook enum serialize TpslTpFirst (0x2402020)
+0x2402170	0x2402249	217	0	0	1	0	0	0	registered_window	orderbook enum serialize TpslTpFirst (0x2402170)
+0x241c160	0x241c208	168	0	0	1	0	0	0	registered_window	orderbook GroupingSerde::deserialize (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)
+0x241e3b0	0x241e4ad	253	0	0	1	0	0	0	registered_window	&Trigger::fmt
+0x241e4b0	0x241e670	448	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x241e670	0x241e79b	299	0	0	1	0	0	0	registered_window	&&Oid::fmt
+0x241e7a0	0x241e8c8	296	0	0	1	0	0	0	registered_window	orderbook <&LevelKey as Debug>::fmt (0x241e7a0)
+0x241e8d0	0x241e9ad	221	0	0	1	0	0	0	registered_window	&PriorityDequeEntry::fmt
+0x241e9b0	0x241ea8d	221	0	0	1	0	0	0	registered_window	&LevelSummary::fmt
+0x241ed40	0x241ee68	296	0	0	1	0	0	0	registered_window	&Oid::fmt
+0x241ee70	0x241ef6d	253	0	0	1	0	0	0	registered_window	&Trigger::fmt
+0x241ef70	0x241f050	224	0	0	1	0	0	0	registered_window	&TriggerOrder::fmt
+0x241f050	0x241f210	448	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x241f210	0x241f3d4	452	0	0	1	0	0	0	registered_window	&Level::fmt
+0x241f3e0	0x241f40d	45	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x241f410	0x241f4ed	221	0	0	1	0	0	0	registered_window	&LevelSummary::fmt
+0x241f4f0	0x241f5ed	253	0	0	1	0	0	0	registered_window	&UserState::fmt
+0x241f5f0	0x241f6ed	253	0	0	1	0	0	0	registered_window	&UserState::fmt
+0x241f6f0	0x241f7d0	224	0	0	1	0	0	0	registered_window	&TriggerOrder::fmt
+0x241f9e0	0x241fb0b	299	0	0	1	0	0	0	registered_window	orderbook <&&BookOrderKey as Debug>::fmt (0x241f9e0)
+0x241fb10	0x241fcd4	452	0	0	1	0	0	0	registered_window	&Level::fmt
+0x241ff40	0x242001d	221	0	0	1	0	0	0	registered_window	&PriorityKey::fmt
+0x2420220	0x2420239	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Trigger) (0x2420220)
+0x24202e0	0x24202f9	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(tuple struct Oid) (0x24202e0)
+0x24203d0	0x24203e9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum UntriggeredOrder) (0x24203d0)
+0x2420430	0x2420449	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum Tpsl) (0x2420430)
+0x2420470	0x2420489	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TriggerOrder) (0x2420470)
+0x24205f0	0x2420609	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(struct Half) (0x24205f0)
+0x2420630	0x2420649	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Level) (0x2420630)
+0x2420780	0x2420799	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct LevelSummary) (0x2420780)
+0x24208e0	0x24208f9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct ScheduledCancel) (0x24208e0)
+0x2420900	0x2420919	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Slab) (0x2420900)
+0x2420980	0x2420999	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Book) (0x2420980)
+0x2420a80	0x2420a99	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct BookOrderKey) (0x2420a80)
+0x243c2e0	0x243c30a	42	0	0	1	0	0	0	registered_window	Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)
+0x2454280	0x245437d	253	0	0	1	0	0	0	registered_window	Relationships::fmt
+0x2454380	0x24545c6	582	0	0	1	0	0	0	registered_window	OrderDescription::fmt
+0x24546f0	0x245496c	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x2454970	0x2454bec	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x24c4910	0x24c4a96	390	0	0	1	0	0	0	registered_window	VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k <= key) (RE-006 level priority range) [FDE twin of 0x57f2e20; relocation destinations unverified]
+0x24c4aa0	0x24c4c26	390	0	0	1	0	0	0	registered_window	VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k < key) (RE-006 level priority range) [FDE twin of 0x57f30a0; relocation destinations unverified]
+0x25ce8d0	0x25ceb05	565	0	0	1	1	0	0	registered_window;src_cited_nonpanic	orderbook orderbook enum visit_bytes [Alo, Ioc, Gtc, ... (5 total)] (0x25ce8d0)
+0x25ceb10	0x25ced53	579	0	0	1	1	0	0	registered_window;src_cited_nonpanic	orderbook orderbook enum visit_bytes [Alo, Ioc, Gtc, ... (5 total)] (0x25ceb10)
+0x25ced60	0x25cee5f	255	0	0	1	1	0	0	registered_window;src_cited_nonpanic	l1/book Tif JSON visit_str (0x25ced60)
+0x25cee60	0x25cef45	229	0	0	1	1	0	0	registered_window;src_cited_nonpanic	l1/book Tif RMP visit_str (0x25cee60)
+0x25cf8c0	0x25cf9b9	249	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, o, ... (4 total)] (0x25cf8c0)
+0x25cf9c0	0x25cfaab	235	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, o, ... (4 total)] (0x25cf9c0)
+0x25cfab0	0x25cfbae	254	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [limit, trigger] (0x25cfab0)
+0x25cfbb0	0x25cfca0	240	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [limit, trigger] (0x25cfbb0)
+0x25cfca0	0x25d039e	1790	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [l, limit, m, ... (22 total)] (0x25cfca0)
+0x25d05f0	0x25d0820	560	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [l, limit, m, ... (22 total)] (0x25d05f0)
+0x25d0820	0x25d0902	226	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [cancels, f] (0x25d0820)
+0x25d0910	0x25d09e4	212	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [cancels, f] (0x25d0910)
+0x25d20e0	0x25d21bd	221	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [asset, cloid] (0x25d20e0)
+0x25d21c0	0x25d22ab	235	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [asset, cloid] (0x25d21c0)
+0x25d3d50	0x25d3e0b	187	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [s, p] (0x25d3d50) visit_bytes (0x25d3d50)
+0x25d3e10	0x25d3e50	64	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [s, p] (0x25d3e10) visit_str (0x25d3e10)
+0x25da200	0x25da3d7	471	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)
+0x25da3e0	0x25da5b7	471	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)
+0x25da5c0	0x25da91f	863	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x25da5c0)
+0x25da920	0x25da9c5	165	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x25da920)
+0x25eae10	0x25eb0cb	699	0	0	1	0	0	0	registered_window	&&BookOrder::fmt
+0x25eb0d0	0x25eb38b	699	0	0	1	0	0	0	registered_window	&&BookOrder::fmt
+0x25eb740	0x25eb759	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OrderCore) (0x25eb740)
+0x25eb840	0x25eb859	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct CancelByCloid) (0x25eb840)
+0x25eb8e0	0x25eb8f9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct BookOrder) (0x25eb8e0)
+0x25ebb10	0x25ebb29	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum OrderDescription) (0x25ebb10)
+0x25ebb30	0x25ebb49	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Cancel) (0x25ebb30)
+0x25fe530	0x25fe55a	42	0	0	1	0	0	0	registered_window	Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)
+0x25ff050	0x25ff14d	253	0	0	1	0	0	0	registered_window	Relationships::fmt
+0x25ff150	0x25ff396	582	0	0	1	0	0	0	registered_window	OrderDescription::fmt
+0x25ff3a0	0x25ff61c	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x25ff620	0x25ff89c	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x2674470	0x2674567	247	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [B, Bid, A, Ask] (0x2674470) visit_bytes (0x2674470)
+0x2674570	0x26745de	110	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [B, Bid, A, Ask] (0x2674570) visit_str (0x2674570)
+0x26a0640	0x26a076b	299	0	0	1	0	0	0	registered_window	&&Cloid::fmt
+0x26a0770	0x26a0898	296	0	0	1	0	0	0	registered_window	&Cloid::fmt
+0x26a15d0	0x26a15e9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct Cloid) (0x26a15d0)
+0x26a1820	0x26a1839	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct Books) (0x26a1820)
+0x27725c0	0x27726a0	224	0	0	1	0	0	0	registered_window	&&UserCloidTracker::fmt
+0x2772bc0	0x2772c74	180	0	0	1	0	0	0	registered_window	&CloidTracker::fmt
+0x2773670	0x2773689	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TriggerWireSerde) (0x2773670)
+0x2773dd0	0x2773de9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct CloidTracker) (0x2773dd0)
+0x2773e30	0x2773e49	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct UserCloidTracker) (0x2773e30)
+0x28299f0	0x2829aa0	176	0	0	1	0	0	0	registered_window	core::ptr::drop_in_place::<IntoIter<Elem232>> (orderbook #3915, 0x28299f0)
+0x286aaa0	0x286ab9e	254	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [oid, order, a] (0x286aaa0)
+0x286aba0	0x286ac8c	236	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [oid, order, a] (0x286aba0)
+0x28770b0	0x287719a	234	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [twap, details] (0x28770b0)
+0x28771a0	0x2877298	248	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [twap, details] (0x28771a0)
+0x288a770	0x288a840	208	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [pct, px] (0x288a770) visit_bytes (0x288a770)
+0x288a840	0x288a902	194	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [pct, px] (0x288a840) visit_bytes (0x288a840)
+0x288b450	0x288b55e	270	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [D, Q, C, P, ... (7 total)] (0x288b450) visit_bytes (0x288b450)
+0x288b560	0x288b660	256	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [D, Q, C, P, ... (7 total)] (0x288b560) visit_bytes (0x288b560)
+0x288b660	0x288b6db	123	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [D, Q, C, P, ... (7 total)] (0x288b660) visit_str (0x288b660)
+0x288c380	0x288c5ef	623	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [asset, isBuy, sz, ... (6 total)] (0x288c380)
+0x288c5f0	0x288c86d	637	0	0	1	0	0	0	registered_window	orderbook struct visit_bytes [asset, isBuy, sz, ... (6 total)] (0x288c5f0)
+0x288c870	0x288c981	273	0	0	1	0	0	0	registered_window	l1/book TrailingStopOrder fields (6f) JSON visit_str (0x288c870)
+0x288c990	0x288ca8b	251	0	0	1	0	0	0	registered_window	l1/book TrailingStopOrder fields (6f) RMP visit_str (0x288c990)
+0x2890a50	0x2890af4	164	0	0	1	0	0	0	registered_window	OrderGroupingField::visit_bytes (RMP, g) (.text._ZN19fp_debug_w2_harness4m_1211bytes_rmp3217hd085fb8ba379b0e5E)
+0x2890b00	0x2890b8a	138	0	0	1	0	0	0	registered_window	OrderGroupingField::visit_bytes (JSON, g) (.text._ZN19fp_debug_w2_harness4m_1210bytes_json17h722a16bb3b1bf8afE)
+0x2890b90	0x2890c34	164	0	0	1	0	0	0	registered_window	CancelAssetField::visit_bytes (RMP, a) (.text._ZN19fp_debug_w2_harness4m_0811bytes_rmp3217h4caaeb039c06b83bE)
+0x2890c40	0x2890cca	138	0	0	1	0	0	0	registered_window	CancelAssetField::visit_bytes (JSON, a) (.text._ZN19fp_debug_w2_harness4m_0810bytes_json17hcab5f94063f379d4E)
+0x2891f50	0x289214b	507	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-orderbook/tests/price_shape_tick.rs
+0x28940f0	0x2894395	677	0	0	1	0	0	0	registered_window	orderbook struct serialize OidOrderPairK2 (0x28940f0)
+0x28943a0	0x28944bc	284	0	0	1	0	0	0	registered_window	orderbook struct serialize OidOrderPair (0x28943a0)
+0x28cd7a0	0x28d8ac4	45860	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:PriorityThree_element_builder_a
+0x292c9f0	0x292ca09	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapTriggerWire) (0x292c9f0)
+0x292ccb0	0x292ccc9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapDetailsWire) (0x292ccb0)
+0x292cf10	0x292cf29	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct ModifyWire) (0x292cf10)
+0x292d2f0	0x292d309	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(struct TrailingStopOrderAction) (0x292d2f0)
+0x292d450	0x292d469	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapWireSerde) (0x292d450)
+0x292d4f0	0x292d509	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OrderWireSerde) (0x292d4f0)
+0x294d730	0x294d8ac	380	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	core::iter::adapters::map::Map::try_fold sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/books.rs)
+0x299d910	0x299da1f	271	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, t, ... (4 total)] (0x299d910)
+0x299da20	0x299db1d	253	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, t, ... (4 total)] (0x299da20)
+0x2baeb50	0x2baee14	708	0	0	1	0	0	0	registered_window	orderbook struct serialize PriorityRateTracker (0x2baeb50)
+0x2bedf20	0x2bee524	1540	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	place_m2::system_spot_order (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x2c2c5c0	0x2c2cb35	1397	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	rest_a::perp_rest (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x2c2cb40	0x2c2cf4a	1034	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c2cf50	0x2c2d6e6	1942	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c2d6f0	0x2c2de60	1904	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c2de60	0x2c2e05d	509	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	orderref::order_ref (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x2c2e060	0x2c2e230	464	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c2e230	0x2c2e7d2	1442	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c2e7e0	0x2c2ebbc	988	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c2ebc0	0x2c2f012	1106	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c2f020	0x2c2f7c2	1954	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c2f7d0	0x2c2f927	343	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c2f930	0x2c30093	1891	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2c300a0	0x2c3190e	6254	0	0	0	0	1	1	orderbook_bracketed_residual;books_rs_owned_or_bracketed	orderbook_bracketed_uncompared_fde
+0x2c31910	0x2c31ad6	454	0	0	1	0	0	0	registered_window	perp_cancel::m_2c31910::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))
+0x2c31ae0	0x2c31c68	392	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	spot_cancel::m: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)
+0x2c3f390	0x2c3f5d9	585	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	perp_op::m_2c3f390::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x2c53550	0x2c5384a	762	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x2c55040	0x2c552e8	680	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x2c68a80	0x2c68ba3	291	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x2c6ad70	0x2c6b3a5	1589	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	cancel_c::cancel_order (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x2c6ecb0	0x2c6edb5	261	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	dex::ExA::ctx (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)
+0x2c6edc0	0x2c6eec5	261	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	dex::ExB::ctx (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)
+0x2d11de0	0x2d11e9b	187	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [b, s] (0x2d11de0) visit_bytes (0x2d11de0)
+0x2d11ea0	0x2d11ee0	64	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [b, s] (0x2d11ea0) visit_str (0x2d11ea0)
+0x2d11ee0	0x2d12042	354	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [orders, grouping, builder] (0x2d11ee0)
+0x2d12050	0x2d121a4	340	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [orders, grouping, builder] (0x2d12050)
+0x2d121b0	0x2d1227d	205	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [b, f, s] (0x2d121b0) visit_bytes (0x2d121b0)
+0x2d12280	0x2d122ce	78	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [b, f, s] (0x2d12280) visit_str (0x2d12280)
+0x2d12c00	0x2d12cda	218	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [modifies, a] (0x2d12c00)
+0x2d12ce0	0x2d12dc8	232	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [modifies, a] (0x2d12ce0)
+0x2d12dd0	0x2d12ea0	208	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [Pct, Px] (0x2d12dd0) visit_bytes (0x2d12dd0)
+0x2d12ea0	0x2d12ef4	84	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [Pct, Px] (0x2d12ea0) visit_str (0x2d12ea0)
+0x2d1f590	0x2d1f7cd	573	0	0	1	0	0	0	registered_window	orderbook struct serialize OrderSzPoints (0x2d1f590)
+0x2d29170	0x2d29398	552	0	0	1	0	0	0	registered_window	orderbook struct serialize TwapTracker (0x2d29170)
+0x2d29ae0	0x2d29d08	552	0	0	1	0	0	0	registered_window	orderbook struct serialize TwapTracker (0x2d29ae0)
+0x2d32de0	0x2d3319b	955	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-post-broadcast-targets/lib.rs
+0x2d331a0	0x2d33e4c	3244	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2d33e50	0x2d34a56	3078	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2d34a60	0x2d34fba	1370	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x2d34fc0	0x2d3551a	1370	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-post-broadcast-targets/lib.rs
+0x2d3a160	0x2d3ab3b	2523	0	1	0	1	0	0	closure:extra_business;src_cited_nonpanic	named_nonpanic:OrderPriceShape_12_step_limit_price_shaper_c
+0x2d49350	0x2d49478	296	0	0	1	0	0	0	registered_window	&TwapId::fmt
+0x2d4a100	0x2d4a119	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct TwapId) (0x2d4a100)
+0x2d4a280	0x2d4a299	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(enum Retracement) (0x2d4a280)
+0x2d4a2a0	0x2d4a2b9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapState) (0x2d4a2a0)
+0x2d4a300	0x2d4a319	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapTracker) (0x2d4a300)
+0x2d4a360	0x2d4a379	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct WaitingTwap) (0x2d4a360)
+0x2d4a3a0	0x2d4a3b9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TrailingStopOrder) (0x2d4a3a0)
+0x2d4a3e0	0x2d4a3f9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapTrigger) (0x2d4a3e0)
+0x2d4a5d0	0x2d4a5e9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapSchedule) (0x2d4a5d0)
+0x2d4a5f0	0x2d4a609	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapHeapKey) (0x2d4a5f0)
+0x2d4a710	0x2d4a729	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OrderBuilderInfo) (0x2d4a710)
+0x2d4a7d0	0x2d4a7e9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OpenOrderTracker) (0x2d4a7d0)
+0x2d55a60	0x2d55b28	200	0	0	1	0	0	0	registered_window	L1Map::iter: price-ordered walk of one book side, tree or ring (second copy) (RE-006 order-book reconstruction)
+0x2ddc1d0	0x2ddc26f	159	0	0	1	0	0	0	registered_window	core::ptr::drop_in_place::<Vec<Elem232>> CGU 1 (orderbook #3915, 0x2ddc1d0)
+0x2e21f80	0x2e21faa	42	0	0	1	0	0	0	registered_window	Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)
+0x2e32d60	0x2e32e5d	253	0	0	1	0	0	0	registered_window	Relationships::fmt
+0x2e33480	0x2e336c6	582	0	0	1	0	0	0	registered_window	OrderDescription::fmt
+0x2e338e0	0x2e33b5c	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x2e33b60	0x2e33ddc	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x2ed8740	0x2ed89e5	677	0	0	1	0	0	0	registered_window	orderbook struct serialize TwapState (0x2ed8740)
+0x2ed89f0	0x2ed8b0c	284	0	0	1	0	0	0	registered_window	orderbook struct serialize TriggerPxAbove (0x2ed89f0)
+0x2edf080	0x2edf256	470	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x2edf080)
+0x2f15790	0x2f15ada	842	0	0	1	0	0	0	registered_window	orderbook struct serialize FrontendOpenOrderB (0x2f15790)
+0x36641a0	0x366425b	187	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [b, s] (0x36641a0) visit_bytes (0x36641a0)
+0x3664260	0x36642a0	64	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [b, s] (0x3664260) visit_str (0x3664260)
+0x36642a0	0x3664402	354	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [orders, grouping, builder] (0x36642a0)
+0x3664410	0x3664564	340	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [orders, grouping, builder] (0x3664410)
+0x36646d0	0x366479d	205	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [b, f, s] (0x36646d0) visit_bytes (0x36646d0)
+0x36647a0	0x36647ee	78	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [b, f, s] (0x36647a0) visit_str (0x36647a0)
+0x366a520	0x366a5db	187	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [s, p] (0x366a520) visit_bytes (0x366a520)
+0x366a5e0	0x366a620	64	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [s, p] (0x366a5e0) visit_str (0x366a5e0)
+0x366ce20	0x366d1fe	990	0	0	1	0	0	0	registered_window	sweep::sweep_all (RE-006 order-book reconstruction; lead caller of 0x3d987f0 sweep (l1/src/books.rs:14:16))
+0x369f950	0x369ff0e	1470	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:PriorityThree_element_builder_helper_a
+0x36a1330	0x36a1c1b	2283	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:PriorityThree_element_builder_helper_b
+0x36cd090	0x36cd0a9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OrderBuilderInfo) (0x36cd090)
+0x38b3040	0x38b3110	208	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [Pct, Px] (0x38b3040) visit_bytes (0x38b3040)
+0x38b3110	0x38b3164	84	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [Pct, Px] (0x38b3110) visit_str (0x38b3110)
+0x38bd250	0x38bd48d	573	0	0	1	0	0	0	registered_window	orderbook struct serialize OrderSzPoints (0x38bd250)
+0x38c79a0	0x38c7bc8	552	0	0	1	0	0	0	registered_window	orderbook struct serialize TwapTracker (0x38c79a0)
+0x38c7bd0	0x38c7ece	766	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x38c7ed0	0x38c80f8	552	0	0	1	0	0	0	registered_window	orderbook struct serialize TwapTracker (0x38c7ed0)
+0x38db640	0x38db659	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapTracker) (0x38db640)
+0x38db6a0	0x38db6b9	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(tuple struct Oid) (0x38db6a0)
+0x38db840	0x38db859	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TrailingStopOrder) (0x38db840)
+0x38db8e0	0x38db8f9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapHeapKey) (0x38db8e0)
+0x38db920	0x38db939	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapTrigger) (0x38db920)
+0x38db9c0	0x38db9d9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapSchedule) (0x38db9c0)
+0x38dba80	0x38dba99	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(struct Half) (0x38dba80)
+0x38dbae0	0x38dbaf9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct TwapId) (0x38dbae0)
+0x38dbba0	0x38dbbb9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapState) (0x38dbba0)
+0x38dbbc0	0x38dbbd9	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(enum Retracement) (0x38dbbc0)
+0x38dbbe0	0x38dbbf9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct WaitingTwap) (0x38dbbe0)
+0x38dbc00	0x38dbc19	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum UntriggeredOrder) (0x38dbc00)
+0x38dbc60	0x38dbc79	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Book) (0x38dbc60)
+0x3bcda80	0x3bcda99	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct ModifyWire) (0x3bcda80)
+0x3bce9e0	0x3bce9f9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapWireSerde) (0x3bce9e0)
+0x3bcfa70	0x3bcfa89	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapDetailsWire) (0x3bcfa70)
+0x3bcfa90	0x3bcfaa9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapTriggerWire) (0x3bcfa90)
+0x3bcfab0	0x3bcfac9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Cancel) (0x3bcfab0)
+0x3bcfad0	0x3bcfae9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OrderWireSerde) (0x3bcfad0)
+0x3bd0e00	0x3bd0ef9	249	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, o, ... (4 total)] (0x3bd0e00)
+0x3bd0f00	0x3bd0feb	235	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, o, ... (4 total)] (0x3bd0f00)
+0x3bd2500	0x3bd25e2	226	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [cancels, f] (0x3bd2500)
+0x3bd25f0	0x3bd26c4	212	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [cancels, f] (0x3bd25f0)
+0x3bd26d0	0x3bd27ce	254	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [oid, order, a] (0x3bd26d0)
+0x3bd27d0	0x3bd28bc	236	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [oid, order, a] (0x3bd27d0)
+0x3bd6af0	0x3bd6bda	234	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [twap, details] (0x3bd6af0)
+0x3bd6be0	0x3bd6cd8	248	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [twap, details] (0x3bd6be0)
+0x3be4530	0x3be47d5	677	0	0	1	0	0	0	registered_window	orderbook struct serialize OidOrderPairK2 (0x3be4530)
+0x3bf0630	0x3bf09b3	899	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-order-group-admission/src/conversion/batch.rs,src/node115-order-group-admission/src/conv
+0x3c059f0	0x3c05be3	499	0	0	1	0	0	0	registered_window	pairctx::pair_ctx (RE-006 order-book reconstruction; lead caller of 0x46deb90 pair_values (l1/src/books.rs:14:16))
+0x3c11290	0x3c1156b	731	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	pxctx::ctx_mid (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x3c11570	0x3c118d7	871	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	pxctx::ctx_lv (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x3c11b90	0x3c11ddf	591	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	pxctx::ctx_px (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x3c4d8b0	0x3c4d8c9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct ScheduledCancel) (0x3c4d8b0)
+0x3d3f0d0	0x3d3f1c7	247	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [B, Bid, A, Ask] (0x3d3f0d0) visit_bytes (0x3d3f0d0)
+0x3d3f1d0	0x3d3f23e	110	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [B, Bid, A, Ask] (0x3d3f1d0) visit_str (0x3d3f1d0)
+0x3d987f0	0x3d98b32	834	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	sweep::sweep (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x3f14690	0x3f146a9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct Books) (0x3f14690)
+0x41fd920	0x41fdaac	396	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [na, normalTpsl, positionTpsl, ... (4 total)] (0x41fd920)
+0x41fdab0	0x41fdc4a	410	0	0	1	0	0	0	registered_window	orderbook enum visit_bytes [na, normalTpsl, positionTpsl, ... (4 total)] (0x41fdab0)
+0x41fdc70	0x41fdd0e	158	0	0	1	0	0	0	registered_window	l1/book OrderGrouping (4-variant) RMP visit_str (0x41fdc70)
+0x41fdd10	0x41fddc4	180	0	0	1	0	0	0	registered_window	l1/book OrderGrouping (4-variant) JSON visit_str (0x41fdd10)
+0x41fe370	0x41fe389	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TriggerWireSerde) (0x41fe370)
+0x41fe9c0	0x41fea9a	218	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [modifies, a] (0x41fe9c0)
+0x41feaa0	0x41feb88	232	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [modifies, a] (0x41feaa0)
+0x4217f90	0x42181b8	552	0	0	1	0	0	0	registered_window	orderbook struct serialize BookSlabOrderList (0x4217f90)
+0x42181c0	0x421833f	383	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x4218340	0x42185e0	672	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x42185e0	0x4218880	672	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x4218880	0x4218aa8	552	0	0	1	0	0	0	registered_window	orderbook struct serialize BookSlabOrderList (0x4218880)
+0x42211b0	0x4221258	168	0	0	1	0	0	0	registered_window	orderbook GroupingSerde::deserialize (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)
+0x42296b0	0x42296c9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Slab) (0x42296b0)
+0x42296f0	0x4229709	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum Entry), masked twin of FDE 0x46ddb50 (0x42296f0)
+0x4229790	0x42297a9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct Cloid) (0x4229790)
+0x4351280	0x4351299	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct UserCloidTracker) (0x4351280)
+0x43512e0	0x43512f9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct CloidTracker) (0x43512e0)
+0x4446ea0	0x44470e3	579	0	0	1	1	0	0	registered_window;src_cited_nonpanic	orderbook orderbook enum visit_bytes [Alo, Ioc, Gtc, ... (5 total)] (0x4446ea0)
+0x44470f0	0x4447325	565	0	0	1	1	0	0	registered_window;src_cited_nonpanic	orderbook orderbook enum visit_bytes [Alo, Ioc, Gtc, ... (5 total)] (0x44470f0)
+0x4447330	0x444742f	255	0	0	1	1	0	0	registered_window;src_cited_nonpanic	l1/book Tif JSON visit_str (0x4447330)
+0x4447430	0x4447515	229	0	0	1	1	0	0	registered_window;src_cited_nonpanic	l1/book Tif RMP visit_str (0x4447430)
+0x444aa60	0x444ab19	185	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [tp, sl] (0x444aa60)
+0x444ab20	0x444abe7	199	0	0	1	0	0	0	registered_window	orderbook enum visit_bytes [tp, sl] (0x444ab20)
+0x444abf0	0x444ac31	65	0	0	1	0	0	0	registered_window	l1/book TpslKind (tp/sl) RMP visit_str (0x444abf0)
+0x444de70	0x444df60	240	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [limit, trigger] (0x444de70)
+0x444df60	0x444e05e	254	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [limit, trigger] (0x444df60)
+0x44500f0	0x44507ee	1790	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [l, limit, m, ... (22 total)] (0x44500f0)
+0x44507f0	0x4450a20	560	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [l, limit, m, ... (22 total)] (0x44507f0)
+0x4497300	0x44973a5	165	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x4497300)
+0x44973b0	0x4497586	470	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x44973b0)
+0x4497590	0x44978ef	863	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x4497590)
+0x449bf30	0x449c009	217	0	0	1	0	0	0	registered_window	orderbook enum serialize TpslTpFirst (0x449bf30)
+0x449c010	0x449c15d	333	0	0	1	0	0	0	registered_window	orderbook enum serialize TpslTpFirst (0x449c010)
+0x44d9060	0x44d9504	1188	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:Book_matching_reduce_only_helper
+0x44dc110	0x44dc129	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct BookOrder) (0x44dc110)
+0x44dc170	0x44dc189	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OrderCore) (0x44dc170)
+0x44dc1d0	0x44dc1e9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Trigger) (0x44dc1d0)
+0x44dc390	0x44dc3a9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Level) (0x44dc390)
+0x44dc4f0	0x44dc509	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum OrderDescription) (0x44dc4f0)
+0x44dc530	0x44dc549	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TriggerOrder) (0x44dc530)
+0x44dc810	0x44dc829	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct LevelSummary) (0x44dc810)
+0x44dc9b0	0x44dc9c9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum Tpsl) (0x44dc9b0)
+0x44dca50	0x44dca69	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OpenOrderTracker) (0x44dca50)
+0x452a100	0x452a119	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct BookOrders) (0x452a100)
+0x452a1a0	0x452a1b9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct BookOrderKey) (0x452a1a0)
+0x468ded0	0x468dee9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct CancelByCloid) (0x468ded0)
+0x468e160	0x468e26f	271	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, t, ... (4 total)] (0x468e160)
+0x468e270	0x468e36d	253	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, t, ... (4 total)] (0x468e270)
+0x4691d70	0x4691e5b	235	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [asset, cloid] (0x4691d70)
+0x4691e60	0x4691f3d	221	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [asset, cloid] (0x4691e60)
+0x4693930	0x4693a12	226	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [cancels, f] (0x4693930)
+0x4693a20	0x4693af4	212	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [cancels, f] (0x4693a20)
+0x4695610	0x46956d2	194	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [pct, px] (0x4695610) visit_bytes (0x4695610)
+0x46956e0	0x46957b0	208	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [pct, px] (0x46956e0) visit_bytes (0x46956e0)
+0x46957b0	0x46958be	270	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [D, Q, C, P, ... (7 total)] (0x46957b0) visit_bytes (0x46957b0)
+0x46958c0	0x46959c0	256	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [D, Q, C, P, ... (7 total)] (0x46958c0) visit_bytes (0x46958c0)
+0x46959c0	0x4695a3b	123	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [D, Q, C, P, ... (7 total)] (0x46959c0) visit_str (0x46959c0)
+0x4695ba0	0x4695bb9	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(struct TrailingStopOrderAction) (0x4695ba0)
+0x46962c0	0x469652f	623	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [asset, isBuy, sz, ... (6 total)] (0x46962c0)
+0x4696530	0x46967ad	637	0	0	1	0	0	0	registered_window	orderbook struct visit_bytes [asset, isBuy, sz, ... (6 total)] (0x4696530)
+0x46967b0	0x46968c1	273	0	0	1	0	0	0	registered_window	l1/book TrailingStopOrder fields (6f) JSON visit_str (0x46967b0)
+0x46968d0	0x46969cb	251	0	0	1	0	0	0	registered_window	l1/book TrailingStopOrder fields (6f) RMP visit_str (0x46968d0)
+0x4699430	0x46994d4	164	0	0	1	0	0	0	registered_window	OrderGroupingField::visit_bytes (RMP, g) (.text._ZN19fp_debug_w2_harness4m_1211bytes_rmp3217hd085fb8ba379b0e5E)
+0x46994e0	0x469956a	138	0	0	1	0	0	0	registered_window	OrderGroupingField::visit_bytes (JSON, g) (.text._ZN19fp_debug_w2_harness4m_1210bytes_json17h722a16bb3b1bf8afE)
+0x4699570	0x4699614	164	0	0	1	0	0	0	registered_window	CancelAssetField::visit_bytes (RMP, a) (.text._ZN19fp_debug_w2_harness4m_0811bytes_rmp3217h4caaeb039c06b83bE)
+0x4699620	0x46996aa	138	0	0	1	0	0	0	registered_window	CancelAssetField::visit_bytes (JSON, a) (.text._ZN19fp_debug_w2_harness4m_0810bytes_json17hcab5f94063f379d4E)
+0x46a6370	0x46a685c	1260	0	1	0	1	0	0	closure:extra_business;src_cited_nonpanic	named_nonpanic:Book_impact_walk_and_l2_notional_walk
+0x46deb90	0x46decad	285	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	pair::pair_values (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x4d712a0	0x4d713bc	284	0	0	1	0	0	0	registered_window	orderbook struct serialize CoinSzi (0x4d712a0)
+0x4d99fa0	0x4d9a080	224	0	0	1	0	0	0	registered_window	&&UserCloidTracker::fmt
+0x4d9afe0	0x4d9b094	180	0	0	1	0	0	0	registered_window	&CloidTracker::fmt
+0x4d9bf40	0x4d9bf59	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct UserCloidTracker) (0x4d9bf40)
+0x4d9c350	0x4d9c369	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct ScheduledCancel) (0x4d9c350)
+0x4d9ca60	0x4d9ca79	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct CloidTracker) (0x4d9ca60)
+0x4da39a0	0x4da3a68	200	0	0	1	0	0	0	registered_window	L1Map::iter: price-ordered walk of one book side, tree or ring (first copy) (RE-006 order-book reconstruction)
+0x4dbe910	0x4dbedcf	1215	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:PriorityLevel_ring_helper
+0x4dce580	0x4dce7aa	554	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:PriorityLevel_cursor_helper
+0x4e188f0	0x4e18a9f	431	0	0	1	0	0	0	registered_window	<l1_map::Range<PriorityKey, usize> as Iterator>::next (RE-006 level priority range)
+0x50b6160	0x50b62fa	410	0	0	1	0	0	0	registered_window	orderbook enum visit_bytes [na, normalTpsl, positionTpsl, ... (4 total)] (0x50b6160)
+0x50b6300	0x50b639e	158	0	0	1	0	0	0	registered_window	l1/book OrderGrouping (4-variant) RMP visit_str (0x50b6300)
+0x50b9ba0	0x50b9cae	270	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [D, Q, C, P, ... (7 total)] (0x50b9ba0) visit_bytes (0x50b9ba0)
+0x50b9cb0	0x50b9d2b	123	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [D, Q, C, P, ... (7 total)] (0x50b9cb0) visit_str (0x50b9cb0)
+0x50ba2e0	0x50ba39b	187	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [s, p] (0x50ba2e0) visit_bytes (0x50ba2e0)
+0x50ba3a0	0x50ba3e0	64	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [s, p] (0x50ba3a0) visit_str (0x50ba3a0)
+0x50bcc80	0x50bd235	1461	1	0	1	0	0	0	closure:core_book_slab;registered_window	Book: copy of the first order resting opposite a side (first copy) (RE-006 order-book reconstruction)
+0x50bd240	0x50bd7f5	1461	1	0	1	0	0	0	closure:core_book_slab;registered_window	Book: copy of the first order resting opposite a side (second copy) (RE-006 order-book reconstruction)
+0x50d7b40	0x50d7c9c	348	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	orderbook Books::cancel_perp_orders_for_user (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x50d7ca0	0x50d7dde	318	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	orderbook Books::cancel_spot_orders_for_user (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x50d7de0	0x50d7f1e	318	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	orderbook Books::cancel_spot_orders_for_user (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x50d7f20	0x50d807c	348	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	orderbook Books::cancel_perp_orders_for_user (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x50d8080	0x50d8488	1032	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x50d8490	0x50d87f2	866	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x50d8800	0x50d88eb	235	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x50d88f0	0x50d8998	168	0	0	1	0	0	0	registered_window	orderbook GroupingSerde::deserialize (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)
+0x50ea570	0x50ea830	704	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	Both sides of an outcome market as peekable level walks (exchange layout L) (RE-006 order-book reconstruction)
+0x50ea830	0x50eab06	726	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x50eab10	0x50eadd0	704	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	Both sides of an outcome market as peekable level walks (exchange layout M) (RE-006 order-book reconstruction)
+0x50eadd0	0x50eae69	153	0	0	1	0	0	0	registered_window	Book: the first resting order of both sides (first copy) (RE-006 order-book reconstruction)
+0x50eae70	0x50eaf09	153	0	0	1	0	0	0	registered_window	Book: the first resting order of both sides (second copy) (RE-006 order-book reconstruction)
+0x50eaf10	0x50eb19a	650	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x50eb1a0	0x50eb42a	650	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x50eb430	0x50eb688	600	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x50eb690	0x50eb8e8	600	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x50eb8f0	0x50ebc18	808	0	0	1	0	0	0	registered_window	Best price of both sides, mirrored from the paired outcome asset (RE-006 order-book reconstruction)
+0x50ffad0	0x50ffafa	42	0	0	1	0	0	0	registered_window	Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)
+0x5100860	0x5100911	177	0	0	1	0	0	0	registered_window	Half::fmt
+0x5100920	0x51009d1	177	0	0	1	0	0	0	registered_window	Half::fmt
+0x51009e0	0x5100add	253	0	0	1	0	0	0	registered_window	Relationships::fmt
+0x51010b0	0x51012f6	582	0	0	1	0	0	0	registered_window	OrderDescription::fmt
+0x5101b80	0x5101e35	693	0	0	1	0	0	0	registered_window	BookOrder::fmt
+0x5101e40	0x51020f5	693	0	0	1	0	0	0	registered_window	BookOrder::fmt
+0x5102100	0x510237c	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x5102380	0x51025fc	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x5153d20	0x5153ed3	435	0	0	1	0	0	0	registered_window	<BTreeMap<u64, Val128> as FromIterator>::from_iter::<VecDeque> CGU A (orderbook #3915, 0x5153d20)
+0x515c470	0x515c623	435	0	0	1	0	0	0	registered_window	<BTreeMap<u64, Val128> as FromIterator>::from_iter::<VecDeque> CGU B (orderbook #3915, 0x515c470)
+0x5171010	0x5171253	579	0	0	1	1	0	0	registered_window;src_cited_nonpanic	orderbook orderbook enum visit_bytes [Alo, Ioc, Gtc, ... (5 total)] (0x5171010)
+0x5171260	0x5171345	229	0	0	1	1	0	0	registered_window;src_cited_nonpanic	l1/book Tif RMP visit_str (0x5171260)
+0x5171350	0x517143c	236	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5171440	0x5171537	247	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5171540	0x5171a8f	1359	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5171a90	0x5171bb3	291	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5171bc0	0x5171cb9	249	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, o, ... (4 total)] (0x5171bc0)
+0x5171cc0	0x5171dd6	278	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5171de0	0x5171ede	254	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [limit, trigger] (0x5171de0)
+0x5171ee0	0x51725de	1790	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [l, limit, m, ... (22 total)] (0x5171ee0)
+0x51725e0	0x5172810	560	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [l, limit, m, ... (22 total)] (0x51725e0)
+0x5172810	0x51728f2	226	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [cancels, f] (0x5172810)
+0x5172900	0x51729fe	254	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [oid, order, a] (0x5172900)
+0x51758f0	0x51759d8	232	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [modifies, a] (0x51758f0)
+0x51759e0	0x5175acb	235	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [asset, cloid] (0x51759e0)
+0x5176790	0x5176860	208	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [pct, px] (0x5176790) visit_bytes (0x5176790)
+0x5176860	0x5176913	179	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5176920	0x5176b9d	637	0	0	1	0	0	0	registered_window	orderbook struct visit_bytes [asset, isBuy, sz, ... (6 total)] (0x5176920)
+0x5176ba0	0x5176c9b	251	0	0	1	0	0	0	registered_window	l1/book TrailingStopOrder fields (6f) RMP visit_str (0x5176ba0)
+0x517a230	0x517a4d5	677	0	0	1	0	0	0	registered_window	orderbook struct serialize OidOrderPairK2 (0x517a230)
+0x517a4e0	0x517a5fc	284	0	0	1	0	0	0	registered_window	orderbook struct serialize OidOrderPair (0x517a4e0)
+0x517a600	0x517a668	104	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x517a670	0x517af4d	2269	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x517af50	0x517b75d	2061	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x517b760	0x517c03d	2269	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-order-group-admission/src/conversion.rs,src/node115-order-group-admission/src/conversion
+0x517c040	0x517c84d	2061	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-order-group-admission/src/conversion/consumer.rs
+0x5182640	0x5182b58	1304	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:TwapAdvance_wide_arithmetic
+0x5182b60	0x5183012	1202	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5183020	0x51832c5	677	0	0	1	0	0	0	registered_window	orderbook struct serialize TwapState (0x5183020)
+0x51832d0	0x51833ec	284	0	0	1	0	0	0	registered_window	orderbook struct serialize TriggerPxAbove (0x51832d0)
+0x5188470	0x51886ad	573	0	0	1	0	0	0	registered_window	orderbook struct serialize OrderSzPoints (0x5188470)
+0x518f040	0x518f239	505	0	0	1	0	0	0	registered_window	Level: a user's own order ids, own size and other users' size (RE-006 order-book reconstruction)
+0x518f240	0x518f82b	1515	1	0	0	0	0	0	closure:core_book_slab	Level_priority_summary_remove_cgu_b
+0x5192060	0x519223f	479	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	orderbook Level::modify_order_sz (spot) (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)
+0x5192240	0x519241f	479	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	orderbook Level::modify_order_sz (perp) (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)
+0x5192420	0x519277f	863	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x5192420)
+0x5192780	0x5192825	165	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x5192780)
+0x5192830	0x5192a06	470	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x5192830)
+0x5192a10	0x5192be6	470	0	0	1	0	0	0	registered_window	orderbook enum serialize Fam46 (0x5192a10)
+0x5196bc0	0x5196f25	869	0	0	1	0	0	0	registered_window	orderbook struct serialize FrontendOpenOrderA (0x5196bc0)
+0x5196f30	0x5197c09	3289	0	0	1	0	0	0	registered_window	orderbook enum serialize OrderStatus40 (0x5196f30)
+0x51ac4f0	0x51ac5cd	221	0	0	1	0	0	0	registered_window	&LevelSummary::fmt
+0x51ac5d0	0x51ac6ad	221	0	0	1	0	0	0	registered_window	&LevelSummary::fmt
+0x51ac6b0	0x51ac874	452	0	0	1	0	0	0	registered_window	&Level::fmt
+0x51ac880	0x51acb3b	699	0	0	1	0	0	0	registered_window	&&BookOrder::fmt
+0x51acb40	0x51acd04	452	0	0	1	0	0	0	registered_window	&Level::fmt
+0x51acd10	0x51acded	221	0	0	1	0	0	0	registered_window	&PriorityDequeEntry::fmt
+0x51acdf0	0x51ad0ab	699	0	0	1	0	0	0	registered_window	&&BookOrder::fmt
+0x51ad0b0	0x51ad18d	221	0	0	1	0	0	0	registered_window	&PriorityKey::fmt
+0x51ad190	0x51ad1bf	47	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x51ad1c0	0x51ad2e8	296	0	0	1	0	0	0	registered_window	orderbook <&LevelKey as Debug>::fmt (0x51ad1c0)
+0x51ad310	0x51ad329	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct LevelSummary) (0x51ad310)
+0x51ad390	0x51ad3a9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct BookOrder) (0x51ad390)
+0x51ad5c0	0x51ad5d9	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(struct TrailingStopOrderAction) (0x51ad5c0)
+0x51ad620	0x51ad639	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct CancelByCloid) (0x51ad620)
+0x51ad680	0x51ad699	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum OrderDescription) (0x51ad680)
+0x51ad760	0x51ad779	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OrderCore) (0x51ad760)
+0x51ad960	0x51ad979	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapTriggerWire) (0x51ad960)
+0x51ad980	0x51ad999	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Level) (0x51ad980)
+0x51ad9c0	0x51ad9d9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OrderWireSerde) (0x51ad9c0)
+0x51ada00	0x51ada19	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapWireSerde) (0x51ada00)
+0x51adbb0	0x51adbc9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OpenOrderTracker) (0x51adbb0)
+0x51adc50	0x51adc69	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapDetailsWire) (0x51adc50)
+0x51adc70	0x51adc89	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Cancel) (0x51adc70)
+0x51add30	0x51add49	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TriggerWireSerde) (0x51add30)
+0x51add70	0x51add89	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct ModifyWire) (0x51add70)
+0x51b2460	0x51b24ff	159	0	0	1	0	0	0	registered_window	core::ptr::drop_in_place::<Vec<Elem232>> CGU 2 (orderbook #3915, 0x51b2460)
+0x51cb3e0	0x51cb5b8	472	0	0	1	0	0	0	registered_window	orderbook struct serialize TradeAuxEvent (0x51cb3e0)
+0x51ccb60	0x51cccb5	341	0	0	1	0	0	0	registered_window	orderbook struct serialize TwapStatusEvent (0x51ccb60)
+0x51ccfc0	0x51cd151	401	0	0	1	0	0	0	registered_window	orderbook struct serialize OrderAuxEvent (0x51ccfc0)
+0x51cd160	0x51cd2dd	381	0	0	1	0	0	0	registered_window	orderbook struct serialize OrderFillAuxEvent (0x51cd160)
+0x51d10a0	0x51d10ca	42	0	0	1	0	0	0	registered_window	Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)
+0x51f7a30	0x51f7b2d	253	0	0	1	0	0	0	registered_window	Relationships::fmt
+0x51f7b30	0x51f7d29	505	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x51f7d30	0x51f7f37	519	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x51f7f40	0x51f8186	582	0	0	1	0	0	0	registered_window	OrderDescription::fmt
+0x51f8b60	0x51f8ddc	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x51f8de0	0x51f905c	636	0	0	1	0	0	0	registered_window	OrderCore::fmt
+0x53548e0	0x53549d8	248	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [twap, details] (0x53548e0)
+0x5357640	0x535774f	271	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [a, asset, t, ... (4 total)] (0x5357640)
+0x535e4b0	0x535e554	164	0	0	1	0	0	0	registered_window	OrderGroupingField::visit_bytes (RMP, g) (.text._ZN19fp_debug_w2_harness4m_1211bytes_rmp3217hd085fb8ba379b0e5E)
+0x535e560	0x535e604	164	0	0	1	0	0	0	registered_window	CancelAssetField::visit_bytes (RMP, a) (.text._ZN19fp_debug_w2_harness4m_0811bytes_rmp3217h4caaeb039c06b83bE)
+0x538cd30	0x5397b4d	44573	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:PriorityThree_element_builder_b
+0x5397b50	0x53a296d	44573	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:PriorityThree_element_builder_c
+0x53d4bb0	0x53d4cd8	296	0	0	1	0	0	0	registered_window	&Cloid::fmt
+0x53d5360	0x53d548b	299	0	0	1	0	0	0	registered_window	&&Cloid::fmt
+0x53d5ad0	0x53d5ae9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct Cloid) (0x53d5ad0)
+0x543fb50	0x543fccc	380	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	core::iter::adapters::map::Map::try_fold sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/books.rs)
+0x5440250	0x54403cc	380	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	core::iter::adapters::map::Map::try_fold sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/books.rs)
+0x547add0	0x547b094	708	0	0	1	0	0	0	registered_window	orderbook struct serialize PriorityRateTracker (0x547add0)
+0x54c8bf0	0x54c91f4	1540	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	place_m::system_spot_order (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x54c9200	0x54c9804	1540	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	place_l::system_spot_order (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x54c9c70	0x54ca181	1297	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	halt_l::halt_perp_asset (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x54ca190	0x54ca6a1	1297	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	halt_m::halt_perp_asset (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x5568a80	0x5568ff5	1397	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	rest_b::perp_rest (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x5569000	0x5569575	1397	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	rest_c::perp_rest (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x556c5e0	0x556c774	404	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	order_quote: quote of one resting spot order of a user (layout M) (RE-006 order-book reconstruction)
+0x556c780	0x556c914	404	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	order_quote: quote of one resting spot order of a user (layout L) (RE-006 order-book reconstruction)
+0x556c920	0x556ca9a	378	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556caa0	0x556d0a2	1538	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556d0b0	0x556d6b2	1538	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556d6c0	0x556da9c	988	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556daa0	0x556def2	1106	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556df00	0x556e352	1106	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556e360	0x556eb02	1954	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556eb10	0x556f2b2	1954	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556f2c0	0x556f417	343	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556f420	0x556f577	343	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556f580	0x556fdec	2156	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x556fdf0	0x557065c	2156	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5570660	0x5571e6f	6159	0	0	0	0	1	1	orderbook_bracketed_residual;books_rs_owned_or_bracketed	orderbook_bracketed_uncompared_fde
+0x5571e70	0x557367a	6154	0	0	0	0	1	1	orderbook_bracketed_residual;books_rs_owned_or_bracketed	orderbook_bracketed_uncompared_fde
+0x5573680	0x5573808	392	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	spot_cancel::l: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)
+0x5573810	0x55739d6	454	0	0	1	0	0	0	registered_window	perp_cancel::l_5573810::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))
+0x55739e0	0x5573ba6	454	0	0	1	0	0	0	registered_window	perp_cancel::m_55739e0::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))
+0x5573bb0	0x5573d38	392	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	spot_cancel::m2: cancel one spot order, push the batch marker, commit events (RE-006 order-book reconstruction)
+0x5593ec0	0x5594109	585	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x5594110	0x5594f5f	3663	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5594f60	0x5597261	8961	0	0	0	0	1	1	orderbook_bracketed_residual;books_rs_owned_or_bracketed	orderbook_bracketed_uncompared_fde
+0x5597270	0x5597696	1062	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x55976a0	0x5597a52	946	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5597a60	0x559803a	1498	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5598040	0x55983e8	936	0	0	0	0	1	1	orderbook_bracketed_residual;books_rs_owned_or_bracketed	orderbook_bracketed_uncompared_fde
+0x55983f0	0x55988e8	1272	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x55988f0	0x559ac09	8985	0	0	0	0	1	1	orderbook_bracketed_residual;books_rs_owned_or_bracketed	orderbook_bracketed_uncompared_fde
+0x559ac10	0x559c260	5712	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x559c260	0x559c758	1272	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x559c760	0x559cb10	944	0	0	0	0	1	1	orderbook_bracketed_residual;books_rs_owned_or_bracketed	orderbook_bracketed_uncompared_fde
+0x559cb10	0x559cd59	585	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	perp_op::l_559cb10::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55c46c0	0x55c49ba	762	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55c49c0	0x55c4cba	762	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	ExL::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55c7b00	0x55c7e05	773	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	ExL::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55c7e10	0x55c8115	773	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55e9dd0	0x55e9ef3	291	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55e9f00	0x55ea023	291	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55f77c0	0x55f7df5	1589	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	cancel_a::cancel_order (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x55f7e00	0x55f852a	1834	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x55f8530	0x55f8b65	1589	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	cancel_b::cancel_order (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x55ff970	0x55ff9d4	100	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-order-group-admission/src/conversion.rs
+0x57c1ad0	0x57c1bc7	247	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [B, Bid, A, Ask] (0x57c1ad0) visit_bytes (0x57c1ad0)
+0x57c1bd0	0x57c1c3e	110	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [B, Bid, A, Ask] (0x57c1bd0) visit_str (0x57c1bd0)
+0x57cba00	0x57cbc12	530	0	0	1	0	0	0	registered_window	Take the next level and record the user's own orders on it (RE-006 order-book reconstruction)
+0x57cbc20	0x57cbe2e	526	0	0	1	0	0	0	registered_window	Record the user's own orders on one side up to a limit price (RE-006 order-book reconstruction)
+0x57e1a40	0x57e1aa8	104	0	0	1	0	0	0	registered_window	Drop glue of both peekable level walks (RE-006 order-book reconstruction)
+0x57f2e20	0x57f2fa6	390	0	0	1	0	0	0	registered_window	VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k <= key) (RE-006 level priority range)
+0x57f2fb0	0x57f3092	226	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x57f30a0	0x57f3226	390	0	0	1	0	0	0	registered_window	VecDeque<(PriorityKey, usize)>::partition_point(|(k, _)| k < key) (RE-006 level priority range)
+0x58c3e10	0x58c3ecb	187	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [b, s] (0x58c3e10) visit_bytes (0x58c3e10)
+0x58c3ed0	0x58c3f10	64	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [b, s] (0x58c3ed0) visit_str (0x58c3ed0)
+0x58c3f10	0x58c4072	354	0	0	1	0	0	0	registered_window	orderbook orderbook struct visit_bytes [orders, grouping, builder] (0x58c3f10)
+0x58d6d60	0x58d6e2d	205	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [b, f, s] (0x58d6d60) visit_bytes (0x58d6d60)
+0x58d6e30	0x58d6e7e	78	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [b, f, s] (0x58d6e30) visit_str (0x58d6e30)
+0x58ded40	0x58def68	552	0	0	1	0	0	0	registered_window	orderbook struct serialize BookSlabOrderList (0x58ded40)
+0x58def70	0x58df198	552	0	0	1	0	0	0	registered_window	orderbook struct serialize BookSlabOrderList (0x58def70)
+0x58df360	0x58df78b	1067	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	Slab::link: put an order into its level queue, emit the New diff (0x2b8-byte events) (RE-006 order-book reconstruction)
+0x58df790	0x58dfbbb	1067	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	Slab::link: put an order into its level queue, emit the New diff (0x2c8-byte events) (RE-006 order-book reconstruction)
+0x58dfbc0	0x58dff1c	860	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	Slab::unlink_order: remove an order from its level queue, emit the Remove diff (0x2c8-byte events) (RE-006 order-book reconstruction)
+0x58dff20	0x58e027c	860	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	Slab::unlink_order: remove an order from its level queue, emit the Remove diff (0x2b8-byte events) (RE-006 order-book reconstruction)
+0x58e0280	0x58e06e0	1120	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58e06e0	0x58e0b38	1112	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58e0b40	0x58e0f98	1112	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58e0fa0	0x58e1400	1120	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58e1400	0x58e1f34	2868	1	0	0	0	0	0	closure:core_book_slab	Book_unlink_order_caller_a1
+0x58e1f40	0x58e2a74	2868	1	0	0	0	0	0	closure:core_book_slab	Book_unlink_order_caller_a2
+0x58e2a80	0x58e36c0	3136	1	0	0	1	0	0	closure:core_book_slab;src_cited_nonpanic	Book_unlink_order_caller_b1
+0x58e36c0	0x58e4300	3136	1	0	0	0	0	0	closure:core_book_slab	Book_unlink_order_caller_b2
+0x58e4300	0x58e48d9	1497	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:BookOrders_relations_peer_link_a
+0x58e48e0	0x58e4eb9	1497	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:BookOrders_relations_peer_link_b
+0x58e4ec0	0x58e5504	1604	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:BookOrders_relations_parent_child_a
+0x58e5510	0x58e5b54	1604	0	0	0	1	0	0	src_cited_nonpanic	named_nonpanic:BookOrders_relations_parent_child_b
+0x58e5b60	0x58e6257	1783	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58e6260	0x58e6957	1783	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58e6960	0x58e6f0b	1451	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58e6f10	0x58e74bb	1451	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58e74c0	0x58e8968	5288	1	0	0	0	0	0	closure:core_book_slab	Book_assert_not_crossed_and_level_cleanup_cgu_b1
+0x58e8970	0x58e9e18	5288	1	0	0	0	0	0	closure:core_book_slab	Book_assert_not_crossed_and_level_cleanup_cgu_b2
+0x58e9e20	0x58ea8c9	2729	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ea8d0	0x58eb379	2729	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58eb380	0x58eb9c4	1604	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58eb9d0	0x58ebe9e	1230	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ebea0	0x58ec187	743	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ec190	0x58ec477	743	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ec480	0x58ec4ed	109	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ec4f0	0x58ecabb	1483	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ecac0	0x58ed0e1	1569	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ed0f0	0x58ed65d	1389	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ed660	0x58ed795	309	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ed7a0	0x58ed8be	286	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ed8c0	0x58ed9de	286	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ed9e0	0x58edb15	309	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58edb20	0x58ee311	2033	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ee320	0x58eeb11	2033	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58eeb20	0x58ef281	1889	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ef290	0x58ef4e9	601	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ef4f0	0x58ef749	601	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58ef750	0x58f1c1f	9423	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f1c20	0x58f40ef	9423	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f40f0	0x58f43d4	740	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f43e0	0x58f46a4	708	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f46b0	0x58f4994	740	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f49a0	0x58f4c64	708	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f4c70	0x58f505e	1006	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f5060	0x58f544e	1006	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f5450	0x58f583e	1006	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f5840	0x58f5c2e	1006	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f5c30	0x58f6075	1093	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f6080	0x58f64c5	1093	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f64d0	0x58f6915	1093	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f6920	0x58f6d65	1093	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f6d70	0x58f73c1	1617	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f73d0	0x58f7a21	1617	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f7a30	0x58f7f32	1282	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f7f40	0x58f8442	1282	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f8450	0x58f8614	452	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f8620	0x58f87e4	452	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f87f0	0x58f8d2e	1342	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f8d30	0x58f926e	1342	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f9270	0x58f98f8	1672	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f9900	0x58f9f88	1672	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58f9f90	0x58fa297	775	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58fa2a0	0x58fa5a7	775	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58fa5b0	0x58fa8b7	775	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58fa8c0	0x58fabc7	775	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58fabd0	0x58fc76e	7070	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58fc770	0x58fe4cb	7515	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x58fe4d0	0x590006e	7070	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5900070	0x5901dcb	7515	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5901dd0	0x5905ce9	16153	1	0	0	1	0	0	closure:core_book_slab;src_cited_nonpanic	Book_insert_order_matching_engine_cgu_b1
+0x5905cf0	0x5909b21	15921	1	0	0	0	0	0	closure:core_book_slab	Book_insert_order_matching_engine_cgu_b2
+0x5909b30	0x590da49	16153	1	0	0	0	0	0	closure:core_book_slab	Book_insert_order_matching_engine_cgu_b3
+0x590da50	0x5911881	15921	1	0	0	0	0	0	closure:core_book_slab	Book_insert_order_matching_engine_cgu_b4
+0x5911890	0x5911b27	663	1	0	1	1	0	0	closure:core_book_slab;registered_window;src_cited_nonpanic	Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events) (RE-006 order-book reconstruction)
+0x5911b30	0x5911dc7	663	1	0	1	0	0	0	closure:core_book_slab;registered_window	Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)
+0x5911dd0	0x591273f	2415	1	0	0	1	0	0	closure:core_book_slab;src_cited_nonpanic	Book_insert_order_self_trade_prevention_cgu_b1
+0x5912740	0x59130af	2415	1	0	0	0	0	0	closure:core_book_slab	Book_insert_order_self_trade_prevention_cgu_b2
+0x5914090	0x5914381	753	0	0	1	0	0	0	registered_window	orderbook struct serialize OrderBookBase (0x5914090)
+0x5914390	0x591477f	1007	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5914780	0x5914a81	769	0	0	1	0	0	0	registered_window	orderbook struct serialize OrderBookWithAsset (0x5914780)
+0x59316a0	0x5932485	3557	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-order-group-admission/src/conversion.rs,src/node115-order-group-admission/src/conversion
+0x5932490	0x5933007	2935	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-order-group-admission/src/conversion/consumer.rs
+0x5940ce0	0x5940e0b	299	0	0	1	0	0	0	registered_window	orderbook <&&BookOrderKey as Debug>::fmt (0x5940ce0)
+0x5941950	0x5941a7b	299	0	0	1	0	0	0	registered_window	orderbook <&&Oid as Debug>::fmt (0x5941950)
+0x5941d50	0x5941d69	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum UntriggeredOrder) (0x5941d50)
+0x5941e30	0x5941e49	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct BookOrders) (0x5941e30)
+0x5941ed0	0x5941ee9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Slab) (0x5941ed0)
+0x5941f50	0x5941f69	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Book) (0x5941f50)
+0x5942050	0x5942069	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct OrderBuilderInfo) (0x5942050)
+0x5942070	0x5942089	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct Books) (0x5942070)
+0x59421f0	0x5942209	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(struct Half) (0x59421f0)
+0x5942210	0x5942229	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(tuple struct Oid) (0x5942210)
+0x5942650	0x5942669	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum Entry), masked twin of FDE 0x46ddb50 (0x5942650)
+0x5942710	0x5942729	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct BookOrderKey) (0x5942710)
+0x59ce0c0	0x59ce16b	171	0	0	1	0	0	0	registered_window	drop_in_place::<vec::IntoIter<ObElem232>> (orderbook #3915, 0x59ce0c0)
+0x59fe0b0	0x59fe177	199	0	0	1	0	0	0	registered_window	orderbook enum visit_bytes [tp, sl] (0x59fe0b0)
+0x59fe180	0x59fe1c1	65	0	0	1	0	0	0	registered_window	l1/book TpslKind (tp/sl) RMP visit_str (0x59fe180)
+0x59ff030	0x59ff100	208	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_bytes [Pct, Px] (0x59ff030) visit_bytes (0x59ff030)
+0x59ff100	0x59ff154	84	0	0	1	0	0	0	registered_window	orderbook orderbook enum visit_str [Pct, Px] (0x59ff100) visit_str (0x59ff100)
+0x5a01110	0x5a0130b	507	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-orderbook/tests/price_shape_tick.rs
+0x5a0cde0	0x5a0d008	552	0	0	1	0	0	0	registered_window	orderbook struct serialize TwapTracker (0x5a0cde0)
+0x5a0d010	0x5a0d238	552	0	0	1	0	0	0	registered_window	orderbook struct serialize TwapTracker (0x5a0d010)
+0x5a21510	0x5a21ed0	2496	0	1	0	1	0	0	closure:extra_business;src_cited_nonpanic	named_nonpanic:OrderPriceShape_12_step_limit_price_shaper_a
+0x5a21ed0	0x5a22890	2496	0	1	0	1	0	0	closure:extra_business;src_cited_nonpanic	named_nonpanic:OrderPriceShape_12_step_limit_price_shaper_b
+0x5a22890	0x5a22901	113	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-orderbook/src/price_shape.rs
+0x5a23020	0x5a2316d	333	0	0	1	0	0	0	registered_window	orderbook enum serialize TpslTpFirst (0x5a23020)
+0x5a23170	0x5a23249	217	0	0	1	0	0	0	registered_window	orderbook enum serialize TpslTpFirst (0x5a23170)
+0x5a23250	0x5a23329	217	0	0	1	0	0	0	registered_window	orderbook enum serialize TpslTpFirst (0x5a23250)
+0x5a2ef90	0x5a2efa9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct Trigger) (0x5a2ef90)
+0x5a2efd0	0x5a2efe9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapState) (0x5a2efd0)
+0x5a2f010	0x5a2f029	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TrailingStopOrder) (0x5a2f010)
+0x5a2f070	0x5a2f089	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapTrigger) (0x5a2f070)
+0x5a2f090	0x5a2f0a9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct WaitingTwap) (0x5a2f090)
+0x5a2f130	0x5a2f149	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (enum Tpsl) (0x5a2f130)
+0x5a2f170	0x5a2f189	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapSchedule) (0x5a2f170)
+0x5a2f250	0x5a2f269	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (tuple struct TwapId) (0x5a2f250)
+0x5a2f270	0x5a2f289	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapTracker) (0x5a2f270)
+0x5a2f2d0	0x5a2f2e9	25	0	0	1	0	0	0	registered_window	orderbook Visitor::expecting(enum Retracement) (0x5a2f2d0)
+0x5a2f3d0	0x5a2f3e9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TwapHeapKey) (0x5a2f3d0)
+0x5a2f4b0	0x5a2f4c9	25	0	0	1	0	0	0	registered_window	serde Visitor::expecting (struct TriggerOrder) (0x5a2f4b0)
+0x5a8a5e0	0x5a8a60a	42	0	0	1	0	0	0	registered_window	Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)
+0x5aa9090	0x5aa92d6	582	0	0	1	0	0	0	registered_window	OrderDescription::fmt
+0x5aa99e0	0x5aa9c5c	636	0	0	1	0	0	0	registered_window	orderbook OrderCore::fmt (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x5aa9c60	0x5aa9edc	636	0	0	1	0	0	0	registered_window	orderbook OrderCore::fmt (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x5aed4a0	0x5aed6ca	554	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-order-group-admission/src/conversion.rs
+0x5af0640	0x5af06ca	138	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	books_cursor (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)
+0x5af06d0	0x5af075a	138	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	books_cursor (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)
+0x5af0760	0x5af0bd1	1137	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5af0be0	0x5af1051	1137	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5af1060	0x5af14d1	1137	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5af14e0	0x5af1951	1137	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5af1960	0x5af1b96	566	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5af1ba0	0x5af1dd6	566	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-order-group-admission/src/conversion/consumer.rs
+0x5b00f70	0x5b0104f	223	0	0	0	1	0	0	src_cited_nonpanic	src_cited:src/node115-order-group-admission/src/conversion.rs
+0x5b2bc20	0x5b2bd29	265	0	0	1	0	0	0	registered_window	Vec<Event712>::retain CGU 2 (orderbook #3915, 0x5b2bc20)
+0x5b6d750	0x5b6d8ec	412	0	0	1	0	0	0	registered_window	Vec<u64>::extend_desugared over filtered SmallMapIter<u64, Order88> CGU 2 (orderbook #3915, 0x5b6d750)
+0x5b6d8f0	0x5b6daaf	447	0	0	0	0	1	0	orderbook_bracketed_residual	orderbook_bracketed_uncompared_fde
+0x5b6dab0	0x5b6dc4b	411	0	0	1	0	0	0	registered_window	Vec<u64>::extend_desugared over filtered SmallMapIter<u64, Order104> CGU 2 (orderbook #3915, 0x5b6dab0)
+0x5b779f0	0x5b77c94	676	0	0	1	0	0	0	registered_window	<Vec<(u64, Val128)> as SpecFromIter<_, VecDeque::IntoIter>>::from_iter CGU A (orderbook #3915, 0x5b779f0)
+0x5b79ef0	0x5b7a194	676	0	0	1	0	0	0	registered_window	<Vec<(u64, Val128)> as SpecFromIter<_, VecDeque::IntoIter>>::from_iter CGU B (orderbook #3915, 0x5b79ef0)
+0x5b840b0	0x5b841eb	315	0	0	1	0	0	1	registered_window;books_rs_owned_or_bracketed	Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)

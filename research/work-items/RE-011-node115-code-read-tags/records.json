@@ -1,0 +1,2212 @@
+{
+ "calls": [
+  {
+   "call": "0x2a4c889",
+   "fde": [
+    "0x2a4c480",
+    "0x2a4d0da"
+   ],
+   "buffer": "0x10",
+   "binding": {
+    "rdi": "lea rdi, [rsp + 0x10]",
+    "at": "0x2a4c879"
+   },
+   "inputs": {
+    "found": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x2a4c8a1",
+       "test rbx, rbx; je",
+       false
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4c8c7",
+     "text": "ja 0x2a4cf17"
+    },
+    "absent": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x2a4c8a1",
+       "test rbx, rbx; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4c9e3",
+     "text": "je 0x2a4cea0"
+    },
+    "backend-error": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4c923",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4c930",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4c934",
+     "text": "call qword ptr [rip + 0x3a92b66]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "backend-error-empty": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4c923",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4c930",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4c9e3",
+     "text": "je 0x2a4cea0"
+    },
+    "decode-error": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4c923",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4c930",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4c934",
+     "text": "call qword ptr [rip + 0x3a92b66]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "decode-error-empty": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4c923",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4c930",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4c9e3",
+     "text": "je 0x2a4cea0"
+    }
+   },
+   "probes": {
+    "tag0": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4c9e3",
+     "text": "je 0x2a4cea0"
+    },
+    "tag1": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4c9e3",
+     "text": "je 0x2a4cea0"
+    },
+    "tag2": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4c923",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4c97f",
+     "text": "call qword ptr [rax]"
+    },
+    "tag6": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4c923",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4c930",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4c934",
+     "text": "call qword ptr [rip + 0x3a92b66]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+5": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4c923",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4c930",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4c934",
+     "text": "call qword ptr [rip + 0x3a92b66]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+2": {
+     "path": [
+      [
+       "0x2a4c897",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4c919",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4c923",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4c97f",
+     "text": "call qword ptr [rax]"
+    }
+   }
+  },
+  {
+   "call": "0x2a4cc13",
+   "fde": [
+    "0x2a4c480",
+    "0x2a4d0da"
+   ],
+   "buffer": "0x10",
+   "binding": {
+    "rdi": "lea rdi, [rsp + 0x10]",
+    "at": "0x2a4cc03"
+   },
+   "inputs": {
+    "found": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x2a4cc2b",
+       "test rbp, rbp; je",
+       false
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4cc51",
+     "text": "ja 0x2a4cf4d"
+    },
+    "absent": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x2a4cc2b",
+       "test rbp, rbp; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4cd76",
+     "text": "je 0x2a4ce49"
+    },
+    "backend-error": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4ccab",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4ccb8",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4ccbc",
+     "text": "call qword ptr [rip + 0x3a927de]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "backend-error-empty": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4ccab",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4ccb8",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4cd76",
+     "text": "je 0x2a4ce49"
+    },
+    "decode-error": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4ccab",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4ccb8",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4ccbc",
+     "text": "call qword ptr [rip + 0x3a927de]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "decode-error-empty": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4ccab",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4ccb8",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4cd76",
+     "text": "je 0x2a4ce49"
+    }
+   },
+   "probes": {
+    "tag0": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4cd76",
+     "text": "je 0x2a4ce49"
+    },
+    "tag1": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x2a4cd76",
+     "text": "je 0x2a4ce49"
+    },
+    "tag2": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4ccab",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4cd2d",
+     "text": "call qword ptr [rax]"
+    },
+    "tag6": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4ccab",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4ccb8",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4ccbc",
+     "text": "call qword ptr [rip + 0x3a927de]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+5": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4ccab",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x2a4ccb8",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4ccbc",
+     "text": "call qword ptr [rip + 0x3a927de]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+2": {
+     "path": [
+      [
+       "0x2a4cc21",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x2a4cc9d",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x2a4ccab",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x2a4cd2d",
+     "text": "call qword ptr [rax]"
+    }
+   }
+  },
+  {
+   "call": "0x3c28acc",
+   "fde": [
+    "0x3c28a90",
+    "0x3c28d79"
+   ],
+   "buffer": "0x10",
+   "binding": {
+    "rdi": "lea rdi, [rsp + 0x10]",
+    "at": "0x3c28ac2"
+   },
+   "inputs": {
+    "found": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x3c28ae8",
+       "test r12, r12; je",
+       false
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x3c28b00",
+     "text": "ja 0x3c28d3b"
+    },
+    "absent": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x3c28ae8",
+       "test r12, r12; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c42",
+     "text": "call 0x3c29210",
+     "target": "0x3c29210"
+    },
+    "backend-error": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x3c28c13",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x3c28c20",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c24",
+     "text": "call qword ptr [rip + 0x28b6876]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "backend-error-empty": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x3c28c13",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x3c28c20",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c42",
+     "text": "call 0x3c29210",
+     "target": "0x3c29210"
+    },
+    "decode-error": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x3c28c13",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x3c28c20",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c24",
+     "text": "call qword ptr [rip + 0x28b6876]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "decode-error-empty": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x3c28c13",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x3c28c20",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c42",
+     "text": "call 0x3c29210",
+     "target": "0x3c29210"
+    }
+   },
+   "probes": {
+    "tag0": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c42",
+     "text": "call 0x3c29210",
+     "target": "0x3c29210"
+    },
+    "tag1": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c42",
+     "text": "call 0x3c29210",
+     "target": "0x3c29210"
+    },
+    "tag2": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x3c28c13",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c32",
+     "text": "call qword ptr [rax]"
+    },
+    "tag6": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x3c28c13",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x3c28c20",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c24",
+     "text": "call qword ptr [rip + 0x28b6876]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+5": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x3c28c13",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x3c28c20",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c24",
+     "text": "call qword ptr [rip + 0x28b6876]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+2": {
+     "path": [
+      [
+       "0x3c28ada",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x3c28c09",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x3c28c13",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x3c28c32",
+     "text": "call qword ptr [rax]"
+    }
+   }
+  },
+  {
+   "call": "0x433c64a",
+   "fde": [
+    "0x433c5d0",
+    "0x433c6f3"
+   ],
+   "buffer": 0,
+   "binding": {
+    "rdi": "mov rdi, rsp",
+    "at": "0x433c63f"
+   },
+   "inputs": {
+    "found": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x433c661",
+       "test r14, r14; jne",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c6b5",
+     "text": "je 0x433c6c6"
+    },
+    "absent": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x433c661",
+       "test r14, r14; jne",
+       false
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c6a0",
+     "text": "jne 0x433c6d1"
+    },
+    "backend-error": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c672",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c67f",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c683",
+     "text": "call qword ptr [rip + 0x21a2e17]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "backend-error-empty": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c672",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c67f",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c6a0",
+     "text": "jne 0x433c6d1"
+    },
+    "decode-error": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c672",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c67f",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c683",
+     "text": "call qword ptr [rip + 0x21a2e17]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "decode-error-empty": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c672",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c67f",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c6a0",
+     "text": "jne 0x433c6d1"
+    }
+   },
+   "probes": {
+    "tag0": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c6a0",
+     "text": "jne 0x433c6d1"
+    },
+    "tag1": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c6a0",
+     "text": "jne 0x433c6d1"
+    },
+    "tag2": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c672",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c691",
+     "text": "call qword ptr [rax]"
+    },
+    "tag6": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c672",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c67f",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c683",
+     "text": "call qword ptr [rip + 0x21a2e17]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+5": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c672",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c67f",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c683",
+     "text": "call qword ptr [rip + 0x21a2e17]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+2": {
+     "path": [
+      [
+       "0x433c657",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c668",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c672",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c691",
+     "text": "call qword ptr [rax]"
+    }
+   }
+  },
+  {
+   "call": "0x433c77a",
+   "fde": [
+    "0x433c700",
+    "0x433c823"
+   ],
+   "buffer": 0,
+   "binding": {
+    "rdi": "mov rdi, rsp",
+    "at": "0x433c76f"
+   },
+   "inputs": {
+    "found": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x433c791",
+       "test r14, r14; jne",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c7e5",
+     "text": "je 0x433c7f6"
+    },
+    "absent": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x433c791",
+       "test r14, r14; jne",
+       false
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c7d0",
+     "text": "jne 0x433c801"
+    },
+    "backend-error": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c7a2",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c7af",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c7b3",
+     "text": "call qword ptr [rip + 0x21a2ce7]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "backend-error-empty": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c7a2",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c7af",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c7d0",
+     "text": "jne 0x433c801"
+    },
+    "decode-error": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c7a2",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c7af",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c7b3",
+     "text": "call qword ptr [rip + 0x21a2ce7]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "decode-error-empty": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c7a2",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c7af",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c7d0",
+     "text": "jne 0x433c801"
+    }
+   },
+   "probes": {
+    "tag0": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c7d0",
+     "text": "jne 0x433c801"
+    },
+    "tag1": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x433c7d0",
+     "text": "jne 0x433c801"
+    },
+    "tag2": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c7a2",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c7c1",
+     "text": "call qword ptr [rax]"
+    },
+    "tag6": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c7a2",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c7af",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c7b3",
+     "text": "call qword ptr [rip + 0x21a2ce7]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+5": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c7a2",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x433c7af",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c7b3",
+     "text": "call qword ptr [rip + 0x21a2ce7]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+2": {
+     "path": [
+      [
+       "0x433c787",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x433c798",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x433c7a2",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x433c7c1",
+     "text": "call qword ptr [rax]"
+    }
+   }
+  },
+  {
+   "call": "0x434d44f",
+   "fde": [
+    "0x434d2c0",
+    "0x434d930"
+   ],
+   "buffer": 0,
+   "binding": {
+    "rdi": "mov rdi, rsp",
+    "at": "0x434d447"
+   },
+   "inputs": {
+    "found": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x434d466",
+       "test r12, r12; je",
+       false
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x434d47d",
+     "text": "ja 0x434d8b8"
+    },
+    "absent": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x434d466",
+       "test r12, r12; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d53a",
+     "text": "call qword ptr [rax]"
+    },
+    "backend-error": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x434d4b4",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x434d4c1",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d4c5",
+     "text": "call qword ptr [rip + 0x2191fd5]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "backend-error-empty": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x434d4b4",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x434d4c1",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d53a",
+     "text": "call qword ptr [rax]"
+    },
+    "decode-error": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x434d4b4",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x434d4c1",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d4c5",
+     "text": "call qword ptr [rip + 0x2191fd5]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "decode-error-empty": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x434d4b4",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x434d4c1",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d53a",
+     "text": "call qword ptr [rax]"
+    }
+   },
+   "probes": {
+    "tag0": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d53a",
+     "text": "call qword ptr [rax]"
+    },
+    "tag1": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d53a",
+     "text": "call qword ptr [rax]"
+    },
+    "tag2": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x434d4b4",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d523",
+     "text": "call qword ptr [rax]"
+    },
+    "tag6": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x434d4b4",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x434d4c1",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d4c5",
+     "text": "call qword ptr [rip + 0x2191fd5]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+5": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x434d4b4",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x434d4c1",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d4c5",
+     "text": "call qword ptr [rip + 0x2191fd5]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+2": {
+     "path": [
+      [
+       "0x434d45c",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x434d4aa",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x434d4b4",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x434d523",
+     "text": "call qword ptr [rax]"
+    }
+   }
+  },
+  {
+   "call": "0x43c8ee8",
+   "fde": [
+    "0x43c8ec0",
+    "0x43c8f71"
+   ],
+   "buffer": 0,
+   "binding": {
+    "rdi": "mov rdi, rsp",
+    "at": "0x43c8edd"
+   },
+   "inputs": {
+    "found": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x43c8eff",
+       "test rax, rax; jne",
+       true
+      ]
+     ],
+     "exit": "rsp",
+     "at": "0x43c8f3e"
+    },
+    "absent": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       false
+      ],
+      [
+       "0x43c8eff",
+       "test rax, rax; jne",
+       false
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x43c8f33",
+     "text": "jne 0x43c8f5a"
+    },
+    "backend-error": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x43c8f10",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x43c8f1d",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x43c8f21",
+     "text": "call qword ptr [rip + 0x2116579]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "backend-error-empty": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x43c8f10",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x43c8f1d",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x43c8f33",
+     "text": "jne 0x43c8f5a"
+    },
+    "decode-error": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x43c8f10",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x43c8f1d",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x43c8f21",
+     "text": "call qword ptr [rip + 0x2116579]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "decode-error-empty": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x43c8f10",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x43c8f1d",
+       "test rsi, rsi; je",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x43c8f33",
+     "text": "jne 0x43c8f5a"
+    }
+   },
+   "probes": {
+    "tag0": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x43c8f33",
+     "text": "jne 0x43c8f5a"
+    },
+    "tag1": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       true
+      ]
+     ],
+     "exit": "branch",
+     "at": "0x43c8f33",
+     "text": "jne 0x43c8f5a"
+    },
+    "tag2": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x43c8f10",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x43c8f4a",
+     "text": "call qword ptr [rax]"
+    },
+    "tag6": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x43c8f10",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x43c8f1d",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x43c8f21",
+     "text": "call qword ptr [rip + 0x2116579]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+5": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x43c8f10",
+       "cmp eax, 2; je",
+       false
+      ],
+      [
+       "0x43c8f1d",
+       "test rsi, rsi; je",
+       false
+      ]
+     ],
+     "exit": "call",
+     "at": "0x43c8f21",
+     "text": "call qword ptr [rip + 0x2116579]",
+     "slot": "0x64df4a0",
+     "target": "0x635de30"
+    },
+    "tag2^32+2": {
+     "path": [
+      [
+       "0x43c8ef5",
+       "cmp rax, 5; jne",
+       true
+      ],
+      [
+       "0x43c8f06",
+       "cmp eax, 2; jb",
+       false
+      ],
+      [
+       "0x43c8f10",
+       "cmp eax, 2; je",
+       true
+      ]
+     ],
+     "exit": "call",
+     "at": "0x43c8f4a",
+     "text": "call qword ptr [rax]"
+    }
+   }
+  }
+ ],
+ "other_fields": [],
+ "relocations": [],
+ "neighbour_branches": [],
+ "slot_references": [
+  {
+   "field": "0x2971804",
+   "fde": [
+    "0x2971760",
+    "0x2971888"
+   ],
+   "insn": "0x2971802",
+   "text": "call qword ptr [rip + 0x3b74c50]",
+   "kind": "rip-relative"
+  },
+  {
+   "field": "0x299f387",
+   "fde": [
+    "0x299f1c0",
+    "0x299f4ce"
+   ],
+   "insn": "0x299f385",
+   "text": "call qword ptr [rip + 0x3b470cd]",
+   "kind": "rip-relative"
+  },
+  {
+   "field": "0x299f5b5",
+   "fde": [
+    "0x299f4d0",
+    "0x299f676"
+   ],
+   "insn": "0x299f5b3",
+   "text": "call qword ptr [rip + 0x3b46e9f]",
+   "kind": "rip-relative"
+  },
+  {
+   "field": "0x4f0290a",
+   "fde": [
+    "0x4f02780",
+    "0x4f029ff"
+   ],
+   "insn": "0x4f02908",
+   "text": "call qword ptr [rip + 0x15e3b4a]",
+   "kind": "rip-relative"
+  },
+  {
+   "field": "0x54638fa",
+   "fde": [
+    "0x5463860",
+    "0x5463973"
+   ],
+   "insn": "0x54638f8",
+   "text": "call qword ptr [rip + 0x1082b5a]",
+   "kind": "rip-relative"
+  },
+  {
+   "field": "0x54794b0",
+   "fde": [
+    "0x54793e0",
+    "0x5479634"
+   ],
+   "insn": "0x54794ae",
+   "text": "call qword ptr [rip + 0x106cfa4]",
+   "kind": "rip-relative"
+  },
+  {
+   "field": "0x5479725",
+   "fde": [
+    "0x5479640",
+    "0x54797e6"
+   ],
+   "insn": "0x5479723",
+   "text": "call qword ptr [rip + 0x106cd2f]",
+   "kind": "rip-relative"
+  }
+ ],
+ "adapter_rel32": [],
+ "adapter_relocations": [
+  [
+   ".rela.dyn",
+   "0x64e6458",
+   8,
+   "0x43c8ec0"
+  ]
+ ],
+ "decoder_rel32": [
+  {
+   "field": "0x3d488d9",
+   "fde": [
+    "0x3d48830",
+    "0x3d48969"
+   ],
+   "insn": "0x3d488d8",
+   "text": "call 0x3d484f0",
+   "kind": "call",
+   "target": "0x3d484f0"
+  },
+  {
+   "field": "0x3d4b676",
+   "fde": [
+    "0x3d4b410",
+    "0x3d4bb8e"
+   ],
+   "insn": "0x3d4b675",
+   "text": "call 0x3d484f0",
+   "kind": "call",
+   "target": "0x3d484f0"
+  },
+  {
+   "field": "0x3d5b168",
+   "fde": [
+    "0x3d5af10",
+    "0x3d5b184"
+   ],
+   "insn": "0x3d5b167",
+   "text": "je 0x3d5b040",
+   "kind": "not a reference"
+  }
+ ]
+}

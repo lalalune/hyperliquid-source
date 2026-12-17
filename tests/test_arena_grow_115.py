@@ -361,6 +361,23 @@ def test_packet_records():
     assert "0x605d8af" in records["census"]["main"]["direct_calls"]
 
 
+def test_malformed_size_refused_before_mmap_or_mutation():
+    for size in (True, 1.5, -0x800, 1 << 64, "2048"):
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, [3], used=100)
+        before = (arena.finish_cur, arena.used, arena.elements(),
+                  {k: dict(v) for k, v in arena.chunks.items()})
+        try:
+            arena.grow(size)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed size accepted: %r" % (size,))
+        assert calls == []
+        assert (arena.finish_cur, arena.used, arena.elements(),
+                arena.chunks) == before
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

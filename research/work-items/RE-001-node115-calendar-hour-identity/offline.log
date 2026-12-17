@@ -1,0 +1,31 @@
+RE-001 3906 Linux x86-64 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) | cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+FDE 003aa8ec 0000000000000024 000141c4 FDE cie=0039672c pc=0000000001567ad0..0000000001567b94
+  GOT 0x64e0f58 call [GOT] sites 28
+  target sha256 1c40eb321e4ae81144d7199392e3294281f22a618155a9cba1e5b211f53fca87
+src/node115-base/src/calendar_hour.rs cfa248b11578e3daa016ed71247ead3efef486575be77b6845ca541540b5c713
+research/work-items/RE-001-node115-calendar-hour-identity/probe/src/main.rs 39f737b879d2a848729506d8b12e8db43d7a44cc0e71bf4fdb6b08b4a8fff50f
+research/work-items/RE-001-node115-calendar-hour-identity/probe/Cargo.toml 6ea35cafd9e668675cdd45791280a3990f43c32865d4334442db8fb93e58fc30
+cargo build --release --offline (lto=thin, overflow-checks, codegen-units=16, -C save-temps)
+source 196 target 196 relocation fields 13 non-relocation bytes equal 144 / 144
+  +0x34 R_X86_64_PC32 anon.24b10fd650b45ad145ce85ff8bece19c.35.llvm.18084858848962 -> 0x46787b
+  +0x3b R_X86_64_PC32 anon.24b10fd650b45ad145ce85ff8bece19c.33.llvm.18084858848962 -> 0x63fe860
+  +0x42 R_X86_64_PC32 anon.24b10fd650b45ad145ce85ff8bece19c.14.llvm.18084858848962 -> 0x63fe660
+  +0x52 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x64df6a0
+  +0x63 R_X86_64_GOTPCREL _RNvXNtNtNtCsgEmfK2I1SDS_4core3fmt3num3imphNtB6_7Display3fmt -> 0x64e0ac0
+  +0x6f R_X86_64_PC32 anon.24b10fd650b45ad145ce85ff8bece19c.11.llvm.18084858848962 -> 0x436682
+  +0x79 R_X86_64_PLT32 _ZN6anyhow9__private10format_err17h808b405649d5991aE.llvm.18 -> 0x150d950
+  +0x85 R_X86_64_PC32 anon.24b10fd650b45ad145ce85ff8bece19c.35.llvm.18084858848962 -> 0x46787b
+  +0x8c R_X86_64_PC32 anon.24b10fd650b45ad145ce85ff8bece19c.34.llvm.18084858848962 -> 0x63fe8e0
+  +0x93 R_X86_64_PC32 anon.24b10fd650b45ad145ce85ff8bece19c.13.llvm.18084858848962 -> 0x63fe678
+  +0xa3 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x64df6a0
+  +0xba R_X86_64_PLT32 _Unwind_Resume -> 0x63f0a50
+  +0xc0 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0
+  data: unwrap message called `Result::unwrap()` on an `Err` value | pieces hour out of range: 
+  Location 0x63fe660 line 57 column 44
+  Location 0x63fe678 line 57 column 54
+  vtable 0x63fe860 size 0 align 1
+  vtable 0x63fe8e0 size 8 align 8
+  all 1152 single-bit mutations of non-relocation source bytes rejected
+bodies.bin 5633af48ac4ab84223a43a74f7bb9d2d4ec45f39583746b09732bd590a06bb77 windows.json 86492ec85ddc4d042046990c464362b3a215e018ceb06e8e4d43f9f264f8444b
+1 FDE, 196 target bytes, 144/144 non-relocation bytes equal, 13 relocation fields resolved

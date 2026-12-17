@@ -1,0 +1,282 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+d672f485f6cbfc8dc4e8f8ccf1b42f8f9dd1739b24da860d41319cb14f1b9f29  src/exchange/tests/compact_funding.rs
+7a85e890512d1a18ad8e113f7e31048a1364ddd9a8bb50e31d64751937c54c2c  src/exchange/Cargo.lock
+d9c9871a3086691bb6b4005526ad8e13a8ce173ac06468eaed8d9596c87ea48a  src/exchange/src/funding_settlement.rs
+8251579f87c303d04659014d5c90ab5a98348f752d13f047f1a0f3f427ef119a  src/node115-funding-settlement-user/lib.rs
+b554f4f6539c6e58be01ce68dd57b734e007f9e24abc34ba7eca016bbf3f6566  research/work-items/RE-010-node115-exchange-funding/update-leverage/probe.py
+b06476e4340caebcda536b8d43d8c9f334959471bd3caaa3a1ae956469ac03c6  research/work-items/RE-010-node115-exchange-funding/update-leverage/compare.rs
+961a8f2438c6ddf9d30b9bf5b70e4de40fa3f26aad80d9b8e141f5ce90a84f4d  research/work-items/RE-010-node115-exchange-funding/update-leverage/../settlement.py
+5e732b2e80d9c277fea7815070fcb994473923113891f86c93af778c7202b0a8  research/work-items/RE-010-node115-exchange-funding/update-leverage/../update-settlement/probe.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x36fa8f0 0x36fa9ef 02e9711d0a5e103304d861ff0def72e7d30f1611270e5307778ec8e40d73c0d7
+FDE 0x45729b0 0x4572c85 a1d8de37e0f6157ca1f1847e7bef4de55a072fd3c53b65886b3df6a5cb36c54a
+FDE 0x3e8fbf0 0x3e9030e 4eacf76ac2ffc5ab82ec0de96bb5cb22af83a5c9c25cf76afda59d414bd05326
+FDE 0x3cd9410 0x3cd95aa ecfde9720f74cac22579a3343221dfd105d1d97d8efc4c17b6fb0183d628a552
+FDE 0x388e7c0 0x388e968 bdaa53b32efdb1bcc506bf026edbc9a8a55792fb545d14d6c101bc8cc6116721
+FDE 0x3dcb850 0x3dcbbc8 b2961125859bac695b19b67df1fc7bf538944004b3b2b7883179378c60862c68
+FDE 0x3577680 0x3577e2a 4e544aa04d82c279d3b11293ec69fa9b339822578fd495d8b5ce1af27c445164
+FDE 0x35255d0 0x352596b 4691293825cd71b0ec14387e56d00ac96506e937c540956fee686a0c463286ef
+FDE 0x3708e80 0x3708fbb a170516793b641cf1d0fadba2514cd6413ee0d2605e8493b926541d4269dc270
+FDE 0x34f7150 0x34f7fc6 d1dea9ca207cc9d65ac12b01eca332baeff50859b3442efd930c045e31366804
+FDE 0x4546900 0x4546a15 b5523cde875372bf8de16131fbbe9a0217819bf4283544beaa2417290677119f
+FDE 0x3914040 0x3914414 84fa9f25483bf44e5066f01ca34c7dd18ae4b5297340122c659758b13b6003f2
+FDE 0x4205370 0x4205dde 305a5f1768c55c5d9fb0c62178191ff976332d1aa73694867c955a833f01941a
+FDE 0x45050e0 0x450532c 260744aab6de67b0a237a754641a031e62bf649004a9796cf479096d24f3cbe8
+FDE 0x44770f0 0x4477927 32ad8c9846bafcdee53774d5ffae5a1176093f861b5f83454c60c5291160472f
+FDE 0x4203d00 0x42040ea 877e8051a56abaeaf6660e3fc96383d232ce6c4c2eda516f297e8c5dd991503b
+FDE 0x3cd25c0 0x3cd29a3 5208b4341608efc35f9b5a3d6e182ee6878cc8e9f78f939761341fe674bccf32
+FDE 0x455cb20 0x455cc3c 43f42d9d8d01cc9fbd132a02d7bfa80edcdf51c41209e3ec4f8a4a68df18b789
+FDE 0x3db0ea0 0x3db1191 04ea0a8cf7c5b1426cad29c420a5ba62ddffdb51b49f731864e68261832ff914
+FDE 0x390eca0 0x390f04a c80621e97c69d4f94a0ca9b6db17f828bc19fcc7146fbff614b8537990f45afb
+FDE 0x4206f70 0x4207104 9799297026888db041489e631d8fde81692c617bdd2d367f3b6b068a340596bc
+sort 0x36fa8f0
+leverage FDE 0x44831a0 0x44834f3
+entries [('0x34f7150', 16), ('0x3506430', 16), ('0x35255d0', 16), ('0x3577680', 16), ('0x36fa8f0', 16), ('0x3708e80', 16), ('0x3708fc0', 24), ('0x388e7c0', 16), ('0x3914040', 32), ('0x3c6d940', 32), ('0x3ccaf90', 32), ('0x3cd25c0', 96), ('0x3cd9410', 64), ('0x3d6fbe0', 32), ('0x3d73430', 32), ('0x3d73d00', 160), ('0x3d992b0', 32), ('0x3dcb850', 16), ('0x3e8fbf0', 16), ('0x3ee6740', 32), ('0x3f15db0', 32), ('0x4203d00', 32), ('0x4205370', 32), ('0x4206f70', 32), ('0x44770f0', 32), ('0x44831a0', 8), ('0x45050e0', 2096), ('0x4546900', 16), ('0x45547e0', 32), ('0x455cb20', 64), ('0x4566c00', 32), ('0x45729b0', 16), ('0x45927a0', 33), ('0x4717440', 33), ('0x4717860', 8), ('0x4717ed0', 32)]
+input 64 0 7 0 0
+target 0 1 1 0 1000 100 100 -9223372036854775798 1 97 104 105
+input 65 0 7 0 17
+target 1 1 1 0 1000 100 100 -9223372036854775798 1 97 104 105
+input 64 1 7 0 34
+target 0 1 1 0 1000 100 70 -9223372036854775798 3 97 104 105
+input 65 1 7 0 51
+target 1 1 1 0 1000 100 70 -9223372036854775798 12 97 104 105
+input 64 0 0 1 1
+target 0 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 65 0 0 1 18
+target 1 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 64 1 0 1 35
+target 0 0 0 7 1000 100 70 -9223372036854775798 3 97 104 105
+input 65 1 0 1 52
+target 1 0 0 7 1000 100 70 -9223372036854775798 12 97 104 105
+input 64 0 0 7 2
+target 0 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 65 0 0 7 19
+target 1 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 64 1 0 7 36
+target 0 0 0 7 1000 100 70 -9223372036854775798 3 97 104 105
+input 65 1 0 7 53
+target 1 0 0 7 1000 100 70 -9223372036854775798 12 97 104 105
+input 64 0 0 4294967295 3
+target 0 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 65 0 0 4294967295 20
+target 1 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 64 1 0 4294967295 37
+target 0 0 0 7 1000 100 70 -9223372036854775798 3 97 104 105
+input 65 1 0 4294967295 54
+target 1 0 0 7 1000 100 70 -9223372036854775798 12 97 104 105
+input 64 0 7 0 4
+target 0 1 1 0 1000 100 100 -9223372036854775798 1 97 104 105
+input 65 0 7 0 21
+target 1 1 1 0 1000 100 100 -9223372036854775798 1 97 104 105
+input 64 1 7 0 38
+target 0 1 1 0 1000 100 70 -9223372036854775798 3 97 104 105
+input 65 1 7 0 55
+target 1 1 1 0 1000 100 70 -9223372036854775798 12 97 104 105
+input 64 0 0 1 5
+target 0 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 65 0 0 1 22
+target 1 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 64 1 0 1 39
+target 0 0 0 7 1000 100 70 -9223372036854775798 3 97 104 105
+input 65 1 0 1 56
+target 1 0 0 7 1000 100 70 -9223372036854775798 12 97 104 105
+input 64 0 0 7 6
+target 0 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 65 0 0 7 23
+target 1 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 64 1 0 7 40
+target 0 0 0 7 1000 100 70 -9223372036854775798 3 97 104 105
+input 65 1 0 7 57
+target 1 0 0 7 1000 100 70 -9223372036854775798 12 97 104 105
+input 64 0 0 4294967295 7
+target 0 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 65 0 0 4294967295 24
+target 1 0 0 7 1000 100 100 -9223372036854775798 1 97 104 105
+input 64 1 0 4294967295 41
+target 0 0 0 7 1000 100 70 -9223372036854775798 3 97 104 105
+input 65 1 0 4294967295 58
+target 1 0 0 7 1000 100 70 -9223372036854775798 12 97 104 105
+detected 0x4204004 116 117 0
+detected 0x4203e96 1 2 2
+detected 0x4203fa9 41 1 0
+@@ -1,12 +0,0 @@
+-0 1 1 0 1000 100 100 -9223372036854775798 1 97 104 105
+-1 1 1 0 1000 100 100 -9223372036854775798 1 97 104 105
+-0 1 1 0 1000 100 70 -9223372036854775798 3 97 104 105
+
+running 1 test
+test filtered_residual_revisits_asset_four_across_the_wrap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 6 tests
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test only_normally_returning_rows_reset ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 6 tests
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test residual_notifies_zero_leverage_after_size_writes ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+@@ -1,12 +0,0 @@
+-0 1 1 0 1000 100 100 -9223372036854775798 1 97 104 105
+-1 1 1 0 1000 100 100 -9223372036854775798 1 97 104 105
+-0 1 1 0 1000 100 70 -9223372036854775798 3 97 104 105
+
+running 1 test
+test filtered_residual_revisits_asset_four_across_the_wrap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 6 tests
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test only_normally_returning_rows_reset ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test residual_fault_stops_at_current_dex_before_sample_reset ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 6 tests
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test residual_notifies_zero_leverage_after_size_writes ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+cc8a8497735d675bf5141906f1368c10e2fa36d86c808b303ded07bc165b520b  work/update-leverage/target
+abbf27825ff623c51377b3a54f3a81fad4ebe683165417c3d15c65beda4772ca  work/update-leverage/debug.base
+abbf27825ff623c51377b3a54f3a81fad4ebe683165417c3d15c65beda4772ca  work/update-leverage/release.base
+cc8a8497735d675bf5141906f1368c10e2fa36d86c808b303ded07bc165b520b  work/update-leverage/debug.rows
+cc8a8497735d675bf5141906f1368c10e2fa36d86c808b303ded07bc165b520b  work/update-leverage/release.rows
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003cd9429 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x206f007>:
+ 3cd9429:	e8 92 91 ff ff       	call   3cd25c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2075e70>
+ 3cd942e:	83 7c 24 08 01       	cmp    DWORD PTR [rsp+0x8],0x1
+ 3cd9433:	75 1b                	jne    3cd9450 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x206efe0>
+ 3cd9435:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 3cd943a:	48 8b 4c 24 20       	mov    rcx,QWORD PTR [rsp+0x20]
+ 3cd943f:	48 85 c0             	test   rax,rax
+ 3cd9442:	74 70                	je     3cd94b4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x206ef7c>
+ 3cd9444:	48 c1 e1 06          	shl    rcx,0x6
+ 3cd9448:	48 01 c8             	add    rax,rcx
+ 3cd944b:	e9                   	.byte 0xe9
+ 3cd944c:	96                   	xchg   esi,eax
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003cd94b4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x206ef7c>:
+ 3cd94b4:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 3cd94b9:	48 3b 48 18          	cmp    rcx,QWORD PTR [rax+0x18]
+ 3cd94bd:	0f 83 ce 00 00 00    	jae    3cd9591 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x206ee9f>
+ 3cd94c3:	48 03 48 10          	add    rcx,QWORD PTR [rax+0x10]
+ 3cd94c7:	48 8b 10             	mov    rdx,QWORD PTR [rax]
+ 3cd94ca:	31 f6                	xor    esi,esi
+ 3cd94cc:	48 39 d1             	cmp    rcx,rdx
+ 3cd94cf:	48 0f 43 f2          	cmovae rsi,rdx
+ 3cd94d3:	48 8b 40 08          	mov    rax,QWORD PTR [rax+0x8]
+ 3cd94d7:	48 29 f1             	sub    rcx,rsi
+ 3cd94da:	48 8d 0c c9          	lea    rcx,[rcx+rcx*8]
+ 3cd94de:	48 8d 04 c8          	lea    rax,[rax+rcx*8]
+ 3cd94e2:	48 83 c0 08          	add    rax,0x8
+ 3cd94e6:	0f 10 00             	movups xmm0,XMMWORD PTR [rax]
+ 3cd94e9:	0f 10 48 10          	movups xmm1,XMMWORD PTR [rax+0x10]
+ 3cd94ed:	0f 10 50 20          	movups xmm2,XMMWORD PTR [rax+0x20]
+ 3cd94f1:	0f 10 58 30          	movups xmm3,XMMWORD PTR [rax+0x30]
+ 3cd94f5:	0f 11 5b 30          	movups XMMWORD PTR [rbx+0x30],xmm3
+ 3cd94f9:	0f 11 53 20          	movups XMMWORD PTR [rbx+0x20],xmm2
+ 3cd94fd:	0f 11 4b 10          	movups XMMWORD PTR [rbx+0x10],xmm1
+ 3cd9501:	0f 11 03             	movups XMMWORD PTR [rbx],xmm0
+ 3cd9504:	41 0f 10 06          	movups xmm0,XMMWORD PTR [r14]
+ 3cd9508:	41 0f 10 4e 10       	movups xmm1,XMMWORD PTR [r14+0x10]
+ 3cd950d:	41 0f 10 56 20       	movups xmm2,XMMWORD PTR [r14+0x20]
+ 3cd9512:	41 0f 10 5e 30       	movups xmm3,XMMWORD PTR [r14+0x30]
+ 3cd9517:	0f 11 00             	movups XMMWORD PTR [rax],xmm0
+ 3cd951a:	0f 11 48 10          	movups XMMWORD PTR [rax+0x10],xmm1
+ 3cd951e:	0f 11 50 20          	movups XMMWORD PTR [rax+0x20],xmm2
+ 3cd9522:	0f 11 58 30          	movups XMMWORD PTR [rax+0x30],xmm3
+ 3cd9526:	eb 57                	jmp    3cd957f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x206eeb1>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004203fdc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44454>:
+ 4203fdc:	e8 8f 2f 00 00       	call   4206f70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b414c0>
+ 4203fe1:	49 8b 7e 18          	mov    rdi,QWORD PTR [r14+0x18]
+ 4203fe5:	48 85 ff             	test   rdi,rdi
+ 4203fe8:	74 33                	je     420401d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44413>
+ 4203fea:	41 8b 46 10          	mov    eax,DWORD PTR [r14+0x10]
+ 4203fee:	89 84 24 e0 00 00 00 	mov    DWORD PTR [rsp+0xe0],eax
+ 4203ff5:	41 0f 10 06          	movups xmm0,XMMWORD PTR [r14]
+ 4203ff9:	0f 29 84 24 d0 00 00 00 	movaps XMMWORD PTR [rsp+0xd0],xmm0
+ 4204001:	45 85 ed             	test   r13d,r13d
+ 4204004:	74 05                	je     420400b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44425>
+ 4204006:	41 39 ed             	cmp    r13d,ebp
+ 4204009:	74 12                	je     420401d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b44413>
+ 420400b:	48 8d b4 24 d0 00 00 00 	lea    rsi,[rsp+0xd0]
+ 4204013:	48 89 da             	mov    rdx,rbx
+ 4204016:	89 e9                	mov    ecx,ebp
+ 4204018:	e8 83 f1 27 00       	call   44831a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5290>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044832dc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5154>:
+ 44832dc:	41 89 6c 24 30       	mov    DWORD PTR [r12+0x30],ebp
+ 44832e1:	e9 e0 00 00 00       	jmp    44833c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c506a>
+ 44832e6:	89 f8                	mov    eax,edi
+ 44832e8:	31 d2                	xor    edx,edx
+ 44832ea:	41 f7 f6             	div    r14d
+ 44832ed:	89 c6                	mov    esi,eax
+ 44832ef:	41 89 6c 24 30       	mov    DWORD PTR [r12+0x30],ebp
+ 44832f4:	e9 cd 00 00 00       	jmp    44833c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c506a>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044833fd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c5033>:
+ 44833fd:	f7 f1                	div    ecx
+ 44833ff:	41 89 c6             	mov    r14d,eax

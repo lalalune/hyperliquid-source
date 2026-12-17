@@ -11,16 +11,20 @@ description = "Unified node #115 Cargo workspace and independently authored hl-n
 action-dispatch = { path = "../action-dispatch" }
 action-wire = { path = "../action-wire" }
 bincode-fork = { path = "../bincode-fork" }
+node115-risk-available-margin = { package = "probe", path = "../node115-risk-available-margin" }
 bridge = { path = "../bridge" }
+chrono = { path = "../node115-base/vendor/chrono-0.4.38", default-features = false }
 clearinghouse = { path = "../clearinghouse" }
 dex-registry = { path = "../dex-registry" }
 evm = { path = "../evm" }
 evm-rpc = { path = "../evm-rpc" }
 exchange = { path = "../exchange" }
-global-constants = { path = "../global-constants" }
+global-constants = { path = "../global-constants", features = ["node-json"] }
 info-api = { path = "../info-api" }
 l1-shared = { path = "../l1-shared" }
-net-utils = { path = "../net-utils" }
+node115-agent-erase-state = { path = "../node115-agent-erase-state", features = ["tracker"] }
+node115-nonce-key-decode = { path = "../node115-nonce-key-decode" }
+net-utils = { path = "../net-utils", features = ["async-tcp", "channels", "peer-stream"] }
 node-runtime = { path = "../node-runtime" }
 node115-abci = { path = "../node115-abci" }
 node115-abci-checkpoint-replay-fixture = { path = "../node115-abci-checkpoint-replay-fixture" }
@@ -31,11 +35,97 @@ node115-consensus = { path = "../node115-consensus" }
 node115-db = { path = "../node115-db" }
 node115-fees = { path = "../node115-fees" }
 node115-orderbook = { path = "../node115-orderbook" }
+node115-position-transition = { path = "../node115-position-transition" }
+node115-quantity-source = { path = "../node115-quantity-source" }
 node115-staking = { path = "../node115-staking" }
 node115-startup-output = { path = "../node115-startup-output" }
 serde = { path = "../node-runtime/vendor/serde-1.0.229", features = ["derive"] }
 serde_json = { path = "../node-runtime/vendor/serde_json-1.0.154" }
 vaults = { path = "../vaults" }
+node115-abstraction-kind-decoder = { path = "../node115-abstraction-kind-decoder" }
+node115-bulk-path-tree = { path = "../node115-bulk-path-tree" }
+node115-finite-ratio-clamp = { path = "../node115-finite-ratio-clamp" }
+node115-noop-preimage = { path = "../node115-noop-preimage" }
+node115-sstore-journaled = { path = "../node115-sstore-journaled" }
+node115-adjacent-last = { path = "../node115-adjacent-last" }
+node115-asset-metadata-encoder = { path = "../node115-asset-metadata-encoder" }
+node115-fee-active-scaling = { path = "../node115-fee-active-scaling" }
+node115-fee-window-scan = { path = "../node115-fee-window-scan" }
+node115-mixed-tuple-threshold = { path = "../node115-mixed-tuple-threshold" }
+node115-rmp-ring-slices = { path = "../node115-rmp-ring-slices" }
+node115-wrapped-u64-search = { path = "../node115-wrapped-u64-search" }
+node115-decimal96-normalize = { path = "../node115-decimal96-normalize" }
+node115-exchange-freeze-prelude = { path = "../node115-exchange-freeze-prelude" }
+node115-execution-projection = { path = "../node115-execution-projection" }
+node115-four-word-prefix = { path = "../node115-four-word-prefix" }
+node115-gossip-reload = { path = "../node115-gossip-reload" }
+node115-indirect-triplet-insert = { path = "../node115-indirect-triplet-insert" }
+node115-ipv6-groups = { path = "../node115-ipv6-groups" }
+node115-limb-add-family = { path = "../node115-limb-add-family" }
+node115-margin-row = { path = "../node115-margin-row" }
+node115-packed-millis = { path = "../node115-packed-millis" }
+node115-quantity-change = { path = "../node115-quantity-change" }
+node115-quantity-preparation = { path = "../node115-quantity-preparation" }
+node115-raw-threshold = { path = "../node115-raw-threshold" }
+node115-snapshot-selectors = { path = "../node115-snapshot-selectors" }
+node115-spot-decimal = { path = "../node115-spot-decimal" }
+node115-symbol-prefix = { path = "../node115-symbol-prefix" }
+node115-u64-key-hash = { path = "../node115-u64-key-hash" }
+node115-weighted-fastfold = { path = "../node115-weighted-fastfold" }
+node115-bole-entry-prefix = { path = "../node115-bole-entry-prefix" }
+node115-book-order-unlink = { path = "../node115-book-order-unlink" }
+node115-checked-read32-projection = { path = "../node115-checked-read32-projection" }
+node115-client-blocks-error = { path = "../node115-client-blocks-error" }
+node115-context-encoder = { path = "../node115-context-encoder" }
+node115-evm-rpc-field-identifier-expecting = { path = "../node115-evm-rpc-field-identifier-expecting" }
+node115-evm-scaled-precompile-selector = { path = "../node115-evm-scaled-precompile-selector" }
+node115-execution-publication = { path = "../node115-execution-publication" }
+node115-first-party-byte-census = { path = "../node115-first-party-byte-census" }
+node115-fixed20-record-encoder = { path = "../node115-fixed20-record-encoder" }
+node115-gossip-response-composed = { path = "../node115-gossip-response-composed" }
+node115-gossip-response-record = { path = "../node115-gossip-response-record" }
+node115-gossip-response-v2-envelope = { path = "../node115-gossip-response-v2-envelope" }
+node115-gossip-rpc-request = { path = "../node115-gossip-rpc-request" }
+node115-info-request-value = { path = "../node115-info-request-value" }
+node115-latency-pair = { path = "../node115-latency-pair" }
+node115-link-staking-logical-state = { path = "../node115-link-staking-logical-state" }
+node115-liquidity-bucket = { path = "../node115-liquidity-bucket" }
+node115-msgpack-number-identifier = { path = "../node115-msgpack-number-identifier" }
+node115-octet-record-encoder = { path = "../node115-octet-record-encoder" }
+node115-packed-date-difference = { path = "../node115-packed-date-difference" }
+node115-peer-queue = { path = "../node115-peer-queue" }
+node115-peers-response-set = { path = "../node115-peers-response-set" }
+node115-perp-tier-selector = { path = "../node115-perp-tier-selector" }
+node115-portfolio-split-entries = { path = "../node115-portfolio-split-entries" }
+node115-position-integer = { path = "../node115-position-integer" }
+node115-raw-hex-decoder = { path = "../node115-raw-hex-decoder" }
+node115-raw-response-translation = { path = "../node115-raw-response-translation" }
+node115-replay-completed-payload = { path = "../node115-replay-completed-payload" }
+node115-replay-forward-frame = { path = "../node115-replay-forward-frame" }
+node115-ring-span = { path = "../node115-ring-span" }
+node115-rlp-flag-pair = { path = "../node115-rlp-flag-pair" }
+node115-rpc-flat-materializer = { path = "../node115-rpc-flat-materializer" }
+node115-scale-zero-caller = { path = "../node115-scale-zero-caller" }
+node115-scheduled-factor = { path = "../node115-scheduled-factor" }
+node115-signed-bound-kernel = { path = "../node115-signed-bound-kernel" }
+node115-slice20-equal = { path = "../node115-slice20-equal" }
+node115-sponge-permutation = { path = "../node115-sponge-permutation" }
+node115-stake-count-gate = { path = "../node115-stake-count-gate" }
+node115-stake-cursor = { path = "../node115-stake-cursor" }
+node115-staking-field-visitors = { path = "../node115-staking-field-visitors" }
+node115-sub256-borrow = { path = "../node115-sub256-borrow" }
+node115-tree-next = { path = "../node115-tree-next" }
+node115-user-admission-prefix = { path = "../node115-user-admission-prefix" }
+node115-varint-size-state = { path = "../node115-varint-size-state" }
+node115-alt-chain-fields = { path = "../node115-alt-chain-fields" }
+node115-alt-trading-action-deserialize = { path = "../node115-alt-trading-action-deserialize" }
+node115-alt-trading-action-serialize = { path = "../node115-alt-trading-action-serialize" }
+node115-alt-trading-first-party = { path = "../node115-alt-trading-first-party" }
+node115-entropy-provider = { path = "../node115-entropy-provider" }
+node115-overflow-event = { path = "../node115-overflow-event" }
+node115-read-admission = { path = "../node115-l1-block-number-precompile/admission" }
+node115-vaults-field-visitors = { path = "../node115-vaults-field-visitors" }
+ntl_share_l1 = { path = "../node115-risk-ntl-share/l1" }
 
 [profile.release]
 opt-level = 3
@@ -69,6 +159,28 @@ find-msvc-tools = { path = "../node115-consensus/vendor/find-msvc-tools-0.1.16" 
 secp256k1-sys = { path = "../node115-consensus/vendor/secp256k1-sys-0.10.0" }
 shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
 
-# Offline resolution for the action dispatcher in the node build.
+# Offline resolution for the action dispatcher and overflow-event recorder in the node build.
 arrayvec = { path = "vendor/arrayvec-0.7.9" }
 rust_decimal = { path = "vendor/rust_decimal-1.36.0" }
+cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+cpufeatures = { path = "../node115-db/vendor/cpufeatures-0.3.1" }
+libc = { path = "../net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../net-utils/vendor/parking_lot_core-0.9.12" }
+scopeguard = { path = "../net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../net-utils/vendor/smallvec-1.16.6" }
+
+# Offline resolution for net-utils async transport features (async-tcp, channels, peer-stream).
+anyhow = { path = "../node115-base/vendor/anyhow-1.0.86" }
+bytes = { path = "../net-utils/vendor/bytes-1.12.2" }
+futures-core = { path = "../net-utils/vendor/futures-core-0.3.34" }
+futures-task = { path = "../net-utils/vendor/futures-task-0.3.34" }
+futures-util = { path = "../net-utils/vendor/futures-util-0.3.31" }
+mio = { path = "../net-utils/vendor/mio-1.2.5" }
+pin-project-lite = { path = "../net-utils/vendor/pin-project-lite-0.2.19" }
+pin-utils = { path = "../net-utils/vendor/pin-utils-0.1.1" }
+socket2 = { path = "../net-utils/vendor/socket2-0.6.5" }
+tokio = { path = "../net-utils/vendor/tokio-1.53.1" }
+tokio-macros = { path = "../net-utils/vendor/tokio-macros-2.7.2" }
+zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }

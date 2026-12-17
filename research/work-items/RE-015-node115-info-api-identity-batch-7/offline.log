@@ -1,0 +1,19 @@
+# work item: RE-015-node115-info-api-identity-batch-7
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-015-node115-info-api-identity-batch-7/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest
+rejected: flipped body
+rejected: rehashed instruction change
+rejected: dropped relocation
+rejected: moved relocation
+rejected: shortened extent
+rejected: changed source
+rejected: missing record
+rejected: separate location for one panic
+rejected: separate hour helper
+rejected: shared chrono sum
+rejected: shared lock scope
+12 negative controls rejected
+PASS: 1 FDEs, 1341 B compared, 1201 raw-equal, 144 relocation bytes, 0 other differences
+# exit 0

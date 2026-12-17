@@ -1,0 +1,419 @@
+tag	class	public_code	text
+0	display	0	Duplicate vault address {}
+1	display	1	Initial deposit in vault is less than ${}.
+2	display	237	Deposit causes leader share to drop below {}%.
+3	display	2	Vault name is shorter than 3 characters.
+4	display	3	Vault name is longer than 50 characters.
+5	display	4	Vault description is shorter than 10 characters.
+6	display	5	Vault description is longer than 250 characters.
+7	display	6	Vault not registered: {}
+8	display	7	Vault is closed.
+9	display	8	Cannot deposit into liquidatable vault.
+10	display	9	Cannot withdraw from liquidatable vault.
+11	display	10	Cannot withdraw with zero balance in vault.
+12	display	11	Cannot withdraw during lockup period after depositing.
+13	display	12	Insufficient free collateral for withdrawal. Too much vault capital is deployed to child vaults. Wait for vault to rebalance funds before trying again.
+14	display	13	Insufficient vault equity for withdrawal
+15	display	14	Leader must provide at least {}% of liquidity in the vault.
+16	display	15	Leader must leave at least ${} in vault.
+17	display	16	Only leader can perform this vault action.
+18	display	17	Insufficient funds available to distribute.
+19	display	18	Must distribute at least ${}.
+20	display	19	Vault must have no open positions to close.
+21	display	20	Vault may not perform this action.
+22	display	23	Only leader vault can deposit into child vault.
+23	display	171	This vault does not accept deposits.
+24	display	24	Vault is not configured to create another vault.
+25	display_flagged	27	Invalid vault transfer from {}
+26	display	28	Vault name is already taken
+27	display_flagged	29	Vault is not parent of child vault.
+28	display	270	Vault cannot receive spot.
+29	display_flagged	380	Vault cannot trade spot.
+30	display_flagged	386	Vault address already exists as user.
+31	display	436	Vault transfer error
+32	display	516	Exceeded maximum vault parent to children transfer limit
+33	masked	32	Position is not liquidatable: {} {}
+34	masked	33	Liquidator must use cross margin for asset {}.
+35	masked	35	Liquidator does not have enough margin available.
+36	masked	36	Invalid liquidator
+37	masked	406	Asset {} is assigned to liquidator twice
+38	masked	407	Default liquidator included as additional liquidator
+39	display_flagged	465	Error transferring to EVM. Use Arbitrum bridge instead.
+40	display_flagged	178	Error withdrawing from bridge
+41	display	293	Withdrawal amount over single withdrawal limit.
+42	display	42	Vault deposits must be at least $5.
+43	masked	43	User is not a validator.
+44	display_flagged	514	User is not a voter.
+45	display	45	Insufficient funds available to deposit.
+46	display_flagged	44	Deposit has already been credited.
+47	display_flagged	242	Deposit is from Arbitrum block that is too old.
+48	display	370	Deposit amount cannot be zero.
+49	display	46	Withdrawal amount cannot be zero.
+50	display	202	Transfer amount cannot be zero.
+51	display_flagged	296	Delegate amount cannot be zero.
+52	display	50	Insufficient balance for withdrawal.
+53	display_flagged	385	Insufficient balance to reserve request weight.
+54	display_flagged	532	User does not exist.
+55	masked	173	Validator set does not match L1 validator set.
+56	display_flagged	395	Too many pending votes
+57	masked	210	Eth event mismatch: expected {} but got {}.
+58	display_flagged	515	Invalid withdrawal destination
+59	display	52	Cannot modify canceled or filled order
+60	display	53	Attempted to modify to invalid new order
+61	display	54	Error placing new order during modify: {}
+62	display_flagged	55	Duplicate asset name: {}
+63	masked	123	Impact usd too small
+64	masked	193	Adl shortfall too large
+65	display_flagged	56	Size decimals too big.
+66	masked	179	Max leverage too big.
+67	masked	460	Invalid clamp
+68	masked	176	Max Order Distance from anchor invalid.
+69	display_flagged	183	Book sig figs must be 3, 4, or 5
+70	display	57	Invalid leverage value
+71	display	186	Cross margin is not allowed for this asset.
+72	display	58	Cannot switch leverage type with open position.
+73	display	393	Cross position does not have sufficient margin available to decrease leverage. To decrease leverage, deposit more collateral.
+74	display	394	Isolated position does not have sufficient margin available to decrease leverage. To decrease leverage, add margin to the position.
+75	display_flagged	61	Unknown user while updating isolated margin.
+76	display_flagged	62	Update to isolated margin cannot be zero.
+77	display	64	Cannot update margin for empty position.
+78	display	65	Account does not have sufficient margin available for increase.
+79	display	66	Position does not have sufficient margin for reduction.
+80	display	67	Position does not use isolated margin.
+81	display	187	Cannot remove isolated margin for this asset. To remove margin, reduce the position.
+82	display	396	Cannot automatically accept new margin tiers on {}. Manually set leverage to acknowledge new margin tiers. Alternatively, reduce position using reduce-only orders or add collateral to meet initial margin requirement.
+83	display	399	Max leverage at current position size is {}x. To increase leverage, reduce position size.
+84	display_flagged	70	Unexpected error connecting.
+85	display	294	Cannot use existing user address as agent
+86	display	211	Extra agent name must be between 1 and 16 characters long.
+87	display_flagged	314	invalid agent_name.
+88	display	315	Agent valid_until already expired.
+89	display	212	Extra agent already used.
+90	display	213	Too many extra agents for cumulative volume traded. Current limit is {}
+91	display	71	User or API Wallet {} does not exist.
+92	display	216	Extra agent does not exist.
+93	display	72	Nonce already used.
+94	display	191	Usd transfer is smaller than fee.
+95	display_flagged	215	Withdrawal is smaller than fee.
+96	display_flagged	177	Nonce mismatch.
+97	display_flagged	531	Too many pending nonces
+98	display	74	Order has zero size.
+99	display	174	Order price cannot be more than {}% away from the reference price
+100	display_flagged	75	Asset {} is out of range.
+101	masked	432	Unexpected perp {}
+102	display_flagged	250	Spot asset {} is out of range.
+103	display_flagged	245	Order action has different asset classes.
+104	display	76	Unknown coin {}
+105	display	77	Order has invalid price.
+106	display	78	Order has invalid size.
+107	display_flagged	267	Order size cannot be larger than half of total supply.
+108	display	218	Order value too large. Max is ${}.
+109	display_flagged	175	Invalid order
+110	display_flagged	79	Orders are empty.
+111	display_flagged	80	Trigger order has unexpected side.
+112	display_flagged	81	Trigger order is not reduce only.
+113	display_flagged	82	Unexpected number of trigger orders.
+114	display_flagged	83	Main order cannot be trigger order.
+115	display_flagged	84	Trigger order has unexpected type.
+116	display_flagged	85	Trigger order asset does not match main order.
+117	display	86	Trading is halted.
+118	display_flagged	170	Invalid height {} for freezing the chain.
+119	display_flagged	180	Already frozen at height {}
+120	display	200	Only post-only orders allowed {}
+121	display	259	Withdrawals disabled {}
+122	masked	87	Unexpected length of prices to set in oracle: prices length={} universe length={}
+123	masked	88	Oracle price must be positive
+124	display_flagged	417	Oracle price update too often
+125	display_flagged	437	Settlement too often
+126	display_flagged	89	Unable to recover signer.
+127	masked	90	Signer must be a validator.
+128	display	91	User must be the vault leader to perform action: {} {}
+129	masked	356	Action not allowed
+130	masked	104	OrderAction::from_custom_slice input too short
+131	masked	105	OrderAction::from_custom_slice invalid len
+132	display_flagged	208	A nonzero cloid is required for each order
+133	display_flagged	426	Invalid TIF
+134	masked	106	OrderWire::from_custom_slice bad input len {}
+135	masked	243	OrderWire::from_custom_slice aux byte does not match len {}
+136	masked	107	OrderType::unflatten bad variant {}
+137	masked	109	Cannot create Time from input
+138	masked	111	SignedAction input too short
+139	masked	112	Signed action bad length
+140	masked	113	bytes do not add up to sections
+141	masked	114	SignedAction bad has_vault byte {}
+142	masked	163	SignedAction bad frontend byte {}
+143	masked	409	SignedAction bad has_expires_after byte {}
+144	display_flagged	410	Action does not support expires_after
+145	display	120	Action only allowed on testnet
+146	display_flagged	281	Action disabled on this chain.
+147	display_flagged	280	Mainnet and testnet require different signature.
+148	display_flagged	197	Validator cannot vote on withdrawal that does not exist
+149	display_flagged	127	Unknown validator
+150	display_flagged	378	Too many validators registered
+151	display_flagged	128	Validator already registered
+152	display_flagged	217	Invalid validator
+153	display_flagged	374	Signer invalid or inactive for current epoch
+154	masked	130	Invalid signature when registering validator
+155	masked	125	Epoch state does not exist
+156	masked	181	Force increase epoch failed
+157	masked	182	Quorum not reached
+158	masked	194	Signature tracker value already exists
+159	display_flagged	339	Can only manually unjail once every {} seconds
+160	display_flagged	352	Jailed until {}
+161	masked	131	Invalid fees
+162	display	132	Cannot self-refer
+163	display	133	Referrer already set
+164	display_flagged	288	Referral code too long
+165	display	134	Referral code has no more referrals left until next referral refresh.
+166	display	135	Referral code not registered
+167	display	136	Referral code already registered by another user
+168	display	137	Referral code already registered for this user
+169	display	138	Cannot generate referral code until enough volume traded
+170	display	139	No rewards to claim
+171	display	338	Must have at least {} of a reward token to claim
+172	display	140	Invalid number of decimals
+173	display_flagged	141	Error converting float to price
+174	display_flagged	266	Error converting float string to size
+175	display_flagged	372	Error converting decimal to float
+176	display_flagged	373	Invalid decimal number
+177	masked	364	Parse builder code type
+178	masked	365	Parse action marker
+179	masked	366	Parse CValidator
+180	masked	367	Parse L1TxHash
+181	masked	368	Parse Grouping
+182	display_flagged	494	Invalid priority
+183	display	497	Priority order must be IOC or ALO
+184	display	498	Insufficient delegatable balance for priority order
+185	display	502	Invalid asset for priority order
+186	display	522	Priority orders must be all IOC or all ALO
+187	display_flagged	207	Failed to parse user address
+188	display_flagged	277	Failed to parse integer
+189	masked	169	Failed to parse TradeDirOverride
+190	display_flagged	503	Failed to parse ip
+191	display	145	Invalid number of decimals: {}
+192	masked	146	Rmp decode failed
+193	masked	147	Rmp encode failed
+194	masked	148	Serde json conversion failed
+195	masked	420	Add result error
+196	masked	421	Sub result error
+197	masked	513	Mul result error
+198	masked	377	Unexpected broadcaster
+199	masked	162	Clearinghouse invariants violated: {}
+200	display	164	{} asset={}
+201	display	165	{} asset={}
+202	display	219	Invalid time
+203	display	520	Invalid nonce: nonce too low {} < {}
+204	display	521	Invalid nonce: nonce too high {} > {}
+205	display	424	Invalid nonce: duplicate nonce {}
+206	masked	357	read_uint empty data
+207	masked	358	read_uint bad size {}
+208	display	411	Action already expired
+209	display	223	Invalid TWAP duration: {} min(s)
+210	display	224	Exceeded max number of active TWAP orders.
+211	display	225	Reduce-only TWAP order would increase position.
+212	display	226	TWAP was never placed, already canceled, or filled.
+213	display	227	TWAP order value too small. Min is ${}.
+214	display	228	TWAP order value too large. Max is ${}.
+215	display	427	TWAP order value too small. Min is {} {}.
+216	display	428	TWAP order value too large. Max is {} {}.
+217	display	526	TWAP stop price must be beyond the trigger price.
+218	display	527	TWAP stop price must not be hit by the current mark price.
+219	display	525	TWAP details must specify a trigger or a stop price.
+220	display	528	TWAP trigger and stop prices are not enabled.
+221	display	533	TWAP order creation is disabled.
+222	display	535	Trailing stop retracement is invalid.
+223	display	536	Trailing stop order creation is disabled.
+224	display	539	Exceeded max number of active trailing stop orders.
+225	display_flagged	534	Deployer fee scale cannot be negative or greater than {}.
+226	display	221	User display name too long
+227	display	229	User display name too short
+228	display	222	User display name already taken
+229	display	230	Too many sub-accounts.
+230	display	231	Sub-account name already taken.
+231	display	232	Duplicate sub-account user {}
+232	display	233	Sub-account name must be between 1 and 16 characters long.
+233	display	234	Invalid sub-account transfer from {} to {}
+234	display	235	Sub-account may not perform this action.
+235	display	236	Sub-account {} is not registered to {}.
+236	display	239	Cannot create sub-accounts until enough volume traded. Required: ${}. Traded: ${}.
+237	display	240	Cannot self-transfer.
+238	display	256	Error deploying spot: {}
+239	display	540	Incorrect deployer
+240	display	404	Error deploying perp: {}
+241	display	457	Borrow/Lend error: {}
+242	display	469	Insufficient balance or limits exceeded
+243	display_flagged	446	Invalid perp deployer
+244	display_flagged	461	Invalid perp deployer or sub-deployer
+245	display_flagged	462	Fee scale cannot be negative or greater than {}.
+246	display_flagged	463	Fee scale must be non-negative and less than {} when growth mode is enabled.
+247	display_flagged	464	Growth mode is blocked
+248	display_flagged	447	Must specify unique perp DEX
+249	display	265	Genesis error: {}
+250	display_flagged	257	Invalid token
+251	display	488	Invalid token name
+252	display_flagged	475	Invalid outcome
+253	display_flagged	480	Invalid question
+254	display_flagged	537	Outcome not settled
+255	display_flagged	538	Question not settled
+256	display_flagged	476	Price too large
+257	display_flagged	419	Invalid quote token
+258	display_flagged	440	Duplicate deployer
+259	display_flagged	258	Reduce-only is invalid for spot trading.
+260	display_flagged	261	{} is not enabled on spot trading yet.
+261	display	264	Insufficient {} balance for token transfer gas.
+262	display	119	Insufficient balance for token transfer
+263	display_flagged	263	Unknown token {}
+264	display_flagged	274	Spot disabled
+265	masked	289	Could not evenly distribute token balances
+266	masked	295	Native token does not exist
+267	display	297	Insufficient balance to delegate
+268	display_flagged	334	Validator has delegations disabled
+269	display_flagged	298	Insufficient balance to undelegate
+270	display_flagged	299	Cannot undelegate during lockup period after delegating or voting.
+271	display_flagged	308	Proposal title must be between 1 and 50 characters long.
+272	display_flagged	305	Proposal description must be between 1 and 1000 characters long.
+273	display_flagged	300	Insufficient delegations to propose
+274	masked	301	Proposal already exists
+275	display_flagged	307	Too many active proposals. Limit is {} per user.
+276	display_flagged	302	Proposal does not exist
+277	display_flagged	303	Already voted
+278	display_flagged	304	Insufficient delegations to vote
+279	display	306	Voting on the proposal has already ended.
+280	display	477	Deployer cannot have staking link
+281	display	478	Deployer cannot have more than $20M volume traded
+282	display	479	Insufficient stake
+283	display	253	Scheduled cancel time too early, must be at least 5 seconds from now.
+284	display_flagged	254	Too many scheduled cancels triggered for the day. Limit is {}.
+285	display_flagged	255	Cannot set scheduled cancel time until enough volume traded. Required: ${}. Traded: ${}.
+286	masked	275	Invalid max HLP withdraw fraction
+287	display	276	Vault withdrawal over daily limit.
+288	display_flagged	279	Can only send reduce-only orders.
+289	display	317	Unsupported multi-sig action
+290	display	318	Invalid multi-sig threshold
+291	display	319	Invalid multi-sig user
+292	display	321	Multi-sig required
+293	display	322	Multi-sig threshold not met
+294	display	323	Too many multi-sig signers
+295	display	324	Invalid multi-sig user to convert
+296	display	342	Multi-sig authorized user must exist on L1
+297	display	392	Multi-sig authorized user cannot be vault or sub-account
+298	display	346	Cannot register self as multi-sig authorized user
+299	display	353	Invalid multi-sig outer signer
+300	display	523	Multi-sig outer signer must be an L1 user.
+301	display	354	Invalid multi-sig inner signer
+302	display	292	Signer does not match expected user
+303	display_flagged	309	Validator IP address must be global
+304	display_flagged	310	Validator name must be between 1 and {} characters
+305	display_flagged	311	Validator description must be between 1 and {} characters
+306	display_flagged	337	Validator commission must be between 0 and 100%. If commission increases, it cannot exceed 1%.
+307	display_flagged	345	Validator IP already in use
+308	display_flagged	347	Validator signer already in use
+309	display_flagged	369	Validator signer or IP changed recently
+310	display_flagged	518	Another validator recently changed signer or IP
+311	display_flagged	519	Validator signer must not be other validator
+312	display	327	Builder has insufficient balance to be approved.
+313	display_flagged	328	Builder fee has not been approved.
+314	display_flagged	329	Builder fee is too high.
+315	display_flagged	330	Percentage is invalid.
+316	display_flagged	391	Too many builders approved. Remove a builder by calling approve with max fee of 0.
+317	display_flagged	545	Too many sub-builders.
+318	display_flagged	546	Sub-builder shares must be positive and sum to at most 100%.
+319	display_flagged	547	Sub-builders must be distinct from each other and from the builder.
+320	display_flagged	548	Sub-builder does not exist.
+321	display	371	Action not allowed while staking long term
+322	display	331	Insufficient balance to withdraw from CStaking
+323	display	332	Too many concurrent CStaking withdrawals
+324	display_flagged	333	Cannot unregister validator with delegations
+325	display_flagged	348	Self delegation insufficient
+326	display_flagged	336	Invalid UsdClassTransfer amount.
+327	display	340	Already opted out of spot dusting
+328	display	341	Already opted into spot dusting
+329	display_flagged	359	Fee trial has already started.
+330	display_flagged	360	Fee trial rate does not exist.
+331	display_flagged	361	Fee trial rates are already met.
+332	display_flagged	362	Fee trial ended too recently.
+333	display_flagged	375	Fee trials are disabled.
+334	display_flagged	355	Asset not strict isolated
+335	display	413	Exceeded max number of delayed actions.
+336	display	414	Exceeded max number of delayed actions for user.
+337	display	415	Invalid max number delayed actions.
+338	display_flagged	376	Invalid initial price
+339	masked	379	Invalid bucket seconds
+340	display_flagged	381	Invalid input number
+341	masked	382	Invalid input
+342	display_flagged	405	Invalid perp DEX
+343	display_flagged	433	Invalid bytes
+344	display_flagged	434	Invalid input length
+345	display_flagged	429	Invalid action
+346	display	383	Insufficient balance to create vault
+347	display_flagged	504	Fee too high to create vault
+348	display_flagged	282	Invalid ETH transaction
+349	display_flagged	458	Send to EVM with data not configured
+350	display_flagged	459	gas_limit too large
+351	display	290	EVM transfer not configured
+352	display_flagged	384	L1 eth api error: {}
+353	display_flagged	387	L1 to EVM transfer queue too long
+354	masked	389	L1 to EVM transfer unable to compute fee
+355	display	388	Multi-sig user cannot transfer token to EVM
+356	display_flagged	412	EVM transaction pruned
+357	masked	541	EVM block hash mismatch
+358	display_flagged	509	Invalid staker
+359	display_flagged	510	EVM contract missing
+360	display_flagged	511	Invalid EVM rebalance contract
+361	display_flagged	512	Invalid EVM treasury user
+362	display_flagged	397	Margin table missing
+363	display_flagged	398	Invalid new margin table: {}
+364	display_flagged	400	Margin table description too long
+365	display_flagged	401	Invalid margin table id
+366	display_flagged	402	User actions frozen for token
+367	display	403	Staking link error: {}
+368	display_flagged	418	User is not frozen for token
+369	display	422	Invalid send
+370	display_flagged	423	Send amount cannot be zero
+371	display	425	User has pending agent removal
+372	display_flagged	431	Spot not supported
+373	display_flagged	430	Transfer limit is {}
+374	masked	435	Price missing
+375	display_flagged	438	Perp DEX user positions limit reached
+376	display_flagged	444	Perp DEX disabled
+377	display_flagged	445	Invalid perp DEX fee recipient
+378	display	448	Can only transfer up to 1000 USDC to HyperCore per mainnet user
+379	display_flagged	449	Exceeded max number of margin tables.
+380	masked	451	Abci hash output mismatch
+381	masked	453	Abstraction: {}
+382	display_flagged	454	Cannot transfer with DEX abstraction enabled
+383	display_flagged	455	Cannot set abstraction for deployer or fee recipient
+384	display_flagged	524	User must have abstractions disabled
+385	display	456	Abstraction transition not allowed
+386	display	482	Cannot disable unified account with open positions, open orders, or active TWAP orders
+387	display	466	Cannot modify portfolio margin with open positions, open orders, active TWAP orders, borrows, or assets supplied to earn
+388	display	467	Unified account only supports sending assets through spot
+389	display	468	Action disabled when unified account is active
+390	display	470	Too many abstraction operations. Automated users should manually manage collateral.
+391	display	471	Portfolio margin requires account value of ${} or total volume of ${}.
+392	display	473	{} (Use market orders to repay borrows when portfolio health would fall below LTV) asset={}
+393	display	483	Manual borrow/lend not allowed with portfolio margin
+394	display	486	Action disabled when portfolio margin is active
+395	masked	501	Too many portfolio margin users
+396	display	489	Gas auction completed. Try again later.
+397	display	490	Gas auction has not started. Try again later.
+398	display	491	Gas fee is greater than the maximum fee set by user
+399	display	492	Insufficient gas at current auction price.
+400	display	493	Deploys are currently disabled
+401	display_flagged	474	Error deploying outcome: {}
+402	display_flagged	481	Cannot trade fallback token
+403	display	484	Outcome error: {}
+404	masked	485	Unexpected mutation
+405	display_flagged	487	Invalid spot
+406	display_flagged	499	Book no mid: {}
+407	display_flagged	495	Gossip priority gas auction disabled
+408	display_flagged	496	Invalid gossip priority gas auction slot
+409	display_flagged	505	Agent can only send asset to same user or their sub-accounts.
+410	display_flagged	506	Too many liquidator depositors
+411	display_flagged	507	Must deposit or withdraw multiple of 1000 quote tokens
+412	masked	517	Order type not allowed for liquidator
+413	display_flagged	529	User requires approval
+414	display_flagged	530	Invalid venue
+415	display_flagged	542	Action cannot trade the specified assets together
+416	display_flagged	543	User cannot trade the specified asset
+417	display_flagged	544	Deployer fee configuration disabled

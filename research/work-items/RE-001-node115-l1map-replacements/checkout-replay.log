@@ -1,0 +1,107 @@
+RE-001 #3906. Fresh L1Map compiler replay on Linux x86-64.
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PR bd48382be252a12ca9b23f4c606fe66083d7dc04 on the integration checkout.
+The same packet and test are present in 13921684ee1278e3b52b4148b665b095327c5be0.
+Rust 1.95.0 (59807616e1fa2540724bfbac14d7976d7e4a3860), LLVM 22.1.2.
+Isolated read-only source overlays, network disabled, CARGO_NET_OFFLINE=true.
+JEMALLOC_OVERRIDE supplied the same previously built libjemalloc_pic.a in both builds.
+This replay does not independently rebuild the native allocator.
+772f2cdbc2e6517a0467fa674e17ce2f1922cf113c53bd0c492fd957011eea2b  libjemalloc_pic.a
+dd37e88441bdffab21e73bab356e2fe8238a9082cc32a0407f1f505234432a93  src/node115-base/Cargo.lock
+f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e  src/node115-base/src/l1_map.rs
+a6ff08e5ed80a93fabbc2d9f4cad4bcf85e93c2e1ea97c984dcc7e9b365acbed  original/build.sh
+4c4ca056ed521b68615e24d44d5e637412962a4ec9922b0da193cfd26bdcb999  original/probe.rs
+d27d43d7a85537ff68271659d65cb286359b978489fb31afebcbc1cc099228d4  original/compiler.json
+d9af2f6d8234df5198e0b06b3ab2c872bbc559848f7f72b68d8f4fc08c3204f1  original/bindings.json
+39d253fd342f6518277dfb087fbe5eac44a83b7e53a47fa2bfde1bdad0d96a67  original/verify.py
+
+Selected offline output. Both builds reported warnings in vendored anyhow, chrono and tikv-jemallocator.
+p=research/work-items/RE-001-node115-l1map-replacements
+
+$ cd /tmp/re-115-a
+$ bash "$p/build.sh" work/local
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+signed object cd86f37bd0940a9c2c168c11e84cf1db122323b1104d805e2d6d3d0e2690a70f source ecc1a868948039f0ec3affc7e5f0b7fbb3b1a83828681cf3122d26e6a54384f1 length 289
+unsigned object a563c4ebafe57d7259851b5025145d12fa56d7dc8720f084a597ff0ce0149479 source ecc1a868948039f0ec3affc7e5f0b7fbb3b1a83828681cf3122d26e6a54384f1 length 289
+fresh compiler.json SHA256 b65ff9ad2183fa051921b5fef0e758dc733f2d4d4a558233e0be3e590bf29cae
+Original verifier
+$ python3 -B "$p/verify.py" --build work/local
+Traceback (most recent call last):
+  File "/tmp/re-115-a/research/work-items/RE-001-node115-l1map-replacements/verify.py", line 450, in <module>
+    run(args.build, args.save)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/re-115-a/research/work-items/RE-001-node115-l1map-replacements/verify.py", line 413, in run
+    require(fresh == json.loads(inputs.read_bytes()), 'compiler replay')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/re-115-a/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: compiler replay
+Repaired verifier on the very same objects
+$ python3 -B "$p/verify.py" --build work/local
+Checkout-dependent Rust hashes {'21eacbde71a10a5a': 'cf07b6ea6abe393f', '9c2fb673415e2c61': 'e83135f5b9b21620', 'a69c2a45dc8a86a9': '2e059919aef87f26', 'cacb1420da9b07a3': 'c3d1139a6098086d', 'a85b31daa269492a': 'c375941bb3e21977', '6c3de169a0953615': '16f1d956fbb7aa7f', '2de652af166bd372': 'cb4665c686800c81', '4030ea6f7f4b99aa': '6e4193a8aad556f8', 'd3de14006ee3a22a': '3068aee76e6ec27e', '10ba4c4da6238d18': '0c8779907e71282f', '1fae2763f7386fb7': '032867c70c58b266', 'c93ee619b9126c7c': 'efcd9a427c5b7de2'}
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+signed 0x4dbe6b0 _ZN5probe7replace17h21eacbde71a10a5aE raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+unsigned 0x4dbe7e0 _ZN5probe7replace17h2de652af166bd372E raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+Replacements {'bytes': 578, 'raw_equal_bytes': 514, 'relocation_bytes': 72, 'non_relocation_bytes': 506, 'equal_non_relocation_bytes': 506, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Unplaced helper comparisons {'bytes': 17136, 'raw_equal_bytes': 16134, 'relocation_bytes': 1064, 'non_relocation_bytes': 16072, 'equal_non_relocation_bytes': 16072, 'windows': 25, 'raw_equal_windows': 1, 'relocation_qualified_windows': 25}
+Archived compiler inputs and target replay agree.
+
+$ cd /tmp/re-115-b
+$ bash "$p/build.sh" work/local
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+signed object e7dfdf9bc814b3afdf2b19598c9794df35dcb3e78a20fa2ca021b1d72a37d23f source ecc1a868948039f0ec3affc7e5f0b7fbb3b1a83828681cf3122d26e6a54384f1 length 289
+unsigned object a0c1d5f598c55d2d74c2e03447d0ff59c1f03e75f8303c4add883ba0e008d2c4 source ecc1a868948039f0ec3affc7e5f0b7fbb3b1a83828681cf3122d26e6a54384f1 length 289
+fresh compiler.json SHA256 3ff8721d387e70a51c2b83ed53e8688cb9eaa0db8cc4b181da8222f548b464d7
+Original verifier
+$ python3 -B "$p/verify.py" --build work/local
+Traceback (most recent call last):
+  File "/tmp/re-115-b/research/work-items/RE-001-node115-l1map-replacements/verify.py", line 450, in <module>
+    run(args.build, args.save)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/re-115-b/research/work-items/RE-001-node115-l1map-replacements/verify.py", line 413, in run
+    require(fresh == json.loads(inputs.read_bytes()), 'compiler replay')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/re-115-b/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: compiler replay
+Repaired verifier on the very same objects
+$ python3 -B "$p/verify.py" --build work/local
+Checkout-dependent Rust hashes {'21eacbde71a10a5a': 'a2b07f3c87d0174d', '9c2fb673415e2c61': '9d413736be7b2688', 'a69c2a45dc8a86a9': '07ff5c64ebb63860', 'cacb1420da9b07a3': '2df740985b697a87', 'a85b31daa269492a': '2aa765cd71d27f21', '6c3de169a0953615': '2d425ec7a653b81c', '2de652af166bd372': 'bda093779d032256', '4030ea6f7f4b99aa': '35dc93f2f026ec12', 'd3de14006ee3a22a': '32e510fd7ba796b1', '10ba4c4da6238d18': '14fbbe186129c02f', '1fae2763f7386fb7': '88571e139f2df8c9', 'c93ee619b9126c7c': '027240f06f9808d3'}
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+signed 0x4dbe6b0 _ZN5probe7replace17h21eacbde71a10a5aE raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+unsigned 0x4dbe7e0 _ZN5probe7replace17h2de652af166bd372E raw 257 FDE record bytes 56
+Direct child lengths (local, node) [(4706, 995), (2717, 263), (290, 271)]
+ThinLTO replace, entry, tree insert, ring insert, remove (local, node) [(284, 289), (995, 995), (263, 263), (270, 271), (750, 613)]
+Replacements {'bytes': 578, 'raw_equal_bytes': 514, 'relocation_bytes': 72, 'non_relocation_bytes': 506, 'equal_non_relocation_bytes': 506, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Unplaced helper comparisons {'bytes': 17136, 'raw_equal_bytes': 16134, 'relocation_bytes': 1064, 'non_relocation_bytes': 16072, 'equal_non_relocation_bytes': 16072, 'windows': 25, 'raw_equal_windows': 1, 'relocation_qualified_windows': 25}
+Archived compiler inputs and target replay agree.
+
+$ python3 -B -m unittest -v tests.test_l1map_replacements_115
+test_bounds_sites_and_slot_are_distinct (tests.test_l1map_replacements_115.MapReplacementTests.test_bounds_sites_and_slot_are_distinct) ... ok
+test_caller_edges_and_location_records (tests.test_l1map_replacements_115.MapReplacementTests.test_caller_edges_and_location_records) ... ok
+test_changed_overflow_flag_map_choice_and_call_target (tests.test_l1map_replacements_115.MapReplacementTests.test_changed_overflow_flag_map_choice_and_call_target) ... ok
+test_compiler_rejects_aliases_swaps_and_other_changes (tests.test_l1map_replacements_115.MapReplacementTests.test_compiler_rejects_aliases_swaps_and_other_changes) ... ok
+test_compiler_replay_in_two_checkout_roots (tests.test_l1map_replacements_115.MapReplacementTests.test_compiler_replay_in_two_checkout_roots) ... ok
+test_different_second_level_destinations (tests.test_l1map_replacements_115.MapReplacementTests.test_different_second_level_destinations) ... ok
+test_different_tree_and_sort_extents_are_retained (tests.test_l1map_replacements_115.MapReplacementTests.test_different_tree_and_sort_extents_are_retained) ... ok
+test_keep_profile_disagreements (tests.test_l1map_replacements_115.MapReplacementTests.test_keep_profile_disagreements) ... ok
+test_removal_rechecks_length_and_shares_unsigned_builder (tests.test_l1map_replacements_115.MapReplacementTests.test_removal_rechecks_length_and_shares_unsigned_builder) ... ok
+test_swapped_helpers_escape_the_mask_but_fail_binding (tests.test_l1map_replacements_115.MapReplacementTests.test_swapped_helpers_escape_the_mask_but_fail_binding) ... ok
+test_unwind_and_ordinary_code_corruption (tests.test_l1map_replacements_115.MapReplacementTests.test_unwind_and_ordinary_code_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.886s
+
+OK
+
+$ python3 -B "$p/verify.py"
+Archived stdout SHA-256 before and after the change
+43e02ef33e898d789dee0c12a686e2a0b7046d5d7dd286aabc42b53c47cd3cff

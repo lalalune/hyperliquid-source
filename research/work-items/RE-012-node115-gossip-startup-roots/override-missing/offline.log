@@ -1,0 +1,84 @@
+RE-012 #3927 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+export CARGO_TARGET_DIR="$PWD/work/w5/target"
+Before (test and function extraction only), exit 101
+e258d5417d4a3acafb586a0fdc6c98afa3d31624
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --lib gossip_config::tests::missing_after_stamp_is_an_invalid_selected_override -- --exact
+     Running unittests src/lib.rs (work/w5/target/debug/deps/node_runtime-2ee5f67215afb1f1)
+
+running 1 test
+test gossip_config::tests::missing_after_stamp_is_an_invalid_selected_override ... FAILED
+
+failures:
+
+---- gossip_config::tests::missing_after_stamp_is_an_invalid_selected_override stdout ----
+
+thread 'gossip_config::tests::missing_after_stamp_is_an_invalid_selected_override' (150760) panicked at src/gossip_config.rs:341:13:
+assertion `left == right` failed
+  left: MissingConfigFln("/tmp/gossip-stamped-150759/override_gossip_config.json")
+ right: InvalidConfigFln { fln: "/tmp/gossip-stamped-150759/override_gossip_config.json", err: "missing file: /tmp/gossip-stamped-150759/override_gossip_config.json" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    gossip_config::tests::missing_after_stamp_is_an_invalid_selected_override
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+After, exit 0
+4b288d6a84bf9fab9bb8b744fe571c29372d7ad1
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --lib gossip_config::tests::missing_after_stamp_is_an_invalid_selected_override -- --exact
+     Running unittests src/lib.rs (work/w5/target/debug/deps/node_runtime-2ee5f67215afb1f1)
+
+running 1 test
+test gossip_config::tests::missing_after_stamp_is_an_invalid_selected_override ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+After, exit 0
+4b288d6a84bf9fab9bb8b744fe571c29372d7ad1
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --test gossip_startup --test gossip_config_decode --test gossip_file_reload --test gossip_live_reload
+     Running tests/gossip_config_decode.rs (work/w5/target/debug/deps/gossip_config_decode-305d9fb5c34d3a8e)
+
+running 4 tests
+test map_sequence_and_binary_project_the_same_fields ... ok
+test named_binary_fields_share_duplicate_rules_and_bound_nested_values ... ok
+test required_fields_duplicates_trailing_data_and_corrupt_payloads ... ok
+test file_routes_and_retries_use_real_decoders ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_file_reload.rs (work/w5/target/debug/deps/gossip_file_reload-4f2abbf3180541e2)
+
+running 1 test
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_live_reload.rs (work/w5/target/debug/deps/gossip_live_reload-965824343843894f)
+
+running 5 tests
+test retry_from_initial_list_holds_snapshot_until_a_new_search ... ok
+test admission_reloads_only_after_eligibility_and_keeps_the_last_good_limit ... ok
+test wall_clock_check_precedes_independent_file_time_comparison ... ok
+test successful_replacement_does_not_repeat_run_entry_checks ... ok
+test failure_preserves_payload_stamp_and_error_until_newer_success ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_startup.rs (work/w5/target/debug/deps/gossip_startup-d150bb1e846db9d5)
+
+running 8 tests
+test join_collects_checkpoint_validators_without_a_status_query ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ... ok
+test join_preserves_stale_peers_and_collects_only_for_local_state ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ... ok
+test selected_override_timestamp_errors_precede_json_and_chain_defaults ... ok
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

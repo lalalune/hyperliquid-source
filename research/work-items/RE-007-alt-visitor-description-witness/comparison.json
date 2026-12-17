@@ -1,0 +1,5601 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-007-alt-visitor-description-witness",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "field": {
+  "offset": 14,
+  "width": 4,
+  "kind": 2,
+  "addend": -4
+ },
+ "summary": {
+  "linked_windows": 311,
+  "bytes": 7775,
+  "raw_equal_bytes_before": 6532,
+  "scope": {
+   "action-wire": {
+    "confirmed": 223,
+    "no-witness": 70,
+    "repeated-literal": 4
+   },
+   "orderbook": {
+    "confirmed": 36,
+    "no-witness": 51,
+    "repeated-literal": 32
+   },
+   "risk": {
+    "confirmed": 52,
+    "no-witness": 106,
+    "repeated-literal": 12
+   }
+  },
+  "scope_total": {
+   "confirmed": 311,
+   "no-witness": 227,
+   "repeated-literal": 48
+  },
+  "all_components": {
+   "abci": {
+    "confirmed": 10,
+    "no-witness": 19,
+    "repeated-literal": 7
+   },
+   "action-wire": {
+    "confirmed": 223,
+    "no-witness": 70,
+    "repeated-literal": 4
+   },
+   "assets": {
+    "confirmed": 20,
+    "no-witness": 80,
+    "repeated-literal": 5
+   },
+   "bridge": {
+    "confirmed": 33,
+    "no-witness": 21
+   },
+   "consensus": {
+    "confirmed": 14,
+    "no-witness": 28,
+    "repeated-literal": 4
+   },
+   "constants": {
+    "no-witness": 6
+   },
+   "dex-registry": {
+    "confirmed": 22,
+    "no-witness": 38,
+    "repeated-literal": 12
+   },
+   "evm": {
+    "confirmed": 44,
+    "no-witness": 33,
+    "repeated-literal": 4
+   },
+   "evm-rpc": {
+    "confirmed": 1,
+    "no-witness": 6,
+    "repeated-literal": 2
+   },
+   "exchange": {
+    "confirmed": 49,
+    "no-witness": 108,
+    "refuted": 1,
+    "repeated-literal": 14
+   },
+   "fees": {
+    "no-witness": 3
+   },
+   "foundation": {
+    "confirmed": 8,
+    "no-witness": 57,
+    "repeated-literal": 17
+   },
+   "info-api": {
+    "confirmed": 37,
+    "no-witness": 3,
+    "repeated-literal": 1
+   },
+   "l1-shared": {
+    "confirmed": 17,
+    "no-witness": 23
+   },
+   "node-runtime": {
+    "confirmed": 26,
+    "no-witness": 18,
+    "repeated-literal": 2
+   },
+   "orderbook": {
+    "confirmed": 36,
+    "no-witness": 51,
+    "repeated-literal": 32
+   },
+   "risk": {
+    "confirmed": 52,
+    "no-witness": 106,
+    "repeated-literal": 12
+   },
+   "serialization": {
+    "confirmed": 2,
+    "no-witness": 8
+   },
+   "staking": {
+    "confirmed": 72,
+    "no-witness": 71,
+    "repeated-literal": 19
+   },
+   "storage": {
+    "confirmed": 1,
+    "no-witness": 18
+   },
+   "transport": {
+    "confirmed": 11,
+    "no-witness": 10
+   },
+   "vaults": {
+    "confirmed": 36,
+    "no-witness": 16,
+    "repeated-literal": 5
+   }
+  },
+  "all_components_total": {
+   "confirmed": 714,
+   "no-witness": 793,
+   "refuted": 1,
+   "repeated-literal": 140
+  },
+  "shift_controls": 311,
+  "alternative_literal_controls": 100764
+ },
+ "refuted_predictions": [
+  {
+   "id": "node115-fp-dbg-w1-exchange-4d9c060",
+   "start": 81379424,
+   "name": "struct OutcomeTracker",
+   "witness_fdes": [
+    75738720
+   ],
+   "vtable": 105494328,
+   "elements_slot": 105487624,
+   "destination": 8104277
+  }
+ ],
+ "records": [
+  {
+   "id": "node115-fp-w3-exp-022-struct-approvebuilderfeeaction-24204f0",
+   "component": "action-wire",
+   "start": 37881072,
+   "end": 37881097,
+   "offset": 0,
+   "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_sha256": "277491874f4a7849acff0403593d74a02159adc4573a5950df28fcc25c4449a1",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ApproveBuilderFeeAction",
+   "witness_fdes": [
+    33835040,
+    34075600
+   ],
+   "vtable": 105021192,
+   "elements_slot": 105035832,
+   "destination": 8199055
+  },
+  {
+   "id": "node115-fp-w3-exp-022-struct-approvebuilderfeeaction-445f500",
+   "component": "action-wire",
+   "start": 71693568,
+   "end": 71693593,
+   "offset": 25,
+   "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_sha256": "2e94e0b5e57a93515d2379583f62a6062c3d8a7cc1d0a0e6eec72c6c2c0bcf16",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ApproveBuilderFeeAction",
+   "witness_fdes": [
+    61026672,
+    61089088
+   ],
+   "vtable": 105318712,
+   "elements_slot": 105329336,
+   "destination": 8199055
+  },
+  {
+   "id": "node115-fp-w3-exp-022-struct-approvebuilderfeeaction-5941e50",
+   "component": "action-wire",
+   "start": 93593168,
+   "end": 93593193,
+   "offset": 50,
+   "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_sha256": "a7b1ce909703b1ad7f73d94f8bdc51967d27ecadb34835d249e8d7f2b5c33aa5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ApproveBuilderFeeAction",
+   "witness_fdes": [
+    91378080
+   ],
+   "vtable": 105565296,
+   "elements_slot": 105576696,
+   "destination": 8199055
+  },
+  {
+   "id": "node115-fp-w3-exp-024-struct-batchmodifyaction-2d4a610",
+   "component": "action-wire",
+   "start": 47490576,
+   "end": 47490601,
+   "offset": 75,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "23be12ec3715149c7b037278ed70f2570f83170a169f0d00100831c088d60402",
+   "raw_equal_bytes_before": 21,
+   "name": "struct BatchModifyAction",
+   "witness_fdes": [
+    33705120,
+    34034704
+   ],
+   "vtable": 105020456,
+   "elements_slot": 105035144,
+   "destination": 8160371
+  },
+  {
+   "id": "node115-fp-w3-exp-024-struct-batchmodifyaction-41fe700",
+   "component": "action-wire",
+   "start": 69199616,
+   "end": 69199641,
+   "offset": 100,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "aa684c2761746118620aefdf754a636cf302757fa2dd88ac508b99698815d277",
+   "raw_equal_bytes_before": 21,
+   "name": "struct BatchModifyAction",
+   "witness_fdes": [
+    60387600,
+    61131872
+   ],
+   "vtable": 105315608,
+   "elements_slot": 105328296,
+   "destination": 8160371
+  },
+  {
+   "id": "node115-fp-w3-exp-024-struct-batchmodifyaction-51ad7c0",
+   "component": "action-wire",
+   "start": 85645248,
+   "end": 85645273,
+   "offset": 125,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "8f55a8242da65885432caef7640ae6af0f8d405cee07e6cd5f85898a4eaa7ef5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct BatchModifyAction",
+   "witness_fdes": [
+    91323376
+   ],
+   "vtable": 105566352,
+   "elements_slot": 105575928,
+   "destination": 8160371
+  },
+  {
+   "id": "node115-fp-w3-exp-031-struct-cancelaction-25eb550",
+   "component": "action-wire",
+   "start": 39761232,
+   "end": 39761257,
+   "offset": 150,
+   "unlinked_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+   "linked_sha256": "c98d178446ab0c7484d18e40b58d4e85e86aee6f0ba66b76d67f961e30528219",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CancelAction",
+   "witness_fdes": [
+    33670176,
+    34000256
+   ],
+   "vtable": 105020264,
+   "elements_slot": 105034088,
+   "destination": 8100841
+  },
+  {
+   "id": "node115-fp-w3-exp-031-struct-cancelaction-3bd13a0",
+   "component": "action-wire",
+   "start": 62722976,
+   "end": 62723001,
+   "offset": 175,
+   "unlinked_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+   "linked_sha256": "eb27b5adf905370fedb3cd3d3a924bf294cbe597ed09231f0b65d2f6fbad8581",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CancelAction",
+   "witness_fdes": [
+    60448576,
+    61212672
+   ],
+   "vtable": 105316056,
+   "elements_slot": 105327864,
+   "destination": 8100841
+  },
+  {
+   "id": "node115-fp-w3-exp-031-struct-cancelaction-51ad4f0",
+   "component": "action-wire",
+   "start": 85644528,
+   "end": 85644553,
+   "offset": 200,
+   "unlinked_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+   "linked_sha256": "e8918397ac4138cdd98821054f3c3cf23eaf594465dba84d7e25398006d715e6",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CancelAction",
+   "witness_fdes": [
+    91168544
+   ],
+   "vtable": 105565648,
+   "elements_slot": 105575496,
+   "destination": 8100841
+  },
+  {
+   "id": "node115-fp-w3-exp-033-struct-cancelbycloidaction-25eb6a0",
+   "component": "action-wire",
+   "start": 39761568,
+   "end": 39761593,
+   "offset": 225,
+   "unlinked_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+   "linked_sha256": "20ab6d464a425656427a21840283ae054d55df7abf93b39c3a2cb1eaf06aa9a3",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CancelByCloidAction",
+   "witness_fdes": [
+    34096448,
+    34469088
+   ],
+   "vtable": 105022408,
+   "elements_slot": 105035464,
+   "destination": 8234098
+  },
+  {
+   "id": "node115-fp-w3-exp-033-struct-cancelbycloidaction-46929b0",
+   "component": "action-wire",
+   "start": 74000816,
+   "end": 74000841,
+   "offset": 250,
+   "unlinked_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+   "linked_sha256": "a24281609c79b5f882a241c8551a5ec79733572b09bfbc336bf7a322e58ef00c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CancelByCloidAction",
+   "witness_fdes": [
+    60941648,
+    61109712
+   ],
+   "vtable": 105318360,
+   "elements_slot": 105328968,
+   "destination": 8234098
+  },
+  {
+   "id": "node115-fp-w3-exp-033-struct-cancelbycloidaction-51adc30",
+   "component": "action-wire",
+   "start": 85646384,
+   "end": 85646409,
+   "offset": 275,
+   "unlinked_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+   "linked_sha256": "6a5a9538ac09f3077724c249ccf823245e6c44efb5c6fb915e5644a3ea29a61e",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CancelByCloidAction",
+   "witness_fdes": [
+    91095472
+   ],
+   "vtable": 105563856,
+   "elements_slot": 105576328,
+   "destination": 8234098
+  },
+  {
+   "id": "node115-fp-w3-exp-035-struct-cloidtracker-2773dd0",
+   "component": "orderbook",
+   "start": 41369040,
+   "end": 41369065,
+   "offset": 300,
+   "unlinked_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+   "linked_sha256": "8e60a88e98fefc0fba0a4e1cca5cb02c98d1ec3b0c5abaef43f0978c5937dc78",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CloidTracker",
+   "witness_fdes": [
+    32950512
+   ],
+   "vtable": 105015952,
+   "elements_slot": 104996488,
+   "destination": 8169884
+  },
+  {
+   "id": "node115-fp-w3-exp-035-struct-cloidtracker-43512e0",
+   "component": "orderbook",
+   "start": 70587104,
+   "end": 70587129,
+   "offset": 325,
+   "unlinked_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+   "linked_sha256": "63075d003b0f9a55664aaebdb154e85f18f47f02f423e6e510d86536c0af9724",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CloidTracker",
+   "witness_fdes": [
+    67691680
+   ],
+   "vtable": 105385792,
+   "elements_slot": 105369936,
+   "destination": 8169884
+  },
+  {
+   "id": "node115-fp-w3-exp-037-struct-converttomultisiguseraction-24201e0",
+   "component": "action-wire",
+   "start": 37880288,
+   "end": 37880313,
+   "offset": 350,
+   "unlinked_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+   "linked_sha256": "46eea24f19608db96099f6c20c5e0adfe0ff456cab074f64bd383cac4b69f3ea",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ConvertToMultiSigUserAction",
+   "witness_fdes": [
+    34440416,
+    34625456
+   ],
+   "vtable": 105023432,
+   "elements_slot": 105036152,
+   "destination": 8199697
+  },
+  {
+   "id": "node115-fp-w3-exp-037-struct-converttomultisiguseraction-4464a90",
+   "component": "action-wire",
+   "start": 71715472,
+   "end": 71715497,
+   "offset": 375,
+   "unlinked_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+   "linked_sha256": "a9eeb7dfc219a1e3a7d013539445d4f25cbd3749c1bd55f0f53504a2d1b30a25",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ConvertToMultiSigUserAction",
+   "witness_fdes": [
+    60372768,
+    61350800
+   ],
+   "vtable": 105315480,
+   "elements_slot": 105329656,
+   "destination": 8199697
+  },
+  {
+   "id": "node115-fp-w3-exp-037-struct-converttomultisiguseraction-59423b0",
+   "component": "action-wire",
+   "start": 93594544,
+   "end": 93594569,
+   "offset": 400,
+   "unlinked_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+   "linked_sha256": "5ac3e7a5b4eb91966d52197dee1b2b57502f023f80d353a09ac1e9563051bce9",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ConvertToMultiSigUserAction",
+   "witness_fdes": [
+    91442528
+   ],
+   "vtable": 105564624,
+   "elements_slot": 105577016,
+   "destination": 8199697
+  },
+  {
+   "id": "node115-fp-w3-exp-080-struct-modifyaction-292d3d0",
+   "component": "action-wire",
+   "start": 43176912,
+   "end": 43176937,
+   "offset": 425,
+   "unlinked_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+   "linked_sha256": "72572d0d0c6afa0f65a20c2fea151f44ae6354564eb6e902edfd0f2328031d9c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ModifyAction",
+   "witness_fdes": [
+    33766240,
+    34380048
+   ],
+   "vtable": 105020840,
+   "elements_slot": 105034104,
+   "destination": 8100860
+  },
+  {
+   "id": "node115-fp-w3-exp-080-struct-modifyaction-3bd13c0",
+   "component": "action-wire",
+   "start": 62723008,
+   "end": 62723033,
+   "offset": 450,
+   "unlinked_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+   "linked_sha256": "e16b7eb2832e91103568052212bb2f61a9b743cb3e81c79731abfa78f17ed975",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ModifyAction",
+   "witness_fdes": [
+    60879920,
+    61223488
+   ],
+   "vtable": 105318200,
+   "elements_slot": 105327880,
+   "destination": 8100860
+  },
+  {
+   "id": "node115-fp-w3-exp-080-struct-modifyaction-51add10",
+   "component": "action-wire",
+   "start": 85646608,
+   "end": 85646633,
+   "offset": 475,
+   "unlinked_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+   "linked_sha256": "39e89d052308b377e31dec0d2092e888a79ce4a178865df6171c7d981c47f822",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ModifyAction",
+   "witness_fdes": [
+    90971600
+   ],
+   "vtable": 105564048,
+   "elements_slot": 105575512,
+   "destination": 8100860
+  },
+  {
+   "id": "node115-fp-w3-exp-081-struct-modifywire-292cf10",
+   "component": "orderbook",
+   "start": 43175696,
+   "end": 43175721,
+   "offset": 500,
+   "unlinked_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+   "linked_sha256": "eba8ac78c153a1c5e39db3ba465973c4e68ee3011e9e494b48dcce6b52118dbd",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ModifyWire",
+   "witness_fdes": [
+    34334816,
+    34461888
+   ],
+   "vtable": 105023208,
+   "elements_slot": 105033912,
+   "destination": 8099972
+  },
+  {
+   "id": "node115-fp-w3-exp-081-struct-modifywire-3bcda80",
+   "component": "orderbook",
+   "start": 62708352,
+   "end": 62708377,
+   "offset": 525,
+   "unlinked_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+   "linked_sha256": "754d0e29c7b862cce0814f6a1a948c7b8a8fff17bdf651fc9c1f998fdaffbaaa",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ModifyWire",
+   "witness_fdes": [
+    60419120,
+    60550656
+   ],
+   "vtable": 105315832,
+   "elements_slot": 105327688,
+   "destination": 8099972
+  },
+  {
+   "id": "node115-fp-w3-exp-081-struct-modifywire-51add70",
+   "component": "orderbook",
+   "start": 85646704,
+   "end": 85646729,
+   "offset": 550,
+   "unlinked_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+   "linked_sha256": "765f4e4e5056004ce8e67cdd227d5706b1184882f98e187608d6f6a363b67cb0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ModifyWire",
+   "witness_fdes": [
+    91229184
+   ],
+   "vtable": 105566032,
+   "elements_slot": 105575320,
+   "destination": 8099972
+  },
+  {
+   "id": "node115-fp-w3-exp-087-struct-openordertracker-2d4a7d0",
+   "component": "orderbook",
+   "start": 47491024,
+   "end": 47491049,
+   "offset": 575,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "aedf4acc1d2b13f793b95ceadffd445551bf9a2728bc9757bf5f6379ce33780c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OpenOrderTracker",
+   "witness_fdes": [
+    32415168
+   ],
+   "vtable": 105011536,
+   "elements_slot": 104997672,
+   "destination": 8199286
+  },
+  {
+   "id": "node115-fp-w3-exp-087-struct-openordertracker-44dca50",
+   "component": "orderbook",
+   "start": 72206928,
+   "end": 72206953,
+   "offset": 600,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "3a44d0e21c70d540a70f81dba19c091d123998916f8ecd89932dc250cfd6c835",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OpenOrderTracker",
+   "witness_fdes": [
+    66955056
+   ],
+   "vtable": 105379456,
+   "elements_slot": 105371104,
+   "destination": 8199286
+  },
+  {
+   "id": "node115-fp-w3-exp-088-struct-orderaction-2d4a630",
+   "component": "action-wire",
+   "start": 47490608,
+   "end": 47490633,
+   "offset": 625,
+   "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+   "linked_sha256": "a3c5ad2176ff5a6debaf17028b0ac32c05d24c774d63aa89e815da39336f381b",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderAction",
+   "witness_fdes": [
+    33713072,
+    34374688
+   ],
+   "vtable": 105020520,
+   "elements_slot": 105034056,
+   "destination": 7980745
+  },
+  {
+   "id": "node115-fp-w3-exp-088-struct-orderaction-3659730",
+   "component": "action-wire",
+   "start": 56989488,
+   "end": 56989513,
+   "offset": 650,
+   "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+   "linked_sha256": "72dd9030538888436b25fad7c6463b08a34fe964afcb705f71e0528bb6c62f53",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderAction",
+   "witness_fdes": [
+    60413760,
+    60672560
+   ],
+   "vtable": 105315800,
+   "elements_slot": 105327832,
+   "destination": 7980745
+  },
+  {
+   "id": "node115-fp-w3-exp-088-struct-orderaction-5941e10",
+   "component": "action-wire",
+   "start": 93593104,
+   "end": 93593129,
+   "offset": 675,
+   "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+   "linked_sha256": "22f1898db590c549b6c9c48a5525d1e86bee48f131b6faf91f576c8a61c9f781",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderAction",
+   "witness_fdes": [
+    91349584
+   ],
+   "vtable": 105565136,
+   "elements_slot": 105575464,
+   "destination": 7980745
+  },
+  {
+   "id": "node115-fp-w3-exp-089-struct-orderbuilderinfo-2d4a710",
+   "component": "orderbook",
+   "start": 47490832,
+   "end": 47490857,
+   "offset": 700,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "5eae50052993316167eb34a636ee3015cb6507ad54fe9c248cba72f77617c6de",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderBuilderInfo",
+   "witness_fdes": [
+    32013056,
+    34029920,
+    34303120
+   ],
+   "vtable": 105008272,
+   "elements_slot": 104996152,
+   "destination": 7982231
+  },
+  {
+   "id": "node115-fp-w3-exp-089-struct-orderbuilderinfo-36cd090",
+   "component": "orderbook",
+   "start": 57462928,
+   "end": 57462953,
+   "offset": 725,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "38b85bf51a51546a68a5e51c31f48b60e553e964d9ae6588ff701d52bbdb4dc8",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderBuilderInfo",
+   "witness_fdes": [
+    60969280,
+    60985616,
+    68277952
+   ],
+   "vtable": 105318456,
+   "elements_slot": 105327912,
+   "destination": 7982231
+  },
+  {
+   "id": "node115-fp-w3-exp-089-struct-orderbuilderinfo-5942050",
+   "component": "orderbook",
+   "start": 93593680,
+   "end": 93593705,
+   "offset": 750,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "605a300d0b4c9ee1a898685cf7fd987187ccf593cd81c7735b0b772a82bf502b",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderBuilderInfo",
+   "witness_fdes": [
+    91200192
+   ],
+   "vtable": 105565552,
+   "elements_slot": 105575544,
+   "destination": 7982231
+  },
+  {
+   "id": "node115-fp-w3-exp-090-struct-ordercore-25eb740",
+   "component": "orderbook",
+   "start": 39761728,
+   "end": 39761753,
+   "offset": 775,
+   "unlinked_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+   "linked_sha256": "994c0b53c0992b7d2571dfe6fac656653efab698e8e561bbfb93de96699b1a3d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderCore",
+   "witness_fdes": [
+    32187984,
+    32663728
+   ],
+   "vtable": 105009776,
+   "elements_slot": 104996440,
+   "destination": 4545232
+  },
+  {
+   "id": "node115-fp-w3-exp-090-struct-ordercore-44dc170",
+   "component": "orderbook",
+   "start": 72204656,
+   "end": 72204681,
+   "offset": 800,
+   "unlinked_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+   "linked_sha256": "08bb63554528ad644692b9ade290f36ed498261b56f5083211fb37fb0b7b2758",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderCore",
+   "witness_fdes": [
+    66988464,
+    67535888
+   ],
+   "vtable": 105379776,
+   "elements_slot": 105369888,
+   "destination": 4545232
+  },
+  {
+   "id": "node115-fp-w3-exp-091-struct-orderwireserde-292d4f0",
+   "component": "orderbook",
+   "start": 43177200,
+   "end": 43177225,
+   "offset": 825,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "051eaa49a7ad2878b6d38621bb47f514deda90aa819a8675ea5484261dd33804",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderWireSerde",
+   "witness_fdes": [
+    33930704,
+    34419696
+   ],
+   "vtable": 105021640,
+   "elements_slot": 105034024,
+   "destination": 8100557
+  },
+  {
+   "id": "node115-fp-w3-exp-091-struct-orderwireserde-3bcfad0",
+   "component": "orderbook",
+   "start": 62716624,
+   "end": 62716649,
+   "offset": 850,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "09153bc75b0812d409bb930b756db9e4be33412296df2468d598f3fab36d6cb0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderWireSerde",
+   "witness_fdes": [
+    61240896,
+    61309120
+   ],
+   "vtable": 105319064,
+   "elements_slot": 105327800,
+   "destination": 8100557
+  },
+  {
+   "id": "node115-fp-w3-exp-091-struct-orderwireserde-51ad9c0",
+   "component": "orderbook",
+   "start": 85645760,
+   "end": 85645785,
+   "offset": 875,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "65f1fd6ba8068896585015bd0219a3b31d2b0f575b1fff35d695d75de28ba955",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OrderWireSerde",
+   "witness_fdes": [
+    91266496
+   ],
+   "vtable": 105566224,
+   "elements_slot": 105575432,
+   "destination": 8100557
+  },
+  {
+   "id": "node115-fp-w3-exp-104-struct-reserverequestweightaction-292c8d0",
+   "component": "action-wire",
+   "start": 43174096,
+   "end": 43174121,
+   "offset": 900,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "7784eea3c617099e5edc177b9b89ba0cfa1ba292d84c640688bd9482d9adff50",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ReserveRequestWeightAction",
+   "witness_fdes": [
+    34022784,
+    34323824
+   ],
+   "vtable": 105022056,
+   "elements_slot": 105036104,
+   "destination": 8104165
+  },
+  {
+   "id": "node115-fp-w3-exp-104-struct-reserverequestweightaction-3bddbc0",
+   "component": "action-wire",
+   "start": 62774208,
+   "end": 62774233,
+   "offset": 925,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "0c83c33819f082af30786b7286b08e0986a69cfc321ac6f191d64f36166046e9",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ReserveRequestWeightAction",
+   "witness_fdes": [
+    60377552,
+    61238112
+   ],
+   "vtable": 105315512,
+   "elements_slot": 105329608,
+   "destination": 8104165
+  },
+  {
+   "id": "node115-fp-w3-exp-104-struct-reserverequestweightaction-59426d0",
+   "component": "action-wire",
+   "start": 93595344,
+   "end": 93595369,
+   "offset": 950,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "db0b3e6f4dc8d58034f1f826d9ca48e878898b3babd45ac75f9fa35947dd9bc9",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ReserveRequestWeightAction",
+   "witness_fdes": [
+    91254544
+   ],
+   "vtable": 105564944,
+   "elements_slot": 105576968,
+   "destination": 8104165
+  },
+  {
+   "id": "node115-fp-w3-exp-109-struct-sendassetaction-2420b00",
+   "component": "action-wire",
+   "start": 37882624,
+   "end": 37882649,
+   "offset": 975,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "aa8255569d94603eff885323ba0ea285d36b6f2e17368aa6fa7c280c3a5c9ea6",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SendAssetAction",
+   "witness_fdes": [
+    34472448,
+    34588112
+   ],
+   "vtable": 105023528,
+   "elements_slot": 105034968,
+   "destination": 8196582
+  },
+  {
+   "id": "node115-fp-w3-exp-109-struct-sendassetaction-4452950",
+   "component": "action-wire",
+   "start": 71641424,
+   "end": 71641449,
+   "offset": 1000,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "ea1133031f20971e718e4166341554c0c2bb4fd39d95d6a5e44ee169762a0af2",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SendAssetAction",
+   "witness_fdes": [
+    60701584,
+    60840304
+   ],
+   "vtable": 105317400,
+   "elements_slot": 105328120,
+   "destination": 8196582
+  },
+  {
+   "id": "node115-fp-w3-exp-109-struct-sendassetaction-59420f0",
+   "component": "action-wire",
+   "start": 93593840,
+   "end": 93593865,
+   "offset": 1025,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "cf90c4704092ee48547250b37b669d8b8f889a82e38076b8a0039ffd0d5fbadb",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SendAssetAction",
+   "witness_fdes": [
+    90942528
+   ],
+   "vtable": 105563760,
+   "elements_slot": 105575752,
+   "destination": 8196582
+  },
+  {
+   "id": "node115-fp-w3-exp-112-struct-setdisplaynameaction-2420720",
+   "component": "action-wire",
+   "start": 37881632,
+   "end": 37881657,
+   "offset": 1050,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "63dfdb327331ec2f0f0141a17aca455c2b5a92c11a8757a430e3d9f8227aa8b0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SetDisplayNameAction",
+   "witness_fdes": [
+    33966064,
+    34294896
+   ],
+   "vtable": 105021832,
+   "elements_slot": 105035528,
+   "destination": 8234199
+  },
+  {
+   "id": "node115-fp-w3-exp-112-struct-setdisplaynameaction-4692c40",
+   "component": "action-wire",
+   "start": 74001472,
+   "end": 74001497,
+   "offset": 1075,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "55cdb8b733180784a2bae3170fc317e791dc553f9114ca7e6bcb7bc288bd8b16",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SetDisplayNameAction",
+   "witness_fdes": [
+    60871264,
+    61099952
+   ],
+   "vtable": 105318136,
+   "elements_slot": 105329032,
+   "destination": 8234199
+  },
+  {
+   "id": "node115-fp-w3-exp-112-struct-setdisplaynameaction-53d6570",
+   "component": "action-wire",
+   "start": 87909744,
+   "end": 87909769,
+   "offset": 1100,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "29ea151e6222e13ebd8231f68c1abfc70a5f4ae045a7407863dbb241ccdfebca",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SetDisplayNameAction",
+   "witness_fdes": [
+    91243504
+   ],
+   "vtable": 105566128,
+   "elements_slot": 105576392,
+   "destination": 8234199
+  },
+  {
+   "id": "node115-fp-w3-exp-113-struct-setreferreraction-24208a0",
+   "component": "action-wire",
+   "start": 37882016,
+   "end": 37882041,
+   "offset": 1125,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "ab7299f11136845a00eaeae2c8baad78af0f62ba7c61f32a38d20ccff9dc23f4",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SetReferrerAction",
+   "witness_fdes": [
+    34345776,
+    34667312
+   ],
+   "vtable": 105023304,
+   "elements_slot": 105035176,
+   "destination": 8196939
+  },
+  {
+   "id": "node115-fp-w3-exp-113-struct-setreferreraction-4454bc0",
+   "component": "action-wire",
+   "start": 71650240,
+   "end": 71650265,
+   "offset": 1150,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "b6a57ac6262d34b53dd98c3ae6854eaee79adcb236de104431baae19c1c9597b",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SetReferrerAction",
+   "witness_fdes": [
+    60749088,
+    60804672
+   ],
+   "vtable": 105317656,
+   "elements_slot": 105328328,
+   "destination": 8196939
+  },
+  {
+   "id": "node115-fp-w3-exp-113-struct-setreferreraction-53d5a30",
+   "component": "action-wire",
+   "start": 87906864,
+   "end": 87906889,
+   "offset": 1175,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "64995b9c3f499e757f236bfb1993c3e7264abfe29072801e1b0e5efd7400ebff",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SetReferrerAction",
+   "witness_fdes": [
+    91448640
+   ],
+   "vtable": 105565872,
+   "elements_slot": 105575960,
+   "destination": 8196939
+  },
+  {
+   "id": "node115-fp-w3-exp-115-struct-spotclearinghouse-22f5ba0",
+   "component": "risk",
+   "start": 36658080,
+   "end": 36658105,
+   "offset": 1200,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "14e9a421fe4b4a34180c1201dc5e6c7787cfea7474bfbc2fd9d1b8f6f01cc9ce",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SpotClearinghouse",
+   "witness_fdes": [
+    32435360
+   ],
+   "vtable": 105011728,
+   "elements_slot": 104997928,
+   "destination": 8104415
+  },
+  {
+   "id": "node115-fp-w3-exp-115-struct-spotclearinghouse-3c4d2f0",
+   "component": "risk",
+   "start": 63230704,
+   "end": 63230729,
+   "offset": 1225,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "fa83f4c940c27da354b2aa2c1e83d8bf14ed20a064e60a6c1b47298b97635fd1",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SpotClearinghouse",
+   "witness_fdes": [
+    67545344
+   ],
+   "vtable": 105384608,
+   "elements_slot": 105371352,
+   "destination": 8104415
+  },
+  {
+   "id": "node115-fp-w3-exp-118-struct-spotsendaction-2420760",
+   "component": "action-wire",
+   "start": 37881696,
+   "end": 37881721,
+   "offset": 1250,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "8ec8b69dc8b103059b8394d053c9c85ed0d2fd1678135e9ea3eda7a5d1c2d05d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SpotSendAction",
+   "witness_fdes": [
+    33826144,
+    33853616
+   ],
+   "vtable": 105021160,
+   "elements_slot": 105034840,
+   "destination": 8196468
+  },
+  {
+   "id": "node115-fp-w3-exp-118-struct-spotsendaction-4451b10",
+   "component": "action-wire",
+   "start": 71637776,
+   "end": 71637801,
+   "offset": 1275,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "93f562a5db5a75e5f53fe335e4c46671846cc5e20fa008ca90ce786bfaffa27f",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SpotSendAction",
+   "witness_fdes": [
+    60997120,
+    61165984
+   ],
+   "vtable": 105318584,
+   "elements_slot": 105328008,
+   "destination": 8196468
+  },
+  {
+   "id": "node115-fp-w3-exp-118-struct-spotsendaction-5942690",
+   "component": "action-wire",
+   "start": 93595280,
+   "end": 93595305,
+   "offset": 1300,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "58d6e81905a0673fce053e075821eaa372205b425cdc10a14e2586c4084781e2",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SpotSendAction",
+   "witness_fdes": [
+    91145568
+   ],
+   "vtable": 105565488,
+   "elements_slot": 105575640,
+   "destination": 8196468
+  },
+  {
+   "id": "node115-fp-w3-exp-133-struct-triggerwireserde-2773670",
+   "component": "orderbook",
+   "start": 41367152,
+   "end": 41367177,
+   "offset": 1325,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "7c48cb22e271311adec17541f79b5b801aa5e575fc42d8b79768d5d2c99ecc64",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TriggerWireSerde",
+   "witness_fdes": [
+    33981952,
+    34621216
+   ],
+   "vtable": 105021896,
+   "elements_slot": 105035016,
+   "destination": 8160191
+  },
+  {
+   "id": "node115-fp-w3-exp-133-struct-triggerwireserde-41fe370",
+   "component": "orderbook",
+   "start": 69198704,
+   "end": 69198729,
+   "offset": 1350,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "bd29985dcef955a62ec38f7902ff37283b085199499ebe9eacb98a295c3df279",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TriggerWireSerde",
+   "witness_fdes": [
+    60512400,
+    61077728
+   ],
+   "vtable": 105316472,
+   "elements_slot": 105328168,
+   "destination": 8160191
+  },
+  {
+   "id": "node115-fp-w3-exp-133-struct-triggerwireserde-51add30",
+   "component": "orderbook",
+   "start": 85646640,
+   "end": 85646665,
+   "offset": 1375,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "114a1b3e7403cc1cb0c7880e4ac10d0e676e0891b87782ba2c00cc04ed3016af",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TriggerWireSerde",
+   "witness_fdes": [
+    91164304
+   ],
+   "vtable": 105565616,
+   "elements_slot": 105575800,
+   "destination": 8160191
+  },
+  {
+   "id": "node115-fp-w3-exp-134-struct-twapcancelaction-29b0450",
+   "component": "action-wire",
+   "start": 43713616,
+   "end": 43713641,
+   "offset": 1400,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "745b0d700caeb9f4d8c5725ce40fdba3c3c196be27f6059ac881a0e3d176c26a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapCancelAction",
+   "witness_fdes": [
+    33978896,
+    34529280
+   ],
+   "vtable": 105021864,
+   "elements_slot": 105035096,
+   "destination": 8233262
+  },
+  {
+   "id": "node115-fp-w3-exp-134-struct-twapcancelaction-4684830",
+   "component": "action-wire",
+   "start": 73943088,
+   "end": 73943113,
+   "offset": 1425,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "9c29936c027e6a92ae8f125a945dcb187693505ee8d767d53ee040454b7df70c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapCancelAction",
+   "witness_fdes": [
+    60429952,
+    60624672
+   ],
+   "vtable": 105315928,
+   "elements_slot": 105328248,
+   "destination": 8233262
+  },
+  {
+   "id": "node115-fp-w3-exp-134-struct-twapcancelaction-53d5c70",
+   "component": "action-wire",
+   "start": 87907440,
+   "end": 87907465,
+   "offset": 1450,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "8e385742743fc5ce00e43ba72da99e901847d347396ff31cf5358d0e1b3f44a0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapCancelAction",
+   "witness_fdes": [
+    91275936
+   ],
+   "vtable": 105565456,
+   "elements_slot": 105575880,
+   "destination": 8233262
+  },
+  {
+   "id": "node115-fp-w3-exp-135-struct-twapdetailswire-292ccb0",
+   "component": "orderbook",
+   "start": 43175088,
+   "end": 43175113,
+   "offset": 1475,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "466f882d1d5b9626361c84ac2d61da2d976d7441cfad11c2a3d683d6519fa9b5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapDetailsWire",
+   "witness_fdes": [
+    34106128,
+    34562784
+   ],
+   "vtable": 105022472,
+   "elements_slot": 105033960,
+   "destination": 8100485
+  },
+  {
+   "id": "node115-fp-w3-exp-135-struct-twapdetailswire-3bcfa70",
+   "component": "orderbook",
+   "start": 62716528,
+   "end": 62716553,
+   "offset": 1500,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "6aa232c42655e0d3b530b30cd7459fe620501f27540ba3afc2f59d8a0e4af9c5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapDetailsWire",
+   "witness_fdes": [
+    60471712,
+    60918224
+   ],
+   "vtable": 105316216,
+   "elements_slot": 105327736,
+   "destination": 8100485
+  },
+  {
+   "id": "node115-fp-w3-exp-135-struct-twapdetailswire-51adc50",
+   "component": "orderbook",
+   "start": 85646416,
+   "end": 85646441,
+   "offset": 1525,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "849d41ae3ea18ae49c82f77df22192678ac9925063a0d5ec3ec61e98d1242cb5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapDetailsWire",
+   "witness_fdes": [
+    91342208
+   ],
+   "vtable": 105566480,
+   "elements_slot": 105575368,
+   "destination": 8100485
+  },
+  {
+   "id": "node115-fp-w3-exp-136-struct-twapheapkey-2d4a5f0",
+   "component": "orderbook",
+   "start": 47490544,
+   "end": 47490569,
+   "offset": 1550,
+   "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+   "linked_sha256": "78fea09a09ff5c35d556e5c411101871d1fddd8626ce1585aa370fc0106a137a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapHeapKey",
+   "witness_fdes": [
+    32911056
+   ],
+   "vtable": 105015600,
+   "elements_slot": 104996360,
+   "destination": 7996393
+  },
+  {
+   "id": "node115-fp-w3-exp-136-struct-twapheapkey-38db8e0",
+   "component": "orderbook",
+   "start": 59619552,
+   "end": 59619577,
+   "offset": 1575,
+   "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+   "linked_sha256": "2e7577788f5bdaa404a65793a849b656deed2521845f50506c7cb7d4f96f5178",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapHeapKey",
+   "witness_fdes": [
+    67649424
+   ],
+   "vtable": 105385408,
+   "elements_slot": 105369808,
+   "destination": 7996393
+  },
+  {
+   "id": "node115-fp-w3-exp-137-struct-twaporderaction-292d230",
+   "component": "action-wire",
+   "start": 43176496,
+   "end": 43176521,
+   "offset": 1600,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "bd6889279372bd5ae070d34a39593ad3dfe524bd96bcc26e8a5f24cea8c03199",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapOrderAction",
+   "witness_fdes": [
+    33641312,
+    34533216
+   ],
+   "vtable": 105020040,
+   "elements_slot": 105035000,
+   "destination": 8101652
+  },
+  {
+   "id": "node115-fp-w3-exp-137-struct-twaporderaction-3bd3880",
+   "component": "action-wire",
+   "start": 62732416,
+   "end": 62732441,
+   "offset": 1625,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "22f0886ac983730d990dc36140b29ee80667faf5d79831e79ceb859aba300a03",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapOrderAction",
+   "witness_fdes": [
+    61006016,
+    61118288
+   ],
+   "vtable": 105318616,
+   "elements_slot": 105328152,
+   "destination": 8101652
+  },
+  {
+   "id": "node115-fp-w3-exp-137-struct-twaporderaction-53d6470",
+   "component": "action-wire",
+   "start": 87909488,
+   "end": 87909513,
+   "offset": 1650,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "e8ae29b13fd59f029c73937ed6d2a7583def61d43056e8372313f30449d655ef",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapOrderAction",
+   "witness_fdes": [
+    90871632
+   ],
+   "vtable": 105562960,
+   "elements_slot": 105575784,
+   "destination": 8101652
+  },
+  {
+   "id": "node115-fp-w3-exp-139-struct-twapstate-2d4a2a0",
+   "component": "orderbook",
+   "start": 47489696,
+   "end": 47489721,
+   "offset": 1675,
+   "unlinked_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+   "linked_sha256": "ea4866a5baf489a1213b3bf0755bcec26f7d5cafd5ac9ddc325954ef4dba940f",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapState",
+   "witness_fdes": [
+    32085040,
+    32278768
+   ],
+   "vtable": 105008816,
+   "elements_slot": 104997144,
+   "destination": 4546144
+  },
+  {
+   "id": "node115-fp-w3-exp-139-struct-twapstate-38dbba0",
+   "component": "orderbook",
+   "start": 59620256,
+   "end": 59620281,
+   "offset": 1700,
+   "unlinked_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+   "linked_sha256": "195d1f5b937cb9df8c3fb99c9d5cd2a4684c86bf7036911436fc73a2cf6cf567",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapState",
+   "witness_fdes": [
+    66980928,
+    68035680
+   ],
+   "vtable": 105379680,
+   "elements_slot": 105370576,
+   "destination": 4546144
+  },
+  {
+   "id": "node115-fp-w3-exp-142-struct-twaptriggerwire-292c9f0",
+   "component": "orderbook",
+   "start": 43174384,
+   "end": 43174409,
+   "offset": 1725,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "f68be04e4fdd3d64f3ff1954d21c4c5c4ee3492e678ee0d049bba218c4608aa3",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapTriggerWire",
+   "witness_fdes": [
+    34026560,
+    34384992
+   ],
+   "vtable": 105022088,
+   "elements_slot": 105033976,
+   "destination": 8100507
+  },
+  {
+   "id": "node115-fp-w3-exp-142-struct-twaptriggerwire-3bcfa90",
+   "component": "orderbook",
+   "start": 62716560,
+   "end": 62716585,
+   "offset": 1750,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "24b39e78e91e662063fd09a9a80190f7a715bf50e5360376ee6ad5f44fb305a5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapTriggerWire",
+   "witness_fdes": [
+    60407568,
+    60455392
+   ],
+   "vtable": 105315736,
+   "elements_slot": 105327752,
+   "destination": 8100507
+  },
+  {
+   "id": "node115-fp-w3-exp-142-struct-twaptriggerwire-51ad960",
+   "component": "orderbook",
+   "start": 85645664,
+   "end": 85645689,
+   "offset": 1775,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "482412d6eb668d6463efa48ee409a54a3f801b2128fea91a1577f76ed3160f61",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapTriggerWire",
+   "witness_fdes": [
+    91251184
+   ],
+   "vtable": 105563632,
+   "elements_slot": 105575384,
+   "destination": 8100507
+  },
+  {
+   "id": "node115-fp-w3-exp-143-struct-twapwireserde-292d450",
+   "component": "orderbook",
+   "start": 43177040,
+   "end": 43177065,
+   "offset": 1800,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "ce233045b3187897076383064f7d702dfef78565865644c3e07438ff5f50b2d3",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapWireSerde",
+   "witness_fdes": [
+    33780608,
+    34314944
+   ],
+   "vtable": 105020936,
+   "elements_slot": 105033944,
+   "destination": 8100195
+  },
+  {
+   "id": "node115-fp-w3-exp-143-struct-twapwireserde-3bce9e0",
+   "component": "orderbook",
+   "start": 62712288,
+   "end": 62712313,
+   "offset": 1825,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "d2cdff890edcf74bb3495717e66a4a5367672d2520b2f29ce944b05f37f0a285",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapWireSerde",
+   "witness_fdes": [
+    60645328,
+    61053840
+   ],
+   "vtable": 105317176,
+   "elements_slot": 105327720,
+   "destination": 8100195
+  },
+  {
+   "id": "node115-fp-w3-exp-143-struct-twapwireserde-51ada00",
+   "component": "orderbook",
+   "start": 85645824,
+   "end": 85645849,
+   "offset": 1850,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "d6d5f3aa2d222e987ecb04ebac43ef2e5764048680ac9df29c489b36d1bc519f",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TwapWireSerde",
+   "witness_fdes": [
+    90902064
+   ],
+   "vtable": 105563280,
+   "elements_slot": 105575352,
+   "destination": 8100195
+  },
+  {
+   "id": "node115-fp-w3-exp-150-struct-updateisolatedmarginaction-25ebaf0",
+   "component": "action-wire",
+   "start": 39762672,
+   "end": 39762697,
+   "offset": 1875,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "a4ec656c1e1e8018296d3260b4feb085cef4c2098cdc6defacb119fddd689547",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UpdateIsolatedMarginAction",
+   "witness_fdes": [
+    33725264,
+    33864784
+   ],
+   "vtable": 105020584,
+   "elements_slot": 105036120,
+   "destination": 8104198
+  },
+  {
+   "id": "node115-fp-w3-exp-150-struct-updateisolatedmarginaction-3bddbe0",
+   "component": "action-wire",
+   "start": 62774240,
+   "end": 62774265,
+   "offset": 1900,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "33868bdc505aa439ce77eaaf96be2ee0ba5041a3376e34dfcdcab571f0fe70db",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UpdateIsolatedMarginAction",
+   "witness_fdes": [
+    61201824,
+    61407520
+   ],
+   "vtable": 105319000,
+   "elements_slot": 105329624,
+   "destination": 8104198
+  },
+  {
+   "id": "node115-fp-w3-exp-150-struct-updateisolatedmarginaction-51adcd0",
+   "component": "action-wire",
+   "start": 85646544,
+   "end": 85646569,
+   "offset": 1925,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "181d6e4fe86d2c727ca043b13f9b3b000484e07bdeac2eaaea42aab0de5d6584",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UpdateIsolatedMarginAction",
+   "witness_fdes": [
+    91000896
+   ],
+   "vtable": 105564336,
+   "elements_slot": 105576984,
+   "destination": 8104198
+  },
+  {
+   "id": "node115-fp-w3-exp-151-struct-usdclasstransferaction-2420a00",
+   "component": "action-wire",
+   "start": 37882368,
+   "end": 37882393,
+   "offset": 1950,
+   "unlinked_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+   "linked_sha256": "da39688f39564fc4da7d4c1ca907cef0c3d1b10269255982a78dd818a9f24d2d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UsdClassTransferAction",
+   "witness_fdes": [
+    34099280,
+    34566064
+   ],
+   "vtable": 105022440,
+   "elements_slot": 105035752,
+   "destination": 8198570
+  },
+  {
+   "id": "node115-fp-w3-exp-151-struct-usdclasstransferaction-445cea0",
+   "component": "action-wire",
+   "start": 71683744,
+   "end": 71683769,
+   "offset": 1975,
+   "unlinked_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+   "linked_sha256": "5c908d0d000466714ac6a7444d40fc22772926b50ba7dc7c0257ecfca7b4e998",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UsdClassTransferAction",
+   "witness_fdes": [
+    60539152,
+    60893760
+   ],
+   "vtable": 105316664,
+   "elements_slot": 105329256,
+   "destination": 8198570
+  },
+  {
+   "id": "node115-fp-w3-exp-151-struct-usdclasstransferaction-5941f90",
+   "component": "action-wire",
+   "start": 93593488,
+   "end": 93593513,
+   "offset": 2000,
+   "unlinked_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+   "linked_sha256": "daa4f146a1a586d0d5187ca531ef545729f0e27ad4327ed4f7cf1838f7750549",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UsdClassTransferAction",
+   "witness_fdes": [
+    90882912
+   ],
+   "vtable": 105563056,
+   "elements_slot": 105576616,
+   "destination": 8198570
+  },
+  {
+   "id": "node115-fp-w3-exp-152-struct-usdsendaction-24200e0",
+   "component": "action-wire",
+   "start": 37880032,
+   "end": 37880057,
+   "offset": 2025,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "0809707b8ef159f68f79e27875a5f2f62ceddad0557d167376c28a43caf9c75e",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UsdSendAction",
+   "witness_fdes": [
+    34225264,
+    34297408
+   ],
+   "vtable": 105022888,
+   "elements_slot": 105034184,
+   "destination": 8196368
+  },
+  {
+   "id": "node115-fp-w3-exp-152-struct-usdsendaction-4450d60",
+   "component": "action-wire",
+   "start": 71634272,
+   "end": 71634297,
+   "offset": 2050,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "c81b11dc3665a9f01936bb81e14a03ef83f01c9161917896cf33254592e8d826",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UsdSendAction",
+   "witness_fdes": [
+    61035408,
+    61204976
+   ],
+   "vtable": 105318776,
+   "elements_slot": 105327960,
+   "destination": 8196368
+  },
+  {
+   "id": "node115-fp-w3-exp-152-struct-usdsendaction-5942310",
+   "component": "action-wire",
+   "start": 93594384,
+   "end": 93594409,
+   "offset": 2075,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "6b9b2a41267b7f82ea34fce969cd96fe150aaadd3165c55fc52a9ae14a416aa0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UsdSendAction",
+   "witness_fdes": [
+    91430560
+   ],
+   "vtable": 105566544,
+   "elements_slot": 105575592,
+   "destination": 8196368
+  },
+  {
+   "id": "node115-fp-w3-exp-153-struct-usercloidtracker-2773e30",
+   "component": "orderbook",
+   "start": 41369136,
+   "end": 41369161,
+   "offset": 2100,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "21ee0e72e36ad3a22006d18ae8e1cfd312045097c84b24c3d8b598ac6d2ea22a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserCloidTracker",
+   "witness_fdes": [
+    31786352
+   ],
+   "vtable": 105006608,
+   "elements_slot": 104996664,
+   "destination": 8170083
+  },
+  {
+   "id": "node115-fp-w3-exp-153-struct-usercloidtracker-4351280",
+   "component": "orderbook",
+   "start": 70587008,
+   "end": 70587033,
+   "offset": 2125,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "bbe4d96eb58c1b289d76fc6a9cfacd67c771fb61333a5bc08f130e622730b6eb",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserCloidTracker",
+   "witness_fdes": [
+    67047344
+   ],
+   "vtable": 105380288,
+   "elements_slot": 105370096,
+   "destination": 8170083
+  },
+  {
+   "id": "node115-fp-w3-exp-155-struct-usersetabstractionaction-2420020",
+   "component": "action-wire",
+   "start": 37879840,
+   "end": 37879865,
+   "offset": 2150,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "1d11f9755a7209fbf73ebcc6ba4f0179f2a95ead9cd18770d98dd005cfee4fc0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserSetAbstractionAction",
+   "witness_fdes": [
+    33666176,
+    33816656
+   ],
+   "vtable": 105020232,
+   "elements_slot": 105036008,
+   "destination": 8199201
+  },
+  {
+   "id": "node115-fp-w3-exp-155-struct-usersetabstractionaction-4461350",
+   "component": "action-wire",
+   "start": 71701328,
+   "end": 71701353,
+   "offset": 2175,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "a51d807947d57bd3655bec93a9253557dcdb39bde77615460e27c4c8c326e3a5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserSetAbstractionAction",
+   "witness_fdes": [
+    60858816,
+    61424832
+   ],
+   "vtable": 105318072,
+   "elements_slot": 105329512,
+   "destination": 8199201
+  },
+  {
+   "id": "node115-fp-w3-exp-155-struct-usersetabstractionaction-53d6a90",
+   "component": "action-wire",
+   "start": 87911056,
+   "end": 87911081,
+   "offset": 2200,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "7133b4946ec64831a16624c810572e93cfa4ec404113f7ebc56d7ebad6f9d3b0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserSetAbstractionAction",
+   "witness_fdes": [
+    91139648
+   ],
+   "vtable": 105565424,
+   "elements_slot": 105576872,
+   "destination": 8199201
+  },
+  {
+   "id": "node115-fp-w3-exp-171-struct-withdrawaction3-2420260",
+   "component": "action-wire",
+   "start": 37880416,
+   "end": 37880441,
+   "offset": 2225,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "ecf0b65ac2d0e426f5d7a4898aadf147d9e43c71201107267a4fe03b6e981483",
+   "raw_equal_bytes_before": 21,
+   "name": "struct WithdrawAction3",
+   "witness_fdes": [
+    33687856,
+    34202352
+   ],
+   "vtable": 105020328,
+   "elements_slot": 105034888,
+   "destination": 8196495
+  },
+  {
+   "id": "node115-fp-w3-exp-171-struct-withdrawaction3-4451b30",
+   "component": "action-wire",
+   "start": 71637808,
+   "end": 71637833,
+   "offset": 2250,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "a4db108a0788b0e757291f45e6cea14958bb30272468e1d140948932475da910",
+   "raw_equal_bytes_before": 21,
+   "name": "struct WithdrawAction3",
+   "witness_fdes": [
+    60657680,
+    61433488
+   ],
+   "vtable": 105317240,
+   "elements_slot": 105328056,
+   "destination": 8196495
+  },
+  {
+   "id": "node115-fp-w3-exp-171-struct-withdrawaction3-59425f0",
+   "component": "action-wire",
+   "start": 93595120,
+   "end": 93595145,
+   "offset": 2275,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "cd7a8db9b56d0e0ceffe5295a74abe8e184bf26db9ee9099c21308d0bc38d274",
+   "raw_equal_bytes_before": 21,
+   "name": "struct WithdrawAction3",
+   "witness_fdes": [
+    91204976
+   ],
+   "vtable": 105565040,
+   "elements_slot": 105575688,
+   "destination": 8196495
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-24204d0",
+   "component": "action-wire",
+   "start": 37881040,
+   "end": 37881065,
+   "offset": 2300,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "6047e3c4a2e01a61d876c239d6f94d9b2f605ac9c4756b12d7c17bcc68b97f6b",
+   "raw_equal_bytes_before": 21,
+   "name": "struct AgentSetAbstractionAction",
+   "witness_fdes": [
+    34459744,
+    34560928
+   ],
+   "vtable": 105023464,
+   "elements_slot": 105036040,
+   "destination": 4553760
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-24205d0",
+   "component": "action-wire",
+   "start": 37881296,
+   "end": 37881321,
+   "offset": 2325,
+   "unlinked_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008",
+   "linked_sha256": "513fae1e882e429d14e5577978cf1c0077aa0aa46967561348571e3d2fb908f5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemUsdClassTransferAction",
+   "witness_fdes": [
+    33921456,
+    34199744
+   ],
+   "vtable": 105021576,
+   "elements_slot": 105036216,
+   "destination": 8199766
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2420860",
+   "component": "action-wire",
+   "start": 37881952,
+   "end": 37881977,
+   "offset": 2350,
+   "unlinked_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+   "linked_sha256": "57bd92b427e7e4638fcbe05ef5ba86d2709998113c0461fb51d593eadd769d31",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemApproveBuilderFeeAction",
+   "witness_fdes": [
+    33735968,
+    33974960
+   ],
+   "vtable": 105020648,
+   "elements_slot": 105036248,
+   "destination": 8199846
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-24209a0",
+   "component": "action-wire",
+   "start": 37882272,
+   "end": 37882297,
+   "offset": 2375,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "f7777b39949b246c4a46f0a717fd0b6d91852f83d088c53763c69d61317334b8",
+   "raw_equal_bytes_before": 21,
+   "name": "struct AgentSendAssetAction",
+   "witness_fdes": [
+    33892736,
+    34446528
+   ],
+   "vtable": 105021480,
+   "elements_slot": 105035512,
+   "destination": 8234172
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2420ae0",
+   "component": "action-wire",
+   "start": 37882592,
+   "end": 37882617,
+   "offset": 2400,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "db1bdf12627d2252a20d433377e9afc5a21fc0b2eedfec52de93e522d41abb6b",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserPortfolioMarginAction",
+   "witness_fdes": [
+    34160976,
+    34504000
+   ],
+   "vtable": 105022696,
+   "elements_slot": 105036088,
+   "destination": 4553152
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2420b20",
+   "component": "action-wire",
+   "start": 37882656,
+   "end": 37882681,
+   "offset": 2425,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "7ef6b5d931567e8c918056c169bb4cdd034109dbe23cd47fd52f88adeafeeea2",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserDexAbstractionAction",
+   "witness_fdes": [
+    33661920,
+    33900832
+   ],
+   "vtable": 105020200,
+   "elements_slot": 105035992,
+   "destination": 8199170
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-25eb3f0",
+   "component": "risk",
+   "start": 39760880,
+   "end": 39760905,
+   "offset": 2450,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "5bfc81d8ef8d7ed1be4cd19ecc2712231b1ef8cec241e79d35c28347b75097ca",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UpdateUserLeverageAction",
+   "witness_fdes": [
+    33802080,
+    34630240
+   ],
+   "vtable": 105021000,
+   "elements_slot": 105035976,
+   "destination": 8104045
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-25eb7a0",
+   "component": "risk",
+   "start": 39761824,
+   "end": 39761849,
+   "offset": 2475,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "a6a26a5310fff3ba633a9beeba7df42dcd37b57f92e9b2dfb7195b8e67b9abf2",
+   "raw_equal_bytes_before": 21,
+   "name": "struct LiquidateAction",
+   "witness_fdes": [
+    34153104,
+    34219888
+   ],
+   "vtable": 105022664,
+   "elements_slot": 105034856,
+   "destination": 8232933
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-25eb9e0",
+   "component": "risk",
+   "start": 39762400,
+   "end": 39762425,
+   "offset": 2500,
+   "unlinked_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+   "linked_sha256": "376d766390351c21669344eb2fd9940b1b71721c35003c91854f22d9dcd32796",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant ReferenceOracleKey::Perp",
+   "witness_fdes": [
+    31406144
+   ],
+   "vtable": 105001120,
+   "elements_slot": 104999256,
+   "destination": 7986084
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-25ebc80",
+   "component": "risk",
+   "start": 39763072,
+   "end": 39763097,
+   "offset": 2525,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "ae5516c222788ad3540727d068e6fcd390c0e4e34fece75a459952cc02f156ee",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant Leverage::Isolated",
+   "witness_fdes": [
+    31444032
+   ],
+   "vtable": 105014640,
+   "elements_slot": 104998840,
+   "destination": 8161212
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2773110",
+   "component": "risk",
+   "start": 41365776,
+   "end": 41365801,
+   "offset": 2550,
+   "unlinked_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+   "linked_sha256": "acc197496d08e742149c02e924b798fae5326663736a1b2ee3050088db45aa51",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ReferenceOracleConfigs",
+   "witness_fdes": [
+    32741936
+   ],
+   "vtable": 105014032,
+   "elements_slot": 104998152,
+   "destination": 8161107
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2773210",
+   "component": "risk",
+   "start": 41366032,
+   "end": 41366057,
+   "offset": 2575,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "28a43c6a5c4a32d96c50f463ed6e1aff26367800d31b12f5d765a972131036db",
+   "raw_equal_bytes_before": 21,
+   "name": "struct FundingTracker",
+   "witness_fdes": [
+    32647360
+   ],
+   "vtable": 105013200,
+   "elements_slot": 104989272,
+   "destination": 8194981
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2773730",
+   "component": "risk",
+   "start": 41367344,
+   "end": 41367369,
+   "offset": 2600,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "1790bf0a1c730709fea064191405d9bb331629820577560e07a9e59208ac950a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MarginTableSerde",
+   "witness_fdes": [
+    32588064
+   ],
+   "vtable": 105012720,
+   "elements_slot": 104997304,
+   "destination": 7996681
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2773870",
+   "component": "action-wire",
+   "start": 41367664,
+   "end": 41367689,
+   "offset": 2625,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "9b961861b68599737adb4f23de537dbe9dd919780d8c1f7add0c41c52f8888c3",
+   "raw_equal_bytes_before": 21,
+   "name": "struct DelayedActionId",
+   "witness_fdes": [
+    31840336
+   ],
+   "vtable": 105007056,
+   "elements_slot": 104996216,
+   "destination": 8101218
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-27738d0",
+   "component": "action-wire",
+   "start": 41367760,
+   "end": 41367785,
+   "offset": 2650,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "7933e84bd52565618e1c409a0d10645c7a808a0cd0617df0e9f6896afd011a41",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SetGlobalAction",
+   "witness_fdes": [
+    34038032,
+    34167040
+   ],
+   "vtable": 105022152,
+   "elements_slot": 105034984,
+   "destination": 8101630
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-27739d0",
+   "component": "risk",
+   "start": 41368016,
+   "end": 41368041,
+   "offset": 2675,
+   "unlinked_sha256": "18e72330a08cbdd1fde11fada991e7ee85587348c4dee62340aa1ca55d2756b7",
+   "linked_sha256": "8473526c1d4b9e7bf04d6b2ec70218cf96f2147fed1d998ec0d8fc92a253e133",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ValidatorL1UpdateReferenceOracleAction",
+   "witness_fdes": [
+    33729472,
+    33993904
+   ],
+   "vtable": 105020616,
+   "elements_slot": 105037688,
+   "destination": 8104919
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2773b50",
+   "component": "action-wire",
+   "start": 41368400,
+   "end": 41368425,
+   "offset": 2700,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "684b6b91ae04f49f28178b2a4521e16e7fcefe97637e60f55d11691fd3edfc89",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ActionDelayer",
+   "witness_fdes": [
+    32779360
+   ],
+   "vtable": 105014384,
+   "elements_slot": 104989912,
+   "destination": 8100919
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2773bf0",
+   "component": "risk",
+   "start": 41368560,
+   "end": 41368585,
+   "offset": 2725,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "d930e34d4ba0c6cbbfdbf3b6d4c97b78833a307e1182a22b9f571e6f42ac7715",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MarginTierSerde",
+   "witness_fdes": [
+    32298080
+   ],
+   "vtable": 105010704,
+   "elements_slot": 104997288,
+   "destination": 7996643
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2773d50",
+   "component": "action-wire",
+   "start": 41368912,
+   "end": 41368937,
+   "offset": 2750,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "a96bbd71464dc7bc3b047ff8dfa7e7e2b3b9a3bd5fa7074a6546f9c9144b6cbb",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ActionTracker",
+   "witness_fdes": [
+    33046192
+   ],
+   "vtable": 105016688,
+   "elements_slot": 104997080,
+   "destination": 7982936
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2773eb0",
+   "component": "risk",
+   "start": 41369264,
+   "end": 41369289,
+   "offset": 2775,
+   "unlinked_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+   "linked_sha256": "815e80cf3279fab61b46f5c40942260c8919116c5b5061d41236b7825da158a2",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ReferenceOracleConfigChange",
+   "witness_fdes": [
+    32144080
+   ],
+   "vtable": 105009392,
+   "elements_slot": 104998248,
+   "destination": 8161178
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2774070",
+   "component": "risk",
+   "start": 41369712,
+   "end": 41369737,
+   "offset": 2800,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "3cf2d2d16280e41da2301552f080eac6479f45391d2bb2b15b9aa3b8ececdd84",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ScalarUpdates",
+   "witness_fdes": [
+    34093280,
+    34434032
+   ],
+   "vtable": 105022376,
+   "elements_slot": 105036280,
+   "destination": 8104610
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2774090",
+   "component": "risk",
+   "start": 41369744,
+   "end": 41369769,
+   "offset": 2825,
+   "unlinked_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+   "linked_sha256": "99e21bded55e7621d59345eb60f32cc16a2e25dc9647c9e3b92e87577148c2a4",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserStates",
+   "witness_fdes": [
+    31910624
+   ],
+   "vtable": 105007632,
+   "elements_slot": 104997016,
+   "destination": 8197248
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292c790",
+   "component": "action-wire",
+   "start": 43173776,
+   "end": 43173801,
+   "offset": 2850,
+   "unlinked_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+   "linked_sha256": "ae973198076a56da07d6fa2cba9e1489d02a3b276402630310c4b398eaa8d1e9",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTokensAndQuestionArgs",
+   "witness_fdes": [
+    31775872,
+    33747616,
+    34654288
+   ],
+   "vtable": 105006544,
+   "elements_slot": 104997448,
+   "destination": 8198469
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292c7d0",
+   "component": "action-wire",
+   "start": 43173840,
+   "end": 43173865,
+   "offset": 2875,
+   "unlinked_sha256": "5c4a94b8ed4a4fb26115efb981c06142eed9f515c58ea1d22fa1979529cdf654",
+   "linked_sha256": "b856211c8d7b09e9f8b5fc2e717f59f1c267abe8d19d7e8214bba4d874db785c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetUsdcRouting::PreferCctp",
+   "witness_fdes": [
+    31425216
+   ],
+   "vtable": 105009648,
+   "elements_slot": 104998232,
+   "destination": 8235404
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292c910",
+   "component": "action-wire",
+   "start": 43174160,
+   "end": 43174185,
+   "offset": 2900,
+   "unlinked_sha256": "ed93d70d1b0ac290c75fd2ed49808cd0020853f1e49bc392d7b030e45d7d2679",
+   "linked_sha256": "31a8bfe749d119c81d5777b4e1231a0ffba9d6f492b87759c61351ec398174fb",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant ValidatorL1VoteAction::CanonicalTokenDeployer",
+   "witness_fdes": [
+    31409024
+   ],
+   "vtable": 104999840,
+   "elements_slot": 104999176,
+   "destination": 8237621
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292c970",
+   "component": "action-wire",
+   "start": 43174256,
+   "end": 43174281,
+   "offset": 2925,
+   "unlinked_sha256": "14c547c698ad9d3e6c0fc1a1cb3dd4730fb3049fbf6fe9ebc7f5d51d47203130",
+   "linked_sha256": "31246229354b79f7a8f34869c0994efec64343b74bdbfb95b3042f89494a5b01",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetEvmPrecompileEnabled",
+   "witness_fdes": [
+    31463312
+   ],
+   "vtable": 105013712,
+   "elements_slot": 104998392,
+   "destination": 8236852
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292c990",
+   "component": "action-wire",
+   "start": 43174288,
+   "end": 43174313,
+   "offset": 2950,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "1af4207a3fe31b4fcf04b40393eb7487bbc6139be0a6a0179fdd7c5941bbf596",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::RateLimit",
+   "witness_fdes": [
+    31565648
+   ],
+   "vtable": 105008656,
+   "elements_slot": 104998072,
+   "destination": 8235074
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292ca10",
+   "component": "action-wire",
+   "start": 43174416,
+   "end": 43174441,
+   "offset": 2975,
+   "unlinked_sha256": "7b1bda33b30977739bc0c558ee5213b90e0eb5559f26f678e24805110e6d8ec9",
+   "linked_sha256": "02f55d283438208d49dd7118b7838ab6c4ed07451721d7b448089386767e3b27",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetUsdcEvmContract::Link",
+   "witness_fdes": [
+    31495872
+   ],
+   "vtable": 105014768,
+   "elements_slot": 104998888,
+   "destination": 8237312
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292ca90",
+   "component": "action-wire",
+   "start": 43174544,
+   "end": 43174569,
+   "offset": 3000,
+   "unlinked_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+   "linked_sha256": "442c209cd97d8903638e76421fde2d72f1cc01c2222118ae06c19e05332a6ce9",
+   "raw_equal_bytes_before": 21,
+   "name": "struct GasAuctionChangeParams",
+   "witness_fdes": [
+    32466224,
+    34275232,
+    34557920
+   ],
+   "vtable": 105011824,
+   "elements_slot": 104996952,
+   "destination": 8233864
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292cb70",
+   "component": "action-wire",
+   "start": 43174768,
+   "end": 43174793,
+   "offset": 3025,
+   "unlinked_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+   "linked_sha256": "cb51310daa38aba86ebfdbbb55b4d8eecceff82266b96d88e4dce6f6e8369dbc",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemSendAssetAction",
+   "witness_fdes": [
+    33840496,
+    34288960
+   ],
+   "vtable": 105021224,
+   "elements_slot": 105035656,
+   "destination": 8198374
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292cbd0",
+   "component": "action-wire",
+   "start": 43174864,
+   "end": 43174889,
+   "offset": 3050,
+   "unlinked_sha256": "7ba387766dd65882610cd849df604babe99a7c2ed2a7d4375fd29389d0c24ce7",
+   "linked_sha256": "b51a747257641682ae1d5de36c13026ab7304b253f35f9eeae0f81a1cec1ddd0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant OutcomeDeployOperation::RegisterQuestionFromTemplate",
+   "witness_fdes": [
+    31569520
+   ],
+   "vtable": 105013840,
+   "elements_slot": 104998968,
+   "destination": 8200273
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292cc10",
+   "component": "action-wire",
+   "start": 43174928,
+   "end": 43174953,
+   "offset": 3075,
+   "unlinked_sha256": "897e55cde6969f7bab859b6036046f0b1dd314a3e7694019288bbf364caeab79",
+   "linked_sha256": "660768711381f1a6afeff1dd1821e7680d0a701b4b8d5a2f483eba8ef645090a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexOpenInterestCap",
+   "witness_fdes": [
+    31550464
+   ],
+   "vtable": 105017584,
+   "elements_slot": 104998568,
+   "destination": 8235491
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292cc70",
+   "component": "action-wire",
+   "start": 43175024,
+   "end": 43175049,
+   "offset": 3100,
+   "unlinked_sha256": "f73b0e948a723f8b9960240f86dfcca15310594970d70d6802eb86d0215ebfe9",
+   "linked_sha256": "30c103dd337ba9cb98cc68c26985c47369e6b848588f373ffae90253e892afc7",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetHip3BackstopLiquidatorParams",
+   "witness_fdes": [
+    31503728
+   ],
+   "vtable": 105012560,
+   "elements_slot": 104998712,
+   "destination": 8235695
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292ccf0",
+   "component": "action-wire",
+   "start": 43175152,
+   "end": 43175177,
+   "offset": 3125,
+   "unlinked_sha256": "68d49c19d81365aaff94c1d42e258c986a3618e84718a61cd53624a9ff29c578",
+   "linked_sha256": "acda79f6f8b187dfb61084b6cd13fdaef79e8a36a85cbc98778ea1a080a6bee1",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetReferenceOracleConfig",
+   "witness_fdes": [
+    31529328
+   ],
+   "vtable": 105015536,
+   "elements_slot": 104998808,
+   "destination": 8236296
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292cd50",
+   "component": "action-wire",
+   "start": 43175248,
+   "end": 43175273,
+   "offset": 3150,
+   "unlinked_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+   "linked_sha256": "f7ee2d8cc767f13ea538031f1d2aae116e3267a22dcbeba83a0c8779ad925eef",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::EnableQuoteToken",
+   "witness_fdes": [
+    31539888
+   ],
+   "vtable": 105009168,
+   "elements_slot": 104998600,
+   "destination": 8236803
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292cdd0",
+   "component": "action-wire",
+   "start": 43175376,
+   "end": 43175401,
+   "offset": 3175,
+   "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+   "linked_sha256": "db6fe93a30dbc09cfe2979e1d31e19e0078f5a89c7b8e1ec75bfc3f5f73e4f4d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SettleQuestionArgs",
+   "witness_fdes": [
+    31988320,
+    33924928,
+    34662112
+   ],
+   "vtable": 105008112,
+   "elements_slot": 104996984,
+   "destination": 8197146
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292ce50",
+   "component": "action-wire",
+   "start": 43175504,
+   "end": 43175529,
+   "offset": 3200,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "6baae3d0366fa840fdd1e1b6764936215a0a0a8208c12cd418d96b9a48476b18",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemBoleAction",
+   "witness_fdes": [
+    33985392,
+    33988912
+   ],
+   "vtable": 105021928,
+   "elements_slot": 105035080,
+   "destination": 8233239
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292cf50",
+   "component": "action-wire",
+   "start": 43175760,
+   "end": 43175785,
+   "offset": 3225,
+   "unlinked_sha256": "16a6276d7cdbed6d9f14c15d6925dca56415b9e04824160e02ad80f86c768746",
+   "linked_sha256": "7733165e2167e52e337714fb143c3af4391cd8faf24c6e0991e3214fbb9c1012",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::HaltPerpTrading",
+   "witness_fdes": [
+    31574064
+   ],
+   "vtable": 105017104,
+   "elements_slot": 104998744,
+   "destination": 8235818
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292cf90",
+   "component": "action-wire",
+   "start": 43175824,
+   "end": 43175849,
+   "offset": 3250,
+   "unlinked_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+   "linked_sha256": "e76993d7097f11514a612e7f64e67230f7ccb3668ca69cb5f2d5655c1055f23f",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::QuarantineUser",
+   "witness_fdes": [
+    31407936
+   ],
+   "vtable": 105001920,
+   "elements_slot": 104998648,
+   "destination": 8237004
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-292d010",
+   "component": "risk",
+   "start": 43175952,
+   "end": 43175977,
+   "offset": 3275,
+   "unlinked_sha256": "18e72330a08cbdd1fde11fada991e7ee85587348c4dee62340aa1ca55d2756b7",
+   "linked_sha256": "19e1e278785e67bd2bb1d641a1a06e141e9b10cdb9fd39d5b738e773bbdf5d1c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UnvalidatedReferenceOracleConfigChange",
+   "witness_fdes": [
+    32288704,
+    33956464,
+    34606880
+   ],
+   "vtable": 105010608,
+   "elements_slot": 104997560,
+   "destination": 8234621
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d030",
+   "component": "action-wire",
+   "start": 43175984,
+   "end": 43176009,
+   "offset": 3300,
+   "unlinked_sha256": "16a6276d7cdbed6d9f14c15d6925dca56415b9e04824160e02ad80f86c768746",
+   "linked_sha256": "739bd1de4393d03a2b76d55bfa850e2985fa19fa5d5679561e8b2a1e50a6d239",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::CancelUserOrders",
+   "witness_fdes": [
+    31411056
+   ],
+   "vtable": 105001536,
+   "elements_slot": 104998312,
+   "destination": 8235647
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d070",
+   "component": "action-wire",
+   "start": 43176048,
+   "end": 43176073,
+   "offset": 3325,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "0cc97781e30278a078e14469e6267938c9ee5f7b97863dcbecd51b274abe48a7",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SettleOutcomeArgs",
+   "witness_fdes": [
+    33110944,
+    34054784,
+    34520480
+   ],
+   "vtable": 105017296,
+   "elements_slot": 104996968,
+   "destination": 8197079
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d0b0",
+   "component": "action-wire",
+   "start": 43176112,
+   "end": 43176137,
+   "offset": 3350,
+   "unlinked_sha256": "ed93d70d1b0ac290c75fd2ed49808cd0020853f1e49bc392d7b030e45d7d2679",
+   "linked_sha256": "be040886f492f1f880a3d28fb06c2d300d73042b1b3dc27c9514484e03532eb7",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetCoreWriterActionEnabled",
+   "witness_fdes": [
+    31481792
+   ],
+   "vtable": 105010256,
+   "elements_slot": 104998728,
+   "destination": 8235866
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d0d0",
+   "component": "action-wire",
+   "start": 43176144,
+   "end": 43176169,
+   "offset": 3375,
+   "unlinked_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+   "linked_sha256": "18b6481e4d95f0d7b7da2839d7ca4c9ddf48b1786935b84e784f4005ca302416",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant ValidatorL1VoteAction::ModifyAqav2",
+   "witness_fdes": [
+    31439840
+   ],
+   "vtable": 105014672,
+   "elements_slot": 104999192,
+   "destination": 8237465
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d110",
+   "component": "action-wire",
+   "start": 43176208,
+   "end": 43176233,
+   "offset": 3400,
+   "unlinked_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+   "linked_sha256": "a8af3b9bd6bf38300f491450756b150f022b98a5c884dcee3e9dc82a8cca8b4b",
+   "raw_equal_bytes_before": 21,
+   "name": "struct BoleAction",
+   "witness_fdes": [
+    32535472,
+    33644976,
+    33693568
+   ],
+   "vtable": 105012368,
+   "elements_slot": 104989608,
+   "destination": 8232611
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d130",
+   "component": "action-wire",
+   "start": 43176240,
+   "end": 43176265,
+   "offset": 3425,
+   "unlinked_sha256": "436ff9940cdde708179bdcc2a9f00047783c30d3471d9e9e1495c3a9e2e319f3",
+   "linked_sha256": "e93f1c794202ec01e9d3adf1d7015561c3867307020d1b39cbb1cf38fbf5a8e2",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexMaxNUsersWithPositions",
+   "witness_fdes": [
+    31448128
+   ],
+   "vtable": 105008016,
+   "elements_slot": 104998360,
+   "destination": 8236689
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d170",
+   "component": "action-wire",
+   "start": 43176304,
+   "end": 43176329,
+   "offset": 3450,
+   "unlinked_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008",
+   "linked_sha256": "6d16665ac37e6d2605ef3d8af16c3ed019943371242f2b5969cf0c90fa170fd5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTokensAndOutcomeArgs",
+   "witness_fdes": [
+    32724144,
+    34232928,
+    34611808
+   ],
+   "vtable": 105013904,
+   "elements_slot": 104997368,
+   "destination": 8198402
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d190",
+   "component": "action-wire",
+   "start": 43176336,
+   "end": 43176361,
+   "offset": 3475,
+   "unlinked_sha256": "8bbdf6b21946933cf6487f3e6c2a77053369bf6a15e5f0f70677e85e3680a468",
+   "linked_sha256": "f8036e799e5a5c096762ebe57b35c1de156cf68e462feb08485eaaa4edb32bee",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant ValidatorL1VoteAction::DisablePerpDex",
+   "witness_fdes": [
+    31412144
+   ],
+   "vtable": 105003744,
+   "elements_slot": 104999128,
+   "destination": 8237414
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d1b0",
+   "component": "action-wire",
+   "start": 43176368,
+   "end": 43176393,
+   "offset": 3500,
+   "unlinked_sha256": "f73b0e948a723f8b9960240f86dfcca15310594970d70d6802eb86d0215ebfe9",
+   "linked_sha256": "c74d45cd650a3c32d5a4ffb35805aebe78a5fb77e7bf09a9f323bb53e8f9cc50",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetL1HashAdditionalRequirements",
+   "witness_fdes": [
+    31416624
+   ],
+   "vtable": 105006288,
+   "elements_slot": 104998760,
+   "destination": 8236574
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d250",
+   "component": "action-wire",
+   "start": 43176528,
+   "end": 43176553,
+   "offset": 3525,
+   "unlinked_sha256": "36f47a95461967b04a42741c350a8b98e520a9e9a60e40c7e54aaf005b327937",
+   "linked_sha256": "0c96cf4fe8d36bd8150ff2fa54d7e55e7022fb0e7d3229fc65d7c46a10e5d23c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::ModifyReferrer",
+   "witness_fdes": [
+    31413056
+   ],
+   "vtable": 105009264,
+   "elements_slot": 104998776,
+   "destination": 8236353
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d290",
+   "component": "action-wire",
+   "start": 43176592,
+   "end": 43176617,
+   "offset": 3550,
+   "unlinked_sha256": "14c547c698ad9d3e6c0fc1a1cb3dd4730fb3049fbf6fe9ebc7f5d51d47203130",
+   "linked_sha256": "ed8ca7717eb2078643acd8c9de674a16a2c7a98131fed2968d0b975692b48a8b",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetAqav2InterestEnabled",
+   "witness_fdes": [
+    31479504
+   ],
+   "vtable": 105012528,
+   "elements_slot": 104998552,
+   "destination": 8235979
+  },
+  {
+   "id": "node115-fp-dbg-w1-orderbook-292d2f0",
+   "component": "orderbook",
+   "start": 43176688,
+   "end": 43176713,
+   "offset": 3575,
+   "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_sha256": "d59f895789ec77ca8a7976f2cda44b19ba061b9058eed7c317591d7317f2b13a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TrailingStopOrderAction",
+   "witness_fdes": [
+    33717216,
+    34484112
+   ],
+   "vtable": 105020552,
+   "elements_slot": 105035864,
+   "destination": 8234687
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d3b0",
+   "component": "action-wire",
+   "start": 43176880,
+   "end": 43176905,
+   "offset": 3600,
+   "unlinked_sha256": "436dcc66461b382c9ef590e7e0d6f3f7ad75b4e49147f1baaf82f87aee9cf01e",
+   "linked_sha256": "20b90de09b2e6217aac8518608438e0cf8f9430b3b32c79de8b57a90c9008b98",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetFinishedDepositVotePruneDuration",
+   "witness_fdes": [
+    31454224
+   ],
+   "vtable": 105011888,
+   "elements_slot": 104998440,
+   "destination": 8236454
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d3f0",
+   "component": "action-wire",
+   "start": 43176944,
+   "end": 43176969,
+   "offset": 3625,
+   "unlinked_sha256": "14c547c698ad9d3e6c0fc1a1cb3dd4730fb3049fbf6fe9ebc7f5d51d47203130",
+   "linked_sha256": "5179a2ca13af0d0ce5d3b9e12d538b7337024ca0383c485b063b77b3698a98e1",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant ValidatorL1VoteAction::AllowHip3GrowthMode",
+   "witness_fdes": [
+    31404144
+   ],
+   "vtable": 105003648,
+   "elements_slot": 104999160,
+   "destination": 8237514
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d410",
+   "component": "action-wire",
+   "start": 43176976,
+   "end": 43177001,
+   "offset": 3650,
+   "unlinked_sha256": "68d49c19d81365aaff94c1d42e258c986a3618e84718a61cd53624a9ff29c578",
+   "linked_sha256": "773822d2486eab85a55a8b8db457d6c05f732423982644fae4a38cfdf02ec981",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexTransferLimits",
+   "witness_fdes": [
+    31474304
+   ],
+   "vtable": 105007600,
+   "elements_slot": 104998488,
+   "destination": 8237050
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d430",
+   "component": "action-wire",
+   "start": 43177008,
+   "end": 43177033,
+   "offset": 3675,
+   "unlinked_sha256": "ed93d70d1b0ac290c75fd2ed49808cd0020853f1e49bc392d7b030e45d7d2679",
+   "linked_sha256": "2fb75df350c914c66fd61887cff08f2f94ad4110876c50da22d46148ecda7601",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::ModifyNonCirculatingSupply",
+   "witness_fdes": [
+    31418752
+   ],
+   "vtable": 105015152,
+   "elements_slot": 104998424,
+   "destination": 8235759
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d470",
+   "component": "action-wire",
+   "start": 43177072,
+   "end": 43177097,
+   "offset": 3700,
+   "unlinked_sha256": "bdc33909e961ce3bdd1ec539c0715a90c0c266edeca061f02d0b6bb2870577d4",
+   "linked_sha256": "adc71dc5b67dff23b87aa3b5bf5f0f9c019d38833d0477e1fdba66d30e4d2a81",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::BackstopLiquidatorTokenParams",
+   "witness_fdes": [
+    31489568
+   ],
+   "vtable": 105015024,
+   "elements_slot": 104998024,
+   "destination": 8235107
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d490",
+   "component": "action-wire",
+   "start": 43177104,
+   "end": 43177129,
+   "offset": 3725,
+   "unlinked_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+   "linked_sha256": "5bcb1ab7d0d7062290924298d5113d29e0b4a35f0f25894736eb3b82479e49a8",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::SetMaxOiPerSecond",
+   "witness_fdes": [
+    31410080
+   ],
+   "vtable": 105003552,
+   "elements_slot": 104998616,
+   "destination": 8235549
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d4b0",
+   "component": "action-wire",
+   "start": 43177136,
+   "end": 43177161,
+   "offset": 3750,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "cfacc93854a1f86f746d34d4de4240edb36c78d13ff23ac481e697e09ce1d455",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::Adl",
+   "witness_fdes": [
+    31553312
+   ],
+   "vtable": 105006192,
+   "elements_slot": 104998088,
+   "destination": 8235197
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d530",
+   "component": "action-wire",
+   "start": 43177264,
+   "end": 43177289,
+   "offset": 3775,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "dca224e30f89e8fa5750a2f47175c4e42e2639068b6197fab907749b78503ad9",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemSpotSendAction",
+   "witness_fdes": [
+    34072384,
+    34713520
+   ],
+   "vtable": 105022280,
+   "elements_slot": 105035544,
+   "destination": 8234226
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d590",
+   "component": "action-wire",
+   "start": 43177360,
+   "end": 43177385,
+   "offset": 3800,
+   "unlinked_sha256": "63d4e9d9453089ae35b36bb3658a1bb7e8a74891133ec06884ae162fed17115b",
+   "linked_sha256": "7e7c466cef0e652ec97cd60bfc8ddc010bb3b6bf141470a1fde6306f6baa8863",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetEvmBlockDuration",
+   "witness_fdes": [
+    31523456
+   ],
+   "vtable": 105013264,
+   "elements_slot": 104998504,
+   "destination": 8236102
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-292d5b0",
+   "component": "risk",
+   "start": 43177392,
+   "end": 43177417,
+   "offset": 3825,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "f17dce3a24dc312ed1e5df66df03cfba6db12e52be30aaf2ca456492f2968984",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RawMarginTier",
+   "witness_fdes": [
+    32706816,
+    34307168,
+    34353008
+   ],
+   "vtable": 105013648,
+   "elements_slot": 104997544,
+   "destination": 8234577
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d5d0",
+   "component": "action-wire",
+   "start": 43177424,
+   "end": 43177449,
+   "offset": 3850,
+   "unlinked_sha256": "d28d01ec9df644935889ef5064f9ff69864a49fdffca6da1dbed376eb5433579",
+   "linked_sha256": "da564c6b43051d996b4ab5006bbbb8be2d38353440fb9786c56b5ae6aced2a2b",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant OutcomeDeployOperation::ChangeOutcomeDescription",
+   "witness_fdes": [
+    31471408
+   ],
+   "vtable": 105010064,
+   "elements_slot": 104998952,
+   "destination": 8200210
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d610",
+   "component": "action-wire",
+   "start": 43177488,
+   "end": 43177513,
+   "offset": 3875,
+   "unlinked_sha256": "45b45c2610086aced2329dc5e462e65034c77f682feafa9b3096ef6a8434ce5a",
+   "linked_sha256": "c0369c9ab86064fac75235e127557a584656066283602b906f3055f52cc7c1bc",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::DeployGasAuctionChange",
+   "witness_fdes": [
+    31401280
+   ],
+   "vtable": 105000320,
+   "elements_slot": 104998344,
+   "destination": 8235925
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d670",
+   "component": "action-wire",
+   "start": 43177584,
+   "end": 43177609,
+   "offset": 3900,
+   "unlinked_sha256": "16a6276d7cdbed6d9f14c15d6925dca56415b9e04824160e02ad80f86c768746",
+   "linked_sha256": "a6ddc0c21e66432fb61d5d587b7fe24e9abc5e76706b8ad2d08295a0dcb0ff69",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::UserIsUnrewarded",
+   "witness_fdes": [
+    31400192
+   ],
+   "vtable": 105002272,
+   "elements_slot": 104998408,
+   "destination": 8236908
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d6d0",
+   "component": "action-wire",
+   "start": 43177680,
+   "end": 43177705,
+   "offset": 3925,
+   "unlinked_sha256": "63d4e9d9453089ae35b36bb3658a1bb7e8a74891133ec06884ae162fed17115b",
+   "linked_sha256": "a2f831c09669d49c5eb703ec1141219d619ae6b8b6a95d3feb539930590d0c2e",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetOutcomeConstants",
+   "witness_fdes": [
+    31557488
+   ],
+   "vtable": 105011280,
+   "elements_slot": 104998536,
+   "destination": 8236522
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d710",
+   "component": "action-wire",
+   "start": 43177744,
+   "end": 43177769,
+   "offset": 3950,
+   "unlinked_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+   "linked_sha256": "0164174d53e637a849c97cafa96334caecc037682859c4d8887ed4ce28729034",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetHardPolicy",
+   "witness_fdes": [
+    31561904
+   ],
+   "vtable": 105013168,
+   "elements_slot": 104998472,
+   "destination": 8235445
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d770",
+   "component": "action-wire",
+   "start": 43177840,
+   "end": 43177865,
+   "offset": 3975,
+   "unlinked_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+   "linked_sha256": "770afc096cede919b12322632a059152603ee4d91695ce35750c1818134e2961",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OutcomeDeployAction",
+   "witness_fdes": [
+    33860400,
+    34051248
+   ],
+   "vtable": 105021288,
+   "elements_slot": 105035352,
+   "destination": 8197291
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d7f0",
+   "component": "action-wire",
+   "start": 43177968,
+   "end": 43177993,
+   "offset": 4000,
+   "unlinked_sha256": "8bbdf6b21946933cf6487f3e6c2a77053369bf6a15e5f0f70677e85e3680a468",
+   "linked_sha256": "99921875a56bcb31295c935114628689d7a710b14dc8cdab757eba30ce2a6790",
+   "raw_equal_bytes_before": 22,
+   "name": "tuple variant ValidatorL1VoteAction::QuarantineUser",
+   "witness_fdes": [
+    31399152
+   ],
+   "vtable": 105001888,
+   "elements_slot": 104999144,
+   "destination": 8237570
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d830",
+   "component": "action-wire",
+   "start": 43178032,
+   "end": 43178057,
+   "offset": 4025,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "1f97256d3cf3f0760bb797db7e9c0e4aa3794871126caf604ae1f5b2083a80da",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::Reserve",
+   "witness_fdes": [
+    31427296
+   ],
+   "vtable": 105014224,
+   "elements_slot": 104998040,
+   "destination": 8235258
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d850",
+   "component": "action-wire",
+   "start": 43178064,
+   "end": 43178089,
+   "offset": 4050,
+   "unlinked_sha256": "7ba387766dd65882610cd849df604babe99a7c2ed2a7d4375fd29389d0c24ce7",
+   "linked_sha256": "c03cd1aad740db45e6d339d563169cf7296c8391c5723835623f0f0f7c6e9ddc",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexOpenInterestSzCapPerPerp",
+   "witness_fdes": [
+    31484496
+   ],
+   "vtable": 105009904,
+   "elements_slot": 104998520,
+   "destination": 8236035
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d870",
+   "component": "action-wire",
+   "start": 43178096,
+   "end": 43178121,
+   "offset": 4075,
+   "unlinked_sha256": "f73b0e948a723f8b9960240f86dfcca15310594970d70d6802eb86d0215ebfe9",
+   "linked_sha256": "ddf9089052a09518198a17ccd609ee505f31e211a8c8362659979940c70e37ec",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant OutcomeDeployOperation::ChangeQuestionDescription",
+   "witness_fdes": [
+    31460416
+   ],
+   "vtable": 105015984,
+   "elements_slot": 104999016,
+   "destination": 8200411
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292d950",
+   "component": "action-wire",
+   "start": 43178320,
+   "end": 43178345,
+   "offset": 4100,
+   "unlinked_sha256": "45b45c2610086aced2329dc5e462e65034c77f682feafa9b3096ef6a8434ce5a",
+   "linked_sha256": "bfd30415848fdd7bc8d60daa875413eef9f04de3bc6d8bc99bd9431d6bf2cc67",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetReserveAccumulator",
+   "witness_fdes": [
+    31581600
+   ],
+   "vtable": 105016368,
+   "elements_slot": 104998792,
+   "destination": 8236400
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292da10",
+   "component": "action-wire",
+   "start": 43178512,
+   "end": 43178537,
+   "offset": 4125,
+   "unlinked_sha256": "16a6276d7cdbed6d9f14c15d6925dca56415b9e04824160e02ad80f86c768746",
+   "linked_sha256": "d30a4bf51108069a25b656f93e893cb19306770588dd12e715cc4de6e0662245",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::UserCanLiquidate",
+   "witness_fdes": [
+    31405056
+   ],
+   "vtable": 105000064,
+   "elements_slot": 104998696,
+   "destination": 8236956
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292da90",
+   "component": "action-wire",
+   "start": 43178640,
+   "end": 43178665,
+   "offset": 4150,
+   "unlinked_sha256": "9462e1dbe1efe6f5619d63ee873c6f013ccda7c3002c56d85729a527199898f9",
+   "linked_sha256": "f2abecbaf3cdc0239affd4d4f6dfab1854b5083275d2a1801b6575160f2bf9d8",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::TestnetAction",
+   "witness_fdes": [
+    31510048
+   ],
+   "vtable": 105008528,
+   "elements_slot": 104998056,
+   "destination": 8235160
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292dad0",
+   "component": "action-wire",
+   "start": 43178704,
+   "end": 43178729,
+   "offset": 4175,
+   "unlinked_sha256": "8bbdf6b21946933cf6487f3e6c2a77053369bf6a15e5f0f70677e85e3680a468",
+   "linked_sha256": "91c845cbe6e289a619d829892a3e64931254755a745a26341e8e2bac74aa46ad",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetOutcomeFeeScale",
+   "witness_fdes": [
+    31445984
+   ],
+   "vtable": 105009424,
+   "elements_slot": 104998680,
+   "destination": 8236638
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292daf0",
+   "component": "action-wire",
+   "start": 43178736,
+   "end": 43178761,
+   "offset": 4200,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "ab9898a9a3298e3cda85532799077622ba2998047bc02739a52444dacfe0a407",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTemplateArgs",
+   "witness_fdes": [
+    33014704,
+    33906896,
+    34550032
+   ],
+   "vtable": 105016592,
+   "elements_slot": 104997096,
+   "destination": 8197410
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292dc10",
+   "component": "action-wire",
+   "start": 43179024,
+   "end": 43179049,
+   "offset": 4225,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "c2adb1314d7ca10acd562c302c98276f0229e750f6ae7edbff91b20cb9c15f74",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTemplateGroupArgs",
+   "witness_fdes": [
+    33145168,
+    33707936,
+    34599616
+   ],
+   "vtable": 105017680,
+   "elements_slot": 104997256,
+   "destination": 4555456
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-292dc90",
+   "component": "risk",
+   "start": 43179152,
+   "end": 43179177,
+   "offset": 4250,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "ac9265f1c690ad87b5e2aee61ebede4aa62ba7d538df6f57441a96fce0f23138",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RawMarginTable",
+   "witness_fdes": [
+    32285824,
+    33950496,
+    34430736
+   ],
+   "vtable": 105010576,
+   "elements_slot": 104997576,
+   "destination": 8234666
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292dcb0",
+   "component": "action-wire",
+   "start": 43179184,
+   "end": 43179209,
+   "offset": 4275,
+   "unlinked_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+   "linked_sha256": "ea4d8b7641555c06b7007f825aba810ad7d8bbad8f5bb8ec392329f3db4803a2",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::ModifyBroadcaster",
+   "witness_fdes": [
+    31406848
+   ],
+   "vtable": 105001632,
+   "elements_slot": 104998376,
+   "destination": 8235598
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292ddd0",
+   "component": "action-wire",
+   "start": 43179472,
+   "end": 43179497,
+   "offset": 4300,
+   "unlinked_sha256": "13b5342d7eccfb3820dfce018d0134d125c2f23692ad25f2ef4beed40fc5a24f",
+   "linked_sha256": "caf650c552264a44ee4ad10412622d610871bfa36022a959be8363b278a9d101",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexDailyPxRange",
+   "witness_fdes": [
+    31468592
+   ],
+   "vtable": 105016432,
+   "elements_slot": 104998328,
+   "destination": 8237172
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-292ddf0",
+   "component": "action-wire",
+   "start": 43179504,
+   "end": 43179529,
+   "offset": 4325,
+   "unlinked_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+   "linked_sha256": "3b892ae8f8e0ceb4848d9e00b2c0914ce6e60b8db056a6523b5a21933733ed20",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::ResetIndex",
+   "witness_fdes": [
+    31437760
+   ],
+   "vtable": 105009200,
+   "elements_slot": 104998104,
+   "destination": 8235224
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-292de10",
+   "component": "risk",
+   "start": 43179536,
+   "end": 43179561,
+   "offset": 4350,
+   "unlinked_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+   "linked_sha256": "ff001a94f6c93b1219674910bab62739199106ef43e2e910df47a220be2cfa47",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TopUpStrictIsolatedMarginAction",
+   "witness_fdes": [
+    34267488,
+    34387584
+   ],
+   "vtable": 105022984,
+   "elements_slot": 105036296,
+   "destination": 8104666
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-29b0370",
+   "component": "risk",
+   "start": 43713392,
+   "end": 43713417,
+   "offset": 4375,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "3ce94d28c88be85a0cc8f0e430aa11286bd356ec1f28569d2b186b9cff8fc08a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OracleUpdates",
+   "witness_fdes": [
+    32634768
+   ],
+   "vtable": 105013072,
+   "elements_slot": 104997816,
+   "destination": 7983361
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-29b0750",
+   "component": "action-wire",
+   "start": 43714384,
+   "end": 43714409,
+   "offset": 4400,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "1374932bb6e7c1e06bd21503a732a01058f9a24ef85f8bdbe42e47c8a7d3c32c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct AuthorizeAqav2RoleAction",
+   "witness_fdes": [
+    33890432,
+    34457008
+   ],
+   "vtable": 105021448,
+   "elements_slot": 105035928,
+   "destination": 8234741
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2d4a0c0",
+   "component": "action-wire",
+   "start": 47489216,
+   "end": 47489241,
+   "offset": 4425,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "38272bf114b741c563563bf2bbaf9d091bc45a670ca870531eaada5f50c18773",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MultiSigPayload",
+   "witness_fdes": [
+    34326608,
+    34537648
+   ],
+   "vtable": 105023144,
+   "elements_slot": 105034872,
+   "destination": 8101490
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2d4a140",
+   "component": "risk",
+   "start": 47489344,
+   "end": 47489369,
+   "offset": 4450,
+   "unlinked_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+   "linked_sha256": "344d4f5219f4db3a2f900bfaeab767c50100800c3ef5d199f25b9717182ec28c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct PerpData",
+   "witness_fdes": [
+    33108272
+   ],
+   "vtable": 105017264,
+   "elements_slot": 104997512,
+   "destination": 8198919
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2d4a3c0",
+   "component": "action-wire",
+   "start": 47489984,
+   "end": 47490009,
+   "offset": 4475,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "2d9c520798ceb6cb631a10029bcc358930c1e0ad0935d6b1776e5b7d47d72819",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CUserModifyAction",
+   "witness_fdes": [
+    34243376,
+    34367712
+   ],
+   "vtable": 105022952,
+   "elements_slot": 105035240,
+   "destination": 8197007
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2d4a530",
+   "component": "risk",
+   "start": 47490352,
+   "end": 47490377,
+   "offset": 4500,
+   "unlinked_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+   "linked_sha256": "a8b5e0766e54f14499882de23c55fd4112dad611a602400fba4e496c7cdf5631",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OraclePx",
+   "witness_fdes": [
+    32218448
+   ],
+   "vtable": 105010000,
+   "elements_slot": 104997160,
+   "destination": 7996528
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2d4a570",
+   "component": "risk",
+   "start": 47490416,
+   "end": 47490441,
+   "offset": 4525,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "3b69900ebfa9920def78b11cd7e1d9a85dc869d7ddfd69d2d4e39d5f49e7d2fb",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MidToSpotOracleEmaTracker",
+   "witness_fdes": [
+    32462448
+   ],
+   "vtable": 105011792,
+   "elements_slot": 104999064,
+   "destination": 4554592
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-2d4a5b0",
+   "component": "risk",
+   "start": 47490480,
+   "end": 47490505,
+   "offset": 4550,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "21671a307c4821ced1f9006517fd4c1142463cbf6de07a5e154c3e3b7a79dd7c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OracleSnapshot",
+   "witness_fdes": [
+    32775168
+   ],
+   "vtable": 105014320,
+   "elements_slot": 104997384,
+   "destination": 7996704
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2d4a6d0",
+   "component": "action-wire",
+   "start": 47490768,
+   "end": 47490793,
+   "offset": 4575,
+   "unlinked_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+   "linked_sha256": "bd4e7f2aaad931e5667491569767bb2619d662964a21bc0a75ef4c27fba59fcd",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ApproveAgentAction3",
+   "witness_fdes": [
+    33945312,
+    34044336
+   ],
+   "vtable": 105021672,
+   "elements_slot": 105035336,
+   "destination": 8197265
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-2d4a810",
+   "component": "action-wire",
+   "start": 47491088,
+   "end": 47491113,
+   "offset": 4600,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "40bf791567b242b18d09d5af0ab8c11426fa33a8b5b194fc3b17419355c4bc1e",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MultiSigAction",
+   "witness_fdes": [
+    34062016,
+    34639952
+   ],
+   "vtable": 105022216,
+   "elements_slot": 105034824,
+   "destination": 8101435
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-36cd110",
+   "component": "risk",
+   "start": 57463056,
+   "end": 57463081,
+   "offset": 4625,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "234db1968a006f4ca3f66a2ba3001baf1d5401834952c09306ef171a9100f9b4",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OracleUpdates",
+   "witness_fdes": [
+    68049232
+   ],
+   "vtable": 105388064,
+   "elements_slot": 105371248,
+   "destination": 7983361
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-36cd2f0",
+   "component": "risk",
+   "start": 57463536,
+   "end": 57463561,
+   "offset": 4650,
+   "unlinked_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+   "linked_sha256": "9976d3a8cb05572b1476f47167778d52a6b4c83e9d76d6991dad62dfd51fc907",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant ReferenceOracleKey::Perp",
+   "witness_fdes": [
+    66620176
+   ],
+   "vtable": 105376280,
+   "elements_slot": 105372704,
+   "destination": 7986084
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-36cd510",
+   "component": "action-wire",
+   "start": 57464080,
+   "end": 57464105,
+   "offset": 4675,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "d3e5081b23ab8f447dae7291f976b73d97227b7db7258716be24000da2f590db",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ActionTracker",
+   "witness_fdes": [
+    67439456
+   ],
+   "vtable": 105383808,
+   "elements_slot": 105370512,
+   "destination": 7982936
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-38db800",
+   "component": "risk",
+   "start": 59619328,
+   "end": 59619353,
+   "offset": 4700,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "80c5390cf65b28ef45c1c7eb93e8d2311cab6a218fd02a95c9ba301d8f37a434",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MidToSpotOracleEmaTracker",
+   "witness_fdes": [
+    67407120
+   ],
+   "vtable": 105383456,
+   "elements_slot": 105372472,
+   "destination": 4554592
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-38dba00",
+   "component": "risk",
+   "start": 59619840,
+   "end": 59619865,
+   "offset": 4725,
+   "unlinked_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+   "linked_sha256": "0d79e195df7899b74e24dd36a52922246f795964eb8dd316620ff91119f5514c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OraclePx",
+   "witness_fdes": [
+    67889312
+   ],
+   "vtable": 105386880,
+   "elements_slot": 105370592,
+   "destination": 7996528
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-38dbb00",
+   "component": "risk",
+   "start": 59620096,
+   "end": 59620121,
+   "offset": 4750,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "a4ad8b708d00110ed87a342d17031dbd16ee967b5fc6da56d868f80ff2152dd4",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MarginTierSerde",
+   "witness_fdes": [
+    68040160
+   ],
+   "vtable": 105387968,
+   "elements_slot": 105370720,
+   "destination": 7996643
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-38dbc40",
+   "component": "risk",
+   "start": 59620416,
+   "end": 59620441,
+   "offset": 4775,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "ece8864d82b94cc638a5afd801dfbc68ed63b3b3fbb5a4af43a600049e20d276",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OracleSnapshot",
+   "witness_fdes": [
+    67061872
+   ],
+   "vtable": 105380416,
+   "elements_slot": 105370816,
+   "destination": 7996704
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-38dbc80",
+   "component": "risk",
+   "start": 59620480,
+   "end": 59620505,
+   "offset": 4800,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "6d3b0679b1eddac6c90b7b381b00d37639b6323e5e6b763e73165143e678c746",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MarginTableSerde",
+   "witness_fdes": [
+    68154912
+   ],
+   "vtable": 105388800,
+   "elements_slot": 105370736,
+   "destination": 7996681
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-3bd36a0",
+   "component": "action-wire",
+   "start": 62731936,
+   "end": 62731961,
+   "offset": 4825,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "b83172570bea4f27ace5f4c10f0fb1541d4b3b08a89d8dc0614c73fadd224438",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MultiSigAction",
+   "witness_fdes": [
+    60544272,
+    60824688
+   ],
+   "vtable": 105316696,
+   "elements_slot": 105327992,
+   "destination": 8101435
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-3bd36c0",
+   "component": "action-wire",
+   "start": 62731968,
+   "end": 62731993,
+   "offset": 4850,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "7a099e7535547f4dcb3f0a82bb559776caedd18a0cd54cd7e848cd7858fd388e",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MultiSigPayload",
+   "witness_fdes": [
+    60526368,
+    60944480
+   ],
+   "vtable": 105316568,
+   "elements_slot": 105328040,
+   "destination": 8101490
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-3bd3860",
+   "component": "action-wire",
+   "start": 62732384,
+   "end": 62732409,
+   "offset": 4875,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "cc52d797f8713dda41e051bb8b0509e5d0a1b079d468a19615512668abe65736",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SetGlobalAction",
+   "witness_fdes": [
+    61016400,
+    61231584
+   ],
+   "vtable": 105318648,
+   "elements_slot": 105328136,
+   "destination": 8101630
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-3bdd8f0",
+   "component": "risk",
+   "start": 62773488,
+   "end": 62773513,
+   "offset": 4900,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "b98de06166353505eabc65b4385aa94b1bf37b65f9eeec0c254d2440b078c090",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UpdateUserLeverageAction",
+   "witness_fdes": [
+    61215488,
+    61331456
+   ],
+   "vtable": 105319032,
+   "elements_slot": 105329480,
+   "destination": 8104045
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-3bdf2c0",
+   "component": "risk",
+   "start": 62780096,
+   "end": 62780121,
+   "offset": 4925,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "ff45c48252902817f833bfbc567672310444b67558c0fb066b03ebd0e386495a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ScalarUpdates",
+   "witness_fdes": [
+    60579216,
+    61177536
+   ],
+   "vtable": 105316888,
+   "elements_slot": 105329784,
+   "destination": 8104610
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-3bdfa90",
+   "component": "risk",
+   "start": 62782096,
+   "end": 62782121,
+   "offset": 4950,
+   "unlinked_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+   "linked_sha256": "693e86f995acc145a47f66b721729402e17625f008c8ed2fb55a623cc2115191",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TopUpStrictIsolatedMarginAction",
+   "witness_fdes": [
+    60807152,
+    61228432
+   ],
+   "vtable": 105317880,
+   "elements_slot": 105329800,
+   "destination": 8104666
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-3be0dc0",
+   "component": "risk",
+   "start": 62787008,
+   "end": 62787033,
+   "offset": 4975,
+   "unlinked_sha256": "18e72330a08cbdd1fde11fada991e7ee85587348c4dee62340aa1ca55d2756b7",
+   "linked_sha256": "d6f174a431e1e40a1e53bef8ee1d280d93087411eadd0678c54761dd6d35cec0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ValidatorL1UpdateReferenceOracleAction",
+   "witness_fdes": [
+    60833952,
+    61291360
+   ],
+   "vtable": 105318008,
+   "elements_slot": 105331192,
+   "destination": 8104919
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-3c4d3d0",
+   "component": "action-wire",
+   "start": 63230928,
+   "end": 63230953,
+   "offset": 5000,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "106fc95c9a0f51e6ab7da684c5d9cbd4d0b4675e2b0610a5bc718dc06b62bbcd",
+   "raw_equal_bytes_before": 21,
+   "name": "struct DelayedActionId",
+   "witness_fdes": [
+    68119728
+   ],
+   "vtable": 105388480,
+   "elements_slot": 105369680,
+   "destination": 8101218
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-3c4d6f0",
+   "component": "action-wire",
+   "start": 63231728,
+   "end": 63231753,
+   "offset": 5025,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "ba34c92ca42022cadb20dc8c553ccc61d07decb48a73b7a09e9d7a470592d918",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ActionDelayer",
+   "witness_fdes": [
+    67307536
+   ],
+   "vtable": 105382624,
+   "elements_slot": 105363440,
+   "destination": 8100919
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-41febb0",
+   "component": "action-wire",
+   "start": 69200816,
+   "end": 69200841,
+   "offset": 5050,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "47f7cdf1c2a10658a0da31bcd1bad91038c5d3544a0b86343df50893c1d45fce",
+   "raw_equal_bytes_before": 21,
+   "name": "struct AgentSetAbstractionAction",
+   "witness_fdes": [
+    60732800,
+    60738464
+   ],
+   "vtable": 105317560,
+   "elements_slot": 105329544,
+   "destination": 4553760
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-42291a0",
+   "component": "risk",
+   "start": 69374368,
+   "end": 69374393,
+   "offset": 5075,
+   "unlinked_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+   "linked_sha256": "114c6618152851038cf03c21f91b62ec803f3a8de42510b075e8ac1f6dc87b10",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ReferenceOracleConfigChange",
+   "witness_fdes": [
+    67922320
+   ],
+   "vtable": 105387232,
+   "elements_slot": 105371672,
+   "destination": 8161178
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-42291c0",
+   "component": "risk",
+   "start": 69374400,
+   "end": 69374425,
+   "offset": 5100,
+   "unlinked_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+   "linked_sha256": "f6e02d8742dd5e49afdbe7f5207e80976836dce9f6a026be569284f087f1bb3a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ReferenceOracleConfigs",
+   "witness_fdes": [
+    68188128
+   ],
+   "vtable": 105389184,
+   "elements_slot": 105371576,
+   "destination": 8161107
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-4229440",
+   "component": "risk",
+   "start": 69375040,
+   "end": 69375065,
+   "offset": 5125,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "7b237fe78cf654194430a57894595319fe08a60779bba0894f86a54a9f35430f",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant Leverage::Isolated",
+   "witness_fdes": [
+    66740480
+   ],
+   "vtable": 105380576,
+   "elements_slot": 105372264,
+   "destination": 8161212
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4454c00",
+   "component": "action-wire",
+   "start": 71650304,
+   "end": 71650329,
+   "offset": 5150,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "5dcf036092a9f6e6c948a1350de1c84fd7e5147eb85ef466118443235888ba78",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CUserModifyAction",
+   "witness_fdes": [
+    60768560,
+    60790464
+   ],
+   "vtable": 105317720,
+   "elements_slot": 105328392,
+   "destination": 8197007
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4456310",
+   "component": "action-wire",
+   "start": 71656208,
+   "end": 71656233,
+   "offset": 5175,
+   "unlinked_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+   "linked_sha256": "37fb6844710a32fa6b9ebd36534030bf729ecc90123dfbac1b4a1a8849afc5ec",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ApproveAgentAction3",
+   "witness_fdes": [
+    60568368,
+    61157952
+   ],
+   "vtable": 105316824,
+   "elements_slot": 105328840,
+   "destination": 8197265
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4456330",
+   "component": "action-wire",
+   "start": 71656240,
+   "end": 71656265,
+   "offset": 5200,
+   "unlinked_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+   "linked_sha256": "a2c757fdae2b8151da2221408d6434bc58ad4e58590db2bba832c9b5c5557cf7",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OutcomeDeployAction",
+   "witness_fdes": [
+    60779888,
+    60829568
+   ],
+   "vtable": 105317784,
+   "elements_slot": 105328856,
+   "destination": 8197291
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-445c410",
+   "component": "action-wire",
+   "start": 71681040,
+   "end": 71681065,
+   "offset": 5225,
+   "unlinked_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+   "linked_sha256": "df5bdf9a7bce4eaa884a0dbfcf4c989f77cb409917df4e31db057e0db447afb6",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemSendAssetAction",
+   "witness_fdes": [
+    60515840,
+    61153792
+   ],
+   "vtable": 105316504,
+   "elements_slot": 105329160,
+   "destination": 8198374
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4461330",
+   "component": "action-wire",
+   "start": 71701296,
+   "end": 71701321,
+   "offset": 5250,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "fe4338f5af40daf1d7ecb89f9de02d1a566d489052ca0c35e98f3d54f523065e",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserDexAbstractionAction",
+   "witness_fdes": [
+    60401056,
+    61318560
+   ],
+   "vtable": 105315672,
+   "elements_slot": 105329496,
+   "destination": 8199170
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4461d30",
+   "component": "action-wire",
+   "start": 71703856,
+   "end": 71703881,
+   "offset": 5275,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "627430136b384ff0817457fb6920765ab745527282ef971389c5b063f7674ffe",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserPortfolioMarginAction",
+   "witness_fdes": [
+    60601840,
+    61340272
+   ],
+   "vtable": 105317048,
+   "elements_slot": 105329592,
+   "destination": 4553152
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4464ad0",
+   "component": "action-wire",
+   "start": 71715536,
+   "end": 71715561,
+   "offset": 5300,
+   "unlinked_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008",
+   "linked_sha256": "7189e8647cd88d811b786fea3ebaf09f8edddc725e768452e38201140bc4600c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemUsdClassTransferAction",
+   "witness_fdes": [
+    60508928,
+    61281936
+   ],
+   "vtable": 105316440,
+   "elements_slot": 105329720,
+   "destination": 8199766
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4464e10",
+   "component": "action-wire",
+   "start": 71716368,
+   "end": 71716393,
+   "offset": 5325,
+   "unlinked_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+   "linked_sha256": "4dfcadaf0ef56f73706f219b152a6ee84004e48004f0703e8bd98e40ddd10fd2",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemApproveBuilderFeeAction",
+   "witness_fdes": [
+    61096016,
+    61181392
+   ],
+   "vtable": 105318840,
+   "elements_slot": 105329752,
+   "destination": 8199846
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-44dc010",
+   "component": "action-wire",
+   "start": 72204304,
+   "end": 72204329,
+   "offset": 5350,
+   "unlinked_sha256": "f73b0e948a723f8b9960240f86dfcca15310594970d70d6802eb86d0215ebfe9",
+   "linked_sha256": "0871f3ea61c5382db05832c22b6329b8760f2811b45c8b80e8a12341d87f1644",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant OutcomeDeployOperation::ChangeQuestionDescription",
+   "witness_fdes": [
+    66748432
+   ],
+   "vtable": 105380736,
+   "elements_slot": 105372360,
+   "destination": 8200411
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-44dc030",
+   "component": "risk",
+   "start": 72204336,
+   "end": 72204361,
+   "offset": 5375,
+   "unlinked_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+   "linked_sha256": "1fb7a6b5791d3e781b73ebfa6a98f082ecf24ded0d91481a1cf4870a4f33c4a1",
+   "raw_equal_bytes_before": 21,
+   "name": "struct PerpData",
+   "witness_fdes": [
+    68305712
+   ],
+   "vtable": 105390016,
+   "elements_slot": 105370944,
+   "destination": 8198919
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-44dc050",
+   "component": "action-wire",
+   "start": 72204368,
+   "end": 72204393,
+   "offset": 5400,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "106c04aa1a9d3f7b5af11b41ebd7743ee572d4be2106ac51db4998b4a463012f",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SettleOutcomeArgs",
+   "witness_fdes": [
+    60593040,
+    60606096,
+    68271232
+   ],
+   "vtable": 105317016,
+   "elements_slot": 105328728,
+   "destination": 8197079
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-44dc3d0",
+   "component": "action-wire",
+   "start": 72205264,
+   "end": 72205289,
+   "offset": 5425,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "22f3719a03f38b3138d497eba3e265d6c8799684021227b501619b1bc18c3ff1",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTemplateGroupArgs",
+   "witness_fdes": [
+    60685712,
+    61218688,
+    67521536
+   ],
+   "vtable": 105317368,
+   "elements_slot": 105329096,
+   "destination": 4555456
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-44dc650",
+   "component": "risk",
+   "start": 72205904,
+   "end": 72205929,
+   "offset": 5450,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "51cdd520af18b9c7a796982b9dbaff05ded289133d7bcc2c791ea2bd5c05b5d4",
+   "raw_equal_bytes_before": 21,
+   "name": "struct FundingTracker",
+   "witness_fdes": [
+    67983872
+   ],
+   "vtable": 105387680,
+   "elements_slot": 105362800,
+   "destination": 8194981
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-44dc710",
+   "component": "action-wire",
+   "start": 72206096,
+   "end": 72206121,
+   "offset": 5475,
+   "unlinked_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+   "linked_sha256": "2b2056f7f28751d2bb94291765933e2fb8fcb81ae048b72a34ff3e710ad8e998",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTokensAndQuestionArgs",
+   "witness_fdes": [
+    60458000,
+    61043072,
+    67563104
+   ],
+   "vtable": 105316152,
+   "elements_slot": 105329208,
+   "destination": 8198469
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-44dc790",
+   "component": "action-wire",
+   "start": 72206224,
+   "end": 72206249,
+   "offset": 5500,
+   "unlinked_sha256": "7ba387766dd65882610cd849df604babe99a7c2ed2a7d4375fd29389d0c24ce7",
+   "linked_sha256": "7b5b3418b2c6fa09ddf29aa43f0417b95284887cd934cde9d30e5026c1c59628",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant OutcomeDeployOperation::RegisterQuestionFromTemplate",
+   "witness_fdes": [
+    66664368
+   ],
+   "vtable": 105387008,
+   "elements_slot": 105372376,
+   "destination": 8200273
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-44dc7d0",
+   "component": "risk",
+   "start": 72206288,
+   "end": 72206313,
+   "offset": 5525,
+   "unlinked_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+   "linked_sha256": "fe8c7bcb750f4fcd7d1347a15390a4291f13a8cbc556f099cae707b1cb018ee3",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserStates",
+   "witness_fdes": [
+    67790032
+   ],
+   "vtable": 105386528,
+   "elements_slot": 105370448,
+   "destination": 8197248
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-44dc870",
+   "component": "action-wire",
+   "start": 72206448,
+   "end": 72206473,
+   "offset": 5550,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "595da011dc11bc1e87cba670bdfe21980c970dee1fef9f6ef532714848feb2f3",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTemplateArgs",
+   "witness_fdes": [
+    60933760,
+    61247984,
+    67845520
+   ],
+   "vtable": 105318328,
+   "elements_slot": 105328936,
+   "destination": 8197410
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-44dc8b0",
+   "component": "action-wire",
+   "start": 72206512,
+   "end": 72206537,
+   "offset": 5575,
+   "unlinked_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008",
+   "linked_sha256": "ba3340c0fb381900ca8434f61b561b1b9e4c5bacc6e1fdb01d2b55c78f32c577",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTokensAndOutcomeArgs",
+   "witness_fdes": [
+    60480192,
+    61010448,
+    67280432
+   ],
+   "vtable": 105316280,
+   "elements_slot": 105329176,
+   "destination": 8198402
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-44dc9f0",
+   "component": "action-wire",
+   "start": 72206832,
+   "end": 72206857,
+   "offset": 5600,
+   "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+   "linked_sha256": "d92e6062082fd33d01ad06b37e850e1a927a5d602d0543cad8cfddbd62cd4291",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SettleQuestionArgs",
+   "witness_fdes": [
+    60973328,
+    61369696,
+    68224480
+   ],
+   "vtable": 105318488,
+   "elements_slot": 105328744,
+   "destination": 8197146
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-44dcd10",
+   "component": "action-wire",
+   "start": 72207632,
+   "end": 72207657,
+   "offset": 5625,
+   "unlinked_sha256": "d28d01ec9df644935889ef5064f9ff69864a49fdffca6da1dbed376eb5433579",
+   "linked_sha256": "4957cd549c44de0951adb8062ed58f3e0ce88a58379494410249ba409a5a4af7",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant OutcomeDeployOperation::ChangeOutcomeDescription",
+   "witness_fdes": [
+    66799072
+   ],
+   "vtable": 105388768,
+   "elements_slot": 105372424,
+   "destination": 8200210
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-4682760",
+   "component": "risk",
+   "start": 73934688,
+   "end": 73934713,
+   "offset": 5650,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "a63767a3a2db026a4ba9ee72cdcdd1339254841dda551bd2bf008b4fbf667920",
+   "raw_equal_bytes_before": 21,
+   "name": "struct LiquidateAction",
+   "witness_fdes": [
+    60740320,
+    61172768
+   ],
+   "vtable": 105317624,
+   "elements_slot": 105328024,
+   "destination": 8232933
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4684810",
+   "component": "action-wire",
+   "start": 73943056,
+   "end": 73943081,
+   "offset": 5675,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "d8f6ecff62586254182afb12ead0179956b1a6ad7e26f0b4372d10d3bad7325e",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemBoleAction",
+   "witness_fdes": [
+    60734944,
+    61374896
+   ],
+   "vtable": 105317592,
+   "elements_slot": 105328232,
+   "destination": 8233239
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4692c20",
+   "component": "action-wire",
+   "start": 74001440,
+   "end": 74001465,
+   "offset": 5700,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "5fd97dcf60bb7a038506a3f95e607faf870ef72f4bb7da649dab08f2bf3edab1",
+   "raw_equal_bytes_before": 21,
+   "name": "struct AgentSendAssetAction",
+   "witness_fdes": [
+    60495888,
+    60910128
+   ],
+   "vtable": 105316376,
+   "elements_slot": 105329016,
+   "destination": 8234172
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4692c60",
+   "component": "action-wire",
+   "start": 74001504,
+   "end": 74001529,
+   "offset": 5725,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "d26036f4eea79453a52bbd534cfbdb398412983b9cadccad25e9c3937ed0fd05",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemSpotSendAction",
+   "witness_fdes": [
+    61191216,
+    61265552
+   ],
+   "vtable": 105318968,
+   "elements_slot": 105329048,
+   "destination": 8234226
+  },
+  {
+   "id": "node115-fp-dbg-w1-orderbook-4695ba0",
+   "component": "orderbook",
+   "start": 74013600,
+   "end": 74013625,
+   "offset": 5750,
+   "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_sha256": "a624c5433f5e6647aeb4afa41b6a99bb57c07627af6f7b46220827acf954c262",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TrailingStopOrderAction",
+   "witness_fdes": [
+    60350336,
+    61393760
+   ],
+   "vtable": 105315352,
+   "elements_slot": 105329368,
+   "destination": 8234687
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4695d20",
+   "component": "action-wire",
+   "start": 74013984,
+   "end": 74014009,
+   "offset": 5775,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "a14debd349d5fc413cba3f964e723614928ecfb1435af2982bc348ba5b418216",
+   "raw_equal_bytes_before": 21,
+   "name": "struct AuthorizeAqav2RoleAction",
+   "witness_fdes": [
+    60531552,
+    60717504
+   ],
+   "vtable": 105316600,
+   "elements_slot": 105329432,
+   "destination": 8234741
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dd8b0",
+   "component": "action-wire",
+   "start": 74307760,
+   "end": 74307785,
+   "offset": 5800,
+   "unlinked_sha256": "bdc33909e961ce3bdd1ec539c0715a90c0c266edeca061f02d0b6bb2870577d4",
+   "linked_sha256": "8101f82cb5c4d877739ceff8ef14938c1d8aa0f098ff31071d26092e8834c528",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::BackstopLiquidatorTokenParams",
+   "witness_fdes": [
+    66637664
+   ],
+   "vtable": 105383488,
+   "elements_slot": 105371448,
+   "destination": 8235107
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dda10",
+   "component": "action-wire",
+   "start": 74308112,
+   "end": 74308137,
+   "offset": 5825,
+   "unlinked_sha256": "897e55cde6969f7bab859b6036046f0b1dd314a3e7694019288bbf364caeab79",
+   "linked_sha256": "2156b0f0c5ed190e265a40692800d42ba8de8baf7e63e5151b00cf10bce637e4",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexOpenInterestCap",
+   "witness_fdes": [
+    66721968
+   ],
+   "vtable": 105381152,
+   "elements_slot": 105372216,
+   "destination": 8235491
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dda30",
+   "component": "action-wire",
+   "start": 74308144,
+   "end": 74308169,
+   "offset": 5850,
+   "unlinked_sha256": "ed93d70d1b0ac290c75fd2ed49808cd0020853f1e49bc392d7b030e45d7d2679",
+   "linked_sha256": "c06819d5d0e7bafb27df29655e7a597f5dc753d5a03c5ae8befddaa8c61def3a",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetCoreWriterActionEnabled",
+   "witness_fdes": [
+    66646128
+   ],
+   "vtable": 105388352,
+   "elements_slot": 105371752,
+   "destination": 8235866
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dda70",
+   "component": "action-wire",
+   "start": 74308208,
+   "end": 74308233,
+   "offset": 5875,
+   "unlinked_sha256": "13b5342d7eccfb3820dfce018d0134d125c2f23692ad25f2ef4beed40fc5a24f",
+   "linked_sha256": "09ae84f5353b7fd226dc654bcc7c58dfcb6bce09471e690d2782619551a009a6",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexDailyPxRange",
+   "witness_fdes": [
+    66653136
+   ],
+   "vtable": 105383008,
+   "elements_slot": 105372152,
+   "destination": 8237172
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dda90",
+   "component": "action-wire",
+   "start": 74308240,
+   "end": 74308265,
+   "offset": 5900,
+   "unlinked_sha256": "8bbdf6b21946933cf6487f3e6c2a77053369bf6a15e5f0f70677e85e3680a468",
+   "linked_sha256": "1df1767e307217032292162762922e1233210d5e1c4f53a9d9b62a82a5b8a0d4",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetOutcomeFeeScale",
+   "witness_fdes": [
+    66784288
+   ],
+   "vtable": 105385152,
+   "elements_slot": 105372248,
+   "destination": 8236638
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddab0",
+   "component": "action-wire",
+   "start": 74308272,
+   "end": 74308297,
+   "offset": 5925,
+   "unlinked_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+   "linked_sha256": "34c18a4bb80269182b5e0a83179d00480415212532be80f7e2ea0871a16eb4fb",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant ValidatorL1VoteAction::ModifyAqav2",
+   "witness_fdes": [
+    66686512
+   ],
+   "vtable": 105387872,
+   "elements_slot": 105372584,
+   "destination": 8237465
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddad0",
+   "component": "action-wire",
+   "start": 74308304,
+   "end": 74308329,
+   "offset": 5950,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "934fde86238bc890423ba99f379dc118c0575c833e1e34d51cfff486b382f178",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::Adl",
+   "witness_fdes": [
+    66651072
+   ],
+   "vtable": 105381408,
+   "elements_slot": 105371496,
+   "destination": 8235197
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddaf0",
+   "component": "action-wire",
+   "start": 74308336,
+   "end": 74308361,
+   "offset": 5975,
+   "unlinked_sha256": "16a6276d7cdbed6d9f14c15d6925dca56415b9e04824160e02ad80f86c768746",
+   "linked_sha256": "52e0a0c72e5ae3a87fd41366f94cc49edb1b711ad95d504506ab1197e56c3e55",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::HaltPerpTrading",
+   "witness_fdes": [
+    66668928
+   ],
+   "vtable": 105379712,
+   "elements_slot": 105371864,
+   "destination": 8235818
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddb70",
+   "component": "action-wire",
+   "start": 74308464,
+   "end": 74308489,
+   "offset": 6000,
+   "unlinked_sha256": "f73b0e948a723f8b9960240f86dfcca15310594970d70d6802eb86d0215ebfe9",
+   "linked_sha256": "d67c78f2cd8223c47e638ae7beffee94d162a2019599714052db792993bf1989",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetL1HashAdditionalRequirements",
+   "witness_fdes": [
+    66694512
+   ],
+   "vtable": 105384672,
+   "elements_slot": 105371720,
+   "destination": 8236574
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddb90",
+   "component": "action-wire",
+   "start": 74308496,
+   "end": 74308521,
+   "offset": 6025,
+   "unlinked_sha256": "9462e1dbe1efe6f5619d63ee873c6f013ccda7c3002c56d85729a527199898f9",
+   "linked_sha256": "dbe122811da09bd2a370fbc8191e0b88bc021ea96014c0c31a05836ce114028d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::TestnetAction",
+   "witness_fdes": [
+    66710064
+   ],
+   "vtable": 105384896,
+   "elements_slot": 105371528,
+   "destination": 8235160
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddbb0",
+   "component": "action-wire",
+   "start": 74308528,
+   "end": 74308553,
+   "offset": 6050,
+   "unlinked_sha256": "16a6276d7cdbed6d9f14c15d6925dca56415b9e04824160e02ad80f86c768746",
+   "linked_sha256": "587e78dd20ff511a63dc0add0dddb5129767f19f4f4c174a46c6cfba25f9315a",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::UserIsUnrewarded",
+   "witness_fdes": [
+    66624272
+   ],
+   "vtable": 105375288,
+   "elements_slot": 105372168,
+   "destination": 8236908
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddbf0",
+   "component": "action-wire",
+   "start": 74308592,
+   "end": 74308617,
+   "offset": 6075,
+   "unlinked_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+   "linked_sha256": "8cffabb11de167895e30d2c888bd3b724e63166e7c0aa93259d6606e98aec1fa",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetHardPolicy",
+   "witness_fdes": [
+    66696672
+   ],
+   "vtable": 105383136,
+   "elements_slot": 105371784,
+   "destination": 8235445
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddc70",
+   "component": "action-wire",
+   "start": 74308720,
+   "end": 74308745,
+   "offset": 6100,
+   "unlinked_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+   "linked_sha256": "eb541d18028fbf4253a61c829064ad2d6f717526e9df34738be35bc93d511d3f",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::ResetIndex",
+   "witness_fdes": [
+    66801840
+   ],
+   "vtable": 105387456,
+   "elements_slot": 105371512,
+   "destination": 8235224
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddc90",
+   "component": "action-wire",
+   "start": 74308752,
+   "end": 74308777,
+   "offset": 6125,
+   "unlinked_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_sha256": "ecbe6666f86b4ad062da3cbfdc1c9ac10547ede4da84a501fea94639cd810488",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::RateLimit",
+   "witness_fdes": [
+    66673152
+   ],
+   "vtable": 105383168,
+   "elements_slot": 105371480,
+   "destination": 8235074
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-46ddcd0",
+   "component": "risk",
+   "start": 74308816,
+   "end": 74308841,
+   "offset": 6150,
+   "unlinked_sha256": "18e72330a08cbdd1fde11fada991e7ee85587348c4dee62340aa1ca55d2756b7",
+   "linked_sha256": "96c9476dfbc7f0b146f32ccc3f98a40be893f9502f28a35d8d4f6dc9735fc3e8",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UnvalidatedReferenceOracleConfigChange",
+   "witness_fdes": [
+    60444832,
+    60489264,
+    68191872
+   ],
+   "vtable": 105316024,
+   "elements_slot": 105329304,
+   "destination": 8234621
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddd10",
+   "component": "action-wire",
+   "start": 74308880,
+   "end": 74308905,
+   "offset": 6175,
+   "unlinked_sha256": "8bbdf6b21946933cf6487f3e6c2a77053369bf6a15e5f0f70677e85e3680a468",
+   "linked_sha256": "b3271d73c574385aeaacca10de9dc12b19346501ef3e5229174dc4574a1932a7",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant ValidatorL1VoteAction::QuarantineUser",
+   "witness_fdes": [
+    66622064
+   ],
+   "vtable": 105373752,
+   "elements_slot": 105372600,
+   "destination": 8237570
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dddb0",
+   "component": "action-wire",
+   "start": 74309040,
+   "end": 74309065,
+   "offset": 6200,
+   "unlinked_sha256": "fe42873dd3792ef97cb1697abfcc2203bc425883ed981a0bf606406804f3bb6b",
+   "linked_sha256": "367d63fdccdb54d14eef779a7b7963e6354f687d148bc9bf7b73745ce34c7932",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::QuarantineUser",
+   "witness_fdes": [
+    66623136
+   ],
+   "vtable": 105374360,
+   "elements_slot": 105371992,
+   "destination": 8237004
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dddd0",
+   "component": "action-wire",
+   "start": 74309072,
+   "end": 74309097,
+   "offset": 6225,
+   "unlinked_sha256": "5c4a94b8ed4a4fb26115efb981c06142eed9f515c58ea1d22fa1979529cdf654",
+   "linked_sha256": "ec783632832c7010a218fea092f6b92fa586a1c00fd637d62e70c23128ad4154",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetUsdcRouting::PreferCctp",
+   "witness_fdes": [
+    66792272
+   ],
+   "vtable": 105381888,
+   "elements_slot": 105371656,
+   "destination": 8235404
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dde10",
+   "component": "action-wire",
+   "start": 74309136,
+   "end": 74309161,
+   "offset": 6250,
+   "unlinked_sha256": "63d4e9d9453089ae35b36bb3658a1bb7e8a74891133ec06884ae162fed17115b",
+   "linked_sha256": "8921ff621ff7db95feebae7e46550cc61f00a4043c54ee53d68188e37981a608",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetEvmBlockDuration",
+   "witness_fdes": [
+    66796736
+   ],
+   "vtable": 105389920,
+   "elements_slot": 105371912,
+   "destination": 8236102
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dde30",
+   "component": "action-wire",
+   "start": 74309168,
+   "end": 74309193,
+   "offset": 6275,
+   "unlinked_sha256": "63d4e9d9453089ae35b36bb3658a1bb7e8a74891133ec06884ae162fed17115b",
+   "linked_sha256": "cb85459e7508e7424bdba24cd5ed27de90d9d8bed9a67133292da51e12d75430",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetOutcomeConstants",
+   "witness_fdes": [
+    66679792
+   ],
+   "vtable": 105388224,
+   "elements_slot": 105372232,
+   "destination": 8236522
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dde50",
+   "component": "action-wire",
+   "start": 74309200,
+   "end": 74309225,
+   "offset": 6300,
+   "unlinked_sha256": "ed93d70d1b0ac290c75fd2ed49808cd0020853f1e49bc392d7b030e45d7d2679",
+   "linked_sha256": "709e6ee2e61dc0f4060cb446753a089e30f97a4b7ac6bcc13063437053ff1156",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::ModifyNonCirculatingSupply",
+   "witness_fdes": [
+    66730352
+   ],
+   "vtable": 105384224,
+   "elements_slot": 105372136,
+   "destination": 8235759
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dde70",
+   "component": "action-wire",
+   "start": 74309232,
+   "end": 74309257,
+   "offset": 6325,
+   "unlinked_sha256": "14c547c698ad9d3e6c0fc1a1cb3dd4730fb3049fbf6fe9ebc7f5d51d47203130",
+   "linked_sha256": "f6742fa68477824923c360d1aeab89ff2f9ad1167b84fcb3033914edd40a78b0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetAqav2InterestEnabled",
+   "witness_fdes": [
+    66794464
+   ],
+   "vtable": 105388288,
+   "elements_slot": 105371848,
+   "destination": 8235979
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dde90",
+   "component": "action-wire",
+   "start": 74309264,
+   "end": 74309289,
+   "offset": 6350,
+   "unlinked_sha256": "16a6276d7cdbed6d9f14c15d6925dca56415b9e04824160e02ad80f86c768746",
+   "linked_sha256": "4f55d491f831cec0058ebe0dfb384fa7638d021ec12b0e0162ec2859647bb5c7",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::CancelUserOrders",
+   "witness_fdes": [
+    66626352
+   ],
+   "vtable": 105373624,
+   "elements_slot": 105371768,
+   "destination": 8235647
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddeb0",
+   "component": "action-wire",
+   "start": 74309296,
+   "end": 74309321,
+   "offset": 6375,
+   "unlinked_sha256": "ed93d70d1b0ac290c75fd2ed49808cd0020853f1e49bc392d7b030e45d7d2679",
+   "linked_sha256": "ee86afc0857aa27d5f79fe2f179f243dcbdee7d03ce4a6f46ab71b58400b779f",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant ValidatorL1VoteAction::CanonicalTokenDeployer",
+   "witness_fdes": [
+    66617168
+   ],
+   "vtable": 105376888,
+   "elements_slot": 105372552,
+   "destination": 8237621
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46dded0",
+   "component": "action-wire",
+   "start": 74309328,
+   "end": 74309353,
+   "offset": 6400,
+   "unlinked_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+   "linked_sha256": "fdaa27cbf539735feee58ddc45d55476b89029381d38def9d75122ce883d6b81",
+   "raw_equal_bytes_before": 21,
+   "name": "struct BoleAction",
+   "witness_fdes": [
+    60556768,
+    60693472,
+    67529680
+   ],
+   "vtable": 105316760,
+   "elements_slot": 105327768,
+   "destination": 8232611
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddf30",
+   "component": "action-wire",
+   "start": 74309424,
+   "end": 74309449,
+   "offset": 6425,
+   "unlinked_sha256": "45b45c2610086aced2329dc5e462e65034c77f682feafa9b3096ef6a8434ce5a",
+   "linked_sha256": "822fb05213c64388d81e00326718503675d81610a6305efd4552cf7df5c6f790",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::DeployGasAuctionChange",
+   "witness_fdes": [
+    66628624
+   ],
+   "vtable": 105374264,
+   "elements_slot": 105372056,
+   "destination": 8235925
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddf50",
+   "component": "action-wire",
+   "start": 74309456,
+   "end": 74309481,
+   "offset": 6450,
+   "unlinked_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+   "linked_sha256": "8bbd04f8813df1195da1cd149d0173ef175877554cbc8d412c05cc1013a5957d",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::ModifyBroadcaster",
+   "witness_fdes": [
+    66620928
+   ],
+   "vtable": 105375480,
+   "elements_slot": 105371736,
+   "destination": 8235598
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddf70",
+   "component": "action-wire",
+   "start": 74309488,
+   "end": 74309513,
+   "offset": 6475,
+   "unlinked_sha256": "36f47a95461967b04a42741c350a8b98e520a9e9a60e40c7e54aaf005b327937",
+   "linked_sha256": "7b742ba2ee7fd00c73e8e570e22066c9f7fa68012e7e51cd5c25151a47070c3c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::ModifyReferrer",
+   "witness_fdes": [
+    66713200
+   ],
+   "vtable": 105379584,
+   "elements_slot": 105372184,
+   "destination": 8236353
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddf90",
+   "component": "action-wire",
+   "start": 74309520,
+   "end": 74309545,
+   "offset": 6500,
+   "unlinked_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+   "linked_sha256": "377ebda241e39b369af6f71333ce8c3f42a8d7f7117c336dff89636e7bc1031c",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::SetMaxOiPerSecond",
+   "witness_fdes": [
+    66616160
+   ],
+   "vtable": 105375928,
+   "elements_slot": 105371816,
+   "destination": 8235549
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46ddfb0",
+   "component": "action-wire",
+   "start": 74309552,
+   "end": 74309577,
+   "offset": 6525,
+   "unlinked_sha256": "68d49c19d81365aaff94c1d42e258c986a3618e84718a61cd53624a9ff29c578",
+   "linked_sha256": "2d9a490c350a6689d0badd35a6fb105ca9e9ca78b09fd626af98d5898fa1c7e4",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetReferenceOracleConfig",
+   "witness_fdes": [
+    66774496
+   ],
+   "vtable": 105380096,
+   "elements_slot": 105372040,
+   "destination": 8236296
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de030",
+   "component": "action-wire",
+   "start": 74309680,
+   "end": 74309705,
+   "offset": 6550,
+   "unlinked_sha256": "436dcc66461b382c9ef590e7e0d6f3f7ad75b4e49147f1baaf82f87aee9cf01e",
+   "linked_sha256": "97586da31c34e71e3e73fbfb4b49941367f39e56d1afe3fecfe8f0a3e9b3cd8d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetFinishedDepositVotePruneDuration",
+   "witness_fdes": [
+    66751184
+   ],
+   "vtable": 105384960,
+   "elements_slot": 105372120,
+   "destination": 8236454
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de050",
+   "component": "action-wire",
+   "start": 74309712,
+   "end": 74309737,
+   "offset": 6575,
+   "unlinked_sha256": "8bbdf6b21946933cf6487f3e6c2a77053369bf6a15e5f0f70677e85e3680a468",
+   "linked_sha256": "3c0560265e40c10f420ea898dfd110d90c44733e3be9dbfed3c992eb429f4820",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant ValidatorL1VoteAction::DisablePerpDex",
+   "witness_fdes": [
+    66619216
+   ],
+   "vtable": 105373400,
+   "elements_slot": 105372568,
+   "destination": 8237414
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de090",
+   "component": "action-wire",
+   "start": 74309776,
+   "end": 74309801,
+   "offset": 6600,
+   "unlinked_sha256": "14c547c698ad9d3e6c0fc1a1cb3dd4730fb3049fbf6fe9ebc7f5d51d47203130",
+   "linked_sha256": "81aaa2f2c022f7e2c448c16bf1d5404fa38b45d21868039d6c500a3f226b2885",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetEvmPrecompileEnabled",
+   "witness_fdes": [
+    66803952
+   ],
+   "vtable": 105386432,
+   "elements_slot": 105371896,
+   "destination": 8236852
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de0b0",
+   "component": "action-wire",
+   "start": 74309808,
+   "end": 74309833,
+   "offset": 6625,
+   "unlinked_sha256": "f73b0e948a723f8b9960240f86dfcca15310594970d70d6802eb86d0215ebfe9",
+   "linked_sha256": "c6a45eb3d52dbb9a45ad421347b53b5d1d4696f97e060f58353751a630ef706c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetHip3BackstopLiquidatorParams",
+   "witness_fdes": [
+    66742592
+   ],
+   "vtable": 105380032,
+   "elements_slot": 105372088,
+   "destination": 8235695
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de0d0",
+   "component": "action-wire",
+   "start": 74309840,
+   "end": 74309865,
+   "offset": 6650,
+   "unlinked_sha256": "68d49c19d81365aaff94c1d42e258c986a3618e84718a61cd53624a9ff29c578",
+   "linked_sha256": "91c014406e36025f69c3af933fd31772ab643fab3f0ed1b8fdfecf8891627469",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexTransferLimits",
+   "witness_fdes": [
+    66762096
+   ],
+   "vtable": 105388640,
+   "elements_slot": 105372104,
+   "destination": 8237050
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de110",
+   "component": "action-wire",
+   "start": 74309904,
+   "end": 74309929,
+   "offset": 6675,
+   "unlinked_sha256": "16a6276d7cdbed6d9f14c15d6925dca56415b9e04824160e02ad80f86c768746",
+   "linked_sha256": "9841c7c9a6bfa817c47787bd204d35648c940099cead8f94342cab6746cbb81e",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant VoteGlobalAction::UserCanLiquidate",
+   "witness_fdes": [
+    66629568
+   ],
+   "vtable": 105376312,
+   "elements_slot": 105371960,
+   "destination": 8236956
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de150",
+   "component": "action-wire",
+   "start": 74309968,
+   "end": 74309993,
+   "offset": 6700,
+   "unlinked_sha256": "9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc",
+   "linked_sha256": "145888a48379fe416034bd3185cec55085427677de827c155134db0512af78f2",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::EnableQuoteToken",
+   "witness_fdes": [
+    66684240
+   ],
+   "vtable": 105385056,
+   "elements_slot": 105372072,
+   "destination": 8236803
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de190",
+   "component": "action-wire",
+   "start": 74310032,
+   "end": 74310057,
+   "offset": 6725,
+   "unlinked_sha256": "7b1bda33b30977739bc0c558ee5213b90e0eb5559f26f678e24805110e6d8ec9",
+   "linked_sha256": "9ebf42c496514cad69bead843d1a7859b3cce37933482facc3862417280da6dc",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetUsdcEvmContract::Link",
+   "witness_fdes": [
+    66724848
+   ],
+   "vtable": 105381312,
+   "elements_slot": 105372296,
+   "destination": 8237312
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-46de250",
+   "component": "risk",
+   "start": 74310224,
+   "end": 74310249,
+   "offset": 6750,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "8a0beebfab4b5af7219e40083b8459cb3471174342366dde1d380d17e82a0920",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RawMarginTier",
+   "witness_fdes": [
+    60582384,
+    60690848,
+    67185328
+   ],
+   "vtable": 105316920,
+   "elements_slot": 105329288,
+   "destination": 8234577
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-46de270",
+   "component": "risk",
+   "start": 74310256,
+   "end": 74310281,
+   "offset": 6775,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "6e04419ee11c0a4fd3eff9e4cc70b43eaabe93945cdde1364f9845e846ea06ff",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RawMarginTable",
+   "witness_fdes": [
+    60440848,
+    60729504,
+    68009504
+   ],
+   "vtable": 105315992,
+   "elements_slot": 105329320,
+   "destination": 8234666
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de290",
+   "component": "action-wire",
+   "start": 74310288,
+   "end": 74310313,
+   "offset": 6800,
+   "unlinked_sha256": "45b45c2610086aced2329dc5e462e65034c77f682feafa9b3096ef6a8434ce5a",
+   "linked_sha256": "08446c7da06a06cbf5434b5634a7e483ed565f0a6b3e6db5591f75cf430d953d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetReserveAccumulator",
+   "witness_fdes": [
+    66690704
+   ],
+   "vtable": 105389312,
+   "elements_slot": 105371800,
+   "destination": 8236400
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de2b0",
+   "component": "action-wire",
+   "start": 74310320,
+   "end": 74310345,
+   "offset": 6825,
+   "unlinked_sha256": "7ba387766dd65882610cd849df604babe99a7c2ed2a7d4375fd29389d0c24ce7",
+   "linked_sha256": "83d040d0bc157b81989f2db15575b7ff05dccb3faf959cd42c3e06d7580b6e5b",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexOpenInterestSzCapPerPerp",
+   "witness_fdes": [
+    66719088
+   ],
+   "vtable": 105381024,
+   "elements_slot": 105372200,
+   "destination": 8236035
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de330",
+   "component": "action-wire",
+   "start": 74310448,
+   "end": 74310473,
+   "offset": 6850,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "c42c07674979376e521b36d69e21837e45c22e21d4cef33e89badcea98399e31",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant SetBole::Reserve",
+   "witness_fdes": [
+    66655984
+   ],
+   "vtable": 105384384,
+   "elements_slot": 105371464,
+   "destination": 8235258
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de350",
+   "component": "action-wire",
+   "start": 74310480,
+   "end": 74310505,
+   "offset": 6875,
+   "unlinked_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+   "linked_sha256": "b79d631729254703bd2aa3daa7c38a9e68ea2b73badd8dff6d5201e1a37c00ef",
+   "raw_equal_bytes_before": 21,
+   "name": "struct GasAuctionChangeParams",
+   "witness_fdes": [
+    60485472,
+    60948672,
+    66949920
+   ],
+   "vtable": 105316312,
+   "elements_slot": 105328712,
+   "destination": 8233864
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de370",
+   "component": "action-wire",
+   "start": 74310512,
+   "end": 74310537,
+   "offset": 6900,
+   "unlinked_sha256": "436ff9940cdde708179bdcc2a9f00047783c30d3471d9e9e1495c3a9e2e319f3",
+   "linked_sha256": "66cf0b695f2562cdb2ba1094f3941e49587837e5fb2c9db07783b43eb31ed238",
+   "raw_equal_bytes_before": 21,
+   "name": "struct variant VoteGlobalAction::SetPerpDexMaxNUsersWithPositions",
+   "witness_fdes": [
+    66643248
+   ],
+   "vtable": 105389344,
+   "elements_slot": 105371944,
+   "destination": 8236689
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-46de3f0",
+   "component": "action-wire",
+   "start": 74310640,
+   "end": 74310665,
+   "offset": 6925,
+   "unlinked_sha256": "14c547c698ad9d3e6c0fc1a1cb3dd4730fb3049fbf6fe9ebc7f5d51d47203130",
+   "linked_sha256": "5d3286b71b83a96efdb147c5740effb4dd294c1f7d5d3830fb803e9a87ece7ee",
+   "raw_equal_bytes_before": 21,
+   "name": "tuple variant ValidatorL1VoteAction::AllowHip3GrowthMode",
+   "witness_fdes": [
+    66618256
+   ],
+   "vtable": 105376344,
+   "elements_slot": 105372536,
+   "destination": 8237514
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4d9c880",
+   "component": "action-wire",
+   "start": 81381504,
+   "end": 81381529,
+   "offset": 6950,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "2dd952c33dd7b7da09d2f81d30688b3acd2b6840511810ac98461d37c4f2d3a0",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MultiSigAction",
+   "witness_fdes": [
+    91193808
+   ],
+   "vtable": 105565968,
+   "elements_slot": 105575624,
+   "destination": 8101435
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4d9ca00",
+   "component": "action-wire",
+   "start": 81381888,
+   "end": 81381913,
+   "offset": 6975,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "d279549941c98de2c68b78d3c29da24a3bd765fda819b790eaa1d3caff8d3533",
+   "raw_equal_bytes_before": 21,
+   "name": "struct MultiSigPayload",
+   "witness_fdes": [
+    91258320
+   ],
+   "vtable": 105565808,
+   "elements_slot": 105575672,
+   "destination": 8101490
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-50d8d30",
+   "component": "action-wire",
+   "start": 84774192,
+   "end": 84774217,
+   "offset": 7000,
+   "unlinked_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+   "linked_sha256": "8e3d9ae4f51f3a59356b0c9fa02585ea24eaa4bd8683c9be21a327a00bd1cb13",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTokensAndQuestionArgs",
+   "witness_fdes": [
+    91010032
+   ],
+   "vtable": 105564496,
+   "elements_slot": 105576568,
+   "destination": 8198469
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-50d8e30",
+   "component": "action-wire",
+   "start": 84774448,
+   "end": 84774473,
+   "offset": 7025,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "c6e1ae52aeb6e02f9d229ee4bf6e12b52c1fe01708030393372a44f998a30bb1",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SettleOutcomeArgs",
+   "witness_fdes": [
+    91300560
+   ],
+   "vtable": 105563792,
+   "elements_slot": 105576088,
+   "destination": 8197079
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-50d8e50",
+   "component": "action-wire",
+   "start": 84774480,
+   "end": 84774505,
+   "offset": 7050,
+   "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+   "linked_sha256": "3d2926ac056a1a7d551b8f3c7d9ffd84868f958a39c7b48c327d2e211c42759c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SettleQuestionArgs",
+   "witness_fdes": [
+    91040640
+   ],
+   "vtable": 105564720,
+   "elements_slot": 105576104,
+   "destination": 8197146
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-50d90a0",
+   "component": "action-wire",
+   "start": 84775072,
+   "end": 84775097,
+   "offset": 7075,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "37ce952a48108966d88d7072e0f4515d9fe9dc7b30a25f14ec4b1c9265b9a54c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTemplateArgs",
+   "witness_fdes": [
+    90927776
+   ],
+   "vtable": 105563600,
+   "elements_slot": 105576296,
+   "destination": 8197410
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-50d91d0",
+   "component": "action-wire",
+   "start": 84775376,
+   "end": 84775401,
+   "offset": 7100,
+   "unlinked_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+   "linked_sha256": "18aacaec5d1883c9939902192f88e5c18d15564540b300763aedb96c4e32c423",
+   "raw_equal_bytes_before": 21,
+   "name": "struct OutcomeDeployAction",
+   "witness_fdes": [
+    90867248
+   ],
+   "vtable": 105562928,
+   "elements_slot": 105576216,
+   "destination": 8197291
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-50d9360",
+   "component": "action-wire",
+   "start": 84775776,
+   "end": 84775801,
+   "offset": 7125,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "e220a692e9e78c0dc8eb070fa35103d67fc953443a7c8ed20c394c92fecc6092",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTemplateGroupArgs",
+   "witness_fdes": [
+    91233168
+   ],
+   "vtable": 105566064,
+   "elements_slot": 105576456,
+   "destination": 4555456
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-50d94e0",
+   "component": "action-wire",
+   "start": 84776160,
+   "end": 84776185,
+   "offset": 7150,
+   "unlinked_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008",
+   "linked_sha256": "08a657592d785ce8a4f2121c1d65c9cc6129c1288b0e3f2a12c99b973af05e6d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RegisterTokensAndOutcomeArgs",
+   "witness_fdes": [
+    91414560
+   ],
+   "vtable": 105564144,
+   "elements_slot": 105576536,
+   "destination": 8198402
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-50d96a0",
+   "component": "action-wire",
+   "start": 84776608,
+   "end": 84776633,
+   "offset": 7175,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "4a0bbc905c79e4b99ebe6cfa27dbe66dcd36c66010f7b82bc1cefccc10b2975c",
+   "raw_equal_bytes_before": 21,
+   "name": "struct AuthorizeAqav2RoleAction",
+   "witness_fdes": [
+    90899328
+   ],
+   "vtable": 105563216,
+   "elements_slot": 105576792,
+   "destination": 8234741
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-51ad470",
+   "component": "risk",
+   "start": 85644400,
+   "end": 85644425,
+   "offset": 7200,
+   "unlinked_sha256": "1a26588fa5dad1bae1e54193b663fe50762b89d39bc18d9fab156453f7a502ce",
+   "linked_sha256": "1e5965e85eb3c2f887b52ee483eed11a6a407b97e1a927c968d91d735df49bb5",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TopUpStrictIsolatedMarginAction",
+   "witness_fdes": [
+    90909168
+   ],
+   "vtable": 105563376,
+   "elements_slot": 105577160,
+   "destination": 8104666
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-51ad510",
+   "component": "risk",
+   "start": 85644560,
+   "end": 85644585,
+   "offset": 7225,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "0c8bcda5f068c7f2cca68e8f7398f3366307ce3652f0190d609c9d5c86bac4f4",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UpdateUserLeverageAction",
+   "witness_fdes": [
+    91171888
+   ],
+   "vtable": 105565680,
+   "elements_slot": 105576840,
+   "destination": 8104045
+  },
+  {
+   "id": "node115-fp-dbg-w1-orderbook-51ad5c0",
+   "component": "orderbook",
+   "start": 85644736,
+   "end": 85644761,
+   "offset": 7250,
+   "unlinked_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_sha256": "d5940389ddb19daa622d9eda49c0f2e9880811764fc93c21579ae55cfb8cc199",
+   "raw_equal_bytes_before": 21,
+   "name": "struct TrailingStopOrderAction",
+   "witness_fdes": [
+    90992848
+   ],
+   "vtable": 105564272,
+   "elements_slot": 105576728,
+   "destination": 8234687
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-51ad9e0",
+   "component": "risk",
+   "start": 85645792,
+   "end": 85645817,
+   "offset": 7275,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "c4010d805236370681a3758f20282d5f8f480933436705f12a91be8f52cbec29",
+   "raw_equal_bytes_before": 21,
+   "name": "struct LiquidateAction",
+   "witness_fdes": [
+    91035264
+   ],
+   "vtable": 105564688,
+   "elements_slot": 105575656,
+   "destination": 8232933
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-53d58b0",
+   "component": "action-wire",
+   "start": 87906480,
+   "end": 87906505,
+   "offset": 7300,
+   "unlinked_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+   "linked_sha256": "949e941c92839f6a03985e1166f45e87038ad96322b20ba03aceccbc6d0089ac",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemBoleAction",
+   "witness_fdes": [
+    91061936
+   ],
+   "vtable": 105564816,
+   "elements_slot": 105575864,
+   "destination": 8233239
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-53d5d10",
+   "component": "action-wire",
+   "start": 87907600,
+   "end": 87907625,
+   "offset": 7325,
+   "unlinked_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008",
+   "linked_sha256": "92403e7d52570eb7a6b4fbde6255295084687ef7c8728afd3529e246aac1352f",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemUsdClassTransferAction",
+   "witness_fdes": [
+    90976544
+   ],
+   "vtable": 105564080,
+   "elements_slot": 105577080,
+   "destination": 8199766
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-53d5d50",
+   "component": "action-wire",
+   "start": 87907664,
+   "end": 87907689,
+   "offset": 7350,
+   "unlinked_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+   "linked_sha256": "6a19abca125188dabae84e32ff5a9c6b9c42e9335591962be23dbd25ce4c542d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemApproveBuilderFeeAction",
+   "witness_fdes": [
+    91354944
+   ],
+   "vtable": 105566608,
+   "elements_slot": 105577112,
+   "destination": 8199846
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-53d5db0",
+   "component": "action-wire",
+   "start": 87907760,
+   "end": 87907785,
+   "offset": 7375,
+   "unlinked_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_sha256": "7395ab9358c66911e177c97cd2a3882aef5d45bf3a1cd34a9098f06db7444a59",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SetGlobalAction",
+   "witness_fdes": [
+    91028848
+   ],
+   "vtable": 105564656,
+   "elements_slot": 105575768,
+   "destination": 8101630
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-53d5fb0",
+   "component": "action-wire",
+   "start": 87908272,
+   "end": 87908297,
+   "offset": 7400,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "18c523849534d632372083ae0c85d5a64ee1b0a4f19ce67cdd2a1c2ce15b5a2e",
+   "raw_equal_bytes_before": 21,
+   "name": "struct AgentSetAbstractionAction",
+   "witness_fdes": [
+    91076704
+   ],
+   "vtable": 105563184,
+   "elements_slot": 105576904,
+   "destination": 4553760
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-53d6030",
+   "component": "risk",
+   "start": 87908400,
+   "end": 87908425,
+   "offset": 7425,
+   "unlinked_sha256": "18e72330a08cbdd1fde11fada991e7ee85587348c4dee62340aa1ca55d2756b7",
+   "linked_sha256": "d265a6c35978e16f5a44d26c65f2c4db6a68df7f003847627add9dd5c07fdcec",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ValidatorL1UpdateReferenceOracleAction",
+   "witness_fdes": [
+    90917488
+   ],
+   "vtable": 105563504,
+   "elements_slot": 105578552,
+   "destination": 8104919
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-53d63f0",
+   "component": "action-wire",
+   "start": 87909360,
+   "end": 87909385,
+   "offset": 7450,
+   "unlinked_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+   "linked_sha256": "22d49638b2f91885682e427aeb546e9e826877d81390e5b2a796cdc38312ac84",
+   "raw_equal_bytes_before": 21,
+   "name": "struct GasAuctionChangeParams",
+   "witness_fdes": [
+    91091680
+   ],
+   "vtable": 105563344,
+   "elements_slot": 105576072,
+   "destination": 8233864
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-53d6610",
+   "component": "risk",
+   "start": 87909904,
+   "end": 87909929,
+   "offset": 7475,
+   "unlinked_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+   "linked_sha256": "d42b6c99ef389b3c3e1a0a2456eb35ac5c77937a755f561d7b0ca33a075f65be",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RawMarginTable",
+   "witness_fdes": [
+    91426576
+   ],
+   "vtable": 105563984,
+   "elements_slot": 105576680,
+   "destination": 8234666
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-53d6670",
+   "component": "action-wire",
+   "start": 87910000,
+   "end": 87910025,
+   "offset": 7500,
+   "unlinked_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+   "linked_sha256": "c18030ce8a19a27c98d63302f1b3b51096272cce0a428815b2e16dc8f37628ea",
+   "raw_equal_bytes_before": 21,
+   "name": "struct BoleAction",
+   "witness_fdes": [
+    91438224
+   ],
+   "vtable": 105566160,
+   "elements_slot": 105575400,
+   "destination": 8232611
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-53d68b0",
+   "component": "risk",
+   "start": 87910576,
+   "end": 87910601,
+   "offset": 7525,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "e5e6d78914b477355d265bf69d9f7f01d1ab865225662f69b39cfebfdb98a7ed",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ScalarUpdates",
+   "witness_fdes": [
+    90936192
+   ],
+   "vtable": 105563664,
+   "elements_slot": 105577144,
+   "destination": 8104610
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-53d6990",
+   "component": "action-wire",
+   "start": 87910800,
+   "end": 87910825,
+   "offset": 7550,
+   "unlinked_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+   "linked_sha256": "bf65007e932947382a4b3444e94b8b31846fdaad624adc71853e37001428c4f7",
+   "raw_equal_bytes_before": 21,
+   "name": "struct ApproveAgentAction3",
+   "witness_fdes": [
+    91451120
+   ],
+   "vtable": 105565840,
+   "elements_slot": 105576200,
+   "destination": 8197265
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-53d6a30",
+   "component": "risk",
+   "start": 87910960,
+   "end": 87910985,
+   "offset": 7575,
+   "unlinked_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_sha256": "d2b2d7dcc5d4c71fb006a532db5b85f5a65a5754cb7419b5442f756505d27461",
+   "raw_equal_bytes_before": 21,
+   "name": "struct RawMarginTier",
+   "witness_fdes": [
+    91190496
+   ],
+   "vtable": 105565936,
+   "elements_slot": 105576648,
+   "destination": 8234577
+  },
+  {
+   "id": "node115-fp-dbg-w1-risk-53d6a50",
+   "component": "risk",
+   "start": 87910992,
+   "end": 87911017,
+   "offset": 7600,
+   "unlinked_sha256": "18e72330a08cbdd1fde11fada991e7ee85587348c4dee62340aa1ca55d2756b7",
+   "linked_sha256": "acf7535ba4aa28f619069885fd57ca6b149b23d1c5481da27a198b86459abe41",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UnvalidatedReferenceOracleConfigChange",
+   "witness_fdes": [
+    91017856
+   ],
+   "vtable": 105564528,
+   "elements_slot": 105576664,
+   "destination": 8234621
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-5941f30",
+   "component": "action-wire",
+   "start": 93593392,
+   "end": 93593417,
+   "offset": 7625,
+   "unlinked_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_sha256": "972818dee659fb9ef536391b333a8a5bd913de0164e42c07607ddcd430bcead2",
+   "raw_equal_bytes_before": 21,
+   "name": "struct CUserModifyAction",
+   "witness_fdes": [
+    91005104
+   ],
+   "vtable": 105564432,
+   "elements_slot": 105576024,
+   "destination": 8197007
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-5942290",
+   "component": "action-wire",
+   "start": 93594256,
+   "end": 93594281,
+   "offset": 7650,
+   "unlinked_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_sha256": "61d492e613c4a2133bd5bdc7e5d07d921984a8102b7f571649916e82ff8dd0f3",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserDexAbstractionAction",
+   "witness_fdes": [
+    91022784
+   ],
+   "vtable": 105564592,
+   "elements_slot": 105576856,
+   "destination": 8199170
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-5942350",
+   "component": "action-wire",
+   "start": 93594448,
+   "end": 93594473,
+   "offset": 7675,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "76c87e039b3f14ef098f0f06e0b028ddc50379130ef3dedf92b99f5f8202a383",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemSpotSendAction",
+   "witness_fdes": [
+    90913216
+   ],
+   "vtable": 105563408,
+   "elements_slot": 105576408,
+   "destination": 8234226
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-5942570",
+   "component": "action-wire",
+   "start": 93594992,
+   "end": 93595017,
+   "offset": 7700,
+   "unlinked_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+   "linked_sha256": "2c64189fd1f0cdb9835f0068c8c893ec5ec4ac4975ef68030f82c7e0cd73d71d",
+   "raw_equal_bytes_before": 21,
+   "name": "struct SystemSendAssetAction",
+   "witness_fdes": [
+    91223248
+   ],
+   "vtable": 105564304,
+   "elements_slot": 105576520,
+   "destination": 8198374
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-59426f0",
+   "component": "action-wire",
+   "start": 93595376,
+   "end": 93595401,
+   "offset": 7725,
+   "unlinked_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+   "linked_sha256": "bf736e12d5b90feaf0f5d90a64b173de640d9b4d742e68b943737feab64b26fa",
+   "raw_equal_bytes_before": 21,
+   "name": "struct UserPortfolioMarginAction",
+   "witness_fdes": [
+    91420512
+   ],
+   "vtable": 105565008,
+   "elements_slot": 105576952,
+   "destination": 4553152
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-5942770",
+   "component": "action-wire",
+   "start": 93595504,
+   "end": 93595529,
+   "offset": 7750,
+   "unlinked_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_sha256": "54c987491e8eb51613aafda1ac8f8aa9f02ce42910a1379479b0af6bd71bde22",
+   "raw_equal_bytes_before": 21,
+   "name": "struct AgentSendAssetAction",
+   "witness_fdes": [
+    91331728
+   ],
+   "vtable": 105566448,
+   "elements_slot": 105576376,
+   "destination": 8234172
+  }
+ ]
+}

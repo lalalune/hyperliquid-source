@@ -1,0 +1,117 @@
+"""Node 115 UserState::available_margin 0x3beb700 (offset-aligned partial) and folds 0x3beb980, 0x3beb390, 0x3bebd70 (extent mismatches)."""
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-available-margin"
+EXPECTED = ("0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal "
+            "(differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved")
+
+
+def run(*args):
+    return subprocess.run([sys.executable, str(PACKET / "verify.py"), *args], cwd=ROOT,
+                          capture_output=True, text=True, check=False)
+
+
+def superseded(window):
+    """RE-007-node115-margin-folds now backs the window, as a full match."""
+    return ("RE-007-node115-margin-folds/" in window["evidence"]
+            and "comparison_mode" not in window)
+
+
+def can_rebuild():
+    if not shutil.which("rustc") or not shutil.which("readelf"):
+        return False
+    probe = subprocess.run(["rustc", "+1.95.0", "--version"], capture_output=True, text=True, check=False)
+    return probe.returncode == 0 and probe.stdout.startswith("rustc 1.95.0 ")
+
+
+class AvailableMargin115Test(unittest.TestCase):
+    def test_committed_body_is_checked(self):
+        proc = run()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn(EXPECTED, proc.stdout)
+
+    @unittest.skipUnless(can_rebuild(), "rustc 1.95.0 unavailable")
+    def test_rebuild_is_identical(self):
+        proc = run("--rebuild")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn(EXPECTED + ", rebuilt twice identical", proc.stdout)
+
+    def test_record_is_partial_not_credited(self):
+        doc = json.loads((PACKET / "records.json").read_text())
+        self.assertEqual(doc["target_sha256"], "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
+        rec = doc["records"][0]
+        self.assertEqual((rec["start"], rec["end"], rec["built_bytes"]), (0x3BEB700, 0x3BEB972, 626))
+        self.assertFalse(rec["relocation_qualified"])
+        self.assertEqual(rec["non_relocation_difference_offsets"], [45, 294])
+        windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
+        ours = [w for w in windows if w["id"] == rec["id"]]
+        self.assertEqual(len(ours), 1)
+        self.assertTrue(superseded(ours[0]))
+
+    def test_fold_is_extent_mismatch_here_and_superseded(self):
+        doc = json.loads((PACKET / "records.json").read_text())
+        rec = doc["records"][1]
+        self.assertEqual((rec["start"], rec["end"], rec["target_fde_bytes"]), (0x3BEB980, 0x3BEBD62, 994))
+        self.assertNotEqual(rec["built_bytes"], rec["target_fde_bytes"])
+        self.assertIsNone(rec["relocations"])
+        self.assertEqual(rec["target_btree_next_calls"], ["0x3bebb05"])
+        windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
+        ours = [w for w in windows if w["id"] == rec["id"]]
+        self.assertEqual(len(ours), 1)
+        self.assertTrue(superseded(ours[0]))
+        proc = run()
+        self.assertIn("0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B", proc.stdout)
+
+    def test_deficit_list_is_extent_mismatch_here_and_superseded(self):
+        doc = json.loads((PACKET / "records.json").read_text())
+        rec = doc["records"][2]
+        self.assertEqual((rec["start"], rec["end"], rec["target_fde_bytes"]), (0x3BEB390, 0x3BEB700, 880))
+        self.assertNotEqual(rec["built_bytes"], rec["target_fde_bytes"])
+        self.assertIsNone(rec["relocations"])
+        self.assertEqual(rec["target_btree_next_calls"], ["0x3beb615"])
+        windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
+        ours = [w for w in windows if w["id"] == rec["id"]]
+        self.assertEqual(len(ours), 1)
+        self.assertTrue(superseded(ours[0]))
+        self.assertIn("0x3beb390..0x3beb700: extent mismatch, target FDE 880 B, built margin_deficits 1384 B",
+                      run().stdout)
+
+    def test_shortfall_is_extent_mismatch_not_credited(self):
+        doc = json.loads((PACKET / "records.json").read_text())
+        rec = doc["records"][3]
+        self.assertEqual((rec["start"], rec["end"], rec["target_fde_bytes"]), (0x3BEBD70, 0x3BEC0F2, 898))
+        self.assertNotEqual(rec["built_bytes"], rec["target_fde_bytes"])
+        self.assertIsNone(rec["relocations"])
+        self.assertEqual(rec["target_btree_next_calls"], ["0x3bebed5"])
+        windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
+        ours = [w for w in windows if w["id"] == rec["id"]]
+        self.assertEqual(len(ours), 1)
+        self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
+        self.assertIn("0x3bebd70..0x3bec0f2: extent mismatch, target FDE 898 B, built initial_shortfall 1447 B",
+                      run().stdout)
+
+    def test_corrupted_body_is_rejected(self):
+        bodies = PACKET / "bodies.bin"
+        original = bodies.read_bytes()
+        try:
+            bodies.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+            self.assertNotEqual(run().returncode, 0)
+        finally:
+            bodies.write_bytes(original)
+
+    def test_manifest_matches_files(self):
+        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
+        self.assertGreaterEqual(len(rows), 8)
+        for digest, name in rows:
+            self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
+
+
+if __name__ == "__main__":
+    unittest.main()

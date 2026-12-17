@@ -1,0 +1,45 @@
+## cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml (changed handler)
+     Running unittests src/lib.rs (src/evm-rpc/target/debug/deps/evm_rpc)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/base_fee_params_native.rs (src/evm-rpc/target/debug/deps/base_fee_params_native)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_id_text.rs (src/evm-rpc/target/debug/deps/block_id_text)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_read.rs (src/evm-rpc/target/debug/deps/block_read)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_block_native.rs (src/evm-rpc/target/debug/deps/fee_history_block_native)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/fee_history_handler.rs (src/evm-rpc/target/debug/deps/fee_history_handler)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_native.rs (src/evm-rpc/target/debug/deps/fee_history_native)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_result.rs (src/evm-rpc/target/debug/deps/fee_history_result)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_zero_count.rs (src/evm-rpc/target/debug/deps/fee_history_zero_count)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_params.rs (src/evm-rpc/target/debug/deps/forward_params)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_response.rs (src/evm-rpc/target/debug/deps/forward_response)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handlers_and_routing.rs (src/evm-rpc/target/debug/deps/handlers_and_routing)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/integration.rs (src/evm-rpc/target/debug/deps/integration)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transaction.rs (src/evm-rpc/target/debug/deps/transaction)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## new tests against the previous handler (HEAD 4438cf665 src/evm-rpc/src/handlers.rs)
+test a_block_missing_from_the_range_rejects_the_request ... FAILED
+test complete_ranges_ignore_neighbouring_blocks ... ok
+test next_base_fee_overflow_is_not_a_result ... ok
+test next_base_fee_uses_the_parameters_active_at_the_last_block ... ok
+test per_block_entries_and_next_block_tail_follow_the_native_vectors ... ok
+test percentile_order_is_checked_before_the_range_read ... FAILED
+test rewards_follow_the_native_reward_window ... ok
+test rewards_subtract_the_block_base_fee ... ok
+test percentile_pairs_gate_weighted_rewards ... ok
+thread 'a_block_missing_from_the_range_rejects_the_request' (2279203) panicked at tests/fee_history_handler.rs:258:9:
+gap-middle: {"jsonrpc":"2.0","id":7,"result":{"baseFeePerGas":["0x7","0x7","0x7"],"gasUsedRatio":[0.5,0.5],"baseFeePerBlobGas":["0x0","0x0","0x0"],"blobGasUsedRatio":[0.0,0.0],"oldestBlock":"0x8"}}
+thread 'percentile_order_is_checked_before_the_range_read' (2279208) panicked at tests/fee_history_handler.rs:298:5:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

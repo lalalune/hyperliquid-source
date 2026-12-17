@@ -1,0 +1,261 @@
+RE-001 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ['run-non-validator', 'run-validator', 'translate-abci-state', 'send-signed-action', 'delegate', 'staking-deposit', 'staking-withdrawal', 'print-address', 'send-slack-alert', 'check-reachability', 'compute-referrer-states', 'compute-l4-snapshots', 'change-validator-profile', 'approve-non-expiring-agent']
+0x166abb0 clap 2.34.0: _ZN4clap3app8settings8AppFlags6is_set17h5abf3e1982b11f61E 285 330f87930a81a26e7f565eb090b69cc73c93754e6fd8c0de5b3f4a81459ba224
+0x1637ae0 clap (2.34.0) _ZN4clap3app6parser6Parser23create_help_and_version17h90c4718a921d1d96E 2007 154702038b9e23e1600feff57505a545e83f5e5dde5c0fc7ab8ed3090f576690
+0x1638380 clap (2.34.0) _ZN4clap3app6parser6Parser5_help17h88528add9dc27e32E 1138 38c9e69cdb5e38025956a6507de18c9e52f4679e11f4622b638e4297b351da87
+0x1674d30 clap (2.34.0) _ZN4clap6errors5Error23unrecognized_subcommand17h0f01ad24a3c7e152E 498 56fc8461eaf0493a207241793831ac5378d7cdf33e846c6f4b0a9573aa42d36d
+0001af8c 0000000000000010 0001af90 FDE cie=00000000 pc=000000000166abb0..000000000166accd 330f87930a81a26e7f565eb090b69cc73c93754e6fd8c0de5b3f4a81459ba224
+003be7bc 0000000000000050 00028094 FDE cie=0039672c pc=0000000001630c90..00000000016352c2 b38566cd8062d559cbc2d01f63fa4a80854ffbb6c65560a23ae26b27c5fa1791
+003be98c 0000000000000050 00028264 FDE cie=0039672c pc=0000000001636460..0000000001637ad1 5ee207c3dab41eeb8c4a8d2487fd58187cf3243710cda3123169bbbedf1548fd
+003be9e0 0000000000000040 000282b8 FDE cie=0039672c pc=0000000001637ae0..00000000016382b7 154702038b9e23e1600feff57505a545e83f5e5dde5c0fc7ab8ed3090f576690
+003bea24 0000000000000048 000282fc FDE cie=0039672c pc=0000000001638380..00000000016387f2 38c9e69cdb5e38025956a6507de18c9e52f4679e11f4622b638e4297b351da87
+003c2388 0000000000000050 0002bc60 FDE cie=0039672c pc=0000000001674d30..0000000001674f22 56fc8461eaf0493a207241793831ac5378d7cdf33e846c6f4b0a9573aa42d36d
+006c09d0 0000000000000058 0032a2a8 FDE cie=0039672c pc=000000000564e1a0..00000000056544a9 5d3129fd5b9585ccb60eb18bea1339c5d671f687fc8be48a6383817851c4951a
+0x1630ca1 48898c24f0000000 mov qword ptr [rsp + 0xf0], rcx
+0x1630ca9 4889542430 mov qword ptr [rsp + 0x30], rdx
+0x1630cae 4989f4 mov r12, rsi
+0x1630cb1 48897c2458 mov qword ptr [rsp + 0x58], rdi
+0x1633307 4c8b742478 mov r14, qword ptr [rsp + 0x78]
+0x163330c 4d85f6 test r14, r14
+0x163330f 0f84431a0000 je 0x1634d58
+0x1633315 4c8bac2480000000 mov r13, qword ptr [rsp + 0x80]
+0x163331d 4983fd04 cmp r13, 4
+0x1633321 0f853c010000 jne 0x1633463
+0x1633327 41813e68656c70 cmp dword ptr [r14], 0x706c6568
+0x163332e 0f858d150000 jne 0x16348c1
+0x1633334 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+0x1633339 be23000000 mov esi, 0x23
+0x163333e ff1554e8ea04 call qword ptr [rip + 0x4eae854]
+0x1633344 84c0 test al, al
+0x1633346 0f8475150000 je 0x16348c1
+0x163334c 488d7c2470 lea rdi, [rsp + 0x70]
+0x1633351 4c89e6 mov rsi, r12
+0x1633354 488b9424f0000000 mov rdx, qword ptr [rsp + 0xf0]
+0x163335c e8ff300000 call 0x1636460
+0x1633361 488b442470 mov rax, qword ptr [rsp + 0x70]
+0x1633366 48b90000000000000080 movabs rcx, 0x8000000000000000
+0x1633370 4839c8 cmp rax, rcx
+0x1633373 0f8448150000 je 0x16348c1
+0x1633379 488b8c2488000000 mov rcx, qword ptr [rsp + 0x88]
+0x1633381 488b542458 mov rdx, qword ptr [rsp + 0x58]
+0x1633386 48894a18 mov qword ptr [rdx + 0x18], rcx
+0x163338a 0f10442478 movups xmm0, xmmword ptr [rsp + 0x78]
+0x163338f e957120000 jmp 0x16345eb
+0x16345eb 0f114208 movups xmmword ptr [rdx + 8], xmm0
+0x16345ef f30f6f842490000000 movdqu xmm0, xmmword ptr [rsp + 0x90]
+0x16345f8 f30f7f4220 movdqu xmmword ptr [rdx + 0x20], xmm0
+0x16345fd 488b8c24a0000000 mov rcx, qword ptr [rsp + 0xa0]
+0x1634605 48894a30 mov qword ptr [rdx + 0x30], rcx
+0x1634609 488902 mov qword ptr [rdx], rax
+0x163460c e9b5050000 jmp 0x1634bc6
+0x1637fd0 4883bb6801000000 cmp qword ptr [rbx + 0x168], 0
+0x1637fd8 0f8480020000 je 0x163825e
+0x1637fde 4c89f7 mov rdi, r14
+0x1637fe1 be0f000000 mov esi, 0xf
+0x1637fe6 ff15ac9bea04 call qword ptr [rip + 0x4ea9bac]
+0x1637fec 84c0 test al, al
+0x1637fee 0f856a020000 jne 0x163825e
+0x1637ff4 4c89f7 mov rdi, r14
+0x1637ff7 be23000000 mov esi, 0x23
+0x1637ffc ff15969bea04 call qword ptr [rip + 0x4ea9b96]
+0x1638002 84c0 test al, al
+0x1638004 0f8454020000 je 0x163825e
+0x163800a bf04000000 mov edi, 4
+0x163800f ff156b74ea04 call qword ptr [rip + 0x4ea746b]
+0x1638015 4885c0 test rax, rax
+0x1638018 0f844f020000 je 0x163826d
+0x163801e c70068656c70 mov dword ptr [rax], 0x706c6568
+0x1638216 4c8bb368010000 mov r14, qword ptr [rbx + 0x168]
+0x163821d 4c3bb358010000 cmp r14, qword ptr [rbx + 0x158]
+0x1638224 750d jne 0x1638233
+0x1638226 488dbb58010000 lea rdi, [rbx + 0x158]
+0x163822d ff15059aea04 call qword ptr [rip + 0x4ea9a05]
+0x1638233 4969fe50020000 imul rdi, r14, 0x250
+0x163823a 4803bb60010000 add rdi, qword ptr [rbx + 0x160]
+0x1638241 488db424e8010000 lea rsi, [rsp + 0x1e8]
+0x1638249 ba50020000 mov edx, 0x250
+0x163824e ff15b472ea04 call qword ptr [rip + 0x4ea72b4]
+0x1638254 49ffc6 inc r14
+0x1638257 4c89b368010000 mov qword ptr [rbx + 0x168], r14
+0x1636474 4889bc2400010000 mov qword ptr [rsp + 0x100], rdi
+0x163647c 488dbc2408010000 lea rdi, [rsp + 0x108]
+0x1636484 4889d6 mov rsi, rdx
+0x1636487 e8e4490200 call 0x165ae70
+0x16365c2 ff157890ea04 call qword ptr [rip + 0x4ea9078]
+0x16365c8 488bb42440010000 mov rsi, qword ptr [rsp + 0x140]
+0x16365d0 4883bc245001000004 cmp qword ptr [rsp + 0x150], 4
+0x16365d9 48895c2430 mov qword ptr [rsp + 0x30], rbx
+0x16365de 4c89742458 mov qword ptr [rsp + 0x58], r14
+0x16365e3 7514 jne 0x16365f9
+0x16365e5 488bbc2448010000 mov rdi, qword ptr [rsp + 0x148]
+0x16365ed 813f68656c70 cmp dword ptr [rdi], 0x706c6568
+0x16365f3 0f8479020000 je 0x1636872
+0x16365f9 4885f6 test rsi, rsi
+0x16365fc 7e10 jle 0x163660e
+0x16365fe 488bbc2448010000 mov rdi, qword ptr [rsp + 0x148]
+0x1636606 31d2 xor edx, edx
+0x1636608 ff15928eea04 call qword ptr [rip + 0x4ea8e92]
+0x163660e 498b8768010000 mov rax, qword ptr [r15 + 0x168]
+0x1636615 4885c0 test rax, rax
+0x1636618 0f846c020000 je 0x163688a
+0x163661e 498d4c2418 lea rcx, [r12 + 0x18]
+0x1636623 48894c2418 mov qword ptr [rsp + 0x18], rcx
+0x1636628 488b4c2408 mov rcx, qword ptr [rsp + 8]
+0x163662d 48ffc1 inc rcx
+0x1636630 48894c2438 mov qword ptr [rsp + 0x38], rcx
+0x1636635 498b9f60010000 mov rbx, qword ptr [r15 + 0x160]
+0x163663c 4c69f850020000 imul r15, rax, 0x250
+0x1636643 4a8d043b lea rax, [rbx + r15]
+0x1636647 4889442420 mov qword ptr [rsp + 0x20], rax
+0x163664c 4d8b742410 mov r14, qword ptr [r12 + 0x10]
+0x1636651 4989dd mov r13, rbx
+0x1636654 eb1a jmp 0x1636670
+0x1636656 662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x1636660 4881c350020000 add rbx, 0x250
+0x1636667 4981c7b0fdffff add r15, -0x250
+0x163666e 7440 je 0x16366b0
+0x1636670 4c3b7330 cmp r14, qword ptr [rbx + 0x30]
+0x1636674 75ea jne 0x1636660
+0x1636676 498b7c2408 mov rdi, qword ptr [r12 + 8]
+0x163667b 488b6b28 mov rbp, qword ptr [rbx + 0x28]
+0x163667f 4889ee mov rsi, rbp
+0x1636682 4c89f2 mov rdx, r14
+0x1636685 ff156d93ea04 call qword ptr [rip + 0x4ea936d]
+0x163668b 85c0 test eax, eax
+0x163668d 75d1 jne 0x1636660
+0x163668f 488b442408 mov rax, qword ptr [rsp + 8]
+0x1636694 483b8424e0000000 cmp rax, qword ptr [rsp + 0xe0]
+0x163669c 0f84620a0000 je 0x1637104
+0x16366a2 4989df mov r15, rbx
+0x16366a5 e936010000 jmp 0x16367e0
+0x16366aa 660f1f440000 nop word ptr [rax + rax]
+0x16366b0 48bd0000000000000080 movabs rbp, 0x8000000000000000
+0x16366ba eb1b jmp 0x16366d7
+0x16366bc 0f1f4000 nop dword ptr [rax]
+0x16366c0 4c8b6c2440 mov r13, qword ptr [rsp + 0x40]
+0x16366c5 4981c550020000 add r13, 0x250
+0x16366cc 4c3b6c2420 cmp r13, qword ptr [rsp + 0x20]
+0x16366d1 0f84b3010000 je 0x163688a
+0x16366d7 4c896c2440 mov qword ptr [rsp + 0x40], r13
+0x16366dc 49396d50 cmp qword ptr [r13 + 0x50], rbp
+0x16366e0 74de je 0x16366c0
+0x16366e2 488b442440 mov rax, qword ptr [rsp + 0x40]
+0x16366e7 4c8b6858 mov r13, qword ptr [rax + 0x58]
+0x16366eb 488b4060 mov rax, qword ptr [rax + 0x60]
+0x16366ef 48c1e003 shl rax, 3
+0x16366f3 4c8d3c40 lea r15, [rax + rax*2]
+0x16366f7 eb17 jmp 0x1636710
+0x16366f9 0f1f8000000000 nop dword ptr [rax]
+0x1636700 4983c518 add r13, 0x18
+0x1636704 4983c7e8 add r15, -0x18
+0x1636708 84db test bl, bl
+0x163670a 0f85b0000000 jne 0x16367c0
+0x1636710 4d85ff test r15, r15
+0x1636713 74ab je 0x16366c0
+0x1636715 498b5d00 mov rbx, qword ptr [r13]
+0x1636719 498b6d08 mov rbp, qword ptr [r13 + 8]
+0x163671d 498b742408 mov rsi, qword ptr [r12 + 8]
+0x1636722 498b542410 mov rdx, qword ptr [r12 + 0x10]
+0x1636727 488dbc2440010000 lea rdi, [rsp + 0x140]
+0x163672f ff150b8fea04 call qword ptr [rip + 0x4ea8f0b]
+0x1636735 4c8bb42440010000 mov r14, qword ptr [rsp + 0x140]
+0x163673d 483bac2450010000 cmp rbp, qword ptr [rsp + 0x150]
+0x1636745 7539 jne 0x1636780
+0x1636747 488bb42448010000 mov rsi, qword ptr [rsp + 0x148]
+0x163674f 4889df mov rdi, rbx
+0x1636752 4889ea mov rdx, rbp
+0x1636755 ff159d92ea04 call qword ptr [rip + 0x4ea929d]
+0x163675b 85c0 test eax, eax
+0x163675d 0f94c3 sete bl
+0x16371ac e87fdb0300 call 0x1674d30
+0x16371b1 488b842470010000 mov rax, qword ptr [rsp + 0x170]
+0x16371b9 488b8c2400010000 mov rcx, qword ptr [rsp + 0x100]
+0x16371c1 48894130 mov qword ptr [rcx + 0x30], rax
+0x16371c5 0f10842440010000 movups xmm0, xmmword ptr [rsp + 0x140]
+0x16371cd 0f108c2450010000 movups xmm1, xmmword ptr [rsp + 0x150]
+0x16371d5 0f10942460010000 movups xmm2, xmmword ptr [rsp + 0x160]
+0x16371dd 0f115120 movups xmmword ptr [rcx + 0x20], xmm2
+0x16371e1 0f114910 movups xmmword ptr [rcx + 0x10], xmm1
+0x16371e5 0f1101 movups xmmword ptr [rcx], xmm0
+0x1636872 b001 mov al, 1
+0x1636874 48898424d8000000 mov qword ptr [rsp + 0xd8], rax
+0x163687c 4885f6 test rsi, rsi
+0x163687f 0f8f81fdffff jg 0x1636606
+0x1636885 e984fdffff jmp 0x163660e
+0x1637448 f68424d800000001 test byte ptr [rsp + 0xd8], 1
+0x1637450 0f8426020000 je 0x163767c
+0x16375d6 488d057755e3fe lea rax, [rip - 0x11caa89]
+0x16375dd 48898424b0020000 mov qword ptr [rsp + 0x2b0], rax
+0x16375e5 48c78424b80200000a000000 mov qword ptr [rsp + 0x2b8], 0xa
+0x16375f1 488d056655e3fe lea rax, [rip - 0x11caa9a]
+0x16375f8 48898424c0020000 mov qword ptr [rsp + 0x2c0], rax
+0x1637600 48c78424c80200002c000000 mov qword ptr [rsp + 0x2c8], 0x2c
+0x163767c 488dbc2470030000 lea rdi, [rsp + 0x370]
+0x1637684 ff15d6a5ea04 call qword ptr [rip + 0x4eaa5d6]
+0x163778d ff15b5a4ea04 call qword ptr [rip + 0x4eaa4b5]
+0x1637793 488b842470010000 mov rax, qword ptr [rsp + 0x170]
+0x163779b 488b8c2400010000 mov rcx, qword ptr [rsp + 0x100]
+0x16377a3 48894130 mov qword ptr [rcx + 0x30], rax
+0x16377a7 0f10842440010000 movups xmm0, xmmword ptr [rsp + 0x140]
+0x16377af 0f108c2450010000 movups xmm1, xmmword ptr [rsp + 0x150]
+0x16377b7 0f10942460010000 movups xmm2, xmmword ptr [rsp + 0x160]
+0x16377bf 0f115120 movups xmmword ptr [rcx + 0x20], xmm2
+0x16377c3 0f114910 movups xmmword ptr [rcx + 0x10], xmm1
+0x16377c7 0f1101 movups xmmword ptr [rcx], xmm0
+15 0x166ac2f 29 48c1e81d2401c3
+35 0x166abd4 10 c1e80a2401c3
+0x1631089 ff15d10beb04 0x1637ae0
+0x1637fe6 ff15ac9bea04 0x166abb0
+0x1637ffc ff15969bea04 0x166abb0
+0x163333e ff1554e8ea04 0x166abb0
+0x163335c e8ff300000 0x1636460
+0x16371ac e87fdb0300 0x1674d30
+0x1637684 ff15d6a5ea04 0x1637ae0
+0x163778d ff15b5a4ea04 0x1638380
+rejected 0x1633327 41813e68656c71
+rejected 0x163801e c70068656c71
+rejected 0x16365ed 813f68656c71
+rejected 0x163663c 4c69f850020001
+rejected 0x1638249 ba50020001
+rejected 0x1633339 be23000001
+rejected 0x1636700 4983c519
+0x46cb5e b'The subcommand whose help message to display'
+Cargo.toml 8ac0aa4dfe941db1536ac21219e3f1b5ca6fba7f20768f32a6c3d81f9d1c7aaa
+Cargo.lock 6b9acbfb1987509f8aba87925fe0ee86868c2620673a01550d1dbe0f1873fe89
+src/main.rs 855e00b46514ba688ee51392b3a7538f828aa646344e3c11a5e8211a76236815
+src/cli.rs 534890a2e3c9f6646431fbed0d6899b0c895c805395e8f26328005536819d434
+cargo +1.95.0 run --offline --locked --quiet --manifest-path work/help-route/Cargo.toml
+["help"] HelpDisplayed expected=root cli=root
+["help", "absent"] UnrecognizedSubcommand expected=absent cli=absent
+["help", "absent", "x"] UnrecognizedSubcommand expected=absent cli=absent
+["help", "help"] HelpDisplayed expected=synthetic cli=help
+["help", "help", "x"] UnrecognizedSubcommand expected=x cli=help
+["help", "--help"] UnrecognizedSubcommand expected=--help cli=--help
+["help", "run-non-validator"] HelpDisplayed expected=run-non-validator cli=run-non-validator
+["help", "run-non-validator", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "run-validator"] HelpDisplayed expected=run-validator cli=run-validator
+["help", "run-validator", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "translate-abci-state"] HelpDisplayed expected=translate-abci-state cli=translate-abci-state
+["help", "translate-abci-state", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "send-signed-action"] HelpDisplayed expected=send-signed-action cli=send-signed-action
+["help", "send-signed-action", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "delegate"] HelpDisplayed expected=delegate cli=delegate
+["help", "delegate", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "staking-deposit"] HelpDisplayed expected=staking-deposit cli=staking-deposit
+["help", "staking-deposit", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "staking-withdrawal"] HelpDisplayed expected=staking-withdrawal cli=staking-withdrawal
+["help", "staking-withdrawal", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "print-address"] HelpDisplayed expected=print-address cli=print-address
+["help", "print-address", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "send-slack-alert"] HelpDisplayed expected=send-slack-alert cli=send-slack-alert
+["help", "send-slack-alert", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "check-reachability"] HelpDisplayed expected=check-reachability cli=check-reachability
+["help", "check-reachability", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "compute-referrer-states"] HelpDisplayed expected=compute-referrer-states cli=compute-referrer-states
+["help", "compute-referrer-states", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "compute-l4-snapshots"] HelpDisplayed expected=compute-l4-snapshots cli=compute-l4-snapshots
+["help", "compute-l4-snapshots", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "change-validator-profile"] HelpDisplayed expected=change-validator-profile cli=change-validator-profile
+["help", "change-validator-profile", "x"] UnrecognizedSubcommand expected=x cli=x
+["help", "approve-non-expiring-agent"] HelpDisplayed expected=approve-non-expiring-agent cli=approve-non-expiring-agent
+["help", "approve-non-expiring-agent", "x"] UnrecognizedSubcommand expected=x cli=x
+34 cases, 2 differences

@@ -1,0 +1,137 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": [
+    "0x2c32960",
+    "0x2c3323d"
+  ],
+  "file_offset": "0x2c31960",
+  "body_sha256": "b41372b433fcdd8f1dea0efe6ca533b0172b987c6fa6283bbecf138aa6a94ccf",
+  "caller": {
+    "fde": [
+      "0x24e5f90",
+      "0x24e61af"
+    ],
+    "file_offset": "0x24e4f90",
+    "sha256": "17758cb49747523312890db7ddb3792459272c8e0ab87a43cc6322434ba0369a",
+    "tag2_xref": [
+      [
+        "0x24e6054",
+        "be02000000",
+        "mov",
+        "esi, 2"
+      ],
+      [
+        "0x24e6059",
+        "4889e2",
+        "mov",
+        "rdx, rsp"
+      ],
+      [
+        "0x24e605c",
+        "e8ffc87400",
+        "call",
+        "0x2c32960"
+      ],
+      [
+        "0x24e6061",
+        "4885c0",
+        "test",
+        "rax, rax"
+      ],
+      [
+        "0x24e6064",
+        "755a",
+        "jne",
+        "0x24e60c0"
+      ],
+      [
+        "0x24e6066",
+        "4c89ef",
+        "mov",
+        "rdi, r13"
+      ],
+      [
+        "0x24e6069",
+        "be03000000",
+        "mov",
+        "esi, 3"
+      ]
+    ]
+  },
+  "jump_table": {
+    "va": "0x60a778",
+    "offset": "0x60a778",
+    "bytes": "138262024f8662023c8562020386620268846202",
+    "targets": [
+      "0x2c3298b",
+      "0x2c32dc7",
+      "0x2c32cb4",
+      "0x2c32d7b",
+      "0x2c32be0"
+    ]
+  },
+  "metadata_magic": {
+    "va": "0x459f10",
+    "offset": "0x459f10",
+    "bytes": "48595045",
+    "u32": 1162893640
+  },
+  "slots": {
+    "0x2c32ceb": [
+      "0x64e7b50",
+      "0x3c3bf50"
+    ],
+    "0x2c32d13": [
+      "0x64e78d0",
+      "0x3bf61d0"
+    ],
+    "0x2c32d37": [
+      "0x64e71b8",
+      "0x434f790"
+    ],
+    "0x2c3313f": [
+      "0x64df830",
+      "0x1680c10"
+    ],
+    "0x2c32d75": [
+      "0x64df6a0",
+      "0x1680c30"
+    ]
+  },
+  "reviewed_spans": [
+    [
+      "0x2c32960",
+      "0x2c3298b"
+    ],
+    [
+      "0x2c32cb4",
+      "0x2c32d7b"
+    ],
+    [
+      "0x2c32e05",
+      "0x2c32e0d"
+    ],
+    [
+      "0x2c32e44",
+      "0x2c32e64"
+    ],
+    [
+      "0x2c330dc",
+      "0x2c33145"
+    ]
+  ],
+  "observations_sha256": "60cb6899ea7cd0590401b3867df2d62225d72983664c6792f03ad05978c9a6a2",
+  "cases_sha256": "1d87d14538515156703198d29ae96b6e7ad2bf18eb8068daf481bfc97ba72148",
+  "division_proof": {
+    "multiplier": "0x28f5c28f5c28f5c3",
+    "error": 11,
+    "max_n": 4611686018427387903,
+    "no_carry": true
+  },
+  "cases": 22136,
+  "division_cases": 5108,
+  "visited_instructions": 61,
+  "result_sha256": "ec57d44fd61fd4f81a812fe460089d4470fb2a782181170f3e009bbbc16d65c3",
+  "corruption_controls": 56,
+  "boundary_controls": 2
+}

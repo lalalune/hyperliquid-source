@@ -1,0 +1,45 @@
+RE-005 #3924
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6d4b11ca00d2fac6f1d79052c10a33afc7738101b51e1fb4e2f50302824d4e24  src/action-wire/Cargo.lock
+21f8670c05875b2fbca5236953f0897ecacf9828628839adfb7c8d401ed6ce9b  research/work-items/RE-005-node115-order-signing/orders.tsv
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+cargo +stable test --locked --offline --manifest-path src/action-wire/Cargo.toml --test order_signing limit_px -- --test-threads=1
+before
+running 2 tests
+test limit_px_is_only_the_price_key ... ok
+test nested_limit_px_in_modify_batch_and_placement ... FAILED
+
+failures:
+
+---- nested_limit_px_in_modify_batch_and_placement stdout ----
+
+thread 'nested_limit_px_in_modify_batch_and_placement' (86342) panicked at tests/order_signing.rs:289:13:
+assertion `left == right` failed: index 12
+  left: None
+ right: Some(Modify { modification: Modification { oid: Numeric(65536), order: Order { asset: 65535, is_buy: false, price: Quantity(123000), size: Quantity(10000000), reduce_only: true, order_type: Limit(Alo), cloid: None } }, a: false })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    nested_limit_px_in_modify_batch_and_placement
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test order_signing`
+after
+running 2 tests
+test limit_px_is_only_the_price_key ... ok
+test nested_limit_px_in_modify_batch_and_placement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/action-wire/Cargo.toml --test order_signing -- --skip order_variants_match_serializers_and_both_recovery_callers --test-threads=1
+running 3 tests
+test limit_px_is_only_the_price_key ... ok
+test nested_limit_px_in_modify_batch_and_placement ... ok
+test orders_require_exact_decimal_fields_enums_and_collection_sizes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s

@@ -1,0 +1,52 @@
+test_manifest_sha256 (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_manifest_sha256) ... ok
+test_rebuild_self_test (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_rebuild_self_test) ... FAIL
+test_staged_byte_coverage_and_post_merge_idempotency (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_staged_byte_coverage_and_post_merge_idempotency) ... ERROR
+test_disjoint_from_byte_windows_and_other_stream_packets (tests.test_consensus_staking_byte_matches_115.TestConsensusStakingByteMatches115.test_disjoint_from_byte_windows_and_other_stream_packets) ... ok
+
+======================================================================
+ERROR: test_staged_byte_coverage_and_post_merge_idempotency (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_staged_byte_coverage_and_post_merge_idempotency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_consensus_i3926_peer_relocations_115.py", line 50, in test_staged_byte_coverage_and_post_merge_idempotency
+    _, _, rebuilt_comp, previous = mod["run_reconstruction"](REPO / "research/byte-windows.json")
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-008-i3926-consensus-peer-relocations/rebuild.py", line 210, in run_reconstruction
+    peers = peer["partition"](groups, eligible)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-002-node115-sysroot-peer-relocations/rebuild.py", line 87, in partition
+    require(peers and not peers.keys() & set(peers.values()), "overlapping partitions")
+  File "research/work-items/RE-002-node115-sysroot-peer-relocations/rebuild.py", line 31, in require
+    raise ValueError(why)
+ValueError: overlapping partitions
+
+======================================================================
+FAIL: test_rebuild_self_test (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_rebuild_self_test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_consensus_i3926_peer_relocations_115.py", line 32, in test_rebuild_self_test
+    self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
+AssertionError: 1 != 0 : STDOUT:
+
+STDERR:
+Traceback (most recent call last):
+  File "research/work-items/RE-008-i3926-consensus-peer-relocations/rebuild.py", line 467, in <module>
+    main()
+  File "research/work-items/RE-008-i3926-consensus-peer-relocations/rebuild.py", line 407, in main
+    placed_bytes, rejected_bytes, comparison, previous = run_reconstruction(args.registry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-008-i3926-consensus-peer-relocations/rebuild.py", line 210, in run_reconstruction
+    peers = peer["partition"](groups, eligible)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-002-node115-sysroot-peer-relocations/rebuild.py", line 87, in partition
+    require(peers and not peers.keys() & set(peers.values()), "overlapping partitions")
+  File "research/work-items/RE-002-node115-sysroot-peer-relocations/rebuild.py", line 31, in require
+    raise ValueError(why)
+ValueError: overlapping partitions
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.227s
+
+FAILED (failures=1, errors=1)
+research/byte-windows/fp-consensus.json node115-fp-w4-24207a0
+Accepted simulated dependency overlap

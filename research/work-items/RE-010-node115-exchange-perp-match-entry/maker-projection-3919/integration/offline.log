@@ -1,0 +1,176 @@
+RE-010 #3919 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+Negative controls in the compatibility port on
+38362773bb6113736a7bf2a6af2315667fafc6ae
+Order-ID lookup instead of live maker
+running 1 test
+perp_sweep_uses_live_builders_through_rest_and_reduction --- FAILED
+
+failures:
+
+---- perp_sweep_uses_live_builders_through_rest_and_reduction stdout ----
+
+thread 'perp_sweep_uses_live_builders_through_rest_and_reduction' (1559641) panicked at tests/trading.rs:2855:13:
+assertion `left == right` failed
+  left: Some(Builder { builder: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], fee: 0, shares: [] })
+ right: Some(Builder { builder: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], fee: 13, shares: [BuilderShare { builder: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], share: 123 }, BuilderShare { builder: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], share: 456 }] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    perp_sweep_uses_live_builders_through_rest_and_reduction
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.11s
+
+error: test failed, to rerun pass `--test trading`
+Live maker with exact-integer expectation
+running 1 test
+perp_sweep_uses_live_builders_through_rest_and_reduction --- FAILED
+
+failures:
+
+---- perp_sweep_uses_live_builders_through_rest_and_reduction stdout ----
+
+thread 'perp_sweep_uses_live_builders_through_rest_and_reduction' (1579713) panicked at tests/trading.rs:2858:13:
+assertion `left == right` failed
+  left: Some(1299)
+ right: Some(1300)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    perp_sweep_uses_live_builders_through_rest_and_reduction
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test trading`
+Final tests on
+176a960e886de755de7eacbef4e398a2edbd5b25
+cargo +1.95.0 test -q --locked --offline --manifest-path src/node115-orderbook/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 39
+cargo +1.95.0 test -q --locked --offline --manifest-path src/exchange/Cargo.toml
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.76s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+total passed 218
+Reruns with test names
+
+running 43 tests
+test account_gate_and_active_user_limit_precede_client_id ... ok
+test activation_and_saturating_fallback_do_not_enable_non_alo ... ok
+test append_rest_orders_priority_then_fifo_and_keeps_original_size ... ok
+test arm_14_dispatch_to_normal_tpsl_group ... ok
+test caps_use_the_opening_remainder_and_live_oracle_after_pretrade ... ok
+test distribution_credits_the_maker_twice_after_the_position_change ... ok
+test earlier_rows_and_bid_limit_precede_authorization ... ok
+test execute_perp_batch_keeps_partial_ioc_fills_and_debits_once ... ok
+test execute_perp_batch_restores_with_the_filled_taker_position ... ok
+test execute_perp_batch_retries_a_capacity_limited_maker_after_funding ... ok
+test execute_perp_limit_rest_match_and_remainder ... ok
+test fill_fees_route_stake_and_referral_once_and_count_zero_totals ... ok
+test fill_margin_uses_side_order_and_checks_both_balances_on_a_copy ... ok
+test fill_positions_close_both_sides_and_reject_stale_inputs_before_commit ... ok
+test gate_perp_margin_writes_precede_attempts_and_rejection_is_per_order ... ok
+test margin_admission_follows_whole_batch_validation ... ok
+test market_trigger_ask_advances_even_on_an_exact_tick ... ok
+test match_entry_checks_count_before_rest_and_uses_two_ids_for_late_errors ... ok
+test match_entry_preserves_requested_lots_after_clamping_reductions ... ok
+test match_entry_timed_price_expires_after_equality_and_dual_bands_both_apply ... ok
+test match_fees_select_role_builder_trial_and_referral_bucket ... ok
+test match_head_preserves_fifo_and_records_the_zero_size_before_removal ... ok
+test match_size_queries_maker_first_and_preserves_partial_taker_errors ... ok
+test notional_equalities_and_different_user_lists ... ok
+test order_id_saturates_and_keeps_the_rejected_input ... ok
+test perp_removal_counts_once_before_failed_release ... ok
+test perp_sweep_uses_live_builders_through_rest_and_reduction ... ok
+test placement_account_batch_preserves_rejected_windows_and_operation_depth ... ok
+test placement_builder_survives_reservation_partial_fill_and_cancel ... ok
+test pretrade_exact_close_and_clamp_use_the_funding_position ... ok
+test pretrade_rechecks_the_book_and_restores_depth_around_limit_admission ... ok
+test price_size_trigger_halt_and_id_have_distinct_precedence ... ok
+test priority_expiry_before_removal_controls_subsequent_insertions ... ok
+test priority_midpoint_size_and_conversion_boundaries ... ok
+test priority_uses_the_owner_after_pending_withdrawals ... ok
+test release_rest_uses_original_lots_and_removes_only_empty_entries ... ok
+test remove_makers_protects_scheduled_peers_and_snapshots_children ... ok
+test remove_makers_rejects_cyclic_child_lists ... ok
+test rest_risk_clamp_debits_requested_quantity_and_saturates_before_subtracting ... ok
+test rest_risk_keeps_two_failure_reasons_and_reserves_only_once ... ok
+test sweep_includes_limit_and_checks_band_before_each_new_level ... ok
+test trade_limits_distinguish_closing_lots_and_reservations ... ok
+test trade_limits_losing_close_checks_maintenance_and_backstop ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 14 tests
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test maker_and_taker_quote_their_own_builder_across_a_crossing_remainder ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+builder_projection
+running 1 test
+fee=Some(0) lots=1000 entry_equal=false request_equal=false
+fee=Some(13) lots=1000 entry_equal=false request_equal=false
+fee=None lots=1001 entry_equal=false request_equal=false
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.00s

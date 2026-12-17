@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-006-node115-orderbook-mapped-inventory",
+  "component": "orderbook",
+  "issue": 3915,
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "claim_scope": "mapped_gate_inventory_only",
+  "total_function_windows_for_identity": null,
+  "eh_frame_total_fdes": 135313,
+  "source_counts": {
+    "closure_core_book_slab_fdes": 36,
+    "closure_extra_business_fdes": 4,
+    "closure_books_rs_caller_fdes_total": 140,
+    "registered_orderbook_windows": 507,
+    "registered_orderbook_bytes": 169229,
+    "src_cited_orderbook_fdes": 61,
+    "orderbook_bracketed_residual_fdes": 189,
+    "orderbook_bracketed_runs": 35,
+    "unified_owned_distinct_fdes": 749,
+    "unified_owned_total_bytes": 836426,
+    "excluded_external_books_rs_callers": 82,
+    "excluded_external_books_rs_caller_bytes": 476374
+  },
+  "location_census": {
+    "total_locations": 35,
+    "observed_source_files": {
+      "l1/src/book/book/impl_insert_order.rs": 10,
+      "l1/src/book/book/mod.rs": 8,
+      "l1/src/book/book_orders.rs": 8,
+      "l1/src/book/level.rs": 2,
+      "l1/src/books.rs": 5,
+      "l1/src/slab/slab.rs": 2
+    },
+    "order_wire_rs_rodata_hits": 0,
+    "order_wire_short_rodata_hits": 0
+  },
+  "books_rs_caller_partition": {
+    "total_legacy_books_rs_callers": 140,
+    "owned_registered_orderbook": 51,
+    "owned_bracketed_orderbook_cgu": 7,
+    "excluded_sibling_component_callers": {
+      "dex-registry": 11,
+      "evm": 1,
+      "risk": 3
+    },
+    "excluded_uncompared_external_callers": 67,
+    "excluded_external_caller_bytes": 476374
+  },
+  "order_wire_reconciliation": {
+    "l1_src_order_wire_rs_in_rodata": false,
+    "l1_src_order_wire_rs_locations": 0,
+    "wire_codec_windows_by_component": {
+      "action-dispatch": 5,
+      "action-wire": 45,
+      "orderbook": 73
+    },
+    "sample_wire_codec_vas": {
+      "action-dispatch": [
+        "0x250f370",
+        "0x2c1fd40",
+        "0x250f1e0",
+        "0x5132f80",
+        "0x5133120"
+      ],
+      "action-wire": [
+        "0x25eb6a0",
+        "0x46929b0",
+        "0x51adc30",
+        "0x51a0140",
+        "0x51a4260",
+        "0x51a45c0",
+        "0x241b6b0",
+        "0x25e2390",
+        "0x25e2880",
+        "0x44981f0"
+      ],
+      "orderbook": [
+        "0x25cee60",
+        "0x4447430",
+        "0x5171260",
+        "0x25ced60",
+        "0x4447330",
+        "0x23bc920",
+        "0x41fdc70",
+        "0x50b6300",
+        "0x23bc860",
+        "0x41fdd10"
+      ]
+    },
+    "reconciliation_note": "l1/src/order_wire.rs has zero panic Locations and zero .rodata path strings in #115; OrderWire/Tif/Tpsl/OrderType/Grouping wire codecs are reconstructed across orderbook, action-wire, and action-dispatch per src/node115-orderbook/README.md."
+  },
+  "priority_three_reconciliation": {
+    "total_fdes": 28,
+    "owned_orderbook_fdes": [
+      "0x28cd7a0",
+      "0x369f950",
+      "0x36a1330",
+      "0x538cd30",
+      "0x5397b50",
+      "0x58df360",
+      "0x58df790"
+    ],
+    "shared_sibling_fdes": {
+      "0x17fbb40": "foundation",
+      "0x1839480": "foundation",
+      "0x18bdb30": "foundation",
+      "0x1d65920": "foundation",
+      "0x243d260": "foundation",
+      "0x26329b0": "foundation",
+      "0x264e6d0": "foundation",
+      "0x2f7fe90": "foundation",
+      "0x2fbf570": "foundation",
+      "0x30466c0": "foundation",
+      "0x35bd660": "foundation",
+      "0x35bf500": "foundation",
+      "0x37ce890": "foundation",
+      "0x3807d40": "foundation",
+      "0x434f790": "assets",
+      "0x47d2d20": "foundation",
+      "0x48117a0": "foundation",
+      "0x4891b10": "foundation",
+      "0x51d1a80": "foundation",
+      "0x586a260": "foundation",
+      "0x5892010": "foundation"
+    },
+    "three_prefix_copies_verified": [
+      "0x1839480",
+      "0x2fbf570",
+      "0x48117a0"
+    ]
+  },
+  "key_nonpanic_orderbook_checks": {
+    "Book_impact_walk_and_l2_notional_walk_0x46a6370": true,
+    "OrderPriceShape_12_step_limit_price_shaper_a_0x5a21510": true,
+    "OrderPriceShape_12_step_limit_price_shaper_b_0x5a21ed0": true,
+    "OrderPriceShape_12_step_limit_price_shaper_c_0x2d3a160": true,
+    "BookOrders_relations_peer_link_a_0x58e4300": true,
+    "BookOrders_relations_peer_link_b_0x58e48e0": true,
+    "BookOrders_relations_parent_child_a_0x58e4ec0": true,
+    "BookOrders_relations_parent_child_b_0x58e5510": true,
+    "Book_matching_helper_nonpanic_0x23e0c90": true,
+    "Book_matching_reduce_only_helper_0x44d9060": true,
+    "PriorityLevel_helper_nonpanic_0x23fea20": true,
+    "PriorityLevel_ring_helper_0x4dbe910": true,
+    "PriorityLevel_cursor_helper_0x4dce580": true,
+    "TwapAdvance_wide_arithmetic_0x5182640": true,
+    "PriorityThree_element_builder_a_0x28cd7a0": true,
+    "PriorityThree_element_builder_b_0x538cd30": true,
+    "PriorityThree_element_builder_c_0x5397b50": true,
+    "PriorityThree_element_builder_helper_a_0x369f950": true,
+    "PriorityThree_element_builder_helper_b_0x36a1330": true
+  },
+  "rodata_literals": [
+    {
+      "name": "impl_insert_order_reduce_only_assert",
+      "va": "0x937ff2",
+      "ascii": "assertion failed: reduce_only"
+    },
+    {
+      "name": "book_mod_crossed_assert_prefix",
+      "va": "0x43f061",
+      "ascii": "book is crossed book="
+    },
+    {
+      "name": "level_rs_result_unwrap",
+      "va": "0x91f9eb",
+      "ascii": "called `Result::unwrap()` on an `Err` value"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "impl_insert_order_197_reduce_only_panic",
+      "va": "0x590291f",
+      "hex": "488d3dcc5603fb488d158b3cbb00"
+    },
+    {
+      "name": "book_mod_1148_unwrap",
+      "va": "0x22eef1d",
+      "hex": "488d3da4e41304ff1506091f04"
+    },
+    {
+      "name": "book_mod_1153_book_is_crossed_panic",
+      "va": "0x58e8925",
+      "hex": "488d3d3467b5fa488d150ddcbc00"
+    },
+    {
+      "name": "book_orders_slab_insert_0x23cd2d0",
+      "va": "0x23cd2d0",
+      "hex": "554157415641554154534881"
+    },
+    {
+      "name": "book_orders_unlink_0x58dfbc0",
+      "va": "0x58dfbc0",
+      "hex": "554157415641554154534881"
+    },
+    {
+      "name": "book_ring_append_0x5911890",
+      "va": "0x5911890",
+      "hex": "554157415641554154534881"
+    },
+    {
+      "name": "book_stp_0x5911dd0",
+      "va": "0x5911dd0",
+      "hex": "554157415641554154534881"
+    },
+    {
+      "name": "book_impact_walk_0x46a6370",
+      "va": "0x46a6370",
+      "hex": "554157415641554154534881"
+    },
+    {
+      "name": "order_price_shape_0x5a21510",
+      "va": "0x5a21510",
+      "hex": "554157415641554154534881"
+    },
+    {
+      "name": "books_rs_bounds_panic_0x5aed14f",
+      "va": "0x5aed14f",
+      "hex": "488d15f2949c004c89f7ff15c1249f00"
+    },
+    {
+      "name": "books_rs_unwrap_panic_0x22e75f0",
+      "va": "0x22e75f0",
+      "hex": "488d3d49ff1404ff1533821f04"
+    },
+    {
+      "name": "level_rs_unwrap_panic_0x58e85a9",
+      "va": "0x58e85a9",
+      "hex": "488d3d3b7403fb488d0d29b0bb00"
+    }
+  ],
+  "call_graph_summary": {
+    "internal_e8_edges": 366,
+    "outbound_e8_edges_to_registered_components": {
+      "action-dispatch": 25,
+      "action-wire": 84,
+      "assets": 31,
+      "consensus": 6,
+      "dex-registry": 34,
+      "evm": 20,
+      "exchange": 9,
+      "fees": 16,
+      "foundation": 1231,
+      "node-runtime": 19,
+      "risk": 4
+    },
+    "outbound_distinct_uncompared_callees": 490
+  },
+  "inventory_tsv_sha256": "f40588d9101dd0ddae1fbc436dfa4d9654750b988b46ae990fcfb031e9e9224f",
+  "external_callers_tsv_sha256": "d6e381f483578bd5695c2d2db77872d0eb35d7f85a530a44a1b783c039736040"
+}

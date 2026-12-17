@@ -1,0 +1,696 @@
+# Clean-CARGO_HOME offline test log for all 21 assets crates
+# Target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# Toolchain: rustc 1.95.0 (59807616e 2026-04-14) | cargo 1.95.0 (f2d3ce0bd 2026-03-21) | Host: Linux 7.0.0-44-generic x86_64
+# Base commit: da99cd100beb480eb2f0c502e6c30408da80944d | Date: 2026-12-17T13:22:41Z
+
+=== src/node115-quantity-preparation (registry_entries=0) ===
+   Compiling node115-quantity-preparation v0.1.0 (/tmp/lab-3201972/src/node115-quantity-preparation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_quantity_preparation-444288f1247cfb71)
+
+running 8 tests
+test pdi_range::tests::frozen_native_arithmetic_vectors ... ok
+test pdi_range::tests::size_hint_allows_early_termination_on_arithmetic_error ... ok
+test pdi_range::tests::checked_multiply_and_add_errors_are_distinct ... ok
+test pdi_range::tests::size_hint_bounds_small_iterators ... ok
+test pdi_range::tests::iterator_yields_all_values_or_one_terminal_error ... ok
+test tests::own_api_refuses_words_outside_the_qualified_native_cut ... ok
+test pdi_range::tests::range_boundaries_and_reverse_input ... ok
+test tests::frozen_target_grounded_values_and_prepared_words ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_quantity_preparation
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-price-core (registry_entries=0) ===
+   Compiling node115-price-core v0.1.0 (/tmp/lab-3201972/src/node115-price-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_price_core-5d678d507819e42c)
+
+running 1 test
+test tests::frozen_target_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (/tmp/lab-tgt-3201972/debug/deps/adversarial-3a7fabd347121a9c)
+
+running 4 tests
+test elapsed_at_or_above_bucket_and_2_pow_64_clamps_to_floor ... ok
+test nonfinite_and_negative_elapsed_words_saturate_to_zero_returning_start ... ok
+test start_below_floor_rejected_even_for_nan_or_zero_bucket ... ok
+test midpoint_decay_and_checked_add_overflow_fallback ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_price_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-signed-bound-kernel (registry_entries=0) ===
+   Compiling node115-signed-bound-kernel v0.1.0 (/tmp/lab-3201972/src/node115-signed-bound-kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_signed_bound_kernel-3842ff40bd19dd43)
+
+running 1 test
+test tests::frozen_original_frontiers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (/tmp/lab-tgt-3201972/debug/deps/adversarial-367fc482832fa22d)
+
+running 3 tests
+test denominator_zero_uses_wrapping_sub_guard_without_div_by_zero ... ok
+test exact_limit_boundary_and_signed_zero_selection ... ok
+test i64_min_hits_diagnostic_boundary_when_product_within_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_signed_bound_kernel
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-spot-decimal (registry_entries=0) ===
+   Compiling node115-spot-decimal v0.1.0 (/tmp/lab-3201972/src/node115-spot-decimal)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_spot_decimal-1d5b4f7a96326b59)
+
+running 2 tests
+test tests::bounds_frontiers_preserve_output ... ok
+test tests::frozen_original_memory_observations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_spot_decimal
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-perp-tier-selector (registry_entries=0) ===
+   Compiling node115-perp-tier-selector v0.1.0 (/tmp/lab-3201972/src/node115-perp-tier-selector)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_perp_tier_selector-2d70fed1cf607bd4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/node115.rs (/tmp/lab-tgt-3201972/debug/deps/node115-b58f937e4e227838)
+
+running 1 test
+test global_precedes_ring_and_wrap_selects_physical_row ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_tier_selector.rs (/tmp/lab-tgt-3201972/debug/deps/perp_tier_selector-151669dbf5e4afdd)
+
+running 4 tests
+test btree_storage_lookup_hits_root_internal_and_leaves_with_offset_24 ... ok
+test invalid_storage_invariants_are_refused_even_for_builtin_keys ... ok
+test builtin_global_path_enforces_exact_key_50_threshold_and_guard ... ok
+test ring_storage_wrapped_binary_search_returns_physical_index_and_offset_32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_perp_tier_selector
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-mixed-tuple-threshold (registry_entries=0) ===
+   Compiling node115-mixed-tuple-threshold v0.1.0 (/tmp/lab-3201972/src/node115-mixed-tuple-threshold)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_mixed_tuple_threshold-b048781db2fa14c3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (/tmp/lab-tgt-3201972/debug/deps/adversarial_115-15b2497ecb4a9821)
+
+running 4 tests
+test exact_fallback_boundary_at_x_plus_5000 ... ok
+test fallback_saturating_add_5000_near_u64_max ... ok
+test first_lane_is_signed_i32_while_later_lanes_are_unsigned ... ok
+test primary_threshold_boundary_and_fallback_split ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sealed_corpus.rs (/tmp/lab-tgt-3201972/debug/deps/sealed_corpus-1e19e2d2aa559935)
+
+running 1 test
+test every_sealed_row_matches_for_all_three_leaves ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests node115_mixed_tuple_threshold
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-decimal96-conversion (registry_entries=0) ===
+   Compiling node115-decimal96-conversion v0.1.0 (/tmp/lab-3201972/src/node115-decimal96-conversion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_decimal96_conversion-220a1c4737086048)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (/tmp/lab-tgt-3201972/debug/deps/adversarial-2d9a723bd5cc8fd4)
+
+running 3 tests
+test scale_domain_accepts_0_through_28_and_rejects_above_28 ... ok
+test scale_28_and_negative_fraction_symmetry ... ok
+test scale_zero_handles_signed_zero_and_max_96bit_coefficient ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conversion.rs (/tmp/lab-tgt-3201972/debug/deps/conversion-ec5027490f1faed7)
+
+running 2 tests
+test raw_zero_sign_and_invalid_scale_are_explicit ... ok
+test independently_rounded_binary64_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_decimal96_conversion
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-decimal96-normalize (registry_entries=0) ===
+   Compiling node115-decimal96-normalize v0.1.0 (/tmp/lab-3201972/src/node115-decimal96-normalize)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_decimal96_normalize-64a2a1b979afa8ae)
+
+running 3 tests
+test tests::zero_and_initial_zero_scale_have_distinct_flag_rules ... ok
+test tests::scale_limits_trimming_and_high_limb_is_not_truncated ... ok
+test tests::frozen_target_grounded_cases ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_decimal96_normalize
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-f64-decimal (registry_entries=0) ===
+   Compiling node115-f64-decimal v0.1.0 (/tmp/lab-3201972/src/node115-f64-decimal)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src/lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_f64_decimal-7f5527941e44c2a4)
+
+running 2 tests
+test tests::exact_integer_and_decimal_boundaries ... ok
+test tests::nonfinite_and_signed_zero_are_distinct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arithmetic_properties.rs (/tmp/lab-tgt-3201972/debug/deps/arithmetic_properties-006b665d8540098e)
+
+running 2 tests
+test exactly_representable_powers_use_the_mathematical_integer_oracle ... ok
+test bit_patterns_preserve_sign_and_output_domain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/prior_caller_fixtures.rs (/tmp/lab-tgt-3201972/debug/deps/prior_caller_fixtures-de3baeb58240f80b)
+
+running 1 test
+test retained_caller_words_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prior_kernel_fixtures.rs (/tmp/lab-tgt-3201972/debug/deps/prior_kernel_fixtures-6e88fa3c7efdfcd9)
+
+running 1 test
+test retained_kernel_observations_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_f64_decimal
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-five-significant-digits (registry_entries=0) ===
+   Compiling node115-five-significant-digits v0.1.0 (/tmp/lab-3201972/src/node115-five-significant-digits)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_five_significant_digits-6be0be44fce4e722)
+
+running 4 tests
+test tests::examples ... ok
+test tests::small_values_are_unchanged ... ok
+test tests::every_power_of_ten_boundary ... ok
+test tests::result_never_exceeds_input_and_keeps_five_digits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_five_significant_digits
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-order-band-gates (registry_entries=0) ===
+   Compiling node115-order-band-gates v0.1.0 (/tmp/lab-3201972/src/node115-order-band-gates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_order_band_gates-99bd9b0b4d110b8c)
+
+running 6 tests
+test tests::distance_one_and_above_follow_the_ordered_second_arm ... ok
+test tests::band_edges_are_strict_below_and_inclusive_above ... ok
+test tests::perp_exemption_uses_only_the_low_byte ... ok
+test tests::spot_bounds_and_price_cap_keep_distinct_raw_outcomes ... ok
+test tests::spot_chain_preserves_order_and_short_circuit_results ... ok
+test tests::zero_reference_and_nan_distance_refuse_with_scaled_payload ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_order_band_gates
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-quantity-change (registry_entries=0) ===
+   Compiling node115-quantity-change v0.1.0 (/tmp/lab-3201972/src/node115-quantity-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_quantity_change-ac731873d67395b6)
+
+running 2 tests
+test tests::no_assumed_diagnostic_return_or_atomic_store ... ok
+test tests::sealed_original_stores_and_frontiers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_quantity_change
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-ring-span (registry_entries=0) ===
+   Compiling node115-ring-span v0.1.0 (/tmp/lab-3201972/src/node115-ring-span)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests src/lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_ring_span-ddab42fe28aff10f)
+
+running 3 tests
+test tests::head_reduction_is_only_one_subtraction ... ok
+test tests::matches_instruction_derived_vectors ... ok
+test tests::ring_spans_enumerate_positions_for_valid_geometry ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (/tmp/lab-tgt-3201972/debug/deps/adversarial_115-92fbd544ffbfbe7f)
+
+running 3 tests
+test sentinel_present_vs_absent_zeroes_residual_when_b_is_zero ... ok
+test zero_count_returns_empty_spans_at_base_pointer ... ok
+test wrapping_pointer_stride_arithmetic_near_u64_max ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_ring_span
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-spot-price-band (registry_entries=0) ===
+   Compiling node115-spot-price-band v0.1.0 (/tmp/lab-3201972/src/node115-spot-price-band)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.93s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_spot_price_band-6555af36efea81b5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (/tmp/lab-tgt-3201972/debug/deps/contract-1e565cec553a5dd9)
+
+running 4 tests
+test strict_lower_and_inclusive_upper_edges ... ok
+test actual_perp_exemptions_and_all_byte_mutations ... ok
+test spot_gate_order_and_routing ... ok
+test independent_python_binary64_cases ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests node115_spot_price_band
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-spot-scalar-conversions (registry_entries=0) ===
+   Compiling node115-spot-scalar-conversions v0.1.0 (/tmp/lab-3201972/src/node115-spot-scalar-conversions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.16s
+     Running unittests src/lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_spot_scalar_conversions-89beff64665938b9)
+
+running 1 test
+test indexed::hash::tests::frozen_original_return_words ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/advance_vectors.rs (/tmp/lab-tgt-3201972/debug/deps/advance_vectors-0f423c2b3dca0f0c)
+
+running 2 tests
+test advance_matches_machine_replay ... ok
+test perturbed_rows_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/event_vectors.rs (/tmp/lab-tgt-3201972/debug/deps/event_vectors-78c5e97d55294af8)
+
+running 4 tests
+test batch_clock_matches_machine_replay ... ok
+test converted_route_removes_like_machine_replay ... ok
+test corrupted_expectations_are_rejected ... ok
+test event_quantities_match_machine_replay ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/first_store_vectors.rs (/tmp/lab-tgt-3201972/debug/deps/first_store_vectors-51557c1be1e48292)
+
+running 2 tests
+test spot_removal_matches_machine_replay ... ok
+test corrupted_vectors_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/heap_vectors.rs (/tmp/lab-tgt-3201972/debug/deps/heap_vectors-4090a518d07697b0)
+
+running 2 tests
+test queue_push_matches_machine_replay ... ok
+test corrupted_queues_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/removal_vectors.rs (/tmp/lab-tgt-3201972/debug/deps/removal_vectors-81b6abab943092c1)
+
+running 2 tests
+test corrupted_removals_are_rejected ... ok
+test removal_matches_machine_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/scalars.rs (/tmp/lab-tgt-3201972/debug/deps/scalars-725541ea503ab1f4)
+
+running 3 tests
+test checks_metadata_before_zero_or_overflow_can_hide_an_error ... ok
+test distinguishes_reordered_arithmetic_and_zero_policies ... ok
+test compares_both_conversions_with_arbitrary_precision ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/time_vectors.rs (/tmp/lab-tgt-3201972/debug/deps/time_vectors-d9c8e8f3b7506dc5)
+
+running 2 tests
+test corrupted_times_are_rejected ... ok
+test next_time_and_advance_match_machine_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/view_vectors.rs (/tmp/lab-tgt-3201972/debug/deps/view_vectors-347424f914be5c9d)
+
+running 2 tests
+test stored_durations_round_trip ... ok
+test matches_interpreted_native_views ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_spot_scalar_conversions
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-sub256-borrow (registry_entries=0) ===
+   Compiling node115-sub256-borrow v0.1.0 (/tmp/lab-3201972/src/node115-sub256-borrow)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_sub256_borrow-ea33704a92e3bb1c)
+
+running 3 tests
+test tests::zero_minus_one_wraps_and_reports_borrow ... ok
+test tests::equality_has_zero_result_and_no_borrow ... ok
+test tests::borrow_propagates_through_maximal_right_limbs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors.rs (/tmp/lab-tgt-3201972/debug/deps/vectors-8bec5c25f394d20d)
+
+running 1 test
+test matches_all_289_frozen_packet_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_sub256_borrow
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-u256-decimal-scale (registry_entries=0) ===
+   Compiling node115-u256-decimal-scale v0.1.0 (/tmp/lab-3201972/src/node115-u256-decimal-scale)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running unittests src/lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_u256_decimal_scale-474b203ce65dbddf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (/tmp/lab-tgt-3201972/debug/deps/adversarial-0f6aecb264dbeed2)
+
+running 4 tests
+test exponent_overflow_beyond_10_pow_19_returns_none_without_mutation ... ok
+test negative_exponent_multiplies_on_copy_and_detects_256bit_carry ... ok
+test positive_exponent_divides_in_place_even_when_narrowing_fails ... ok
+test strict_upper_bound_at_0x0ccc_cccc_cccc_cccc ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/decimal.rs (/tmp/lab-tgt-3201972/debug/deps/decimal-0526bb1d0a9b30eb)
+
+running 1 test
+test compares_return_and_input_mutation_with_arbitrary_precision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+   Doc-tests node115_u256_decimal_scale
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-assets (registry_entries=0) ===
+   Compiling node115-open-interest-cap v0.1.0 (/tmp/lab-3201972/src/node115-open-interest-cap)
+   Compiling node115-decimal96-conversion v0.1.0 (/tmp/lab-3201972/src/node115-decimal96-conversion)
+   Compiling node115-signed-scalar v0.1.0 (/tmp/lab-3201972/src/node115-signed-scalar)
+   Compiling node115-f64-decimal v0.1.0 (/tmp/lab-3201972/src/node115-f64-decimal)
+   Compiling node115-f64-powi-leaf v0.1.0 (/tmp/lab-3201972/src/node115-f64-powi-leaf)
+   Compiling node115-quantity-notification v0.1.0 (/tmp/lab-3201972/src/node115-quantity-notification)
+   Compiling node115-spot-price-band v0.1.0 (/tmp/lab-3201972/src/node115-spot-price-band)
+   Compiling node115-quantity-preparation-adapter v0.1.0 (/tmp/lab-3201972/src/node115-quantity-preparation-adapter)
+   Compiling node115-quantity-source v0.1.0 (/tmp/lab-3201972/src/node115-quantity-source)
+   Compiling node115-u256-decimal-scale v0.1.0 (/tmp/lab-3201972/src/node115-u256-decimal-scale)
+   Compiling node115-three-digit-decimal v0.1.0 (/tmp/lab-3201972/src/node115-three-digit-decimal)
+   Compiling node115-spot-scalar-conversions v0.1.0 (/tmp/lab-3201972/src/node115-spot-scalar-conversions)
+   Compiling node115-five-significant-digits v0.1.0 (/tmp/lab-3201972/src/node115-five-significant-digits)
+   Compiling node115-price-list-retain v0.1.0 (/tmp/lab-3201972/src/node115-price-list-retain)
+   Compiling node115-assets v0.1.0 (/tmp/lab-3201972/src/node115-assets)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.84s
+     Running unittests src/lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_assets-c734e23cb3ce3c94)
+
+running 2 tests
+test meta::fixed_tick::tests::reject_corrupted_callee_result ... ok
+test meta::token_hash::tests::frozen_original_return_words ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (/tmp/lab-tgt-3201972/debug/deps/adversarial_115-e93bb75e98fb05bd)
+
+running 6 tests
+test builtin_margin_table_limit_is_strictly_below_50 ... ok
+test decimal96_normalize_zero_coeff_zero_scale_and_flag_masking ... ok
+test pdi_namespace_and_side_signed_price_key ... ok
+test deployer_fee_share_legacy_mainnet_vs_general_transitions ... ok
+test qtys_overflow_sinks_and_clamped_f64_scaling ... ok
+test spot_token_wei_per_sz_and_checked_sz_to_wei_boundaries ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exact_float_text.rs (/tmp/lab-tgt-3201972/debug/deps/exact_float_text-75f0c7fe88051698)
+
+running 2 tests
+test format_with_a_precision_gives_the_115_exact_text ... ok
+test half_away_from_zero_misses_exactly_the_ties_rounded_down ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/indexed_spot.rs (/tmp/lab-tgt-3201972/debug/deps/indexed_spot-85bcdee8ed5bb2b0)
+
+running 2 tests
+test eighth_group_matches_before_empty_exit_and_later_bad_bucket ... ok
+test pair_before_lookup_before_decimal_validation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (/tmp/lab-tgt-3201972/debug/deps/integration-2a9d91b3489d235c)
+
+running 9 tests
+test meta_scaling_lookups_deployer_fee_share_and_clamped_f64_match_node115 ... ok
+test perp_meta_checks_match_node115_0x22e4810 ... ok
+test pdi_encoding_and_range_match_node115_0x22b3160 ... ok
+test saturating_quantities_report_and_clamp_like_node115 ... ok
+test pow10_table_matches_rodata_0x5ed748 ... ok
+test side_polarity_matches_node115_0x5911890 ... ok
+test spot_meta_dual_price_matches_node115_0x22f5de0 ... ok
+test wire_qty_and_reexported_microcrates_interoperate ... ok
+test spot_prices_cover_all_byte_indexed_decimal_divisors ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_categories.rs (/tmp/lab-tgt-3201972/debug/deps/perp_categories-3a4b09986fccd165)
+
+running 4 tests
+test independently_projects_each_unresolved_asset_to_an_empty_name ... ok
+test last_equal_name_survives_the_small_sort_and_unresolved_names_are_empty ... ok
+test resolves_and_sorts_categories_across_dexs ... ok
+test supplies_an_empty_projection_and_bounds_large_sort_ties ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_grid.rs (/tmp/lab-tgt-3201972/debug/deps/perp_grid-8e455ba9d9ac8a8d)
+
+running 1 test
+test wire_conversion_preserves_rejection_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_name_lookup.rs (/tmp/lab-tgt-3201972/debug/deps/perp_name_lookup-65b0376c9f049d90)
+
+running 3 tests
+test resolve_exchange_name_in_its_ordered_namespace ... ok
+test integrated_lookup_matches_the_retained_node115_results ... ok
+test checked_index_follows_the_rows_actually_scanned ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_notional.rs (/tmp/lab-tgt-3201972/debug/deps/perp_notional-1f94b4b4e1505d12)
+
+running 2 tests
+test trigger_alignment_precedes_zero_size_and_bid_raises_only_effective_price ... ok
+test only_first_product_short_circuits_the_lookup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_tier.rs (/tmp/lab-tgt-3201972/debug/deps/perp_tier-bb85f95b6a4d6a21)
+
+running 2 tests
+test truncated_id_column_only_matters_when_tier_is_read ... ok
+test selector_trigger_exposure_and_limit_precedence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/relative.rs (/tmp/lab-tgt-3201972/debug/deps/relative-bac2b31bb3b9692d)
+
+running 5 tests
+test advance_always_adds_one_tick_even_on_exact_multiples ... ok
+test exponent_overflow_keeps_significant_digit_scale ... ok
+test override_uses_base_before_either_token_lookup ... ok
+test nonfinite_floor_and_saturated_tick_product ... ok
+test perp_validation_is_required_even_for_zero ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_assets
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-quantity-preparation-adapter (registry_entries=0) ===
+   Compiling node115-quantity-preparation-adapter v0.1.0 (/tmp/lab-3201972/src/node115-quantity-preparation-adapter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running unittests ../node115-quantity-preparation/lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_quantity_preparation_adapter-34e9c2b734fccabe)
+
+running 8 tests
+test pdi_range::tests::range_boundaries_and_reverse_input ... ok
+test pdi_range::tests::frozen_native_arithmetic_vectors ... ok
+test pdi_range::tests::iterator_yields_all_values_or_one_terminal_error ... ok
+test pdi_range::tests::size_hint_allows_early_termination_on_arithmetic_error ... ok
+test pdi_range::tests::size_hint_bounds_small_iterators ... ok
+test pdi_range::tests::checked_multiply_and_add_errors_are_distinct ... ok
+test tests::own_api_refuses_words_outside_the_qualified_native_cut ... ok
+test tests::frozen_target_grounded_values_and_prepared_words ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/adversarial_115.rs (/tmp/lab-tgt-3201972/debug/deps/adversarial_115-c9bd0b2516223af3)
+
+running 4 tests
+test pdi_range_allocation_bound_and_inverted_empty ... ok
+test pdi_range_overflow_and_fused_iterator_termination ... ok
+test prepare_quantity_rejects_sign_bit_set_domain ... ok
+test prepare_quantity_zero_and_trailing_zero_strip_cap ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_quantity_preparation_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-quantity-notification (registry_entries=0) ===
+   Compiling node115-quantity-notification v0.1.0 (/tmp/lab-3201972/src/node115-quantity-notification)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.87s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_quantity_notification-2305c12400ec4b12)
+
+running 11 tests
+test prior::tests::no_assumed_diagnostic_return_or_atomic_store ... ok
+test tests::decode_offsets_and_invalid_divisor ... ok
+test tests::aggregate_uses_stored_old_quantity_and_preserves_neighbors ... ok
+test tests::diagnostic_stops_preserve_native_write_order ... ok
+test tests::exact_identity_and_unchanged_row_are_noops ... ok
+test tests::full_width_product_and_zero_budget_fallback ... ok
+test prior::tests::sealed_original_stores_and_frontiers ... ok
+test tests::real_prior_prefix_and_pointer_binding ... ok
+test tests::returning_size_diagnostic_uses_the_nonpositive_base ... ok
+test tests::side_selection_and_clipped_candidate ... ok
+test tests::widened_formula_oracle ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_quantity_notification
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-quantity-source (registry_entries=0) ===
+   Compiling node115-quantity-source v0.1.0 (/tmp/lab-3201972/src/node115-quantity-source)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.83s
+     Running unittests lib.rs (/tmp/lab-tgt-3201972/debug/deps/node115_quantity_source-75cdd7870daa9f34)
+
+running 9 tests
+test position_modes::tests::frozen_mode_dispatch ... ok
+test position_modes::tests::signed_magnitude_and_floor_division ... ok
+test position_modes::tests::active_offset_saturates_and_clamps_positive_part ... ok
+test tests::actual_rows_to_difference_and_reserve ... ok
+test tests::exact_address_and_special_dependency ... ok
+test tests::signed_min_and_failure_order ... ok
+test tests::skip_precedes_lookup_and_divisor ... ok
+test tests::unused_magnitude_fold_still_stops ... ok
+test tests::row_decode_and_independent_widened_oracle ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/capacity_vectors_115.rs (/tmp/lab-tgt-3201972/debug/deps/capacity_vectors_115-c6da170da5408936)
+
+running 1 test
+test quantity_matches_node115_0x446bdd0_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests node115_quantity_source
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+SUMMARY: 21/21 assets crates PASS offline --locked under empty CARGO_HOME, total_tests_passed=165, registry_entries=0

@@ -1,0 +1,131 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, explicit codegen-units=16, tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "liner_abbreviate",
+   "start": 82608112,
+   "end": 82608487,
+   "target_body_sha256": "8a6fe8f7736c3f04b5c0248f092bde36203b59eaf69339f324760229e282cf5a",
+   "source_symbol": "_ZN12liner_abbrev10abbreviate17hbf11cbf37b1854a5E",
+   "source_va": 183728,
+   "source_offset": 0,
+   "source_length": 375,
+   "source_body_sha256": "63349b6b540d0ebfb6bc9956c3307519dd59c6a074dd9e5f86e94eaad33420ce",
+   "relocations": [
+    {
+     "offset": 218,
+     "width": 4,
+     "type": 2,
+     "addend": 948
+    },
+    {
+     "offset": 253,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 280,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 294,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "width": 4,
+     "type": 2,
+     "addend": 924
+    },
+    {
+     "offset": 339,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 363,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 371,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_kinds": [
+    "9",
+    "PC32",
+    "PLT32"
+   ],
+   "comparison": {
+    "bytes": 375,
+    "raw_equal_bytes": 339,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 339,
+    "equal_non_relocation_bytes": 337,
+    "raw_equal": false,
+    "relocation_qualified": false,
+    "raw_difference_offsets": [
+     185,
+     187,
+     218,
+     219,
+     220,
+     221,
+     253,
+     254,
+     255,
+     280,
+     281,
+     282,
+     283,
+     294,
+     295,
+     296,
+     297,
+     313,
+     314,
+     315,
+     316,
+     328,
+     329,
+     330,
+     331,
+     339,
+     340,
+     341,
+     342,
+     363,
+     364,
+     365,
+     366,
+     372,
+     373,
+     374
+    ],
+    "non_relocation_difference_offsets": [
+     185,
+     187
+    ]
+   }
+  }
+ ]
+}

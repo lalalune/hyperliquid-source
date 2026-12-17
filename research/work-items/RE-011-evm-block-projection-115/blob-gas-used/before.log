@@ -1,0 +1,20 @@
+running 1 test
+test block_blob_gas_used ... FAILED
+
+failures:
+
+---- block_blob_gas_used stdout ----
+
+thread 'block_blob_gas_used' (222441) panicked at tests/handlers_and_routing.rs:518:17:
+assertion `left == right` failed: eth_getBlockByNumber full=false used=Some(0)
+  left: None
+ right: Some(Str("0x0"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    block_blob_gas_used
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`

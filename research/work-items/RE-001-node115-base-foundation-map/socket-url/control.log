@@ -1,0 +1,29 @@
+running 2 tests
+test explicit_ipv4_port_is_never_defaulted_or_elided ... FAILED
+test ipv6_scope_is_literal_and_only_present_when_nonzero ... FAILED
+
+failures:
+
+---- explicit_ipv4_port_is_never_defaulted_or_elided stdout ----
+
+thread 'explicit_ipv4_port_is_never_defaulted_or_elided' (335144) panicked at tests/api_url_socket.rs:11:9:
+assertion `left == right` failed
+  left: "://192.0.2.7:0/"
+ right: "://192.0.2.7:3001/"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ipv6_scope_is_literal_and_only_present_when_nonzero stdout ----
+
+thread 'ipv6_scope_is_literal_and_only_present_when_nonzero' (335145) panicked at tests/api_url_socket.rs:23:5:
+assertion `left == right` failed
+  left: "://[fe80::1%7]:443/"
+ right: "://[fe80::1%257]:443/"
+
+
+failures:
+    explicit_ipv4_port_is_never_defaulted_or_elided
+    ipv6_scope_is_literal_and_only_present_when_nonzero
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test api_url_socket`

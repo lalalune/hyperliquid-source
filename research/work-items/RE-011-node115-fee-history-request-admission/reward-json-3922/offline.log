@@ -1,0 +1,40 @@
+Linux x86_64
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a3430eee736239998307835ce6a064049e66dd95c043b2d4eb0aaf67d417ec80  src/evm-rpc/Cargo.lock
+81b61b497ab970a3afa8e3096ee4ad55c62971d7a46552015b0d394f7c7e9b4a  src/evm-rpc/tests/fee_history_handler.rs
+ee19382f7aee7601975294e566550e9b2dd9ad76e3a0ba63ed7957ce7b23c80c  src/evm-rpc/src/fee_history_result.rs
+7d470f65220f2f2a916b1f98cc6d65343c1c4caab28eecc9121286103480380a  src/evm-rpc/src/handlers.rs
+rows=0 [5,"0x1",[]] {"jsonrpc":"2.0","id":7,"result":{"gasUsedRatio":[],"oldestBlock":"0x0","reward":[]}}
+expected invalid block range, error returned = false
+rows=1 [5,"0x1",[]] {"jsonrpc":"2.0","id":7,"result":{"baseFeePerGas":["0xa","0x9"],"gasUsedRatio":[0.0],"baseFeePerBlobGas":["0x0","0x0"],"blobGasUsedRatio":[0.0],"oldestBlock":"0x0","reward":[[]]}}
+expected invalid block range, error returned = false
+rows=2 [5,"0x1"] {"jsonrpc":"2.0","id":7,"result":{"baseFeePerGas":["0xa","0xa","0x9"],"gasUsedRatio":[0.0,0.0],"baseFeePerBlobGas":["0x0","0x0","0x0"],"blobGasUsedRatio":[0.0,0.0],"oldestBlock":"0x0"}}
+rows=2 [5,"0x1",null] {"jsonrpc":"2.0","id":7,"result":{"baseFeePerGas":["0xa","0xa","0x9"],"gasUsedRatio":[0.0,0.0],"baseFeePerBlobGas":["0x0","0x0","0x0"],"blobGasUsedRatio":[0.0,0.0],"oldestBlock":"0x0"}}
+rows=2 [5,"0x1",[]] {"jsonrpc":"2.0","id":7,"result":{"baseFeePerGas":["0xa","0xa","0x9"],"gasUsedRatio":[0.0,0.0],"baseFeePerBlobGas":["0x0","0x0","0x0"],"blobGasUsedRatio":[0.0,0.0],"oldestBlock":"0x0","reward":[[],[]]}}
+rows=2 [5,"0x1",[50]] {"jsonrpc":"2.0","id":7,"result":{"baseFeePerGas":["0xa","0xa","0x9"],"gasUsedRatio":[0.0,0.0],"baseFeePerBlobGas":["0x0","0x0","0x0"],"blobGasUsedRatio":[0.0,0.0],"oldestBlock":"0x0","reward":[["0x0"],["0x0"]]}}
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+112 selected native instructions matched in 12 indexed ranges
+both native semantic error tags reach code -32602 and their distinct wire messages
+.................................
+----------------------------------------------------------------------
+Ran 33 tests in 1.650s
+
+OK

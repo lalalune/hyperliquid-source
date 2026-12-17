@@ -1,0 +1,35 @@
+DIFF rust-controls.log
+baseline	pass	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+compares_key_tail	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+reversed_octets	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+all_instead_of_any	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+first_entry_only	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+loopback_peer_trusted	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+unspecified_value_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+localhost_exempt_in_predicate	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+unspecified_peer_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+exactly_one_match	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+loopback_peer_never_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+localhost_never_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+unspecified_value_never_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+private_peer_never_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+documentation_peer_only_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+link_local_peer_never_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+broadcast_peer_never_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+multicast_peer_never_matches	killed	tcp::admission::node_ip_vectors::lookups_match_the_emulated_closure
+link_local_peer_trusted	SURVIVED	-
+broadcast_peer_trusted	SURVIVED	-
+multicast_peer_trusted	SURVIVED	-
+private_192_168_peer_trusted	SURVIVED	-
+public_peer_trusted	SURVIVED	-
+link_local_value_matches	SURVIVED	-
+broadcast_value_matches	SURVIVED	-
+multicast_value_matches	SURVIVED	-
+loopback_value_matches	SURVIVED	-
+private_192_168_value_matches	SURVIVED	-
+public_value_matches	SURVIVED	-
+private_172_16_peer_never_matches	SURVIVED	-
+private_172_16_peer_trusted	SURVIVED	-
+private_172_16_value_matches	SURVIVED	-
+FAIL
+EXIT=1

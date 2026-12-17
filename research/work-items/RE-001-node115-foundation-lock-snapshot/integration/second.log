@@ -1,0 +1,90 @@
+Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+snapshot
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+35 additional scopes among 140, 16 matching support bodies.
+{'bytes': 83816, 'raw_equal_bytes': 73325, 'relocation_bytes': 11193, 'non_relocation_bytes': 72623, 'equal_non_relocation_bytes': 72623, 'windows': 35, 'raw_equal_windows': 0, 'relocation_qualified_windows': 35}
+34 distinct payload destinations.
+Collector 509/525 bytes, separate 525-byte acquisition rebuild matches.
+Rejected 70 capacity bound mutations.
+Rejected 35 opcode changes and detected 2634 redirects, including 35 broken payload pairs.
+44 direct calls in 28 FDEs clear the worker exemption.
+ThinLTO promotion ID 4423832415270997073 -> 10240752626049094626
+Report bytes equal before checking private symbol IDs False
+Original and replay SHA-256 85b291b91962a1de79a44ee562ea091952490bb7f0046839954378ecb48b3a62 9f5bb146577352a327128e33d2118b83078ffd2421a1cb1df531dd490a289d64
+Compared 35 raw 73325 bytes 83816
+Rejected four mutations
+results
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+6 additional scopes among 140, 16 matching support bodies.
+{'bytes': 14312, 'raw_equal_bytes': 12523, 'relocation_bytes': 1908, 'non_relocation_bytes': 12404, 'equal_non_relocation_bytes': 12404, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+4 distinct payload destinations.
+Collector 509/525 bytes, separate 525-byte acquisition rebuild matches.
+Rejected 12 capacity bound mutations.
+Rejected 6 opcode changes and detected 450 redirects, including 6 broken payload pairs.
+7 direct calls in 5 FDEs clear the worker exemption.
+ThinLTO promotion ID 6556399497564596041 -> 12661080617163698615
+Report bytes equal before checking private symbol IDs False
+Original and replay SHA-256 6d46a031337b6345cd9aab67327bd1274af41c42fa7ba8c6c30c3005d6f4274d 7776f1f6e9e08ed064ed873307d514d3e4fb4be72c1829f80caedfc297a927ab
+Compared 6 raw 12523 bytes 14312
+Rejected four mutations
+owned
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+vector matched 15 of 41 remaining scopes, 16 matching support bodies.
+slice matched 1 of 41 remaining scopes, 16 matching support bodies.
+{'bytes': 39686, 'raw_equal_bytes': 34556, 'relocation_bytes': 5296, 'non_relocation_bytes': 34390, 'equal_non_relocation_bytes': 34390, 'windows': 16, 'raw_equal_windows': 0, 'relocation_qualified_windows': 16}
+Each collector 509/525 bytes, separate acquisition rebuilds checked.
+Rechecked 12 prior negatives and rejected 16 flag and 16 cleanup changes.
+Rejected 16 opcode changes and detected 1228 redirects, including 16 broken payload pairs.
+16 direct calls in 16 FDEs clear the worker exemption.
+ThinLTO promotion ID 5273373553292538022 -> 17303841281054613666
+ThinLTO promotion ID 5701901611198379323 -> 252547170126490687
+Report bytes equal before checking private symbol IDs False
+Original and replay SHA-256 a3d0aa71976d4f39c472265b5cb8c2e8d37d358b98fe84f5ca04f00907c1df83 9944333d7d3b76f7a894c243016f99edbb8e39462b4bdcab258a9ff73b600b4f
+Compared 16 raw 34556 bytes 39686
+Rejected four mutations
+shared
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+Six shared scopes {'bytes': 14626, 'raw_equal_bytes': 12753, 'relocation_bytes': 1968, 'non_relocation_bytes': 12658, 'equal_non_relocation_bytes': 12658, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Rejected 6 opcode changes and detected 456 redirects, including 6 broken payload pairs.
+Eight caller sites, including both paths through execution_state.rs:153:30.
+Rejected six mutations to the atomic release.
+Rechecked two 221-byte callers outside the lock subtotal.
+Additional dependency bodies {'bytes': 1126, 'raw_equal_bytes': 976, 'relocation_bytes': 172, 'non_relocation_bytes': 954, 'equal_non_relocation_bytes': 954, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8}
+Rejected support and caller opcode changes and detected all operand redirects.
+Five repeated dependencies. Large Arc cleanup still differs at 553 vs 473 bytes.
+ThinLTO promotion ID 14338099689814707787 -> 12400793784228855823
+ThinLTO promotion ID 4879870037385493369 -> 6935423392487548346
+ThinLTO promotion ID 290923429335141170 -> 9874770748561272427
+Report bytes equal before checking private symbol IDs False
+Original and replay SHA-256 881f39853fb7d6b6508aae6ff67b3a9917f9e6c5865485ea4716baf76198aefb cdecddff6d047f72c5e353fd577d025d79b4ac8fdccc955279cc659eea7cf294
+Compared 14 raw 13729 bytes 15752
+Rejected four mutations
+info
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+Rejected 2 opcode changes and detected 159 redirects, including 2 broken payload pairs.
+Rejected changed sentinel adjustment, pointer offset and both stride changes.
+{'bytes': 4987, 'raw_equal_bytes': 4320, 'relocation_bytes': 684, 'non_relocation_bytes': 4303, 'equal_non_relocation_bytes': 4303, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Vector row cleanup 132 versus 308 target bytes.
+16 matching support bodies. Separate collector rebuild verified.
+ThinLTO promotion ID 3024119548817205332 -> 10620443871688400993
+Report bytes equal before checking private symbol IDs False
+Original and replay SHA-256 bc306c1ad38c7dd26487cb27f285dfcb199cd6f976a93d719d78451ba876b75e c2f98bfed113c1a2b6b9573670dd4161554757f24b126b2b5452ae5d4670057d
+Compared 2 raw 4320 bytes 4987
+Rejected four mutations
+Thu Dec 17 03:43:38 AM UTC 2026
+exit 0

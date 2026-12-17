@@ -9,3 +9,24 @@ publish = false
 [dependencies]
 node115-chain-name-codec = { path = "../node115-chain-name-codec" }
 node115-spot-mark-codec = { path = "../node115-spot-mark-codec" }
+serde = { version = "1.0.229", features = ["derive"], optional = true }
+serde_json = { version = "1.0.152", features = ["raw_value", "unbounded_depth"], optional = true }
+strum = { path = "vendor/strum-0.26.2", optional = true }
+
+[features]
+# The JSON and strum instances compiled into node #115. Optional so that crates which only need
+# the constants do not have to lock serde_json.
+node-json = ["dep:serde", "dep:serde_json", "dep:strum"]
+
+[patch.crates-io]
+itoa = { path = "../node-runtime/vendor/itoa-1.0.19" }
+memchr = { path = "vendor/memchr-2.8.2" }
+proc-macro2 = { path = "../node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../node-runtime/vendor/quote-1.0.47" }
+serde = { path = "../node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../node-runtime/vendor/serde_derive-1.0.229" }
+serde_json = { path = "vendor/serde_json-1.0.152" }
+syn = { path = "../node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
+zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }

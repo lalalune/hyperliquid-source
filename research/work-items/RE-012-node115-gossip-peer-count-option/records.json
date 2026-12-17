@@ -1,0 +1,447 @@
+{
+ "admission": {
+  "absent_store": "0x5a62c23 mov qword ptr [rsp + 0x70], 8",
+  "clip": [
+   "0x5a62b79 mov rax, qword ptr [r14 + 8]",
+   "0x5a62b7d cmp rax, 9",
+   "0x5a62b81 mov ecx, 8",
+   "0x5a62b86 cmovae rcx, rax",
+   "0x5a62b8a cmp rcx, 0x64",
+   "0x5a62b8e mov edx, 0x64",
+   "0x5a62b93 cmovb rdx, rcx",
+   "0x5a62b97 mov qword ptr [rsp + 0x70], rdx",
+   "0x5a62b9c cmp rdx, rax",
+   "0x5a62b9f je 0x5a62c16"
+  ],
+  "fde": [
+   "0x5a628d0",
+   "0x5a630f2"
+  ],
+  "tag_test": [
+   "0x5a62b6f cmp byte ptr [r14], 0",
+   "0x5a62b73 je 0x5a62c23"
+  ],
+  "vectors": [
+   {
+    "branch": "absent (store of 8)",
+    "payload": "0",
+    "stopped_before": "0x5a62c2c",
+    "tag": 0,
+    "threshold": 8
+   },
+   {
+    "branch": "absent (store of 8)",
+    "payload": "500",
+    "stopped_before": "0x5a62c2c",
+    "tag": 0,
+    "threshold": 8
+   },
+   {
+    "branch": "absent (store of 8)",
+    "payload": "18446744073709551615",
+    "stopped_before": "0x5a62c2c",
+    "tag": 0,
+    "threshold": 8
+   },
+   {
+    "branch": "clipped (unequal)",
+    "payload": "0",
+    "stopped_before": "0x5a62ba1",
+    "tag": 1,
+    "threshold": 8
+   },
+   {
+    "branch": "clipped (unequal)",
+    "payload": "1",
+    "stopped_before": "0x5a62ba1",
+    "tag": 1,
+    "threshold": 8
+   },
+   {
+    "branch": "clipped (unequal)",
+    "payload": "7",
+    "stopped_before": "0x5a62ba1",
+    "tag": 1,
+    "threshold": 8
+   },
+   {
+    "branch": "unchanged (equal)",
+    "payload": "8",
+    "stopped_before": "0x5a62c16",
+    "tag": 1,
+    "threshold": 8
+   },
+   {
+    "branch": "unchanged (equal)",
+    "payload": "9",
+    "stopped_before": "0x5a62c16",
+    "tag": 1,
+    "threshold": 9
+   },
+   {
+    "branch": "unchanged (equal)",
+    "payload": "10",
+    "stopped_before": "0x5a62c16",
+    "tag": 1,
+    "threshold": 10
+   },
+   {
+    "branch": "unchanged (equal)",
+    "payload": "99",
+    "stopped_before": "0x5a62c16",
+    "tag": 1,
+    "threshold": 99
+   },
+   {
+    "branch": "unchanged (equal)",
+    "payload": "100",
+    "stopped_before": "0x5a62c16",
+    "tag": 1,
+    "threshold": 100
+   },
+   {
+    "branch": "clipped (unequal)",
+    "payload": "101",
+    "stopped_before": "0x5a62ba1",
+    "tag": 1,
+    "threshold": 100
+   },
+   {
+    "branch": "clipped (unequal)",
+    "payload": "9223372036854775808",
+    "stopped_before": "0x5a62ba1",
+    "tag": 1,
+    "threshold": 100
+   },
+   {
+    "branch": "clipped (unequal)",
+    "payload": "18446744073709551615",
+    "stopped_before": "0x5a62ba1",
+    "tag": 1,
+    "threshold": 100
+   }
+  ]
+ },
+ "census": {
+  "mov_r32_8_at_instruction_boundaries": 30427,
+  "window": "six instructions before to eight after the mov, in the containing FDE",
+  "with_0x64_operand_within_window": [
+   "0x294801b",
+   "0x2948189",
+   "0x525650b",
+   "0x5256679",
+   "0x5256bfb",
+   "0x5256d69",
+   "0x5a62b81"
+  ],
+  "with_both_cmov_directions_too": [
+   "0x5a62b81"
+  ]
+ },
+ "corruption_controls": [
+  {
+   "mutation": "explicit arm keeps a nonzero count tag",
+   "patch": "b101",
+   "rejected": "explicit, three roots: n_gossip_peers tag 0xa5a5a5a5a5a5a501",
+   "va": "0x5645403"
+  },
+  {
+   "mutation": "built-in arm stores count tag 1",
+   "patch": "01",
+   "rejected": "built-in Sandbox: n_gossip_peers tag 0x1",
+   "va": "0x5645b7d"
+  },
+  {
+   "mutation": "shared init sets split_client_blocks",
+   "patch": "01",
+   "rejected": "explicit, three roots: try_new_peers 1 split_client_blocks 1",
+   "va": "0x564542c"
+  },
+  {
+   "mutation": "chain stored from the wrong register byte",
+   "patch": "00",
+   "rejected": "explicit, three roots: chain byte 165",
+   "va": "0x5645432"
+  },
+  {
+   "mutation": "absent count stores 7",
+   "patch": "07",
+   "rejected": "admission (0, 0x0): threshold 7, expected 8",
+   "va": "0x5a62c28"
+  },
+  {
+   "mutation": "lower clip 9",
+   "patch": "09",
+   "rejected": "admission (1, 0x0): threshold 9, expected 8",
+   "va": "0x5a62b82"
+  },
+  {
+   "mutation": "upper clip 99",
+   "patch": "63",
+   "rejected": "admission (1, 0x64): threshold 99, expected 100",
+   "va": "0x5a62b8f"
+  },
+  {
+   "mutation": "cmovae becomes cmova",
+   "patch": "47",
+   "rejected": "admission (1, 0x9): threshold 8, expected 9",
+   "va": "0x5a62b88"
+  },
+  {
+   "mutation": "tag test compares with 1",
+   "patch": "01",
+   "rejected": "admission (0, 0x0): stopped before 0x5a62ba1, expected 0x5a62c2c",
+   "va": "0x5a62b72"
+  },
+  {
+   "mutation": "reload copies from rsp+0xb8",
+   "patch": "b8",
+   "rejected": "reload move ['0x57d3140 mov rax, qword ptr [rsp + 0xb8]', '0x57d3148 mov qword ptr [rbx + 0x40], rax', '0x57d314c movups xmm0, xmmword ptr [rsp + 0x80]', '0x57d3154 movups xmm1, xmmword ptr [rsp + 0x90]', '0x57d315c movups xmm2, xmmword ptr [rsp + 0xa0]', '0x57d3164 movups xmm3, xmmword ptr [rsp + 0xb0]', '0x57d316c movups xmmword ptr [rbx + 0x30], xmm3', '0x57d3170 movups xmmword ptr [rbx + 0x20], xmm2', '0x57d3174 movups xmmword ptr [rbx + 0x10], xmm1', '0x57d3178 movups xmmword ptr [rbx], xmm0']",
+   "va": "0x57d3144"
+  }
+ ],
+ "engine": {
+  "path": "research/work-items/RE-012-node115-startup-join-input-sources/verify.py",
+  "sha256": "12fb39c4d0aeec7f4e9de28d6f9cb6e1f3f48ebf9867a8ca949675e118cadf07"
+ },
+ "field_offsets": {
+  "offsets": {
+   "chain": "0x42",
+   "n_gossip_peers": "0x0",
+   "reserved_peer_ips": "0x28",
+   "root_node_ips": "0x10",
+   "split_client_blocks": "0x41",
+   "try_new_peers": "0x40"
+  },
+  "sha256": "aafb659ec0f79b8938da7384e3a136a19ce70b4ebd92d6fa56024281b77f6110",
+  "source": "research/work-items/RE-012-node115-gossip-config-field-types/records.json"
+ },
+ "reload_move": {
+  "instructions": [
+   "0x57d3140 mov rax, qword ptr [rsp + 0xc0]",
+   "0x57d3148 mov qword ptr [rbx + 0x40], rax",
+   "0x57d314c movups xmm0, xmmword ptr [rsp + 0x80]",
+   "0x57d3154 movups xmm1, xmmword ptr [rsp + 0x90]",
+   "0x57d315c movups xmm2, xmmword ptr [rsp + 0xa0]",
+   "0x57d3164 movups xmm3, xmmword ptr [rsp + 0xb0]",
+   "0x57d316c movups xmmword ptr [rbx + 0x30], xmm3",
+   "0x57d3170 movups xmmword ptr [rbx + 0x20], xmm2",
+   "0x57d3174 movups xmmword ptr [rbx + 0x10], xmm1",
+   "0x57d3178 movups xmmword ptr [rbx], xmm0"
+  ],
+  "meaning": "decoded bytes rsp+0x80..+0xc8 -> tracker config +0x0..+0x48, n_gossip_peers Option (+0x0..+0x10) included"
+ },
+ "startup_routes": {
+  "allocation_failure_exit": [
+   "0x5645d0e mov edi, 1",
+   "0x5645d13 mov rsi, r12",
+   "0x5645d16 call qword ptr [rip + 0xe99774]",
+   "0x5645d1c lea rax, [rip + 0xeaa46d]"
+  ],
+  "builtin_join": [
+   "0x5645b6d lea rsi, [rsp + 0x148]",
+   "0x5645b75 mov qword ptr [rsp + 0x128], 0",
+   "0x5645b81 mov qword ptr [rsp + 0x138], rcx",
+   "0x5645b89 mov qword ptr [rsp + 0x140], rax",
+   "0x5645b91 mov r14b, 1",
+   "0x5645b94 jmp 0x5645408"
+  ],
+  "chain_register": [
+   {
+    "defs": [
+     "0x5644fe1 mov ebp, esi"
+    ],
+    "meaning": "the byte stored at config +0x42",
+    "reg": "rbp",
+    "role": "stored value",
+    "use": "0x564542d",
+    "use_insn": "0x564542d mov byte ptr [rsp + 0x16a], bpl"
+   },
+   {
+    "defs": [],
+    "meaning": "esi arrives from the caller (second argument: the chain byte)",
+    "reg": "rsi",
+    "roots": [
+     "0x5644fd0"
+    ],
+    "use": "0x5644fe1"
+   }
+  ],
+  "chain_table": {
+   "arms_by_chain_byte": {
+    "0 Local": "0x56454a8",
+    "1 Sandbox": "0x5645b1a",
+    "2 Testnet": "0x5645b41",
+    "3 Mainnet": "0x56454a8"
+   },
+   "base": "0x9287b4",
+   "jump": "0x56454a6"
+  },
+  "explicit_arm": [
+   "0x56453e4 lea rsi, [rsp + 0x128]",
+   "0x56453ec mov rax, qword ptr [rdx + 0x10]",
+   "0x56453f0 mov qword ptr [rsp + 0x148], rax",
+   "0x56453f8 movups xmm0, xmmword ptr [rdx]",
+   "0x56453fb movups xmmword ptr [rsp + 0x138], xmm0",
+   "0x5645403 xor ecx, ecx",
+   "0x5645405 xor r14d, r14d"
+  ],
+  "fde": [
+   "0x5644fd0",
+   "0x5645ffb"
+  ],
+  "predecessors": {
+   "0x56453e4": [
+    "0x5644ffc"
+   ],
+   "0x5645408": [
+    "0x5645405",
+    "0x5645b94"
+   ],
+   "0x5645b1a": [
+    "0x56454a6"
+   ],
+   "0x5645b41": [
+    "0x56454a6"
+   ],
+   "0x5645b6d": [
+    "0x5645b3f",
+    "0x5645b68"
+   ]
+  },
+  "sandbox_arm": [
+   "0x5645b1a mov r12d, 4",
+   "0x5645b20 mov edi, 4",
+   "0x5645b25 call qword ptr [rip + 0xe99955]",
+   "0x5645b2b test rax, rax",
+   "0x5645b2e je 0x5645d0e",
+   "0x5645b34 mov dword ptr [rax], 0x7eeb5f36",
+   "0x5645b3a mov ecx, 1",
+   "0x5645b3f jmp 0x5645b6d"
+  ],
+  "shared_init": [
+   "0x5645408 mov qword ptr [rsi], rcx",
+   "0x564540b mov qword ptr [rsp + 0x150], 0",
+   "0x5645417 mov qword ptr [rsp + 0x160], 0",
+   "0x5645423 mov word ptr [rsp + 0x168], 1",
+   "0x564542d mov byte ptr [rsp + 0x16a], bpl",
+   "0x5645435 mov qword ptr [rsp + 0x120], 1",
+   "0x5645441 lea r12, [rsp + 0x128]",
+   "0x5645449 cmp byte ptr [rsp + 0x120], 0"
+  ],
+  "testnet_arm": [
+   "0x5645b41 mov r12d, 8",
+   "0x5645b47 mov edi, 8",
+   "0x5645b4c call qword ptr [rip + 0xe9992e]",
+   "0x5645b52 test rax, rax",
+   "0x5645b55 je 0x5645d0e",
+   "0x5645b5b movabs rcx, 0xa5a0f936ca85e70d",
+   "0x5645b65 mov qword ptr [rax], rcx",
+   "0x5645b68 mov ecx, 2"
+  ]
+ },
+ "startup_values": [
+  {
+   "chain": 3,
+   "chain_byte": 3,
+   "frame_rsp_0x120_0x170": "01000000000000000000000000000000a5a5a5a5a5a5a5a50300000000000000000200000600000003000000000000000000000000000000a5a5a5a5a5a5a5a50000000000000000010003a5a5a5a5a5",
+   "n_gossip_peers_payload_unwritten": true,
+   "n_gossip_peers_tag": 0,
+   "rdx_cap_word": "0x3",
+   "reserved_peer_ips": {
+    "height_unwritten": true,
+    "len": 0,
+    "root": 0
+   },
+   "root_node_ips": {
+    "cap": 3,
+    "ips": [
+     "1.2.3.4",
+     "5.6.7.8",
+     "9.10.11.12"
+    ],
+    "len": 3
+   },
+   "route": "explicit, three roots",
+   "split_client_blocks": 0,
+   "try_new_peers": 1,
+   "variant_tag": 1
+  },
+  {
+   "chain": 2,
+   "chain_byte": 2,
+   "frame_rsp_0x120_0x170": "01000000000000000000000000000000a5a5a5a5a5a5a5a50000000000000000010000000000000000000000000000000000000000000000a5a5a5a5a5a5a5a50000000000000000010002a5a5a5a5a5",
+   "n_gossip_peers_payload_unwritten": true,
+   "n_gossip_peers_tag": 0,
+   "rdx_cap_word": "0x0",
+   "reserved_peer_ips": {
+    "height_unwritten": true,
+    "len": 0,
+    "root": 0
+   },
+   "root_node_ips": {
+    "cap": 0,
+    "ips": [],
+    "len": 0
+   },
+   "route": "explicit, empty vector",
+   "split_client_blocks": 0,
+   "try_new_peers": 1,
+   "variant_tag": 1
+  },
+  {
+   "chain": 1,
+   "chain_byte": 1,
+   "frame_rsp_0x120_0x170": "01000000000000000000000000000000a5a5a5a5a5a5a5a50100000000000000201000000600000001000000000000000000000000000000a5a5a5a5a5a5a5a50000000000000000010001a5a5a5a5a5",
+   "n_gossip_peers_payload_unwritten": true,
+   "n_gossip_peers_tag": 0,
+   "rdx_cap_word": "0x8000000000000000",
+   "reserved_peer_ips": {
+    "height_unwritten": true,
+    "len": 0,
+    "root": 0
+   },
+   "root_node_ips": {
+    "cap": 1,
+    "ips": [
+     "54.95.235.126"
+    ],
+    "len": 1
+   },
+   "route": "built-in Sandbox",
+   "split_client_blocks": 0,
+   "try_new_peers": 1,
+   "variant_tag": 1
+  },
+  {
+   "chain": 2,
+   "chain_byte": 2,
+   "frame_rsp_0x120_0x170": "01000000000000000000000000000000a5a5a5a5a5a5a5a50200000000000000201000000600000002000000000000000000000000000000a5a5a5a5a5a5a5a50000000000000000010002a5a5a5a5a5",
+   "n_gossip_peers_payload_unwritten": true,
+   "n_gossip_peers_tag": 0,
+   "rdx_cap_word": "0x8000000000000000",
+   "reserved_peer_ips": {
+    "height_unwritten": true,
+    "len": 0,
+    "root": 0
+   },
+   "root_node_ips": {
+    "cap": 2,
+    "ips": [
+     "13.231.133.202",
+     "54.249.160.165"
+    ],
+    "len": 2
+   },
+   "route": "built-in Testnet",
+   "split_client_blocks": 0,
+   "try_new_peers": 1,
+   "variant_tag": 1
+  }
+ ],
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ }
+}

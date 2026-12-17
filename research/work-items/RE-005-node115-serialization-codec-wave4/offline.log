@@ -1,0 +1,14 @@
+OK 0x26e5710..0x26e58d8 440/440 non-relocation B, 442/456 raw, 4 relocations
+OK 0x4fb5ce0..0x4fb5fa2 654/654 non-relocation B, 663/706 raw, 13 relocations
+OK 0x5822c50..0x5822f69 745/745 non-relocation B, 755/793 raw, 12 relocations
+CHECK OK: 3 windows, 1955 B relocation-qualified
+REBUILT peer_entry_cgu1_decode 0x26e5710 456 B (first-party): +22->0x2cd79c0(node115-fp-w6-serialization-2cd79c0), +304->0x2cd7bb0(node115-fp-w6-serialization-2cd7bb0)
+REBUILT enum_two_arcs_vec 0x4fb5ce0 706 B (first-party): +54->0x5821f30(node115-fp-serialization-signing-5821f30), +147->0x59681d0(node115-fp-consensus-signing-59681d0), +179->0x5967060(node115-fp-w8-consensus-5967060), +213->0x4e055d0(node115-fp-w8-consensus-4e055d0), +284->0x5b56e10(node115-re005-block-record-5b56e10), +339->0x5821f30(node115-fp-serialization-signing-5821f30), +375->0x5822910(node115-fp-w6-serialization-5822910), +613->0x5963a10(node115-coll-w12-5963a10), +656->0x5963a10(node115-coll-w12-5963a10), +693->0x5963a10(node115-coll-w12-5963a10)
+REBUILT mainbox_encode_to_vec 0x5822c50 793 B (first-party): +136->0x5967f70(node115-fp-w8-consensus-5967f70), +176->0x5967290(node115-fp-w8-consensus-5967290), +224->0x4e05490(node115-fp-w8-consensus-4e05490), +504->0x59681d0(node115-fp-consensus-signing-59681d0), +536->0x5967060(node115-fp-w8-consensus-5967060), +570->0x4e055d0(node115-fp-w8-consensus-4e055d0), +789->0x63f0a50(None)
+REBUILD OK: 3 windows, 1955 B relocation-qualified
+NEGATIVE neg_peer_entry vs 0x26e5710: 457 B (target 456 B), 356 bytes differ in common prefix
+NEGATIVE neg_enum_two_arcs vs 0x4fb5ce0: 563 B (target 706 B), 478 bytes differ in common prefix
+NEGATIVE neg_mainbox_etv vs 0x5822c50: 794 B (target 793 B), 588 bytes differ in common prefix
+NEGATIVE enum_two_arcs_vec vs 0x5822c50: 706 B (target 793 B), 618 bytes differ in common prefix
+NEGATIVE mainbox_encode_to_vec vs 0x4fb5ce0: 793 B (target 706 B), 642 bytes differ in common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x26e5710 relocation-qualified

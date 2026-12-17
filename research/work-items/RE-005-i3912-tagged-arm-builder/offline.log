@@ -1,0 +1,41 @@
+$ date -u
+Thu Dec 17 10:00:49 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-builder/build.sh work/i3912/arms-builder-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.21s
+warning: unused import: `serde::ser::SerializeMap`
+  --> research/work-items/RE-005-i3912-tagged-arm-builder/driver.rs:87:17
+   |
+87 |             use serde::ser::SerializeMap;
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+ok
+warning: unused import: `serde::ser::SerializeMap`
+  --> research/work-items/RE-005-i3912-tagged-arm-builder/driver.rs:87:17
+   |
+87 |             use serde::ser::SerializeMap;
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+ok
+Both offline builds and behavioral checks passed under work/i3912/arms-builder-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-builder/verify.py --generate work/i3912/arms-builder-build --self-test
+Builder::serialize 0x36ae780: rebuilt 423 B vs target 423 B, relocation_qualified=True
+Order arm 0x36adf90 calls it at ['0x36ae097']; bound literals ['b', 'f', 's']
+generated 1 record (423 B)
+PASS: Builder::serialize 0x36ae780 relocation-qualified (423 B, 375/375 non-reloc B, 12 relocations, literals ['b', 'f', 's']); 375/375 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-builder/controls.py
+control fee-bare-u64: Builder::serialize 0x36ae780: rebuilt 427 B vs target 423 B, relocation_qualified=False
+control shares-option-vec: Builder::serialize 0x36ae780: rebuilt 424 B vs target 423 B, relocation_qualified=False

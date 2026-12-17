@@ -276,7 +276,7 @@ fn dual_block_gas_limits_system_contracts_and_core_writer_frame() {
     );
     assert_eq!(
         read_precompile_input_decoder(0x0800),
-        Some(ReadPrecompileInputDecoder::GenericEthAbi)
+        Some(ReadPrecompileInputDecoder::AddressAndUint16)
     );
     assert_eq!(read_precompile_input_decoder(0x0815), None);
 }

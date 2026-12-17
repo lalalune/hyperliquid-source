@@ -1,0 +1,165 @@
+# copy	kind	record: the columns of records.tsv (capture) or gate.tsv (gate), from the wrapper entry with the lookup 0x4ef4480 and the clone 0x5201f30 run and the dispatcher copy hooked
+timed	capture	abc-one-item	tag 11; name 3 (cap 10); items 1 (cap 4)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+timed	capture	empty-name-no-items	tag 11; name 0 (cap 0); items 0 (cap 0)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 0, dangling 0x1, len 0	cap 0, dangling 0x1, len 0	none	+0x0,+0x18..+0x1f,+0x30..+0x37	rax out	3/3
+timed	capture	three-items	tag 11; name 3 (cap 3); items 3 (cap 7)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 3, malloc(66), same bytes, len 3	malloc:3;malloc:66	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+timed	capture	name-100-items-100	tag 11; name 100 (cap 128); items 100 (cap 100)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 100, malloc(100), same bytes, len 100	cap 100, malloc(2200), same bytes, len 100	malloc:100;malloc:2200	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+timed	capture	name-101-items-101	tag 11; name 101 (cap 101); items 101 (cap 200)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 101, malloc(101), same bytes, len 101	cap 101, malloc(2222), same bytes, len 101	malloc:101;malloc:2222	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+timed	capture	gate-4-7b8	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 4; +0x7b8 1; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+timed	capture	gate-4-7b9-only	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 4; +0x7b8 0; +0x7b9 1	no call; out +0 0xf, +0x10 0x185	-	-	-	-	none	none	rax out	-
+timed	capture	gate-3-7b9	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 3; +0x7b8 0; +0x7b9 1	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+timed	capture	gate-3-7b8-only	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 3; +0x7b8 1; +0x7b9 0	no call; out +0 0xf, +0x10 0x185	-	-	-	-	none	none	rax out	-
+timed	capture	gate-2	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 2; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+timed	gate	0	0	0	call
+timed	gate	0	0	1	call
+timed	gate	0	0	128	call
+timed	gate	0	1	0	call
+timed	gate	0	1	1	call
+timed	gate	0	1	128	call
+timed	gate	0	128	0	call
+timed	gate	0	128	1	call
+timed	gate	0	128	128	call
+timed	gate	1	0	0	call
+timed	gate	1	0	1	call
+timed	gate	1	0	128	call
+timed	gate	1	1	0	call
+timed	gate	1	1	1	call
+timed	gate	1	1	128	call
+timed	gate	1	128	0	call
+timed	gate	1	128	1	call
+timed	gate	1	128	128	call
+timed	gate	2	0	0	call
+timed	gate	2	0	1	call
+timed	gate	2	0	128	call
+timed	gate	2	1	0	call
+timed	gate	2	1	1	call
+timed	gate	2	1	128	call
+timed	gate	2	128	0	call
+timed	gate	2	128	1	call
+timed	gate	2	128	128	call
+timed	gate	3	0	0	0xf:0x185
+timed	gate	3	0	1	call
+timed	gate	3	0	128	call
+timed	gate	3	1	0	0xf:0x185
+timed	gate	3	1	1	call
+timed	gate	3	1	128	call
+timed	gate	3	128	0	0xf:0x185
+timed	gate	3	128	1	call
+timed	gate	3	128	128	call
+timed	gate	4	0	0	0xf:0x185
+timed	gate	4	0	1	0xf:0x185
+timed	gate	4	0	128	0xf:0x185
+timed	gate	4	1	0	call
+timed	gate	4	1	1	call
+timed	gate	4	1	128	call
+timed	gate	4	128	0	call
+timed	gate	4	128	1	call
+timed	gate	4	128	128	call
+timed	gate	5	0	0	0xf:0x185
+timed	gate	5	0	1	call
+timed	gate	5	0	128	call
+timed	gate	5	1	0	0xf:0x185
+timed	gate	5	1	1	call
+timed	gate	5	1	128	call
+timed	gate	5	128	0	0xf:0x185
+timed	gate	5	128	1	call
+timed	gate	5	128	128	call
+timed	gate	128	0	0	0xf:0x185
+timed	gate	128	0	1	call
+timed	gate	128	0	128	call
+timed	gate	128	1	0	0xf:0x185
+timed	gate	128	1	1	call
+timed	gate	128	1	128	call
+timed	gate	128	128	0	0xf:0x185
+timed	gate	128	128	1	call
+timed	gate	128	128	128	call
+timed	gate	255	0	0	0xf:0x185
+timed	gate	255	0	1	call
+timed	gate	255	0	128	call
+timed	gate	255	1	0	0xf:0x185
+timed	gate	255	1	1	call
+timed	gate	255	1	128	call
+timed	gate	255	128	0	0xf:0x185
+timed	gate	255	128	1	call
+timed	gate	255	128	128	call
+recording	capture	abc-one-item	tag 11; name 3 (cap 10); items 1 (cap 4)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+recording	capture	empty-name-no-items	tag 11; name 0 (cap 0); items 0 (cap 0)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 0, dangling 0x1, len 0	cap 0, dangling 0x1, len 0	none	+0x0,+0x18..+0x1f,+0x30..+0x37	rax out	3/3
+recording	capture	three-items	tag 11; name 3 (cap 3); items 3 (cap 7)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 3, malloc(66), same bytes, len 3	malloc:3;malloc:66	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+recording	capture	name-100-items-100	tag 11; name 100 (cap 128); items 100 (cap 100)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 100, malloc(100), same bytes, len 100	cap 100, malloc(2200), same bytes, len 100	malloc:100;malloc:2200	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+recording	capture	name-101-items-101	tag 11; name 101 (cap 101); items 101 (cap 200)	byte 0; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 101, malloc(101), same bytes, len 101	cap 101, malloc(2222), same bytes, len 101	malloc:101;malloc:2222	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+recording	capture	gate-4-7b8	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 4; +0x7b8 1; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+recording	capture	gate-4-7b9-only	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 4; +0x7b8 0; +0x7b9 1	no call; out +0 0xf, +0x10 0x185	-	-	-	-	none	none	rax out	-
+recording	capture	gate-3-7b9	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 3; +0x7b8 0; +0x7b9 1	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+recording	capture	gate-3-7b8-only	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 3; +0x7b8 1; +0x7b9 0	no call; out +0 0xf, +0x10 0x185	-	-	-	-	none	none	rax out	-
+recording	capture	gate-2	tag 11; name 3 (cap 3); items 1 (cap 1)	byte 2; +0x7b8 0; +0x7b9 0	call 0x2c47660; out untouched	rdi=out rsi=state rdx=identity	0xb	identity bytes 1..7	cap 3, malloc(3), same bytes, len 3	cap 1, malloc(22), same bytes, len 1	malloc:3;malloc:22	+0x0,+0x10..+0x1f,+0x28..+0x37	rax out	3/3
+recording	gate	0	0	0	call
+recording	gate	0	0	1	call
+recording	gate	0	0	128	call
+recording	gate	0	1	0	call
+recording	gate	0	1	1	call
+recording	gate	0	1	128	call
+recording	gate	0	128	0	call
+recording	gate	0	128	1	call
+recording	gate	0	128	128	call
+recording	gate	1	0	0	call
+recording	gate	1	0	1	call
+recording	gate	1	0	128	call
+recording	gate	1	1	0	call
+recording	gate	1	1	1	call
+recording	gate	1	1	128	call
+recording	gate	1	128	0	call
+recording	gate	1	128	1	call
+recording	gate	1	128	128	call
+recording	gate	2	0	0	call
+recording	gate	2	0	1	call
+recording	gate	2	0	128	call
+recording	gate	2	1	0	call
+recording	gate	2	1	1	call
+recording	gate	2	1	128	call
+recording	gate	2	128	0	call
+recording	gate	2	128	1	call
+recording	gate	2	128	128	call
+recording	gate	3	0	0	0xf:0x185
+recording	gate	3	0	1	call
+recording	gate	3	0	128	call
+recording	gate	3	1	0	0xf:0x185
+recording	gate	3	1	1	call
+recording	gate	3	1	128	call
+recording	gate	3	128	0	0xf:0x185
+recording	gate	3	128	1	call
+recording	gate	3	128	128	call
+recording	gate	4	0	0	0xf:0x185
+recording	gate	4	0	1	0xf:0x185
+recording	gate	4	0	128	0xf:0x185
+recording	gate	4	1	0	call
+recording	gate	4	1	1	call
+recording	gate	4	1	128	call
+recording	gate	4	128	0	call
+recording	gate	4	128	1	call
+recording	gate	4	128	128	call
+recording	gate	5	0	0	0xf:0x185
+recording	gate	5	0	1	call
+recording	gate	5	0	128	call
+recording	gate	5	1	0	0xf:0x185
+recording	gate	5	1	1	call
+recording	gate	5	1	128	call
+recording	gate	5	128	0	0xf:0x185
+recording	gate	5	128	1	call
+recording	gate	5	128	128	call
+recording	gate	128	0	0	0xf:0x185
+recording	gate	128	0	1	call
+recording	gate	128	0	128	call
+recording	gate	128	1	0	0xf:0x185
+recording	gate	128	1	1	call
+recording	gate	128	1	128	call
+recording	gate	128	128	0	0xf:0x185
+recording	gate	128	128	1	call
+recording	gate	128	128	128	call
+recording	gate	255	0	0	0xf:0x185
+recording	gate	255	0	1	call
+recording	gate	255	0	128	call
+recording	gate	255	1	0	0xf:0x185
+recording	gate	255	1	1	call
+recording	gate	255	1	128	call
+recording	gate	255	128	0	0xf:0x185
+recording	gate	255	128	1	call
+recording	gate	255	128	128	call

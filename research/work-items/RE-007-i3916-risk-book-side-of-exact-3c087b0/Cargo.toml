@@ -1,0 +1,25 @@
+[package]
+name = "node115-risk-book-lookups"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "risk_book"
+path = "main.rs"
+
+[dependencies]
+indexmap = "=2.10.0"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+overflow-checks = true
+
+[workspace]
+
+[patch.crates-io]
+indexmap = { path = "../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }

@@ -1,0 +1,68 @@
+{
+ "work_item": "RE-007-node115-risk-asset-ntl-fold",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-asset-ntl-fold",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 16
+  },
+  "locked": {}
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 616,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 0,
+  "unmatched_windows": 1,
+  "raw_equal_bytes": 0,
+  "relocation_bytes": 0,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-asset-ntl-fold-37c1480",
+   "function": "Map<Range<usize>, F>::try_fold",
+   "component": "risk",
+   "role": "per-asset notional fold: sum over ids base*10000+i of i64::try_from(px)*szi (cached or oracle.rs:433 row price, L1Map size, missing adds 0), None on overflow (extent mismatch: 675 B built vs 616 B)",
+   "attribution": "Panic location l1/src/clearinghouse/oracle/oracle.rs:433 for the row index, from a target relocation; callers 0x4487492 and 0x4488769; callee 0x45547e0 (VecDeque binary_search_by, already registered). Same control flow; register allocation differs.",
+   "dependency": null,
+   "start": 58463360,
+   "end": 58463976,
+   "start_hex": "0x37c1480",
+   "end_hex": "0x37c16e8",
+   "target_fde_bytes": 616,
+   "built_bytes": 675,
+   "source_offset": 0,
+   "source_body_sha256": "03959d7106c76053134e2e37590fc97bb47e2157912e3853daa2b28e825769e6",
+   "target_body_sha256": "235399eff7bf55151b47a97dc8089dd7e33980f224b7061cfb5771818daec35f",
+   "status": "unmatched-extent",
+   "relocations": null
+  }
+ ]
+}

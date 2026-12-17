@@ -1,0 +1,30 @@
+$ python3 -B research/work-items/RE-008-node115-indexmap-par-for-each-drive/verify.py
+warning: field `slab` is never read
+ --> src/lib.rs:4:43
+  |
+4 | pub struct Ctx { m: IndexMap<u64, usize>, slab: Vec<[u64; 34]> }
+  |            --- field in this struct       ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `slab` is never read
+ --> src/lib.rs:4:43
+  |
+4 | pub struct Ctx { m: IndexMap<u64, usize>, slab: Vec<[u64; 34]> }
+  |            --- field in this struct       ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+candidate _ZN84_$LT$rayon..iter..map..Map$LT$I$C$F$GT$$u20$as$u20$rayon..iter..ParallelIterator$GT$15drive_uni 325 B, 4 relocations, two builds equal
+5b5bc90..5b5bdd5 325 B raw 311/325, non-reloc 309/309, linked equal, 325 mutation controls, caller 58e89f9
+  +0x22 _ZN4core3ops8function6FnOnce9call_once17h836c21d: call 5bbd780, registered: Rust _ZN4core3ops8function6FnOnce9call_once
+  +0x38 _ZN10rayon_core8registry15global_registry17hf3cd: GOT 64e4e70 RELATIVE -> 5bbc210, registered: rayon-core 1.12.1/1.13.0: one of 6 identical bodies, e.g. _ZN10rayon_core8registry15global
+  +0xf8 _ZN10rayon_core8registry9in_worker17h3a6ad0edbbb: call 59ef3e0 (complete FDE, registered as foundation node115-i3929-tr2-59ef3e0 (0x59ef3e0); candidate symbol rayon_core::registry::in_worker)
+  +0x12b _ZN4core3ops8function5impls71_$LT$impl$u20$core.: call 5943160 (complete FDE, unregistered; candidate symbol <&F as FnMut>::call_mut, user closure not identified)
+5b5bde0..5b5bf25 325 B raw 311/325, non-reloc 309/309, linked equal, 325 mutation controls, caller 58e7549
+  +0x22 _ZN4core3ops8function6FnOnce9call_once17h836c21d: call 5bbd780, registered: Rust _ZN4core3ops8function6FnOnce9call_once
+  +0x38 _ZN10rayon_core8registry15global_registry17hf3cd: GOT 64e4e70 RELATIVE -> 5bbc210, registered: rayon-core 1.12.1/1.13.0: one of 6 identical bodies, e.g. _ZN10rayon_core8registry15global
+  +0xf8 _ZN10rayon_core8registry9in_worker17h3a6ad0edbbb: call 59ef5f0 (complete FDE, registered as foundation node115-i3929-tr2-59ef5f0 (0x59ef5f0); candidate symbol rayon_core::registry::in_worker)
+  +0x12b _ZN4core3ops8function5impls71_$LT$impl$u20$core.: call 5943850 (complete FDE, unregistered; candidate symbol <&F as FnMut>::call_mut, user closure not identified)
+PASS 2 windows, 325 B each, one candidate body, two builds, 4 relocation destinations per window identified, mutation controls

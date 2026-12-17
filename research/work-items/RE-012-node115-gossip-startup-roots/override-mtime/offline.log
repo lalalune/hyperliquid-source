@@ -1,0 +1,86 @@
+RE-012 #3927 Linux x86-64 #115
+40621471e813fc866f019175424ad69b8938b64e
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Base with regression test (exit 101)
+export CARGO_TARGET_DIR="$PWD/work/w8/target"
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --test gossip_startup selected_override_timestamp_errors_precede_json_and_chain_defaults -- --exact
+     Running tests/gossip_startup.rs (work/w8/target/debug/deps/gossip_startup-b4c2ab8e60c8bfe6)
+
+running 1 test
+test selected_override_timestamp_errors_precede_json_and_chain_defaults ... FAILED
+
+failures:
+
+---- selected_override_timestamp_errors_precede_json_and_chain_defaults stdout ----
+
+thread 'selected_override_timestamp_errors_precede_json_and_chain_defaults' (81655) panicked at tests/gossip_startup.rs:152:5:
+assertion `left == right` failed
+  left: [Config("invalid modification time for /tmp/gossip115-startup-81654-1797504635205124413/override_gossip_config.json"), Config("invalid modification time for /tmp/gossip115-startup-81654-1797504635205124413/override_gossip_config.json")]
+ right: [InvalidConfigFln { fln: "/tmp/gossip115-startup-81654-1797504635205124413/override_gossip_config.json", err: "second time provided was later than self" }, InvalidConfigFln { fln: "/tmp/gossip115-startup-81654-1797504635205124413/override_gossip_config.json", err: "out of range integral type conversion attempted" }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    selected_override_timestamp_errors_precede_json_and_chain_defaults
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test gossip_startup`
+Patched (exit 0)
+export CARGO_TARGET_DIR="$PWD/work/w8/target"
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --test gossip_startup selected_override_timestamp_errors_precede_json_and_chain_defaults -- --exact
+     Running tests/gossip_startup.rs (work/w8/target/debug/deps/gossip_startup-b4c2ab8e60c8bfe6)
+
+running 1 test
+test selected_override_timestamp_errors_precede_json_and_chain_defaults ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+Patched suite (exit 0)
+export CARGO_TARGET_DIR="$PWD/work/w8/target"
+cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --test gossip_startup --test gossip_config_decode --test gossip_file_reload --test gossip_live_reload
+     Running tests/gossip_config_decode.rs (work/w8/target/debug/deps/gossip_config_decode-e50cd33ce7384e12)
+
+running 4 tests
+test map_sequence_and_binary_project_the_same_fields ... ok
+test named_binary_fields_share_duplicate_rules_and_bound_nested_values ... ok
+test required_fields_duplicates_trailing_data_and_corrupt_payloads ... ok
+test file_routes_and_retries_use_real_decoders ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_file_reload.rs (work/w8/target/debug/deps/gossip_file_reload-793ba8d3aa04ce30)
+
+running 1 test
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_live_reload.rs (work/w8/target/debug/deps/gossip_live_reload-a23a47625b1ecda4)
+
+running 5 tests
+test retry_from_initial_list_holds_snapshot_until_a_new_search ... ok
+test admission_reloads_only_after_eligibility_and_keeps_the_last_good_limit ... ok
+test successful_replacement_does_not_repeat_run_entry_checks ... ok
+test wall_clock_check_precedes_independent_file_time_comparison ... ok
+test failure_preserves_payload_stamp_and_error_until_newer_success ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_startup.rs (work/w8/target/debug/deps/gossip_startup-b4c2ab8e60c8bfe6)
+
+running 8 tests
+test join_collects_checkpoint_validators_without_a_status_query ... ok
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test join_preserves_stale_peers_and_collects_only_for_local_state ... ok
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ... ok
+test selected_override_timestamp_errors_precede_json_and_chain_defaults ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

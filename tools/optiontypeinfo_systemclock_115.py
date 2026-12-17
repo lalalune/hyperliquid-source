@@ -35,6 +35,17 @@ by the single installing call site, and the translator / factory /
 registry contracts cited by contract only.
 """
 
+_MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # Pointer qwords (Status state, shared_ptr obj/control blocks,
+    # std::function member/manager, destination slot and clock name)
+    # read an exact integer wrapping to zero as the same null as None.
+    return value is None or (type(value) is int
+                             and value & _MASK64 == 0)
+
+
 TYPE_CUSTOM_SHARED_PTR = 22
 RECORD_SIZE = 0xB8
 
@@ -151,7 +162,8 @@ def copy_record(out, src):
     for m in members:
         out[m] = {"functor": None, "manager": None, "invoker": None}
         src_member = src.get(m)
-        if src_member is not None and src_member.get("manager") is not None:
+        if (not _is_null_qword(src_member)
+                and not _is_null_qword(src_member.get("manager"))):
             manager(2)
             out[m] = dict(src_member)
     out["+0xa8"] = src["+0xa8"]
@@ -174,7 +186,8 @@ class Status:
         return cls(0, 0, None)
 
     def is_empty(self):
-        return self.code == 0 and self.subcode == 0 and self.state is None
+        return (self.code == 0 and self.subcode == 0
+                and _is_null_qword(self.state))
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, state=%r)" % (
@@ -196,7 +209,7 @@ def status_move(dst, src):
     dst.state = src.state
     src.subcode = 0
     src.state = None
-    if old_state is not None:
+    if not _is_null_qword(old_state):
         del old_state
     return dst
 
@@ -254,7 +267,7 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
-        return self.obj is None and self.control is None
+        return _is_null_qword(self.obj) and _is_null_qword(self.control)
 
 
 class Clock:
@@ -339,9 +352,9 @@ def default_slot_0x80_predicate(clock, name_string):
     """
     if len(name_string) == 0:
         return False
-    if clock.name_70 is not None and name_string == clock.name_70:
+    if not _is_null_qword(clock.name_70) and name_string == clock.name_70:
         return True
-    if clock.name_90 is not None and name_string == clock.name_90:
+    if not _is_null_qword(clock.name_90) and name_string == clock.name_90:
         return True
     return False
 
@@ -351,6 +364,18 @@ def default_slot_0x90_name():
     0x5d2ca10..0x5d2ca1c): 7 bytes, lea of the empty string at
     0x4376fd and ret. The default second name is empty."""
     return b""
+
+
+def _reset_slot(slot, selector_zero, dispose_fn):
+    # Both 0x5fd4c99 and 0x5fd494b zero all 16 bytes before
+    # checking the old control block. The slot itself is required.
+    if _is_null_qword(slot):
+        raise ValueError("missing shared_ptr destination")
+    control = slot.control
+    slot.obj = None
+    slot.control = None
+    if not _is_null_qword(control):
+        control.release(selector_zero, dispose_fn or (lambda cb: None))
 
 
 def invoker(out, config_options, id_string, name_string, dest, create_host,
@@ -374,13 +399,7 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
     """
     if (len(id_string) == 2 and id_string[:2] == b"id"
             and len(name_string) == 0):
-        slot = dest[0]
-        if slot is not None and slot.control is not None:
-            control = slot.control
-            slot.obj = None
-            slot.control = None
-            control.release(selector_zero,
-                            dispose_fn or (lambda cb: None))
+        _reset_slot(dest[0], selector_zero, dispose_fn)
         out.code, out.subcode, out.state = 0, 0, None
         return out
     create_host(out, config_options, name_string, dest[0])
@@ -398,13 +417,14 @@ def create_host(out, config_options, name_string, slot, current_slot,
     shared_ptr slot. current_slot: the current clock's SharedPtr
     (from the accessor 0x5fe2680; the host bumps its use count on
     load). translator: callable (config_options, name_string) ->
-    (Status, translated_name, error) modelling the registry
-    translator 0x609e510 (by contract, open PR #3440). factory:
+    (Status, translated_name, option_count) modelling GetOptionsMap
+    at 0x609e510. The count is a qword, with None retained for an
+    empty map in old fixtures. factory:
     callable (config_field, translated_name, slot) -> Status
     modelling the name-to-clock factory helper 0x5fd4080 (by
     contract). second_translator: callable (Status, config_options,
     dest_obj, current_obj) -> Status modelling 0x609e2d0 (by
-    contract). error_status_builder: callable (code, message, name)
+    contract). error_status_builder: callable (code, message, detail)
     -> Status modelling 0x61cf670 (by contract).
 
     Dispatch: slot-0x80 predicate (when it differs from the default
@@ -416,45 +436,47 @@ def create_host(out, config_options, name_string, slot, current_slot,
     an empty Status. The default path runs pthread_once (0x5fd20d0)
     and the translator, then: translator Status code != 0 -> out =
     move(translator Status); code == 0 and translated name non-empty
-    -> factory + Status normalization; code == 0, name empty, error
-    non-null -> error Status code 3 "Cannot reset object " + name;
-    code == 0, name empty, error null -> release slot, empty Status.
+    -> factory + Status normalization. With an empty ID, a nonempty
+    options map returns NotSupported. An empty map clears the slot.
     """
-    current = current_slot.obj
-    control = current_slot.control
-    if control is not None:
+    # 0x5fd46f9..0x5fd4719 holds the original pair across callbacks.
+    saved = SharedPtr(current_slot.obj, current_slot.control)
+    current = saved.obj
+    control = saved.control
+    if not _is_null_qword(control):
         control.use += 1
-    # Slot-0x80 predicate (skipped when it is the default).
+    # A custom predicate returns directly to adoption or translation.
+    # Only the inlined default predicate reads the two names.
     if current.predicate_80 is not None:
-        if not current.predicate_80(name_string):
-            return _default_path(out, config_options, name_string, slot,
-                                 current_slot, translator, factory,
-                                 second_translator, error_status_builder,
-                                 selector_zero)
-    if len(name_string) == 0:
-        return _default_path(out, config_options, name_string, slot,
-                             current_slot, translator, factory,
-                             second_translator, error_status_builder,
-                             selector_zero)
-    if current.name_70 is not None and name_string == current.name_70:
-        return _adopt(out, slot, current_slot, selector_zero)
-    if not current.slot_90_is_default:
-        if current.name_90 is not None and name_string == current.name_90:
-            return _adopt(out, slot, current_slot, selector_zero)
-    return _default_path(out, config_options, name_string, slot,
-                         current_slot, translator, factory,
-                         second_translator, error_status_builder,
-                         selector_zero)
+        adopt = current.predicate_80(name_string)
+    else:
+        adopt = bool(name_string) and (
+            name_string == current.name_70 or
+            (not current.slot_90_is_default and
+             not _is_null_qword(current.name_90) and name_string == current.name_90))
+    if adopt:
+        result = _adopt(out, slot, saved, selector_zero)
+    else:
+        result = _default_path(out, config_options, name_string, slot,
+                               saved, translator, factory, second_translator,
+                               error_status_builder, selector_zero)
+    # 0x5fd48ec..0x5fd48f9 is common to all normal returns.
+    if not _is_null_qword(control):
+        control.release(selector_zero, lambda cb: None)
+    return result
 
 
 def _adopt(out, slot, current_slot, selector_zero):
-    old_control = slot.control
+    old = slot.control
+    new = current_slot.control
     slot.obj = current_slot.obj
-    slot.control = current_slot.control
-    if (old_control is not None and old_control is not current_slot.control):
-        if current_slot.control is not None:
-            current_slot.control.use += 1
-        old_control.release(selector_zero, lambda cb: None)
+    # The old control is visible during its release at 0x5fd49c3.
+    if old is not new and not (_is_null_qword(old) and _is_null_qword(new)):
+        if not _is_null_qword(new):
+            new.use += 1
+        if not _is_null_qword(old):
+            old.release(selector_zero, lambda cb: None)
+        slot.control = new
     out.code, out.subcode, out.state = 0, 0, None
     return out
 
@@ -462,7 +484,7 @@ def _adopt(out, slot, current_slot, selector_zero):
 def _default_path(out, config_options, name_string, slot, current_slot,
                   translator, factory, second_translator,
                   error_status_builder, selector_zero):
-    trans_status, translated_name, error = translator(
+    trans_status, translated_name, option_count = translator(
         config_options, name_string)
     if trans_status.code != 0:
         return status_move(out, trans_status)
@@ -479,16 +501,20 @@ def _default_path(out, config_options, name_string, slot, current_slot,
                                        slot.obj, current_slot.obj)
             status_move(intermediate, second)
         return status_move(out, intermediate)
-    if error is not None:
+    # R9 = rsp+0x50 at GetOptionsMap. The test at 0x5fd4937 reads
+    # map +0x18 only after success and an empty ID. The second Slice
+    # at rsp+0x40 has length zero at 0x5fd4bb7.
+    if option_count is not None and type(option_count) is not int:
+        raise ValueError("option_count must be an integer")
+    if option_count is not None and option_count & _MASK64:
+        message = b"Cannot reset object "
         if error_status_builder is not None:
-            err = error_status_builder(3, b"Cannot reset object ", error)
+            err = error_status_builder(3, message, b"")
         else:
-            err = Status(code=3, state=b"Cannot reset object " + error)
-        return status_move(out, err)
-    if slot.control is not None:
-        control = slot.control
-        slot.obj = None
-        slot.control = None
-        control.release(selector_zero, lambda cb: None)
+            err = Status(code=3, state=message)
+        # The status constructor writes the caller's result directly.
+        out.code, out.subcode, out.state = err.code, err.subcode, err.state
+        return out
+    _reset_slot(slot, selector_zero, None)
     out.code, out.subcode, out.state = 0, 0, None
     return out

@@ -72,16 +72,26 @@ impl Exchange {
         else {
             return Ok(None);
         };
+        self.priority_charge(asset, bid, order.limit_px.0, order.sz.0)
+            .map(Some)
+    }
+
+    /// 0x2bc0050 receives the live resting size or the executed fill size.
+    pub(crate) fn priority_charge<A: RestingAsset>(
+        &self,
+        asset: A,
+        bid: u32,
+        limit_px: u64,
+        lots: u64,
+    ) -> Result<u64, OrderError> {
         let hype = Token(
             self.end_state
                 .special_token
                 .ok_or(OrderError::Status(0x10a))?,
         );
         let price = NonZeroU64::new(self.priority_price(hype)?).ok_or(OrderError::InvalidLayout)?;
-        let notional = order
-            .limit_px
-            .0
-            .checked_mul(order.sz.0)
+        let notional = limit_px
+            .checked_mul(lots)
             .filter(|&v| v < i64::MAX as u64)
             .ok_or(OrderError::Status(0x154))?;
         let quote = asset.converted_notional(self, notional)?;
@@ -93,7 +103,7 @@ impl Exchange {
         }
         // 0x2bc02e0 rounds up. The success field at +8 carries this
         // amount directly, before the separate group debit.
-        Ok(Some((fraction * wei as f64).ceil() as u64))
+        Ok((fraction * wei as f64).ceil() as u64)
     }
 
     /// 0x2c2e060 and 0x2c2de60 discard scalar charge errors and return

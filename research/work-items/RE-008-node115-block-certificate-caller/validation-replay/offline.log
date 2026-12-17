@@ -1,0 +1,51 @@
+ca652255ed67f74e13b9745c7721f250d7d43387ca569e527e8419ce20245284  src/node115-certificate-caller/src/owners.rs
+f7a827e94cc4298817944c02ed35323d8c93ffe15b8637d9eb7e8e34d3e36b98  src/node115-certificate-caller/src/retained.rs
+1ffb4e05050a7343700dd55c0a4e7634de2578b03aeb5af284473f871da54741  src/node115-certificate-caller/tests/validation.rs
+8e4b45e3e09cf3e8ec6a02f79f2a43caa33615df16f52fd52cfc46a90b4e2899  src/node115-certificate-caller/Cargo.lock
+3c1f38d777523db605209bbb43fc13be6cac71a94d1180c2ede32042bf5b8962  research/work-items/RE-008-node115-block-certificate-caller/validation-replay/driver.rs
+bfdbdb3204a24cce789e4ffc2565ed70b1f780e585cc3b22a4f215291eb0dcef  research/work-items/RE-008-node115-block-certificate-caller/validation-replay/../adapter-unwind/adapter.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+FDE 0x5b2b500 0x5b2b5df bf23fa9f086b2dd4c277e818cf36a4a7a0d634bf5da4df14aedff99ca7f0f08a
+FDE 0x5b0b620 0x5b0b687 5bf43e0e9fc4909a1abdbcfee5dfae5fca0bc7429ed3789607c28d43a518d09c
+FDE 0x13b9fd8 38000000d8c9370020157704df00000004bba203ff LSDA 0x3f42a4 ff9b2501201c12c40100790ba5010084012f0000b30109be0101c7010ad90101d1010e00007f000000000000
+certificate adapter raw differences [42, 43, 44, 45, 128, 129, 130, 148, 149, 150, 184, 185, 186, 192, 193, 194, 205, 207, 208, 213, 214, 215, 219, 220, 221] placed differences []
+FDE 0x13b3478 38000000785e3700a08175046700000004e7e403ff LSDA 0x3f1970 ff9b15011010093f001937000050096101590e00007f000000000000
+owner pair drop raw differences [21, 22, 23, 51, 52, 53, 85, 86, 87, 93, 94, 95, 99, 100, 101] placed differences []
+adapt compiler text, relocation roles and LSDA identical
+drop_in_place compiler text, relocation roles and LSDA identical
+2160 comparisons passed (2070 rejection, 45 transfer, 45 unwind)
+placed 155/155, 143 outside relocations, rejected 155 single-bit changes
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+placed 57/57, 49 outside relocations, 57 corruptions rejected 53488b1f488b73104885f6740c488b7b1831d2ff15c70ca5004883fbff7418f048ff4b087511be280000004889df31d25bff25a90ca5005bc3
+7936 cases passed, all ordered storage arguments and weak/child strong counts
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

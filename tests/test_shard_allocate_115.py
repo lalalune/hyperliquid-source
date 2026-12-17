@@ -10,10 +10,12 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
+from bole_rate115 import load_image  # noqa: E402
 from shard_allocate_115 import (  # noqa: E402
     MASK64,
     Shard,
     ShardAllocator,
+    Terminate,
     bump_allocate,
     entry_route,
     fallback_decision,
@@ -204,6 +206,93 @@ def test_native_width_exactness():
     assert alloc.snap_remaining == (1 << 64) + 100
     assert alloc.gate_a == (1 << 64) + 5 and alloc.gate_b == 5
     assert alloc.global_locked is False
+
+
+
+def test_refill_exception_releases_shard_lock():
+    # Grow arm: a raising arena allocator clears the global lock
+    # (already pinned) and must also release the shard lock, per
+    # the cleanup landing pads in the module docstring.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 100  # grow arm, not direct
+    def boom(*a):
+        raise RuntimeError("arena down")
+    alloc.arena_allocate = boom
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising allocator swallowed")
+    assert alloc.global_locked is False
+    assert shard.locked is False
+    assert (shard.cursor, shard.remaining) == (7000, 16)
+    # Direct arm: the allocation at 0x5f11b63 has the same cleanup.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+    alloc.gate_a = alloc.gate_b = 0x42
+    alloc.arena_allocate = boom
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising allocator swallowed")
+    assert alloc.global_locked is False
+    assert shard.locked is False
+    # 0x5f11b70 has no call-site entry: no cleanup runs.
+    alloc.arena_allocate = lambda *a: 0x9000
+    def boom_post(obj):
+        raise RuntimeError("post down")
+    alloc.post_direct = boom_post
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except Terminate:
+        pass
+    else:
+        raise AssertionError("post-direct exception unwound")
+    assert alloc.global_locked is True
+    assert shard.locked is True
+
+
+def test_target_call_sites():
+    im = load_image()
+    pos = im.offset(0x414bf8)
+
+    def uleb():
+        nonlocal pos
+        value = shift = 0
+        while True:
+            byte = im.blob[pos]
+            pos += 1
+            value |= (byte & 127) << shift
+            shift += 7
+            if byte < 128:
+                return value
+
+    # No landing-pad base or type table, ULEB128 call sites.
+    assert im.blob[pos:pos + 3] == bytes.fromhex("ffff01")
+    pos += 3
+    size = uleb()
+    end = pos + size
+    sites = []
+    while pos < end:
+        start, length, pad, action = (uleb() for _ in range(4))
+        sites.append((0x5f117a0 + start, 0x5f117a0 + start + length,
+                      pad and 0x5f117a0 + pad, action))
+    assert pos == end
+    assert sites == [
+        (0x5f11864, 0x5f11869, 0x5f11c12, 0),
+        (0x5f118d2, 0x5f118d7, 0, 0),
+        (0x5f11931, 0x5f11936, 0x5f11c1b, 0),
+        (0x5f11a55, 0x5f11b68, 0x5f11c24, 0),
+        (0x5f11bf3, 0x5f11bf8, 0x5f11c12, 0),
+        (0x5f11c0d, 0x5f11c12, 0x5f11c1b, 0),
+        (0x5f11c33, 0x5f11c38, 0, 0)]
+    assert not any(a <= 0x5f11b70 < b for a, b, _, _ in sites)
 
 
 TESTS = [v for k, v in sorted(globals().items())

@@ -1,0 +1,110 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "--edition=2021 --crate-type=lib --crate-name=foundation_l1map_entry_w2 -C opt-level=3 -C overflow-checks=on -C relocation-model=pie -C lto=off -C codegen-units=1 --emit=obj research/work-items/RE-001-node115-foundation-l1map-entry-wave2/crate/src/lib.rs -o work/re001-l1map-entry-wave2/w2.o",
+ "records": [
+  {
+   "label": "base/src/l1_map/entry.rs Entry::or_default<K20 (repr(u16) enum + [u16; 9]), u64>",
+   "symbol": "_ZN25foundation_l1map_entry_w218Entry$LT$K$C$V$GT$10or_default",
+   "start": 37896048,
+   "end": 37896367,
+   "source_offset": 0,
+   "source_body_sha256": "5ea4b6ce910a0827c6fc2271b6ca8f91253f5ba52931e479c84fb39ee5571a09",
+   "target_body_sha256": "e75d0449e807dd85501fdc897e3c2444cd1fd2ad00294a9afc063a59dd55cfb1",
+   "relocations": [
+    {
+     "offset": 109,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 177,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 297,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 315,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "target_destinations": [
+    "0x26d7bc0",
+    "0x24be490",
+    "0x5ee15f",
+    "0x642faf0",
+    "0x64df770"
+   ]
+  },
+  {
+   "label": "base/src/l1_map/entry.rs Entry::or_insert_with<K16E2, V56, closure calling 0x36738e0(3, &_)>",
+   "symbol": "_ZN25foundation_l1map_entry_w218Entry$LT$K$C$V$GT$14or_insert_with",
+   "start": 66161136,
+   "end": 66161555,
+   "source_offset": 319,
+   "source_body_sha256": "03b351b64ccfa79ecdd8f0e8ccd7582621b71695b2c689dc432ffab6ef164c48",
+   "target_body_sha256": "f0dfe36e5ca54eda687cd08e009c476203e33f80dbf4b1c1f3756d4f17eda0c6",
+   "relocations": [
+    {
+     "offset": 95,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 176,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 397,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 404,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 415,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "target_destinations": [
+    "0x36738e0",
+    "0x454bf20",
+    "0x3709690",
+    "0x7c624d",
+    "0x647dc88",
+    "0x64df770"
+   ]
+  }
+ ]
+}

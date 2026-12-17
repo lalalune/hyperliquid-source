@@ -1,0 +1,85 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1882c6298dbe2a8810639a48efbe2163e2783e658e97441f302ccb3e67214a7b  research/work-items/RE-002-node115-btree-once-wave2-census/harness/Cargo.toml
+637d36ae69df195c099b97e474aea8c6e7e8510df7fdfbc29cd3c96ea004c10f  research/work-items/RE-002-node115-btree-once-wave2-census/harness/Cargo.lock
+9fd00a10d71ca2d9bfe4a0589d8fe7b19645be98e2ba803675f660a895699ae8  research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json
+49bde577b926c9d01e93618c215151f39ba18bcd38e27ac061eb4397ed72f2ed  research/work-items/RE-002-i3929-harness-same-extent-wave3/bodies.bin
+
+Offline clean build
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling libc v0.2.191
+   Compiling cc v1.12.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 03s
+
+Independent comparison runs with two allocator builds
+c592844188e005f65a3218af3799b85d61249599e702726c585cd6af3bef4045  clean-final.json
+c592844188e005f65a3218af3799b85d61249599e702726c585cd6af3bef4045  repeated-final.json
+
+Static GNU objdump -d -w -Mintel excerpts (function symbols omitted)
+GNU objdump (GNU Binutils) 2.47
+ 26dfb17:	e8 b4 09 68 ff       	call   1d604d0
+ 26dfb4f:	48 8b 97 e8 05 00 00 	mov    rdx,QWORD PTR [rdi+0x5e8]
+ 26dfb56:	48 89 10             	mov    QWORD PTR [rax],rdx
+ 26dfb59:	48 ff c9             	dec    rcx
+ 26dfb5c:	48 89 48 08          	mov    QWORD PTR [rax+0x8],rcx
+ 26dfb60:	48 c7 82 c0 02 00 00 00 00 00 00 	mov    QWORD PTR [rdx+0x2c0],0x0
+ 26dfb6b:	be 48 06 00 00       	mov    esi,0x648
+ 26dfb72:	ff 15 28 f9 df 03    	call   QWORD PTR [rip+0x3dff928]        # 64df4a0
+ 26dfbc8:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 26dfbcd:	e8 0e d6 fc ff       	call   26ad1e0
+ 1d604f3:	48 8b 8c c8 e8 05 00 00 	mov    rcx,QWORD PTR [rax+rcx*8+0x5e8]
+ 1d60520:	44 0f b7 89 e2 05 00 00 	movzx  r9d,WORD PTR [rcx+0x5e2]
+ 1d60528:	4a 8b 8c c9 e8 05 00 00 	mov    rcx,QWORD PTR [rcx+r9*8+0x5e8]
+ 1d6062b:	41 0f b7 8e e2 05 00 00 	movzx  ecx,WORD PTR [r14+0x5e2]
+ 1d60640:	45 0f b7 be e0 05 00 00 	movzx  r15d,WORD PTR [r14+0x5e0]
+ 1d60648:	4d 8b b6 c0 02 00 00 	mov    r14,QWORD PTR [r14+0x2c0]
+ 1d6065c:	4c 89 fa             	mov    rdx,r15
+ 1d6065f:	48 c1 e2 06          	shl    rdx,0x6
+ 1d60663:	4b 8d 0c ff          	lea    rcx,[r15+r15*8]
+ 1d60667:	41 0f 10 04 16       	movups xmm0,XMMWORD PTR [r14+rdx*1]
+ 1d6066c:	41 0f 10 4c 16 10    	movups xmm1,XMMWORD PTR [r14+rdx*1+0x10]
+ 1d60672:	41 0f 10 54 16 20    	movups xmm2,XMMWORD PTR [r14+rdx*1+0x20]
+ 1d60678:	41 0f 10 5c 16 30    	movups xmm3,XMMWORD PTR [r14+rdx*1+0x30]
+ 1d606c9:	49 8b 94 ce 08 03 00 00 	mov    rdx,QWORD PTR [r14+rcx*8+0x308]
+ 1d606d9:	41 0f 10 84 ce c8 02 00 00 	movups xmm0,XMMWORD PTR [r14+rcx*8+0x2c8]
+ 1d606e2:	41 0f 10 8c ce d8 02 00 00 	movups xmm1,XMMWORD PTR [r14+rcx*8+0x2d8]
+ 1d606eb:	41 0f 10 94 ce e8 02 00 00 	movups xmm2,XMMWORD PTR [r14+rcx*8+0x2e8]
+ 1d606f4:	41 0f 10 9c ce f8 02 00 00 	movups xmm3,XMMWORD PTR [r14+rcx*8+0x2f8]
+ 1d60765:	41 0f 11 84 ce c8 02 00 00 	movups XMMWORD PTR [r14+rcx*8+0x2c8],xmm0
+
+Original HSE3 and residual census tests
+test_classifier_negative_controls (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_staged_load_coverage (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_verify_and_manifest) ... ok
+test_workspace_members_excluded (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_workspace_members_excluded) ... ok
+test_external_symbols_are_registered_jemalloc (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_harness_descriptions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_harness_descriptions) ... ok
+test_manifest_covers_every_harness_file (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_manifest_covers_every_harness_file) ... ok
+test_names_root_in_sysroot_crates (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_names_root_in_sysroot_crates)
+The recorded (hash-stripped) names root every path in a sysroot crate or a harness stand-in. ... ok
+test_referenced_locations_are_sysroot (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_referenced_locations_are_sysroot)
+Every panic Location a matched #115 function takes the address of is rustc library or std's vendored deps. ... ok
+test_residual_verdicts_agree_with_census_and_registry (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... ok
+test_sysroot_peer_predictions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_sysroot_peer_predictions)
+Reconstruct the relative operands from separate FDEs and compare the complete output. ... ok
+test_tls_offsets_consistent_and_in_segment (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tls_offsets_consistent_and_in_segment) ... ok
+test_tpoff32_is_a_plain_field (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tpoff32_is_a_plain_field) ... ok
+test_windows_do_not_overlap (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_registered_and_qualified) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 40.127s
+
+OK
+VERIFIED: 247 same-extent windows, 70,426 B, 43 relocation-qualified, 62,152 raw-equal B

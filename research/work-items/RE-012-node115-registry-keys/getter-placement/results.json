@@ -1,0 +1,1290 @@
+{
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "edges": [
+  {
+   "pc": 74992924,
+   "caller": [
+    74992896,
+    74993175
+   ],
+   "instruction": "e82fc7ffff",
+   "callee": [
+    74978384,
+    74979442
+   ]
+  },
+  {
+   "pc": 74992944,
+   "caller": [
+    74992896,
+    74993175
+   ],
+   "instruction": "e81bc7ffff",
+   "callee": [
+    74978384,
+    74979442
+   ]
+  },
+  {
+   "pc": 74992961,
+   "caller": [
+    74992896,
+    74993175
+   ],
+   "instruction": "e8ca0c0000",
+   "callee": [
+    74996240,
+    74997261
+   ]
+  },
+  {
+   "pc": 74992981,
+   "caller": [
+    74992896,
+    74993175
+   ],
+   "instruction": "e8b60c0000",
+   "callee": [
+    74996240,
+    74997261
+   ]
+  },
+  {
+   "pc": 74978484,
+   "caller": [
+    74978384,
+    74979442
+   ],
+   "instruction": "e877dcfeff",
+   "callee": [
+    74903856,
+    74904153
+   ]
+  },
+  {
+   "pc": 74996343,
+   "caller": [
+    74996240,
+    74997261
+   ],
+   "instruction": "e89495feff",
+   "callee": [
+    74903568,
+    74903847
+   ]
+  }
+ ],
+ "bodies": [
+  {
+   "start": 74978384,
+   "end": 74979442,
+   "fde": 19695404,
+   "symbol": "_ZN9net_utils3tcp12asynchronous7Traffic3get",
+   "source_sha256": "ae648c76402c695abbdaa10fb740c462f153c645d055bbf9ba161546f9814ae3",
+   "raw_equal": 906,
+   "fields": [
+    [
+     19,
+     105897060
+    ],
+    [
+     33,
+     105897044
+    ],
+    [
+     55,
+     105896988
+    ],
+    [
+     91,
+     105896996
+    ],
+    [
+     101,
+     74903852
+    ],
+    [
+     176,
+     105772156
+    ],
+    [
+     227,
+     105772156
+    ],
+    [
+     287,
+     97010396
+    ],
+    [
+     303,
+     105772156
+    ],
+    [
+     481,
+     4523915
+    ],
+    [
+     557,
+     105896988
+    ],
+    [
+     588,
+     105897052
+    ],
+    [
+     610,
+     105897060
+    ],
+    [
+     617,
+     105476924
+    ],
+    [
+     624,
+     105476900
+    ],
+    [
+     654,
+     105773548
+    ],
+    [
+     668,
+     105897044
+    ],
+    [
+     683,
+     105896988
+    ],
+    [
+     705,
+     105897044
+    ],
+    [
+     712,
+     105476964
+    ],
+    [
+     719,
+     105476900
+    ],
+    [
+     749,
+     105773548
+    ],
+    [
+     771,
+     105896988
+    ],
+    [
+     784,
+     105896988
+    ],
+    [
+     803,
+     105775604
+    ],
+    [
+     823,
+     105896988
+    ],
+    [
+     831,
+     105778996
+    ],
+    [
+     852,
+     105772172
+    ],
+    [
+     870,
+     105772172
+    ],
+    [
+     928,
+     105772172
+    ],
+    [
+     976,
+     105820452
+    ],
+    [
+     998,
+     105820452
+    ],
+    [
+     1006,
+     105772220
+    ],
+    [
+     1021,
+     105896988
+    ],
+    [
+     1031,
+     104794700
+    ],
+    [
+     1038,
+     105896988
+    ],
+    [
+     1046,
+     105778996
+    ],
+    [
+     1054,
+     105772220
+    ]
+   ],
+   "placed_sha256": "58511d755ffc5b14a47847c83c5bc143e4836c79f60ff90479967433a58834a3",
+   "target": "554157415641554154534883ec384889fb8b0501c8d70185c00f852a0200008b05e3c7d70185c00f857b02000040b70131c0f0400fb03d95c7d7010f85cc020000400fb6c648c1e0300fb7c948c1e1204809c189d24809ca488d3579c7d701488d7c2410e877dcfeff807c242602750a4c8b6c2410e9760100004c8b6c2410488b6c242048b8000000000000ff004821e848b900000000000002004839c80f844c0100004c8b642418bf18000000ff157cdfd5014885c00f848b0200004989c748c7000100000048c740080100000048c74010000000004889442408bf18000000ff1549dfd5014885c00f846a0200004989c648896c24284c8964243048c7000100000048c740080100000048c74010000000004889442410bf01000000e86d2d50014989c489d5bf28000000ff15fdded5014885c00f845802000048c7000100000048c740080100000048c74010000000004c8960188968204c8b4c2430498b09498b51084889d64c21eef30f6f0431660fd7f885ff0f84ef0100004c8b542428f30fbcff4801f74821d70fb634394084f60f890d02000049c1ed394c8d47f04921d044882c3946886c011048c1e7054989cd4929fd4080e60148f7df4c895439e04d897de84d8975f0498945f8f3410f6f4110400fb6c6660f6ec8660fc60d5af1ccfb02660ffbc1f3410f7f4110498b45e8f048ff000f8ea6010000498b4df0f048ff010f8e98010000498b55f8f048ff020f8e8a01000048890348894b084889531031c9b001f00fb00d9fc5d7010f85fd0000004889d84883c4385b415c415d415e415f5dc3488d05c0c5d7014889442408488d4424084889442410488d3db2c5d701488d05835cd1014c8d05645cd1014c8d4c241089f5be010000004189d64c89ca4189cf4889c1ff150ee3d50189ee4489f94489f28b0568c5d70185c00f8485fdffff488d0521c5d7014889442408488d4424084889442410488d3d43c5d701488d054c5cd1014c8d05055cd1014c8d4c241089f5be010000004189d64c89ca4189cf4889c1ff15afe2d50189ee4489f94489f240b70131c0f0400fb03dc9c4d7010f8434fdffff488d3dbcc4d70189d5ba00ca9a3b4189ce4189f7ff1581ead5014489fe4489f189eae90dfdffff488d3d95c4d70131f6ff15a5f7d501e9effeffffbf08000000be18000000ff15e8dcd501eb4abf08000000be18000000ff15d6dcd501eb3841b8100000004c8b5424284c01c64821d6f30f6f0431660fd7f84983c01085ff0f85f0fdffffebe3bf08000000be28000000ff159cdcd5010f0b660f6f01660fd7f0f30fbcfe0fb63439e9defdffff4889c3eb144889c3f049ff0e750b488d7c2410ff150499d601488b442408f048ff087516488d7c2408ff15ee98d601eb09ff157edcd5014889c331c9b001f00fb00dcfc3d70175084889dfe8f5f1c601488d3dbec3d70131f6ff15cef6d501ebe7ff154edcd501",
+   "trials": [
+    [
+     "0x2486360",
+     0,
+     1011
+    ],
+    [
+     "0x2ac67f0",
+     0,
+     1004
+    ],
+    [
+     "0x2ca8ff0",
+     0,
+     1001
+    ],
+    [
+     "0x43354c0",
+     0,
+     1013
+    ],
+    [
+     "0x4781450",
+     0,
+     0
+    ],
+    [
+     "0x546bd10",
+     0,
+     1013
+    ],
+    [
+     "0x57bb960",
+     0,
+     1006
+    ],
+    [
+     "0x60a43c0",
+     0,
+     1007
+    ]
+   ],
+   "hits": [
+    [
+     "0x4781450",
+     0
+    ]
+   ],
+   "bad_fields_rejected": 38,
+   "bad_bytes_rejected": 1058,
+   "same_probe_negative": [
+    74996240,
+    1024,
+    "04c8637d23801519a0832c612be0cd4a241a3bec6efba089bbdaaaa35f286799",
+    1021
+   ],
+   "offset": 0,
+   "bindings": [
+    {
+     "offset": 19,
+     "symbol": "_ZN9net_utils3tcp12asynchronous4logs12TRAFFIC_TASK",
+     "address": 105897056,
+     "initializer": "_ZN4core3ops8function6FnOnce9call_once",
+     "target_init": [
+      74975632,
+      74975912
+     ],
+     "data": "00000000000000000300000000000000"
+    },
+    {
+     "offset": 33,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 55,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 91,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 101,
+     "symbol": "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entry",
+     "address": 74903856,
+     "destination": [
+      74903856,
+      74904153
+     ]
+    },
+    {
+     "offset": 176,
+     "symbol": "_rjem_malloc",
+     "address": 105772160,
+     "destination": [
+      104159280,
+      104159474
+     ]
+    },
+    {
+     "offset": 227,
+     "symbol": "_rjem_malloc",
+     "address": 105772160,
+     "destination": [
+      104159280,
+      104159474
+     ]
+    },
+    {
+     "offset": 287,
+     "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now",
+     "address": 97010400,
+     "destination": [
+      97010400,
+      97010601
+     ]
+    },
+    {
+     "offset": 303,
+     "symbol": "_rjem_malloc",
+     "address": 105772160,
+     "destination": [
+      104159280,
+      104159474
+     ]
+    },
+    {
+     "offset": 481,
+     "symbol": ".LCPI",
+     "address": 4523920,
+     "literal": "0000000000000000ffffffffffffffff"
+    },
+    {
+     "offset": 557,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 588,
+     "symbol": "_ZN9net_utils3tcp12asynchronous4logs12TRAFFIC_TASK",
+     "address": 105897056,
+     "initializer": "_ZN4core3ops8function6FnOnce9call_once",
+     "target_init": [
+      74975632,
+      74975912
+     ],
+     "data": "00000000000000000300000000000000"
+    },
+    {
+     "offset": 610,
+     "symbol": "_ZN9net_utils3tcp12asynchronous4logs12TRAFFIC_TASK",
+     "address": 105897056,
+     "initializer": "_ZN4core3ops8function6FnOnce9call_once",
+     "target_init": [
+      74975632,
+      74975912
+     ],
+     "data": "00000000000000000300000000000000"
+    },
+    {
+     "offset": 617,
+     "symbol": "anon",
+     "address": 105476928,
+     "table": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+     "methods": [
+      {
+       "offset": 24,
+       "child": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$",
+       "target": 74975472
+      },
+      {
+       "offset": 32,
+       "child": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+       "target": 74974208
+      }
+     ]
+    },
+    {
+     "offset": 624,
+     "symbol": "anon",
+     "address": 105476904,
+     "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+     "line": 219,
+     "column": 20
+    },
+    {
+     "offset": 654,
+     "symbol": "_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call",
+     "address": 105773552,
+     "destination": [
+      97025360,
+      97025900
+     ]
+    },
+    {
+     "offset": 668,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 683,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 705,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 712,
+     "symbol": "anon",
+     "address": 105476968,
+     "table": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+     "methods": [
+      {
+       "offset": 24,
+       "child": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$",
+       "target": 74975296
+      },
+      {
+       "offset": 32,
+       "child": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+       "target": 74974112
+      }
+     ]
+    },
+    {
+     "offset": 719,
+     "symbol": "anon",
+     "address": 105476904,
+     "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+     "line": 219,
+     "column": 20
+    },
+    {
+     "offset": 749,
+     "symbol": "_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call",
+     "address": 105773552,
+     "destination": [
+      97025360,
+      97025900
+     ]
+    },
+    {
+     "offset": 771,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 784,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 803,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow",
+     "address": 105775608,
+     "destination": [
+      96164304,
+      96165997
+     ]
+    },
+    {
+     "offset": 823,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 831,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow",
+     "address": 105779000,
+     "destination": [
+      96163408,
+      96164293
+     ]
+    },
+    {
+     "offset": 852,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error",
+     "address": 105772176,
+     "destination": [
+      21094993,
+      21095012
+     ]
+    },
+    {
+     "offset": 870,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error",
+     "address": 105772176,
+     "destination": [
+      21094993,
+      21095012
+     ]
+    },
+    {
+     "offset": 928,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error",
+     "address": 105772176,
+     "destination": [
+      21094993,
+      21095012
+     ]
+    },
+    {
+     "offset": 976,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "address": 105820456,
+     "destination": [
+      97515168,
+      97515198
+     ],
+     "allocation": 24
+    },
+    {
+     "offset": 998,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "address": 105820456,
+     "destination": [
+      97515168,
+      97515198
+     ],
+     "allocation": 24
+    },
+    {
+     "offset": 1006,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "address": 105772224,
+     "destination": [
+      23596203,
+      23596223
+     ]
+    },
+    {
+     "offset": 1021,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 1031,
+     "symbol": "_Unwind_Resume",
+     "address": 104794704,
+     "import_slot": 105832824
+    },
+    {
+     "offset": 1038,
+     "symbol": "_ZN9net_utils3tcp12asynchronous7TRAFFIC",
+     "address": 105896992,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74975520,
+      74975617
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 1046,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow",
+     "address": 105779000,
+     "destination": [
+      96163408,
+      96164293
+     ]
+    },
+    {
+     "offset": 1054,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "address": 105772224,
+     "destination": [
+      23596203,
+      23596223
+     ]
+    }
+   ]
+  },
+  {
+   "start": 74996240,
+   "end": 74997261,
+   "fde": 19697124,
+   "symbol": "_ZN7getters3tcp12asynchronous11Compression3get",
+   "source_sha256": "17d4bb52dbdc725b9da884babdc30a6530ddbcfa882773c09c4093ab8b39ead5",
+   "raw_equal": 873,
+   "fields": [
+    [
+     24,
+     105897140
+    ],
+    [
+     38,
+     105897204
+    ],
+    [
+     58,
+     105897148
+    ],
+    [
+     94,
+     105897156
+    ],
+    [
+     104,
+     74903564
+    ],
+    [
+     184,
+     105772156
+    ],
+    [
+     240,
+     105772156
+    ],
+    [
+     291,
+     105772156
+    ],
+    [
+     473,
+     4523915
+    ],
+    [
+     566,
+     105897148
+    ],
+    [
+     594,
+     105897132
+    ],
+    [
+     616,
+     105897140
+    ],
+    [
+     623,
+     105477396
+    ],
+    [
+     630,
+     105477372
+    ],
+    [
+     652,
+     105773548
+    ],
+    [
+     661,
+     105897204
+    ],
+    [
+     676,
+     105897148
+    ],
+    [
+     698,
+     105897204
+    ],
+    [
+     705,
+     105477332
+    ],
+    [
+     712,
+     105477372
+    ],
+    [
+     734,
+     105773548
+    ],
+    [
+     749,
+     105897148
+    ],
+    [
+     762,
+     105897148
+    ],
+    [
+     776,
+     105775604
+    ],
+    [
+     791,
+     105897148
+    ],
+    [
+     799,
+     105778996
+    ],
+    [
+     820,
+     105772172
+    ],
+    [
+     838,
+     105772172
+    ],
+    [
+     891,
+     105772172
+    ],
+    [
+     934,
+     105820452
+    ],
+    [
+     961,
+     105820452
+    ],
+    [
+     969,
+     105772220
+    ],
+    [
+     984,
+     105897148
+    ],
+    [
+     994,
+     104794700
+    ],
+    [
+     1001,
+     105897148
+    ],
+    [
+     1009,
+     105778996
+    ],
+    [
+     1017,
+     105772220
+    ]
+   ],
+   "placed_sha256": "249006c3c80cc5fd8ee8e2d4397fa663b98d1f2cc08e9b530a12cd2ea436aa58",
+   "target": "554157415641554154534883ec3889cd4189f64889fb8b058c82d70185c00f852b0200008b05be82d70185c00f856f020000b10131c0f00fb00d7282d7010f85b3020000410fb6c648c1e0300fb7cd48c1e1204809c189d24809ca488d355682d701488d7c2410e89495feff807c242602750a4c8b6c2410e96b0100004c8b6c24104c8b7c242048b8000000000000ff004c21f848b900000000000002004839c80f8441010000488b4424184889442430bf18000000ff15b499d5014885c00f84630200004989c44c897c242848c7000100000048c740080100000048c74010000000004889442408bf18000000ff157c99d5014885c00f843d0200004989c748c7000100000048c740080100000048c74010000000004889442410bf18000000ff154999d5014885c00f843f02000048c7000100000048c740080100000048c74010000000004c8b4c2430498b09498b51084889d64c21eef30f6f0431660fd7f885ff0f84e2010000f30fbcff4801f74821d70fb634394084f60f890002000049c1ed394c8d47f04921d044882c3946886c011048f7df488d14bf4c8d2cd14080e601488b7c242848897cd1d84c8964d1e04c897cd1e8488944d1f066896cd1f8448874d1faf3410f6f4110400fb6c6660f6ec8660fc60da2abccfb02660ffbc1f3410f7f4110410fb645fa410fb74df8498b55e0f048ff020f8e7f010000498b75e8f048ff060f8e71010000498b7df0f048ff070f8e6301000088431a66894b184889134889730848897b1031c9b001f00fb00d7680d7010f85d40000004883c4385b415c415d415e415f5dc3488d054a80d7014889442408488d4424084889442410488d3d3c80d701488d0d9518d1014c8d057618d101488d442410be010000004189d74889c2ff15509dd5014489fa8b054f80d70185c00f8491fdffff488d050880d7014889442408488d4424084889442410488d3d2a80d701488d0d0318d1014c8d052418d101488d442410be010000004189d74889c2ff15fe9cd5014489fab10131c0f00fb00dbf7fd7010f844dfdffff488d3db27fd7014189d7ba00ca9a3bff15dca4d5014489fae930fdffff488d3d957fd70131f6ff1505b2d501e918ffffffbf08000000be18000000ff154897d501eb45bf08000000be18000000ff153697d501eb3341b8100000004c01c64821d6f30f6f0431660fd7f84983c01085ff0f85fdfdffffebe3bf08000000be18000000ff150197d5010f0b660f6f01660fd7f0f30fbcfe0fb63439e9ebfdffff4889c3f049ff0f7510488d7c2410ff156e53d601eb034889c3488b442408f048ff087516488d7c2408ff155353d601eb09ff15e396d5014889c331c9b001f00fb00dd47ed70175084889dfe85aacc601488d3dc37ed70131f6ff1533b1d501ebe7ff15b396d501",
+   "trials": [
+    [
+     "0x28a01e0",
+     0,
+     983
+    ],
+    [
+     "0x3682aa0",
+     0,
+     983
+    ],
+    [
+     "0x37b97a0",
+     0,
+     973
+    ],
+    [
+     "0x3d6e9d0",
+     0,
+     971
+    ],
+    [
+     "0x3ed5420",
+     0,
+     977
+    ],
+    [
+     "0x44917e0",
+     0,
+     981
+    ],
+    [
+     "0x4785a10",
+     0,
+     0
+    ],
+    [
+     "0x536b400",
+     0,
+     985
+    ],
+    [
+     "0x5d11bb0",
+     0,
+     983
+    ],
+    [
+     "0x6113ec0",
+     0,
+     982
+    ]
+   ],
+   "hits": [
+    [
+     "0x4785a10",
+     0
+    ]
+   ],
+   "bad_fields_rejected": 37,
+   "bad_bytes_rejected": 1021,
+   "same_probe_negative": [
+    74978384,
+    1055,
+    "518ac3f3018750c71c50f9e45acd0618e9e1193a5bc0fa9cf1f990e9da5dc897",
+    1058
+   ],
+   "offset": 1058,
+   "bindings": [
+    {
+     "offset": 24,
+     "symbol": "_ZN7getters3tcp12asynchronous4logs8LZ4_TASK",
+     "address": 105897136,
+     "initializer": "_ZN4core3ops8function6FnOnce9call_once",
+     "target_init": [
+      74986432,
+      74986686
+     ],
+     "data": "00000000000000000300000000000000"
+    },
+    {
+     "offset": 38,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 58,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 94,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 104,
+     "symbol": "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entry",
+     "address": 74903568,
+     "destination": [
+      74903568,
+      74903847
+     ]
+    },
+    {
+     "offset": 184,
+     "symbol": "_rjem_malloc",
+     "address": 105772160,
+     "destination": [
+      104159280,
+      104159474
+     ]
+    },
+    {
+     "offset": 240,
+     "symbol": "_rjem_malloc",
+     "address": 105772160,
+     "destination": [
+      104159280,
+      104159474
+     ]
+    },
+    {
+     "offset": 291,
+     "symbol": "_rjem_malloc",
+     "address": 105772160,
+     "destination": [
+      104159280,
+      104159474
+     ]
+    },
+    {
+     "offset": 473,
+     "symbol": ".LCPI",
+     "address": 4523920,
+     "literal": "0000000000000000ffffffffffffffff"
+    },
+    {
+     "offset": 566,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 594,
+     "symbol": "_ZN7getters3tcp12asynchronous4logs8LZ4_TASK",
+     "address": 105897136,
+     "initializer": "_ZN4core3ops8function6FnOnce9call_once",
+     "target_init": [
+      74986432,
+      74986686
+     ],
+     "data": "00000000000000000300000000000000"
+    },
+    {
+     "offset": 616,
+     "symbol": "_ZN7getters3tcp12asynchronous4logs8LZ4_TASK",
+     "address": 105897136,
+     "initializer": "_ZN4core3ops8function6FnOnce9call_once",
+     "target_init": [
+      74986432,
+      74986686
+     ],
+     "data": "00000000000000000300000000000000"
+    },
+    {
+     "offset": 623,
+     "symbol": "anon",
+     "address": 105477400,
+     "table": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+     "methods": [
+      {
+       "offset": 24,
+       "child": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$",
+       "target": 74986384
+      },
+      {
+       "offset": 32,
+       "child": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+       "target": 74985600
+      }
+     ]
+    },
+    {
+     "offset": 630,
+     "symbol": "anon",
+     "address": 105477376,
+     "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+     "line": 219,
+     "column": 20
+    },
+    {
+     "offset": 652,
+     "symbol": "_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call",
+     "address": 105773552,
+     "destination": [
+      97025360,
+      97025900
+     ]
+    },
+    {
+     "offset": 661,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 676,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 698,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 705,
+     "symbol": "anon",
+     "address": 105477336,
+     "table": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+     "methods": [
+      {
+       "offset": 24,
+       "child": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$",
+       "target": 74985952
+      },
+      {
+       "offset": 32,
+       "child": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+       "target": 74985504
+      }
+     ]
+    },
+    {
+     "offset": 712,
+     "symbol": "anon",
+     "address": 105477376,
+     "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+     "line": 219,
+     "column": 20
+    },
+    {
+     "offset": 734,
+     "symbol": "_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call",
+     "address": 105773552,
+     "destination": [
+      97025360,
+      97025900
+     ]
+    },
+    {
+     "offset": 749,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 762,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 776,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow",
+     "address": 105775608,
+     "destination": [
+      96164304,
+      96165997
+     ]
+    },
+    {
+     "offset": 791,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 799,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow",
+     "address": 105779000,
+     "destination": [
+      96163408,
+      96164293
+     ]
+    },
+    {
+     "offset": 820,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error",
+     "address": 105772176,
+     "destination": [
+      21094993,
+      21095012
+     ]
+    },
+    {
+     "offset": 838,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error",
+     "address": 105772176,
+     "destination": [
+      21094993,
+      21095012
+     ]
+    },
+    {
+     "offset": 891,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error",
+     "address": 105772176,
+     "destination": [
+      21094993,
+      21095012
+     ]
+    },
+    {
+     "offset": 934,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "address": 105820456,
+     "destination": [
+      97515168,
+      97515198
+     ],
+     "allocation": 24
+    },
+    {
+     "offset": 961,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "address": 105820456,
+     "destination": [
+      97515168,
+      97515198
+     ],
+     "allocation": 24
+    },
+    {
+     "offset": 969,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "address": 105772224,
+     "destination": [
+      23596203,
+      23596223
+     ]
+    },
+    {
+     "offset": 984,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 994,
+     "symbol": "_Unwind_Resume",
+     "address": 104794704,
+     "import_slot": 105832824
+    },
+    {
+     "offset": 1001,
+     "symbol": "_ZN7getters3tcp12asynchronous3LZ4",
+     "address": 105897152,
+     "initializer": "_ZN78_$LT$lock_api..mutex..Mutex$LT$R$C$T$GT$$u20$as$u20$core..default..Default$GT$7default",
+     "target_init": [
+      74986688,
+      74986785
+     ],
+     "data": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000"
+    },
+    {
+     "offset": 1009,
+     "symbol": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow",
+     "address": 105779000,
+     "destination": [
+      96163408,
+      96164293
+     ]
+    },
+    {
+     "offset": 1017,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "address": 105772224,
+     "destination": [
+      23596203,
+      23596223
+     ]
+    }
+   ]
+  }
+ ]
+}

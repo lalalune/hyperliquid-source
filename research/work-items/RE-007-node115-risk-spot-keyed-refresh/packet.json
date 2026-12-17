@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-spot-keyed-refresh",
+ "windows": [
+  {
+   "id": "node115-risk-spot-keyed-refresh-3bfa110",
+   "function": "spot_keyed_refresh",
+   "start": "0x3bfa110",
+   "role": "SpotClearinghouse keyed refresh (rebuild the u32-keyed map at +0x4d0, then a parallel sweep over user states)",
+   "attribution": "Operates on the SpotClearinghouse user-state IndexMap entries at self+0x378/+0x380 (the map of the registered risk window 0x3bf4b00) and lies in the l1/src/spot_clearinghouse code range 0x3bf2be0..0x3c027e0. Reached only through GOT slot 0x64e78c0 (3 indirect call sites: 0x2be2546, 0x54acdd6, 0x54b9346; at 0x2be2520 the same u32 is passed to a function pointer over consecutive 0x510-byte objects)."
+  }
+ ]
+}

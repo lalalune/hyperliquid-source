@@ -1,0 +1,362 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "totals": {
+  "bytes": 598,
+  "unlinked": 534,
+  "linked": 598,
+  "fields": 20
+ },
+ "records": [
+  {
+   "start": 92091040,
+   "end": 92091638,
+   "offset": 0,
+   "symbol": "_ZN9net_utils11rate_config26TrackedMultiplier$LT$S$GT$17reload_if_changed",
+   "source_sha256": "9136aad2c9c2b72ef944d46cc1552ce6cd957d4e918c04d977a15d133135f8f3",
+   "linked_sha256": "2604297c2e4ee935c21127b5f380717341b23e322ee758e94a4e0ee2b8dab8e3",
+   "target_sha256": "2604297c2e4ee935c21127b5f380717341b23e322ee758e94a4e0ee2b8dab8e3",
+   "source_relocations": [
+    {
+     "offset": 37,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono6offset3utc3Utc3now",
+     "role": "function",
+     "callee_size": 264,
+     "callee": "554156534883ec404889fb31ffe80000000048894424208954242848c744243000000000c744243800000000488d7c2408488d742420488d542430e8000000004c8b7424108b6c2418837c240801747d48b9572951cea0c845184c89f048f7e94889d048c1e83f48c1fa0d4801c24869c2805101004929c64c89f748c1ff3f488d041748053bf90a8048b900000000ffffffff4839c872634801d781c73bf90a00ff150000000085c07450418d8e805101004d85f6410f49ce8903894b04896b084889d84883c4405b415e5dc34c89742408896c2410488d3d00000000488d0d000000004c8d0500000000488d542408be1d000000ff1500000000488d3d00000000ff1500000000",
+     "callee_relocations": [
+      14,
+      60,
+      163,
+      217,
+      224,
+      231,
+      247,
+      254,
+      260
+     ]
+    },
+    {
+     "offset": 49,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN9net_utils12ip_semaphore7Cadence4tick",
+     "role": "function",
+     "callee_size": 416,
+     "callee": "554157415641554154534883ec384989f64889fb8b6f0885ed0f845f010000458b2e418b46048944240c418b460889442408f20f1003488b430c896c242c4c8d6424304889442430ff150000000089d6b900ca9a3b48f7e14889c189f04801c14883d20048b8ffffffffffffff7f4839c1480f43c84885d2480f45c848bab394d626e80b2e114889c848f7e248c1ea1a69c200ca9a3b29c14c8d7c24184c89ff4c89e6ff1500000000488b44242048b908ac1c5a643bdfff4801c148ba105839b4c876beff4839d1767448b9000000004057ffff4801c148ba81aefeff7faefeff4839d17258448b6424188b4c241c894c240448b9572951cea0c8451848f7e94889d648c1ee3f48c1ea0d01d689efff150000000085c074258944241844896424148b44240489442410488d442410488d4c241445392f0f9cc27427eb3cc7442418000000004c8d3d00000000488d0500000000488d0d0000000045392f0f9cc275178b54240c39110f92c2750c8b4c24083908720831c0eb1784d274f84883c308418b4608894308498b06488903b0014883c4385b415c415d415e415f5dc3",
+     "callee_relocations": [
+      74,
+      165,
+      273,
+      329,
+      336,
+      343
+     ]
+    },
+    {
+     "offset": 82,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN12node115_base4time13modified_time",
+     "role": "function",
+     "callee_size": 273,
+     "callee": "41574156534881ecd00000004889fb488d7c2420ff1500000000837c2420020f8497000000488b8424a0000000483d00ca9a3b0f838f000000488b8c249800000048890c248944240848c744241000000000c744241800000000488d7c24204889e6488d542410e8000000004c8b742428837c242001745e4c89f048c1e820756341bf07452ec24d0faffe49c1ef30418dbf3bf90a00ff150000000085c074644169cf805101004129ce89430444897308c7430c0000000031c0eb36488b7c2428e800000000eb21488d3d00000000e800000000eb138b7424304c89f7e800000000eb05e80000000048894308b80100000089034889d84881c4d00000005b415e415fc3488d3d00000000ff1500000000",
+     "callee_relocations": [
+      22,
+      104,
+      152,
+      194,
+      203,
+      208,
+      222,
+      229,
+      263,
+      269
+     ]
+    },
+    {
+     "offset": 191,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN11rate_reload5store4load",
+     "role": "load"
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_RNvXsq_NtCs_5alloc6stringNtB5_6StringNtNtCs_4core3fmt7Display3fmt",
+     "role": "path",
+     "callee_size": 20,
+     "callee": "4889f0488b7708488b57104889c7ff2500000000",
+     "callee_relocations": [
+      16
+     ]
+    },
+    {
+     "offset": 262,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt",
+     "role": "function",
+     "callee_size": 8,
+     "callee": "488b3fe900000000",
+     "callee_relocations": [
+      4
+     ]
+    },
+    {
+     "offset": 274,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon",
+     "role": "message",
+     "data": "264572726f72207570646174696e672046696c654d6f6454696d65547261636b657220666f7220c0023a20c000"
+    },
+    {
+     "offset": 301,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "role": "display",
+     "callee_size": 120,
+     "callee": "4883ec28488974240848c74424101027000048897c2418488b05000000004889442420488d3500000000488d1500000000488d7c2408488d4c2418ff150000000089c1b00184c9752a48837c241000740731c04883c428c3488b442408488b38488b4008488d3500000000ba05000000ff50184883c428c3",
+     "callee_relocations": [
+      26,
+      38,
+      45,
+      61,
+      103
+     ]
+    },
+    {
+     "offset": 316,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon",
+     "role": "template",
+     "data": "c000"
+    },
+    {
+     "offset": 335,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN11rate_reload6report",
+     "role": "report"
+    },
+    {
+     "offset": 433,
+     "kind": 2,
+     "addend": 20,
+     "symbol": "_ZN12node115_base10build_mode9ARGUMENTS",
+     "role": "state"
+    },
+    {
+     "offset": 460,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN12node115_base10build_mode9ARGUMENTS",
+     "role": "cell"
+    },
+    {
+     "offset": 482,
+     "kind": 2,
+     "addend": 20,
+     "symbol": "_ZN12node115_base10build_mode9ARGUMENTS",
+     "role": "state"
+    },
+    {
+     "offset": 489,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "vtable",
+     "data": "08000000000000000800000000000000"
+    },
+    {
+     "offset": 496,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "data": "4c00000000000000db00000014000000"
+    },
+    {
+     "offset": 512,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call",
+     "role": "function",
+     "callee_size": 540,
+     "callee": "554889e54157415641554154534883ec3848894db0488955b84889fb8b074c8d6dc885f60f84ff0000004c8b35000000004c8b3d00000000eb13660f1f44000083ca01f00fb1130f848b00000089c183e10389c283e2048d71fe83fe0272e183f9010f85b20000004189c485d275104183cc04b801000000f0440fb12375ce48c745c000000000660f1f8400000000008b034439e0753a807dc00041b8000000004d0f45c5c70424ffffffffbfca0000004889deba890000004489e14531c931c041ffd64885c0790841ffd783380474bf8b03e975ffffff83f9020f94c2c745c0000000008855c4488d75c0488b7db8488b45b0ff50208b45c08703a804741abfca0000004889deba81000000b9ffffff7f31c0ff15000000004883c4385b415c415d415e415f5dc34c8d3d00000000eb0e83c90131d24489e0f00fb10b749e89c283e20389c183e104496314974c01fa4189c4ffe285c975104183cc04b801000000f0440fb12375d64d89c648c745c0000000008b034439e07540807dc00041b8000000004d0f45c5c70424ffffffffbfca0000004889deba890000004489e14531c931c0ff15000000004885c0790bff150000000083380474b9448b234489e083e0034489e183e104496304874c01f84d89f0ffe0488d3d00000000be550000004c89c2ff15000000004989c6b8020000008703a804741abfca0000004889deba81000000b9ffffff7f31c0ff15000000004c89f7e800000000",
+     "callee_relocations": [
+      45,
+      52,
+      278,
+      300,
+      424,
+      435,
+      474,
+      488,
+      528,
+      536
+     ]
+    },
+    {
+     "offset": 526,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "role": "unwind"
+    },
+    {
+     "offset": 545,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "role": "unwind"
+    },
+    {
+     "offset": 588,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "role": "unwind"
+    },
+    {
+     "offset": 594,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "role": "function",
+     "callee_size": 20,
+     "callee": "554889e5488d3d000000006a245eff1500000000",
+     "callee_relocations": [
+      7,
+      16
+     ]
+    }
+   ],
+   "placements": [
+    [
+     105777552,
+     "unique GOT slot of the callee registered by name"
+    ],
+    [
+     105775112,
+     "unique GOT slot of the registered callee"
+    ],
+    [
+     105777680,
+     "unique GOT slot of the registered callee"
+    ],
+    [
+     84791616,
+     "file loader whose JSON visitor names the field"
+    ],
+    [
+     91985824,
+     "registered body loaded by the tracker reports on both sides"
+    ],
+    [
+     105774120,
+     "unique GOT slot of the registered callee"
+    ],
+    [
+     4400677,
+     "only copy of the literal"
+    ],
+    [
+     92447264,
+     "registered body loaded by the tracker reports on both sides"
+    ],
+    [
+     4438103,
+     "template loaded by all eight other tracker reports"
+    ],
+    [
+     105777944,
+     "slot called by all eight other tracker reports"
+    ],
+    [
+     105841112,
+     "state operand of the registered argument-cache getter"
+    ],
+    [
+     105841088,
+     "cell operand of the registered argument-cache getter"
+    ],
+    [
+     105841112,
+     "state operand of the registered argument-cache getter"
+    ],
+    [
+     104850000,
+     "vtable operand of the registered argument-cache getter"
+    ],
+    [
+     104850040,
+     "location operand of the registered argument-cache getter"
+    ],
+    [
+     105773552,
+     "unique GOT slot of the registered callee"
+    ],
+    [
+     104794704,
+     "import stub"
+    ],
+    [
+     104794704,
+     "import stub"
+    ],
+    [
+     104794704,
+     "import stub"
+    ],
+    [
+     105772224,
+     "unique GOT slot of the registered callee"
+    ]
+   ],
+   "relocations": []
+  }
+ ],
+ "controls": [
+  {
+   "form": "same",
+   "size": 598,
+   "differing": 0
+  },
+  {
+   "form": "error_by_ref",
+   "size": 598,
+   "differing": 0
+  },
+  {
+   "form": "early_return",
+   "size": 598,
+   "differing": 3
+  },
+  {
+   "form": "if_let",
+   "size": 599,
+   "differing": null
+  },
+  {
+   "form": "is_err",
+   "size": 596,
+   "differing": null
+  },
+  {
+   "form": "guard",
+   "size": 569,
+   "differing": null
+  },
+  {
+   "form": "literal_fields",
+   "size": 600,
+   "differing": null
+  }
+ ]
+}

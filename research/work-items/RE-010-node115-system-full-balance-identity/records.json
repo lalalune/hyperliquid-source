@@ -1,0 +1,153 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 15010556,
+    "cie": 13266648,
+    "start": 62963120,
+    "end": 62963513,
+    "lsda": null
+  },
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "profile": "[profile.release]\nopt-level = 3\noverflow-checks = true\nlto = \"thin\"\n\n[profile.release.package.hl_l1s_sysfull_l1]\ncodegen-units = 256",
+  "builds": 2,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "relocations": [
+    {
+      "offset": 58,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x4716cc0"
+    },
+    {
+      "offset": 64,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64fd9a8"
+    },
+    {
+      "offset": 82,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64fd958"
+    },
+    {
+      "offset": 236,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x45584b0"
+    },
+    {
+      "offset": 326,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64fd958"
+    },
+    {
+      "offset": 348,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x64fd9a8"
+    },
+    {
+      "offset": 355,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6476b20"
+    },
+    {
+      "offset": 362,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x6476b48"
+    },
+    {
+      "offset": 381,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64df9f0"
+    }
+  ],
+  "target_locations": [
+    [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      219,
+      20
+    ]
+  ],
+  "direct_callers": [
+    "0x469f948"
+  ],
+  "probe_location_lines": [
+    [
+      219,
+      20
+    ]
+  ],
+  "target_body_sha256": "27468cc9f1b0fecd5c09f099d4647d90e8e3d1b50593f5b780fc663c1c74e93e",
+  "source_body_sha256": "a6e270899a29740a15f0356650eb57618b907c96df1e37a66cdac25a8a8157b4",
+  "comparison": {
+    "bytes": 393,
+    "raw_equal_bytes": 357,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 357,
+    "equal_non_relocation_bytes": 357,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      58,
+      59,
+      60,
+      61,
+      64,
+      65,
+      66,
+      67,
+      82,
+      83,
+      84,
+      85,
+      236,
+      237,
+      238,
+      239,
+      326,
+      327,
+      328,
+      329,
+      348,
+      349,
+      350,
+      351,
+      355,
+      356,
+      357,
+      358,
+      362,
+      363,
+      364,
+      365,
+      381,
+      382,
+      383,
+      384
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "rejected_mutations": 14
+}

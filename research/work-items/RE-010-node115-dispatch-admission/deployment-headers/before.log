@@ -1,0 +1,26 @@
+running 3 tests
+test deployment_coin_headers_precede_market_resolution ... FAILED
+test deployment_map_headers_precede_dex_resolution ... FAILED
+test deployment_subtable_and_class_conflict ... ok
+
+failures:
+
+---- deployment_coin_headers_precede_market_resolution stdout ----
+
+thread 'deployment_coin_headers_precede_market_resolution' (63396) panicked at tests/handler_admission.rs:58:5:
+unexpected resolver 0x2c4faf0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- deployment_map_headers_precede_dex_resolution stdout ----
+
+thread 'deployment_map_headers_precede_dex_resolution' (63397) panicked at tests/handler_admission.rs:58:5:
+unexpected resolver 0x2c66a20
+
+
+failures:
+    deployment_coin_headers_precede_market_resolution
+    deployment_map_headers_precede_dex_resolution
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 111 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handler_admission`

@@ -1,0 +1,1155 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "opt-level=3, overflow-checks=true, lto=\"thin\", workspace rlib+bin, tikv-jemallocator=0.6.0",
+  "component": "foundation",
+  "dependency": "vendored-crates",
+  "window_prefix": "node115-i3929-hi-",
+  "window_count": 24,
+  "raw_equal_windows": 0,
+  "tls_relaxed_windows": 0,
+  "location_proven_windows": 10,
+  "rejected_first_party_location": 0,
+  "total_bytes": 5341,
+  "raw_equal_bytes": 5007,
+  "unique_bodies": 8,
+  "bodies_sha256": "a15b450bbc0ac2c419848fa7ae6e46135fbbecbaa54ab2e49f384a4df3381c1d",
+  "by_crate": {
+    "hashbrown": {
+      "windows": 16,
+      "bytes": 3781
+    },
+    "serde_json": {
+      "windows": 8,
+      "bytes": 1560
+    }
+  },
+  "records": [
+    {
+      "id": "node115-i3929-hi-1db94c0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_json",
+      "crate": "serde_json",
+      "crate_version": "1.0.154",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 31167680,
+      "end": 31167875,
+      "bytes": 195,
+      "raw_equal": false,
+      "raw_equal_bytes": 171,
+      "relocation_qualified": true,
+      "target_body_sha256": "29b841134674b2d48f9ee1ccf9742eabfa2b31ef5734b06c87dca9c93dd0e68d",
+      "source_symbol": "_ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h450ce20b9e34abd4E",
+      "source_body_sha256": "c53a30d21ee15f7b960118d7f420ae96768d3df21d536c23ad39a43f4fd1a3be",
+      "source_offset": 0,
+      "source_body_len": 195,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-1db9d00",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_json",
+      "crate": "serde_json",
+      "crate_version": "1.0.154",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 31169792,
+      "end": 31169987,
+      "bytes": 195,
+      "raw_equal": false,
+      "raw_equal_bytes": 171,
+      "relocation_qualified": true,
+      "target_body_sha256": "2d6732d8dffe91eac92ffdccf2d3e6266cc8a77f59182f8edb97c82c567cc79c",
+      "source_symbol": "_ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h450ce20b9e34abd4E",
+      "source_body_sha256": "c53a30d21ee15f7b960118d7f420ae96768d3df21d536c23ad39a43f4fd1a3be",
+      "source_offset": 0,
+      "source_body_len": 195,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-1db9ef0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_json",
+      "crate": "serde_json",
+      "crate_version": "1.0.154",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 31170288,
+      "end": 31170483,
+      "bytes": 195,
+      "raw_equal": false,
+      "raw_equal_bytes": 171,
+      "relocation_qualified": true,
+      "target_body_sha256": "72cef7baf28dd4e9de12b1d241b7a6c22243d06fbf7d725fdfc104e2b2a55e7e",
+      "source_symbol": "_ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h450ce20b9e34abd4E",
+      "source_body_sha256": "c53a30d21ee15f7b960118d7f420ae96768d3df21d536c23ad39a43f4fd1a3be",
+      "source_offset": 0,
+      "source_body_len": 195,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-1db9fc0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_json",
+      "crate": "serde_json",
+      "crate_version": "1.0.154",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 31170496,
+      "end": 31170691,
+      "bytes": 195,
+      "raw_equal": false,
+      "raw_equal_bytes": 171,
+      "relocation_qualified": true,
+      "target_body_sha256": "5545cee74c68cecec0d81c8d990400ccc3cebca1d2d7e0f9a71bde7b84e3a05e",
+      "source_symbol": "_ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h450ce20b9e34abd4E",
+      "source_body_sha256": "c53a30d21ee15f7b960118d7f420ae96768d3df21d536c23ad39a43f4fd1a3be",
+      "source_offset": 0,
+      "source_body_len": 195,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-2a03210",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 44053008,
+      "end": 44053067,
+      "bytes": 59,
+      "raw_equal": false,
+      "raw_equal_bytes": 55,
+      "relocation_qualified": true,
+      "target_body_sha256": "572072319965796f95c01423d361ac83c0f7177a8e2b94fdd1d9f45cb1092a7c",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h161ccdf35e7f9ca9E",
+      "source_body_sha256": "952760ad81fd454aaac0d3c477adb69f34c2f5237b5d7ec97e9106de7cc2e032",
+      "source_offset": 195,
+      "source_body_len": 59,
+      "relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-2a033d0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 44053456,
+      "end": 44053510,
+      "bytes": 54,
+      "raw_equal": false,
+      "raw_equal_bytes": 50,
+      "relocation_qualified": true,
+      "target_body_sha256": "3fbcb0ec113e546b67c9059a9440b39ad595963a5d8adaa014f3ce4ff20ba503",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha61cc58f4f316a6eE",
+      "source_body_sha256": "fac4a5e7dfb85a7f5cd446c1009cb9f62543384a5209fbb9ced81be4033acd7f",
+      "source_offset": 254,
+      "source_body_len": 54,
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-2a03410",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 44053520,
+      "end": 44053574,
+      "bytes": 54,
+      "raw_equal": false,
+      "raw_equal_bytes": 50,
+      "relocation_qualified": true,
+      "target_body_sha256": "087581a7f956123e467d6c26d4c2a91f5d5d6613eb210cbf416ed85868745762",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h12de898da131751cE",
+      "source_body_sha256": "f6d6ca97e0a6e8332b9dca2e6a87924aed84da1d02169d2864ce6b7c74901a49",
+      "source_offset": 308,
+      "source_body_len": 54,
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-2a03450",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 44053584,
+      "end": 44053643,
+      "bytes": 59,
+      "raw_equal": false,
+      "raw_equal_bytes": 55,
+      "relocation_qualified": true,
+      "target_body_sha256": "4bb8d314c08726b150e475a0b09f8877609629c1e96602301ce5ec0da36064ee",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1c77974447aed3bbE",
+      "source_body_sha256": "359df88ea637a7e6bc7ca17bddeb64b62c5112b65ea477f0ceaa4d2fca4c7028",
+      "source_offset": 362,
+      "source_body_len": 59,
+      "relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-3ec3f40",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 65814336,
+      "end": 65814395,
+      "bytes": 59,
+      "raw_equal": false,
+      "raw_equal_bytes": 55,
+      "relocation_qualified": true,
+      "target_body_sha256": "791adb2678451687f3b797bf4c0b0c7670049efa1cef66b7f578fb33ed1a7d71",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1c77974447aed3bbE",
+      "source_body_sha256": "359df88ea637a7e6bc7ca17bddeb64b62c5112b65ea477f0ceaa4d2fca4c7028",
+      "source_offset": 362,
+      "source_body_len": 59,
+      "relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-3f47b60",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_json",
+      "crate": "serde_json",
+      "crate_version": "1.0.154",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 66354016,
+      "end": 66354211,
+      "bytes": 195,
+      "raw_equal": false,
+      "raw_equal_bytes": 171,
+      "relocation_qualified": true,
+      "target_body_sha256": "066ee8aaa1ab2e17892fb973d554a5c3e5c209f5a3e26e2abbe79b2022ada9be",
+      "source_symbol": "_ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h450ce20b9e34abd4E",
+      "source_body_sha256": "c53a30d21ee15f7b960118d7f420ae96768d3df21d536c23ad39a43f4fd1a3be",
+      "source_offset": 0,
+      "source_body_len": 195,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-3f47fe0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_json",
+      "crate": "serde_json",
+      "crate_version": "1.0.154",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 66355168,
+      "end": 66355363,
+      "bytes": 195,
+      "raw_equal": false,
+      "raw_equal_bytes": 171,
+      "relocation_qualified": true,
+      "target_body_sha256": "2f43d08ec0457a2e1b99df0c8c52cb8a00d6b5f50ccafa9bc6f00a9ef6df44c6",
+      "source_symbol": "_ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h450ce20b9e34abd4E",
+      "source_body_sha256": "c53a30d21ee15f7b960118d7f420ae96768d3df21d536c23ad39a43f4fd1a3be",
+      "source_offset": 0,
+      "source_body_len": 195,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-3f48460",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_json",
+      "crate": "serde_json",
+      "crate_version": "1.0.154",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 66356320,
+      "end": 66356515,
+      "bytes": 195,
+      "raw_equal": false,
+      "raw_equal_bytes": 171,
+      "relocation_qualified": true,
+      "target_body_sha256": "2796122fe3b57d12c6aec01780de6bd4f202936497914059acc72e1f7603771b",
+      "source_symbol": "_ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h450ce20b9e34abd4E",
+      "source_body_sha256": "c53a30d21ee15f7b960118d7f420ae96768d3df21d536c23ad39a43f4fd1a3be",
+      "source_offset": 0,
+      "source_body_len": 195,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-3f486b0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_json",
+      "crate": "serde_json",
+      "crate_version": "1.0.154",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 66356912,
+      "end": 66357107,
+      "bytes": 195,
+      "raw_equal": false,
+      "raw_equal_bytes": 171,
+      "relocation_qualified": true,
+      "target_body_sha256": "f3f10d66b9eb47ec40fca7d3055ef2171537608cce01415dd17b7fa2eddeb6ce",
+      "source_symbol": "_ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h450ce20b9e34abd4E",
+      "source_body_sha256": "c53a30d21ee15f7b960118d7f420ae96768d3df21d536c23ad39a43f4fd1a3be",
+      "source_offset": 0,
+      "source_body_len": 195,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-4763a10",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 74856976,
+      "end": 74857030,
+      "bytes": 54,
+      "raw_equal": false,
+      "raw_equal_bytes": 50,
+      "relocation_qualified": true,
+      "target_body_sha256": "94f916f63b55570bd4d1d987228c0523ec8ec899fdd50d445bebc81609664d0d",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h12de898da131751cE",
+      "source_body_sha256": "f6d6ca97e0a6e8332b9dca2e6a87924aed84da1d02169d2864ce6b7c74901a49",
+      "source_offset": 308,
+      "source_body_len": 54,
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-4763a90",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 74857104,
+      "end": 74857163,
+      "bytes": 59,
+      "raw_equal": false,
+      "raw_equal_bytes": 55,
+      "relocation_qualified": true,
+      "target_body_sha256": "a2df54aa7325ed185d436c3d3cc5753cbb38e8a13e2556a3f4364e9a246d261d",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h161ccdf35e7f9ca9E",
+      "source_body_sha256": "952760ad81fd454aaac0d3c477adb69f34c2f5237b5d7ec97e9106de7cc2e032",
+      "source_offset": 195,
+      "source_body_len": 59,
+      "relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-4ecfad0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 82639568,
+      "end": 82639622,
+      "bytes": 54,
+      "raw_equal": false,
+      "raw_equal_bytes": 50,
+      "relocation_qualified": true,
+      "target_body_sha256": "c4f43e70cbaf3516d6656ebabfcb09e9131b16462523c9896604a984d1fe0144",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha61cc58f4f316a6eE",
+      "source_body_sha256": "fac4a5e7dfb85a7f5cd446c1009cb9f62543384a5209fbb9ced81be4033acd7f",
+      "source_offset": 254,
+      "source_body_len": 54,
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-4ecfb50",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 82639696,
+      "end": 82639750,
+      "bytes": 54,
+      "raw_equal": false,
+      "raw_equal_bytes": 50,
+      "relocation_qualified": true,
+      "target_body_sha256": "a3772402e2cc266ac7ebb0dfc0203697835cd608475f7ef795f654b6ba262fe7",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h12de898da131751cE",
+      "source_body_sha256": "f6d6ca97e0a6e8332b9dca2e6a87924aed84da1d02169d2864ce6b7c74901a49",
+      "source_offset": 308,
+      "source_body_len": 54,
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-4ecfb90",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 82639760,
+      "end": 82639819,
+      "bytes": 59,
+      "raw_equal": false,
+      "raw_equal_bytes": 55,
+      "relocation_qualified": true,
+      "target_body_sha256": "b245dc9ef583ca93a3cea4fcad5e141c86024edba489158aeecef53279df660d",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1c77974447aed3bbE",
+      "source_body_sha256": "359df88ea637a7e6bc7ca17bddeb64b62c5112b65ea477f0ceaa4d2fca4c7028",
+      "source_offset": 362,
+      "source_body_len": 59,
+      "relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-4ecfdc0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 82640320,
+      "end": 82640379,
+      "bytes": 59,
+      "raw_equal": false,
+      "raw_equal_bytes": 55,
+      "relocation_qualified": true,
+      "target_body_sha256": "9e63b16fafdfa3664eb63d702aeaaea405c3bddda8cb03d48e7db01c892c8883",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h161ccdf35e7f9ca9E",
+      "source_body_sha256": "952760ad81fd454aaac0d3c477adb69f34c2f5237b5d7ec97e9106de7cc2e032",
+      "source_offset": 195,
+      "source_body_len": 59,
+      "relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-4ef8440",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 82805824,
+      "end": 82806257,
+      "bytes": 433,
+      "raw_equal": false,
+      "raw_equal_bytes": 421,
+      "relocation_qualified": true,
+      "target_body_sha256": "76f3cde017529795bddec0c343334a60a55b75afa15c3c9166d9eb7f3bd683bd",
+      "source_symbol": "_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h4fdbe0c3f38e8adeE",
+      "source_body_sha256": "9e16a563158ee8690eff541d6ddb31e8ced99c5142a365f2fa833c14262d6fc2",
+      "source_offset": 421,
+      "source_body_len": 433,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 2,
+          "addend": -5
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-4efa090",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 82813072,
+      "end": 82814337,
+      "bytes": 1265,
+      "raw_equal": false,
+      "raw_equal_bytes": 1225,
+      "relocation_qualified": true,
+      "target_body_sha256": "0827d59146ef73bbb82592cafdad45dc9d9db84f2a28c3164106b839d2785ddb",
+      "source_symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h7e19af51f921e952E",
+      "source_body_sha256": "a398de35ee61d43ddc12f156abf458a267b9e0cddd09a72f1233806ecf5925ab",
+      "source_offset": 854,
+      "source_body_len": 1265,
+      "relocations": [
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 550,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 630,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1213,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1240,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1251,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-4efbdc0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 82820544,
+      "end": 82821885,
+      "bytes": 1341,
+      "raw_equal": false,
+      "raw_equal_bytes": 1301,
+      "relocation_qualified": true,
+      "target_body_sha256": "7f58a810a72fdd8d0d0a00ea0ca0e385828978b806484edb3e83eec7d4a5ba0d",
+      "source_symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h1b93d555e119f2acE",
+      "source_body_sha256": "50d6c450b7346eb8e9199dee4f83a3f81f7aaa62302796a40f8461cb8fa42438",
+      "source_offset": 2119,
+      "source_body_len": 1341,
+      "relocations": [
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 286,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 581,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 662,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 698,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 733,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1289,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1309,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1316,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1327,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37"
+      ]
+    },
+    {
+      "id": "node115-i3929-hi-5be8280",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 96371328,
+      "end": 96371387,
+      "bytes": 59,
+      "raw_equal": false,
+      "raw_equal_bytes": 56,
+      "relocation_qualified": true,
+      "target_body_sha256": "6d5288c30b1200563dabaa4364bdba1820ce7e5c134ee8be95f12da4463cddb5",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1c77974447aed3bbE",
+      "source_body_sha256": "359df88ea637a7e6bc7ca17bddeb64b62c5112b65ea477f0ceaa4d2fca4c7028",
+      "source_offset": 362,
+      "source_body_len": 59,
+      "relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3929-hi-5c065f0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:hashbrown",
+      "crate": "hashbrown",
+      "crate_version": "0.15.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 96495088,
+      "end": 96495147,
+      "bytes": 59,
+      "raw_equal": false,
+      "raw_equal_bytes": 56,
+      "relocation_qualified": true,
+      "target_body_sha256": "696e4b6bb52e350e09644f4e0f6f7951599f8628b302ef183b2168fc35046523",
+      "source_symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1c77974447aed3bbE",
+      "source_body_sha256": "359df88ea637a7e6bc7ca17bddeb64b62c5112b65ea477f0ceaa4d2fca4c7028",
+      "source_offset": 362,
+      "source_body_len": 59,
+      "relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": []
+    }
+  ]
+}

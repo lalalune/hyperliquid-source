@@ -1,0 +1,148 @@
+{
+ "work_item": "RE-010-node115-l1-shared-decimal-fallback-byte-match",
+ "component": "l1-shared",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "coordinate_system": "ELF64 linked virtual address",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 1,
+ "totals": {
+  "size": 502,
+  "raw_equal_bytes": 466,
+  "relocation_bytes": 36,
+  "equal_non_relocation_bytes": 466,
+  "non_relocation_bytes": 466
+ },
+ "records": [
+  {
+   "id": "node115-fp-l1-parse-decimal-43099f0",
+   "start": 70294000,
+   "end": 70294502,
+   "size": 502,
+   "label": "exact decimal text with f64 fallback",
+   "function": "parse_decimal",
+   "target_body_sha256": "2aa28d66ae5e990017a332daab2f4a28f17306dc97503f73df4912a148a864ff",
+   "source_offset": 0,
+   "source_body_sha256": "671155af2b89e481b8e4609408617d42e692b9f5893b1d2814f94812f2d08a72",
+   "raw_equal_bytes": 466,
+   "relocation_bytes": 36,
+   "equal_non_relocation_bytes": 466,
+   "non_relocation_bytes": 466,
+   "relocations": [
+    {
+     "offset": 33,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "rust_decimal::decimal::Decimal::from_str_exact"
+    },
+    {
+     "offset": 90,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<f64 as FromStr>::from_str"
+    },
+    {
+     "offset": 277,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rust_decimal::decimal::base2_to_decimal"
+    },
+    {
+     "offset": 317,
+     "width": 4,
+     "kind": 2,
+     "addend": 0,
+     "symbol": "local data"
+    },
+    {
+     "offset": 328,
+     "width": 4,
+     "kind": 2,
+     "addend": 8,
+     "symbol": "local data"
+    },
+    {
+     "offset": 375,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "core::ptr::drop_in_place<status::Status>"
+    },
+    {
+     "offset": 434,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 490,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 498,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 33,
+     "symbol": "rust_decimal::decimal::Decimal::from_str_exact",
+     "target": 105813440,
+     "resolved": 96748048
+    },
+    {
+     "offset": 90,
+     "symbol": "<f64 as FromStr>::from_str",
+     "target": 105775176,
+     "resolved": 23623344
+    },
+    {
+     "offset": 277,
+     "symbol": "rust_decimal::decimal::base2_to_decimal",
+     "target": 96746592
+    },
+    {
+     "offset": 317,
+     "symbol": "local data",
+     "target": 4543428
+    },
+    {
+     "offset": 328,
+     "symbol": "local data",
+     "target": 4543436
+    },
+    {
+     "offset": 375,
+     "symbol": "core::ptr::drop_in_place<status::Status>",
+     "target": 69411024
+    },
+    {
+     "offset": 434,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 490,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 498,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  }
+ ]
+}

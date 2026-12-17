@@ -552,9 +552,11 @@ fn compact_state_rotates_clocks_before_actions_and_publishes_updated_state() {
         (0xb40, 4),
         (0xb48, 7),
         (0x39c8, 100),
+        (0x4198, 1_000),
     ] {
         image[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
     }
+    image[0xb9a] = 3;
     image[0x60..0x64].copy_from_slice(&(-1_i32).to_le_bytes());
     image[0x64..0x68].copy_from_slice(&u32::MAX.to_le_bytes());
     let state = AbciState::from_post_restore_image(&dir, 8, &image).unwrap();
@@ -684,5 +686,520 @@ fn both_legacy_paths_stop_before_the_round_check_at_or_past_freeze() {
         );
         assert_eq!(e.state.inner, lower.state);
         assert_eq!(e.state.height(), 10);
+    }
+}
+
+#[test]
+fn restored_chain_controls_admission_before_begin() {
+    use node115_abci::engine::ChainName;
+    use std::fs;
+    let dir = std::env::temp_dir().join(format!("abci-chain-{}", std::process::id()));
+    fs::create_dir_all(dir.join("8")).unwrap();
+    fs::write(dir.join("8/CHECKPOINT_COMPLETE"), []).unwrap();
+    let mut image = vec![0u8; 0x42c8];
+    for (offset, value) in [(0x18, 5u64), (0x20, 500), (0x28, 8), (0x30, 500), (0x39c8, 100)] {
+        image[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
+    }
+    let b = block(500);
+    for tag in 0..=255 {
+        image[0xb9a] = tag;
+        let state = AbciState::from_post_restore_image(&dir, 8, &image).unwrap();
+        let mut e = AbciEngine::new(state.clone());
+        let mut i = input(&b);
+        i.header_actions = 1;
+        assert!(matches!(no_capture(&mut e, &i, vec![]),
+            Err(CheckpointExecutionError::Pipeline(ApplyBlockPipelineError::Precondition(
+                ApplyBlockPreconditionError::ActionCountMismatch { .. })))));
+        assert_eq!(e.state, state);
+        i.header_actions = 2;
+        if tag == 3 {
+            i.chain = ChainName::Testnet;
+            no_capture(&mut e, &i, vec![]).unwrap();
+            assert_eq!((e.state.height(), e.state.round()), (9, 501));
+        } else {
+            assert!(matches!(no_capture(&mut e, &i, vec![]),
+                Err(CheckpointExecutionError::Pipeline(ApplyBlockPipelineError::Precondition(
+                    ApplyBlockPreconditionError::FeatureVersionMismatch { expected: 3, actual }
+                ))) if actual == tag), "accepted or misreported image tag {tag}");
+            assert_eq!(e.state, state);
+            assert!(e.apply_block(&b, &support(), &BTreeMap::new(), 0, |_, _| panic!()).is_err());
+            assert_eq!(e.state, state);
+        }
+    }
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn nested_prefix_drives_compact_replay_to_periodic_checkpoint() {
+    use node115_abci::engine::CompactReplayBlock;
+    use node115_abci::state::ClockWords;
+    use std::fs;
+
+    // Independent little-endian fixture. The first two words are opaque.
+    let mut prefix = [0xa5; 0x44];
+    prefix[0x10..].copy_from_slice(&[
+        2, 0, 0, 0, 0, 0, 0, 0, // header count
+        7, 2, 0, 0, 0, 0, 0, 0, // round 519
+        244, 1, 0, 0, 0, 0, 0, 0, // parent 500
+        5, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 1, 2, 3, 4,
+    ]);
+    for n in 0..prefix.len() {
+        assert!(CompactReplayBlock::from_nested_prefix(&prefix[..n], vec![], vec![]).is_none());
+    }
+    let dir = std::env::temp_dir().join(format!("abci-prefix-{}", std::process::id()));
+    fs::create_dir_all(dir.join("9999")).unwrap();
+    fs::write(dir.join("9999/CHECKPOINT_COMPLETE"), []).unwrap();
+    let mut image = vec![0u8; 0x42c8];
+    for (offset, value) in [(0x18, 5u64), (0x20, 41), (0x28, 9999), (0x30, 500)] {
+        image[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
+    }
+    image[0xb9a] = 3;
+    image[0x60..0x64].fill(255);
+    image[0x4198..0x41a0].copy_from_slice(&1_000u64.to_le_bytes());
+    let state = AbciState::from_post_restore_image(&dir, 9999, &image).unwrap();
+    fs::remove_dir_all(dir).unwrap();
+    let mut e = AbciEngine::new(state.clone());
+    for offset in [0x17, 0x19, 0x20, 0x2f, 0x37] {
+        let mut damaged = prefix;
+        damaged[offset] ^= 2;
+        let bad = CompactReplayBlock::from_nested_prefix(&damaged, vec![], vec![]).unwrap();
+        let err =
+            no_capture(&mut e, &bad.input(&[7, 8], REQUIRED_REPLAY_CHAIN), vec![]).unwrap_err();
+        let CheckpointExecutionError::Pipeline(ApplyBlockPipelineError::Precondition(err)) = err
+        else {
+            panic!("unexpected error {err:?}")
+        };
+        assert!(matches!(
+            (offset, err),
+            (
+                0x17,
+                ApplyBlockPreconditionError::ActionCountMismatch { .. }
+            ) | (0x19, ApplyBlockPreconditionError::NonAdvancingRound { .. })
+                | (
+                    0x20,
+                    ApplyBlockPreconditionError::ParentRoundMismatch { .. }
+                )
+                | (
+                    0x2f | 0x37,
+                    ApplyBlockPreconditionError::ParentTimeMismatch { .. }
+                )
+        ));
+        assert_eq!(e.state, state);
+    }
+    let decoded = CompactReplayBlock::from_nested_prefix(&prefix, vec![], vec![]).unwrap();
+    let result = e
+        .apply_checkpoint_block(
+            &decoded.input(&[7, 8], REQUIRED_REPLAY_CHAIN),
+            &support(),
+            &BTreeMap::new(),
+            0,
+            |s, rows| {
+                assert_eq!((s.height(), s.round(), rows), (10000, 519, &[7, 8][..]));
+                let clocks = s.clocks.unwrap();
+                assert_eq!(clocks.previous, state.clocks.unwrap().current);
+                assert_eq!(
+                    clocks.current,
+                    ClockWords {
+                        date_word: 0,
+                        seconds: 0x80000000,
+                        nanos: 0x04030201,
+                    }
+                );
+            },
+            |s| {
+                assert_eq!(s.clocks.unwrap().current.nanos, 0x04030201);
+                vec![]
+            },
+            leaf,
+            |s, kind| {
+                assert_eq!(kind, CheckpointKind::Periodic);
+                let mut bytes = b"\x81\xa6height\xcd".to_vec();
+                bytes.extend(u16::try_from(s.height()).unwrap().to_be_bytes());
+                Ok(bytes)
+            },
+            |_, _| 1,
+        )
+        .unwrap();
+    let checkpoint = result.checkpoint.unwrap();
+    assert_eq!(checkpoint.serialized_state, STATE);
+    assert_eq!(checkpoint.raw_digest, digest(RAW));
+    assert_eq!(checkpoint.linked_digest, digest(LINKED));
+}
+
+fn compact_begin_engine(period: u64, last: u64) -> AbciEngine {
+    use std::fs;
+    let dir = std::env::temp_dir().join(format!(
+        "abci-bucket-{}-{period}-{last}",
+        std::process::id()
+    ));
+    fs::create_dir_all(dir.join("8")).unwrap();
+    fs::write(dir.join("8/CHECKPOINT_COMPLETE"), []).unwrap();
+    let mut image = vec![0u8; 0x42c8];
+    for (offset, value) in [
+        (0x18, 5u64),
+        (0x20, 500),
+        (0x28, 8),
+        (0x30, 500),
+        (0x39c8, 100),
+        (0x4198, period),
+        (0x41a0, last),
+    ] {
+        image[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
+    }
+    image[0xb9a] = 3;
+    let state = AbciState::from_post_restore_image(&dir, 8, &image).unwrap();
+    fs::remove_dir_all(dir).unwrap();
+    AbciEngine::new(state)
+}
+
+#[test]
+fn compact_begin_empty_block_cannot_complete_with_zero_period() {
+    let mut e = compact_begin_engine(0, 0);
+    let b = block(500);
+    let mut i = input(&b);
+    i.rows = &[];
+    i.header_actions = 0;
+    i.incoming_clock = e.state.clocks.map(|c| c.current);
+    let before = e.state.clone();
+    assert!(no_capture(&mut e, &i, vec![]).is_err());
+    assert_eq!(e.state, before);
+}
+
+#[test]
+fn compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead() {
+    use node115_abci::state::ClockWords;
+    let mut e = compact_begin_engine(250, 3);
+    let mut incoming = ClockWords {
+        date_word: (1970 << 13) | (1 << 4) | 10,
+        seconds: 0,
+        nanos: 999_999_999,
+    };
+    e.state.clocks.as_mut().unwrap().current = ClockWords {
+        seconds: 10,
+        nanos: 0,
+        ..incoming
+    };
+    let initial = e.state.clone();
+    let b = block(500);
+    let mut i = input(&b);
+    i.rows = &[];
+    i.header_actions = 0;
+    i.incoming_clock = Some(incoming);
+    no_capture(&mut e, &i, vec![]).unwrap();
+    let mut at_boundary = AbciEngine::new(initial);
+    incoming.seconds = 1;
+    incoming.nanos = 0;
+    i.incoming_clock = Some(incoming);
+    no_capture(&mut at_boundary, &i, vec![]).unwrap();
+    assert_eq!(e.state.clocks, at_boundary.state.clocks);
+    assert!(
+        e.state != at_boundary.state,
+        "only the second empty block crosses into bucket 4"
+    );
+
+    let b = block(501);
+    let mut i = input(&b);
+    i.rows = &[7, 7];
+    i.incoming_clock = Some(incoming);
+    no_capture(&mut e, &i, vec![]).unwrap();
+    no_capture(&mut at_boundary, &i, vec![]).unwrap();
+    assert_eq!(e.state, at_boundary.state);
+    assert_eq!((e.state.height(), e.state.round()), (10, 502));
+}
+
+#[test]
+fn compact_begin_bucket_precedes_duplicate_rows_and_respects_count_guard() {
+    use node115_abci::state::ClockWords;
+    for (date_word, period, last, expected) in [
+        (0xf636d9, 1, 0, 0),                 // 1969-12-31, clamped
+        (0xfa03d4, 1, 5, 951_868_800_123),   // 2000-03-01
+        (0x10683cb, 10_000_000_000, 1, 410), // 2100-03-01
+        (0xfa03d4, 1, u64::MAX, u64::MAX),
+    ] {
+        let mut e = compact_begin_engine(period, last);
+        let b = block(500);
+        let mut i = input(&b);
+        i.rows = &[7, 7];
+        i.incoming_clock = Some(ClockWords {
+            date_word,
+            seconds: 0,
+            nanos: 123_999_999,
+        });
+        i.header_actions = 1;
+        assert!(matches!(
+            no_capture(&mut e, &i, vec![]),
+            Err(CheckpointExecutionError::Pipeline(
+                ApplyBlockPipelineError::Precondition(
+                    ApplyBlockPreconditionError::ActionCountMismatch { .. }
+                )
+            ))
+        ));
+        assert_eq!(e.state.begin_block_logic_guard.unwrap().last_bucket, last);
+        i.header_actions = 2;
+        e.apply_checkpoint_block(
+            &i,
+            &support(),
+            &BTreeMap::new(),
+            0,
+            |s, rows| {
+                assert_eq!(rows, &[7, 7]);
+                let guard = s.begin_block_logic_guard.unwrap();
+                assert_eq!((guard.bucket_millis, guard.last_bucket), (period, expected));
+            },
+            |_| vec![],
+            leaf,
+            |_, _| unreachable!(),
+            |_, _| 1,
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn compact_begin_resets_action_counts_before_the_first_group() {
+    use node115_abci::actions::{ActionMembership, PreparedAction};
+    use node115_abci::state::{ACTION_SUCCESS_CODE, ClockWords};
+
+    let mut e = compact_begin_engine(1_000, 86_399);
+    e.state.actions.checks = u64::MAX;
+    e.state.actions.successful_checks = 9;
+    e.state.clocks.as_mut().unwrap().current = ClockWords {
+        date_word: 0xf6401a, // 1970-01-01
+        seconds: 86_399,
+        nanos: 999_999_999,
+    };
+    let b = block(500);
+    let i = CheckpointBlockInput {
+        block: &b,
+        rows: &[PreparedAction {
+            tag: ACTION_SUCCESS_CODE,
+            inline: [1; 20],
+            descriptor: [2; 20],
+            payload: (),
+        }],
+        header_actions: 1,
+        chain: REQUIRED_REPLAY_CHAIN,
+        incoming_clock: Some(ClockWords {
+            date_word: 0xf6402a, // 1970-01-02
+            seconds: 0,
+            nanos: 0,
+        }),
+    };
+    e.apply_checkpoint_block(
+        &i,
+        &support(),
+        &BTreeMap::new(),
+        0,
+        |s, rows| {
+            assert_eq!((s.actions.index_tag, s.actions.index), (1, 0));
+            assert_eq!((s.actions.checks, s.actions.successful_checks), (0, 0));
+            s.actions.execute_group(
+                true,
+                rows,
+                &ActionMembership::default(),
+                |_| 1,
+                |_, _| ACTION_SUCCESS_CODE,
+                |_, _| (),
+            );
+        },
+        |_| vec![],
+        leaf,
+        |_, _| unreachable!(),
+        |_, _| 1,
+    )
+    .unwrap();
+    let a = e.state.actions;
+    assert_eq!((a.index, a.checks, a.successful_checks), (1, 2, 2));
+}
+
+#[test]
+fn compact_begin_action_counts_use_the_stored_dates_only_on_a_new_bucket() {
+    use node115_abci::state::{CheckpointClocks, ClockWords};
+
+    let day1 = 0xf6401a;
+    let day2 = 0xf6402a;
+    let clock = |date_word, seconds| ClockWords {
+        date_word,
+        seconds,
+        nanos: 0,
+    };
+    let initial = compact_begin_engine(1_000, 0).state;
+    // The incoming quotient is always 86,401. When the context clock is
+    // ahead, #115 0x54bcc64 compares the unchanged pair at +0x6c/+0x60.
+    for (previous, current, seconds, last, expected) in [
+        (day1, day1, 0, 86_401, (13, 9)),       // equal bucket
+        (day1, day1, 0, 86_402, (13, 9)),       // earlier bucket
+        (day1, day2, 0, 86_400, (13, 9)),       // rotation within a date
+        (day2, day2, 9, 86_400, (13, 9)),       // no rotation, same date
+        (0xf6403a, day2, 9, 86_400, (13, 9)),   // reversed stored dates
+        (day1, day2, 9, 86_400, (0, 0)),        // no rotation, distinct dates
+        (day1, 0xffff_e01a, 0, 86_400, (0, 0)), // signed date ordering
+    ] {
+        let mut state = initial.clone();
+        state.clocks = Some(CheckpointClocks {
+            previous: clock(previous, 0),
+            current: clock(current, seconds),
+        });
+        state.begin_block_logic_guard.as_mut().unwrap().last_bucket = last;
+        state.actions.checks = 13;
+        state.actions.successful_checks = 9;
+        let mut e = AbciEngine::new(state);
+        let b = block(500);
+        let mut i = input(&b);
+        i.rows = &[];
+        i.header_actions = 0;
+        i.incoming_clock = Some(clock(day2, 1));
+        no_capture(&mut e, &i, vec![]).unwrap();
+        let a = e.state.actions;
+        assert_eq!(
+            (a.checks, a.successful_checks),
+            expected,
+            "{current:x} {seconds} {last}"
+        );
+    }
+}
+
+// #115 0x59ec817 calls the post-block gate at 0x5a6db30 with a present
+// checkpoint. Even an empty block can produce the fixed-height result.
+mod checkpoint_queue {
+    use super::*;
+    use node115_abci::engine::{CheckpointQueueWords, LinkedCheckpoint};
+    use std::sync::atomic::{AtomicU64, Ordering::SeqCst};
+
+    fn periodic() -> LinkedCheckpoint {
+        let b = block(500);
+        let mut i = input(&b);
+        i.header_actions = 0;
+        i.rows = &[];
+        engine(9_999, 1, None)
+            .apply_checkpoint_block(
+                &i,
+                &support(),
+                &BTreeMap::new(),
+                0,
+                |_, rows| assert!(rows.is_empty()),
+                |_| vec![],
+                leaf,
+                |_, _| Ok(STATE.to_vec()),
+                |_, _| 1,
+            )
+            .unwrap()
+            .checkpoint
+            .unwrap()
+    }
+
+    fn words(guard: u64, notification: u64) -> CheckpointQueueWords {
+        CheckpointQueueWords {
+            auxiliary: AtomicU64::new(u64::MAX),
+            guard: AtomicU64::new(guard),
+            notification: AtomicU64::new(notification),
+        }
+    }
+
+    #[test]
+    fn empty_block_pushes_linked_record_before_consuming_wake() {
+        let cp = periodic();
+        let q = words(u64::MAX - 3, 0);
+        let mut expected = [0; 40];
+        expected[..2].copy_from_slice(&[0x10, 0x27]);
+        expected[8..].copy_from_slice(&digest(LINKED));
+        let events = RefCell::new(vec![]);
+        let mut slot = Some(|| {
+            assert_eq!(q.notification.load(SeqCst), 0);
+            q.notification.store(4, SeqCst);
+            events.borrow_mut().push("wake");
+        });
+        let result = cp.handoff_to(
+            2,
+            &q,
+            |record| {
+                assert_eq!(record, expected);
+                assert_eq!(q.auxiliary.load(SeqCst), 0);
+                assert_eq!(q.guard.load(SeqCst), u64::MAX - 1);
+                assert_eq!(q.notification.load(SeqCst), 0);
+                events.borrow_mut().push("push");
+            },
+            &mut slot,
+        );
+        assert_eq!(result, CheckpointHandoff::Queue(expected));
+        assert!(slot.is_none());
+        assert_eq!(events.into_inner(), ["push", "wake"]);
+        assert_eq!(q.notification.load(SeqCst), 4);
+        assert_eq!(cp.linked_digest, digest(LINKED));
+    }
+
+    #[test]
+    fn odd_guard_reverses_increment_but_overflow_stops_at_failure_call() {
+        let cp = periodic();
+        use CheckpointHandoff::{CounterOverflow, Discard, Retain};
+        use CheckpointKind::Freeze;
+        let high = u64::MAX;
+        for (height, kind, flag, guard, result, count) in [
+            (9_999, Freeze, 1, 0, Discard, high),
+            (10_000, Freeze, 0, high - 1, Retain, high),
+            (10_000, cp.kind, 1, high - 1, Retain, high),
+            (10_000, cp.kind, 0, 1, Retain, high),
+            (10_000, cp.kind, 2, high, Retain, high),
+            (10_000, cp.kind, 0, high - 1, CounterOverflow, 0),
+        ] {
+            let item = LinkedCheckpoint {
+                height,
+                kind,
+                ..cp.clone()
+            };
+            let q = words(guard, 0);
+            let mut slot = Some(|| panic!("unexpected wake"));
+            assert_eq!(
+                item.handoff_to(flag, &q, |_| panic!("unexpected push"), &mut slot),
+                result
+            );
+            assert_eq!(q.auxiliary.load(SeqCst), count);
+            assert_eq!(q.guard.load(SeqCst), guard);
+            assert_eq!(q.notification.load(SeqCst), 0);
+            assert!(slot.is_some());
+        }
+    }
+
+    #[test]
+    fn notification_reads_after_push_and_only_zero_takes_the_slot() {
+        let cp = periodic();
+        for old in [1, 2, 4, u64::MAX] {
+            let q = words(2, 0);
+            let mut slot = Some(|| panic!("busy"));
+            q.auxiliary.store(7, SeqCst);
+            let status = cp.handoff_to(
+                0,
+                &q,
+                |_| {
+                    // Closure after acquisition does not reverse a completed push.
+                    assert_eq!(q.guard.fetch_or(1, SeqCst), 4);
+                    q.notification.store(old, SeqCst);
+                },
+                &mut slot,
+            );
+            assert_eq!(status, cp.handoff(0, 2));
+            assert_eq!(q.guard.load(SeqCst), 5);
+            assert_eq!(q.auxiliary.load(SeqCst), 8);
+            assert_eq!(q.notification.load(SeqCst), old | 2);
+            assert!(slot.is_some());
+        }
+        let q = words(0, 2);
+        let mut absent: Option<fn()> = None;
+        cp.handoff_to(0, &q, |_| q.notification.store(0, SeqCst), &mut absent);
+        assert_eq!(q.notification.load(SeqCst), 0);
+    }
+
+    #[test]
+    fn interrupted_push_never_reaches_notification() {
+        let cp = periodic();
+        let q = words(0, 0);
+        let mut slot = Some(|| panic!("unexpected wake"));
+        let stopped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            cp.handoff_to(0, &q, |_| panic!("push interrupted"), &mut slot);
+        }));
+        assert!(stopped.is_err() && slot.is_some());
+        assert_eq!(q.auxiliary.load(SeqCst), 0);
+        assert_eq!(q.guard.load(SeqCst), 2);
+        assert_eq!(q.notification.load(SeqCst), 0);
     }
 }

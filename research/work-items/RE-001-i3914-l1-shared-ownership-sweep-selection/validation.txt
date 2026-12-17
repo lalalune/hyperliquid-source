@@ -1,0 +1,14 @@
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7 pyelftools 0.33
+1adeb7f9141e8f00ffc700769619bc631a1c700f
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+git pull --ff-only origin main: exit 1
+fatal: fetch-pack: invalid index-pack output
+timeout 45 git fetch origin main: exit 124, no output

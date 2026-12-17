@@ -1,0 +1,57 @@
+# RE-004 (`#3908` Batch 4): node #115 trigger price, reducible size, outcome and running-total FDEs
+
+- **Component ID**: `assets` (GitHub issue `#3908`, `RE-004`)
+- **Target**: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+- **Coordinates**: ELF virtual addresses; bounds are exact `.eh_frame` FDEs (`tools/fde_extents.py`)
+- **Build**: `rustc 1.95.0 (59807616e 2026-04-14)`, `--release --offline --locked`, `opt-level = 3`, `overflow-checks = true`, `lto = "thin"`, harness `l1` crate `codegen-units = 256`, `#![forbid(unsafe_code)]`
+- **Public dependencies**: indexmap 2.10.0, hashbrown 0.15.4 and equivalent 1.0.2, unmodified, from `src/node115-risk-spot-hold-release/vendor`
+- **Claim status**: observation for the byte comparisons; all names and field meanings are inferences. The `identity` gate stays `false`.
+
+## Bounded question
+
+Can the dossier FDEs `0x25da0b0`, `0x2ef3f00`, `0x3d1a200`, `0x3dafb40` and `0x433d6f0` be reproduced from independently authored Rust?
+
+## Result
+
+5 complete FDEs / 1,519 B, 0 non-relocation differences: 4 first-party (1,182 B) and 1 sysroot generic (337 B, tagged `rust-alloc`, not first-party credit).
+
+| FDE | Bytes | Raw-equal | Reloc sites | Reconstruction |
+| --- | ---: | ---: | ---: | --- |
+| `0x25da0b0..0x25da1fa` | 330 | 314 | 4 | `order_type_from_wire`: order type with its trigger price checked |
+| `0x2ef3f00..0x2ef404d` | 333 | 309 | 6 | closure of `max_sizes_with_close`: size limits including the reducible position |
+| `0x3d1a200..0x3d1a2b4` | 180 | 158 | 6 | `outcome_scale`: 1000 when a pair's base is an outcome token, else 0 |
+| `0x3dafb40..0x3dafc91` | 337 | 297 | 10 | `Vec::from_iter` over encoded perp assets paired with empty rows |
+| `0x433d6f0..0x433d843` | 339 | 304 | 9 | `add_total`: add an amount to a user's running total |
+
+## Observed semantics
+
+- `0x25da0b0`: a limit order type (tag 2 at `+0x09`) is copied through. For a trigger, the asset must belong to this dex (`asset / 10_000` equals `+0x50`, index in range; `perp_meta.rs:163:38`) and have at most 6 size decimals (`287:28`). The price is divided by `10^(2 + sz_decimals)`. A remainder or a zero quotient is error `0x69`; otherwise the quotient replaces the price and the result tag is `0x1a2`.
+- `0x2ef3f00`: calls `0x447fe90` for two sizes, passing `|position| + 1` behind tag bytes `1, 0`, then `0x4483860` for a pair of which only the second is used. If the argument side opposes the position (1 for a positive position, 0 for a negative one), the candidate is `|position|` minus that second value; otherwise it is 0. Each returned size is raised to the candidate. Every conversion to `i64` is checked (`qtys/mod.rs:848:1`).
+- `0x3d1a200`: the side table at `SpotMeta + 0x48` is an `IndexMap` keyed by token index (entries `+0x48`, SipHash keys `+0x80`/`+0x88`), which fills the 72 bytes batches 2 and 3 left opaque. A hit yields 1000 whatever the value is.
+- `0x3dafb40`: each element is `pdi * 10_000 + index` with checked multiplication and addition (`asset/pdi.rs:32:14`), then 32 zero-state bytes.
+- `0x433d6f0`: `IndexMap<[u8; 20], u64>` entry insertion with a zero default. An overflowing addition reports through `0x4524e40` (`qtys/mod.rs:833:1`) and then saturates.
+
+## Modelling assumptions
+
+- `max_sizes`, `resting_sizes` and `quantity_alert` are call boundaries. Their bodies are stand-ins and are not claimed as matches.
+- `other_*`, `rows_*` and the `Rows` map exist only to keep the IndexMap helpers out of line, as they are in the target. They are a build device, not a claim about the original source.
+- `0x3d1a200` does not use the value, so its type is not recovered. `u64` is a stand-in.
+- `0x2ef3f00` needs the helper `closable` forced inline after MIR optimisation, so the user and asset are read again after the first call. The size argument must be an enum variant: a plain struct swaps two stores.
+- `0x3dafb40` needs an element type whose drop can unwind. That type is a stand-in.
+
+## Limitations
+
+Relocation targets are not placed: calls, GOT slots and `Location` pointers are masked, with the panic locations and callees above read separately from the target. What the two sizes of `0x447fe90` and the first value of `0x4483860` mean is unresolved. Nothing here was executed from the captured binary.
+
+Attempted, not matched: `0x22b3160` (312 B, the same iteration collected into a plain `Vec<usize>`; best 303 B). Its cleanup path calls jemalloc's sized deallocation, so it needs the node's global allocator, which is not in the offline crate cache used here.
+
+## Replay
+
+```sh
+p=research/work-items/RE-004-i3908-b4-order-and-position-values
+PYTHONDONTWRITEBYTECODE=1 python3 "$p/census.py" --verify --rebuild
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b4_order_and_position_values_115
+```
+
+Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).

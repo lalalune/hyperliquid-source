@@ -1,0 +1,17 @@
+# The pinned Tokio without its signal and process features, which need a crate
+# missing from the offline cache. Neither probe uses them.
+[workspace]
+[package]
+name = "supervision-tokio"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[lib]
+path = "tokio.rs"
+[dependencies]
+tokio = { version = "=1.53.1", features = ["fs", "io-util", "io-std", "macros", "net", "rt", "rt-multi-thread", "sync", "time", "parking_lot"] }
+[profile.release]
+overflow-checks = true
+lto = "thin"
+codegen-units = 64

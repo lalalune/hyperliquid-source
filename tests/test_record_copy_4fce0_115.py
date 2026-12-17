@@ -40,6 +40,17 @@ class RecordCopyTest(unittest.TestCase):
         self.assertEqual(tracker["strings"], {})
         self.assertEqual(out["freed"], [])
 
+    def test_copy_state_stops_at_first_nul(self):
+        for text, expected in (("a\0b", "a"), ("\0tail", ""), ("abc", "abc")):
+            tracker = new_tracker()
+            ident = alloc(tracker, text)
+            src = {"field32": 5, "field16": 0, "text": ident}
+            dest = {}
+            copy_record(dest, src, tracker)
+            self.assertNotEqual(dest["text"], ident)
+            self.assertEqual(tracker["strings"][dest["text"]], expected)
+            self.assertEqual(tracker["strings"][ident], text)
+
     def test_empty_string_clones(self):
         tracker = new_tracker()
         src_id = alloc(tracker, "")
@@ -161,6 +172,28 @@ class RecordCopyTest(unittest.TestCase):
             copy_record(None, src, tracker)
         with self.assertRaises(NullRecordError):
             copy_record(src, None, tracker)
+
+    def test_null_qword_source_string_skips_clone(self):
+        # The +0x08 field is a qword pointer: a wide-zero source
+        # string is the null that skips the clone (dropping any
+        # old destination string), not an untracked allocation.
+        for null_pointer in (0, 2 ** 64):
+            tracker = new_tracker()
+            old_id = alloc(tracker, "old")
+            src = {"field32": 7, "field16": 3, "pad": "Q",
+                   "text": null_pointer}
+            dest = {"field32": 0, "field16": 0, "pad": "Q",
+                    "text": old_id}
+            out = copy_record(dest, src, tracker)
+            self.assertEqual((dest["field32"], dest["field16"]), (7, 3))
+            self.assertIsNone(dest["text"])
+            self.assertEqual(out, {"dropped_old": old_id, "freed": []})
+            self.assertEqual(tracker["strings"], {old_id: "old"})
+            # A wide-zero destination string drops as null too.
+            dest = {"field32": 0, "field16": 0, "pad": "Q",
+                    "text": null_pointer}
+            out = copy_record(dest, src, tracker)
+            self.assertEqual(out, {"dropped_old": None, "freed": []})
 
 
 if __name__ == "__main__":

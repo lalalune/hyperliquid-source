@@ -1,0 +1,1265 @@
+{
+ "work_item": "RE-015-node115-info-api-identity-batch-2",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "-p",
+  "mybin",
+  "--bin",
+  "mybin",
+  "--release",
+  "--offline",
+  "--locked",
+  "--",
+  "-C",
+  "save-temps"
+ ],
+ "bodies_sha256": "ec1fbadfdcbb9be7a21a0a2f9e3f054e60862dedf8250b461b9b45a38833484e",
+ "sources": {
+  "harness/Cargo.lock": "1a679c2795464cda7eb385ad3c1dc00b2f99674715c2e9db66b1f31463fdf997",
+  "harness/Cargo.toml": "019ec9614bac1064107ff32fd5ad6dd74ed1580f478c1ae8de9118843c64ebd2",
+  "harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+  "harness/mybin/src/main.rs": "6469dd522bb507ccc534d4d55cdef65096a9d187b2eec5298c5f3c25d1a4516d",
+  "harness/myerr/Cargo.toml": "35dd3367f295b7b7358dd6ef9abfde4ab12c5ea346d86e9f75ce8576c1b6ccd8",
+  "harness/myerr/src/lib.rs": "942e75953873e970eedf394f004420dd818e2a495972999501436ef8e7ac1bf4",
+  "harness/mylib/Cargo.toml": "76fc9b41be733690c54419672b3dedd05500d4e4442be2f960e6fc7daedf2a49",
+  "harness/mylib/src/lib.rs": "91eae6e86091d260e660f86b8777258cc87de246251ef251b4d1f2371b2957f5"
+ },
+ "records": [
+  {
+   "id": "node115-info-api-i3921-22b6490",
+   "start": 36398224,
+   "end": 36400323,
+   "symbol": "_ZN5mylib6orders11save_ordersE",
+   "source_offset": 0,
+   "target_sha256": "b27cbc7c61dabb7c4a80ba2468a20ad04399e42edb5d66fe9cad0a75b8da84b2",
+   "source_body_sha256": "4f245af8830179db027cf2a62b64ea391f6b8a7410850636ba4cfcfa9cc1bd2a",
+   "relocations": [
+    {
+     "offset": 179,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 343,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 362,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 472,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 647,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 868,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 893,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 961,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1018,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1050,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1121,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1131,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1203,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1246,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1288,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1331,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1344,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1462,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1514,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1551,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1688,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1722,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1756,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1796,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1804,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1828,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1859,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1877,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1887,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1914,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1963,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1971,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2000,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2038,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2065,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2075,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2083,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2089,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2095,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    ".text._ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter",
+    "_ZN5mylib7convert10asset_name",
+    "_ZN5mylib7convert10asset_book",
+    "_ZN5mylib7convert4rows",
+    "_ZN5mylib7convert4rows",
+    "_ZN5mylib7convert4rows",
+    ".text._ZN5mylib6orders23SortedRows$LT$K$C$V$GT$6insert",
+    "_ZN4core3ptr69drop_in_place$LT$mylib..orders..BookRows$LT$mylib..book..Body$GT$$GT$.llvm.9734363067169375135",
+    "_ZN4core3ptr38drop_in_place$LT$mylib..book..Core$GT$.llvm.9734363067169375135",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    ".data.rel.ro..Lanon.4",
+    "_ZN5mylib4file5write",
+    "_ZN5mylib7convert12asset_lookup",
+    "_rjem_malloc",
+    "_rjem_sdallocx",
+    ".data.rel.ro..Lanon.3",
+    "_ZN5mylib4file5write#2",
+    "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr36drop_in_place$LT$myerr..ApiError$GT$.llvm.7413549525770952853",
+    "_ZN4core3ptr36drop_in_place$LT$myerr..ApiError$GT$.llvm.7413549525770952853",
+    "_rjem_sdallocx",
+    "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    ".text._ZN4core3ptr114drop_in_place$LT$mylib..book..Sides$LT$alloc..vec..Vec$LT$mylib..convert..Out$LT$mylib..book..Body$GT$$GT$$GT$$GT$",
+    ".text._ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$mylib..book..Order$GT$$GT$",
+    "_ZN4core3ptr88drop_in_place$LT$alloc..vec..Vec$LT$mylib..convert..Out$LT$mylib..book..Body$GT$$GT$$GT$.llvm.9734363067169375135",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    ".text._ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$mylib..book..Order$GT$$GT$",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    "_ZN4core3ptr38drop_in_place$LT$mylib..book..Core$GT$.llvm.9734363067169375135",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    ".text._ZN4core3ptr126drop_in_place$LT$mylib..orders..SortedRows$LT$alloc..string..String$C$mylib..orders..BookRows$LT$mylib..book..Body$GT$$GT$$GT$",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "comparison": {
+    "bytes": 2099,
+    "raw_equal_bytes": 1954,
+    "relocation_bytes": 164,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-22b6cd0",
+   "start": 36400336,
+   "end": 36402435,
+   "symbol": "_ZN5mylib6orders11save_ordersE",
+   "source_offset": 2099,
+   "target_sha256": "a825c7358e7b41b7a53cca3dca5914f1d49b183d55c3d3af844e87cfb8b7cbc5",
+   "source_body_sha256": "f227120f6f8385f77ff11f6f97aac2a5a5a07e8385b7f2fdda2b46a802591702",
+   "relocations": [
+    {
+     "offset": 179,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 343,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 362,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 472,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 647,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 868,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 893,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 961,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1018,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1050,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1121,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1131,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1203,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1246,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1288,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1331,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1344,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1462,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1514,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1551,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1688,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1722,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1756,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1796,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1804,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1828,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1859,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1877,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1887,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1914,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1963,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1971,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2000,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2038,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2065,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2075,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2083,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2089,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2095,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    ".text._ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter",
+    "_ZN5mylib7convert10asset_name",
+    "_ZN5mylib7convert10asset_book",
+    "_ZN5mylib7convert4rows",
+    "_ZN5mylib7convert4rows",
+    "_ZN5mylib7convert4rows",
+    ".text._ZN5mylib6orders23SortedRows$LT$K$C$V$GT$6insert",
+    "_ZN4core3ptr69drop_in_place$LT$mylib..orders..BookRows$LT$mylib..book..Core$GT$$GT$.llvm.9734363067169375135",
+    "_ZN4core3ptr38drop_in_place$LT$mylib..book..Core$GT$.llvm.9734363067169375135",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    ".data.rel.ro..Lanon.4",
+    "_ZN5mylib4file5write",
+    "_ZN5mylib7convert12asset_lookup",
+    "_rjem_malloc",
+    "_rjem_sdallocx",
+    ".data.rel.ro..Lanon.3",
+    "_ZN5mylib4file5write#2",
+    "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr36drop_in_place$LT$myerr..ApiError$GT$.llvm.7413549525770952853",
+    "_ZN4core3ptr36drop_in_place$LT$myerr..ApiError$GT$.llvm.7413549525770952853",
+    "_rjem_sdallocx",
+    "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    ".text._ZN4core3ptr114drop_in_place$LT$mylib..book..Sides$LT$alloc..vec..Vec$LT$mylib..convert..Out$LT$mylib..book..Core$GT$$GT$$GT$$GT$",
+    ".text._ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$mylib..book..Order$GT$$GT$",
+    "_ZN4core3ptr88drop_in_place$LT$alloc..vec..Vec$LT$mylib..convert..Out$LT$mylib..book..Core$GT$$GT$$GT$.llvm.9734363067169375135",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    ".text._ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$mylib..book..Order$GT$$GT$",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    "_ZN4core3ptr38drop_in_place$LT$mylib..book..Core$GT$.llvm.9734363067169375135",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    ".text._ZN4core3ptr126drop_in_place$LT$mylib..orders..SortedRows$LT$alloc..string..String$C$mylib..orders..BookRows$LT$mylib..book..Core$GT$$GT$$GT$",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "comparison": {
+    "bytes": 2099,
+    "raw_equal_bytes": 1954,
+    "relocation_bytes": 164,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-22b7510",
+   "start": 36402448,
+   "end": 36404547,
+   "symbol": "_ZN5mylib6orders11save_ordersE",
+   "source_offset": 4198,
+   "target_sha256": "a15d9750ef9f9ab115beb9850cece219082642b8357adeba5a48b9c7ef6ad5df",
+   "source_body_sha256": "4f245af8830179db027cf2a62b64ea391f6b8a7410850636ba4cfcfa9cc1bd2a",
+   "relocations": [
+    {
+     "offset": 179,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 343,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 362,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 472,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 647,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 868,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 893,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 961,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1018,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1050,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1121,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1131,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1203,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1246,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1288,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1331,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1344,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1462,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1514,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1551,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1688,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1722,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1756,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1796,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1804,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1828,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1859,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1877,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1887,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1914,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1963,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1971,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2000,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2038,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2065,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2075,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2083,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2089,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2095,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    ".text._ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter",
+    "_ZN5mylib7convert10asset_name",
+    "_ZN5mylib7convert10asset_book",
+    "_ZN5mylib7convert4rows",
+    "_ZN5mylib7convert4rows",
+    "_ZN5mylib7convert4rows",
+    ".text._ZN5mylib6orders23SortedRows$LT$K$C$V$GT$6insert",
+    "_ZN4core3ptr69drop_in_place$LT$mylib..orders..BookRows$LT$mylib..book..Core$GT$$GT$.llvm.9734363067169375135",
+    "_ZN4core3ptr38drop_in_place$LT$mylib..book..Core$GT$.llvm.9734363067169375135",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    ".data.rel.ro..Lanon.4",
+    "_ZN5mylib4file5write",
+    "_ZN5mylib7convert12asset_lookup",
+    "_rjem_malloc",
+    "_rjem_sdallocx",
+    ".data.rel.ro..Lanon.3",
+    "_ZN5mylib4file5write#2",
+    "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr36drop_in_place$LT$myerr..ApiError$GT$.llvm.7413549525770952853",
+    "_ZN4core3ptr36drop_in_place$LT$myerr..ApiError$GT$.llvm.7413549525770952853",
+    "_rjem_sdallocx",
+    "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    ".text._ZN4core3ptr114drop_in_place$LT$mylib..book..Sides$LT$alloc..vec..Vec$LT$mylib..convert..Out$LT$mylib..book..Core$GT$$GT$$GT$$GT$",
+    ".text._ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$mylib..book..Order$GT$$GT$",
+    "_ZN4core3ptr88drop_in_place$LT$alloc..vec..Vec$LT$mylib..convert..Out$LT$mylib..book..Core$GT$$GT$$GT$.llvm.9734363067169375135",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    ".text._ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$mylib..book..Order$GT$$GT$",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    "_ZN4core3ptr38drop_in_place$LT$mylib..book..Core$GT$.llvm.9734363067169375135",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    ".text._ZN4core3ptr126drop_in_place$LT$mylib..orders..SortedRows$LT$alloc..string..String$C$mylib..orders..BookRows$LT$mylib..book..Core$GT$$GT$$GT$",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "comparison": {
+    "bytes": 2099,
+    "raw_equal_bytes": 1954,
+    "relocation_bytes": 164,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-22b7d50",
+   "start": 36404560,
+   "end": 36406659,
+   "symbol": "_ZN5mylib6orders11save_ordersE",
+   "source_offset": 6297,
+   "target_sha256": "38cb25c2031c95f9590f591e89d8efd0820a3152fb106b3bb59984094f59ef4d",
+   "source_body_sha256": "f227120f6f8385f77ff11f6f97aac2a5a5a07e8385b7f2fdda2b46a802591702",
+   "relocations": [
+    {
+     "offset": 179,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 343,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 362,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 472,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 647,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 868,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 893,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 961,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1018,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1050,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1121,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1131,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1203,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1246,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1288,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1331,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1344,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1462,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1514,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1551,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1688,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1722,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1756,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1796,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1804,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1828,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1859,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1877,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1887,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1914,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1963,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1971,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2000,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2038,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2065,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2075,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2083,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2089,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 2095,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    ".text._ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter",
+    "_ZN5mylib7convert10asset_name",
+    "_ZN5mylib7convert10asset_book",
+    "_ZN5mylib7convert4rows",
+    "_ZN5mylib7convert4rows",
+    "_ZN5mylib7convert4rows",
+    ".text._ZN5mylib6orders23SortedRows$LT$K$C$V$GT$6insert",
+    "_ZN4core3ptr69drop_in_place$LT$mylib..orders..BookRows$LT$mylib..book..Body$GT$$GT$.llvm.9734363067169375135",
+    "_ZN4core3ptr38drop_in_place$LT$mylib..book..Core$GT$.llvm.9734363067169375135",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    ".data.rel.ro..Lanon.4",
+    "_ZN5mylib4file5write",
+    "_ZN5mylib7convert12asset_lookup",
+    "_rjem_malloc",
+    "_rjem_sdallocx",
+    ".data.rel.ro..Lanon.3",
+    "_ZN5mylib4file5write#2",
+    "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr36drop_in_place$LT$myerr..ApiError$GT$.llvm.7413549525770952853",
+    "_ZN4core3ptr36drop_in_place$LT$myerr..ApiError$GT$.llvm.7413549525770952853",
+    "_rjem_sdallocx",
+    "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    ".text._ZN4core3ptr114drop_in_place$LT$mylib..book..Sides$LT$alloc..vec..Vec$LT$mylib..convert..Out$LT$mylib..book..Body$GT$$GT$$GT$$GT$",
+    ".text._ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$mylib..book..Order$GT$$GT$",
+    "_ZN4core3ptr88drop_in_place$LT$alloc..vec..Vec$LT$mylib..convert..Out$LT$mylib..book..Body$GT$$GT$$GT$.llvm.9734363067169375135",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    ".text._ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$mylib..book..Order$GT$$GT$",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    "_ZN4core3ptr38drop_in_place$LT$mylib..book..Core$GT$.llvm.9734363067169375135",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    ".text._ZN4core3ptr126drop_in_place$LT$mylib..orders..SortedRows$LT$alloc..string..String$C$mylib..orders..BookRows$LT$mylib..book..Body$GT$$GT$$GT$",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "comparison": {
+    "bytes": 2099,
+    "raw_equal_bytes": 1954,
+    "relocation_bytes": 164,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

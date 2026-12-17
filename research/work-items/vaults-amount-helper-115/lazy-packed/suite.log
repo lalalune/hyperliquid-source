@@ -1,0 +1,232 @@
+   Compiling vaults v0.1.0 (./src/vaults)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+     Running unittests src/lib.rs (work/vault/debug/deps/vaults-967dd13ec236bc60)
+
+running 6 tests
+test amount::index::tests::candidates_after_empty_and_deleted_controls ... ok
+test amount::index::tests::hashes_at_the_two_probe_entries ... ok
+test amount::tests::conversion_reads_dword_tags_and_divisors_and_byte_caps ... ok
+test amount::tests::missing_zero_does_not_retry_the_default_store ... ok
+test lifecycle::tests::signed_share_product_is_checked_after_multiplication ... ok
+test amount::tests::selected_cell_converts_tagged_rows_before_adding_held_amount ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/vault/debug/deps/integration-c4822542da9ea7c9)
+
+running 15 tests
+test checked_ratio_matches_0x14ca350_boundaries ... ok
+test base_conversion_modes_bounds_and_saturation ... ok
+test end_to_end_vault_creation_handoff_and_reweight_pipeline ... ok
+test protected_vault_sets_match_node115_binary_constants ... ok
+test share_split_cast_sends_nonfinite_products_to_zero_like_0x44af2f0 ... ok
+test share_split_computes_leader_profit_commission_and_updates_state ... ok
+test sub_account_admission_and_label_guard_match_0x366a620_and_0x366b350 ... ok
+test sub_account_modify_0x366b0d0_enforces_label_guard_and_membership ... ok
+test share_split_infinite_commission_rate_pays_no_leader_commission ... ok
+test vault_aggregation_visits_every_stored_key ... ok
+test vault_amount_helper_handles_floor_div_100_and_overflows ... ok
+test vault_lifecycle_0x44ae320_0x44aad40_0x44abfb0_match_node115_constants ... ok
+test vault_move_core_enforces_identity_protected_sets_and_leader_5_percent ... ok
+test vault_distribute_0x44a97b0_enforces_gates_profit_share_and_residual ... ok
+test withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vaults
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling vaults v0.1.0 (./src/vaults)
+    Finished `release` profile [optimized] target(s) in 1.39s
+     Running unittests src/lib.rs (work/vault/release/deps/vaults-bec521f8dff5790e)
+
+running 6 tests
+test amount::index::tests::hashes_at_the_two_probe_entries ... ok
+test amount::tests::conversion_reads_dword_tags_and_divisors_and_byte_caps ... ok
+test amount::index::tests::candidates_after_empty_and_deleted_controls ... ok
+test amount::tests::missing_zero_does_not_retry_the_default_store ... ok
+test amount::tests::selected_cell_converts_tagged_rows_before_adding_held_amount ... ok
+test lifecycle::tests::signed_share_product_is_checked_after_multiplication ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/vault/release/deps/integration-5c1684540cdbdd9a)
+
+running 15 tests
+test base_conversion_modes_bounds_and_saturation ... ok
+test end_to_end_vault_creation_handoff_and_reweight_pipeline ... ok
+test checked_ratio_matches_0x14ca350_boundaries ... ok
+test share_split_cast_sends_nonfinite_products_to_zero_like_0x44af2f0 ... ok
+test share_split_computes_leader_profit_commission_and_updates_state ... ok
+test sub_account_admission_and_label_guard_match_0x366a620_and_0x366b350 ... ok
+test share_split_infinite_commission_rate_pays_no_leader_commission ... ok
+test sub_account_modify_0x366b0d0_enforces_label_guard_and_membership ... ok
+test vault_aggregation_visits_every_stored_key ... ok
+test vault_distribute_0x44a97b0_enforces_gates_profit_share_and_residual ... ok
+test vault_lifecycle_0x44ae320_0x44aad40_0x44abfb0_match_node115_constants ... ok
+test withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor ... ok
+test vault_amount_helper_handles_floor_div_100_and_overflows ... ok
+test vault_move_core_enforces_identity_protected_sets_and_leader_5_percent ... ok
+test protected_vault_sets_match_node115_binary_constants ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vaults
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exchange
+error: cannot update the lock file ./src/exchange/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+exit=101
+action-dispatch
+    Checking node115-chain-name-codec v0.1.0 (./src/node115-chain-name-codec)
+    Checking node115-spot-mark-codec v0.1.0 (./src/node115-spot-mark-codec)
+    Checking node115-position-transition v0.1.0 (./src/node115-position-transition)
+    Checking l1-shared v0.1.0 (./src/l1-shared)
+warning: unexpected `cfg` condition name: `bench`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:147:13
+    |
+147 | #![cfg_attr(bench, feature(test))]
+    |             ^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `bench`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:153:7
+    |
+153 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/lib.rs:1011:7
+     |
+1011 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+    --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/key.rs:2433:7
+     |
+2433 | #[cfg(bench)]
+     |       ^^^^^
+     |
+     = help: consider using a Cargo feature instead
+     = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+              [lints.rust]
+              unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+     = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdh.rs:277:7
+    |
+277 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `bench`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/recovery.rs:425:7
+    |
+425 | #[cfg(bench)]
+    |       ^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(bench)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `secp256k1_fuzz`
+   --> ./src/node115-consensus/vendor/secp256k1-0.29.0/src/ecdsa/mod.rs:327:23
+    |
+327 |                 #[cfg(secp256k1_fuzz)]
+    |                       ^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(secp256k1_fuzz)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `secp256k1` (lib) generated 7 warnings
+    Checking node115-signed-action-four-field v0.1.0 (./src/node115-signed-action-four-field)
+    Checking global-constants v0.1.0 (./src/global-constants)
+    Checking node115-validator-epoch-ring v0.1.0 (./src/node115-validator-epoch-ring)
+    Checking node115-staking-projection v0.1.0 (./src/node115-staking-projection)
+warning: enum `TextOutput` is never used
+  --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:15:10
+   |
+15 | pub enum TextOutput<'a> {
+   |          ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan_utf8` is never used
+  --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:22:8
+   |
+22 | pub fn scan_utf8<'a>(
+   |        ^^^^^^^^^
+
+warning: variant `Bytes` is never constructed
+  --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:59:5
+   |
+57 | enum Mode {
+   |      ---- variant in this enum
+58 |     Text,
+59 |     Bytes,
+   |     ^^^^^
+   |
+   = note: `Mode` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `scan_bytes` is never used
+   --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:143:8
+    |
+143 | pub fn scan_bytes<'a>(
+    |        ^^^^^^^^^^
+
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+    Checking node115-vault-weight-update v0.1.0 (./src/node115-vault-weight-update)
+    Checking bridge v0.1.0 (./src/bridge)
+    Checking node115-staking v0.1.0 (./src/node115-staking)
+    Checking vaults v0.1.0 (./src/vaults)
+    Checking clearinghouse v0.1.0 (./src/clearinghouse)
+    Checking action-wire v0.1.0 (./src/action-wire)
+    Checking node115-consensus v0.1.0 (./src/node115-consensus)
+    Checking node115-referral-code v0.1.0 (./src/node115-referral-code)
+    Checking action-dispatch v0.1.0 (./src/action-dispatch)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.94s
+exit=0

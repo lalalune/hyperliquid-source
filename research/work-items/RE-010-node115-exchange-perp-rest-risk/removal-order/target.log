@@ -1,0 +1,41 @@
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+68d75f8a9151644584e9a56d74589091c62dda6049063d2f4bbb85eca50aa177  src/exchange/src/perp_rest_risk.rs
+6cc18c3a2fd3e24a3667a006ce46f9e156b692311b44d66da2de79631cf771a7  src/exchange/tests/trading.rs
+Valid signature: artifacts/node/115/hl-node
+0x23ce3e0	0x23d05fa	8730	.text	0x11076c4	0x103d604	0x218414	19735
+0x23ebea0	0x23f0a75	19413	.text	0x11082bc	0x103d604	0x218f94	19784
+0x23f6680	0x23f6a2b	939	.text	0xd07ea4	0xca6ed8		19788
+0x4487db0	0x4487f9a	490	.text	0xebcd94	0xca6ed8		81391
+00000000064e5a48  0000000000000008 R_X86_64_RELATIVE                         4487db0
+ 23d01ec:	48 83 ea 01          	sub    rdx,0x1
+ 23d01f0:	72 76                	jb     23d0268 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39781c8>
+ 23d0221:	e8 7a 00 31 00       	call   26e02a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3668190>
+ 23d025e:	e8 1d 64 02 00       	call   23f6680 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3951db0>
+ 23d0263:	4c 8b 54 24 08       	mov    r10,QWORD PTR [rsp+0x8]
+ 23d0268:	49 8b b2 10 01 00 00 	mov    rsi,QWORD PTR [r10+0x110]
+ 23d026f:	48 8b 7c 24 30       	mov    rdi,QWORD PTR [rsp+0x30]
+ 23d0274:	e8 f7 b0 6b 00       	call   2a8b370 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32bd0c0>
+ 23d0279:	48 8b 4c 24 08       	mov    rcx,QWORD PTR [rsp+0x8]
+ 23d027e:	48 8b b1 10 01 00 00 	mov    rsi,QWORD PTR [rcx+0x110]
+ 23d0285:	4c 8b 84 24 b0 02 00 	mov    r8,QWORD PTR [rsp+0x2b0]
+ 23d028c:	00
+ 23d028d:	48 89 c7             	mov    rdi,rax
+ 23d0290:	48 8b 54 24 38       	mov    rdx,QWORD PTR [rsp+0x38]
+ 23d0295:	8b 4c 24 40          	mov    ecx,DWORD PTR [rsp+0x40]
+ 23d0299:	4d 89 f1             	mov    r9,r14
+ 23d029c:	ff 15 a6 57 11 04    	call   QWORD PTR [rip+0x41157a6]        # 64e5a48 <__register_atfork@plt+0xf3eb8>
+ 23f673a:	e8 91 04 30 00       	call   26f6bd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3651860>
+ 23f673f:	48 8b 48 20          	mov    rcx,QWORD PTR [rax+0x20]
+ 23f6743:	48 85 c9             	test   rcx,rcx
+ 23f6746:	74 07                	je     23f674f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3951ce1>
+ 23f6748:	48 ff c9             	dec    rcx
+ 23f674b:	48 89 48 20          	mov    QWORD PTR [rax+0x20],rcx
+ 23f674f:	49 83 fc 0a          	cmp    r12,0xa
+ 4487ec5:	48 8b b3 58 01 00 00 	mov    rsi,QWORD PTR [rbx+0x158]
+ 4487ecc:	48 39 f7             	cmp    rdi,rsi
+ 4487ecf:	0f 83 b8 00 00 00    	jae    4487f8d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18c04a3>
+ 4487f8d:	48 8d 15 8c 3a 00 02 	lea    rdx,[rip+0x2003a8c]        # 648ba20 <__register_atfork@plt+0x99e90>
+ 4487f94:	ff 15 86 76 05 02    	call   QWORD PTR [rip+0x2057686]        # 64df620 <__register_atfork@plt+0xeda90>

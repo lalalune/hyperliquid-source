@@ -3,3 +3,12 @@ PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3
 PASS: named tracker fields, raw name bytes, zero-width branch and tracked-row count
 PASS: msgpack 1.1.2; empty, ASCII and multibyte name controls
 PASS: full slot matches; wrong name, wrong empty shape, nonempty scope and stale digest differentiated
+
+# 2026-12-17 correction run: [32,0] = BLAKE3(LE64(len) || name); Python 3.12.3, rustc 1.95.0 (x86_64), msgpack 1.0.5 from pip 24.0 via shim work/b4/pyshim/msgpack.py
+$ PYTHONPATH=work/b4/pyshim python3 -B research/work-items/RE-009-node115-rmp-vtg-empty-root/verify.py --helpers research/work-items --rustc /usr/local/cargo/bin/rustc
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: named tracker fields, raw name bytes, zero-width branch and tracked-row count
+PASS: 0x141a8c0 stores the LE64 byte length before the name bytes on both paths
+PASS: msgpack 1.0.5; empty, ASCII and multibyte name controls
+PASS: full slot matches; wrong name, wrong empty shape, nonempty scope and stale digest differentiated
+PASS: 4 rejected name leaves: 3 unprefixed (original rule), 1 character-count prefix

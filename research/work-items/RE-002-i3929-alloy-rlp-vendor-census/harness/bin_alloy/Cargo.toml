@@ -1,0 +1,19 @@
+[package]
+name = "hl_i3929_alloy_bin"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+hl_i3929_alloy_lib = { path = "../lib_alloy" }
+alloy-consensus = { version = "=2.1.1", features = ["std", "serde", "k256"] }
+alloy-eip2930 = { version = "=0.2.4", features = ["std", "serde"] }
+alloy-eips = { version = "=2.1.1", features = ["std", "serde", "k256"] }
+alloy-primitives = { version = "=1.6.1", features = ["std", "rlp", "serde", "asm-keccak", "k256", "map", "map-foldhash", "map-fxhash"] }
+alloy-rlp = { version = "=0.3.16", features = ["std", "derive"] }
+alloy-sol-types = { version = "=1.6.1", features = ["std"] }
+alloy-trie = { version = "=0.9.5", features = ["std", "ethereum", "serde"] }
+keccak-asm = { version = "=0.1.6", features = ["std"] }
+nybbles = { version = "=0.4.8", features = ["std", "rlp", "serde"] }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.154"
+tikv-jemallocator = "=0.6.0"

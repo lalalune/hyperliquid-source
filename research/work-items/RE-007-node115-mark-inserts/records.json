@@ -1,0 +1,667 @@
+{
+  "work_item": "RE-007-node115-mark-inserts",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=lib",
+    "--edition=2024",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj",
+    "research/work-items/RE-007-node115-mark-inserts/probe.rs"
+  ],
+  "locations": {
+    "105052912": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+    ],
+    "105499656": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+    ],
+    "105052064": [
+      "l1/src/clearinghouse/oracle/oracle.rs",
+      433,
+      18
+    ],
+    "105497656": [
+      "l1/src/clearinghouse/oracle/oracle.rs",
+      433,
+      18
+    ],
+    "105429392": [
+      "l1/src/dex_registry/clearinghouses.rs",
+      11,
+      29
+    ]
+  },
+  "sources": {
+    "research/work-items/RE-007-node115-mark-inserts/probe.rs": "10093dd0376c8b376722c162c90085dc69bec469fe05233309760ef142cb5fca",
+    "src/clearinghouse/src/asset_mark.rs": "1b8f597f20fb77c5fd8cb64b8909bc2490a94aa7efa3f1926930467abd6dfdb6",
+    "src/clearinghouse/src/oracle_notional.rs": "3fdca74aa0e9d2682718eca68057403103cbe7b6a7a8256dbbe7e69f53381876",
+    "src/node115-base/src/l1_map.rs": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e"
+  },
+  "records": [
+    {
+      "function": "Entry::or_insert_with, dex vector at +0x7c0",
+      "start": 37892064,
+      "end": 37892553,
+      "fde": {
+        "fde": 17862348,
+        "cie": 17028612,
+        "start": 37892064,
+        "end": 37892553,
+        "lsda": 2203036
+      },
+      "file_offset": 37887968,
+      "callers": [
+        47396251,
+        47397325
+      ],
+      "source_offset": 0,
+      "source_body_sha256": "5d3a2467f3f61299477a8eb2559832e3e623ecc6d669b69801fb145ea3fc59b7",
+      "target_body_sha256": "45ace7d37e00673118dad6a4356b1cb9b6c77a363f0e453c67e7c399d23de9a5",
+      "relocations": [
+        {
+          "offset": 142,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 399,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 413,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 420,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 427,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 443,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 458,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 479,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 485,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x44e0810",
+        "0x26da1d0",
+        "0x24ba2b0",
+        "0x5ee15f",
+        "0x642faf0",
+        "0x64df770",
+        "0x7d3212",
+        "0x648c5f8",
+        "0x648b990",
+        "0x64df6a0",
+        "0x642f7a0",
+        "0x64df620",
+        "0x44e0810",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "other owner layout",
+        "tree insert call",
+        "mark Location",
+        "missing relocation"
+      ],
+      "bytes": 489,
+      "raw_equal_bytes": 434,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 429,
+      "equal_non_relocation_bytes": 429,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        142,
+        143,
+        144,
+        145,
+        264,
+        265,
+        266,
+        305,
+        306,
+        307,
+        381,
+        382,
+        383,
+        384,
+        388,
+        389,
+        391,
+        399,
+        400,
+        401,
+        402,
+        413,
+        415,
+        416,
+        420,
+        421,
+        422,
+        423,
+        427,
+        428,
+        429,
+        430,
+        443,
+        444,
+        445,
+        446,
+        452,
+        453,
+        455,
+        458,
+        459,
+        460,
+        461,
+        471,
+        472,
+        473,
+        474,
+        479,
+        480,
+        481,
+        482,
+        485,
+        486,
+        487,
+        488
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "function": "Entry::or_insert_with, dex vector at +0x7c0",
+      "start": 81411376,
+      "end": 81411865,
+      "fde": {
+        "fde": 19878176,
+        "cie": 17028612,
+        "start": 81411376,
+        "end": 81411865,
+        "lsda": 3630708
+      },
+      "file_offset": 81407280,
+      "callers": [
+        94474027,
+        94475101
+      ],
+      "source_offset": 489,
+      "source_body_sha256": "5d3a2467f3f61299477a8eb2559832e3e623ecc6d669b69801fb145ea3fc59b7",
+      "target_body_sha256": "a080f711288319baabbc99072efd2f369ad0a170603e41c648aa3a477c6afc2f",
+      "relocations": [
+        {
+          "offset": 142,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 399,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 413,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 420,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 427,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 443,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 458,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 479,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 485,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x44e0810",
+        "0x51f4990",
+        "0x57eddb0",
+        "0x9171a2",
+        "0x649cc08",
+        "0x64df770",
+        "0x7d3212",
+        "0x648c5f8",
+        "0x648b990",
+        "0x64df6a0",
+        "0x649c438",
+        "0x64df620",
+        "0x44e0810",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "other owner layout",
+        "tree insert call",
+        "mark Location",
+        "missing relocation"
+      ],
+      "bytes": 489,
+      "raw_equal_bytes": 431,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 429,
+      "equal_non_relocation_bytes": 429,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        142,
+        143,
+        144,
+        145,
+        264,
+        265,
+        266,
+        305,
+        306,
+        307,
+        381,
+        382,
+        383,
+        384,
+        388,
+        389,
+        390,
+        391,
+        399,
+        400,
+        401,
+        402,
+        413,
+        414,
+        415,
+        416,
+        420,
+        421,
+        422,
+        423,
+        427,
+        428,
+        429,
+        430,
+        443,
+        444,
+        445,
+        446,
+        452,
+        453,
+        454,
+        455,
+        458,
+        459,
+        460,
+        461,
+        471,
+        472,
+        473,
+        474,
+        479,
+        480,
+        481,
+        482,
+        485,
+        486,
+        487,
+        488
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "function": "Entry::or_insert_with, dex vector at +0x1330",
+      "start": 81413536,
+      "end": 81414025,
+      "fde": {
+        "fde": 19878260,
+        "cie": 17028612,
+        "start": 81413536,
+        "end": 81414025,
+        "lsda": 3630748
+      },
+      "file_offset": 81409440,
+      "callers": [
+        94477275,
+        94478349
+      ],
+      "source_offset": 978,
+      "source_body_sha256": "aac46fd06c4b36edac878c1653e421da9e9f84e063f19dc699b5ba0309b8dc08",
+      "target_body_sha256": "b72c9338ace3fa18a577760f605b6f2852b9bfd4eecc6c89ea863bf5defce160",
+      "relocations": [
+        {
+          "offset": 142,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 399,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 413,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 420,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 427,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 443,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 458,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 479,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 485,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x44e0810",
+        "0x51f4990",
+        "0x57eddb0",
+        "0x9171a2",
+        "0x649cc08",
+        "0x64df770",
+        "0x7d3212",
+        "0x648c5f8",
+        "0x648b990",
+        "0x64df6a0",
+        "0x649c438",
+        "0x64df620",
+        "0x44e0810",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "other owner layout",
+        "tree insert call",
+        "mark Location",
+        "missing relocation"
+      ],
+      "bytes": 489,
+      "raw_equal_bytes": 431,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 429,
+      "equal_non_relocation_bytes": 429,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        142,
+        143,
+        144,
+        145,
+        264,
+        265,
+        266,
+        305,
+        306,
+        307,
+        381,
+        382,
+        383,
+        384,
+        388,
+        389,
+        390,
+        391,
+        399,
+        400,
+        401,
+        402,
+        413,
+        414,
+        415,
+        416,
+        420,
+        421,
+        422,
+        423,
+        427,
+        428,
+        429,
+        430,
+        443,
+        444,
+        445,
+        446,
+        452,
+        453,
+        454,
+        455,
+        458,
+        459,
+        460,
+        461,
+        471,
+        472,
+        473,
+        474,
+        479,
+        480,
+        481,
+        482,
+        485,
+        486,
+        487,
+        488
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

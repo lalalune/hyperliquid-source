@@ -1,0 +1,12 @@
+# RE-015 node115 chain-set selectors: offline verification log
+# target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (artifacts/node/115/hl-node)
+# host: Linux 7.0.0-44-generic x86_64; python 3.12.3; capstone 5.0.7; repo base 5a38b9ea5
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-015-node115-chain-set-selectors/verify.py
+ok: 128 instruction facts, 28 selector call sites, 55 static references, 5 statics, 11 controls rejected
+real	0m15.233s
+$ PYTHONHASHSEED=7 TZ=UTC python3 research/work-items/RE-015-node115-chain-set-selectors/verify.py
+ok: 128 instruction facts, 28 selector call sites, 55 static references, 5 statics, 11 controls rejected
+$ PYTHONHASHSEED=91 TZ=Pacific/Honolulu python3 research/work-items/RE-015-node115-chain-set-selectors/verify.py
+ok: 128 instruction facts, 28 selector call sites, 55 static references, 5 statics, 11 controls rejected

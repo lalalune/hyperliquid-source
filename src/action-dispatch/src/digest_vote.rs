@@ -25,17 +25,22 @@ pub struct DigestVote<'a> {
 pub use node115_abci_blake3::compute_vote_digest as vote_digest;
 
 /// Shared call to 0x1536a90 and the subsequent 20-byte identity check.
+pub(crate) fn recover_signer(
+    signature: &[u8; 65],
+    message: &[u8; 32],
+) -> Result<Address, DispatchError> {
+    static CURVE: OnceLock<RecoveryContext> = OnceLock::new();
+    let curve = CURVE.get_or_init(|| verification_primitives().curve);
+    recover_address(curve, signature, message).map_err(|_| DispatchError::Rejected(0x7e))
+}
+
 pub(crate) fn verify_signer(
     signature: &[u8; 65],
     message: &[u8; 32],
     caller: Address,
 ) -> Result<(), DispatchError> {
-    use DispatchError::Rejected;
-    static CURVE: OnceLock<RecoveryContext> = OnceLock::new();
-    let curve = CURVE.get_or_init(|| verification_primitives().curve);
-    let signer = recover_address(curve, signature, message).map_err(|_| Rejected(0x7e))?;
-    if signer != caller {
-        return Err(Rejected(0x12e));
+    if recover_signer(signature, message)? != caller {
+        return Err(DispatchError::Rejected(0x12e));
     }
     Ok(())
 }
@@ -105,9 +110,10 @@ impl Tracker {
         payload: &[u8],
         caller: Address,
         context: &HandlerContext,
+        epochs: Option<&crate::force_epoch::Epochs>,
     ) -> Result<bool, DispatchError> {
         let vote = DigestVote::verified(payload, caller)?;
-        self.record(vote, caller, context)
+        self.record(vote, caller, context, epochs)
     }
 
     fn record(
@@ -115,6 +121,7 @@ impl Tracker {
         vote: DigestVote<'_>,
         caller: Address,
         context: &HandlerContext,
+        epochs: Option<&crate::force_epoch::Epochs>,
     ) -> Result<bool, DispatchError> {
         // Both +0xd0 scans (0x3c3a3f0 and 0x3c3d240) stop at the first
         // matching value. The first lookup checks the chain's address set
@@ -133,10 +140,8 @@ impl Tracker {
         };
         let boundary = vote.height == context.current_height;
         let member = address.filter(|a| context.validators.contains(a));
-        let active = context
-            .snapshots
-            .snapshot_for_epoch(context.snapshots.active_epoch)
-            .ok();
+        let snapshots = crate::force_epoch::selected(epochs, &context.snapshots);
+        let active = snapshots.snapshot_for_epoch(snapshots.active_epoch).ok();
         // 0x36ca5b0 retains the last matching key in epoch history.
         let key = active.and_then(|s| s.key_for_signer(&caller));
         // Preflight the detached clock before committing a member vote.
@@ -282,13 +287,13 @@ mod tests {
     fn active_weight_changes_do_not_retroactively_select_a_candidate() {
         let mut t = Tracker::default();
         let v = vote(1);
-        assert_eq!(t.record(v, FIRST, &context(2, 1)), Ok(false));
-        assert_eq!(t.record(v, FIRST, &context(3, 1)), Ok(false)); // already true on entry
-        assert_eq!(t.record(v, SECOND, &context(u64::MAX, 1)), Ok(false));
+        assert_eq!(t.record(v, FIRST, &context(2, 1), None), Ok(false));
+        assert_eq!(t.record(v, FIRST, &context(3, 1), None), Ok(false)); // already true on entry
+        assert_eq!(t.record(v, SECOND, &context(u64::MAX, 1), None), Ok(false));
         assert_eq!(t.heights()[&1].selected, None);
         assert!(t.selected_at.is_empty());
-        assert_eq!(t.record(vote(2), FIRST, &context(2, 1)), Ok(false));
-        assert_eq!(t.record(vote(2), SECOND, &context(2, 1)), Ok(true));
+        assert_eq!(t.record(vote(2), FIRST, &context(2, 1), None), Ok(false));
+        assert_eq!(t.record(vote(2), SECOND, &context(2, 1), None), Ok(true));
         assert_eq!(t.heights()[&2].selected, Some([7; 32]));
     }
 
@@ -302,22 +307,22 @@ mod tests {
         let active = std::mem::take(&mut c.snapshots);
         // No 32-byte voter, so only the per-address count grows.
         for h in 0..2200 {
-            assert_eq!(t.record(vote(h), FIRST, &c), Ok(false));
+            assert_eq!(t.record(vote(h), FIRST, &c, None), Ok(false));
         }
         assert_eq!(t.heights.len(), 2200);
-        assert_eq!(t.record(vote(2200), FIRST, &c), Ok(false));
+        assert_eq!(t.record(vote(2200), FIRST, &c, None), Ok(false));
         assert!(!t.heights.contains_key(&2200));
         c.snapshots = active;
-        assert_eq!(t.record(vote(2200), FIRST, &c), Ok(true));
+        assert_eq!(t.record(vote(2200), FIRST, &c, None), Ok(true));
         let sig = t.signatures(2200, [7; 32]).unwrap();
         assert_eq!(sig.by_address[&FIRST], sig.by_key[&[1; 32]]);
         // At 2,200 pending entries, an existing candidate bypasses the cap.
-        assert_eq!(t.record(vote(2199), FIRST, &c), Ok(true));
+        assert_eq!(t.record(vote(2199), FIRST, &c, None), Ok(true));
         c.snapshots = SnapshotStore::default();
         // Excluding the selected digests leaves 2,199 pending candidates.
-        assert_eq!(t.record(vote(2201), FIRST, &c), Ok(false));
+        assert_eq!(t.record(vote(2201), FIRST, &c, None), Ok(false));
         assert!(t.signatures(2201, [7; 32]).is_some());
-        assert_eq!(t.record(vote(2202), FIRST, &c), Ok(false));
+        assert_eq!(t.record(vote(2202), FIRST, &c, None), Ok(false));
         assert!(t.signatures(2202, [7; 32]).is_none());
     }
 }

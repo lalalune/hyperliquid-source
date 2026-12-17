@@ -1,0 +1,93 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -c "import rebuild as r; f=r.load_fde_map(); [print(hex(a), hex(f[a]), f[a]-a) for a in (0x2bf8ae0, 0x54db710, 0x54db480)]"
+0x2bf8ae0 0x2bf8d64 644
+0x54db710 0x54db994 644
+0x54db480 0x54db704 644
+
+$ python3 rebuild.py --write --self-test --source-negatives --unregistered-copy --write-delta /tmp/pool-delta.json 2>/dev/null
+neg_freeze_state negative node115-fp-dexreg-pdi-sweep-pool-st-2bf8ae0: compiled lengths [671] vs target 644, qualified=0
+neg_freeze_state negative node115-fp-dexreg-pdi-sweep-pool-st2-54db710: compiled lengths [671] vs target 644, qualified=0
+neg_nounwind_callees negative node115-fp-dexreg-pdi-sweep-pool-st-2bf8ae0: compiled lengths [608] vs target 644, qualified=0
+neg_nounwind_callees negative node115-fp-dexreg-pdi-sweep-pool-st2-54db710: compiled lengths [608] vs target 644, qualified=0
+neg_plain_ev negative node115-fp-dexreg-pdi-sweep-pool-st-2bf8ae0: compiled lengths [644] vs target 644, qualified=0
+neg_plain_ev negative node115-fp-dexreg-pdi-sweep-pool-st2-54db710: compiled lengths [644] vs target 644, qualified=0
+unregistered second St copy 0x54db480: _ZN21dexreg_pdi_sweep_pool17dexreg_sweep_pool relocation_qualified=True raw_equal_bytes=584/644
+PASS: 2/2 dex-registry pdi-sweep-pool FDEs verified (1288 B first-party; raw_equal=1158/1288 B, reloc=152 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 2/2 dex-registry pdi-sweep-pool FDEs verified (1288 B first-party; raw_equal=1158/1288 B, reloc=152 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x2bf8ae0 --stop-address=0x2bf8d64 ../../../artifacts/node/115/hl-node | grep -E "0x7d0|0x7c8|0x3ad0|0x3ac8|0x188|0x3ce8|0x156|call" | cut -c1-110
+ 2bf8af4:	48 8b 9f d0 07 00 00 	mov    rbx,QWORD PTR [rdi+0x7d0]
+ 2bf8b04:	4d 8b a7 c8 07 00 00 	mov    r12,QWORD PTR [r15+0x7c8]
+ 2bf8b17:	ff 15 63 69 8e 03    	call   QWORD PTR [rip+0x38e6963]        # 64df480 <__register_atfork@plt+0xed8
+ 2bf8bd4:	49 3b af d0 3a 00 00 	cmp    rbp,QWORD PTR [r15+0x3ad0]
+ 2bf8be1:	4d 8b af c8 3a 00 00 	mov    r13,QWORD PTR [r15+0x3ac8]
+ 2bf8be8:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 2bf8bf2:	e8 d9 94 63 01       	call   42320d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b16360>
+ 2bf8c1d:	48 81 c7 88 01 00 00 	add    rdi,0x188
+ 2bf8c2c:	e8 5f 60 13 00       	call   2d2ec90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30197a0>
+ 2bf8c4e:	e8 bd 0b 82 ff       	call   2419810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x392ec20>
+ 2bf8c6a:	ff 15 30 68 8e 03    	call   QWORD PTR [rip+0x38e6830]        # 64df4a0 <__register_atfork@plt+0xed9
+ 2bf8c8b:	49 8d bf e8 3c 00 00 	lea    rdi,[r15+0x3ce8]
+ 2bf8c9a:	e8 e1 5c 13 00       	call   2d2e980 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3019ab0>
+ 2bf8cbb:	e8 00 17 82 ff       	call   241a3c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x392e070>
+ 2bf8cd2:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 2bf8cf8:	ff 15 a2 69 8e 03    	call   QWORD PTR [rip+0x38e69a2]        # 64df6a0 <__register_atfork@plt+0xedb
+ 2bf8d09:	ff 15 89 67 8e 03    	call   QWORD PTR [rip+0x38e6789]        # 64df498 <__register_atfork@plt+0xed9
+ 2bf8d17:	e8 f4 1a 09 00       	call   2c8a810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30bdc20>
+ 2bf8d26:	e8 a5 93 63 01       	call   42320d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b16360>
+ 2bf8d2d:	ff 15 8d 67 8e 03    	call   QWORD PTR [rip+0x38e678d]        # 64df4c0 <__register_atfork@plt+0xed9
+ 2bf8d3d:	e8 fe de 08 00       	call   2c86c40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30c17f0>
+ 2bf8d44:	ff 15 76 67 8e 03    	call   QWORD PTR [rip+0x38e6776]        # 64df4c0 <__register_atfork@plt+0xed9
+ 2bf8d56:	ff 15 44 67 8e 03    	call   QWORD PTR [rip+0x38e6744]        # 64df4a0 <__register_atfork@plt+0xed9
+ 2bf8d5f:	e8 ec 7c 7f 03       	call   63f0a50 <_Unwind_Resume@plt>
+
+$ objdump -d -M intel --start-address=0x54db710 --stop-address=0x54db994 ../../../artifacts/node/115/hl-node | grep -E "0x1340|0x1338|0x4640|0x4638|0x4858" | cut -c1-90
+ 54db724:	48 8b 9f 40 13 00 00 	mov    rbx,QWORD PTR [rdi+0x1340]
+ 54db734:	4d 8b a7 38 13 00 00 	mov    r12,QWORD PTR [r15+0x1338]
+ 54db804:	49 3b af 40 46 00 00 	cmp    rbp,QWORD PTR [r15+0x4640]
+ 54db811:	4d 8b af 38 46 00 00 	mov    r13,QWORD PTR [r15+0x4638]
+ 54db8bb:	49 8d bf 58 48 00 00 	lea    rdi,[r15+0x4858]
+
+$ python3 - <<EOF  (twin scan, run in this directory)
+import rebuild as r
+d = r.BINARY_PATH.read_bytes(); va, off = r.read_target_text_info(d)
+t = lambda a, n: d[off + a - va: off + a - va + n]
+tgt = t(0x2bf8ae0, 644)
+hits = [(hex(s), sum(x == y for x, y in zip(t(s, 684), tgt))) for s, e in r.load_fde_map().items() if e - s == 644]
+print(len(hits), 'FDEs of 644 B;', 'with >500 equal bytes:', sorted([h for h in hits if h[1] > 500]))
+EOF
+76 FDEs of 644 B; with >500 equal bytes: [('0x2bf8ae0', 644), ('0x54db480', 572), ('0x54db710', 562)]
+
+$ python3 - <<EOF  (callee correspondence, run in this directory)
+import re, capstone, rebuild as r
+d = r.BINARY_PATH.read_bytes(); va, off = r.read_target_text_info(d); F = r.load_fde_map()
+t = lambda a, n: d[off + a - va: off + a - va + n]
+md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+for w in (0x2bf8ae0, 0x54db480, 0x54db710):
+    dc = [int(i.op_str, 16) for i in md.disasm(t(w, 644), w) if i.mnemonic == 'call' and not 'rip' in i.op_str]
+    lea = sorted({i.address + i.size + int(i.op_str.split('rip ')[1].rstrip(']').replace(' ', ''), 16) for i in md.disasm(t(w, 644), w) if i.mnemonic == 'lea' and 'rip' in i.op_str})
+    print(hex(w), 'direct calls', [hex(x) for x in dc], 'rip-lea', [hex(x) for x in lea])
+for a in (0x2d2ec90, 0x5a10db0, 0x5a110a0, 0x2d2e980, 0x5a11390, 0x5a11680, 0x241a3c0, 0x593cad0, 0x593be40):
+    n = F[a] - a
+    offs = sorted({int(m, 16) for i in md.disasm(t(a, n), a) for m in re.findall(r'\+ (0x[0-9a-f]{3,4})\]', i.op_str)})
+    print(hex(a), n, 'B; state-sized offsets >= 0x7c0:', [hex(o) for o in offs if o >= 0x7c0][:6])
+EOF
+0x2bf8ae0 direct calls ['0x42320d0', '0x2d2ec90', '0x2419810', '0x2d2e980', '0x241a3c0', '0x2c8a810', '0x42320d0', '0x2c86c40', '0x63f0a50'] rip-lea ['0x7c95fa', '0x6483e20', '0x6484140']
+0x54db480 direct calls ['0x42320d0', '0x5a10db0', '0x593a7a0', '0x5a11390', '0x593cad0', '0x56265a0', '0x42320d0', '0x56238f0', '0x63f0a50'] rip-lea ['0x7c95fa', '0x6483e20', '0x6484140']
+0x54db710 direct calls ['0x42320d0', '0x5a110a0', '0x593b2f0', '0x5a11680', '0x593be40', '0x56265a0', '0x42320d0', '0x56238f0', '0x63f0a50'] rip-lea ['0x7c95fa', '0x6483e20', '0x6484140']
+0x2d2ec90 782 B; state-sized offsets >= 0x7c0: []
+0x5a10db0 750 B; state-sized offsets >= 0x7c0: []
+0x5a110a0 750 B; state-sized offsets >= 0x7c0: []
+0x2d2e980 782 B; state-sized offsets >= 0x7c0: []
+0x5a11390 750 B; state-sized offsets >= 0x7c0: []
+0x5a11680 750 B; state-sized offsets >= 0x7c0: []
+0x241a3c0 3287 B; state-sized offsets >= 0x7c0: ['0x7c0', '0x7c1', '0x7c2', '0x7c8', '0x7c9', '0x7ca']
+0x593cad0 3206 B; state-sized offsets >= 0x7c0: ['0x7c0', '0x7c1', '0x7c2', '0x7c8', '0x7c9', '0x7ca']
+0x593be40 3206 B; state-sized offsets >= 0x7c0: ['0x7c0', '0x7c1', '0x7c2', '0x7c8', '0x7c9', '0x7ca']

@@ -7,6 +7,7 @@ pub enum Error {
     MultiplyOverflow,
     CodecFailure,
     PrefixOverflow,
+    ResizeFailed { requested: u64 },
     WireLength,
 }
 
@@ -25,6 +26,7 @@ pub struct Frame {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CompressionPlan {
+    input_len: u64,
     allocation_bytes: u64,
     sink_capacity: u64,
     codec: Codec,
@@ -57,6 +59,7 @@ pub fn plan(input_len: u64, context_field: u32) -> Result<Plan, Error> {
     let quotient = product / 100;
     // With a checked product, quotient <= u64::MAX/100: additions cannot overflow.
     Ok(Plan::Compress(CompressionPlan {
+        input_len,
         allocation_bytes: quotient + 24,
         sink_capacity: quotient + 20,
         codec: if input_len < 65535 {
@@ -91,12 +94,49 @@ impl CompressionPlan {
     /// Conditional caller relation for the retained codec RAX/RDX.
     /// `tag == 1` maps the observed unwrap path to a logical error; it does not
     /// simulate panic/unwind. Other tags retain only this caller's comparison.
-    /// Codec validity, output contents, allocation/resize and telemetry are opaque.
+    /// Codec validity, output contents, allocation/resize and timing are opaque.
     pub fn finish(self, tag: u64, written: u64) -> Result<Frame, Error> {
+        self.finish_reporting(tag, written, |_, _| {})
+    }
+
+    /// On the normal resize path, report original input and size-prefixed
+    /// output once, even if the subsequent outer u32 conversion fails.
+    pub fn finish_reporting(
+        self,
+        tag: u64,
+        written: u64,
+        report: impl FnOnce(u64, u64),
+    ) -> Result<Frame, Error> {
+        self.finish_buffer(tag, written, (), |(), _| Some(()), report)
+            .map(|(frame, ())| frame)
+    }
+
+    /// Finish an owned codec allocation including its four-byte prefix.
+    /// On strict shrink the callback consumes the old owner and returns the
+    /// replacement or handles cleanup itself on failure. None projects the
+    /// observed nonreturning allocation error into a logical error.
+    /// The selected owner is dropped on wire rejection, after reporting.
+    pub fn finish_buffer<B>(
+        self,
+        tag: u64,
+        written: u64,
+        buffer: B,
+        shrink: impl FnOnce(B, u64) -> Option<B>,
+        report: impl FnOnce(u64, u64),
+    ) -> Result<(Frame, B), Error> {
         if tag == 1 {
             return Err(Error::CodecFailure);
         }
         let with_prefix = written.checked_add(4).ok_or(Error::PrefixOverflow)?;
-        frame(with_prefix.min(self.allocation_bytes), 1)
+        let (selected, marker) = (with_prefix.min(self.allocation_bytes), 1);
+        let owner = if selected < self.allocation_bytes {
+            shrink(buffer, selected).ok_or(Error::ResizeFailed {
+                requested: selected,
+            })?
+        } else {
+            buffer
+        };
+        report(self.input_len, selected);
+        Ok((frame(selected, marker)?, owner))
     }
 }

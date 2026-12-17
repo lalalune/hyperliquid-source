@@ -1,0 +1,5 @@
+error[E0599]: no method named `drain_due` found for struct `TwapEngine` in the current scope
+  --> tests/twap_drain.rs:24:15
+   |
+24 |     assert!(e.drain_due(now).is_empty());
+   |               ^^^^^^^^^ method not found in `TwapEngine`

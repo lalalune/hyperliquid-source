@@ -1,0 +1,70 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+capstone 5.0.7
+Rust ThinLTO with two locked offline target directories
+Build 1
+    Finished `release` profile [optimized] target(s) in 2m 25s
+    Finished `release` profile [optimized] target(s) in 50.53s
+Direct and unit count and SHA256 of sorted object digests
+158
+a499c1ec6d6a152c3c6e79509be4a9292c58fe71d6032d7d0d574ca32db9290f  -
+148
+f0dbee0869663a1487e1e29eb611afff250b2a75f48436bcfa551e7554d80929  -
+running 2 tests
+test tests::payload_required ... ok
+test tests::valid_unit_and_value ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+1 newtype 12 27953b459e691d3eeb41946e26dcd6662999e797c80cb8e43922a62aa856b379
+1 struct 1 27953b459e691d3eeb41946e26dcd6662999e797c80cb8e43922a62aa856b379
+2 newtype 3 07b7f10db40b4844ccd8967aa26f3beadbf702ebb0670e5a7d03367fa0a41d3e
+3 newtype 1 e683fe344b45ea280461830d15ada4bcaeb46c7339cb2691cd876827ee2dfd4c
+3 struct 1 e683fe344b45ea280461830d15ada4bcaeb46c7339cb2691cd876827ee2dfd4c
+4 newtype 1 d1c6c4465ab5b89b32c12e2a3ffb41a533a94c2a154a5df617c0d1522c34f315
+4 struct 1 d1c6c4465ab5b89b32c12e2a3ffb41a533a94c2a154a5df617c0d1522c34f315
+20 newtype 1 de30675fb2f66a7e5e3d144ea3fade8fa821dc3bfa2286d31f8eb8f64e877432
+20 struct 6 de30675fb2f66a7e5e3d144ea3fade8fa821dc3bfa2286d31f8eb8f64e877432
+134 newtype 1 3d44b9ca3f5a805c06e6750265e508088e635d22ea606e5d2070c25df2413212
+134 struct 25 3d44b9ca3f5a805c06e6750265e508088e635d22ea606e5d2070c25df2413212
+134 tuple 9 3d44b9ca3f5a805c06e6750265e508088e635d22ea606e5d2070c25df2413212
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+18 qualified FDEs {'before': 1678, 'after': 1696, 'bytes': 2124, 'literal': 1692, 'raw_exact': 0} calls 92
+ea923e030c72faa0b53850f82493b393c65b0aa9286f53112265bfa2ea036742 bodies.bin
+ceafc99498fccf348a0e4e7283eb56aa7bb6668a0154c5b03b0918b226167003 comparison.json
+Build 2
+    Finished `release` profile [optimized] target(s) in 2m 23s
+    Finished `release` profile [optimized] target(s) in 33.95s
+Direct and unit count and SHA256 of sorted object digests
+158
+a499c1ec6d6a152c3c6e79509be4a9292c58fe71d6032d7d0d574ca32db9290f  -
+148
+f0dbee0869663a1487e1e29eb611afff250b2a75f48436bcfa551e7554d80929  -
+running 2 tests
+test tests::valid_unit_and_value ... ok
+test tests::payload_required ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+1 newtype 12 27953b459e691d3eeb41946e26dcd6662999e797c80cb8e43922a62aa856b379
+1 struct 1 27953b459e691d3eeb41946e26dcd6662999e797c80cb8e43922a62aa856b379
+2 newtype 3 07b7f10db40b4844ccd8967aa26f3beadbf702ebb0670e5a7d03367fa0a41d3e
+3 newtype 1 e683fe344b45ea280461830d15ada4bcaeb46c7339cb2691cd876827ee2dfd4c
+3 struct 1 e683fe344b45ea280461830d15ada4bcaeb46c7339cb2691cd876827ee2dfd4c
+4 newtype 1 d1c6c4465ab5b89b32c12e2a3ffb41a533a94c2a154a5df617c0d1522c34f315
+4 struct 1 d1c6c4465ab5b89b32c12e2a3ffb41a533a94c2a154a5df617c0d1522c34f315
+20 newtype 1 de30675fb2f66a7e5e3d144ea3fade8fa821dc3bfa2286d31f8eb8f64e877432
+20 struct 6 de30675fb2f66a7e5e3d144ea3fade8fa821dc3bfa2286d31f8eb8f64e877432
+134 newtype 1 3d44b9ca3f5a805c06e6750265e508088e635d22ea606e5d2070c25df2413212
+134 struct 25 3d44b9ca3f5a805c06e6750265e508088e635d22ea606e5d2070c25df2413212
+134 tuple 9 3d44b9ca3f5a805c06e6750265e508088e635d22ea606e5d2070c25df2413212
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+18 qualified FDEs {'before': 1678, 'after': 1696, 'bytes': 2124, 'literal': 1692, 'raw_exact': 0} calls 92
+ea923e030c72faa0b53850f82493b393c65b0aa9286f53112265bfa2ea036742 bodies.bin
+ceafc99498fccf348a0e4e7283eb56aa7bb6668a0154c5b03b0918b226167003 comparison.json

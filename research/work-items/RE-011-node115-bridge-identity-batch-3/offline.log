@@ -1,0 +1,22 @@
+RE-011 #3917 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml
+     Running tests/agent_builder.rs (src/bridge/target/debug/deps/agent_builder-53508b2ff5ef5598)
+
+running 3 tests
+test caller_tests_nonzero_without_assuming_the_producers_tag_range ... ok
+test native_layout_and_chain_selection ... ok
+test missing_registry_entry_panics_before_encoding - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+python3 research/work-items/RE-011-node115-bridge-identity-batch-3/verify.py
+    "raw_equal_bytes": 624,
+    "non_relocation_bytes": 624,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_equal_bytes": 696,
+    "non_relocation_bytes": 696,
+    "raw_equal": true,
+    "relocation_qualified": true,
+  "shifts_rejected": 18,
+  "missing_mask_rejected": true,

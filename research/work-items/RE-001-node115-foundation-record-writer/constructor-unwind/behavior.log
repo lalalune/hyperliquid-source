@@ -1,0 +1,29 @@
+before--1.log
+setting=-1 attempt=initial panic=true file_before_drop=true file_after_drop=true
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+before-60.log
+setting=60 attempt=initial panic=false file_before_drop=false file_after_drop=true
+setting=60 attempt=second panic=false file_before_drop=false file_after_drop=true
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+before-NaN.log
+setting=NaN attempt=initial panic=true file_before_drop=true file_after_drop=true
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+before-bad.log
+setting=bad attempt=initial panic=true file_before_drop=true file_after_drop=true
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+after--1.log
+setting=-1 attempt=initial panic=true file_before_drop=false file_after_drop=false
+setting=-1 attempt=second panic=true file_before_drop=false file_after_drop=false
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+after-60.log
+setting=60 attempt=initial panic=false file_before_drop=false file_after_drop=true
+setting=60 attempt=second panic=false file_before_drop=false file_after_drop=true
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+after-NaN.log
+setting=NaN attempt=initial panic=true file_before_drop=false file_after_drop=false
+setting=NaN attempt=second panic=true file_before_drop=false file_after_drop=false
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+after-bad.log
+setting=bad attempt=initial panic=true file_before_drop=false file_after_drop=false
+setting=bad attempt=second panic=true file_before_drop=false file_after_drop=false
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

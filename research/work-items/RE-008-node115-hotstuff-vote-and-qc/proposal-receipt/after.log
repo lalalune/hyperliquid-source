@@ -1,0 +1,53 @@
+RE-008 #3926 Linux x86-64 #115
+690da77c3aa046c06628dbb7d4bdd1320c3243dd
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+149736ce204f1fad36f4e66748108a513f1fd19ef19de54b82922a9ebdfcf8e2  src/node115-consensus/src/voting.rs
+6d7fb8103e5a981ae8ee55095f3d6b9cafc1d60464cdff9b329f0e6fa34e1b42  src/node115-consensus/tests/vote_certificate.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test vote_certificate proposal_receipt
+
+running 3 tests
+test proposal_receipt_processes_only_the_selected_qc_before_storage ... ok
+test proposal_receipt_records_an_older_parent_without_replacing_the_local_qc ... ok
+test proposal_receipt_storage_failure_keeps_qc_but_skips_proposer_update ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+exit 0
+Regression base 1a70f4bd2b789b0efcfd14c865b3cbc3f6415391
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test vote_certificate --test highest_qc --test advance_round_vectors --test vote_receipt
+
+running 1 test
+test advance_round_matches_emulated_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test maximum_round_repeats_advance_without_replacing_payload ... ok
+test summary_replacement_cannot_leave_stale_signatures ... ok
+test retention_and_round_advance_have_distinct_thresholds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test proposal_receipt_processes_only_the_selected_qc_before_storage ... ok
+test adjacent_qc_drives_both_membership_and_routing ... ok
+test adjacent_round_comparison_saturates ... ok
+test proposal_receipt_records_an_older_parent_without_replacing_the_local_qc ... ok
+test timeout_round_is_independent_of_parent_hash_and_stake_source ... ok
+test proposal_receipt_storage_failure_keeps_qc_but_skips_proposer_update ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test stale_vote_skips_admission_except_before_the_same_round_cutoff ... ok
+test admission_precedes_signer_update_then_last_vote_guard ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

@@ -1,0 +1,26 @@
+   Compiling bincode-fork v0.1.0 (PROJECT/src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running tests/certificate_votes.rs (src/bincode-fork/target/debug/deps/certificate_votes-cf7f65be3ae536b7)
+
+running 3 tests
+test nested_votes_preserve_order_and_suffix ... ok
+test reserve_before_signer_and_refund_each_row ... ok
+test scalar_errors_precede_later_charges ... FAILED
+
+failures:
+
+---- scalar_errors_precede_later_charges stdout ----
+
+thread 'scalar_errors_precede_later_charges' (33011) panicked at tests/certificate_votes.rs:10:5:
+assertion `left == right` failed
+  left: 40
+ right: 8
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    scalar_errors_precede_later_charges
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test certificate_votes`

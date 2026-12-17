@@ -1,0 +1,10 @@
+[package]
+name = "lubin"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

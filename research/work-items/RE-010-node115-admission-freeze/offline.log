@@ -1,0 +1,110 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --crate-type bin --edition 2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-phi-node-folding-threshold=0 main.rs
+Default folding 1017 b3f1d0804522e386a2b412b1e2462e0ff58d5c2d1faf1de70a08db1aab55bfdd
+Two independent rustc builds agree
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c202b0..0x2c206ab 987/1019 raw, 987 equal outside 8 relocations
+92 callers, five table entries, three GOT slots, two locations and 16 LSDA bytes checked
+Token panic location differs. Object FDE has four extra trailing zeros.
+test_both_sides_of_each_branch (tests.test_action_dispatch_freeze_115.FreezeCheck.test_both_sides_of_each_branch) ... ok
+test_full_body_and_callers (tests.test_action_dispatch_freeze_115.FreezeCheck.test_full_body_and_callers) ... ok
+test_iterator_tag_mode_result_and_panic (tests.test_action_dispatch_freeze_115.FreezeCheck.test_iterator_tag_mode_result_and_panic) ... ok
+test_masks_and_placed_operands (tests.test_action_dispatch_freeze_115.FreezeCheck.test_masks_and_placed_operands) ... ok
+test_wrong_table_and_callee_symbols (tests.test_action_dispatch_freeze_115.FreezeCheck.test_wrong_table_and_callee_symbols) ... ok
+test_manifest_sha256_and_no_pycache (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_verify_self_test_and_summary_counts) ... ok
+test_all_router_handlers_are_pinned (tests.test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_all_router_handlers_are_pinned) ... ok
+test_call_displacement_mutation_is_rejected (tests.test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_call_displacement_mutation_is_rejected) ... ok
+test_digest_damage_is_rejected (tests.test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_digest_damage_is_rejected) ... ok
+test_existing_model_maps_to_ten_router_entries (tests.test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_existing_model_maps_to_ten_router_entries) ... ok
+test_literal_markers_keep_exceptions_visible (tests.test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_literal_markers_keep_exceptions_visible) ... ok
+test_missing_handler_is_rejected (tests.test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_missing_handler_is_rejected) ... ok
+test_result_marker_mutation_is_rejected (tests.test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_result_marker_mutation_is_rejected) ... ok
+test_router_index_mutation_is_rejected (tests.test_action_dispatch_shared_admission_115.SharedAdmissionEvidenceTests.test_router_index_mutation_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 5.108s
+
+OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c202b0..0x2c206ab 987/1019 raw, 987 equal outside 8 relocations
+92 callers, five table entries, three GOT slots, two locations and 16 LSDA bytes checked
+Token panic location differs. Object FDE has four extra trailing zeros.
+running 22 tests
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 9 tests
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test freeze_gate_replays_empty_leaf_and_internal_nodes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+running 1 test
+test resolved_spot_freeze_reaches_flagged_display ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 107 tests
+test frozen_then_approval_then_class_and_first_assignment ... ok
+test result: ok. 107 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test spot_beats_overflow_and_text_errors_after_freeze_check ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 23 tests
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test override_precedes_owner_then_restrictions_and_freeze ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test market_and_frozen_errors_precede_both_spot_guards ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

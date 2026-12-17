@@ -1,0 +1,402 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units=16, tokio 1.53.1 (full), upstream path crate future-drop-up owns the Arc payload types, the 64-byte message and the channel constructor, tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "drop_in_place of the async move block future in outer: captures S, (NonNull x3), Arc of Z, P; awaits inner",
+   "start": 94749408,
+   "end": 94749669,
+   "target_body_sha256": "1fbf5b2fd3a2fee1f053d8cb68f238d5b2ad3cd8aa4175554f89e02e8ee2fdc4",
+   "source_symbol": "_ZN4core3ptr80drop_in_place$LT$async_block_future_drop..outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17h81b44010a2e08d57E",
+   "source_va": 260256,
+   "source_offset": 0,
+   "source_length": 261,
+   "source_body_sha256": "f1a89116110d0e855fcd1c39ce0612819f51cb330dfb3f4f08c631569ec90d8e",
+   "relocations": [
+    {
+     "offset": 31,
+     "width": 4,
+     "type": 4,
+     "addend": 15244
+    },
+    {
+     "offset": 39,
+     "width": 4,
+     "type": 4,
+     "addend": 14764
+    },
+    {
+     "offset": 59,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 69,
+     "width": 4,
+     "type": 4,
+     "addend": 14764
+    },
+    {
+     "offset": 89,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "type": 4,
+     "addend": 14524
+    },
+    {
+     "offset": 149,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 161,
+     "width": 4,
+     "type": 4,
+     "addend": 14524
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "type": 4,
+     "addend": 14524
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "type": 4,
+     "addend": 14764
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 243,
+     "width": 4,
+     "type": 4,
+     "addend": 14524
+    },
+    {
+     "offset": 251,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN4core3ptr80drop_in_place$LT$async_block_future_drop..inner..$u7b$$u7b$closure$u7d$$u7d$$GT$17hd129576c517277e5E",
+    "_ZN4core3ptr47drop_in_place$LT$async_block_future_drop..S$GT$17haaf90dcc5baf01deE",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E",
+    "_ZN4core3ptr47drop_in_place$LT$async_block_future_drop..S$GT$17haaf90dcc5baf01deE",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E",
+    "_ZN4core3ptr47drop_in_place$LT$async_block_future_drop..P$GT$17hfee772eb09ad8088E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E",
+    "_ZN4core3ptr47drop_in_place$LT$async_block_future_drop..P$GT$17hfee772eb09ad8088E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E",
+    "_ZN4core3ptr47drop_in_place$LT$async_block_future_drop..P$GT$17hfee772eb09ad8088E",
+    "_ZN4core3ptr47drop_in_place$LT$async_block_future_drop..S$GT$17haaf90dcc5baf01deE",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E",
+    "_ZN4core3ptr47drop_in_place$LT$async_block_future_drop..P$GT$17hfee772eb09ad8088E",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL",
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 31,
+     "direct_call": 94738432
+    },
+    {
+     "offset": 39,
+     "direct_call": 94693024
+    },
+    {
+     "offset": 59,
+     "got_slot": 105804296,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94945552
+      }
+     ]
+    },
+    {
+     "offset": 69,
+     "direct_call": 94693024
+    },
+    {
+     "offset": 89,
+     "got_slot": 105804296,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94945552
+      }
+     ]
+    },
+    {
+     "offset": 108,
+     "direct_call": 94727712
+    },
+    {
+     "offset": 149,
+     "got_slot": 105804296,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94945552
+      }
+     ]
+    },
+    {
+     "offset": 161,
+     "direct_call": 94727712
+    },
+    {
+     "offset": 186,
+     "got_slot": 105804296,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94945552
+      }
+     ]
+    },
+    {
+     "offset": 198,
+     "direct_call": 94727712
+    },
+    {
+     "offset": 211,
+     "direct_call": 94693024
+    },
+    {
+     "offset": 231,
+     "got_slot": 105804296,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94945552
+      }
+     ]
+    },
+    {
+     "offset": 243,
+     "direct_call": 94727712
+    },
+    {
+     "offset": 251,
+     "direct_call": 104794704
+    },
+    {
+     "offset": 257,
+     "got_slot": 105772224,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 23596203
+      }
+     ]
+    }
+   ],
+   "comparison": {
+    "bytes": 261,
+    "raw_equal_bytes": 224,
+    "relocation_bytes": 60,
+    "non_relocation_bytes": 201,
+    "equal_non_relocation_bytes": 201,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     31,
+     32,
+     39,
+     40,
+     59,
+     60,
+     61,
+     69,
+     70,
+     89,
+     90,
+     91,
+     108,
+     109,
+     149,
+     150,
+     151,
+     161,
+     162,
+     186,
+     187,
+     188,
+     198,
+     199,
+     211,
+     212,
+     231,
+     232,
+     233,
+     243,
+     244,
+     251,
+     252,
+     253,
+     257,
+     258,
+     259
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr80drop_in_place$LT$async_block_future_drop..outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17h762a3719e3241804E",
+     "source_length": 261,
+     "same_length": true,
+     "source_body_sha256": "b4fa223a93260f5458dca8ea5ee76109d9ccf3256c7fa33aa3f83e84d4cfa08a",
+     "comparison": {
+      "bytes": 261,
+      "raw_equal_bytes": 224,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 201,
+      "equal_non_relocation_bytes": 201,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       31,
+       32,
+       39,
+       40,
+       59,
+       60,
+       61,
+       69,
+       70,
+       89,
+       90,
+       91,
+       108,
+       109,
+       149,
+       150,
+       151,
+       161,
+       162,
+       186,
+       187,
+       188,
+       198,
+       199,
+       211,
+       212,
+       231,
+       232,
+       233,
+       243,
+       244,
+       251,
+       252,
+       253,
+       257,
+       258,
+       259
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=4"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr80drop_in_place$LT$async_block_future_drop..outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17hbddf183e904dccb2E",
+     "source_length": 512,
+     "same_length": false,
+     "source_body_sha256": "80527bc45b5041cc19659ca3dbbc23084a2f5518857919c73176d6e7c51a4a6d",
+     "name": "codegen-units=1"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr80drop_in_place$LT$async_block_future_drop..outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17ha886e74413c902e5E",
+     "source_length": 266,
+     "same_length": false,
+     "source_body_sha256": "59d6b815f55190de9432ae30683ebdaaa568826d8fd074f40d41e06714c917de",
+     "name": "feature asyncfn: outer as an async fn"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 94645631,
+     "opcode": 233
+    },
+    {
+     "pc": 94661167,
+     "opcode": 232
+    },
+    {
+     "pc": 94662479,
+     "opcode": 232
+    },
+    {
+     "pc": 94879649,
+     "opcode": 232
+    },
+    {
+     "pc": 94880598,
+     "opcode": 232
+    },
+    {
+     "pc": 94880627,
+     "opcode": 232
+    },
+    {
+     "pc": 94880902,
+     "opcode": 232
+    },
+    {
+     "pc": 94998301,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 94749408,
+     "end": 94749669,
+     "lsda": 4096204,
+     "section": ".text"
+    }
+   ]
+  }
+ ]
+}

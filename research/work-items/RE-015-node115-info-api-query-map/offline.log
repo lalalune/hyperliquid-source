@@ -1,0 +1,17 @@
+# work item: RE-015-node115-info-api-query-map
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-015-node115-info-api-query-map/map.py --check
+PASS: 55 arms, 48 boxed futures, 44 with a wrapper and timed closure, 22 with a state-pointer reader
+$ python3 -B research/work-items/RE-015-node115-info-api-query-map/map.py --self-test
+rejected: target digest field
+rejected: dispatcher map digest
+rejected: swapped request names
+rejected: dropped arm
+rejected: moved wrapper
+rejected: changed closure size
+rejected: moved state reader
+rejected: dropped state reader
+rejected: changed registry owner
+rejected: unboxed arm marked boxed
+10 negative controls rejected
+PASS: 55 arms, 48 boxed futures, 44 with a wrapper and timed closure, 22 with a state-pointer reader

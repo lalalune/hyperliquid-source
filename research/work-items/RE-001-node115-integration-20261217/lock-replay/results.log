@@ -1,0 +1,325 @@
+RE-001 #3929 | Linux offline lock replay | node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+source 5e918161e4cad15fe6f0d3c4877db4e83bfda2a8
+
+Environment
+Linux 7.0.0-44-generic x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+5.0.7
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+
+src/node115-command-construction/cstring
+alpha | before | exit 101
+error: cannot create the lock file $OUT/alpha/src/node115-command-construction/cstring/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+alpha | after | test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | after | parent-test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | build | Finished `release` profile [optimized] target(s) in 0.08s
+alpha | remap | Finished `release` profile [optimized] target(s) in 0.08s
+alpha | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+alpha | parent-release | Finished `release` profile [optimized] target(s) in 0.35s
+beta | before | exit 101
+error: cannot create the lock file $OUT/beta/src/node115-command-construction/cstring/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+beta | after | test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | after | parent-test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | build | Finished `release` profile [optimized] target(s) in 0.11s
+beta | remap | Finished `release` profile [optimized] target(s) in 0.08s
+beta | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+beta | parent-release | Finished `release` profile [optimized] target(s) in 0.38s
+
+src/node115-fixed20-record-encoder/counter
+alpha | before | exit 101
+error: cannot create the lock file $OUT/alpha/src/node115-fixed20-record-encoder/counter/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+alpha | after | test | exit 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | after | parent-test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | build | Finished `release` profile [optimized] target(s) in 0.07s
+alpha | remap | Finished `release` profile [optimized] target(s) in 0.06s
+alpha | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+alpha | parent-release | Finished `release` profile [optimized] target(s) in 0.40s
+beta | before | exit 101
+error: cannot create the lock file $OUT/beta/src/node115-fixed20-record-encoder/counter/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+beta | after | test | exit 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | after | parent-test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | build | Finished `release` profile [optimized] target(s) in 0.05s
+beta | remap | Finished `release` profile [optimized] target(s) in 0.07s
+beta | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+beta | parent-release | Finished `release` profile [optimized] target(s) in 0.36s
+
+src/node115-gossip-rpc-request/reader
+alpha | before | exit 101
+error: cannot create the lock file $OUT/alpha/src/node115-gossip-rpc-request/reader/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+alpha | after | test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | after | parent-test | exit 0
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | build | Finished `release` profile [optimized] target(s) in 0.08s
+alpha | remap | Finished `release` profile [optimized] target(s) in 0.08s
+alpha | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+alpha | parent-release | Finished `release` profile [optimized] target(s) in 0.31s
+beta | before | exit 101
+error: cannot create the lock file $OUT/beta/src/node115-gossip-rpc-request/reader/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+beta | after | test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | after | parent-test | exit 0
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | build | Finished `release` profile [optimized] target(s) in 0.08s
+beta | remap | Finished `release` profile [optimized] target(s) in 0.09s
+beta | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+beta | parent-release | Finished `release` profile [optimized] target(s) in 0.29s
+
+src/node115-octet-record-encoder/scalar
+alpha | before | exit 101
+error: cannot create the lock file $OUT/alpha/src/node115-octet-record-encoder/scalar/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+alpha | after | test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | after | parent-test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | build | Finished `release` profile [optimized] target(s) in 0.10s
+alpha | remap | Finished `release` profile [optimized] target(s) in 0.08s
+alpha | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+alpha | parent-release | Finished `release` profile [optimized] target(s) in 0.49s
+beta | before | exit 101
+error: cannot create the lock file $OUT/beta/src/node115-octet-record-encoder/scalar/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+beta | after | test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | after | parent-test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | build | Finished `release` profile [optimized] target(s) in 0.07s
+beta | remap | Finished `release` profile [optimized] target(s) in 0.08s
+beta | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+beta | parent-release | Finished `release` profile [optimized] target(s) in 0.33s
+
+src/node115-risk-spot-balance-guards/opaque
+alpha | before | exit 101
+error: cannot create the lock file $OUT/alpha/src/node115-risk-spot-balance-guards/opaque/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+alpha | after | test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | after | parent-test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+alpha | build | Finished `release` profile [optimized] target(s) in 0.04s
+alpha | remap | Finished `release` profile [optimized] target(s) in 0.06s
+alpha | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+alpha | parent-release | Finished `release` profile [optimized] target(s) in 0.18s
+beta | before | exit 101
+error: cannot create the lock file $OUT/beta/src/node115-risk-spot-balance-guards/opaque/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+beta | after | test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | after | parent-test | exit 0
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+beta | build | Finished `release` profile [optimized] target(s) in 0.03s
+beta | remap | Finished `release` profile [optimized] target(s) in 0.05s
+beta | parent-debug | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+beta | parent-release | Finished `release` profile [optimized] target(s) in 0.14s
+
+Original, unremapped child archives
+alpha/src/node115-command-construction/cstring/target/release/libnode115_command_construction_cstring.rlib beta/src/node115-command-construction/cstring/target/release/libnode115_command_construction_cstring.rlib differ: byte 525, line 7
+alpha/src/node115-fixed20-record-encoder/counter/target/release/libnode115_fixed20_varint_size_state.rlib beta/src/node115-fixed20-record-encoder/counter/target/release/libnode115_fixed20_varint_size_state.rlib differ: byte 76, line 3
+alpha/src/node115-gossip-rpc-request/reader/target/release/libnode115_gossip_rpc_request_reader.rlib beta/src/node115-gossip-rpc-request/reader/target/release/libnode115_gossip_rpc_request_reader.rlib differ: byte 573, line 7
+alpha/src/node115-octet-record-encoder/scalar/target/release/libnode115_octet_varint_buffer_writer.rlib beta/src/node115-octet-record-encoder/scalar/target/release/libnode115_octet_varint_buffer_writer.rlib differ: byte 489, line 7
+alpha/src/node115-risk-spot-balance-guards/opaque/target/release/libopaque.rlib beta/src/node115-risk-spot-balance-guards/opaque/target/release/libopaque.rlib differ: byte 413, line 7
+
+Remapped children with locked companion libraries
+identical node115-command-construction/cstring rlibs
+identical node115-fixed20-record-encoder/counter rlibs
+identical node115-gossip-rpc-request/reader rlibs
+identical node115-octet-record-encoder/scalar rlibs
+identical node115-risk-spot-balance-guards/opaque rlibs
+identical alpha/work/remap/varint-buffer-writer/release/libnode115_varint_buffer_writer.rlib
+identical alpha/work/remap/varint-size-state/release/libnode115_varint_size_state.rlib
+
+Cargo parent binary comparison using remapping for both archive roots
+alpha/work/parents/counter/release/fixed20-record-probe beta/work/parents/counter/release/fixed20-record-probe differ: byte 813, line 2
+alpha/work/parents/cstring/release/command-construction-probe beta/work/parents/cstring/release/command-construction-probe differ: byte 41, line 1
+alpha/work/parents/reader/release/gossip-request-probe beta/work/parents/reader/release/gossip-request-probe differ: byte 41, line 1
+alpha/work/parents/scalar/release/octet-record-probe beta/work/parents/scalar/release/octet-record-probe differ: byte 41, line 1
+identical alpha/work/parents/opaque/release/recon
+
+RE-012-command-construction-115 | pinned verification | exit 0
+{
+  "anchor_mutations_rejected": 17,
+  "bytes": 3344,
+  "capstone": "5.0.7",
+  "execution_or_emulation": false,
+  "identity_controls_rejected": 2,
+  "instructions": 823,
+  "native_partitions": "GNU = LLVM = Capstone",
+  "owners": 5,
+  "python": "3.12.3"
+}
+
+RE-005-fixed20-record-encoder-115 | pinned verification | exit 0
+{
+  "anchor_mutations_rejected": 23,
+  "bytes": 2883,
+  "capstone": "5.0.7",
+  "execution_or_emulation": false,
+  "identity_controls_rejected": 2,
+  "instructions": 764,
+  "native_partitions": "GNU = LLVM = Capstone",
+  "owners": 9,
+  "python": "3.12.3"
+}
+
+tools/gossip_rpc_request.py | pinned verification | exit 0
+{
+  "status": "PASS",
+  "targetSHA256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cases": 12187,
+  "fixtureSHA256": "fb4a2f018e8c2679d54cd3b4ee2053bf3ed9f1e0121127d021f529d2885cd25b",
+  "capturedExecutionOrEmulation": false
+}
+
+RE-005-octet-record-encoder-115 | pinned verification | exit 0
+{
+  "anchor_mutations_rejected": 27,
+  "bytes": 2644,
+  "capstone": "5.0.7",
+  "execution_or_emulation": false,
+  "identity_controls_rejected": 2,
+  "instructions": 679,
+  "native_partitions": "GNU = LLVM = Capstone",
+  "owners": 7,
+  "python": "3.12.3"
+}
+
+RE-007-node115-risk-spot-balance-guards | pinned verification | exit 0
+node115-risk-spot-hold-fits-total-3bf4fa0 0x3bf4fa0..0x3bf511a status=relocation-qualified built=378 target=378
+  reloc +0x0019 kind=4  addend=-4  built=00000000 target=031db200 -> 0x4716cc0 .text._ZN5recon17user_state_lookup17h75ff0749bcf3baacE
+  reloc +0x001f kind=2  addend=76  built=00000000 target=e5899002 -> 0x64fd958 .data._ZN5recon16EMPTY_USER_STATE17h1a7e3744cee07431E
+  reloc +0x0031 kind=2  addend=-4  built=00000000 target=83899002 -> 0x64fd958 .data._ZN5recon16EMPTY_USER_STATE17h1a7e3744cee07431E
+  reloc +0x00cc kind=4  addend=-4  built=00000000 target=40349600 -> 0x45584b0 .text._ZN5recon11ring_search17h884c9829928b9ad9E
+  reloc +0x0133 kind=2  addend=-4  built=00000000 target=81889002 -> 0x64fd958 .data._ZN5recon16EMPTY_USER_STATE17h1a7e3744cee07431E
+  reloc +0x0149 kind=2  addend=76  built=00000000 target=bb889002 -> 0x64fd958 .data._ZN5recon16EMPTY_USER_STATE17h1a7e3744cee07431E
+  reloc +0x0150 kind=2  addend=-4  built=00000000 target=2c1a8802 -> 0x6476b20 .data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.1
+  reloc +0x0157 kind=2  addend=-4  built=00000000 target=4d1a8802 -> 0x6476b48 .data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.3
+  reloc +0x016a kind=9  addend=-4  built=00000000 target=e2a88e02 -> 0x64df9f0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+  bytes=378 raw_equal=344 relocation_field=36 non_relocation_differences=[]
+node115-risk-spot-available-covering-3bf4950 0x3bf4950..0x3bf4af8 status=relocation-qualified built=424 target=424
+  reloc +0x0021 kind=4  addend=-4  built=00000000 target=4b23b200 -> 0x4716cc0 .text._ZN5recon17user_state_lookup17h75ff0749bcf3baacE
+  reloc +0x0027 kind=2  addend=76  built=00000000 target=2d909002 -> 0x64fd958 .data._ZN5recon16EMPTY_USER_STATE17h1a7e3744cee07431E
+  reloc +0x0039 kind=2  addend=-4  built=00000000 target=cb8f9002 -> 0x64fd958 .data._ZN5recon16EMPTY_USER_STATE17h1a7e3744cee07431E
+  reloc +0x00ca kind=4  addend=-4  built=00000000 target=923a9600 -> 0x45584b0 .text._ZN5recon11ring_search17h884c9829928b9ad9E
+  reloc +0x013b kind=2  addend=-4  built=00000000 target=e9298902 -> 0x6487478 .data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.6
+  reloc +0x0146 kind=9  addend=-4  built=00000000 target=0e048f02 -> 0x64e4ea8 _ZN6opaque16report_invariant17h6245c4644e41a5e0E
+  reloc +0x0168 kind=2  addend=-4  built=00000000 target=9c8e9002 -> 0x64fd958 .data._ZN5recon16EMPTY_USER_STATE17h1a7e3744cee07431E
+  reloc +0x017d kind=2  addend=76  built=00000000 target=d78e9002 -> 0x64fd958 .data._ZN5recon16EMPTY_USER_STATE17h1a7e3744cee07431E
+  reloc +0x0184 kind=2  addend=-4  built=00000000 target=48208802 -> 0x6476b20 .data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.1
+  reloc +0x018b kind=2  addend=-4  built=00000000 target=69208802 -> 0x6476b48 .data.rel.ro..Lanon.4d7a235ba5a3221c74a93df3356d34fa.3
+  reloc +0x019c kind=9  addend=-4  built=00000000 target=00af8e02 -> 0x64df9f0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+  bytes=424 raw_equal=383 relocation_field=44 non_relocation_differences=[]
+RE-007-node115-risk-spot-balance-guards: 2/2 complete FDEs relocation-qualified (0 raw-equal), 802 target bytes, 727 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 6 negative controls rejected, rebuild identical
+
+Risk controls | exit 0
+test_committed_bodies_compare_with_target (__main__.SpotBalanceGuards115Test.test_committed_bodies_compare_with_target) ... ok
+test_corrupted_body_is_rejected (__main__.SpotBalanceGuards115Test.test_corrupted_body_is_rejected) ... ok
+test_manifest_matches_files (__main__.SpotBalanceGuards115Test.test_manifest_matches_files) ... ok
+test_rebuild_is_identical (__main__.SpotBalanceGuards115Test.test_rebuild_is_identical) ... ok
+test_records_bind_target_and_windows (__main__.SpotBalanceGuards115Test.test_records_bind_target_and_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.675s
+
+OK
+
+Direct probe and risk object comparison | exit 0
+alpha
+cstring rows 4821 matched Cargo debug, release and locked child output_sha256 e7d50f14afb68067c53c45788c4ad62d7641309807b8233d88c3d282787d06bf
+cstring control mismatches 2288 first_row_zero_based 3
+counter rows 32266 matched Cargo debug, release and locked child output_sha256 411c5d2ac17bb665fa6b964bc7997dffe8a0d4c4d816451126443bd392131384
+counter control mismatches 7921 first_row_zero_based 0
+reader rows 12187 matched Cargo debug, release and locked child output_sha256 0a739d04c27e39f9a95938bea8d60d4054eda4b4ae3ce932a040d68d65f3e3c9
+reader control mismatches 1206 first_row_zero_based 10601
+scalar rows 43325 matched Cargo debug, release and locked child output_sha256 dced694b8cf0a1b50bb171140532afeb48fd262fc41123afa718998d8c161308
+scalar control mismatches 20714 first_row_zero_based 77
+opaque fe497e81e28ca2d6e011232a7ba7e35fb970b5a6b101d8662c2a6b53cd68364d controls 6 {"non_relocation_difference_bytes": 0, "raw_equal_bytes": 727, "raw_equal_windows": 0, "relocation_bytes": 80, "relocation_qualified_windows": 2, "target_bytes": 802, "unmatched_windows": 0, "windows": 2}
+beta
+cstring rows 4821 matched Cargo debug, release and locked child output_sha256 e7d50f14afb68067c53c45788c4ad62d7641309807b8233d88c3d282787d06bf
+cstring control mismatches 2288 first_row_zero_based 3
+counter rows 32266 matched Cargo debug, release and locked child output_sha256 411c5d2ac17bb665fa6b964bc7997dffe8a0d4c4d816451126443bd392131384
+counter control mismatches 7921 first_row_zero_based 0
+reader rows 12187 matched Cargo debug, release and locked child output_sha256 0a739d04c27e39f9a95938bea8d60d4054eda4b4ae3ce932a040d68d65f3e3c9
+reader control mismatches 1206 first_row_zero_based 10601
+scalar rows 43325 matched Cargo debug, release and locked child output_sha256 dced694b8cf0a1b50bb171140532afeb48fd262fc41123afa718998d8c161308
+scalar control mismatches 20714 first_row_zero_based 77
+opaque fe497e81e28ca2d6e011232a7ba7e35fb970b5a6b101d8662c2a6b53cd68364d controls 6 {"non_relocation_difference_bytes": 0, "raw_equal_bytes": 727, "raw_equal_windows": 0, "relocation_bytes": 80, "relocation_qualified_windows": 2, "target_bytes": 802, "unmatched_windows": 0, "windows": 2}
+identical alpha/work/adapters/counter/original/probe
+identical alpha/work/adapters/cstring/original/probe
+identical alpha/work/adapters/reader/original/probe
+identical alpha/work/adapters/scalar/original/probe
+identical alpha/work/adapters/counter/original/stdout
+identical alpha/work/adapters/cstring/original/stdout
+identical alpha/work/adapters/reader/original/stdout
+identical alpha/work/adapters/scalar/original/stdout
+identical alpha/work/adapters/counter/original/libnode115_fixed20_record_encoder.rlib
+identical alpha/work/adapters/cstring/original/libnode115_command_construction.rlib
+identical alpha/work/adapters/reader/original/libnode115_gossip_rpc_request.rlib
+identical alpha/work/adapters/scalar/original/libnode115_octet_record_encoder.rlib
+identical alpha/work/adapters/recon.o
+ALL_OK

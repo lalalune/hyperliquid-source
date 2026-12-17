@@ -1,0 +1,1751 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-b7-withdraw-and-burn",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_i3908_b7_l1] codegen-units=256; indexmap 2.10.0, hashbrown 0.15.4, equivalent 1.0.2 from src/node115-risk-spot-hold-release/vendor; tikv-jemallocator 0.6.0 global allocator from src/node115-risk-spot-keyed-refresh/vendor; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 8,
+    "unique_bodies": 6,
+    "bytes": 5243,
+    "raw_equal_bytes": 4705,
+    "relocation_bytes": 556,
+    "non_relocation_bytes": 4687,
+    "bodies_bin_sha256": "79014bc39eb57ecf485c6c9ca4828bf1c24fa82cdd91db4f5858706cc42b95ed"
+  },
+  "windows": [
+    {
+      "id": "node115-fp-i3908-b7-assets-28b5120",
+      "label": "withdraw::pending (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 42684704,
+      "end": 42685375,
+      "target_body_sha256": "4bec34ff8c1f1ecd8bfdd0adc1cf52649fcb67fb793906940e982cf757902a8c",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "5974c0059b2ea667f120bc13527d6e991040e58778cd0baf74833e7d3f58d1b4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b7-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-2a80930",
+      "label": "withdraw::withdraw (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 44566832,
+      "end": 44567477,
+      "target_body_sha256": "033aec9aeba1a047075c6551cbfbd4b2a5d8a442d40e2503b083fc474ffc8157",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/bodies.bin",
+        "encoding": "binary",
+        "offset": 671,
+        "body_sha256": "f820334f30d9ed75a47f56a5e76cabc07c02d54d8b6678af378108ea3658cad3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b7-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-2bfd0c0",
+      "label": "totals::transfer (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 46125248,
+      "end": 46125911,
+      "target_body_sha256": "5762f41ade6d1f819df3de86b3796696c06ccf51938404b4f66ecf7402bc2894",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/bodies.bin",
+        "encoding": "binary",
+        "offset": 1316,
+        "body_sha256": "99cad7a644d6d33d263203f2b0d84328534c07924cdf154eea9ee7c82b84c5b8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b7-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/windows.json",
+        "pointer": [
+          "relocations",
+          2
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-3bfc100",
+      "label": "burn::burn (RE-004 i3908-b7 reconstruction; lead l1/src/qtys/mod.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 62898432,
+      "end": 62899064,
+      "target_body_sha256": "d3483ae70882ff87f6062feb6a6c8bed15bb39ec675dec5dc879c40b7669cf60",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/bodies.bin",
+        "encoding": "binary",
+        "offset": 1979,
+        "body_sha256": "951fe61574be693f2cae3cf5f1f098646d7485ea0929d0284d95540bc096ef02"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b7-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/windows.json",
+        "pointer": [
+          "relocations",
+          3
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-537d0a0",
+      "label": "withdraw::pending (second instance) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 87543968,
+      "end": 87544639,
+      "target_body_sha256": "18a6d369aff4d79db7dbff30943255089e4d46b23aa20b730d27707321dfeaba",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "5974c0059b2ea667f120bc13527d6e991040e58778cd0baf74833e7d3f58d1b4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b7-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/windows.json",
+        "pointer": [
+          "relocations",
+          4
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-537d340",
+      "label": "withdraw::pending (second log sink) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 87544640,
+      "end": 87545311,
+      "target_body_sha256": "17156ab500ffa8c8f1e185cba42a9e4f1e323f6a834487b290abdfaeff763bf5",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/bodies.bin",
+        "encoding": "binary",
+        "offset": 2611,
+        "body_sha256": "e29b36377da02528fc2fc6e55345e4fb4f763b282f4091cee165e24ab96ecb20"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b7-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/windows.json",
+        "pointer": [
+          "relocations",
+          5
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-5479b60",
+      "label": "withdraw::withdraw (second log sink) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 88578912,
+      "end": 88579557,
+      "target_body_sha256": "dcb651db32bf4091209d0d8f57c1f58597487953ce5885e50e7c49e312612073",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/bodies.bin",
+        "encoding": "binary",
+        "offset": 3282,
+        "body_sha256": "125c16dd907ae2d1aab1909a60447cb1473a99262b6026c5925ff77ae7bf1253"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b7-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/windows.json",
+        "pointer": [
+          "relocations",
+          6
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-5479df0",
+      "label": "withdraw::withdraw (second instance) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 88579568,
+      "end": 88580213,
+      "target_body_sha256": "09022160ec7a3eb6a405678045c5602e91dc1a4855f6906696ef7c92165d04b5",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/bodies.bin",
+        "encoding": "binary",
+        "offset": 671,
+        "body_sha256": "f820334f30d9ed75a47f56a5e76cabc07c02d54d8b6678af378108ea3658cad3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b7-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b7-withdraw-and-burn/windows.json",
+        "pointer": [
+          "relocations",
+          7
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 93,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 179,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 203,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 211,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 240,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 332,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 379,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 387,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 406,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 491,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 548,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 559,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 597,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 604,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 610,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 643,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 659,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 667,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 85,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 176,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 199,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 207,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 236,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 324,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 372,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 380,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 404,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 483,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 520,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 531,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 571,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 578,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 584,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 617,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 633,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 641,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 113,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 148,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 172,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 196,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 227,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 319,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 383,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 430,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 453,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 488,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 512,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 519,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 526,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 542,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 588,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 629,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 653,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 659,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 36,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 76,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 86,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 145,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 210,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 366,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 453,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 496,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 527,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 551,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 559,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 598,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 609,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 93,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 179,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 203,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 211,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 240,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 332,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 379,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 387,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 406,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 491,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 548,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 559,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 597,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 604,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 610,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 643,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 659,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 667,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 93,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 179,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 203,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 211,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 240,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 332,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 379,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 387,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 406,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 491,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 548,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 559,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 597,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 604,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 610,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 643,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 659,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 667,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 85,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 176,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 199,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 207,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 236,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 324,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 372,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 380,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 404,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 483,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 520,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 531,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 571,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 578,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 584,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 617,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 633,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 641,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 85,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 176,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 199,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 207,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 236,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 324,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 372,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 380,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 404,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 483,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 520,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 531,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 571,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 578,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 584,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 617,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 633,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 641,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-fp-i3908-b7-assets-28b5120",
+      "start_hex": "0x28b5120",
+      "end_hex": "0x28b53bf",
+      "lead": "l1/src/spot_meta.rs:119:33, l1/src/qtys/mod.rs:835:1",
+      "compiled_symbol": "_ZN14hl_i3908_b7_l18withdraw15pending_28b512017hf462c885e4df4554E",
+      "bytes": 671,
+      "raw_equal_bytes": 600,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 599,
+      "relocation_count": 18,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        93,
+        94,
+        95,
+        96,
+        179,
+        180,
+        181,
+        182,
+        203,
+        204,
+        205,
+        211,
+        212,
+        213,
+        214,
+        240,
+        241,
+        242,
+        243,
+        332,
+        333,
+        334,
+        335,
+        379,
+        380,
+        381,
+        382,
+        387,
+        388,
+        389,
+        390,
+        406,
+        407,
+        408,
+        409,
+        491,
+        492,
+        493,
+        494,
+        548,
+        549,
+        550,
+        551,
+        559,
+        560,
+        561,
+        562,
+        597,
+        598,
+        599,
+        600,
+        604,
+        605,
+        606,
+        607,
+        610,
+        611,
+        612,
+        613,
+        643,
+        644,
+        645,
+        646,
+        659,
+        660,
+        661,
+        662,
+        667,
+        668,
+        669,
+        670
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-2a80930",
+      "start_hex": "0x2a80930",
+      "end_hex": "0x2a80bb5",
+      "lead": "l1/src/spot_meta.rs:119:33, l1/src/qtys/mod.rs:835:1",
+      "compiled_symbol": "_ZN14hl_i3908_b7_l18withdraw16withdraw_2a8093017h67a0cf437c05a87cE",
+      "bytes": 645,
+      "raw_equal_bytes": 574,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 573,
+      "relocation_count": 18,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        85,
+        86,
+        87,
+        88,
+        176,
+        177,
+        178,
+        179,
+        199,
+        200,
+        201,
+        207,
+        208,
+        209,
+        210,
+        236,
+        237,
+        238,
+        239,
+        324,
+        325,
+        326,
+        327,
+        372,
+        373,
+        374,
+        375,
+        380,
+        381,
+        382,
+        383,
+        404,
+        405,
+        406,
+        407,
+        483,
+        484,
+        485,
+        486,
+        520,
+        521,
+        522,
+        523,
+        531,
+        532,
+        533,
+        534,
+        571,
+        572,
+        573,
+        574,
+        578,
+        579,
+        580,
+        581,
+        584,
+        585,
+        586,
+        587,
+        617,
+        618,
+        619,
+        620,
+        633,
+        634,
+        635,
+        636,
+        641,
+        642,
+        643,
+        644
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-2bfd0c0",
+      "start_hex": "0x2bfd0c0",
+      "end_hex": "0x2bfd357",
+      "lead": "l1/src/spot_meta.rs:119:33, l1/src/qtys/mod.rs:847:1",
+      "compiled_symbol": "_ZN14hl_i3908_b7_l16totals16transfer_2bfd0c017h5eb040fcfe60188bE",
+      "bytes": 663,
+      "raw_equal_bytes": 594,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 591,
+      "relocation_count": 18,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        113,
+        114,
+        115,
+        116,
+        148,
+        149,
+        150,
+        172,
+        173,
+        174,
+        196,
+        197,
+        198,
+        199,
+        227,
+        228,
+        229,
+        230,
+        319,
+        320,
+        321,
+        322,
+        383,
+        384,
+        385,
+        386,
+        430,
+        431,
+        432,
+        433,
+        453,
+        454,
+        455,
+        456,
+        488,
+        489,
+        490,
+        491,
+        512,
+        513,
+        514,
+        515,
+        519,
+        520,
+        521,
+        522,
+        526,
+        527,
+        528,
+        529,
+        542,
+        543,
+        544,
+        545,
+        589,
+        590,
+        591,
+        629,
+        630,
+        631,
+        632,
+        653,
+        654,
+        655,
+        656,
+        659,
+        660,
+        661,
+        662
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-3bfc100",
+      "start_hex": "0x3bfc100",
+      "end_hex": "0x3bfc378",
+      "lead": "l1/src/qtys/mod.rs:835:1",
+      "compiled_symbol": "_ZN14hl_i3908_b7_l14burn12burn_3bfc10017h284efadf58a07e3cE",
+      "bytes": 632,
+      "raw_equal_bytes": 586,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 580,
+      "relocation_count": 13,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        36,
+        37,
+        38,
+        39,
+        76,
+        77,
+        78,
+        86,
+        87,
+        88,
+        89,
+        145,
+        146,
+        147,
+        210,
+        211,
+        212,
+        366,
+        367,
+        368,
+        453,
+        454,
+        455,
+        456,
+        496,
+        497,
+        498,
+        499,
+        527,
+        528,
+        529,
+        530,
+        551,
+        552,
+        553,
+        559,
+        560,
+        561,
+        598,
+        599,
+        600,
+        601,
+        609,
+        610,
+        611,
+        612
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-537d0a0",
+      "start_hex": "0x537d0a0",
+      "end_hex": "0x537d33f",
+      "lead": "l1/src/spot_meta.rs:119:33, l1/src/qtys/mod.rs:835:1",
+      "compiled_symbol": "_ZN14hl_i3908_b7_l18withdraw15pending_28b512017hf462c885e4df4554E",
+      "bytes": 671,
+      "raw_equal_bytes": 599,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 599,
+      "relocation_count": 18,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        93,
+        94,
+        95,
+        96,
+        179,
+        180,
+        181,
+        182,
+        203,
+        204,
+        205,
+        206,
+        211,
+        212,
+        213,
+        214,
+        240,
+        241,
+        242,
+        243,
+        332,
+        333,
+        334,
+        335,
+        379,
+        380,
+        381,
+        382,
+        387,
+        388,
+        389,
+        390,
+        406,
+        407,
+        408,
+        409,
+        491,
+        492,
+        493,
+        494,
+        548,
+        549,
+        550,
+        551,
+        559,
+        560,
+        561,
+        562,
+        597,
+        598,
+        599,
+        600,
+        604,
+        605,
+        606,
+        607,
+        610,
+        611,
+        612,
+        613,
+        643,
+        644,
+        645,
+        646,
+        659,
+        660,
+        661,
+        662,
+        667,
+        668,
+        669,
+        670
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-537d340",
+      "start_hex": "0x537d340",
+      "end_hex": "0x537d5df",
+      "lead": "l1/src/spot_meta.rs:119:33, l1/src/qtys/mod.rs:835:1",
+      "compiled_symbol": "_ZN14hl_i3908_b7_l18withdraw15pending_537d34017h84b6b7e369b8a128E",
+      "bytes": 671,
+      "raw_equal_bytes": 599,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 599,
+      "relocation_count": 18,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        93,
+        94,
+        95,
+        96,
+        179,
+        180,
+        181,
+        182,
+        203,
+        204,
+        205,
+        206,
+        211,
+        212,
+        213,
+        214,
+        240,
+        241,
+        242,
+        243,
+        332,
+        333,
+        334,
+        335,
+        379,
+        380,
+        381,
+        382,
+        387,
+        388,
+        389,
+        390,
+        406,
+        407,
+        408,
+        409,
+        491,
+        492,
+        493,
+        494,
+        548,
+        549,
+        550,
+        551,
+        559,
+        560,
+        561,
+        562,
+        597,
+        598,
+        599,
+        600,
+        604,
+        605,
+        606,
+        607,
+        610,
+        611,
+        612,
+        613,
+        643,
+        644,
+        645,
+        646,
+        659,
+        660,
+        661,
+        662,
+        667,
+        668,
+        669,
+        670
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-5479b60",
+      "start_hex": "0x5479b60",
+      "end_hex": "0x5479de5",
+      "lead": "l1/src/spot_meta.rs:119:33, l1/src/qtys/mod.rs:835:1",
+      "compiled_symbol": "_ZN14hl_i3908_b7_l18withdraw16withdraw_5479b6017h297604897fe6973eE",
+      "bytes": 645,
+      "raw_equal_bytes": 576,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 573,
+      "relocation_count": 18,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        85,
+        86,
+        87,
+        88,
+        176,
+        177,
+        178,
+        179,
+        199,
+        200,
+        201,
+        202,
+        207,
+        208,
+        209,
+        210,
+        236,
+        237,
+        238,
+        239,
+        324,
+        325,
+        326,
+        327,
+        372,
+        373,
+        374,
+        375,
+        380,
+        381,
+        382,
+        383,
+        404,
+        405,
+        406,
+        407,
+        483,
+        484,
+        485,
+        486,
+        520,
+        521,
+        523,
+        531,
+        532,
+        533,
+        534,
+        571,
+        572,
+        573,
+        574,
+        578,
+        579,
+        580,
+        584,
+        585,
+        586,
+        587,
+        617,
+        618,
+        619,
+        620,
+        633,
+        634,
+        635,
+        636,
+        641,
+        642,
+        643
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b7-assets-5479df0",
+      "start_hex": "0x5479df0",
+      "end_hex": "0x547a075",
+      "lead": "l1/src/spot_meta.rs:119:33, l1/src/qtys/mod.rs:835:1",
+      "compiled_symbol": "_ZN14hl_i3908_b7_l18withdraw16withdraw_2a8093017h67a0cf437c05a87cE",
+      "bytes": 645,
+      "raw_equal_bytes": 577,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 573,
+      "relocation_count": 18,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        85,
+        86,
+        87,
+        88,
+        176,
+        177,
+        178,
+        179,
+        199,
+        200,
+        201,
+        202,
+        207,
+        208,
+        209,
+        210,
+        236,
+        237,
+        238,
+        239,
+        324,
+        325,
+        326,
+        327,
+        372,
+        373,
+        374,
+        375,
+        381,
+        382,
+        383,
+        404,
+        405,
+        406,
+        407,
+        483,
+        484,
+        485,
+        486,
+        520,
+        521,
+        523,
+        531,
+        532,
+        533,
+        534,
+        571,
+        572,
+        573,
+        574,
+        578,
+        579,
+        580,
+        584,
+        585,
+        586,
+        587,
+        617,
+        618,
+        619,
+        620,
+        633,
+        634,
+        635,
+        636,
+        641,
+        642,
+        643
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

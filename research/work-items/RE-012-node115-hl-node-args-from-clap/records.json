@@ -1,0 +1,67 @@
+{
+ "target": {
+  "start": "0x564cce0",
+  "end": "0x564cf36",
+  "bytes": 598,
+  "body_sha256": "e69561afd60a4ae323867f1eb25f2a6997c85c488524e15bf0ca9f9fed100e92"
+ },
+ "model": {
+  "bytes": 602,
+  "body_sha256": "ff299fb5a0ee69753a7dc3fcc102b4e2fdc2a96183af4eab83719485f5997c15",
+  "raw_equal": false
+ },
+ "facts": {
+  "0x92a7be": "chain",
+  "0x92ab2c": "key",
+  "0x92a732": "called `Result::unwrap()` on an `Err` value",
+  "0x64ab288": "Location len 19 line 21 col 5",
+  "0x64ab258": "Location len 19 line 22 col 12",
+  "0x64ab270": "Location len 19 line 26 col 14"
+ },
+ "comparison": {
+  "target_instructions": 155,
+  "model_instructions": 155,
+  "aligned_equal_instructions": 146,
+  "target_multiset_equal": false,
+  "residual_hunks": [
+   {
+    "op": "replace",
+    "model": [
+     "js T"
+    ],
+    "target": [
+     "jns T",
+     "xor edi, edi",
+     "mov rsi, r15",
+     "call qword ptr [rip + X]",
+     "movabs r15, 0x8000000000000000",
+     "mov rcx, qword ptr [r14 + 0x48]",
+     "test rcx, rcx",
+     "jne T",
+     "jmp T"
+    ]
+   },
+   {
+    "op": "delete",
+    "model": [
+     "mov rcx, qword ptr [r14 + 0x48]",
+     "test rcx, rcx",
+     "jne T",
+     "jmp T",
+     "movabs r15, 0x8000000000000000"
+    ],
+    "target": []
+   },
+   {
+    "op": "delete",
+    "model": [
+     "xor edi, edi",
+     "mov rsi, r15",
+     "call qword ptr [rip + X]"
+    ],
+    "target": []
+   }
+  ]
+ },
+ "controls_rejected": 4
+}

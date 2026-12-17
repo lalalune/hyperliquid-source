@@ -1,0 +1,21 @@
+$ python3 research/work-items/RE-007-node115-risk-deficit-consume/callers.py 442db80
+0x442db80 call/jmp rel32 sites 2 [('0x3ec0369', '0x3ec0260', 946), ('0x3ec0df9', '0x3ec0cf0', 946)]
+0x442db80 R_X86_64_RELATIVE pointers 0 []
+
+$ python3 research/work-items/RE-007-node115-risk-deficit-consume/callers.py 3beb390
+0x3beb390 call/jmp rel32 sites 3 [('0x3914520', '0x3914420', 595), ('0x442dbc0', '0x442db80', 144), ('0x4473dc4', '0x4473d10', 13269)]
+0x3beb390 R_X86_64_RELATIVE pointers 0 []
+
+$ python3 research/work-items/RE-007-node115-risk-deficit-consume/verify.py --report
+node115-risk-deficit-consume-442db80 0x442db80..0x442dc10 status=relocation-qualified built=144 target=144
+  reloc +0x0041 kind=4  addend=-4  built=00000000 target=cbd77bff -> 0x3beb390 _RNvMs3_NtCsbmlgA9BjCNZ_5recon2amNtB5_9UserState15margin_deficits
+  reloc +0x0053 kind=4  addend=-4  built=00000000 target=295619ff -> 0x35c3200 _RINvXs0_NtNtCscVkGRKBntkG_5rayon4iter6extendINtB6_13ListVecFolderNtNtCsbmlgA9BjCNZ_5recon2am7DeficitEINtNtB8_8plumbing6FolderB11_E12consume_iterINtNtCslNYArtu3iFV_5alloc3vec3VecB11_EEB15_
+  reloc +0x0084 kind=9  addend=-4  built=00000000 target=98180b02 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x008c kind=4  addend=-4  built=00000000 target=402efc01 -> 0x63f0a50 _Unwind_Resume
+  bytes=144 raw_equal=128 relocation_field=16 non_relocation_differences=[]
+RE-007-node115-risk-deficit-consume: 1/1 complete FDEs relocation-qualified (0 raw-equal), 144 target bytes, 128 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+
+$ python3 research/work-items/RE-007-node115-risk-deficit-consume/verify.py --rebuild
+RE-007-node115-risk-deficit-consume: 1/1 complete FDEs relocation-qualified (0 raw-equal), 144 target bytes, 128 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+
+Negative result (same pipeline without module extra, i.e. src/node115-risk-deficit-collect): no consume symbol is emitted; FlatMapIterFolder::consume and margin_deficits are inlined into IterProducer::fold_with (scratch build, not archived; no number is claimed from it). See RE-007-node115-risk-deficit-collect.

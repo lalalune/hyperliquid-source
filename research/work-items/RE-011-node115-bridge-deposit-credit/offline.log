@@ -1,0 +1,19 @@
+$ verify.py
+59 cases; 4/4 byte patches change the result; 10 anchors
+$ mutants.py
+killed   store.history.get(&epoch) -> store.history.values().next_back()
+killed   power: member.other -> power: 1
+killed   Err(_) if by_member -> Err(_) if true
+killed   (DepositOutcome::Finished { credited: true }) -> (DepositOutcome::Finished { credited: false })
+killed   if !accounts.contains_key(&user) && -> if
+killed   validators.unpaid.insert(user); ->
+killed   balance.saturating_add(usd) -> usd
+killed   VoteEthDeposit(vote) => Some(Self { vote, by_member: false }) -> VoteEthDeposit(vote) => Some(Self { vote, by_member: true })
+killed   store.periodic_publish(round, -> store.periodic_publish(0,
+killed   publish(&mut ledgers.l1_validators); ->
+killed   ledgers.l1_validators.store.is_some() && ->
+killed   usd_sends, native, (signer, unpaid) -> usd_sends, native, (signer, unpaid && false)
+killed   !unpaid && (known -> (known
+13/13 killed
+$ cargo +1.95.0 test --offline --locked (hl-node: passed failed)
+275 0

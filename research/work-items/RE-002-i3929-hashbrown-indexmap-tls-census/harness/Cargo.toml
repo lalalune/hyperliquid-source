@@ -1,0 +1,10 @@
+[workspace]
+members = ["lib_hi", "bin_hi"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+debug = 0

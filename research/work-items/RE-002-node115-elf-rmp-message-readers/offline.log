@@ -1,0 +1,25 @@
+$ cargo test
+running 3 tests
+test tests::map_and_list ... ok
+test tests::errors ... ok
+test tests::both_names_of_a_field ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ replay.py work/rmpm-a work/rmpm-b
+RE-002-node115-elf-rmp-message-readers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+records 2827 bytes 1028698 outside relocations 936362 raw equal 941308 support 2070
+called functions 4136 with one target 3891
+$ unittest
+test_callers_call (tests.test_elf_rmp_message_readers_115.RmpMessageReaderTests.test_callers_call) ... ok
+test_named_field_readers (tests.test_elf_rmp_message_readers_115.RmpMessageReaderTests.test_named_field_readers)
+Addresses in the types of `message` are those that #115 calls. ... ok
+test_names (tests.test_elf_rmp_message_readers_115.RmpMessageReaderTests.test_names)
+The name in #115, in the reader or in its caller, is the one in the source. ... ok
+test_population (tests.test_elf_rmp_message_readers_115.RmpMessageReaderTests.test_population) ... ok
+test_reject_changed_bytes (tests.test_elf_rmp_message_readers_115.RmpMessageReaderTests.test_reject_changed_bytes) ... ok
+test_reject_shifted_operands (tests.test_elf_rmp_message_readers_115.RmpMessageReaderTests.test_reject_shifted_operands) ... ok
+test_reject_wrong_constants (tests.test_elf_rmp_message_readers_115.RmpMessageReaderTests.test_reject_wrong_constants) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 20.261s
+
+OK

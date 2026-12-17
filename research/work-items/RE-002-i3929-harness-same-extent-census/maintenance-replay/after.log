@@ -1,0 +1,42 @@
+VERIFIED: 1482 same-extent windows, 370,491 B, 1014 relocation-qualified, 321,020 raw-equal B; 0 superseded by same-extent windows
+test_classifier_negative_controls (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_named_peer_evidence_preserves_failed_candidates (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_named_peer_evidence_preserves_failed_candidates) ... ok
+test_staged_load_coverage (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (test_audit_i3929_harness_same_extent_census_115.HarnessSameExtentCensus115Tests.test_verify_and_manifest) ... ok
+test_classifier_negative_controls (test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_staged_load_coverage (test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_verify_and_manifest) ... ok
+test_workspace_members_excluded (test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_workspace_members_excluded) ... ok
+test_classifier_negative_controls (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_staged_load_coverage (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_verify_and_manifest) ... ok
+test_workspace_members_excluded (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_workspace_members_excluded) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 73.499s
+
+OK
+VERIFIED: 1482 same-extent windows, 370,491 B, 1014 relocation-qualified, 321,020 raw-equal B; 0 superseded by same-extent windows
+VERIFIED: 625 same-extent windows, 180,983 B, 195 relocation-qualified, 154,658 raw-equal B
+VERIFIED: 247 same-extent windows, 70,426 B, 43 relocation-qualified, 62,152 raw-equal B
+test_bodies_match_target_and_reject_corruption (test_abci_maintenance_thread_115.AbciMaintenanceThread115.test_bodies_match_target_and_reject_corruption) ... ok
+test_constants_are_equal_target (test_abci_maintenance_thread_115.AbciMaintenanceThread115.test_constants_are_equal_target) ... ok
+test_controls_are_rejected (test_abci_maintenance_thread_115.AbciMaintenanceThread115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_maintenance_thread_115.AbciMaintenanceThread115.test_every_relocation_destination) ... ok
+test_vtables_tie_each_spawn_to_its_thread (test_abci_maintenance_thread_115.AbciMaintenanceThread115.test_vtables_tie_each_spawn_to_its_thread) ... ok
+test_windows_are_disjoint_and_dependency_tagged (test_abci_maintenance_thread_115.AbciMaintenanceThread115.test_windows_are_disjoint_and_dependency_tagged) ... ok
+test_wrong_thread_offset_is_rejected (test_abci_maintenance_thread_115.AbciMaintenanceThread115.test_wrong_thread_offset_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.054s
+
+OK
+node115-i3929-hse-2deff30 sole owner, +23 mutation still relocation-qualified, rejected by peer replay
+node115-i3929-hse-2df41c0 sole owner, +23 mutation still relocation-qualified, rejected by peer replay
+both restored, 33 peers accepted

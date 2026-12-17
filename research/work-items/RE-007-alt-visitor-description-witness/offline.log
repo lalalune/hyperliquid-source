@@ -1,0 +1,149 @@
+{
+ "linked_windows": 311,
+ "bytes": 7775,
+ "raw_equal_bytes_before": 6532,
+ "scope": {
+  "action-wire": {
+   "confirmed": 223,
+   "no-witness": 70,
+   "repeated-literal": 4
+  },
+  "orderbook": {
+   "confirmed": 36,
+   "no-witness": 51,
+   "repeated-literal": 32
+  },
+  "risk": {
+   "confirmed": 52,
+   "no-witness": 106,
+   "repeated-literal": 12
+  }
+ },
+ "scope_total": {
+  "confirmed": 311,
+  "no-witness": 227,
+  "repeated-literal": 48
+ },
+ "all_components": {
+  "abci": {
+   "confirmed": 10,
+   "no-witness": 19,
+   "repeated-literal": 7
+  },
+  "action-wire": {
+   "confirmed": 223,
+   "no-witness": 70,
+   "repeated-literal": 4
+  },
+  "assets": {
+   "confirmed": 20,
+   "no-witness": 80,
+   "repeated-literal": 5
+  },
+  "bridge": {
+   "confirmed": 33,
+   "no-witness": 21
+  },
+  "consensus": {
+   "confirmed": 14,
+   "no-witness": 28,
+   "repeated-literal": 4
+  },
+  "constants": {
+   "no-witness": 6
+  },
+  "dex-registry": {
+   "confirmed": 22,
+   "no-witness": 38,
+   "repeated-literal": 12
+  },
+  "evm": {
+   "confirmed": 44,
+   "no-witness": 33,
+   "repeated-literal": 4
+  },
+  "evm-rpc": {
+   "confirmed": 1,
+   "no-witness": 6,
+   "repeated-literal": 2
+  },
+  "exchange": {
+   "confirmed": 49,
+   "no-witness": 108,
+   "refuted": 1,
+   "repeated-literal": 14
+  },
+  "fees": {
+   "no-witness": 3
+  },
+  "foundation": {
+   "confirmed": 8,
+   "no-witness": 57,
+   "repeated-literal": 17
+  },
+  "info-api": {
+   "confirmed": 37,
+   "no-witness": 3,
+   "repeated-literal": 1
+  },
+  "l1-shared": {
+   "confirmed": 17,
+   "no-witness": 23
+  },
+  "node-runtime": {
+   "confirmed": 26,
+   "no-witness": 18,
+   "repeated-literal": 2
+  },
+  "orderbook": {
+   "confirmed": 36,
+   "no-witness": 51,
+   "repeated-literal": 32
+  },
+  "risk": {
+   "confirmed": 52,
+   "no-witness": 106,
+   "repeated-literal": 12
+  },
+  "serialization": {
+   "confirmed": 2,
+   "no-witness": 8
+  },
+  "staking": {
+   "confirmed": 72,
+   "no-witness": 71,
+   "repeated-literal": 19
+  },
+  "storage": {
+   "confirmed": 1,
+   "no-witness": 18
+  },
+  "transport": {
+   "confirmed": 11,
+   "no-witness": 10
+  },
+  "vaults": {
+   "confirmed": 36,
+   "no-witness": 16,
+   "repeated-literal": 5
+  }
+ },
+ "all_components_total": {
+  "confirmed": 714,
+  "no-witness": 793,
+  "refuted": 1,
+  "repeated-literal": 140
+ },
+ "shift_controls": 311,
+ "alternative_literal_controls": 100764
+}
+test_linked_bodies_equal_the_target_and_reverse (tests.test_alt_visitor_description_witness_115.VisitorDescriptionWitness.test_linked_bodies_equal_the_target_and_reverse) ... ok
+test_prediction_does_not_read_the_placed_operands (tests.test_alt_visitor_description_witness_115.VisitorDescriptionWitness.test_prediction_does_not_read_the_placed_operands)
+Destroying every operand in the target must leave all predictions unchanged. ... ok
+test_refuted_prediction_stays_recorded (tests.test_alt_visitor_description_witness_115.VisitorDescriptionWitness.test_refuted_prediction_stays_recorded) ... ok
+test_wrong_length_or_lost_witness_yields_no_prediction (tests.test_alt_visitor_description_witness_115.VisitorDescriptionWitness.test_wrong_length_or_lost_witness_yields_no_prediction) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.623s
+
+OK

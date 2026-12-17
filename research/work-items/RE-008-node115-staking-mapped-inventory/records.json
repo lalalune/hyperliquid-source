@@ -1,0 +1,666 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-008-node115-staking-mapped-inventory",
+  "component": "staking",
+  "issue": 3928,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "registered_implementation_paths": [
+    "src/node115-staking-error-text",
+    "src/node115-validator-epoch-ring",
+    "src/node115-link-staking-state",
+    "src/node115-staking-projection",
+    "src/node115-staking-weight-comparison",
+    "src/node115-validator-unregister",
+    "src/node115-staking",
+    "src/node115-alt-chain-fields",
+    "src/node115-alt-chain-visitors",
+    "src/node115-link-staking-logical-state",
+    "src/node115-staking-field-visitors"
+  ],
+  "source_counts": {
+    "closure_fdes": 45,
+    "registered_staking_windows": 532,
+    "src_cited_staking_fdes": 70,
+    "c_staking_cgu_fdes": 39,
+    "staking_bracketed_residual_fdes": 34,
+    "unified_distinct_fdes": 632,
+    "unified_total_bytes": 864674,
+    "region_0x3c33000_0x3c40000_total_fdes": 45,
+    "region_0x3c33000_0x3c40000_sibling_fdes": 6,
+    "locations_verified": 12
+  },
+  "dec11_skeptic_fde_checks": {
+    "c_staking_validator_lifecycle_helper_called_by_0x3c3d480_0x3c36ba0": true,
+    "c_staking_cgu_helper_0x3c374e0_0x3c374e0": true,
+    "c_staking_rewards_distribute_helper_called_by_0x422abf0_0x3c37ae0": true,
+    "c_staking_cgu_helper_0x3c3ae00_0x3c3ae00": true,
+    "c_staking_cgu_helper_0x3c3b2b0_0x3c3b2b0": true,
+    "c_staking_cgu_helper_0x3c3cfc0_0x3c3cfc0": true,
+    "c_staking_cgu_helper_0x3c3d240_0x3c3d240": true
+  },
+  "region_0x3c33000_0x3c40000_audit": [
+    {
+      "start_va": "0x3c330c0",
+      "end_va": "0x3c3314c",
+      "size": 140,
+      "disposition": "sibling_component:action-wire",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c33150",
+      "end_va": "0x3c33420",
+      "size": 720,
+      "disposition": "sibling_component:action-wire",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c33420",
+      "end_va": "0x3c33492",
+      "size": 114,
+      "disposition": "sibling_component:foundation",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c334a0",
+      "end_va": "0x3c33512",
+      "size": 114,
+      "disposition": "sibling_component:foundation",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c33520",
+      "end_va": "0x3c33f07",
+      "size": 2535,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c33f10",
+      "end_va": "0x3c348ae",
+      "size": 2462,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c348b0",
+      "end_va": "0x3c34fca",
+      "size": 1818,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c34fd0",
+      "end_va": "0x3c35a0e",
+      "size": 2622,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c35a10",
+      "end_va": "0x3c35fdb",
+      "size": 1483,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c35fe0",
+      "end_va": "0x3c36b95",
+      "size": 2997,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c36ba0",
+      "end_va": "0x3c374dd",
+      "size": 2365,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": true
+    },
+    {
+      "start_va": "0x3c374e0",
+      "end_va": "0x3c377a2",
+      "size": 706,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": true
+    },
+    {
+      "start_va": "0x3c377b0",
+      "end_va": "0x3c37ad7",
+      "size": 807,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c37ae0",
+      "end_va": "0x3c38360",
+      "size": 2176,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": true
+    },
+    {
+      "start_va": "0x3c38360",
+      "end_va": "0x3c3854e",
+      "size": 494,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c38550",
+      "end_va": "0x3c389ff",
+      "size": 1199,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c38a00",
+      "end_va": "0x3c38a7d",
+      "size": 125,
+      "disposition": "sibling_component:foundation",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c38a80",
+      "end_va": "0x3c38c81",
+      "size": 513,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c38c90",
+      "end_va": "0x3c38dea",
+      "size": 346,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c38df0",
+      "end_va": "0x3c390bb",
+      "size": 715,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c390c0",
+      "end_va": "0x3c392e4",
+      "size": 548,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c392f0",
+      "end_va": "0x3c3941f",
+      "size": 303,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c39420",
+      "end_va": "0x3c39722",
+      "size": 770,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c39730",
+      "end_va": "0x3c397ad",
+      "size": 125,
+      "disposition": "sibling_component:foundation",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c397b0",
+      "end_va": "0x3c399df",
+      "size": 559,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c399e0",
+      "end_va": "0x3c39cec",
+      "size": 780,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c39cf0",
+      "end_va": "0x3c3a005",
+      "size": 789,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3a010",
+      "end_va": "0x3c3a0a7",
+      "size": 151,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3a0b0",
+      "end_va": "0x3c3a285",
+      "size": 469,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3a290",
+      "end_va": "0x3c3a3eb",
+      "size": 347,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3a3f0",
+      "end_va": "0x3c3a6f2",
+      "size": 770,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3a700",
+      "end_va": "0x3c3adf5",
+      "size": 1781,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3ae00",
+      "end_va": "0x3c3b2ae",
+      "size": 1198,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": true
+    },
+    {
+      "start_va": "0x3c3b2b0",
+      "end_va": "0x3c3b783",
+      "size": 1235,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": true
+    },
+    {
+      "start_va": "0x3c3b790",
+      "end_va": "0x3c3b8d5",
+      "size": 325,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3b8e0",
+      "end_va": "0x3c3bbc9",
+      "size": 745,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3bbd0",
+      "end_va": "0x3c3bf47",
+      "size": 887,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3bf50",
+      "end_va": "0x3c3c252",
+      "size": 770,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3c260",
+      "end_va": "0x3c3cfb1",
+      "size": 3409,
+      "disposition": "staking_closure_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3cfc0",
+      "end_va": "0x3c3d235",
+      "size": 629,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": true
+    },
+    {
+      "start_va": "0x3c3d240",
+      "end_va": "0x3c3d47d",
+      "size": 573,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": true
+    },
+    {
+      "start_va": "0x3c3d480",
+      "end_va": "0x3c3f412",
+      "size": 8082,
+      "disposition": "staking_closure_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3f420",
+      "end_va": "0x3c3f599",
+      "size": 377,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3f5a0",
+      "end_va": "0x3c3f77d",
+      "size": 477,
+      "disposition": "staking_cgu_classified_unregistered",
+      "dec11_skeptic_cited": false
+    },
+    {
+      "start_va": "0x3c3f780",
+      "end_va": "0x3c403f7",
+      "size": 3191,
+      "disposition": "staking_registered_window",
+      "dec11_skeptic_cited": false
+    }
+  ],
+  "cross_component_closure_fdes": {
+    "0x235a050": "exchange",
+    "0x294ceb0": "exchange",
+    "0x2c77640": "exchange",
+    "0x36c2030": "action-wire",
+    "0x543ef80": "exchange",
+    "0x543ffc0": "exchange",
+    "0x5b7a610": "exchange",
+    "0x5b9c890": "exchange"
+  },
+  "vote_global_extended_fdes": [
+    "0x28cd7a0",
+    "0x538cd30",
+    "0x5397b50"
+  ],
+  "locations": [
+    {
+      "va": "0x6440748",
+      "path": "l1/src/action/vote_global.rs",
+      "line": 1504,
+      "col": 40,
+      "scope_tier": "extended",
+      "referencing_fdes": [
+        "0x28cd7a0"
+      ]
+    },
+    {
+      "va": "0x64a7f20",
+      "path": "l1/src/action/vote_global.rs",
+      "line": 1504,
+      "col": 40,
+      "scope_tier": "extended",
+      "referencing_fdes": [
+        "0x538cd30",
+        "0x5397b50"
+      ]
+    },
+    {
+      "va": "0x6476878",
+      "path": "l1/src/c_staking/jailing.rs",
+      "line": 199,
+      "col": 36,
+      "scope_tier": "core",
+      "referencing_fdes": [
+        "0x3c35fe0"
+      ]
+    },
+    {
+      "va": "0x6476890",
+      "path": "l1/src/c_staking/jailing.rs",
+      "line": 38,
+      "col": 61,
+      "scope_tier": "core",
+      "referencing_fdes": [
+        "0x3c3c260"
+      ]
+    },
+    {
+      "va": "0x643a778",
+      "path": "l1/src/exchange/stake_requirement.rs",
+      "line": 5,
+      "col": 62,
+      "scope_tier": "extended",
+      "referencing_fdes": [
+        "0x235a050"
+      ]
+    },
+    {
+      "va": "0x644d8b8",
+      "path": "l1/src/exchange/stake_requirement.rs",
+      "line": 64,
+      "col": 30,
+      "scope_tier": "extended",
+      "referencing_fdes": [
+        "0x2c58c70"
+      ]
+    },
+    {
+      "va": "0x64914f0",
+      "path": "l1/src/exchange/stake_requirement.rs",
+      "line": 5,
+      "col": 62,
+      "scope_tier": "extended",
+      "referencing_fdes": [
+        "0x294ceb0",
+        "0x543ef80",
+        "0x543ffc0"
+      ]
+    },
+    {
+      "va": "0x64a0de0",
+      "path": "l1/src/exchange/stake_requirement.rs",
+      "line": 5,
+      "col": 62,
+      "scope_tier": "extended",
+      "referencing_fdes": [
+        "0x5b7a610",
+        "0x5b9c890"
+      ]
+    },
+    {
+      "va": "0x6468c80",
+      "path": "l1/src/staking.rs",
+      "line": 239,
+      "col": 36,
+      "scope_tier": "core",
+      "referencing_fdes": [
+        "0x36c7b30"
+      ]
+    },
+    {
+      "va": "0x6468c98",
+      "path": "l1/src/staking.rs",
+      "line": 243,
+      "col": 17,
+      "scope_tier": "core",
+      "referencing_fdes": [
+        "0x36c7b30"
+      ]
+    },
+    {
+      "va": "0x6468cb0",
+      "path": "l1/src/staking.rs",
+      "line": 185,
+      "col": 9,
+      "scope_tier": "core",
+      "referencing_fdes": [
+        "0x36c7f70"
+      ]
+    },
+    {
+      "va": "0x647a6e0",
+      "path": "l1/src/staking.rs",
+      "line": 325,
+      "col": 64,
+      "scope_tier": "core",
+      "referencing_fdes": [
+        "0x3dd9480"
+      ]
+    }
+  ],
+  "f64_anchors": [
+    {
+      "name": "seconds_per_year_31557600",
+      "va": "0x459058",
+      "ieee754_hex": "417e187e00000000",
+      "value": 31557600.0
+    },
+    {
+      "name": "staking_decay_0_99",
+      "va": "0x459208",
+      "ieee754_hex": "3fefae147ae147ae",
+      "value": 0.99
+    },
+    {
+      "name": "emission_base_0_015",
+      "va": "0x4596b0",
+      "ieee754_hex": "3f8eb851eb851eb8",
+      "value": 0.015
+    },
+    {
+      "name": "gov_mainnet_long_518400s",
+      "va": "0x459418",
+      "ieee754_hex": "411fa40000000000",
+      "value": 518400.0
+    },
+    {
+      "name": "gov_mainnet_short_86400s",
+      "va": "0x459ac0",
+      "ieee754_hex": "40f5180000000000",
+      "value": 86400.0
+    },
+    {
+      "name": "withdrawal_delay_7d_604800s",
+      "va": "0x450d00",
+      "ieee754_hex": "4122750000000000",
+      "value": 604800.0
+    }
+  ],
+  "text_anchors": [
+    {
+      "name": "gov_vote_4x_boost_shift_guard",
+      "start_va": "0x3c343cb",
+      "end_va": "0x3c343e2",
+      "size": 23,
+      "bytes_hex": "488b4c24104889c848c1e83e750948c1e10248894c2410"
+    },
+    {
+      "name": "gov_prune_ge_end_time",
+      "start_va": "0x3c336e8",
+      "end_va": "0x3c33704",
+      "size": 28,
+      "bytes_hex": "3b6a580f9dc07520443b6a5c0f93c075173b5a600f826effffffeb14"
+    },
+    {
+      "name": "stake_req_table_mul_checked",
+      "start_va": "0x294cf53",
+      "end_va": "0x294cf6a",
+      "size": 23,
+      "bytes_hex": "488d15c25dcbfd4a6334b24801d648f724ce70254989c6"
+    },
+    {
+      "name": "staking_rollup_saturating_add",
+      "start_va": "0x4351e40",
+      "end_va": "0x4351e4f",
+      "size": 15,
+      "bytes_hex": "48035a184889da480f42d1480f42da"
+    },
+    {
+      "name": "validator_commission_cap_10000",
+      "start_va": "0x469b6ec",
+      "end_va": "0x469b710",
+      "size": 36,
+      "bytes_hex": "ffff668903498b364885f6740c498b7e0831d2ff159b3de401498b76184885f6740c498b"
+    },
+    {
+      "name": "rewards_emission_sqrt_guard",
+      "start_va": "0x3c383b0",
+      "end_va": "0x3c383d4",
+      "size": 36,
+      "bytes_hex": "85c0400f95c77404488b7228488b52204088f931ff4989c8eb6031c0e973010000488b7a"
+    }
+  ],
+  "domain_tables": {
+    "stake_requirement_rows": [
+      {
+        "category": 0,
+        "row_va": "0x457d00",
+        "chains": [
+          100000,
+          10000000000,
+          10000000000,
+          50000000000000
+        ]
+      },
+      {
+        "category": 1,
+        "row_va": "0x457b00",
+        "chains": [
+          50000,
+          20000000000000,
+          5000000000,
+          20000000000000
+        ]
+      },
+      {
+        "category": 2,
+        "row_va": "0x457f00",
+        "chains": [
+          200000,
+          50000000000000,
+          10000000000,
+          50000000000000
+        ]
+      },
+      {
+        "category": 3,
+        "row_va": "0x457d00",
+        "chains": [
+          100000,
+          10000000000,
+          10000000000,
+          50000000000000
+        ]
+      }
+    ],
+    "delegation_lockup_table": {
+      "va": "0x4578a0",
+      "values_f64": [
+        604800.0,
+        120.0,
+        120.0,
+        86400.0
+      ]
+    },
+    "signer_admission_class_table": {
+      "va": "0x79dd60",
+      "length": 92,
+      "sha256": "84ca6a6d89f986c38a5f7ba45484dd41b37c15c7e6e6ac483ded81a2ab1d41a5"
+    }
+  },
+  "call_graph_summary": {
+    "internal_e8_edges": 120,
+    "outbound_e8_edges_by_registered_component": {
+      "abci": 1,
+      "action-dispatch": 20,
+      "action-wire": 76,
+      "assets": 1,
+      "bridge": 13,
+      "consensus": 10,
+      "dex-registry": 11,
+      "evm": 5,
+      "exchange": 9,
+      "foundation": 1866,
+      "l1-shared": 1,
+      "orderbook": 5,
+      "risk": 4,
+      "serialization": 4
+    },
+    "outbound_e8_distinct_uncompared_callees": 282,
+    "note": "Unifies the 45-FDE staking/governance closure, all registered staking byte-windows, all 11 implementation_paths cited FDEs, all 39 staking-owned FDEs in the c_staking CGU 0x3c33000..0x3c40000 (auditing all 45 contiguous FDEs including all 7 Dec 11 skeptic-cited FDEs and 6 sibling action-wire/foundation FDEs), and all strictly staking-bracketed residual FDEs. total_function_windows for identity stays null pending uncompared outbound callee attribution."
+  },
+  "inventory_tsv_sha256": "40c9d62883b793df502c581537c5bcfadef9fd3c6ad71e4175ce52ccbe4d3bbd"
+}

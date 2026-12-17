@@ -1,0 +1,38 @@
+running 3 tests
+test leap_second_and_ordinary_requests_share_a_bucket_and_release_together ... FAILED
+test lock_expires_at_equality_but_the_new_withdrawal_stays_pending ... FAILED
+test only_overflowing_dates_use_the_maximum_bucket ... FAILED
+
+failures:
+
+---- leap_second_and_ordinary_requests_share_a_bucket_and_release_together stdout ----
+
+thread 'leap_second_and_ordinary_requests_share_a_bucket_and_release_together' (43053) panicked at tests/withdrawal_deadline_115.rs:25:9:
+assertion `left == right` failed
+  left: Ok(JailingTime { major: 736336, seconds: 86399, nanos: 1500000000 })
+ right: Ok(JailingTime { major: 736336, seconds: 86399, nanos: 500000000 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- lock_expires_at_equality_but_the_new_withdrawal_stays_pending stdout ----
+
+thread 'lock_expires_at_equality_but_the_new_withdrawal_stays_pending' (43054) panicked at tests/withdrawal_deadline_115.rs:72:5:
+assertion `left == right` failed
+  left: Err(LongTermStakingLocked { until: JailingTime { major: 736695, seconds: 21599, nanos: 1000000000 } })
+ right: Err(LongTermStakingLocked { until: JailingTime { major: 736695, seconds: 21599, nanos: 0 } })
+
+---- only_overflowing_dates_use_the_maximum_bucket stdout ----
+
+thread 'only_overflowing_dates_use_the_maximum_bucket' (43055) panicked at tests/withdrawal_deadline_115.rs:52:5:
+assertion `left == right` failed
+  left: Ok(JailingTime { major: 95745400, seconds: 0, nanos: 0 })
+ right: Ok(JailingTime { major: 95745399, seconds: 86399, nanos: 999999999 })
+
+
+failures:
+    leap_second_and_ordinary_requests_share_a_bucket_and_release_together
+    lock_expires_at_equality_but_the_new_withdrawal_stays_pending
+    only_overflowing_dates_use_the_maximum_bucket
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test withdrawal_deadline_115`

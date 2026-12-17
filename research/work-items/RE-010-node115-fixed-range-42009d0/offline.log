@@ -1,0 +1,58 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-fixed-range-42009d0/verify.py
+{"start": "0x42009d0", "slot": "0x64e6b00", "layout": "a", "raw_equal": 122, "size": 126, "relocation_bytes": 4, "fields": [["keys_address", "0x64e7140", "RELATIVE 0x4200a50"]]}
+exit=0
+$ python3 research/work-items/RE-010-node115-fixed-range-42009d0/verify.py --negative
+{"variant": "let found = (0..30).map(Known::at).find(|k| super::keys::address(*k) == *user);\n    matches!(\n        found,", "size": 122, "relocations": 1, "relocation_qualified": false}
+exit=0
+$ python3 -c (records summary)
+{"raw_equal_bytes": 122, "relocation_bytes": 4, "fields": [["keys_address", 24, "0x64e7140", "RELATIVE 0x4200a50"]]}
+$ python3 work-free disassembly of 0x42009d0 (126 B) and the three GOT-slot call sites
+0x42009d0 push r15
+0x42009d2 push r14
+0x42009d4 push r12
+0x42009d6 push rbx
+0x42009d7 sub rsp, 0x18
+0x42009db mov rbx, rdi
+0x42009de xor esi, esi
+0x42009e0 lea r14, [rsp + 4]
+0x42009e5 mov r12, qword ptr [rip + 0x22e6754]
+0x42009ec nop dword ptr [rax]
+0x42009f0 cmp rsi, 0x1e
+0x42009f4 je 0x4200a34
+0x42009f6 lea r15, [rsi + 1]
+0x42009fa mov rdi, r14
+0x42009fd call r12
+0x4200a00 movdqu xmm0, xmmword ptr [rsp + 4]
+0x4200a06 movdqu xmm1, xmmword ptr [rbx]
+0x4200a0a pcmpeqb xmm1, xmm0
+0x4200a0e movd xmm0, dword ptr [rsp + 0x14]
+0x4200a14 movd xmm2, dword ptr [rbx + 0x10]
+0x4200a19 pcmpeqb xmm2, xmm0
+0x4200a1d pand xmm2, xmm1
+0x4200a21 pmovmskb eax, xmm2
+0x4200a25 mov rsi, r15
+0x4200a28 cmp eax, 0xffff
+0x4200a2d jne 0x42009f0
+0x4200a2f dec r15b
+0x4200a32 jmp 0x4200a37
+0x4200a34 mov r15b, 0x1e
+0x4200a37 add r15b, 0xfa
+0x4200a3b cmp r15b, 0x15
+0x4200a3f setb al
+0x4200a42 add rsp, 0x18
+0x4200a46 pop rbx
+0x4200a47 pop r12
+0x4200a49 pop r14
+0x4200a4b pop r15
+0x4200a4d ret 
+0x28ce4cd call qword ptr [rip + 0x3c1862d]
+0x538da56 call qword ptr [rip + 0x11590a4]
+0x5398876 call qword ptr [rip + 0x114e284]
+exit=0
+$ python3 -m pytest -q tests/test_action_dispatch_fixed_range_115.py
+...                                                                      [100%]
+3 passed in 1.98s
+exit=0

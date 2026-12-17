@@ -1,0 +1,19 @@
+RE-010 #3919 — Linux x86-64 node #115
+1a9ae7935c0a78acf50d22cbc93799c87cf9dda5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Before: cf33dc5d85fcd344b794b6f4ab36408e9b50d2f4
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Refreshed base
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 1 test
+fee=Some(0) lots=1000 entry_equal=true request_equal=true
+fee=Some(13) lots=1000 entry_equal=true request_equal=true
+fee=None lots=1001 entry_equal=false request_equal=false
+test builder_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s

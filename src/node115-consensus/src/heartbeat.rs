@@ -3,18 +3,19 @@
 //! `0x5a71ee0..0x5a722ec`, 1,036 B).
 //!
 //! Direct binary anchors verified in `RE-008-node115-consensus-closure`:
-//! - `0x5a71e20` (185 B): checks the periodic bucket guard at `[tracker+0xb0]`
-//!   (`call 0x57d37c0`), reads wall-clock `Time` (`call *0x64e0990`), and
-//!   updates per-validator heartbeat observations (`call 0x4d55380`).
+//! - `0x5a71e20` (185 B) passes the field at `[tracker+0xb0]`
+//!   to 0x57d37c0, reads wall-clock `Time` (`call *0x64e0990`), and
+//!   queries and orders per-validator rows (`call 0x4d55380`).
 //! - `0x5a71ee0` (1,036 B): reads wall-clock `Time` (`call *0x64e0990`),
 //!   subtracts `0xb4` (**180 seconds** = 3 minutes) at `0x5a71f10` (`mov $0xb4, %edx;
 //!   call *0x64e0f78`), and emits/persists the `"validator_latency_ema"`
 //!   (`.rodata 0x93b1d7`, len `0x15` = 21 B) latency snapshot under
 //!   `/file_mod_time_tracker/` (`.json`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 
 use crate::round_progression::Address;
+pub use node115_time_producer::heartbeat::{HeartbeatClass, HeartbeatError};
 
 /// Lookback window in seconds subtracted from current wall-clock time in
 /// `0x5a71f10` (`mov $0xb4, %edx; call *0x64e0f78`).
@@ -23,6 +24,66 @@ pub const HEARTBEAT_WINDOW_SECS: u64 = 180;
 /// Exact `.rodata` key literal at `0x93b1d7` (`len = 0x15 = 21`) loaded at
 /// `0x5a7203c..0x5a72050` in `heartbeat_tracker.rs`.
 pub const VALIDATOR_LATENCY_EMA_KEY: &str = "validator_latency_ema";
+
+/// Inputs to the row classifier at 0x5a30130 after lookup and age calculation.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HeartbeatSample {
+    pub numerator: f64,
+    pub denominator: f64,
+    pub age_secs: f64,
+}
+
+/// Logical result of 0x4d55380. Both representations iterate in key order.
+#[derive(Clone, Debug, PartialEq)]
+pub enum HeartbeatRows {
+    Ring(VecDeque<(Address, HeartbeatClass)>),
+    Tree(BTreeMap<Address, HeartbeatClass>),
+}
+
+/// Query already looked-up keys. A missing sample produces tag zero. The
+/// configuration flag suppresses the ratio branch, leaving the age test active.
+/// The native assertion on an invalid denominator is reported as an error.
+pub fn query_heartbeat_rows(
+    samples: impl IntoIterator<Item = (Address, Option<HeartbeatSample>)>,
+    threshold: f64,
+    config_flag: bool,
+) -> Result<HeartbeatRows, HeartbeatError> {
+    let mut rows = Vec::new();
+    for (key, sample) in samples {
+        let value = match sample {
+            None => HeartbeatClass::Missing,
+            Some(s) => node115_time_producer::heartbeat::classify(
+                true,
+                s.numerator,
+                s.denominator,
+                threshold,
+                config_flag,
+                s.age_secs,
+            )?,
+        };
+        // 0x5b72830 filters tag 3 before ordering. A skipped later row
+        // therefore cannot discard an earlier observation of the same key.
+        if value != HeartbeatClass::Skip {
+            rows.push((key, value));
+        }
+    }
+    rows.sort_by_key(|row| row.0);
+    // 0x5b2cf00 swaps equal rows before discarding the later slot.
+    rows.dedup_by(|later, earlier| {
+        if later.0 != earlier.0 {
+            return false;
+        }
+        std::mem::swap(later, earlier);
+        true
+    });
+    if rows.len() > 64 {
+        Ok(HeartbeatRows::Tree(rows.into_iter().collect()))
+    } else {
+        let mut ring = VecDeque::from(rows);
+        ring.shrink_to_fit();
+        Ok(HeartbeatRows::Ring(ring))
+    }
+}
 
 /// Per-validator heartbeat liveness & latency EMA state.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -58,9 +119,8 @@ impl HeartbeatTracker {
         }
     }
 
-    /// Evaluates the monotonic periodic bucket guard at `[tracker+0xb0]`
-    /// (`0x5a71e36..0x5a71e47`): returns `true` iff `bucket` strictly advances
-    /// past `last_bucket`.
+    /// Local scheduling model. The call at 0x5a71e47 passes tracker+0xb0
+    /// to an external helper whose full time and update rules remain open.
     pub fn check_periodic_bucket(&mut self, now_secs: u64, period_secs: u64) -> bool {
         if period_secs == 0 {
             return false;

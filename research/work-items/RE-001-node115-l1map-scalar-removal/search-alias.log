@@ -1,0 +1,95 @@
+RE-001 #3906 · replay of e38b9c3bacd10176f28dfd09796db1add3c10c2c
+Node #115 Linux x86-64 SHA256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.14.10, rustc 1.95.0 (59807616e), LLVM 22.1.2
+Isolated offline builds with the submitted packet at /tmp/re-328-a and /tmp/re-328-b.
+Native libjemalloc_pic.a reused via JEMALLOC_OVERRIDE, SHA256 772f2cdbc2e6517a0467fa674e17ce2f1922cf113c53bd0c492fd957011eea2b.
+Only locally compiled Rust tests executed. No captured node runs. Output excerpts follow.
+Original exports:
+e264eee2b6c7c1546004b9f748d5b212cf9e480d7cec863f04dfa1080979ed85  compiler.json
+3a6347cf11b6a310511635abb55b41e5faf9a0604ce468fa6593f4448467f987  bodies.bin
+181aa50ec2986c89ee1d5da529821e9fc275f63dc33bc6ea2fc3549f7ac8734c  records.json
+
+a  bash "$p/build.sh" work/local
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+readelf -Ws work/local/scalar/8/rmprobe.rmprobe.*.rcgu.o (defined search symbols)
+a scalar rmprobe.rmprobe.50ee0c85cdfb950-cgu.1.rcgu.o      4: 0000000000000000     0 SECTION LOCAL  DEFAULT    6 .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h15d22438e4016a73E
+a scalar rmprobe.rmprobe.50ee0c85cdfb950-cgu.1.rcgu.o     11: 0000000000000000   289 FUNC    GLOBAL HIDDEN     6 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h15d22438e4016a73E
+a scalar rmprobe.rmprobe.50ee0c85cdfb950-cgu.1.rcgu.o     18: 0000000000000000   289 FUNC    GLOBAL HIDDEN     6 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h693ed7d4ef88a056E
+Original python3 "$p/verify.py" --objects work/local
+Traceback (most recent call last):
+  File "/tmp/re-328-a/research/work-items/RE-001-node115-l1map-scalar-removal/verify.py", line 306, in <module>
+    run(args.objects, args.emit)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/re-328-a/research/work-items/RE-001-node115-l1map-scalar-removal/verify.py", line 272, in run
+    mapping = check_symbols(compiler, saved)
+  File "/tmp/re-328-a/research/work-items/RE-001-node115-l1map-scalar-removal/verify.py", line 259, in check_symbols
+    require(len(pairs) == len(set(identifiers[0])) == len(set(identifiers[1])) == 15
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and all(k == v or v not in identifiers[0] for k, v in pairs),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'non-bijective compiler names')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/re-328-a/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: non-bijective compiler names
+Repaired python3 "$p/verify.py" --objects work/local
+Search section alias .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h15d22438e4016a73E compared as _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h693ed7d4ef88a056E
+Checkout-dependent local identifiers {'12827177297795154094': '1919433049367954277', '13261074783782231319': '16867093274507033904', '17549320030162968221': '12425879066807829381', '1936205444270812483': '10741338988582792863', '5d19c367f9eeccd7': '693ed7d4ef88a056', '6171970505784264857': '14861600232252095438', '6bbe9aa035b5c3fc': 'fe5d5688ae7f3b71', '74e186578bc8f9a2': '122e21d8853828b1', '8497179183743805212': '2416480818293574960', '8e0445fd1411a0fd': '15d22438e4016a73', '8ef7b42adb529de6': '592e8f8345bac98f'}
+0x51db960 938 145 766
+0x51db960 938 145 766
+Removal roots {'bytes': 1226, 'raw_equal_bytes': 1188, 'relocation_bytes': 48, 'non_relocation_bytes': 1178, 'equal_non_relocation_bytes': 1178, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Corruption controls on separate in-memory copies of the fresh export and ELF symbol table
+Fresh check accepted
+rejected relocation non-bijective compiler names
+rejected symbol non-bijective compiler names
+rejected root compiler export differs
+rejected child compiler export differs
+rejected fde compiler export differs
+rejected cie compiler export differs
+rejected lsda compiler export differs
+FUNC _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h15d22438e4016a73E 6 0 289
+FUNC _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h693ed7d4ef88a056E 6 0 289
+rejected unexpected role unproven search aliases
+rejected bad suffix unproven search aliases
+rejected symbol type unproven search aliases
+rejected nonzero offset unproven search aliases
+rejected partial extent unproven search aliases
+12 controls passed
+
+b  bash "$p/build.sh" work/local
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+readelf -Ws work/local/scalar/8/rmprobe.rmprobe.*.rcgu.o (defined search symbols)
+b scalar rmprobe.rmprobe.50ee0c85cdfb950-cgu.1.rcgu.o      4: 0000000000000000     0 SECTION LOCAL  DEFAULT    6 .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hac7b55cdf7f49c70E
+b scalar rmprobe.rmprobe.50ee0c85cdfb950-cgu.1.rcgu.o     11: 0000000000000000   289 FUNC    GLOBAL HIDDEN     6 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hac7b55cdf7f49c70E
+b scalar rmprobe.rmprobe.50ee0c85cdfb950-cgu.1.rcgu.o     18: 0000000000000000   289 FUNC    GLOBAL HIDDEN     6 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hc72462188d2ba8afE
+Original python3 "$p/verify.py" --objects work/local
+Removal roots {'bytes': 1226, 'raw_equal_bytes': 1188, 'relocation_bytes': 48, 'non_relocation_bytes': 1178, 'equal_non_relocation_bytes': 1178, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Repaired python3 "$p/verify.py" --objects work/local
+Checkout-dependent local identifiers {'12827177297795154094': '14893226328708884797', '13261074783782231319': '16633034859638806751', '17549320030162968221': '15322746576072139635', '1936205444270812483': '9042952230838968627', '5d19c367f9eeccd7': 'ac7b55cdf7f49c70', '6171970505784264857': '4662707760105112409', '6bbe9aa035b5c3fc': '639dd9e4afad077c', '74e186578bc8f9a2': '9252026482f8ec22', '8497179183743805212': '7208065708603514364', '8e0445fd1411a0fd': 'c72462188d2ba8af', '8ef7b42adb529de6': '60a62662edd7b169'}
+0x51db960 938 145 766
+0x51db960 938 145 766
+Removal roots {'bytes': 1226, 'raw_equal_bytes': 1188, 'relocation_bytes': 48, 'non_relocation_bytes': 1178, 'equal_non_relocation_bytes': 1178, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Corruption controls on separate in-memory copies of the fresh export and ELF symbol table
+rejected relocation non-bijective compiler names
+rejected symbol non-bijective compiler names
+rejected root compiler export differs
+rejected child compiler export differs
+rejected fde compiler export differs
+rejected cie compiler export differs
+rejected lsda compiler export differs
+FUNC _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hac7b55cdf7f49c70E 6 0 289
+FUNC _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hc72462188d2ba8afE 6 0 289
+rejected unexpected role unproven search aliases
+rejected bad suffix unproven search aliases
+rejected symbol type unproven search aliases
+rejected nonzero offset unproven search aliases
+rejected partial extent unproven search aliases
+12 controls passed
+
+Combined tests on 0d23d4e2f78d0642b2cd155041dedd533d704337
+python3 -m unittest -v tests.test_l1map_scalar_removal_115 tests.test_l1map_replacements_115
+Ran 24 tests in 3.265s
+
+OK
+python3 tools/byte_window_overlaps.py
+exit 0, no overlaps

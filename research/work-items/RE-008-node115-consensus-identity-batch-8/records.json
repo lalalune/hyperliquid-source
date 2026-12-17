@@ -1,0 +1,283 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "8ff96e4c87dba0f8bfb0c0305b00050e3a533c415c798729439bab987c4a1828",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-name",
+    "rpc",
+    "--edition=2021",
+    "--crate-type=cdylib",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1",
+    "-Csave-temps",
+    "-Crelocation-model=pic",
+    "-Clto=thin",
+    "--out-dir",
+    "obj",
+    "probe.rs"
+  ],
+  "object_sha256": "57211f6f59dc614ac3e277b654781547889f0654a76b833105e9db6646dac334",
+  "records": [
+    {
+      "name": "Consensus RPC handle prefix (0x5b9cab0)",
+      "start": 96062128,
+      "end": 96062695,
+      "bounds": "Whole #115 FDE, RPC caller, trace Locations and complete Rust ThinLTO section",
+      "source_symbol": "lookup",
+      "source_offset": 0,
+      "source_length": 567,
+      "source_body_sha256": "7392b1370cca118382cbe904cc3a5a4dc93ec180ec8af284507af45bcf0c5c13",
+      "target_body_sha256": "5b1606f562f6fadf992cabd298b215380d4b697fa9d43c67710bae4cb77a92ba",
+      "prediction_sha256": "5b1606f562f6fadf992cabd298b215380d4b697fa9d43c67710bae4cb77a92ba",
+      "comparison": {
+        "bytes": 567,
+        "raw_equal_bytes": 516,
+        "relocation_bytes": 60,
+        "non_relocation_bytes": 507,
+        "equal_non_relocation_bytes": 507,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          58,
+          59,
+          60,
+          61,
+          110,
+          111,
+          112,
+          120,
+          121,
+          122,
+          123,
+          157,
+          158,
+          159,
+          259,
+          260,
+          261,
+          262,
+          316,
+          317,
+          318,
+          321,
+          322,
+          323,
+          324,
+          369,
+          370,
+          371,
+          372,
+          487,
+          488,
+          489,
+          507,
+          508,
+          509,
+          528,
+          529,
+          530,
+          536,
+          537,
+          538,
+          549,
+          550,
+          551,
+          552,
+          557,
+          558,
+          559,
+          563,
+          564,
+          565
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 259,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 487,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 507,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 528,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 536,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 549,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 557,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 563,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "sites": [
+        {
+          "role": "path",
+          "symbol": ".Lanon.eb5b7f87a4425536f699449cc20794ee.0",
+          "destination": 4402830,
+          "got_target": null
+        },
+        {
+          "role": "location",
+          "symbol": ".data.rel.ro..Lanon.eb5b7f87a4425536f699449cc20794ee.1",
+          "destination": 105558104,
+          "got_target": null
+        },
+        {
+          "role": "5trace",
+          "symbol": ".text._ZN3rpc5trace17h0efdc1e1e9a44508E",
+          "destination": 82919376,
+          "got_target": null
+        },
+        {
+          "role": "_rjem_malloc",
+          "symbol": "_rjem_malloc",
+          "destination": 105772160,
+          "got_target": 104159280
+        },
+        {
+          "role": "path",
+          "symbol": ".Lanon.eb5b7f87a4425536f699449cc20794ee.0",
+          "destination": 4402830,
+          "got_target": null
+        },
+        {
+          "role": "location",
+          "symbol": ".data.rel.ro..Lanon.eb5b7f87a4425536f699449cc20794ee.1",
+          "destination": 105558104,
+          "got_target": null
+        },
+        {
+          "role": "5trace",
+          "symbol": ".text._ZN3rpc5trace17h0efdc1e1e9a44508E",
+          "destination": 82919376,
+          "got_target": null
+        },
+        {
+          "role": "do_reserve_and_handle",
+          "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h778d6935e28838a9E",
+          "destination": 93731344,
+          "got_target": null
+        },
+        {
+          "role": "handle_error",
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "destination": 105772184,
+          "got_target": 21095012
+        },
+        {
+          "role": "release",
+          "symbol": "release",
+          "destination": 105794744,
+          "got_target": 94955456
+        },
+        {
+          "role": "release",
+          "symbol": "release",
+          "destination": 105794744,
+          "got_target": 94955456
+        },
+        {
+          "role": "panic_in_cleanup",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "got_target": 23596203
+        },
+        {
+          "role": "drop_in_place",
+          "symbol": ".text._ZN4core3ptr55drop_in_place$LT$alloc..vec..Vec$LT$rpc..Handle$GT$$GT$17he49d7afe069b3e4cE",
+          "destination": 95564208,
+          "got_target": null
+        },
+        {
+          "role": "_Unwind_Resume",
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "got_target": null
+        },
+        {
+          "role": "panic_in_cleanup",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "got_target": 23596203
+        }
+      ]
+    }
+  ]
+}

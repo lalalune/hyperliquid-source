@@ -12,7 +12,7 @@
    - `:197:17` (`"assertion failed: reduce_only"` at `.rodata 0x937ff2`), `:537:45` (priority ring append `0x5911890`/`0x5911b30`), `:593:43` & `:597:54` (resting level/slot insertion unwrap), `:744:91` (self-trade prevention `0x23f5460`/`0x5911dd0`/`0x5912740`).
    - Mapped to `src/node115-orderbook/src/{matching.rs,priority_level.rs}`.
 2. **`l1/src/book/book/mod.rs` (8 Locations / 4 sites × 2 CGUs)**:
-   - `:1148:79`, `:1149:54`, `:1149:64` (L2 snapshot / top-orders unwraps in `0x22eea60`/`0x22eef90`/`0x50bcc80`/`0x50bd240`), `:1153:17` (`"book is crossed book=..."` at `.rodata 0x43f061` in `0x23d4790`/`0x23d76c0`/`0x58e74c0`/`0x58e8970`, enforced by `Book::is_crossed` & `Book::assert_not_crossed`).
+   - `:1148:79`, `:1149:54`, `:1149:64` (L2 snapshot / top-orders unwraps in `0x22eea60`/`0x22eef90`/`0x50bcc80`/`0x50bd240`), `:1153:17` (`"book is crossed book=..."` at `.rodata 0x43f061` in `0x23d4790`/`0x23d76c0`/`0x58e74c0`/`0x58e8970`, modelled in the crate by `Book::is_crossed` & `Book::assert_not_crossed`). Correction (`RE-006-node115-modify-cancel-replace`): in #115 the check is not enforced. Each of the four bodies returns at its `test esi, esi; je` gate when its second argument is 0, and all six callers pass 0 (`xor esi, esi`), so the panic is never reached.
    - Mapped to `src/node115-orderbook/src/{matching.rs,impact_walk.rs,price_shape.rs}`.
 3. **`l1/src/book/book_orders.rs` (8 Locations / 4 sites × 2 CGUs)**:
    - `:81:40` & `:89:40` (doubly-linked slab insert/link `0x23cd2d0`/`0x23cd700`/`0x58df360`/`0x58df790`), `:137:44` & `:145:44` (cancel/modify unlink from level `0x23ce3e0`/`0x23d0600`/`0x58dfbc0`/`0x58dff20`).

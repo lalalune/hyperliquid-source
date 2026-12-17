@@ -5,8 +5,9 @@ use super::registry;
 pub struct Singleton {
     namespace: &'static str,
     name: String,
-    // Byte +0x28 is initialized to zero. Its meaning is unknown.
-    _state: u8,
+    // Strict registration never takes the suffix retry (0x1560c6d).
+    // Release uses the stored name regardless of this flag (0x1570bf5).
+    _renamed: bool,
 }
 
 impl Singleton {
@@ -18,7 +19,7 @@ impl Singleton {
         Self {
             namespace,
             name: name.to_owned(),
-            _state: 0,
+            _renamed: false,
         }
     }
 }
@@ -34,5 +35,26 @@ impl Drop for Singleton {
         if registry().remove(&key).is_none() {
             panic!("Singleton never created: {key}");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Singleton;
+
+    #[test]
+    fn strict_registration_and_release_use_the_stored_name() {
+        assert_eq!(std::mem::offset_of!(Singleton, _renamed), 0x28);
+        assert_eq!(size_of::<Singleton>(), 0x30);
+
+        let acquire = || Singleton::new("OwnedDbDir", "synthetic/db_42");
+        let mut token = acquire();
+        assert!(!token._renamed);
+        assert_eq!(token.name, "synthetic/db_42");
+
+        // Corrupt only the flag. Drop must still remove the exact key.
+        token._renamed = true;
+        drop(token);
+        drop(acquire());
     }
 }

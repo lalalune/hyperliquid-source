@@ -6,7 +6,7 @@ import struct
 import sys
 
 from check import HERE, PREVIOUS, ROOT, Target, operands, require, sha
-from byte_progress import load_coverage
+from byte_progress import compare, load_coverage
 
 
 def table(path):
@@ -85,10 +85,13 @@ def audit(write):
         w = windows[r["start"]]
         require(w["end"] == r["end"] and w["target_body_sha256"] == r["target_body_sha256"]
                 and w["relocation_qualified"], w["id"])
-        # The integer formatter has a byte-identical second candidate and
-        # stays registered once under the original published artifact.
-        if r["role"] != "debug_usize":
-            require(w["source"]["body_sha256"] == r["source_body_sha256"], w["id"])
+        # Recheck the published object itself. Later placements of advance and
+        # the assertion helpers have different source hashes in the registry.
+        blob = (HERE / ("core-bodies.bin" if r["project"] == "core" else "bodies.bin")).read_bytes()
+        offset = r["source_offset"]
+        source = blob[offset:offset+r["source_length"]]
+        require(sha(source) == r["source_body_sha256"] and
+                compare(source, target.body(r["start"]), r["relocations"]) == r["comparison"], w["id"])
 
     # The three second-order comparisons require callers within the
     # selected capture and collection paths, not merely similar standalone bodies.
@@ -114,7 +117,10 @@ def audit(write):
     # Pin the subset with a comparison as of this packet. Later unrelated
     # additions can supply new targets without invalidating this snapshot.
     out = HERE/"linked.tsv"
-    selected = None if write else {int(r["resolved"],16) for r in table(out) if r["window"] != "-"}
+    if not write:
+        require(sha(out.read_bytes()) == "6ed19994a12da927c3ebd2550eaee8663d8892f251f144fba57472ec1e2e94c1",
+                "historical link snapshot changed")
+    selected = None if write else {int(r["resolved"],16): r for r in table(out) if r["window"] != "-"}
     rows = ["effective\tresolved\treferences\tbranches\tsection\timport_or_location\twindow\tcomparison"]
     counts = Counter()
     for slot,n in sorted(references.items()):
@@ -126,6 +132,14 @@ def audit(write):
             require(dest in target.fdes and w["end"] == target.fdes[dest]["end"], w["id"])
             mode = ("extent-mismatch" if "status" in w else "raw" if w["raw_equal"]
                     else "qualified" if w["relocation_qualified"] else "different")
+            if selected is not None:
+                # The ID and level describe this historical snapshot. Require
+                # every destination to retain at least its original comparison.
+                old = selected[dest]
+                require(mode == old["comparison"] or (mode == "raw" and old["comparison"] == "qualified"),
+                        f"lost destination comparison at {dest:#x}")
+                mode = old["comparison"]
+                w = dict(w, id=old["window"])
             counts["slots "+mode] += 1
             counts["branch sites "+mode] += calls[slot]
         counts["branches"] += calls[slot]

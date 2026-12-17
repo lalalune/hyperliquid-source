@@ -1,0 +1,8 @@
+first mismatch 0 0 0 0 id=0 actual=None expected=Some(Ok { gas_used: 3112, bytes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
+local ABI mismatches=65536 comparisons=65536
+
+thread 'main' (63721) panicked at research/work-items/RE-011-i3918-precompile-routing/spot-direct-exclusion/oracle.rs:44:5:
+assertion `left == right` failed
+  left: (65536, 65536)
+ right: (0, 65536)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

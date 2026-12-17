@@ -1,0 +1,177 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+e73f527981c4edb83eb9c0b42666f1b213b4a332f6b28d5311d33faa7d0425f4  research/work-items/RE-001-node115-slice20-equal/tag95-codegen/src/lib.rs
+f00060613b0d77a7dfc15f5f0191f94a96abeaed6298ee747f5f9771d5af139f  research/work-items/RE-001-node115-slice20-equal/tag95-codegen/src/main.rs
+7b6e37e6b2461c15a4314ee5abc597526b4a27513e0ae660501c3c5ab7e32f40  research/work-items/RE-001-node115-slice20-equal/tag95-codegen/Cargo.lock
+cf02a750c60bafba5f206166a43a801799296f84e1805ef4f9126af82e57ad1e  research/work-items/RE-001-node115-slice20-equal/tag95-codegen/Cargo.toml
+1978a358192335ae1ef1bde1bbdcc7a00bd5764e74bdaa18664687d1d2ea6c49  queue1.o
+1978a358192335ae1ef1bde1bbdcc7a00bd5764e74bdaa18664687d1d2ea6c49  queue2.o
+e1695afe30486759b149de911a918b1f8e299b278be607211b9682c0e04c768b  tree1.o
+e1695afe30486759b149de911a918b1f8e299b278be607211b9682c0e04c768b  tree2.o
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7
+002d3050 0000000000000034 002d3054 FDE cie=00000000 pc=00000000053dc0b0..00000000053dc16b
+00687b70 000000000000004c 002f1448 FDE cie=0039672c pc=00000000051dcbd0..00000000051dcf7a
+00386af0 0000000000000010 00386af4 FDE cie=00000000 pc=000000000635de30..000000000635ded5
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00 48b80000000000000080 movabs rax, 0x8000000000000000
+0a 488b37 mov rsi, qword ptr [rdi]
+0d 488d4801 lea rcx, [rax + 1]
+11 4839ce cmp rsi, rcx
+14 0f83a0000000 jae 0x53dc16a
+1a 4839c6 cmp rsi, rax
+1d 7545 jne 0x53dc114
+1f 4156 push r14
+21 53 push rbx
+22 4883ec68 sub rsp, 0x68
+26 488b4f08 mov rcx, qword ptr [rdi + 8]
+2a 4885c9 test rcx, rcx
+2d 744a je 0x53dc129
+2f 488b5710 mov rdx, qword ptr [rdi + 0x10]
+33 488b4718 mov rax, qword ptr [rdi + 0x18]
+37 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+40 48894c2418 mov qword ptr [rsp + 0x18], rcx
+45 4889542420 mov qword ptr [rsp + 0x20], rdx
+4a 48c744243000000000 mov qword ptr [rsp + 0x30], 0
+53 48894c2438 mov qword ptr [rsp + 0x38], rcx
+58 4889542440 mov qword ptr [rsp + 0x40], rdx
+5d b901000000 mov ecx, 1
+62 eb19 jmp 0x53dc12d
+64 4885f6 test rsi, rsi
+67 7451 je 0x53dc16a
+69 488b7f08 mov rdi, qword ptr [rdi + 8]
+6d 48c1e605 shl rsi, 5
+71 31d2 xor edx, edx
+73 ff2577331001 jmp qword ptr [rip + 0x1103377]
+79 31c9 xor ecx, ecx
+7b 31c0 xor eax, eax
+7d 48894c2408 mov qword ptr [rsp + 8], rcx
+82 48894c2428 mov qword ptr [rsp + 0x28], rcx
+87 4889442448 mov qword ptr [rsp + 0x48], rax
+8c 488d5c2450 lea rbx, [rsp + 0x50]
+91 4c8d742408 lea r14, [rsp + 8]
+96 662e0f1f840000000000 nop word ptr cs:[rax + rax]
+a0 4889df mov rdi, rbx
+a3 4c89f6 mov rsi, r14
+a6 e8750ae0ff call 0x51dcbd0
+ab 48837c245000 cmp qword ptr [rsp + 0x50], 0
+b1 75ed jne 0x53dc150
+b3 4883c468 add rsp, 0x68
+b7 5b pop rbx
+b8 415e pop r14
+ba c3 ret
+0000000000000000 l     F .text._ZN4core3ptr39drop_in_place$LT$cleanup95..Payload$GT$17hab260a6e64937e15E	00000000000000bb _ZN4core3ptr39drop_in_place$LT$cleanup95..Payload$GT$17hab260a6e64937e15E
+compiler hex 488b3748b801000000000000804839c60f83a40000004889f048f7d870160f8396000000488b7f0848c1e60531d2ff25000000004156534883ec68488b4f084885c97435488b5710488b471848c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb0431c931c048894c240848894c24284889442448488d5c24504c8d742408662e0f1f8400000000004889df4c89f6e80000000048837c24500075ed4883c4685b415ec3
+0000000000000030 R_X86_64_GOTPCREL  _rjem_sdallocx-0x0000000000000004
+00000000000000a7 R_X86_64_PLT32    .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h581d32e5cc2909c4E-0x0000000000000004
+00 488b37 mov rsi, qword ptr [rdi]
+03 48b80100000000000080 movabs rax, 0x8000000000000001
+0d 4839c6 cmp rsi, rax
+10 0f83a4000000 jae 0x53dc16a
+16 4889f0 mov rax, rsi
+19 48f7d8 neg rax
+1c 7016 jo 0x53dc0e4
+1e 0f8396000000 jae 0x53dc16a
+24 488b7f08 mov rdi, qword ptr [rdi + 8]
+28 48c1e605 shl rsi, 5
+2c 31d2 xor edx, edx
+2e ff25bc331001 jmp qword ptr [rip + 0x11033bc]
+34 4156 push r14
+36 53 push rbx
+37 4883ec68 sub rsp, 0x68
+3b 488b4f08 mov rcx, qword ptr [rdi + 8]
+3f 4885c9 test rcx, rcx
+42 7435 je 0x53dc129
+44 488b5710 mov rdx, qword ptr [rdi + 0x10]
+48 488b4718 mov rax, qword ptr [rdi + 0x18]
+4c 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+55 48894c2418 mov qword ptr [rsp + 0x18], rcx
+5a 4889542420 mov qword ptr [rsp + 0x20], rdx
+5f 48c744243000000000 mov qword ptr [rsp + 0x30], 0
+68 48894c2438 mov qword ptr [rsp + 0x38], rcx
+6d 4889542440 mov qword ptr [rsp + 0x40], rdx
+72 b901000000 mov ecx, 1
+77 eb04 jmp 0x53dc12d
+79 31c9 xor ecx, ecx
+7b 31c0 xor eax, eax
+7d 48894c2408 mov qword ptr [rsp + 8], rcx
+82 48894c2428 mov qword ptr [rsp + 0x28], rcx
+87 4889442448 mov qword ptr [rsp + 0x48], rax
+8c 488d5c2450 lea rbx, [rsp + 0x50]
+91 4c8d742408 lea r14, [rsp + 8]
+96 662e0f1f840000000000 nop word ptr cs:[rax + rax]
+a0 4889df mov rdi, rbx
+a3 4c89f6 mov rsi, r14
+a6 e8750ae0ff call 0x51dcbd0
+ab 48837c245000 cmp qword ptr [rsp + 0x50], 0
+b1 75ed jne 0x53dc150
+b3 4883c468 add rsp, 0x68
+b7 5b pop rbx
+b8 415e pop r14
+ba c3 ret
+detected 0x30
+detected 0xa7
+detected 0x5
+detected 0xb2
+{"label": "_ZN4core3ptr39drop_in_place$LT$cleanup95..Payload$GT$17hab260a6e64937e15E", "variant": "queue", "component": "l1-shared", "va": "0x53dc0b0", "file_offset": "0x53db0b0", "source_sha256": "e73f527981c4edb83eb9c0b42666f1b213b4a332f6b28d5311d33faa7d0425f4", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_body_sha256": "f5a55c4e7c7b8adf704360d938eb26d9bb6a10cfa8943fe79ab4496281a3e45e", "compiler_sha256": "14326512f060c8fa9590b7e92ce7fc7c77c6dba6839198e6c405f909e13c4d3e", "placed_sha256": "01d4eabd9c6208b77ab1494a9f3274a1a4fbd79c68e55fca8395385fcf471f5a", "size": 187, "target_size": 187, "section_offset": 0, "fields": [[48, "0x64df4a0"], [167, "0x51dcbd0"]], "raw_equal_bytes": 71, "raw_difference_offsets": [1, 2, 3, 4, 5, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 167, 168, 169, 170], "placed_equal_bytes": 76, "placed_difference_offsets": [1, 2, 3, 4, 5, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120], "raw_equal": false, "placed_equal": false, "masks": [], "handoff_traces": 18}
+0000000000000000 l     F .text._ZN4core3ptr39drop_in_place$LT$cleanup95..Payload$GT$17haeb083607d94c6c0E	00000000000000bb _ZN4core3ptr39drop_in_place$LT$cleanup95..Payload$GT$17haeb083607d94c6c0E
+compiler hex 488b3748b801000000000000804839c60f83a40000004885f60f849b0000004889f048f7d871454156534883ec68488b4f084885c97445488b5710488b471848c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb14488b7f0848c1e60531d2ff250000000031c931c048894c240848894c24284889442448488d5c24504c8d7424080f1f80000000004889df4c89f6e80000000048837c24500075ed4883c4685b415ec3
+0000000000000078 R_X86_64_GOTPCREL  _rjem_sdallocx-0x0000000000000004
+00000000000000a7 R_X86_64_PLT32    .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2b880a12dae0f03dE-0x0000000000000004
+00 488b37 mov rsi, qword ptr [rdi]
+03 48b80100000000000080 movabs rax, 0x8000000000000001
+0d 4839c6 cmp rsi, rax
+10 0f83a4000000 jae 0x53dc16a
+16 4885f6 test rsi, rsi
+19 0f849b000000 je 0x53dc16a
+1f 4889f0 mov rax, rsi
+22 48f7d8 neg rax
+25 7145 jno 0x53dc11c
+27 4156 push r14
+29 53 push rbx
+2a 4883ec68 sub rsp, 0x68
+2e 488b4f08 mov rcx, qword ptr [rdi + 8]
+32 4885c9 test rcx, rcx
+35 7445 je 0x53dc12c
+37 488b5710 mov rdx, qword ptr [rdi + 0x10]
+3b 488b4718 mov rax, qword ptr [rdi + 0x18]
+3f 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+48 48894c2418 mov qword ptr [rsp + 0x18], rcx
+4d 4889542420 mov qword ptr [rsp + 0x20], rdx
+52 48c744243000000000 mov qword ptr [rsp + 0x30], 0
+5b 48894c2438 mov qword ptr [rsp + 0x38], rcx
+60 4889542440 mov qword ptr [rsp + 0x40], rdx
+65 b901000000 mov ecx, 1
+6a eb14 jmp 0x53dc130
+6c 488b7f08 mov rdi, qword ptr [rdi + 8]
+70 48c1e605 shl rsi, 5
+74 31d2 xor edx, edx
+76 ff2574331001 jmp qword ptr [rip + 0x1103374]
+7c 31c9 xor ecx, ecx
+7e 31c0 xor eax, eax
+80 48894c2408 mov qword ptr [rsp + 8], rcx
+85 48894c2428 mov qword ptr [rsp + 0x28], rcx
+8a 4889442448 mov qword ptr [rsp + 0x48], rax
+8f 488d5c2450 lea rbx, [rsp + 0x50]
+94 4c8d742408 lea r14, [rsp + 8]
+99 0f1f8000000000 nop dword ptr [rax]
+a0 4889df mov rdi, rbx
+a3 4c89f6 mov rsi, r14
+a6 e8750ae0ff call 0x51dcbd0
+ab 48837c245000 cmp qword ptr [rsp + 0x50], 0
+b1 75ed jne 0x53dc150
+b3 4883c468 add rsp, 0x68
+b7 5b pop rbx
+b8 415e pop r14
+ba c3 ret
+detected 0x78
+detected 0xa7
+detected 0x5
+detected 0xb2
+{"label": "_ZN4core3ptr39drop_in_place$LT$cleanup95..Payload$GT$17haeb083607d94c6c0E", "variant": "tree", "component": "l1-shared", "va": "0x53dc0b0", "file_offset": "0x53db0b0", "source_sha256": "e73f527981c4edb83eb9c0b42666f1b213b4a332f6b28d5311d33faa7d0425f4", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_body_sha256": "f5a55c4e7c7b8adf704360d938eb26d9bb6a10cfa8943fe79ab4496281a3e45e", "compiler_sha256": "7125e9cdd9faebd7a5e17e943befd9db67846870688cf00c6cb7185b267a9932", "placed_sha256": "9125d349578f35b0f1eb4ef6a3a651e135e92c0163f4514a2ba3d2863df4f6a4", "size": 187, "target_size": 187, "section_offset": 0, "fields": [[120, "0x64df4a0"], [167, "0x51dcbd0"]], "raw_equal_bytes": 35, "raw_difference_offsets": [1, 2, 3, 4, 5, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 167, 168, 169, 170], "placed_equal_bytes": 39, "placed_difference_offsets": [1, 2, 3, 4, 5, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155], "raw_equal": false, "placed_equal": false, "masks": [], "handoff_traces": 18}

@@ -66,8 +66,11 @@ def loop_steps(begin, end):
     inverted or unaligned range, whose loop behaviour is not
     claimed here.
     """
-    begin = _exact_int(begin, "begin")
-    end = _exact_int(end, "end")
+    # Begin/end are the qwords at [rbx+0x20]/[rbx+0x28] and the
+    # cursor is a qword, so read both at 64-bit width exactly as
+    # site_disposition does: bits above bit 63 never participate.
+    begin = _exact_int(begin, "begin") & MASK64
+    end = _exact_int(end, "end") & MASK64
     if end <= begin:
         raise ValueError("loop_steps needs a nonempty range")
     span = end - begin

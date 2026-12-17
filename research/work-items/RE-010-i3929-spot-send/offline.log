@@ -1,0 +1,116 @@
+$ python3 research/work-items/RE-010-i3929-spot-send/check.py
+64 anchors match, and each rejects a changed byte
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test class_transfer --test info_state
+     Running unittests src/lib.rs
+running 22 tests
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/class_transfer.rs
+running 6 tests
+test a_state_without_a_market_takes_no_transfer ... ok
+test a_block_with_a_send_to_a_new_account_is_refused ... ok
+test a_send_is_in_the_checkpoint_with_its_time ... ok
+test a_token_moves_between_spot_balances_and_survives_a_restart ... ok
+test usdc_moves_both_ways_and_survives_a_restart ... ok
+test transfers_are_refused_with_the_tags_of_node_115 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/info_state.rs
+running 2 tests
+test spot_balances_are_answered_in_the_json_of_node_115 ... ok
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+Deliberate faults, each in a fresh build with the same command:
+FAULT: token_id: eng.spot_token_id(idx), -> token_id: [0u8; 16],
+test requests_without_backing_state_fail_instead_of_reporting_zero ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+FAULT: |t| t.name == name -> |_| !name.is_empty()
+test spot_send::tests::a_token_is_named_with_its_identifier ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+FAULT: None if ids.len() < spot.tokens.len() => -> None if false =>
+test spot_send::tests::a_token_is_named_with_its_identifier ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test a_token_moves_between_spot_balances_and_survives_a_restart ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+FAULT: if index < spot.tokens.len() { Ok(Some(index)) } -> if true { Ok(Some(index)) }
+test spot_send::tests::a_token_is_named_with_its_identifier ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+FAULT: '\t' | '\n' | '\r' | ' ' -> '\t' | '\n' | '\r'
+test spot_send::tests::a_token_is_named_with_its_identifier ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+FAULT: if to == user { -> if false {
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+FAULT: if to == HYPERLIQUIDITY_ADDRESS { -> if false {
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+FAULT: if usd::exempt(&to) { -> if false {
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+FAULT: if native_token == Some(token) { -> if native_token == Some(token + 9) {
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+FAULT: if to == system { -> if false {
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test a_token_moves_between_spot_balances_and_survives_a_restart ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: if to == NATIVE_SYSTEM || -> if
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+FAULT: || usd::is_token_system(&to) { -> {
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+FAULT: if !spot.spot_hold_fits_total(&user, token, amount) { -> if spot.user_balance(&user, token).total < amount {
+test spot_send::tests::a_send_leaves_what_is_on_hold ... FAILED
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+FAULT: user, to) != 0 { -> user, to) > 1_000_000 {
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test a_token_moves_between_spot_balances_and_survives_a_restart ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: balance.hold += amount; -> 
+test spot_send::tests::a_send_leaves_what_is_on_hold ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+FAULT: change(user, true)?;     change(to, false)?; -> if amount != 0 { change(user, true)?; change(to, false)?; }
+test spot_send::tests::a_send_leaves_what_is_on_hold ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+FAULT: |token| token.wei_decimals -> |token| token.sz_decimals
+test spot_send::tests::a_send_leaves_what_is_on_hold ... FAILED
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+test result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test a_token_moves_between_spot_balances_and_survives_a_restart ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: out.token_ids = take::<Vec<([u8; 16], usize)>>(input)?.into_iter().collect(); -> let _ = take::<Vec<([u8; 16], usize)>>(input)?;
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test a_token_moves_between_spot_balances_and_survives_a_restart ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: token_id: self.spot_token_id(index), -> token_id: [0u8; 16],
+test a_token_moves_between_spot_balances_and_survives_a_restart ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: ("spotSend", _) if !ledgers.perps.markets.is_empty() && -> ("spotSend", _) if
+test a_state_without_a_market_takes_no_transfer ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s

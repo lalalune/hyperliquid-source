@@ -1,0 +1,60 @@
+RE-001 node #115 | a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 | source 0ab076917e40e223826376daaf79b4df8e6b8a5b
+
+Strict lock control | src/node115-command-construction/cstring | exit 101
+$ cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-command-construction/cstring/Cargo.toml
+error: cannot create the lock file $PROJECT/src/node115-command-construction/cstring/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+Incomplete staging copy | src/node115-event-context-id/permutation-adapter | exit 101 | passed on retry with input and expected fixtures present
+$ cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-event-context-id/permutation-adapter/Cargo.toml
+   Compiling node115-event-context-permutation v0.1.0 ($OUT/stage/src/node115-event-context-id/permutation-adapter)
+error: couldn't read `permutation-adapter/tests/../../../node115-sponge-permutation/tests/../../../research/work-items/RE-009-sponge-permutation-115/inputs.txt`: No such file or directory (os error 2)
+  --> permutation-adapter/tests/../../../node115-sponge-permutation/tests/node115.rs:16:9
+   |
+16 |         include_str!("../../../research/work-items/RE-009-sponge-permutation-115/inputs.txt");
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: couldn't read `permutation-adapter/tests/../../../node115-sponge-permutation/tests/../../../research/work-items/RE-009-sponge-permutation-115/expected.txt`: No such file or directory (os error 2)
+  --> permutation-adapter/tests/../../../node115-sponge-permutation/tests/node115.rs:18:9
+   |
+18 |         include_str!("../../../research/work-items/RE-009-sponge-permutation-115/expected.txt");
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `node115-event-context-permutation` (test "node115") due to 2 previous errors
+
+Strict lock control | src/node115-fixed20-record-encoder/counter | exit 101
+$ cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fixed20-record-encoder/counter/Cargo.toml
+error: cannot create the lock file $PROJECT/src/node115-fixed20-record-encoder/counter/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+Strict lock control | src/node115-gossip-rpc-request/reader | exit 101
+$ cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-gossip-rpc-request/reader/Cargo.toml
+error: cannot create the lock file $PROJECT/src/node115-gossip-rpc-request/reader/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+Strict lock control | src/node115-octet-record-encoder/scalar | exit 101
+$ cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-octet-record-encoder/scalar/Cargo.toml
+error: cannot create the lock file $PROJECT/src/node115-octet-record-encoder/scalar/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+Strict lock control | src/node115-risk-spot-balance-guards/opaque | exit 101
+$ cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-risk-spot-balance-guards/opaque/Cargo.toml
+error: cannot create the lock file $PROJECT/src/node115-risk-spot-balance-guards/opaque/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+Incomplete staging copy | src/node115-twap-cancel-signing-input/permutation-adapter | exit 101 | passed on retry with input and expected fixtures present
+$ cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-twap-cancel-signing-input/permutation-adapter/Cargo.toml
+   Compiling node115-twap-cancel-permutation-adapter v0.1.0 ($OUT/stage/src/node115-twap-cancel-signing-input/permutation-adapter)
+error: couldn't read `permutation-adapter/tests/../../../node115-sponge-permutation/tests/../../../research/work-items/RE-009-sponge-permutation-115/inputs.txt`: No such file or directory (os error 2)
+  --> permutation-adapter/tests/../../../node115-sponge-permutation/tests/node115.rs:16:9
+   |
+16 |         include_str!("../../../research/work-items/RE-009-sponge-permutation-115/inputs.txt");
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: couldn't read `permutation-adapter/tests/../../../node115-sponge-permutation/tests/../../../research/work-items/RE-009-sponge-permutation-115/expected.txt`: No such file or directory (os error 2)
+  --> permutation-adapter/tests/../../../node115-sponge-permutation/tests/node115.rs:18:9
+   |
+18 |         include_str!("../../../research/work-items/RE-009-sponge-permutation-115/expected.txt");
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `node115-twap-cancel-permutation-adapter` (test "node115") due to 2 previous errors

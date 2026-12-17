@@ -1,0 +1,167 @@
+# RE-008 #3928 cooldown deadline execution: offline log
+# base 0ef4c7c8e; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+# binary never executed; target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+$ python3 -B research/work-items/RE-008-node115-cooldown-deadline-execution/verify.py --cargo
+{
+ "cases": {
+  "total": 270,
+  "year": 135,
+  "unjail": 135
+ },
+ "coverage": {
+  "0x3d66200": {
+   "instructions": 69,
+   "executed": 69,
+   "not_executed": []
+  },
+  "0x15ed960_executed_instructions": 48,
+  "0x162a9a0_executed_instructions": 49,
+  "0x16290d0_executed_instructions": 132
+ },
+ "max_fallback_cases": [
+  "year_max_date_midnight",
+  "year_max_date_last_nano",
+  "year_near_max_rolls_over",
+  "year_random_006",
+  "year_random_007",
+  "year_random_018",
+  "year_random_019",
+  "year_random_022",
+  "year_random_031",
+  "year_random_032",
+  "year_random_042",
+  "year_random_045",
+  "year_random_066",
+  "year_random_073",
+  "year_random_082",
+  "year_random_083",
+  "year_random_103",
+  "year_random_113",
+  "year_random_118",
+  "unjail_max_date_last_nano",
+  "unjail_near_max_rolls_over"
+ ],
+ "pre_8b7dcd206_differs": [
+  "year_leap_2016_last",
+  "year_leap_2016_mid",
+  "year_leap_2016_start",
+  "year_leap_minute_59",
+  "year_max_date_last_nano",
+  "year_max_date_midnight",
+  "year_near_max_leap_stays",
+  "year_near_max_rolls_over",
+  "year_random_004",
+  "year_random_005",
+  "year_random_006",
+  "year_random_007",
+  "year_random_009",
+  "year_random_011",
+  "year_random_015",
+  "year_random_018",
+  "year_random_019",
+  "year_random_020",
+  "year_random_022",
+  "year_random_024",
+  "year_random_026",
+  "year_random_031",
+  "year_random_032",
+  "year_random_040",
+  "year_random_042",
+  "year_random_045",
+  "year_random_046",
+  "year_random_051",
+  "year_random_057",
+  "year_random_060",
+  "year_random_061",
+  "year_random_066",
+  "year_random_067",
+  "year_random_069",
+  "year_random_070",
+  "year_random_073",
+  "year_random_075",
+  "year_random_076",
+  "year_random_082",
+  "year_random_083",
+  "year_random_091",
+  "year_random_093",
+  "year_random_103",
+  "year_random_110",
+  "year_random_113",
+  "year_random_117",
+  "year_random_118"
+ ],
+ "results_sha256": "9863864c501f3e58782a46f299a7029d68f1737677c899ad79589e7fb701b69b"
+}
+controls: leap_branch_never_taken_0x162a9cf -> year_leap_2016_start, fraction_carry_bound_minus_one_0x162aa27 -> year_2025_last_nano, range_check_always_fails_0x3d66299 -> year_2025_midnight, max_fallback_seconds_86398 -> year_max_date_midnight, constant_plus_one_ulp -> year_2025_midnight, one_byte_image_change -> SHA-256 mismatch detected
+ok: 270 cases interpreted; the Rust table and records.json match; 47 year rows differ from the pre-8b7dcd206 lock
+
+running 2 tests
+test whole_second_year_lock_differs_exactly_on_marked_rows ... ok
+test add_seconds_matches_node115_deadline ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+ok: JailingTime::add_seconds reproduces all 270 interpreted results
+
+$ sh research/work-items/RE-008-node115-cooldown-deadline-execution/mutants.sh
+mutant leap_fraction_never_consumed: generated test fails as required
+    thread 'add_seconds_matches_node115_deadline' (404891) panicked at tests/cooldown_deadline_115.rs:296:9:
+      left: JailingTime { major: 736695, seconds: 21600, nanos: 0 }
+     right: JailingTime { major: 736695, seconds: 21599, nanos: 0 }
+    test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutant fallback_threshold_plus_one: generated test fails as required
+    thread 'add_seconds_matches_node115_deadline' (405104) panicked at tests/cooldown_deadline_115.rs:296:9:
+      left: JailingTime { major: 95745400, seconds: 0, nanos: 0 }
+     right: JailingTime { major: 95745399, seconds: 86399, nanos: 999999999 }
+    test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+jailing.rs restored
+
+$ cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml  (summary lines)
+     Running unittests src/lib.rs (work/target/node115-staking/debug/deps/node115_staking-7f07474c25443303)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/change_input_bounds.rs (work/target/node115-staking/debug/deps/change_input_bounds-8ff3a4ff79ab4ea5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cooldown_deadline_115.rs (work/target/node115-staking/debug/deps/cooldown_deadline_115-d08a44c312cb0a9a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/eligibility.rs (work/target/node115-staking/debug/deps/eligibility-0e2067a3f9de5d01)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/history_lookup.rs (work/target/node115-staking/debug/deps/history_lookup-829ed6b975a14b62)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/history_membership.rs (work/target/node115-staking/debug/deps/history_membership-25736924d43d9276)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/node115-staking/debug/deps/integration-b18a3fb762a28898)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/live_jailing.rs (work/target/node115-staking/debug/deps/live_jailing-f500ec1b72c566d7)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/manual_unjail.rs (work/target/node115-staking/debug/deps/manual_unjail-956a46ecf8f94379)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/optional_profile.rs (work/target/node115-staking/debug/deps/optional_profile-779c916efbbe9ad8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/owner_weights.rs (work/target/node115-staking/debug/deps/owner_weights-9eb4aa196e1e3945)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/profile_conflicts.rs (work/target/node115-staking/debug/deps/profile_conflicts-7c40cc3d10e2e548)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/profile_ip_jail.rs (work/target/node115-staking/debug/deps/profile_ip_jail-921642b0a7918905)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/protected_signer.rs (work/target/node115-staking/debug/deps/protected_signer-3592827debb2fbbc)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ranking.rs (work/target/node115-staking/debug/deps/ranking-d7d0e2499b7b06be)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/registration_jail.rs (work/target/node115-staking/debug/deps/registration_jail-c2ba3a5654953f00)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/registration_profile_precedence.rs (work/target/node115-staking/debug/deps/registration_profile_precedence-93a7af79aeff30d2)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reward_rate_115.rs (work/target/node115-staking/debug/deps/reward_rate_115-ace646898ecaff6c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/snapshot_jailing.rs (work/target/node115-staking/debug/deps/snapshot_jailing-bcad5acee693914f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/supplied_cooldown.rs (work/target/node115-staking/debug/deps/supplied_cooldown-6cce244bdda49efa)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/token_delegate_deadline.rs (work/target/node115-staking/debug/deps/token_delegate_deadline-d91a2040fa1abcf0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo clippy --offline --locked --manifest-path src/node115-staking/Cargo.toml --all-targets
+    Finished `dev` profile [unoptimized + debuginfo] target(s)

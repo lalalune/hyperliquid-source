@@ -1,0 +1,35 @@
+$ bash research/work-items/RE-002-node115-deps-wave-codec/build.sh ../codec-a
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.52s
+
+running 2 tests
+test tests::enums_round_trip ... ok
+test tests::containers_round_trip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+
+    Finished `release` profile [optimized] target(s) in 3m 25s
+    Finished `release` profile [optimized] target(s) in 10m 00s
+$ bash research/work-items/RE-002-node115-deps-wave-codec/build.sh ../codec-b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.51s
+test tests::enums_round_trip ... ok
+test tests::containers_round_trip ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 3m 28s
+    Finished `release` profile [optimized] target(s) in 10m 07s
+$ python3 research/work-items/RE-002-node115-deps-wave-codec/census.py --write ../codec-a ../codec-b
+2 identical builds; excluded {'probe or sysroot symbol': 170, 'second relocation shape': 3}
+verified {"fdes": 420, "bytes": 67134, "raw_equal_bytes": 59851, "shapes": 74}
+$ python3 research/work-items/RE-002-node115-deps-wave-codec/census.py
+verified {"fdes": 420, "bytes": 67134, "raw_equal_bytes": 59851, "shapes": 74}

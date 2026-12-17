@@ -1,0 +1,266 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "9c6adc14c018a7cb74f33b38e160eec9dbdfe8716a2131586ef6648511dd5f07",
+  "build": [
+    [
+      "rustc",
+      "+1.95.0",
+      "--crate-type=rlib",
+      "--edition=2021",
+      "-Copt-level=3",
+      "backend.rs"
+    ],
+    [
+      "rustc",
+      "+1.95.0",
+      "--crate-type=rlib",
+      "--edition=2021",
+      "-Copt-level=3",
+      "--extern",
+      "backend=libbackend.rlib",
+      "-Cllvm-args=-disable-tail-calls",
+      "-Coverflow-checks=yes",
+      "-Ccodegen-units=1",
+      "-Crelocation-model=pie",
+      "--emit=obj",
+      "-o",
+      "probe.o",
+      "probe.rs"
+    ]
+  ],
+  "object_sha256": "fae1c32f09e1304fa9039b37e675ebba65e8e96a8712d23ad4b9ee5d51c453e8",
+  "records": [
+    {
+      "name": "Consensus certified hash observation (0x2e1fe30)",
+      "start": 48365104,
+      "end": 48365639,
+      "bounds": "Whole #115 FDE, process-QC call, mempool Locations and Rust observer section",
+      "source_symbol": "observe",
+      "source_offset": 0,
+      "source_length": 535,
+      "source_body_sha256": "f0bca49ab8c77083115dfef62c53d7d7249ab095b6fda3d9f925da3f615366df",
+      "target_body_sha256": "26f23e74643c5b58aa074b9a5caaaf16e074751be9582f16ef35b164e7eb9f96",
+      "prediction_sha256": "26f23e74643c5b58aa074b9a5caaaf16e074751be9582f16ef35b164e7eb9f96",
+      "comparison": {
+        "bytes": 535,
+        "raw_equal_bytes": 487,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 487,
+        "equal_non_relocation_bytes": 487,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          171,
+          172,
+          173,
+          174,
+          344,
+          345,
+          346,
+          347,
+          356,
+          357,
+          358,
+          359,
+          376,
+          377,
+          378,
+          379,
+          393,
+          394,
+          395,
+          396,
+          423,
+          424,
+          425,
+          426,
+          455,
+          456,
+          457,
+          458,
+          467,
+          468,
+          469,
+          470,
+          474,
+          475,
+          476,
+          477,
+          490,
+          491,
+          492,
+          493,
+          513,
+          514,
+          515,
+          516,
+          518,
+          519,
+          520,
+          521
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 393,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 467,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 474,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 490,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 518,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "sites": [
+        {
+          "role": "6search",
+          "symbol": "_ZN56_$LT$probe..Store$u20$as$u20$probe..certified..Store$GT$6search17hfd97f64fd734ae7aE",
+          "symbol_value": 0,
+          "destination": 38559568,
+          "got_target": null
+        },
+        {
+          "role": "label",
+          "symbol": ".data.rel.ro..Lanon.2cf79dea2d6df5f8a486721c44a26946.1",
+          "symbol_value": 0,
+          "destination": 105192520,
+          "got_target": null
+        },
+        {
+          "role": "RF$T",
+          "symbol": ".text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h5fb2d8d435716cf9E",
+          "symbol_value": 0,
+          "destination": 38435920,
+          "got_target": null
+        },
+        {
+          "role": "num3impy",
+          "symbol": "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+          "symbol_value": 0,
+          "destination": 105809888,
+          "got_target": 72863456
+        },
+        {
+          "role": "backend..Hash",
+          "symbol": "_ZN52_$LT$backend..Hash$u20$as$u20$core..fmt..Display$GT$3fmt17he443638578e337a9E",
+          "symbol_value": 0,
+          "destination": 105809896,
+          "got_target": 96172272
+        },
+        {
+          "role": "inner",
+          "symbol": ".Lanon.2cf79dea2d6df5f8a486721c44a26946.2",
+          "symbol_value": 0,
+          "destination": 4497036,
+          "got_target": null
+        },
+        {
+          "role": "..Msg",
+          "symbol": "_ZN49_$LT$probe..Msg$u20$as$u20$core..fmt..Display$GT$3fmt17h6f1b0ce43f7ad17fE",
+          "symbol_value": 0,
+          "destination": 39847440,
+          "got_target": null
+        },
+        {
+          "role": "outer",
+          "symbol": ".Lanon.2cf79dea2d6df5f8a486721c44a26946.3",
+          "symbol_value": 47,
+          "destination": 4438103,
+          "got_target": null
+        },
+        {
+          "role": "conflict",
+          "symbol": ".data.rel.ro..Lanon.2cf79dea2d6df5f8a486721c44a26946.5",
+          "symbol_value": 0,
+          "destination": 105192536,
+          "got_target": null
+        },
+        {
+          "role": "log",
+          "symbol": "log",
+          "symbol_value": 0,
+          "destination": 105777944,
+          "got_target": 22065936
+        },
+        {
+          "role": "insert",
+          "symbol": ".data.rel.ro..Lanon.2cf79dea2d6df5f8a486721c44a26946.6",
+          "symbol_value": 0,
+          "destination": 105192560,
+          "got_target": null
+        },
+        {
+          "role": "6insert",
+          "symbol": "_ZN56_$LT$probe..Store$u20$as$u20$probe..certified..Store$GT$6insert17h88be6acd2c2b60adE",
+          "symbol_value": 0,
+          "destination": 46845360,
+          "got_target": null
+        }
+      ]
+    }
+  ]
+}

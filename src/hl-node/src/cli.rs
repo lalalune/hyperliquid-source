@@ -8,7 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use global_constants::ChainName;
 use node_runtime::aux::AuxStreamConfig;
-use node115_cli_validators::{accepts_lowercase_bool, accepts_u64_decimal, validate_node_ip};
+use node115_base::address_text::parse_address20;
+use node115_cli_validators::{validate_lowercase_bool, validate_u64_decimal, validate_node_ip};
 use node115_startup_output::{OutputSettings, ReplicaStyle, StyleError};
 
 pub const VERSION: &str = "0.1.0";
@@ -117,15 +118,43 @@ pub struct ParsedCommand {
 pub enum CliError {
     MissingSubcommand,
     UnknownSubcommand(String),
+    UnknownHelpTarget(String),
     UnknownOption(String),
+    RepeatedOption(String),
     MissingOptionValue(String),
     MissingRequiredOption(&'static str),
     InvalidChain(String),
-    InvalidU64 { option: &'static str, value: String },
-    InvalidBool { option: &'static str, value: String },
+    InvalidU64 { option: &'static str, value: String, reason: &'static str },
+    InvalidBool { option: &'static str, value: String, reason: &'static str },
     InvalidNodeIp(String),
+    InvalidAddress { option: &'static str, value: String },
     InvalidReplicaStyle(String),
     AuxConfigConflict(String),
+}
+
+// Called only after the shared reader rejects the input. The signer keeps
+// the reader's error (0x5654b09), including offsets into the decoder slice.
+fn signer_rejection(value: &str, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    let body = value.strip_prefix("0x").unwrap_or(value);
+    let Some(offset) = body.len().checked_sub(40) else {
+        return f.write_str("string too short to be Address");
+    };
+    let Some((padding, suffix)) = body.split_at_checked(offset) else {
+        return f.write_str("invalid Address");
+    };
+    if !padding.bytes().all(|b| b == b'0') {
+        return f.write_str("leading characters of Address string must be '0'");
+    }
+
+    // 0x150d73c checks again, after stripping the padding. Whitespace
+    // consumes a position even though it supplies no nibble.
+    let digits = suffix.strip_prefix("0x").unwrap_or(suffix);
+    for (index, ch) in digits.char_indices() {
+        if !ch.is_ascii_hexdigit() && !matches!(ch, ' ' | '\t' | '\r' | '\n') {
+            return write!(f, "Invalid character '{ch}' at position {index}");
+        }
+    }
+    f.write_str("Invalid input length")
 }
 
 impl std::fmt::Display for CliError {
@@ -133,17 +162,36 @@ impl std::fmt::Display for CliError {
         match self {
             CliError::MissingSubcommand => write!(f, "missing subcommand (try --help)"),
             CliError::UnknownSubcommand(s) => write!(f, "unknown subcommand: {s}"),
+            // Positional help lookup uses its own kind-3 diagnostic (0x16371ac).
+            CliError::UnknownHelpTarget(target) => write!(
+                f,
+                "The subcommand '{target}' wasn't recognized\n\nUSAGE:\n\t{} help <subcommands>...\n\nFor more information try --help",
+                node_runtime::cli::PROGRAM_NAME
+            ),
             CliError::UnknownOption(o) => write!(f, "unknown option: {o}"),
+            CliError::RepeatedOption(o) => write!(
+                f,
+                "The argument '--{o}' was provided more than once, but cannot be used multiple times"
+            ),
             CliError::MissingOptionValue(o) => write!(f, "missing value for option: --{o}"),
             CliError::MissingRequiredOption(o) => write!(f, "missing required option: --{o}"),
             CliError::InvalidChain(c) => {
-                write!(f, "invalid --chain {c:?}; expected Local, Sandbox, Testnet, or Mainnet")
+                write!(f, "Matching variant not found for --chain: {c:?}")
             }
-            CliError::InvalidU64 { option, value } => {
-                write!(f, "invalid u64 value {value:?} for --{option}")
+            CliError::InvalidU64 { option, value, reason }
+            | CliError::InvalidBool { option, value, reason } => {
+                write!(f, "invalid value {value:?} for --{option}: {reason}")
             }
-            CliError::InvalidBool { option, value } => {
-                write!(f, "invalid boolean {value:?} for --{option}; expected true or false")
+            // 0x565495d replaces the reader error with variant 0xb3.
+            CliError::InvalidAddress { option: "validator", value } => {
+                write!(f, "invalid value {value:?} for --validator: Parse CValidator")
+            }
+            CliError::InvalidAddress { option: "signer", value } => {
+                write!(f, "invalid value {value:?} for --signer: ")?;
+                signer_rejection(value, f)
+            }
+            CliError::InvalidAddress { option, value } => {
+                write!(f, "invalid address {value:?} for --{option}")
             }
             CliError::InvalidNodeIp(ip) => write!(f, "NodeIpParseError: {ip:?}"),
             CliError::InvalidReplicaStyle(s) => {
@@ -154,42 +202,18 @@ impl std::fmt::Display for CliError {
     }
 }
 
-const COMMON_FLAGS: &[&str] = &[
-    "write-trades",
-    "write-fills",
-    "write-raw-book-diffs",
-    "write-order-statuses",
-    "write-misc-events",
-    "write-hip3-oracle-updates",
-    "write-system-and-core-writer-actions",
-    "disable-output-file-buffering",
-    "batch-by-block",
-    "stream-with-block-info",
-    "serve-evm-rpc",
-    "serve-info",
-    "dry-run",
-];
-
 const COMMON_VALUES: &[&str] = &[
     "write-user-clearinghouse-states",
     "replica-cmds-style",
     "data-dir",
     "http-bind",
+    "loopback-listen",
+    "loopback-peers",
 ];
-
-fn parse_chain(s: &str) -> Option<ChainName> {
-    match s {
-        "Local" => Some(ChainName::Local),
-        "Sandbox" => Some(ChainName::Sandbox),
-        "Testnet" => Some(ChainName::Testnet),
-        "Mainnet" => Some(ChainName::Mainnet),
-        _ => None,
-    }
-}
 
 fn flags_for(sub: Subcommand) -> &'static [&'static str] {
     match sub {
-        Subcommand::RunNonValidator | Subcommand::RunValidator => COMMON_FLAGS,
+        Subcommand::RunNonValidator | Subcommand::RunValidator => node_runtime::cli::RUN_SWITCHES,
         Subcommand::Delegate => &["undelegate"],
         Subcommand::ComputeL4Snapshots => &["include-users", "include-trigger-orders"],
         Subcommand::ChangeValidatorProfile => &["unjailed"],
@@ -228,6 +252,21 @@ fn required_options_for(sub: Subcommand) -> &'static [&'static str] {
     }
 }
 
+// The long flag dispatcher gets only the name before '=' (0x1631b37,
+// 0x1631e19). Short help and version use separate checks at 0x163048a.
+fn display_action(token: &str, sub: Option<Subcommand>) -> Option<CliAction> {
+    let name = if token.starts_with("--") {
+        token.split_once('=').map_or(token, |(name, _)| name)
+    } else {
+        token
+    };
+    match name {
+        "--help" | "-h" => Some(sub.map_or(CliAction::Help, CliAction::CommandHelp)),
+        "--version" | "-V" => Some(sub.map_or(CliAction::Version, CliAction::CommandVersion)),
+        _ => None,
+    }
+}
+
 pub fn parse_args<I, S>(args: I) -> Result<CliAction, CliError>
 where
     I: IntoIterator<Item = S>,
@@ -239,30 +278,49 @@ where
     }
 
     let mut idx = 0;
-    let mut chain = None;
+    let mut chains = Vec::new();
+    let mut repeated_pending_chain = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
+    let mut missing_value = None;
+    let mut repeated_flag = None;
+    let mut earlier_values = Vec::new();
 
     while idx < items.len() {
         let tok = &items[idx];
-        if tok == "--help" || tok == "-h" {
-            return Ok(subcommand.map_or(CliAction::Help, CliAction::CommandHelp));
+        if let Some(action) = display_action(tok, subcommand) {
+            return Ok(action);
         }
-        if tok == "--version" || tok == "-V" {
-            return Ok(subcommand.map_or(CliAction::Version, CliAction::CommandVersion));
-        }
-        if tok == "--chain" {
+        // The recursive command parser owns a separate option table (0x1633e56).
+        if subcommand.is_none() && tok == "--chain" {
             idx += 1;
-            let raw = items
-                .get(idx)
-                .ok_or_else(|| CliError::MissingOptionValue("chain".to_string()))?;
-            chain = Some(parse_chain(raw).ok_or_else(|| CliError::InvalidChain(raw.clone()))?);
+            let Some(raw) = items.get(idx) else {
+                if repeated_pending_chain {
+                    break;
+                }
+                return Err(CliError::MissingOptionValue("chain".to_string()));
+            };
+            // A separate display flag passes the pending-value classifier
+            // (0x162ce1d..0x162ce55) before chain validation.
+            if let Some(action) = display_action(raw, None) {
+                return Ok(action);
+            }
+            // At 0x1631290 a separate long name bypasses value consumption.
+            // Root lookup can fail before a later action or child is parsed.
+            if raw.starts_with("--") && raw.len() > 2 {
+                // The first occurrence is already counted (0x163a239).
+                repeated_pending_chain |= raw == "--chain" || raw.starts_with("--chain=");
+                continue;
+            }
+            chains.push(raw.as_str());
             idx += 1;
             continue;
         }
-        if let Some(raw) = tok.strip_prefix("--chain=") {
-            chain = Some(parse_chain(raw).ok_or_else(|| CliError::InvalidChain(raw.to_string()))?);
+        if subcommand.is_none()
+            && let Some(raw) = tok.strip_prefix("--chain=")
+        {
+            chains.push(raw);
             idx += 1;
             continue;
         }
@@ -273,10 +331,10 @@ where
                     [] => Ok(CliAction::Help),
                     [command] => Subcommand::parse(command)
                         .map(CliAction::CommandHelp)
-                        .ok_or_else(|| CliError::UnknownSubcommand(command.clone())),
+                        .ok_or_else(|| CliError::UnknownHelpTarget(command.clone())),
                     [first, extra, ..] => {
                         let unknown = if Subcommand::parse(first).is_some() { extra } else { first };
-                        Err(CliError::UnknownSubcommand(unknown.clone()))
+                        Err(CliError::UnknownHelpTarget(unknown.clone()))
                     }
                 };
             }
@@ -298,15 +356,21 @@ where
             Some((k, v)) => (k, Some(v.to_string())),
             None => (rest, None),
         };
-        // Hidden alias observed at 0x5658d67 / 0x5658dc6 (`serve-eth-rpc` -> `serve-evm-rpc`).
-        let name = if raw_name == "serve-eth-rpc" {
-            "serve-evm-rpc"
+        // Keep local --dry-run outside the twelve captured switches.
+        if sub.uses_common_run_options() && raw_name == "dry-run" && inline_val.is_none() {
+            flags.insert(raw_name.to_string());
+            idx += 1;
+            continue;
+        }
+        let name = if sub.uses_common_run_options() {
+            node_runtime::cli::run_switch(raw_name).unwrap_or(raw_name)
         } else {
             raw_name
         };
-
-        if flags_for(sub).contains(&name) && inline_val.is_none() {
-            flags.insert(name.to_string());
+        if flags_for(sub).contains(&name) {
+            if !flags.insert(name.to_string()) {
+                repeated_flag.get_or_insert(name);
+            }
             idx += 1;
         } else if required_options_for(sub).contains(&name)
             || optional_values_for(sub).contains(&name)
@@ -315,13 +379,28 @@ where
                 Some(v) => v,
                 None => {
                     idx += 1;
-                    items
-                        .get(idx)
-                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?
-                        .clone()
+                    // The classifier returns the next long name to the scanner
+                    // (0x162ce1d). Its error or action precedes finalization.
+                    let next = items.get(idx)
+                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
+                    let captured = !sub.uses_common_run_options()
+                        || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
+                    if captured && let Some(action) = display_action(next, subcommand) {
+                        return Ok(action);
+                    }
+                    if captured && next.starts_with("--") {
+                        missing_value.get_or_insert(name);
+                        continue;
+                    }
+                    next.clone()
                 }
             };
-            values.insert(name.to_string(), val);
+            if let Some(previous) = values.insert(name.to_string(), val)
+                && (!sub.uses_common_run_options()
+                    || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states"))
+            {
+                earlier_values.push((name, previous));
+            }
             idx += 1;
         } else {
             return Err(CliError::UnknownOption(tok.clone()));
@@ -329,7 +408,10 @@ where
     }
 
     let sub = subcommand.ok_or(CliError::MissingSubcommand)?;
-    let chain = chain.ok_or(CliError::MissingRequiredOption("chain"))?;
+
+    if let Some(name) = missing_value {
+        return Err(CliError::MissingOptionValue(name.to_string()));
+    }
 
     for req in required_options_for(sub) {
         if !values.contains_key(*req) {
@@ -337,34 +419,61 @@ where
         }
     }
 
-    if let Some(wei) = values.get("wei")
-        && !accepts_u64_decimal(wei.as_bytes())
-    {
-        return Err(CliError::InvalidU64 {
-            option: "wei",
-            value: wei.clone(),
-        });
+    // 0x1651604 advances through all values before the count check at
+    // 0x1651a06. Preserve the first failing callback for the same option.
+    // Across keys the target walks hash buckets, so ties remain unresolved.
+    let occurrences = |option: &'static str| {
+        earlier_values
+            .iter()
+            .filter_map(move |(name, value)| (*name == option).then_some(value))
+            .chain(values.get(option))
+    };
+
+    // The factory binds all three wei options and commission-bps to 0x56544b0.
+    for option in ["wei", "commission-bps"] {
+        for value in occurrences(option) {
+            validate_u64_decimal(value.as_bytes()).map_err(|reason| CliError::InvalidU64 {
+                option,
+                value: value.clone(),
+                reason,
+            })?;
+        }
     }
-    if let Some(bps) = values.get("commission-bps")
-        && !accepts_u64_decimal(bps.as_bytes())
-    {
-        return Err(CliError::InvalidU64 {
-            option: "commission-bps",
-            value: bps.clone(),
-        });
-    }
-    if let Some(flag) = values.get("disable-delegations")
-        && !accepts_lowercase_bool(flag.as_bytes())
-    {
-        return Err(CliError::InvalidBool {
+    for value in occurrences("disable-delegations") {
+        validate_lowercase_bool(value.as_bytes()).map_err(|reason| CliError::InvalidBool {
             option: "disable-delegations",
-            value: flag.clone(),
-        });
+            value: value.clone(),
+            reason,
+        })?;
     }
-    if let Some(ip) = values.get("node-ip")
-        && validate_node_ip(ip.as_bytes()).is_err()
-    {
-        return Err(CliError::InvalidNodeIp(ip.clone()));
+    for ip in occurrences("node-ip") {
+        if validate_node_ip(ip.as_bytes()).is_err() {
+            return Err(CliError::InvalidNodeIp(ip.clone()));
+        }
+    }
+
+    // Both wrappers (0x5654942, 0x5654ab1) check the tag from 0x150d640.
+    // Keep the spelling supplied to clap, including any accepted zero padding.
+    for option in ["validator", "signer"] {
+        for value in occurrences(option) {
+            parse_address20(value).map_err(|_| CliError::InvalidAddress {
+                option,
+                value: value.clone(),
+            })?;
+        }
+    }
+
+    // The style callback runs for each value before the occurrence limit.
+    // A single style is checked by OutputSettings::read below.
+    if earlier_values.iter().any(|(key, _)| *key == "replica-cmds-style") {
+        for value in occurrences("replica-cmds-style") {
+            ReplicaStyle::parse_bytes(value.as_bytes())
+                .map_err(|_| CliError::InvalidReplicaStyle(value.clone()))?;
+        }
+    }
+
+    if let Some(name) = repeated_flag.or_else(|| earlier_values.first().map(|&(name, _)| name)) {
+        return Err(CliError::RepeatedOption(name.to_string()));
     }
 
     let output_settings = if sub.uses_common_run_options() {
@@ -391,38 +500,24 @@ where
         None
     };
 
-    let aux_config = if sub.uses_common_run_options() {
-        let mut enabled_streams = Vec::new();
-        for (flag_name, stream_name) in [
-            ("write-trades", "node_trades"),
-            ("write-fills", "node_fills"),
-            ("write-raw-book-diffs", "node_raw_book_diffs"),
-            ("write-order-statuses", "node_order_statuses"),
-            ("write-misc-events", "misc_events"),
-            ("write-hip3-oracle-updates", "hip3_oracle_updates"),
-            (
-                "write-system-and-core-writer-actions",
-                "system_and_core_writer_actions",
-            ),
-        ] {
-            if flags.contains(flag_name) {
-                enabled_streams.push(stream_name);
-            }
-        }
-        if values.contains_key("write-user-clearinghouse-states") {
-            enabled_streams.push("dex_user_clearinghouse_states");
-        }
-        let cfg = AuxStreamConfig {
-            batch_by_block: flags.contains("batch-by-block"),
-            stream_with_block_info: flags.contains("stream-with-block-info"),
-            enabled_streams,
-        };
-        cfg.validate()
+    use node_runtime::cli::{ChainError, validate_chains};
+    let chain = validate_chains(&chains).map_err(|error| match error {
+        ChainError::Missing => CliError::MissingRequiredOption("chain"),
+        ChainError::Invalid(value) => CliError::InvalidChain(value.to_string()),
+        ChainError::Repeated => CliError::RepeatedOption("chain".to_string()),
+    })?;
+
+    // Value callbacks and child results precede the count test at 0x1651a06.
+    if repeated_pending_chain {
+        return Err(CliError::RepeatedOption("chain".into()));
+    }
+
+    let aux_config = output_settings.as_ref().map(AuxStreamConfig::from);
+    if let Some(config) = &aux_config {
+        config
+            .validate()
             .map_err(|e| CliError::AuxConfigConflict(e.to_string()))?;
-        Some(cfg)
-    } else {
-        None
-    };
+    }
 
     Ok(CliAction::Command(ParsedCommand {
         chain,
@@ -459,7 +554,10 @@ pub fn help_text() -> String {
          \x20   --write-misc-events, --write-hip3-oracle-updates, --write-user-clearinghouse-states <VAL>,\n\
          \x20   --write-system-and-core-writer-actions, --disable-output-file-buffering,\n\
          \x20   --batch-by-block, --stream-with-block-info, --serve-evm-rpc (alias --serve-eth-rpc),\n\
-         \x20   --serve-info, --replica-cmds-style <actions|recent-actions|actions-and-responses>, --dry-run\n",
+         \x20   --serve-info, --replica-cmds-style <actions|recent-actions|actions-and-responses>, --dry-run\n\
+         \nLOCAL OPTIONS (not part of node #115):\n\
+         \x20   --http-bind <IP:PORT> (serve local state, no live peers), --data-dir <DIR>,\n\
+         \x20   --loopback-listen <127.x.x.x>, --loopback-peers <127.x.x.x,...>\n",
     );
     out
 }
@@ -477,6 +575,9 @@ pub fn command_help_text(sub: Subcommand) -> String {
     for flag in flags_for(sub) {
         writeln!(out, "    --{flag}").unwrap();
     }
+    if sub.uses_common_run_options() {
+        out.push_str("    --dry-run\n");
+    }
     for arg in required_options_for(sub) {
         writeln!(out, "    --{arg} <VALUE> (required)").unwrap();
     }
@@ -484,4 +585,396 @@ pub fn command_help_text(sub: Subcommand) -> String {
         writeln!(out, "    --{arg} <VALUE>").unwrap();
     }
     out
+}
+
+/// Non-validator state at the first listener poll (node #115, 0x2aebdfb).
+/// No socket has been opened. Keep the policy alive across that boundary.
+#[derive(Debug)]
+pub struct NonValidatorStartup {
+    chain: node_runtime::Chain,
+    artifacts: node_runtime::GossipArtifacts,
+}
+
+impl NonValidatorStartup {
+    pub fn artifacts(&self) -> &node_runtime::GossipArtifacts {
+        &self.artifacts
+    }
+
+    pub fn chain(&self) -> node_runtime::Chain {
+        self.chain
+    }
+
+    pub fn listen_address(&self) -> std::net::SocketAddr {
+        // 0x2aebddb initializes both the port selector and poll state to zero.
+        node_runtime::NodePort::Gossip.listen_address()
+    }
+}
+
+impl ParsedCommand {
+    /// Project tag 2 through the chain guard and artifact loader. The caller
+    /// supplies an authenticated policy when the selected chain requires it.
+    pub fn prepare_non_validator(
+        &self,
+        verified: impl FnOnce(
+            node_runtime::Chain,
+        ) -> Result<node_runtime::GossipArtifact, node_runtime::NodeError>,
+    ) -> Result<Option<NonValidatorStartup>, node_runtime::NodeError> {
+        use node_runtime::{Chain, GossipArtifacts, NodeError};
+
+        if self.subcommand != Subcommand::RunNonValidator {
+            return Ok(None);
+        }
+        let chain = Chain::from(self.chain);
+        if chain == Chain::Local {
+            return Err(NodeError::Config("unsupported chain".into()));
+        }
+        let artifacts = GossipArtifacts::load(chain, verified)?;
+        Ok(Some(NonValidatorStartup { chain, artifacts }))
+    }
+
+    /// Mode 2 with local writer effects. The caller supplies the resolved
+    /// home, environment and store operations. A later root error can
+    /// leave hourly files behind. The caller controls the bind operation.
+    #[cfg(unix)]
+    pub async fn start_non_validator_with_output<L, F, E, R>(
+        self,
+        home: &str,
+        verified: impl FnOnce(
+            node_runtime::Chain,
+        ) -> Result<node_runtime::GossipArtifact, node_runtime::NodeError>,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        visit: impl FnMut(&'static str),
+        aws: global_constants::AwsName,
+        clock: impl FnMut() -> chrono::NaiveDateTime,
+        draw: impl FnMut() -> u32,
+        open_rpc: impl FnOnce([u8; 3]) -> R,
+        contains_bucket: impl FnOnce(ChainName) -> bool,
+    ) -> Result<
+        Option<(NonValidatorGossip<L>, node_runtime::aux::AuxOutput<R>)>,
+        node_runtime::NodeError,
+    >
+    where
+        F: Future<Output = L>,
+    {
+        let Some(startup) = self.prepare_non_validator(verified)? else {
+            return Ok(None);
+        };
+        let settings = self.output_settings.expect("run output settings");
+        let directory = std::path::Path::new(home).join("hyperliquid_data");
+        startup
+            .bind_then_resolve(&directory, bind, setting, visit, || {
+                // 0x2aebb5c inserts zero at setter +0x18 before the writer flags.
+                node_runtime::aux::AuxOutput::open(
+                    settings, home, aws, false, clock, draw, open_rpc, contains_bucket,
+                )
+            })
+            .await
+            .map(Some)
+    }
+}
+
+/// Owned inputs for the next stage of mode-2 startup. The artifact
+/// policy and selected roots are separate inputs, even on cache hits.
+#[cfg(unix)]
+pub struct NonValidatorGossip<L> {
+    pub listener: L,
+    pub artifacts: node_runtime::GossipArtifacts,
+    pub gossip: node_runtime::gossip_config::GossipStartup,
+}
+
+#[cfg(unix)]
+impl NonValidatorStartup {
+    /// Project the successful bind route through gossip config selection.
+    /// The caller owns retries and supplies the completed listener. This
+    /// convenience path assumes an absent alerter override.
+    pub async fn bind_and_resolve<L, F>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
+        self.bind_with_time_locks(directory, bind, |_| Ok::<_, ()>(None), |_| {})
+            .await
+    }
+
+    /// Mode 2 at 0x2aebe8a. Supply the decoded optional setting under
+    /// hyperliquid_data and a synchronous visitor for each selected directory.
+    /// Neither the listener nor these callbacks require live system access.
+    pub async fn bind_with_time_locks<L, F, E>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        visit: impl FnMut(&'static str),
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
+        self.bind_then_resolve(directory, bind, setting, visit, || ())
+            .await
+            .map(|(ready, ())| ready)
+    }
+
+    async fn bind_then_resolve<L, F, E, A>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        mut visit: impl FnMut(&'static str),
+        open_output: impl FnOnce() -> A,
+    ) -> Result<(NonValidatorGossip<L>, A), node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
+        // 0x2aebe02 suspends on tag 2. Do not consult the override yet.
+        let listener = bind(self.listen_address()).await;
+        // Both absent and failed reads reach the mode check on Mainnet.
+        // Tag 2 suppresses the default there as well (0x5a69f02).
+        if let Ok(Some(true)) = setting(&directory.join("spawn_visor_time_lock_alerter")) {
+            visit(node_runtime::VISOR_TIME_LOCK_DIR);
+            visit(node_runtime::PUBLISHER_VISOR_TIME_LOCK_DIR);
+        }
+        // 0x2aec025 retains the setter result at +0xb30 across 0x2aec151.
+        let output = open_output();
+        // The mode-2 arm writes an absent vector at 0x2af06fd. An empty
+        // supplied vector would take a different path at 0x5644ffc.
+        let gossip =
+            node_runtime::gossip_config::GossipStartup::resolve(directory, self.chain, None)?;
+        let ready = NonValidatorGossip {
+            listener,
+            artifacts: self.artifacts,
+            gossip,
+        };
+        Ok((ready, output))
+    }
+}
+
+#[cfg(unix)]
+impl NonValidatorStartup {
+    /// Project each enabled alerter through the record handoff at 0x5a6a45d.
+    /// Inject already converted candidate names and the bytes returned by
+    /// the active-file helper. A failed read of either input leaves the
+    /// other live. The receiver substitutes for native thread creation.
+    pub async fn bind_with_alerter_inputs<L, F, E, I, B>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        mut names: impl FnMut(&std::path::Path) -> Option<I>,
+        mut active: impl FnMut(&std::path::Path) -> Option<B>,
+        mut receive: impl FnMut(node_runtime::firewall::TimeLockInput),
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+        I: IntoIterator,
+        I::Item: AsRef<[u8]>,
+        B: AsRef<[u8]>,
+    {
+        let chain = self.chain;
+        self.bind_with_time_locks(directory, bind, setting, |name| {
+            let path = directory.join(name);
+            let candidates = names(&path).into_iter().flatten();
+            receive(node_runtime::firewall::TimeLockInput::from_candidates(
+                chain,
+                name == node_runtime::PUBLISHER_VISOR_TIME_LOCK_DIR,
+                candidates,
+                || active(&path.join("active")),
+            ));
+        })
+        .await
+    }
+}
+
+#[cfg(unix)]
+impl<L> NonValidatorGossip<L> {
+    /// Admit a successfully materialized checkpoint. At #115 0x2af4772
+    /// the local-state future receives the selected gossip configuration,
+    /// even though mode 2 supplied no explicit roots to the selector.
+    /// Query and wait are offline boundaries. The plan captures the roots
+    /// once, after the freeze check and before any retries.
+    pub fn check_checkpoint(
+        &self,
+        checkpoint: &mut node_runtime::LocalAbciCheckpoint,
+        age: std::time::Duration,
+        query: impl FnMut(
+            std::net::Ipv4Addr,
+            std::time::Duration,
+        ) -> Result<Option<net_utils::GossipStatus>, node_runtime::NodeError>,
+        wait: impl FnMut(std::time::Duration) -> Result<(), node_runtime::NodeError>,
+    ) -> Result<node_runtime::LocalStateDecision, node_runtime::NodeError> {
+        let config = self.current_config();
+        let roots: Vec<_> = config.root_ips().collect();
+        let plan = checkpoint.prepare(age, Some(&roots), || {
+            unreachable!("mode 2 always supplies a gossip configuration")
+        });
+        plan.resolve(query, wait)
+    }
+}
+
+/// Input to the next mode-2 stage, before any catch-up poll. Stale and
+/// missing both carry a snapshot independent of the status reply map.
+#[cfg(unix)]
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointHandoff {
+    Fresh(node_runtime::LocalAbciCheckpoint),
+    Stale(node_runtime::GossipConfigInner),
+    Missing(node_runtime::GossipConfigInner),
+}
+
+/// The catch-up child holds the original snapshot separately from its
+/// shuffled queue. No status results or live override reads enter a refill.
+#[cfg(unix)]
+pub struct CatchUpPeers<'a> {
+    config: &'a node_runtime::GossipConfigInner,
+    queue: std::collections::VecDeque<std::net::Ipv4Addr>,
+}
+
+#[cfg(unix)]
+impl CheckpointHandoff {
+    pub fn catch_up_peers(&self) -> Option<CatchUpPeers<'_>> {
+        let config = match self {
+            Self::Fresh(_) => return None,
+            Self::Stale(config) | Self::Missing(config) => config,
+        };
+        Some(CatchUpPeers {
+            config,
+            queue: config.root_ips().collect(),
+        })
+    }
+}
+
+#[cfg(unix)]
+impl CatchUpPeers<'_> {
+    /// One selection at 0x2ad7790. Call again only on a retry edge.
+    /// Surface an empty snapshot instead of looping on invalid input.
+    pub fn select_peer(
+        &mut self,
+        random_word: impl FnMut() -> u64,
+    ) -> Option<(std::net::Ipv4Addr, node_runtime::Chain)> {
+        if self.queue.is_empty() {
+            self.queue.extend(self.config.root_ips());
+        }
+        let ip = node_runtime::peer_sync::shuffle_pop_peer(&mut self.queue, random_word)?;
+        Some((ip, self.config.chain))
+    }
+}
+
+/// Mode-2 state request at 0x2ad7ff7. The connector owns I/O and
+/// scheduling. Its outer timeout differs from the per-chunk deadline.
+#[cfg(unix)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CatchUpRequest {
+    pub peer: std::net::SocketAddrV4,
+    pub timeout: std::time::Duration,
+    pub greeting: net_utils::gossip::TcpGreeting,
+    pub reply_limit: u64,
+}
+
+#[cfg(unix)]
+impl CatchUpPeers<'_> {
+    /// Consume one peer even if the exchange or admission fails. The
+    /// caller supplies one decoded reply and the local trust decisions.
+    /// Success stops before state decoding and checkpoint storage.
+    pub fn request_state(
+        &mut self,
+        random_word: impl FnMut() -> u64,
+        exchange: impl FnOnce(
+            CatchUpRequest,
+        ) -> Result<net_utils::AbciStreamGreeting, node_runtime::NodeError>,
+        quorum: impl FnMut(&node_runtime::StateVote, node_runtime::StateQuorum<'_>) -> bool,
+    ) -> Option<Result<node_runtime::connections::AdmittedState, node_runtime::NodeError>> {
+        let request = self.next_request(random_word)?;
+        Some(exchange(request).and_then(|reply| {
+            node_runtime::EvmCheckpointHome::admit_state_reply(reply, quorum)
+        }))
+    }
+
+    /// One attempt on the selected peer. The exchange returns the reply
+    /// and its continuation together. Never reselect a peer for EVM pages.
+    /// The reader must enforce each supplied frame and decode limit.
+    pub fn restore_state<R, Read>(
+        &mut self,
+        random_word: impl FnMut() -> u64,
+        exchange: impl FnOnce(
+            CatchUpRequest,
+        ) -> Result<(net_utils::AbciStreamGreeting, Read), node_runtime::NodeError>,
+        quorum: impl FnMut(&node_runtime::StateVote, node_runtime::StateQuorum<'_>) -> bool,
+        home: &node_runtime::EvmCheckpointHome,
+        store: &mut impl node_runtime::EvmCheckpointStore,
+        restore: &mut R,
+    ) -> Option<Result<node_runtime::RestoredGossipState<R::State>, node_runtime::NodeError>>
+    where
+        R: node_runtime::GossipStateRestore,
+        Read: FnMut(u64) -> Result<net_utils::EvmKvsMsg, String>,
+    {
+        let request = self.next_request(random_word)?;
+        Some(exchange(request).and_then(|(reply, read)| {
+            let admitted = node_runtime::EvmCheckpointHome::admit_state_reply(reply, quorum)?;
+            home.restore_admitted(admitted, read, self.config.chain, store, restore)
+        }))
+    }
+
+    fn next_request(&mut self, random_word: impl FnMut() -> u64) -> Option<CatchUpRequest> {
+        use net_utils::gossip::{BroadcastGroup, TcpGreeting, TcpId};
+        use node_runtime::{EvmCheckpointHome, NodePort};
+
+        let (ip, _) = self.select_peer(random_word)?;
+        // 0x2af4ce0 and 0x2af4ce9 supply (1, 0) regardless of the
+        // split_client_blocks setting used by the live stream.
+        Some(CatchUpRequest {
+            peer: std::net::SocketAddrV4::new(ip, NodePort::Gossip.port()),
+            timeout: std::time::Duration::from_secs(60),
+            greeting: TcpGreeting {
+                send_abci: true,
+                broadcast_group: BroadcastGroup::Default,
+                id: TcpId::Live,
+            },
+            reply_limit: EvmCheckpointHome::STATE_GREETING_LIMIT,
+        })
+    }
+}
+
+#[cfg(unix)]
+impl<L> NonValidatorGossip<L> {
+    fn current_config(&self) -> &node_runtime::GossipConfigInner {
+        use node_runtime::gossip_config::GossipStartup;
+        match &self.gossip {
+            GossipStartup::Fixed(config) => config,
+            GossipStartup::Override(file) => file.current(),
+        }
+    }
+
+    /// None is the decoded missing outcome (H+3), including lookup misses.
+    /// The caller supplies the chain byte separately from the restored
+    /// checkpoint fields. A failed chain assertion becomes an offline error.
+    pub fn select_checkpoint(
+        &self,
+        restored: Option<(node_runtime::Chain, node_runtime::LocalAbciCheckpoint)>,
+        age: std::time::Duration,
+        query: impl FnMut(
+            std::net::Ipv4Addr,
+            std::time::Duration,
+        ) -> Result<Option<net_utils::GossipStatus>, node_runtime::NodeError>,
+        wait: impl FnMut(std::time::Duration) -> Result<(), node_runtime::NodeError>,
+    ) -> Result<CheckpointHandoff, node_runtime::NodeError> {
+        use node_runtime::LocalStateDecision::*;
+        let Some((chain, mut state)) = restored else {
+            return Ok(CheckpointHandoff::Missing(self.current_config().clone()));
+        };
+        match self.check_checkpoint(&mut state, age, query, wait)? {
+            // 0x2af4a67 bypasses the catch-up child. Only this arm has a
+            // restored state to compare at 0x2af5265 or 0x2af536c.
+            UseLocal if chain != self.current_config().chain => Err(node_runtime::NodeError::Chain),
+            UseLocal => Ok(CheckpointHandoff::Fresh(state)),
+            // 0x2af49c9 reloads the configuration even for a vector result.
+            StaleTooFarBehind | StaleHardfork => {
+                Ok(CheckpointHandoff::Stale(self.current_config().clone()))
+            }
+            InitializeForUpgrade => unreachable!("requires validator addresses"),
+            InsufficientRpcStatuses => unreachable!("resolve retries insufficient rounds"),
+        }
+    }
 }

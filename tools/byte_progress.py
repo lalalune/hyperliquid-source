@@ -86,11 +86,41 @@ def relaxation_bytes(source, target, offset, kind, name):
         if s3[1] == 0x03:
             exp_lea = bytes((0x48 if s3[0] == 0x48 else 0x4d, 0x8d, 0x80 | (reg << 3) | reg))
             exp_add = bytes((0x48 if s3[0] == 0x48 else 0x49, 0x81, 0xc0 | reg))
-            if t3 not in (exp_lea, exp_add):
+            # rm=100 (rsp/r12) lea needs a SIB byte, so no three-byte lea
+            # rewrite exists for that register field; only add-imm32 does.
+            if t3 != exp_add and not (reg != 4 and t3 == exp_lea):
                 return None
             return set(range(offset - 3, offset))
         return None
     return None
+
+
+def check_tpoff32(source, target, offset, row):
+    """Check local-exec TLS RELA fields without accepting any opcode relaxation."""
+    base, addend = row.get('tls_offset'), row['addend']
+    require(type(base) is int and -(1 << 31) <= base < 0 and 0 <= addend < -base
+            and source[offset:offset + 4] == bytes(4)
+            and target[offset:offset + 4] == (base + addend).to_bytes(4, 'little', signed=True),
+            'Invalid TPOFF32 displacement')
+    # std::panicking::panic_count cleanup: dec qword fs:[base] followed by
+    # mov byte fs:[base+8],0. Some paths save rdx in r12 in between.
+    if addend in (0, 8) and base < -8:
+        dec, clear = b'\x64\x48\xff\x0c\x25', b'\x64\xc6\x04\x25'
+        for save in (b'', b'\x49\x89\xd4'):
+            start = offset - 5 - (8 + len(save) if addend else 0)
+            end = start + 18 + len(save)
+            if start >= 0 and source[start:end] == dec + bytes(4) + save + clear + bytes(5):
+                require(target[start:end] == dec + base.to_bytes(4, 'little', signed=True)
+                        + save + clear + (base+8).to_bytes(4, 'little', signed=True) + b'\0',
+                        'Unexpected TPOFF32 panic cleanup')
+                return
+    # cmp byte ptr fs:[disp32], imm8 or mov rax,fs:[0] followed by lea reg,[rax+disp32].
+    thread_pointer = b'\x64\x48\x8b\x04\x25\0\0\0\0'
+    prefixes = (b'\x64\x80\x3c\x25', thread_pointer + b'\x48\x8d\x80',
+                thread_pointer + b'\x48\x8d\xb8')
+    require(any(offset >= len(p) and (p != prefixes[0] or offset + 4 < len(target))
+                and source[offset-len(p):offset] == target[offset-len(p):offset] == p
+                for p in prefixes), 'Unexpected TPOFF32 instruction')
 
 
 def compare(source, target, relocations):
@@ -111,6 +141,8 @@ def compare(source, target, relocations):
                 and kind in (2, 4, 9, 19, 22, 23, 41, 42) and type(row['addend']) is int,
                 'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TPOFF32/TLS-relaxed fields are supported')
         field = set(range(offset, offset + width))
+        if kind == 23 and 'tls_offset' in row:
+            check_tpoff32(source, target, offset, row)
         if kind in (19, 22):
             require('relaxation' in row and type(row['relaxation']) is str and row['relaxation'] in TLS_RELAXATIONS,
                     'TLSGD/GOTTPOFF sites require a named psABI TLS relaxation')
@@ -151,6 +183,41 @@ def fraction(numerator, denominator):
     return f'{numerator:,}/{denominator:,} ({100 * numerator / denominator:.2f}%)' if denominator else 'Unmeasured'
 
 
+def load_registry(root, registry_path='research/byte-windows.json'):
+    """Load byte-windows registry, materializing any referenced shard files."""
+    root = Path(root).resolve()
+
+    def read_checked(path):
+        candidate = (root / path).resolve()
+        require(candidate.is_relative_to(root) and candidate.is_file(), 'Missing/external byte evidence')
+        return candidate.read_bytes()
+
+    registry = json.loads(read_checked(registry_path), object_pairs_hook=unique_object)
+    require(type(registry.get('schema_version')) is int and registry['schema_version'] == 1,
+            'Unknown byte registry schema')
+    shards = registry.get('shards', [])
+    require(isinstance(shards, list) and all(isinstance(s, str) for s in shards),
+            'Invalid byte registry shards list')
+    require(len(set(shards)) == len(shards), 'Duplicate shard in byte registry')
+    inline = registry.get('windows', [])
+    require(isinstance(inline, list), 'Invalid byte registry windows list')
+    if not shards:
+        return registry
+    windows = []
+    for shard_path in shards:
+        shard = json.loads(read_checked(shard_path), object_pairs_hook=unique_object)
+        require(type(shard.get('schema_version')) is int and shard['schema_version'] == 1,
+                'Unknown byte shard schema: ' + shard_path)
+        shard_windows = shard.get('windows')
+        require(isinstance(shard_windows, list), 'Invalid byte shard windows: ' + shard_path)
+        windows.extend(shard_windows)
+    windows.extend(inline)
+    materialized = dict(registry)
+    materialized['windows'] = windows
+    materialized.pop('shards', None)
+    return materialized
+
+
 def load_coverage(root, registry_path, components):
     """Recompare pinned source excerpts with authenticated captures; count each VA once."""
     root = Path(root).resolve()
@@ -158,9 +225,7 @@ def load_coverage(root, registry_path, components):
         candidate = (root / path).resolve()
         require(candidate.is_relative_to(root) and candidate.is_file(), 'Missing/external byte evidence')
         return candidate.read_bytes()
-    registry = json.loads(read(registry_path), object_pairs_hook=unique_object)
-    require(type(registry['schema_version']) is int and registry['schema_version'] == 1,
-            'Unknown byte registry schema')
+    registry = load_registry(root, registry_path)
     pinned = registry['evidence_sha256']
     # One authenticated immutable snapshot per load, not one full-file hash
     # per window. A later invocation starts fresh and rechecks changed files.

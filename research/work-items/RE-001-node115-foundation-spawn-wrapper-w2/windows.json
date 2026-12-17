@@ -1,0 +1,236 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "RUSTFLAGS=\"-C relocation-model=pie\" cargo +1.95.0 build --release --offline --locked",
+ "records": [
+  {
+   "label": "base/src/lu.rs named launch of \"consensus out_recver\" (boxed 552-byte future)",
+   "symbol": "_ZN27foundation_spawn_wrapper_w226spawn_consensus_out_recver",
+   "start": 94876000,
+   "end": 94876338,
+   "source_offset": 0,
+   "source_body_sha256": "3398e5a56e7df82e3eea8db867703f725595ae60e991f4b29e7818ccd603c9a9",
+   "target_body_sha256": "96147dd59834000f1a2a6c6c5c65c2e5ef4a332cb3260111a9344126d7f3d747",
+   "relocations": [
+    {
+     "offset": 51,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 131,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 158,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 164,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 175,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 182,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 228,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 252,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 259,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 266,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 279,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 291,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 307,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 334,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "fields": [
+    {
+     "offset": 51,
+     "target": "0x64df508",
+     "target_note": "slot -> memcpy@GLIBC_2.14",
+     "ours": "slot -> memcpy@GLIBC_2.14"
+    },
+    {
+     "offset": 131,
+     "target": "0x64df480",
+     "target_note": "slot -> 0x6355830",
+     "ours": "slot -> _rjem_malloc"
+    },
+    {
+     "offset": 158,
+     "target": "0x64df508",
+     "target_note": "slot -> memcpy@GLIBC_2.14",
+     "ours": "slot -> memcpy@GLIBC_2.14"
+    },
+    {
+     "offset": 164,
+     "target": "0x64f03d8",
+     "target_note": "data 0300000000000000",
+     "ours": "_ZN27foundation_spawn_wrapper_w24INIT"
+    },
+    {
+     "offset": 175,
+     "target": "0x93b6f3",
+     "target_note": "bytes 'consensus out_recver'",
+     "ours": "(unnamed)"
+    },
+    {
+     "offset": 182,
+     "target": "0x64b8eb0",
+     "target_note": "slot -> 0x5a5cd10",
+     "ours": "slot -> _ZN4core3ptr105drop_in_place$LT$foundation_spawn_wrapper_w2..spawn_consensus_out_recver..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+    },
+    {
+     "offset": 200,
+     "target": "0x15d6730",
+     "target_note": "FDE start",
+     "ours": "_ZN27foundation_spawn_wrapper_w27handoff"
+    },
+    {
+     "offset": 228,
+     "target": "0x64df490",
+     "target_note": "slot -> 0x141e251",
+     "ours": "slot -> _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 252,
+     "target": "0x64f03d8",
+     "target_note": "data 0300000000000000",
+     "ours": "_ZN27foundation_spawn_wrapper_w24INIT"
+    },
+    {
+     "offset": 259,
+     "target": "0x6401200",
+     "target_note": "data 0000000000000000",
+     "ours": "(unnamed)"
+    },
+    {
+     "offset": 266,
+     "target": "0x6401480",
+     "target_note": "Location base/src/lu.rs:215:36",
+     "ours": "slot -> (unnamed)"
+    },
+    {
+     "offset": 279,
+     "target": "0x64df9f0",
+     "target_note": "slot -> 0x5c87d50",
+     "ours": "slot -> _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+    },
+    {
+     "offset": 291,
+     "target": "0x64b8eb0",
+     "target_note": "slot -> 0x5a5cd10",
+     "ours": "slot -> _ZN4core3ptr105drop_in_place$LT$foundation_spawn_wrapper_w2..spawn_consensus_out_recver..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+    },
+    {
+     "offset": 299,
+     "target": "0x15dacd0",
+     "target_note": "FDE start",
+     "ours": "_ZN4core3ptr161drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$"
+    },
+    {
+     "offset": 307,
+     "target": "0x64df4c0",
+     "target_note": "slot -> 0x1680cab",
+     "ours": "slot -> _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 320,
+     "target": "0x5a5cd10",
+     "target_note": "FDE start",
+     "ours": "_ZN4core3ptr105drop_in_place$LT$foundation_spawn_wrapper_w2..spawn_consensus_out_recver..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+    },
+    {
+     "offset": 328,
+     "target": "0x63f0a50",
+     "target_note": "data ff2522d70f006801",
+     "ours": "(unnamed)"
+    },
+    {
+     "offset": 334,
+     "target": "0x64df4c0",
+     "target_note": "slot -> 0x1680cab",
+     "ours": "slot -> _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ]
+}

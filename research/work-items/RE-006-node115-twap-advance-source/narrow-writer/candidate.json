@@ -1,0 +1,233 @@
+{
+  "component": "orderbook",
+  "label": "TWAP narrow detail",
+  "dependency": null,
+  "start": 85470048,
+  "end": 85471250,
+  "size": 1202,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_body_sha256": "043c43ee5cf09e4221a7c7824551e60a078c79bf53dc0fb1b227ba0db8b4cb14",
+  "source_sha256": "a7186f5913233819078503c2529a89aa0594842e9c914ce982481b1a6f290a86",
+  "section": ".text.describe",
+  "offset": 0,
+  "source_size": 1095,
+  "compiler_hex": "554157415641554154534883ec784989d04989f64889fb488b2e488b7608410fb646228844240f410fb646208844240ef2410f105610410fb646218844240d498b46184889442470498b462848894424604d8b7e30498b4638488944245848b94b598638d6c56d344889e848f7e14989d449c1ec0b498b405048894424504939c44c894424680f85010100004889e848f7e148c1ea0b4869c2102700004989ed4929c54d3b68100f83e000000041c1e5054d036808498b7d104885ff48897c24100f84ea0000004889742430f20f11542420498b45084889442448ff15000000004885c00f840503000048894424184889c7488b742448488b542410ff1500000000f20f10542420488b742430660f57c94885f67432410fb6451d66480f6ec6660f620500000000660f5c0500000000660f28c8660f15c8f20f58c8488d0d00000000f20f5e0cc1660f294c24304d85ff747a410fb6451d66490f6ec7660f620500000000660f5c0500000000660f28c8660f15c8f20f58c8488d0d00000000f20f5e0cc1660f294c2420eb4a4909f70f854c020000660f57c0660f2944242041bd010000004531ff660f29442430eb30b8010000004889442418660f57c94885f60f854effffffe97bffffff660f57c0660f294424204c8b7c24104c8b6c2418f20f591500000000660f28c2ff150000000066480f7ec048b9ffffffffffffff7f4821c1660f57c948b8ffffffffffffef7f4839c17f24660f57d2660f2ec20f829d000000f20f100d00000000660f2ec8660f28c80f8287000000488b5424704885d2488b4c24680f84970000004c3b6424500f85a50100004969c4102700004829c5483b69100f8391010000488b410848c1e5050fb644281d4883f8060f878f010000b90600000029c166480f6ed2660f621500000000660f5c1500000000660f28c2660f15c2f20f58c2c1e103488d0500000000f20f5e0401b901000000eb25f20f5fd0f20f100d00000000f20f5dca488b5424704885d2488b4c24680f8569ffffff31c9f20f105424580f141500000000660f5c1500000000f2480f2cc14889c248c1fa3f660f28d9f20f5c1d00000000f2480f2cf34821d64809c631d2660f57db660f2ecb660f28da660f15da480f43d6f20f58da660f2e0d0000000048c7c0ffffffff480f46c2f20f5e1d0000000048c1e80548ba7187602f277b5e0448f7e248c1ea05418b4664894370410f104e540f114b6048890bf20f1143084c897b104c896b184c897b20c64330020f28442430f20f1143380f28442420f20f114340f20f115b4848895350488b442460488943580fb644240f8843740fb644240e8843750fb644240d8843764889d84883c4785b415c415d415e415f5dc3488d3d00000000ff1500000000bf01000000488b742410ff15000000004d89ec4d89fe488d3d00000000ff1500000000eb134d89ec4d89fe488d3d00000000ff15000000000f0b4889c34d85f6740e4c89e74c89f631d2ff15000000004889dfe800000000",
+  "compiler_body_sha256": "0503da48fc1df43e6edc25f55cf62faf4e69889bc7ef627f91d0cb14fe0a5791",
+  "raw_equal": false,
+  "raw_equal_positions": null,
+  "relocations": [
+    {
+      "offset": 221,
+      "kind": "R_X86_64_GOTPCREL",
+      "expression": "allocate-0x0000000000000004"
+    },
+    {
+      "offset": 254,
+      "kind": "R_X86_64_GOTPCREL",
+      "expression": "memcpy-0x0000000000000004"
+    },
+    {
+      "offset": 292,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_0-0x0000000000000004",
+      "target_use": 85470340,
+      "data_va": 4526608,
+      "length": 16,
+      "sha256": "619644a9937489f9ba10d28551db6e2522c2bb274649dc1c2380c98113934193"
+    },
+    {
+      "offset": 300,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_1-0x0000000000000004",
+      "target_use": 85470348,
+      "data_va": 4522352,
+      "length": 16,
+      "sha256": "f38ee5145209073ba6412294fa51bd20c07d0def6e9023ee5de4fc1745012a2e"
+    },
+    {
+      "offset": 319,
+      "kind": "R_X86_64_PC32",
+      "expression": ".rodata._ZN6writer5SCALE17hb8860028943ef049E-0x0000000000000004",
+      "target_use": 85470374,
+      "data_va": 9549760,
+      "length": 2048,
+      "sha256": "c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09"
+    },
+    {
+      "offset": 353,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_0-0x0000000000000004",
+      "target_use": 85470565,
+      "data_va": 4526608,
+      "length": 16,
+      "sha256": "619644a9937489f9ba10d28551db6e2522c2bb274649dc1c2380c98113934193"
+    },
+    {
+      "offset": 361,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_1-0x0000000000000004",
+      "target_use": 85470573,
+      "data_va": 4522352,
+      "length": 16,
+      "sha256": "f38ee5145209073ba6412294fa51bd20c07d0def6e9023ee5de4fc1745012a2e"
+    },
+    {
+      "offset": 380,
+      "kind": "R_X86_64_PC32",
+      "expression": ".rodata._ZN6writer5SCALE17hb8860028943ef049E-0x0000000000000004",
+      "target_use": 85470593,
+      "data_va": 9549760,
+      "length": 2048,
+      "sha256": "c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09"
+    },
+    {
+      "offset": 485,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_2-0x0000000000000004",
+      "target_use": 85470617,
+      "data_va": 4561504,
+      "length": 8,
+      "sha256": "139107fd63d004e94cb64abb75361dd8490810c6709a9311896ca17496f5ecde"
+    },
+    {
+      "offset": 495,
+      "kind": "R_X86_64_GOTPCREL",
+      "expression": "round-0x0000000000000004"
+    },
+    {
+      "offset": 554,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_3-0x0000000000000004",
+      "target_use": 85470686,
+      "data_va": 4558992,
+      "length": 8,
+      "sha256": "3f15f9ab94b1104ba8147ca77d934626085311a901c24d7922f6781ab6eccb31"
+    },
+    {
+      "offset": 661,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_0-0x0000000000000004",
+      "target_use": 85470795,
+      "data_va": 4526608,
+      "length": 16,
+      "sha256": "619644a9937489f9ba10d28551db6e2522c2bb274649dc1c2380c98113934193"
+    },
+    {
+      "offset": 669,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_1-0x0000000000000004",
+      "target_use": 85470803,
+      "data_va": 4522352,
+      "length": 16,
+      "sha256": "f38ee5145209073ba6412294fa51bd20c07d0def6e9023ee5de4fc1745012a2e"
+    },
+    {
+      "offset": 691,
+      "kind": "R_X86_64_PC32",
+      "expression": ".rodata._ZN6writer5SCALE17hb8860028943ef049E-0x0000000000000004",
+      "target_use": 85470826,
+      "data_va": 9549760,
+      "length": 2048,
+      "sha256": "c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09"
+    },
+    {
+      "offset": 715,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_3-0x0000000000000004",
+      "target_use": 85470849,
+      "data_va": 4558992,
+      "length": 8,
+      "sha256": "3f15f9ab94b1104ba8147ca77d934626085311a901c24d7922f6781ab6eccb31"
+    },
+    {
+      "offset": 753,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_0-0x0000000000000004",
+      "target_use": 85470956,
+      "data_va": 4526608,
+      "length": 16,
+      "sha256": "619644a9937489f9ba10d28551db6e2522c2bb274649dc1c2380c98113934193"
+    },
+    {
+      "offset": 761,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_1-0x0000000000000004",
+      "target_use": 85470963,
+      "data_va": 4522352,
+      "length": 16,
+      "sha256": "f38ee5145209073ba6412294fa51bd20c07d0def6e9023ee5de4fc1745012a2e"
+    },
+    {
+      "offset": 785,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_5-0x0000000000000004",
+      "target_use": 85470898,
+      "data_va": 4559712,
+      "length": 8,
+      "sha256": "79d42401983a19953cd76220e0cf558400ba5ae159af2da29374ecb9928f305f"
+    },
+    {
+      "offset": 830,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_6-0x0000000000000004",
+      "target_use": 85470931,
+      "data_va": 4558168,
+      "length": 8,
+      "sha256": "432426a5cb5718f44c8374f59e22f63bcce48ee081acb7dd90ae2cc1b64051f8"
+    },
+    {
+      "offset": 849,
+      "kind": "R_X86_64_PC32",
+      "expression": ".LCPI1_4-0x0000000000000004",
+      "target_use": 85470983,
+      "data_va": 4561312,
+      "length": 8,
+      "sha256": "54f990820c814e288e9e21aeb269ba6bfaeeb00f177b62ad44e8e4e76eb2c42c"
+    },
+    {
+      "offset": 997,
+      "kind": "R_X86_64_PC32",
+      "expression": ".data.rel.ro..Lanon.ca567efb2969fce97cd97f6413b35bb2.1-0x0000000000000004"
+    },
+    {
+      "offset": 1003,
+      "kind": "R_X86_64_GOTPCREL",
+      "expression": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004"
+    },
+    {
+      "offset": 1019,
+      "kind": "R_X86_64_GOTPCREL",
+      "expression": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error-0x0000000000000004"
+    },
+    {
+      "offset": 1032,
+      "kind": "R_X86_64_PC32",
+      "expression": ".data.rel.ro..Lanon.ca567efb2969fce97cd97f6413b35bb2.2-0x0000000000000004"
+    },
+    {
+      "offset": 1038,
+      "kind": "R_X86_64_GOTPCREL",
+      "expression": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x0000000000000004"
+    },
+    {
+      "offset": 1053,
+      "kind": "R_X86_64_PC32",
+      "expression": ".data.rel.ro..Lanon.ca567efb2969fce97cd97f6413b35bb2.3-0x0000000000000004"
+    },
+    {
+      "offset": 1059,
+      "kind": "R_X86_64_GOTPCREL",
+      "expression": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow-0x0000000000000004"
+    },
+    {
+      "offset": 1083,
+      "kind": "R_X86_64_GOTPCREL",
+      "expression": "release-0x0000000000000004"
+    },
+    {
+      "offset": 1091,
+      "kind": "R_X86_64_PLT32",
+      "expression": "_Unwind_Resume-0x0000000000000004"
+    }
+  ]
+}

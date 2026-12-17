@@ -1,0 +1,39 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (work/re3910/target/debug/deps/node115_db-c515c4f24a450673)
+
+running 13 tests
+test db_home::restore::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::restore::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit ... ok
+test rocks_db::current::tests::manifest_read_error_after_progress_is_terminal ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test db_home::restore::sidecar_recheck_reports_the_source_before_creating_the_destination ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_current.rs (work/re3910/target/debug/deps/checkpoint_current-8d9a6707573e81e2)
+
+running 3 tests
+test a_short_descriptor_stops_before_current ... ok
+test checkpoint_replaces_current_with_the_captured_descriptor ... ok
+test stages_the_selected_prefix_and_current_in_the_same_private_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_transfer.rs (work/re3910/target/debug/deps/checkpoint_transfer-553de8d0e19d6dd8)
+
+running 5 tests
+test copy_error_is_terminal_even_when_it_is_enotsup ... ok
+test last_accepted_log_can_precede_a_filtered_entry ... ok
+test other_link_failures_stop_without_copying ... ok
+test link_tables_and_earlier_logs_but_copy_the_last_sorted_log ... ok
+test unsupported_link_copies_this_and_subsequent_rows_only_in_this_checkpoint ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

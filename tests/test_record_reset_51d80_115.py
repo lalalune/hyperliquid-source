@@ -123,6 +123,17 @@ def main():
           "null saved pointer skips delete[]")
     check(record["ptr_0x08"] == 0, "null-pointer record still zeroed")
 
+    # A saved +0x08 pointer spelled as the plain null qword 0
+    # (or 2**64 wrapping to it) skips delete[] like None does.
+    for null_ptr in (0, 2**64):
+        record = make_record(1, null_ptr)
+        _r, _c, events = run(make_obj(0), record,
+                             TempString("temp+0x10", 15, True))
+        check(events[-1] == "saved +0x08 pointer null: no delete[]",
+              "null-qword saved pointer skips delete[]")
+        check(record["ptr_0x08"] == 0,
+              "null-qword record still zeroed")
+
     # Cap-0 heap temp deletes with size 1 (cap + 1).
     record = make_record(0x80, "old")
     _r, _c, events = run(make_obj(0), record, TempString("h", 0, False))

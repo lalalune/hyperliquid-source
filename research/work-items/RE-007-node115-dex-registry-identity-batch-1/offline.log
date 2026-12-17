@@ -1,0 +1,53 @@
+RE-007 #3920 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+python3 -B research/work-items/RE-007-node115-dex-registry-logic-byte-matches/verify.py --self-test
+PASS: 31/31 dex-registry business-logic FDEs relocation-qualified (5124 B, 4120/5124 = 80.41% raw-equal, 0 overlaps, 4/4 negative controls rejected)
+python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-1/verify.py
+RE-007-node115-dex-registry-identity-batch-1 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 768, 'raw_equal_bytes': 686, 'relocation_bytes': 96, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2} 6 controls rejected
+cargo +1.95.0 test --offline --locked --manifest-path src/dex-registry/Cargo.toml
+
+running 1 test
+test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test all_23_hip3_deploy_actions_match_node115_name_table_bytes ... ok
+test sub_deployer_element_encodes_pair_with_lowercase_0x_addresses ... ok
+test main_and_hip3_envelope_dynamic_field_counts_and_visitor ... ok
+test registry_pdi_lookup_name_index_and_deployer_authorization ... ok
+test permissions_use_outer_variant_order_before_star_subtags ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test stable_row_migration_stages_m_and_restores_the_saved_byte_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test src/schema.rs - schema::MigrationRow (line 214) - compile fail ... ok
+test src/schema.rs - schema::MigrationRow (line 225) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ python3 -B research/work-items/RE-007-node115-dex-registry-identity-batch-1/verify.py
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.56s
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+   Compiling node115-hip3-disabled-record v0.1.0 (src/node115-hip3-disabled-record)
+   Compiling dex-registry v0.1.0 (src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 0.56s
+RE-007-node115-dex-registry-identity-batch-1 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 768, 'raw_equal_bytes': 686, 'relocation_bytes': 96, 'non_relocation_bytes': 672, 'equal_non_relocation_bytes': 672, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2} 6 controls rejected
+$ python3 -B research/work-items/RE-007-node115-dex-registry-user-state-scan/rebuild.py --self-test
+PASS: 2/2 dex-registry FDEs verified (768 B first-party; raw_equal=686/768 B, reloc=96 B, negative_controls=6/6)
+$ sha256sum research/work-items/RE-007-node115-dex-registry-identity-batch-1/bodies.bin research/work-items/RE-007-node115-dex-registry-user-state-scan/bodies.bin
+e5a7f013a80debc8cda25a0acf483ddbc306af8bfe9d0b1df2a40af688140baa  research/work-items/RE-007-node115-dex-registry-identity-batch-1/bodies.bin
+e5a7f013a80debc8cda25a0acf483ddbc306af8bfe9d0b1df2a40af688140baa  research/work-items/RE-007-node115-dex-registry-user-state-scan/bodies.bin

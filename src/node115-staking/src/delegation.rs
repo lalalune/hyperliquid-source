@@ -12,6 +12,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::jailing::{Address, JailingTime};
+use crate::snapshot::{history::StakeHistory, membership::StakeRow};
 
 /// Native action-error / success tags verified in `0x2c68bb0`, `0x3c34fd0`,
 /// `0x4221f40`, `0x4221510`, and `0x4225a30`.
@@ -74,7 +75,7 @@ pub enum DelegationMode {
     Undelegate { min_self_delegation: u64 },
     /// `mode = 1`: unchecked undelegate bypassing lockup and `min_self_delegation`.
     UncheckedUndelegate,
-    /// `mode = 2`: delegate; `no_lockup` (bit 0 at `[rdx+0x08]`) bypasses disabled checks and lockup extension.
+    /// `mode = 2`: delegate; `no_lockup` (bit 0 at `[rdx+0x08]`) bypasses the profile flag and lockup extension.
     Delegate { no_lockup: bool },
 }
 
@@ -221,6 +222,22 @@ impl DelegationState {
         amount: u64,
         is_undelegate_raw: u8,
     ) -> Result<(), DelegationError> {
+        self.handle_token_delegate_at(chain, now, user, validator, amount, is_undelegate_raw, None)
+    }
+
+    /// Supply history and its query clock together for live execution.
+    /// Only detached inputs use the pre-resolved current_epoch field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn handle_token_delegate_at(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        user: Address,
+        validator: Address,
+        amount: u64,
+        is_undelegate_raw: u8,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> Result<(), DelegationError> {
         if !self.native_token_exists {
             return Err(DelegationError::NativeTokenMissing);
         }
@@ -239,7 +256,9 @@ impl DelegationState {
                     if self.permanent_self_delegation_validators.contains(&validator) {
                         self.self_delegation_requirement
                     } else {
-                        let unlock_at = add_secs_saturating(info.registered_at, 31_557_600);
+                        // 0x2c68e38..0x2c68e40: 31557600.0 through slot 0x64e7e88,
+                        // the deadline shared with manual unjail and profile clocks.
+                        let unlock_at = info.registered_at.cooldown_deadline(31_557_600, 0);
                         if unlock_at < now {
                             0
                         } else {
@@ -256,7 +275,7 @@ impl DelegationState {
             _ => DelegationMode::UncheckedUndelegate,
         };
 
-        self.delegate_or_undelegate(chain, now, user, validator, amount, mode)
+        self.delegate_or_undelegate_at(chain, now, user, validator, amount, mode, history)
     }
 
     /// Reconstructs `0x3c34fd0` (`c_staking::delegate_or_undelegate`) + `0x4221f40` / `0x4221510`
@@ -270,23 +289,42 @@ impl DelegationState {
         amount: u64,
         mode: DelegationMode,
     ) -> Result<(), DelegationError> {
+        self.delegate_or_undelegate_at(chain, now, user, validator, amount, mode, None)
+    }
+
+    /// Supply history and its query clock together for live execution.
+    /// Only detached inputs use the pre-resolved current_epoch field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn delegate_or_undelegate_at(
+        &mut self,
+        chain: StakingChain,
+        now: JailingTime,
+        user: Address,
+        validator: Address,
+        amount: u64,
+        mode: DelegationMode,
+        history: Option<(&StakeHistory<StakeRow>, u64)>,
+    ) -> Result<(), DelegationError> {
         if !self.active_stakes.contains_key(&validator) {
             return Err(DelegationError::UnknownValidator);
         }
-        let current_epoch = self
-            .current_epoch
-            .ok_or(DelegationError::MissingEpochState)?;
+        // 0x3c35145..0x3c35163 consumes the key, even for an empty row.
+        let current_epoch = match history {
+            Some((rows, clock)) => rows.resolve(clock).map(|(&key, _)| key),
+            None => self.current_epoch,
+        }
+        .ok_or(DelegationError::MissingEpochState)?;
 
         match mode {
             DelegationMode::Delegate { no_lockup } => {
-                if !no_lockup {
-                    let info = self
-                        .validators
-                        .get(&validator)
-                        .ok_or(DelegationError::UnknownValidator)?;
-                    if info.profile_disabled || info.delegations_disabled {
-                        return Err(DelegationError::ValidatorDelegationsDisabled);
-                    }
+                // The no-lockup edge at 0x3c35189 rejoins at the +0x288
+                // lookup. Its runtime flag at +0x18 still gates this mode.
+                let info = self
+                    .validators
+                    .get(&validator)
+                    .ok_or(DelegationError::UnknownValidator)?;
+                if (!no_lockup && info.profile_disabled) || info.delegations_disabled {
+                    return Err(DelegationError::ValidatorDelegationsDisabled);
                 }
                 let available = self.available_to_delegate(&user);
                 self.delegate_core(
@@ -345,20 +383,24 @@ impl DelegationState {
         let bal = self.user_balances.entry(user).or_insert(0);
         *bal = bal.saturating_sub(amount);
 
+        // 0x4222138..0x4222228 (new row) and 0x4222363..0x4222453 (existing
+        // row) inline the chrono arithmetic of the shared deadline 0x3d66200:
+        // a leap-second fraction is consumed once (0x162a9a0), and a failed
+        // date addition stores the date maximum 0x4679d0.
         let lockup_secs = chain.delegation_lockup_secs();
         let user_map = self.user_delegations.entry(user).or_default();
         match user_map.get_mut(&validator) {
             Some(entry) => {
                 entry.amount = entry.amount.saturating_add(amount);
                 if !no_lockup {
-                    entry.locked_until = add_secs_saturating(now, lockup_secs);
+                    entry.locked_until = now.cooldown_deadline(lockup_secs, 0);
                 }
             }
             None => {
                 let locked_until = if no_lockup {
                     now
                 } else {
-                    add_secs_saturating(now, lockup_secs)
+                    now.cooldown_deadline(lockup_secs, 0)
                 };
                 user_map.insert(
                     validator,
@@ -504,15 +546,13 @@ impl DelegationState {
         if user != validator {
             return;
         }
-        let self_delegated = self
+        // Both misses (0x3c3584d, 0x3c3585d) bypass the threshold, even at zero.
+        let must_disable = self
             .user_delegations
             .get(user)
             .and_then(|m| m.get(validator))
-            .map(|d| d.amount)
-            .unwrap_or(0);
-        if self_delegated < self.min_self_delegation_for_delegations
-            && let Some(info) = self.validators.get_mut(validator)
-        {
+            .is_none_or(|d| d.amount < self.min_self_delegation_for_delegations);
+        if must_disable && let Some(info) = self.validators.get_mut(validator) {
             info.delegations_disabled = true;
         }
     }

@@ -1,0 +1,21 @@
+offline.log for RE-012-node115-compute-closure-twin (2026-12-17)
+
+$ sh work/tr/dis.sh artifacts/node/115/hl-node 0x4771660 0x477174f > /tmp/a.s; sh work/tr/dis.sh artifacts/node/115/hl-node 0x5ab2500 0x5ab25ef > /tmp/b.s; diff /tmp/a.s /tmp/b.s && echo normalized-equal
+normalized-equal
+$ sh work/tr/dis.sh artifacts/node/115/hl-node 0x476fee0 0x476ff43 > /tmp/a.s; sh work/tr/dis.sh artifacts/node/115/hl-node 0x5a35410 0x5a35473 > /tmp/b.s; diff /tmp/a.s /tmp/b.s && echo normalized-equal
+normalized-equal
+(scratch objdump normalizer work/tr/dis.sh: rip displacements and branch targets masked; not needed by check.py)
+
+$ python3 -B research/work-items/RE-012-node115-compute-closure-twin/check.py
+{"start": "0x5ab2500", "canonical": "0x4771660", "bytes": 239, "raw_equal_bytes": 206, "relocation_bytes": 40, "relocation_qualified": true, "referents_consistent": true, "call_sites_equal_canonical": true}
+{"start": "0x5a35410", "canonical": "0x476fee0", "bytes": 99, "raw_equal_bytes": 87, "relocation_bytes": 16, "relocation_qualified": true, "referents_consistent": true, "call_sites_equal_canonical": true}
+
+$ python3 -B -m unittest -v tests/test_transport_compute_closure_twin_115.py
+test_check_reproduces_records (tests.test_transport_compute_closure_twin_115.ComputeClosureTwin.test_check_reproduces_records) ... ok
+test_manifest (tests.test_transport_compute_closure_twin_115.ComputeClosureTwin.test_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 22.238s
+
+OK
+(run before this log entry was added; rerun after the final manifest gives the same result)

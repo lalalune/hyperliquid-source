@@ -18,11 +18,7 @@ fn decode<D: Decode>(
 ) -> Result<D, DecodeError> {
     let start = Instant::now();
     let read = || decode_from_slice(bytes, standard().with_limit_bytes(limit)).map(|(v, _)| v);
-    let value = if blocking {
-        tokio::task::block_in_place(read)
-    } else {
-        read()
-    };
+    let value = super::write::maybe_block_in_place(read, blocking);
     let _elapsed = start.elapsed();
     // 0x27002ad and 0x5860ea8 test the original mode again after
     // decoding. Both paths discard the value of the shared LazyLock.

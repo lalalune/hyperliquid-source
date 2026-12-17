@@ -1,0 +1,299 @@
+RE-001 Linux x86-64 node #115 module review
+Integration 9b3363f8f6ed3930cad6e40d37522b03d433671a
+Source tests at 68e208f27c227d73d958e4a24b781e8cb1127cf4, identical src and gate test inputs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+df6578cb4e2a5cace7b86cde99413b3b68c67a1e41c4971f7d4ac7d040df61ad  research/components.json
+4754b4f6dd4ca18ae52f80ce43e90bf1fa1236c2996198651acf534892753258  research/progress.json
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+c++ (GCC) 16.2.1 20260810
+GNU objdump (GNU Binutils) 2.47
+
+$ make verify  (68e208f27)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6491 evidence-packet manifests and 46728 entries (0 grandfathered rows reference no committed file).
+$ make index fde-index  (selected rows)
+  "unwind_entries": 135313,
+  "fde_records": 135313,
+  "unique_fde_starts": 135313,
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ python3 -B research/work-items/RE-001-node115-progress-review-2026-12-11/verify.py
+PASS: 303 paths, 288 built, 1676 Rust tests passed, 0 failed; 10/69 claimed gates fully supported; 3/3 negative controls rejected
+$ python3 -B research/work-items/RE-009-node115-checkpoint-replay-root-fixture/verify.py --self-test
+RE-009-node115-checkpoint-replay-root-fixture verified: 4/4 prerequisite manifests valid, 6 hashed synthetic inputs, selector=4, comparison=equal, 5/5 negative controls verified.
+$ python3 -B tools/question_registry.py
+Validated 5 node #115 checkpoint/replay questions and their dependency graph.
+
+CLI pre-merge control at c7a7abd44 with the three new test files copied into src/hl-node/tests
+$ cargo +1.95.0 test -j 3 --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml --test root_chain_scope --test writer_switch_suffix --test pending_run_values
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... FAILED
+test a_child_cannot_set_or_replace_the_root_chain ... FAILED
+test both_root_spellings_still_select_the_chain ... ok
+test suffix_handling_does_not_consume_a_separate_argument_or_a_value_option ... ok
+test writer_switches_record_presence_even_with_an_attached_suffix ... FAILED
+Same tests after merging #8797, #8798 and #8802
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test both_root_spellings_still_select_the_chain ... ok
+test a_child_cannot_set_or_replace_the_root_chain ... ok
+test suffix_handling_does_not_consume_a_separate_argument_or_a_value_option ... ok
+test writer_switches_record_presence_even_with_an_attached_suffix ... ok
+Selected output from cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/hl-node/Cargo.toml
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+
+$ python3 -B research/work-items/RE-012-node115-cli-version-labels/root-chain-scope/replay.py > work/review/8797.log
+0b2e47539b94994883fbcef2ea4fc0dd14d912e89dbbd405ed2e2c0429e951cf  work/review/8797.log
+0b2e47539b94994883fbcef2ea4fc0dd14d912e89dbbd405ed2e2c0429e951cf  research/work-items/RE-012-node115-cli-version-labels/root-chain-scope/target.log
+$ python3 -B research/work-items/RE-012-startup-output-settings-115/writer-switch-suffix/replay.py > work/review/8798.log
+47c3692e918836ab1f18f8d00679744f469c2a392d28e788e74e42ffb1574769  work/review/8798.log
+47c3692e918836ab1f18f8d00679744f469c2a392d28e788e74e42ffb1574769  research/work-items/RE-012-startup-output-settings-115/writer-switch-suffix/target.log
+$ python3 -B research/work-items/RE-012-startup-output-settings-115/pending-run-values/replay.py > work/review/8802.log
+b54e211b331578e8a6f531481909fda31ea776cef27c252848c45ff3b9888062  work/review/8802.log
+b54e211b331578e8a6f531481909fda31ea776cef27c252848c45ff3b9888062  research/work-items/RE-012-startup-output-settings-115/pending-run-values/target.log
+$ python3 -B research/work-items/RE-012-node115-frame-read/tcp-critical-routing/replay.py > work/review/8803.log
+30eae146d21fc7125ca3cf0aa88c54fdce6a8eb927bf8714d8dd20ac30e65a93  work/review/8803.log
+30eae146d21fc7125ca3cf0aa88c54fdce6a8eb927bf8714d8dd20ac30e65a93  research/work-items/RE-012-node115-frame-read/tcp-critical-routing/target.log
+$ python3 -B research/work-items/RE-012-node115-lock-profiles/lock-tracking-origins/replay.py > work/review/8805.log
+9bc6f8857afbaf06be95e86b025ccf935f3160f7dee84474f7249526d01552d2  work/review/8805.log
+9bc6f8857afbaf06be95e86b025ccf935f3160f7dee84474f7249526d01552d2  research/work-items/RE-012-node115-lock-profiles/lock-tracking-origins/target.log
+512/512 TLS and selector cases agree
+rejected mutation at 0x150b3db: filter changed for tls=1 selector=33
+rejected mutation at 0x150b3df: filter changed for tls=1 selector=0
+rejected mutation at 0x150b3e7: expected cmp / ja / mov / bt / jb
+rejected mutation at 0x150b3e8: changed carry target
+disabled origin stores 11 rejected controls 44
+
+Base c7a7abd44 failures for #8580 and #8818
+work/review/8580-before.log:AssertionError: '__pycache__' == '__pycache__'
+work/review/8818-before.log:AssertionError: ValueError not raised
+$ env -u PYTHONDONTWRITEBYTECODE python3 -m unittest discover -s tests -p test_wave20_serde_json_b_115.py -v
+Ran 10 tests in 14.943s
+
+OK
+PASS: 1,278 windows / 283,208 B relocation-qualified (254,255 raw-equal B, 0 raw-equal windows, 0 normalized), bucket 451 / 138,377 B, rebuild=False
+$ python3 -B -m unittest tests.test_question_registry_reviewed_evidence tests.test_question_registry tests.test_question_registry_linked_issues tests.test_blocking_references_115
+Ran 16 tests in 2.167s
+OK
+$ python3 -B -m unittest tests.test_serde_dispatch_references_115
+----------------------------------------------------------------------
+Ran 1 test in 2.958s
+
+OK
+
+$ git show 35da0344757b7a4f9f362f1b8cdeb6b7eff7ee3d:research/byte-windows.json > work/review/8831/base.json
+$ bash research/work-items/RE-001-node115-foundation-blocking/build.sh work/review/8831/a
+$ PYTHONPATH=.:tools python3 -B research/work-items/RE-001-node115-blocking-references/rebuild.py work/review/8831/a work/review/8831/base.json
+
+Disjoint FDEs by shared destinations {(20, 15): 11, (15, 15): 1, (15, 20): 19}
+Checked 7 context changes, 55 opcodes, 996 redirects and TLS rewrites.
+20 dispatch windows, 10738 bytes
+22 new, 33 rechecked, 20406 bytes total.
+Replayed 20406 f631cae440dab2350eeb5c5b3684c035159a2a78b1566891eb2a54eaa109bfd8 subsequent registrations 21
+By relocation kind {2: 240, 22: 23, 9: 180, 4: 60} {'before': 8545, 'after': 10535, 'bytes': 10738, 'remaining': 60, 'placed': 503}
+19214a76c9422896847f145fb9fc9dcd8849abbc29907e395b94ca60dd14c68b comparison.json
+52ab8cc4c6c6b3ae865698eb8656809b793403da203be76d9b024ecbc3777fd4 previous.json
+1898f9e469df7d799859dfec42be7d648e31de7ef4d24ffbf0a79e1aba67e72b placed.bin
+
+Registration control before the fix
+FAIL: test_manifest_only_adapter_cannot_cover_an_unregistered_rust_area (tests.test_node115_catalogue.CatalogueTests.test_manifest_only_adapter_cannot_cover_an_unregistered_rust_area)
+| Active `src/` Rust areas registered in `components.json` | 309/308 | 100.32% |
+$ python3 -B -m unittest tests.test_node115_catalogue
+................
+----------------------------------------------------------------------
+Ran 16 tests in 113.414s
+
+OK
+
+Initial build failures and retries (commands in README)
+error[E0432]: unresolved import `node115_u64_reader_state`
+running 1 test
+test frozen_target_cases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: librocksdb-sys@0.11.0+8.1.1: rocksdb/db/blob/blob_file_meta.h:28:7: error: 'uint64_t' has not been declared
+warning: librocksdb-sys@0.11.0+8.1.1: rocksdb/db/blob/blob_file_meta.h:15:1: note: 'uint64_t' is defined in header '<cstdint>'; this is probably fixable by adding '#include <cstdint>'
+$ CXXFLAGS='-include cstdint' cargo +1.95.0 test -j 6 --offline --locked --manifest-path src/node115-db/rocksdb-checkpoint/Cargo.toml
+test retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.76s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test checkpoint_compression -- --ignored --nocapture
+running 1 test
+145000 synthetic bytes round-trip after regular-output preparation
+directory preserved; unsuccessful LZ4 returned no output path
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.04s
+
+
+Additional incoming #115 changes after the module snapshot
+#8834 - python3 -B -m unittest discover -s tests -p 'test_artifact*.py' -v
+AssertionError: 'No upstream recovery URL' not found in 'Invalid artifact record'
+Ran 39 tests in 8.744s
+FAILED (failures=1)
+Ran 39 tests in 1.295s
+OK
+$ python3 -B tools/artifacts.py verify
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+#8835 - python3 -B tests/test_two_tree_destructor_115.py
+AttributeError: 'str' object has no attribute 'delete_size'
+checks pass (23 checks)
+#8836 - python3 -B tests/test_hash_entry_61c34a0_115.py
+AssertionError: non-exact input accepted: b'' 0
+ok test_seed_must_be_exact_integer
+ok test_seed_subclass_and_non_bytes_payload_are_refused
+ok test_tail_bytes_are_sign_extended
+9 tests passed
+#8837 - python3 -B tests/test_catalogue_component_record_shape.py
+AssertionError: ValueError not raised
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+
+Additional module tests at f5b2f7dfe81c79478fd2de51c4021a5fc5a840db
+$ cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-evm-scaled-precompile-selector/Cargo.toml
+test tests::selects_only_the_seven_scaled_addresses ... ok
+test tests::every_address_byte_participates ... ok
+test tests::returned_callback_is_the_record_callback ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-risk-spot-balance-guards/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-evm-rpc-field-identifier-expecting/Cargo.toml
+test tests::propagates_writer_errors ... ok
+test tests::writes_the_serde_field_identifier_text ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B -m unittest tests.test_evm_scaled_precompile_selector_identity_115
+...
+----------------------------------------------------------------------
+Ran 3 tests in 4.706s
+
+OK
+$ python3 -B -m unittest tests.test_risk_spot_balance_guards_115 tests.test_evm_rpc_field_identifier_expecting_identity_115
+........
+----------------------------------------------------------------------
+Ran 8 tests in 2.856s
+
+OK
+$ python3 -B -m unittest tests.test_orderbook_fde_rebuild_115 -v
+test_corrupted_body_fails (tests.test_orderbook_fde_rebuild_115.OrderbookFdeRebuild.test_corrupted_body_fails) ... ok
+test_digest_prefix_and_attribution (tests.test_orderbook_fde_rebuild_115.OrderbookFdeRebuild.test_digest_prefix_and_attribution) ... ok
+test_rebuild_reproduces_every_body (tests.test_orderbook_fde_rebuild_115.OrderbookFdeRebuild.test_rebuild_reproduces_every_body) ... ok
+test_registry_agrees_with_packet (tests.test_orderbook_fde_rebuild_115.OrderbookFdeRebuild.test_registry_agrees_with_packet) ... ok
+test_shifted_window_fails (tests.test_orderbook_fde_rebuild_115.OrderbookFdeRebuild.test_shifted_window_fails) ... ok
+test_unmasked_relocation_fails (tests.test_orderbook_fde_rebuild_115.OrderbookFdeRebuild.test_unmasked_relocation_fails) ... ok
+test_verifier_passes (tests.test_orderbook_fde_rebuild_115.OrderbookFdeRebuild.test_verifier_passes) ... ok
+test_wrong_target_symbol_fails (tests.test_orderbook_fde_rebuild_115.OrderbookFdeRebuild.test_wrong_target_symbol_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 17.386s
+
+OK
+Initial failures, then focused checks after the snapshot updates
+work/review/focused-final.log:AssertionError: Tuples differ: (5198, 1780062) != (5193, 1778247)
+work/review/focused-final.log:AssertionError: 5198 != 5193
+work/review/past.log:AssertionError: 1 != 0 : FAIL evm: src/node115-evm-scaled-precompile-selector not reviewed
+test_verify_record_registry_and_controls (tests.test_progress_review_2026_12_11.ProgressReview20261211.test_verify_record_registry_and_controls) ... ok
+test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_manifest_only_adapter_cannot_cover_an_unregistered_rust_area (tests.test_node115_catalogue.CatalogueTests.test_manifest_only_adapter_cannot_cover_an_unregistered_rust_area) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 20.239s
+
+OK
+AssertionError: "is missing" does not match "Invalid artifact record"
+AssertionError: "is missing" does not match "Invalid artifact record"
+AssertionError: "Missing artifact" does not match "Invalid artifact record"
+$ python3 -B -m unittest discover -s tests -p "test_artifact*.py"
+Ran 39 tests in 2.692s
+OK
+$ python3 -B -m unittest discover -s tests -p "test_build_provenance*.py"
+Ran 32 tests in 1.796s
+OK
+
+Snapshot ca769e18f
+$ cargo test --offline --locked --manifest-path src/node115-staking-field-visitors/Cargo.toml
+running 2 tests
+test tests::results_are_two_words_returned_through_memory ... ok
+test tests::every_key_selects_its_declaration_index ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B -m unittest tests.test_node115_staking_field_visitors
+....
+----------------------------------------------------------------------
+Ran 4 tests in 6.385s
+
+OK
+The snapshot fixture failed during a checkout change in full discovery. Isolated rerun with all evidence present
+$ python3 -B -m unittest tests.test_byte_progress_snapshot
+....
+----------------------------------------------------------------------
+Ran 4 tests in 65.658s
+
+OK
+
+[422/1854] test_family_callers_static.py
+test_counters_and_verdict (test_family_callers_static.FamilyCallersPacketTests.test_counters_and_verdict) ...
+Interrupted; unittest inventory is incomplete.
+make: *** [Makefile:16: test] Error 130
+$ python3 -B -m unittest discover -s tests -p "test_*manifest*.py"
+FAIL: test_missing_release_entry_fails_closed (test_elf_index_manifest_lookup.ManifestLookupTests.test_missing_release_entry_fails_closed)
+FAIL: test_valid_entry_reaches_artifact_check (test_elf_index_manifest_lookup.ManifestLookupTests.test_valid_entry_reaches_artifact_check)
+FAIL: test_missing_release_entry_fails_closed (test_fde_extents_manifest_lookup.ManifestLookupTests.test_missing_release_entry_fails_closed)
+FAIL: test_valid_entry_reaches_artifact_check (test_fde_extents_manifest_lookup.ManifestLookupTests.test_valid_entry_reaches_artifact_check)
+FAIL: test_missing_both_names_both_fields (test_ghidra_plan_manifest_fields.GhidraPlanManifestFieldsTests.test_missing_both_names_both_fields)
+FAIL: test_missing_sha256_fails_closed (test_ghidra_plan_manifest_fields.GhidraPlanManifestFieldsTests.test_missing_sha256_fails_closed)
+FAIL: test_missing_size_fails_closed (test_ghidra_plan_manifest_fields.GhidraPlanManifestFieldsTests.test_missing_size_fails_closed)
+FAIL: test_missing_entry_fails_closed (test_ghidra_plan_manifest_lookup.GhidraPlanManifestLookupTests.test_missing_entry_fails_closed)
+FAIL: test_present_entry_passes_lookup_to_artifact_check (test_ghidra_plan_manifest_lookup.GhidraPlanManifestLookupTests.test_present_entry_passes_lookup_to_artifact_check)
+FAIL: test_missing_both_names_both_fields (test_rea_smoke_manifest_fields.ReaSmokeManifestFieldsTests.test_missing_both_names_both_fields)
+FAIL: test_missing_sha256_fails_closed (test_rea_smoke_manifest_fields.ReaSmokeManifestFieldsTests.test_missing_sha256_fails_closed)
+FAIL: test_missing_size_fails_closed (test_rea_smoke_manifest_fields.ReaSmokeManifestFieldsTests.test_missing_size_fails_closed)
+FAIL: test_missing_entry_fails_closed (test_rea_smoke_manifest_lookup.ReaSmokeManifestLookupTests.test_missing_entry_fails_closed)
+FAIL: test_present_entry_passes_lookup_to_artifact_check (test_rea_smoke_manifest_lookup.ReaSmokeManifestLookupTests.test_present_entry_passes_lookup_to_artifact_check)
+Ran 51 tests in 6.023s
+FAILED (failures=14)
+Same command after correcting the fixtures and missing-field diagnostic
+Ran 51 tests in 1.619s
+OK
+$ python3 -B -m unittest discover -s tests -p "test_artifact*.py"
+Ran 39 tests in 0.633s
+OK
+$ python3 -B -m unittest discover -s tests -p "test_build_provenance*.py"
+Ran 32 tests in 2.064s
+OK

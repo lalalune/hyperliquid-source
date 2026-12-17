@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-spot-try-hold",
+ "windows": [
+  {
+   "id": "node115-risk-spot-try-hold-3c0de20",
+   "function": "spot_try_hold",
+   "start": "0x3c0de20",
+   "role": "spot order hold: spot token/wei then hold raise, niche status 0x8000000000000012/0x800000000000001b",
+   "attribution": "Calls 0x3c479c0 through GOT 0x64e4ef8 with the same (meta=self+0x10, spot, !is_buy, sz, px) ABI as the registered spot hold release 0x3c0daf0, then the spot hold raise 0x3bf4b00 through GOT 0x64e5af8 with (self, &order.user, token, wei); reached only through GOT slot 0x64e5b10 from 0x23f0a80, 0x5905cf0 and 0x590da50."
+  }
+ ]
+}

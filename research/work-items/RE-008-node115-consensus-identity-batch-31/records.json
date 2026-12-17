@@ -1,0 +1,6297 @@
+{
+  "schema_version": 1,
+  "task": "RE-008",
+  "packet": "RE-008-node115-consensus-identity-batch-31",
+  "component": "consensus",
+  "issue": "#3926",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14) + ThinLTO + overflow-checks=true + codegen-units=16",
+  "bodies_sha256": "96218d5c003d1a01cf9326fc15bba1b73b3fe44b84327a2d8223e7cd2105288d",
+  "window_count": 68,
+  "unique_bodies": 21,
+  "total_bytes": 54196,
+  "raw_equal_bytes": 51785,
+  "total_relocations": 667,
+  "records": [
+    {
+      "id": "node115-fp-consensus-b31-289c690",
+      "label": "ValueState<B104,B72,()>::serialize (Vec, copy 1) (0x289c690)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42583696,
+      "end": 42584549,
+      "start_va": "0x289c690",
+      "end_va": "0x289c9e5",
+      "size": 853,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h7c6b5425bd68fc36E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "073b11c29bba3f8d20800275d66f9030036f59e888aba7f389dbda83253c75b8",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 853,
+        "body_sha256": "abded4735b9947ac58075f34018c52cc8697fb53d6837398ed79b277f53d29c4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289c690..0x289c9e5) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 825,
+      "relocations": [
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 619,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 690,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 763,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 800,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 836,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 0,
+      "source_body_sha256": "abded4735b9947ac58075f34018c52cc8697fb53d6837398ed79b277f53d29c4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289c9f0",
+      "label": "ValueState<B20,B20,()>::serialize (BufWriter, copy 1) (0x289c9f0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42584560,
+      "end": 42585231,
+      "start_va": "0x289c9f0",
+      "end_va": "0x289cc8f",
+      "size": 671,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17he90f8053f49acccaE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "adfa84697dc64a073dfa52e2327d4680d5b11a1d9ab4a03f1718dc60e883bf3b",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 853,
+        "length": 671,
+        "body_sha256": "42c83dacfdbef9ff68d37843bf4ac3534cb9682d5faf2ffffd81d2e44634b874"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289c9f0..0x289cc8f) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 639,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 853,
+      "source_body_sha256": "42c83dacfdbef9ff68d37843bf4ac3534cb9682d5faf2ffffd81d2e44634b874"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289ced0",
+      "label": "ValueState<B104,B72,()>::serialize (BufWriter, copy 1) (0x289ced0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42585808,
+      "end": 42586476,
+      "start_va": "0x289ced0",
+      "end_va": "0x289d16c",
+      "size": 668,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h840b7c60a055e9ccE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "9c885ba2f213954b587e7a7ff1b4a1a69314f518086bff26c3694896e8d66814",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 1524,
+        "length": 668,
+        "body_sha256": "bc735b5db29af63ac72e9c468464b8533362936e92ec663f6d037bd46ac807d1"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289ced0..0x289d16c) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 636,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 611,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 1524,
+      "source_body_sha256": "bc735b5db29af63ac72e9c468464b8533362936e92ec663f6d037bd46ac807d1"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289d170",
+      "label": "ValueState<B32,B20,()>::serialize (Vec, copy 1) (0x289d170)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42586480,
+      "end": 42587331,
+      "start_va": "0x289d170",
+      "end_va": "0x289d4c3",
+      "size": 851,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h7f6954ce292d564dE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "45dabcf6b3894a185a3a5886f1e50c7890bae8187a5b873622bded3756a19585",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 2192,
+        "length": 851,
+        "body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289d170..0x289d4c3) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 823,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 2192,
+      "source_body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289d950",
+      "label": "ValueState<B32,B20,()>::serialize (BufWriter, copy 1) (0x289d950)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42588496,
+      "end": 42589162,
+      "start_va": "0x289d950",
+      "end_va": "0x289dbea",
+      "size": 666,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h52424d59a30b8c67E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "7206cc3ffa0dd88eb01f389e3ee53b326e484004d8034bcc7c264f72020281cb",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 3043,
+        "length": 666,
+        "body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289d950..0x289dbea) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 634,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 3043,
+      "source_body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289dbf0",
+      "label": "ValueState<B104,B96,()>::serialize (BufWriter, copy 1) (0x289dbf0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42589168,
+      "end": 42589845,
+      "start_va": "0x289dbf0",
+      "end_va": "0x289de95",
+      "size": 677,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17hbaa33a16f30e8582E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "fee7c5d4c502fe373949e0f31d9036b7d38f03ab492c580694516fde752581c8",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 3709,
+        "length": 677,
+        "body_sha256": "71c293ace84a3049f7b1d78ca70335695dffbc7ecc2ae4cc02a8233ca5566afb"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289dbf0..0x289de95) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 645,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 3709,
+      "source_body_sha256": "71c293ace84a3049f7b1d78ca70335695dffbc7ecc2ae4cc02a8233ca5566afb"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289dea0",
+      "label": "ValueState<B32,B12,()>::serialize (BufWriter, copy 1) (0x289dea0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42589856,
+      "end": 42590522,
+      "start_va": "0x289dea0",
+      "end_va": "0x289e13a",
+      "size": 666,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h6af398bcecc90969E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "96519f889ed155a926b32d9ff2aaf49a3ceac19636d718f802530a03830a856a",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 4386,
+        "length": 666,
+        "body_sha256": "60231c20efb7c760afb4ab6830ca4ee390cb41cf5c73eee69963bf2b839330b0"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289dea0..0x289e13a) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 634,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 4386,
+      "source_body_sha256": "60231c20efb7c760afb4ab6830ca4ee390cb41cf5c73eee69963bf2b839330b0"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289e140",
+      "label": "ValueState<B32,B20,()>::serialize (Vec, copy 2) (0x289e140)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42590528,
+      "end": 42591379,
+      "start_va": "0x289e140",
+      "end_va": "0x289e493",
+      "size": 851,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h7f6954ce292d564dE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "1e2958d276c2132fc1cd74bb27e476b69b05f873522c1e831f9401785f8258cc",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 2192,
+        "length": 851,
+        "body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289e140..0x289e493) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 823,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 2192,
+      "source_body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289e6e0",
+      "label": "ValueState<B32,B12,()>::serialize (Vec, copy 1) (0x289e6e0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42591968,
+      "end": 42592819,
+      "start_va": "0x289e6e0",
+      "end_va": "0x289ea33",
+      "size": 851,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h30c62e0c0545f506E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "9b7861ed5cee46f2f44666aaca217159246b1c23743fd47639473e884594cfcf",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 5052,
+        "length": 851,
+        "body_sha256": "9625de5404e630b5c033ac0f6b71bf94a9c59d74d5f91529e9fd42a7668fdca4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289e6e0..0x289ea33) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 823,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 5052,
+      "source_body_sha256": "9625de5404e630b5c033ac0f6b71bf94a9c59d74d5f91529e9fd42a7668fdca4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289ea40",
+      "label": "ValueState<B20,B20,()>::serialize (Vec, copy 1) (0x289ea40)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42592832,
+      "end": 42593688,
+      "start_va": "0x289ea40",
+      "end_va": "0x289ed98",
+      "size": 856,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h5f8223bef3efb1a7E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "ff6ba30925928916e4451c666ea8363fcb89e8ac8e2cc3b955eaa3c3b25c494a",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 5903,
+        "length": 856,
+        "body_sha256": "b71bdf59522ed0e3b44f9ba66bb29a150292767f018906fb8ef4b91056934cc4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289ea40..0x289ed98) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 828,
+      "relocations": [
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 693,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 726,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 766,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 839,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 5903,
+      "source_body_sha256": "b71bdf59522ed0e3b44f9ba66bb29a150292767f018906fb8ef4b91056934cc4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289efe0",
+      "label": "ValueState<B32,NoVoter,()>::serialize (BufWriter, copy 1) (0x289efe0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42594272,
+      "end": 42594919,
+      "start_va": "0x289efe0",
+      "end_va": "0x289f267",
+      "size": 647,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h6bc797dc1399fd13E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "5c6e2175e34dc3f856bbfe2651f69a24c31ffa04e60aef21012cb549f1ec8b31",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 6759,
+        "length": 647,
+        "body_sha256": "500b6d59f8da985cc5e5eb7250f74248e42015aa3c5410f434a1538db0fd34b1"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289efe0..0x289f267) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 615,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 6759,
+      "source_body_sha256": "500b6d59f8da985cc5e5eb7250f74248e42015aa3c5410f434a1538db0fd34b1"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289f270",
+      "label": "ValueState<B104,B96,()>::serialize (Vec, copy 1) (0x289f270)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42594928,
+      "end": 42595790,
+      "start_va": "0x289f270",
+      "end_va": "0x289f5ce",
+      "size": 862,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17he6448fe264ee9d46E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "b37034aec77ff394ef7242249a204c5daf0da0b5f6b4092a8786466d405473ec",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 7406,
+        "length": 862,
+        "body_sha256": "1f4763e720b2dcdd5da46ffcaee5d8bd0cfd79f4bc41d73f557033be8879b720"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289f270..0x289f5ce) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 835,
+      "relocations": [
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 628,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 699,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 732,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 772,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 809,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 845,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 7406,
+      "source_body_sha256": "1f4763e720b2dcdd5da46ffcaee5d8bd0cfd79f4bc41d73f557033be8879b720"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289f5d0",
+      "label": "ValueState<B32,NoVoter,()>::serialize (Vec, copy 1) (0x289f5d0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42595792,
+      "end": 42596624,
+      "start_va": "0x289f5d0",
+      "end_va": "0x289f910",
+      "size": 832,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17hfc69a8cc957eae0cE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "d9ae8a0d8a47439967f8faa0b61d21f40ed2f885a61ecb96eef5c9958cc8886a",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 8268,
+        "length": 832,
+        "body_sha256": "dd30ef8d07a121f3f0094b6dd1cab686f49be93f33b0ad3cb50a0242372d64aa"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289f5d0..0x289f910) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 804,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 598,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 669,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 702,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 742,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 779,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 815,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 8268,
+      "source_body_sha256": "dd30ef8d07a121f3f0094b6dd1cab686f49be93f33b0ad3cb50a0242372d64aa"
+    },
+    {
+      "id": "node115-fp-consensus-b31-289f910",
+      "label": "ValueState<B32,B20,()>::serialize (BufWriter, copy 2) (0x289f910)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42596624,
+      "end": 42597290,
+      "start_va": "0x289f910",
+      "end_va": "0x289fbaa",
+      "size": 666,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h52424d59a30b8c67E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "dfe125e46b60dc1348d9dc20ef10e4e76568e006263de513244879cfc27317bb",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 3043,
+        "length": 666,
+        "body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x289f910..0x289fbaa) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 634,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 3043,
+      "source_body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a0b10",
+      "label": "UniqueKeyState<B32,B32,B20,()>::serialize (BufWriter, copy 1) (0x28a0b10)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42601232,
+      "end": 42601862,
+      "start_va": "0x28a0b10",
+      "end_va": "0x28a0d86",
+      "size": 630,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hd83dcaec1ff289b4E",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "f388761d8b8baeb3e8322ee8712fdc7768ce92597a1c4432b93f63a27b657bfe",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 9100,
+        "length": 630,
+        "body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a0b10..0x28a0d86) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 582,
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 9100,
+      "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a1040",
+      "label": "UniqueKeyState<UserUsd,B32,B20,()>::serialize (BufWriter, copy 1) (0x28a1040)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42602560,
+      "end": 42603270,
+      "start_va": "0x28a1040",
+      "end_va": "0x28a1306",
+      "size": 710,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h31a06a6da59b267dE",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "5f57ae8a639e9fb634e364f50619fbbf4f1393a5711804ed1ef3dd4c91594f2e",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 9730,
+        "length": 710,
+        "body_sha256": "eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a1040..0x28a1306) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 659,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 9730,
+      "source_body_sha256": "eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a1310",
+      "label": "UniqueKeyState<(),B32,B20,()>::serialize (Vec, copy 1) (0x28a1310)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42603280,
+      "end": 42604442,
+      "start_va": "0x28a1310",
+      "end_va": "0x28a179a",
+      "size": 1162,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h1377acc020c3d156E",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "500c2b845c3060982a8d3fa6c901f3ba6f3afac14d8353fc663c4e5c29766ce4",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 10440,
+        "length": 1162,
+        "body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a1310..0x28a179a) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1115,
+      "relocations": [
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 878,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 929,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 984,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1036,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1084,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1139,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 10440,
+      "source_body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a17a0",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (BufWriter, copy 1) (0x28a17a0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42604448,
+      "end": 42605112,
+      "start_va": "0x28a17a0",
+      "end_va": "0x28a1a38",
+      "size": 664,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h2f0914f0461682bfE",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "78bd9359d2c7cf9ed75032b1666d164949213f7e46355a958c3e57f1bd1f1fa7",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 11602,
+        "length": 664,
+        "body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a17a0..0x28a1a38) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 608,
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 610,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 11602,
+      "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a1a40",
+      "label": "UniqueKeyState<UserUsd,B32,B20,()>::serialize (Vec, copy 1) (0x28a1a40)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42605120,
+      "end": 42606134,
+      "start_va": "0x28a1a40",
+      "end_va": "0x28a1e36",
+      "size": 1014,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17haa62f77cf6a18558E",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "9e9ee079f6a17d16b74879f863c0ba5a9d22381ce91e8bd7e00206d5a0278939",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 12266,
+        "length": 1014,
+        "body_sha256": "0d86ff1c27fb5c7c86e5720b9410be46a4daf47a7bac9f48c9c20aadb44d0cb5"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a1a40..0x28a1e36) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 967,
+      "relocations": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 670,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 703,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 739,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 815,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 852,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 885,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 924,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 961,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 997,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 12266,
+      "source_body_sha256": "0d86ff1c27fb5c7c86e5720b9410be46a4daf47a7bac9f48c9c20aadb44d0cb5"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a1e40",
+      "label": "UniqueKeyState<(),B32,B20,()>::serialize (Vec, copy 2) (0x28a1e40)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42606144,
+      "end": 42607306,
+      "start_va": "0x28a1e40",
+      "end_va": "0x28a22ca",
+      "size": 1162,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h1377acc020c3d156E",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "bdcfa30ac0f78541388808f296b9e8aa61fc29d5c27eb4d9873e734d6bbe560f",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 10440,
+        "length": 1162,
+        "body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a1e40..0x28a22ca) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1115,
+      "relocations": [
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 878,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 929,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 984,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1036,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1084,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1139,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 10440,
+      "source_body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a2830",
+      "label": "UniqueKeyState<UserUsd,B32,B20,()>::serialize (BufWriter, copy 2) (0x28a2830)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42608688,
+      "end": 42609398,
+      "start_va": "0x28a2830",
+      "end_va": "0x28a2af6",
+      "size": 710,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h31a06a6da59b267dE",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "a9303e98278b5807391593a63b5d8636c4916b44cbe2568500d97f43d744e182",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 9730,
+        "length": 710,
+        "body_sha256": "eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a2830..0x28a2af6) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 659,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 9730,
+      "source_body_sha256": "eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a2db0",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (Vec, copy 1) (0x28a2db0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42610096,
+      "end": 42611158,
+      "start_va": "0x28a2db0",
+      "end_va": "0x28a31d6",
+      "size": 1062,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hb918033948b8c36aE",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "0a807a3b0d67863f608b0f1af3c5944c2a3dafbb874db1bd198f22e312e09355",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 13280,
+        "length": 1062,
+        "body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a2db0..0x28a31d6) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1010,
+      "relocations": [
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 745,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 781,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 818,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 857,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 894,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 927,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 969,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1009,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1045,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 13280,
+      "source_body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a3490",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (BufWriter, copy 2) (0x28a3490)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42611856,
+      "end": 42612520,
+      "start_va": "0x28a3490",
+      "end_va": "0x28a3728",
+      "size": 664,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h2f0914f0461682bfE",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "58b48fa0bb32901ae110597b045e5d9d5c66dec8550fd2646d0b2cf3188d9fec",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 11602,
+        "length": 664,
+        "body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a3490..0x28a3728) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 608,
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 610,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 11602,
+      "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a3730",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (Vec, copy 2) (0x28a3730)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42612528,
+      "end": 42613590,
+      "start_va": "0x28a3730",
+      "end_va": "0x28a3b56",
+      "size": 1062,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hb918033948b8c36aE",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "749d7947d8f7e8e52d1d9687e38db43f5c436b30162292e46bccd41216ec8673",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 13280,
+        "length": 1062,
+        "body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a3730..0x28a3b56) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1010,
+      "relocations": [
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 745,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 781,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 818,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 857,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 894,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 927,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 969,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1009,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1045,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 13280,
+      "source_body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a3b60",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (BufWriter, copy 3) (0x28a3b60)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42613600,
+      "end": 42614264,
+      "start_va": "0x28a3b60",
+      "end_va": "0x28a3df8",
+      "size": 664,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h2f0914f0461682bfE",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "644aa816e4df5120bb266b863149cc266bc8fc6bb90c36ef8d0ab99c0db24a51",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 11602,
+        "length": 664,
+        "body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a3b60..0x28a3df8) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 608,
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 610,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 11602,
+      "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a3e00",
+      "label": "UniqueKeyState<(),B32,B20,()>::serialize (Vec, copy 3) (0x28a3e00)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42614272,
+      "end": 42615434,
+      "start_va": "0x28a3e00",
+      "end_va": "0x28a428a",
+      "size": 1162,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h1377acc020c3d156E",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "050b31aa08a0a44530047abc7b0c100c18611f7457cedab123ad940d39501425",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 10440,
+        "length": 1162,
+        "body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a3e00..0x28a428a) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1114,
+      "relocations": [
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 878,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 929,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 984,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1036,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1084,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1139,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 10440,
+      "source_body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a4aa0",
+      "label": "UniqueKeyState<B32,B32,B20,()>::serialize (BufWriter, copy 2) (0x28a4aa0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42617504,
+      "end": 42618134,
+      "start_va": "0x28a4aa0",
+      "end_va": "0x28a4d16",
+      "size": 630,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hd83dcaec1ff289b4E",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "53d748ab864e530014f01ba188b4df0f4573cdec8bbdd71615ad9eb1ab42cc2b",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 9100,
+        "length": 630,
+        "body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a4aa0..0x28a4d16) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 582,
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 9100,
+      "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a4d20",
+      "label": "UniqueKeyState<VoteGlobalAction,B32,B20,()>::serialize (BufWriter, copy 1) (0x28a4d20)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42618144,
+      "end": 42618874,
+      "start_va": "0x28a4d20",
+      "end_va": "0x28a4ffa",
+      "size": 730,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_116_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyStateC$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h40fd8bc9d41b5f08E",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "1fa6bf4858719a9630350e6077579b4d509ed8f50d8c0a5b844dd5c1cc7a7a43",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 14342,
+        "length": 730,
+        "body_sha256": "6ef10015b0e401bfff64745b9622dc57ba48527c1eadae5e596724e4d20179a4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a4d20..0x28a4ffa) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 679,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 290,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 686,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 14342,
+      "source_body_sha256": "6ef10015b0e401bfff64745b9622dc57ba48527c1eadae5e596724e4d20179a4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a5000",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (Vec, copy 3) (0x28a5000)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42618880,
+      "end": 42619942,
+      "start_va": "0x28a5000",
+      "end_va": "0x28a5426",
+      "size": 1062,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hb918033948b8c36aE",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "ecff6416337d6a6ccf1b4daad30e134de8b0a25b458f422d6a93b06bcfb780ea",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 13280,
+        "length": 1062,
+        "body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a5000..0x28a5426) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1010,
+      "relocations": [
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 745,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 781,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 818,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 857,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 894,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 927,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 969,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1009,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1045,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 13280,
+      "source_body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a5430",
+      "label": "UniqueKeyState<B32,B32,B20,()>::serialize (BufWriter, copy 3) (0x28a5430)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42619952,
+      "end": 42620582,
+      "start_va": "0x28a5430",
+      "end_va": "0x28a56a6",
+      "size": 630,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hd83dcaec1ff289b4E",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "68ea6b0ef8bb3c8de754c88daa0d8b6329fc8c62d03f35f160679bbe823deb9a",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 9100,
+        "length": 630,
+        "body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a5430..0x28a56a6) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 582,
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 9100,
+      "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+    },
+    {
+      "id": "node115-fp-consensus-b31-28a56b0",
+      "label": "UniqueKeyState<UserUsd,B32,B20,()>::serialize (Vec, copy 2) (0x28a56b0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 42620592,
+      "end": 42621606,
+      "start_va": "0x28a56b0",
+      "end_va": "0x28a5aa6",
+      "size": 1014,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17haa62f77cf6a18558E",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "70e517d5ae6d0c25186a707e0b09c4caf2ef6589f989d626d3ef2a16ea4a7e04",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 12266,
+        "length": 1014,
+        "body_sha256": "0d86ff1c27fb5c7c86e5720b9410be46a4daf47a7bac9f48c9c20aadb44d0cb5"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x28a56b0..0x28a5aa6) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 968,
+      "relocations": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 670,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 703,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 739,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 815,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 852,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 885,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 924,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 961,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 997,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 12266,
+      "source_body_sha256": "0d86ff1c27fb5c7c86e5720b9410be46a4daf47a7bac9f48c9c20aadb44d0cb5"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367a0f0",
+      "label": "ValueState<B20,B20,()>::serialize (Vec, copy 2) (0x367a0f0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57123056,
+      "end": 57123912,
+      "start_va": "0x367a0f0",
+      "end_va": "0x367a448",
+      "size": 856,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h5f8223bef3efb1a7E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "629c68a492e3bfee7d8bfd9911ca8358a825a78db874b65583160eb236d980ad",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 5903,
+        "length": 856,
+        "body_sha256": "b71bdf59522ed0e3b44f9ba66bb29a150292767f018906fb8ef4b91056934cc4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367a0f0..0x367a448) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 835,
+      "relocations": [
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 693,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 726,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 766,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 839,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 5903,
+      "source_body_sha256": "b71bdf59522ed0e3b44f9ba66bb29a150292767f018906fb8ef4b91056934cc4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367a450",
+      "label": "ValueState<B104,B96,()>::serialize (Vec, copy 2) (0x367a450)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57123920,
+      "end": 57124782,
+      "start_va": "0x367a450",
+      "end_va": "0x367a7ae",
+      "size": 862,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17he6448fe264ee9d46E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "8b3f7e2254799f937a06b113d7002987be9c2526c29a2763b123f61ac0082a84",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 7406,
+        "length": 862,
+        "body_sha256": "1f4763e720b2dcdd5da46ffcaee5d8bd0cfd79f4bc41d73f557033be8879b720"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367a450..0x367a7ae) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 841,
+      "relocations": [
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 628,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 699,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 732,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 772,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 809,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 845,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 7406,
+      "source_body_sha256": "1f4763e720b2dcdd5da46ffcaee5d8bd0cfd79f4bc41d73f557033be8879b720"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367a9f0",
+      "label": "ValueState<B104,B96,()>::serialize (BufWriter, copy 2) (0x367a9f0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57125360,
+      "end": 57126037,
+      "start_va": "0x367a9f0",
+      "end_va": "0x367ac95",
+      "size": 677,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17hbaa33a16f30e8582E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "bc6e9c34db3390ad5524acbff5a4b513bb94567860d38c0b41c41f9844256e91",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 3709,
+        "length": 677,
+        "body_sha256": "71c293ace84a3049f7b1d78ca70335695dffbc7ecc2ae4cc02a8233ca5566afb"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367a9f0..0x367ac95) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 651,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 3709,
+      "source_body_sha256": "71c293ace84a3049f7b1d78ca70335695dffbc7ecc2ae4cc02a8233ca5566afb"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367aca0",
+      "label": "ValueState<B32,NoVoter,()>::serialize (Vec, copy 2) (0x367aca0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57126048,
+      "end": 57126880,
+      "start_va": "0x367aca0",
+      "end_va": "0x367afe0",
+      "size": 832,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17hfc69a8cc957eae0cE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "61d0b2854c5eb9c2fe5b189871d2e906079d2080ed789823fb058a0a7c093e18",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 8268,
+        "length": 832,
+        "body_sha256": "dd30ef8d07a121f3f0094b6dd1cab686f49be93f33b0ad3cb50a0242372d64aa"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367aca0..0x367afe0) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 811,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 598,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 669,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 702,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 742,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 779,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 815,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 8268,
+      "source_body_sha256": "dd30ef8d07a121f3f0094b6dd1cab686f49be93f33b0ad3cb50a0242372d64aa"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367b220",
+      "label": "ValueState<B32,NoVoter,()>::serialize (BufWriter, copy 2) (0x367b220)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57127456,
+      "end": 57128103,
+      "start_va": "0x367b220",
+      "end_va": "0x367b4a7",
+      "size": 647,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h6bc797dc1399fd13E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "945bd984554c6a34a4cdb459643635afebbfbf294154aed1e02fd2702ffa736c",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 6759,
+        "length": 647,
+        "body_sha256": "500b6d59f8da985cc5e5eb7250f74248e42015aa3c5410f434a1538db0fd34b1"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367b220..0x367b4a7) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 621,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 6759,
+      "source_body_sha256": "500b6d59f8da985cc5e5eb7250f74248e42015aa3c5410f434a1538db0fd34b1"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367b4b0",
+      "label": "ValueState<B32,B20,()>::serialize (Vec, copy 3) (0x367b4b0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57128112,
+      "end": 57128963,
+      "start_va": "0x367b4b0",
+      "end_va": "0x367b803",
+      "size": 851,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h7f6954ce292d564dE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "cc4d13c479c53c64f34465db3bd4a618ea94754abf3f87a8750479507368ff5d",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 2192,
+        "length": 851,
+        "body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367b4b0..0x367b803) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 830,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 2192,
+      "source_body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367ba50",
+      "label": "ValueState<B32,B20,()>::serialize (BufWriter, copy 3) (0x367ba50)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57129552,
+      "end": 57130218,
+      "start_va": "0x367ba50",
+      "end_va": "0x367bcea",
+      "size": 666,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h52424d59a30b8c67E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "0c6a08719ca55b00da4f2b285c05f88526dd70331cf8b41a0fab52672f618010",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 3043,
+        "length": 666,
+        "body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367ba50..0x367bcea) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 640,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 3043,
+      "source_body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367bcf0",
+      "label": "ValueState<B32,B12,()>::serialize (BufWriter, copy 2) (0x367bcf0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57130224,
+      "end": 57130890,
+      "start_va": "0x367bcf0",
+      "end_va": "0x367bf8a",
+      "size": 666,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h6af398bcecc90969E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "6b74fca0f122a3f6125eb496f1345354b8036fc8ac521f6f069582aeef288126",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 4386,
+        "length": 666,
+        "body_sha256": "60231c20efb7c760afb4ab6830ca4ee390cb41cf5c73eee69963bf2b839330b0"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367bcf0..0x367bf8a) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 640,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 4386,
+      "source_body_sha256": "60231c20efb7c760afb4ab6830ca4ee390cb41cf5c73eee69963bf2b839330b0"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367bf90",
+      "label": "ValueState<B32,B12,()>::serialize (Vec, copy 2) (0x367bf90)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57130896,
+      "end": 57131747,
+      "start_va": "0x367bf90",
+      "end_va": "0x367c2e3",
+      "size": 851,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h30c62e0c0545f506E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "b4049cdc21ba42b66411bbe02219ddee9dfb8a857dbab597f4ff7a8f5d38c2ea",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 5052,
+        "length": 851,
+        "body_sha256": "9625de5404e630b5c033ac0f6b71bf94a9c59d74d5f91529e9fd42a7668fdca4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367bf90..0x367c2e3) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 830,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 5052,
+      "source_body_sha256": "9625de5404e630b5c033ac0f6b71bf94a9c59d74d5f91529e9fd42a7668fdca4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367c2f0",
+      "label": "ValueState<B20,B20,()>::serialize (BufWriter, copy 2) (0x367c2f0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57131760,
+      "end": 57132431,
+      "start_va": "0x367c2f0",
+      "end_va": "0x367c58f",
+      "size": 671,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17he90f8053f49acccaE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "e0aa874e06f4858ba7fef9bc7f8ab4cee39955379b84e52667285f729a287cc5",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 853,
+        "length": 671,
+        "body_sha256": "42c83dacfdbef9ff68d37843bf4ac3534cb9682d5faf2ffffd81d2e44634b874"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367c2f0..0x367c58f) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 645,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 853,
+      "source_body_sha256": "42c83dacfdbef9ff68d37843bf4ac3534cb9682d5faf2ffffd81d2e44634b874"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367c590",
+      "label": "ValueState<B32,B20,()>::serialize (Vec, copy 4) (0x367c590)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57132432,
+      "end": 57133283,
+      "start_va": "0x367c590",
+      "end_va": "0x367c8e3",
+      "size": 851,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h7f6954ce292d564dE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "342ae38737517fe0949508a8fb5b48ac9bd6b4d701706ae0acc23b80d0517e79",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 2192,
+        "length": 851,
+        "body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367c590..0x367c8e3) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 830,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 2192,
+      "source_body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+    },
+    {
+      "id": "node115-fp-consensus-b31-367cb30",
+      "label": "ValueState<B32,B20,()>::serialize (BufWriter, copy 4) (0x367cb30)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57133872,
+      "end": 57134538,
+      "start_va": "0x367cb30",
+      "end_va": "0x367cdca",
+      "size": 666,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h52424d59a30b8c67E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "9c76c2dac197547e406a3d9041a3821a2f742152ae68816ed7450cf32fe3379b",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 3043,
+        "length": 666,
+        "body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x367cb30..0x367cdca) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 640,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 3043,
+      "source_body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+    },
+    {
+      "id": "node115-fp-consensus-b31-3681fb0",
+      "label": "UniqueKeyState<VoteGlobalAction,B32,B20,()>::serialize (BufWriter, copy 2) (0x3681fb0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57155504,
+      "end": 57156234,
+      "start_va": "0x3681fb0",
+      "end_va": "0x368228a",
+      "size": 730,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_116_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyStateC$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h40fd8bc9d41b5f08E",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "84cdbeea5e970b384ae90739d14482329f8fdb217ff90cd029849724beb480c9",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 14342,
+        "length": 730,
+        "body_sha256": "6ef10015b0e401bfff64745b9622dc57ba48527c1eadae5e596724e4d20179a4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x3681fb0..0x368228a) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 686,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 290,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 686,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 14342,
+      "source_body_sha256": "6ef10015b0e401bfff64745b9622dc57ba48527c1eadae5e596724e4d20179a4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-3684750",
+      "label": "VoteTrackerInner<NoopHardQuorumPolicy,(),B64>::serialize (BufWriter) (0x3684750)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57165648,
+      "end": 57166231,
+      "start_va": "0x3684750",
+      "end_va": "0x3684997",
+      "size": 583,
+      "family": "VoteTrackerInner",
+      "symbol": "_ZN21consensus_rmp_batch311_119_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..VoteTrackerInnerDirect$LT$P$C$K$C$U$GT$$GT$9serialize17h47204ca32095dd2bE",
+      "authenticated_keys": [
+        "hsc",
+        "i",
+        "name"
+      ],
+      "target_body_sha256": "86374048e1d8d1258642642dd31a46f5a5a88f50b9bd764e3f227ad45a519d09",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 15072,
+        "length": 583,
+        "body_sha256": "d58c167fa6f976705089b3414319fbbda7a4e98ff54deb589a1caf06d0a553be"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x3684750..0x3684997) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 547,
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 529,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 15072,
+      "source_body_sha256": "d58c167fa6f976705089b3414319fbbda7a4e98ff54deb589a1caf06d0a553be"
+    },
+    {
+      "id": "node115-fp-consensus-b31-3686540",
+      "label": "VoteTrackerInner<NoopHardQuorumPolicy,(),VoteGlobalAction>::serialize (BufWriter) (0x3686540)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 57173312,
+      "end": 57173909,
+      "start_va": "0x3686540",
+      "end_va": "0x3686795",
+      "size": 597,
+      "family": "VoteTrackerInner",
+      "symbol": "_ZN21consensus_rmp_batch311_125_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..VoteTrackerInner$LT$P$C$K$C$V$C$A$C$B$C$S$GT$$GT$9serialize17h0fc6fe7251711e8fE",
+      "authenticated_keys": [
+        "hsc",
+        "i",
+        "name"
+      ],
+      "target_body_sha256": "2ea16c6c2c9b456b6cede04eb4b14f151ba75f1153fbf13d89ef100cb2129af4",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 15655,
+        "length": 597,
+        "body_sha256": "cf7e4ad149cf222b31e16c64e0cc4160b3ba50abbba2d4d7f29f8f9ec2dfd40d"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x3686540..0x3686795) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 561,
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 15655,
+      "source_body_sha256": "cf7e4ad149cf222b31e16c64e0cc4160b3ba50abbba2d4d7f29f8f9ec2dfd40d"
+    },
+    {
+      "id": "node115-fp-consensus-b31-5366660",
+      "label": "ValueState<B104,B96,()>::serialize (Vec, copy 3) (0x5366660)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87451232,
+      "end": 87452094,
+      "start_va": "0x5366660",
+      "end_va": "0x53669be",
+      "size": 862,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17he6448fe264ee9d46E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "4b246ffe336a9692735372f681dc70069dd47b13259ba1da7f9b209d4162aa2c",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 7406,
+        "length": 862,
+        "body_sha256": "1f4763e720b2dcdd5da46ffcaee5d8bd0cfd79f4bc41d73f557033be8879b720"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x5366660..0x53669be) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 839,
+      "relocations": [
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 628,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 699,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 732,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 772,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 809,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 845,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 7406,
+      "source_body_sha256": "1f4763e720b2dcdd5da46ffcaee5d8bd0cfd79f4bc41d73f557033be8879b720"
+    },
+    {
+      "id": "node115-fp-consensus-b31-53669c0",
+      "label": "ValueState<B20,B20,()>::serialize (Vec, copy 3) (0x53669c0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87452096,
+      "end": 87452952,
+      "start_va": "0x53669c0",
+      "end_va": "0x5366d18",
+      "size": 856,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h5f8223bef3efb1a7E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "7d7bfccff861b2964622e430f832ebe89bfed6d10d8095f2393e1774c16b5bb6",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 5903,
+        "length": 856,
+        "body_sha256": "b71bdf59522ed0e3b44f9ba66bb29a150292767f018906fb8ef4b91056934cc4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x53669c0..0x5366d18) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 833,
+      "relocations": [
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 693,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 726,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 766,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 839,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 5903,
+      "source_body_sha256": "b71bdf59522ed0e3b44f9ba66bb29a150292767f018906fb8ef4b91056934cc4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-5366d20",
+      "label": "ValueState<B20,B20,()>::serialize (BufWriter, copy 3) (0x5366d20)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87452960,
+      "end": 87453631,
+      "start_va": "0x5366d20",
+      "end_va": "0x5366fbf",
+      "size": 671,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17he90f8053f49acccaE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "0f8d97a9f69e45dc0da37cc44aa7acafb852f786d58503bca79a5baa024c8a6d",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 853,
+        "length": 671,
+        "body_sha256": "42c83dacfdbef9ff68d37843bf4ac3534cb9682d5faf2ffffd81d2e44634b874"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x5366d20..0x5366fbf) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 643,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 853,
+      "source_body_sha256": "42c83dacfdbef9ff68d37843bf4ac3534cb9682d5faf2ffffd81d2e44634b874"
+    },
+    {
+      "id": "node115-fp-consensus-b31-5366fc0",
+      "label": "ValueState<B32,B12,()>::serialize (Vec, copy 3) (0x5366fc0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87453632,
+      "end": 87454483,
+      "start_va": "0x5366fc0",
+      "end_va": "0x5367313",
+      "size": 851,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h30c62e0c0545f506E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "5cb6506e487242c9c9b19218a04ad5b0310b130e27624726672f45d28e71f5b0",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 5052,
+        "length": 851,
+        "body_sha256": "9625de5404e630b5c033ac0f6b71bf94a9c59d74d5f91529e9fd42a7668fdca4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x5366fc0..0x5367313) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 828,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 5052,
+      "source_body_sha256": "9625de5404e630b5c033ac0f6b71bf94a9c59d74d5f91529e9fd42a7668fdca4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-53677a0",
+      "label": "ValueState<B32,B20,()>::serialize (Vec, copy 5) (0x53677a0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87455648,
+      "end": 87456499,
+      "start_va": "0x53677a0",
+      "end_va": "0x5367af3",
+      "size": 851,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h7f6954ce292d564dE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "63de598447f4fe78599d17895039776d8af2eae4482623ab0a2f3b05b472b523",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 2192,
+        "length": 851,
+        "body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x53677a0..0x5367af3) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 828,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 2192,
+      "source_body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+    },
+    {
+      "id": "node115-fp-consensus-b31-5367b00",
+      "label": "ValueState<B32,B20,()>::serialize (BufWriter, copy 5) (0x5367b00)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87456512,
+      "end": 87457178,
+      "start_va": "0x5367b00",
+      "end_va": "0x5367d9a",
+      "size": 666,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h52424d59a30b8c67E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "fe3982dea5d7146a45b30f0d8453848faab202e43fd59cb44bec9dccd09d914a",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 3043,
+        "length": 666,
+        "body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x5367b00..0x5367d9a) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 638,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 3043,
+      "source_body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+    },
+    {
+      "id": "node115-fp-consensus-b31-5367da0",
+      "label": "ValueState<B32,B20,()>::serialize (Vec, copy 6) (0x5367da0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87457184,
+      "end": 87458035,
+      "start_va": "0x5367da0",
+      "end_va": "0x53680f3",
+      "size": 851,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h7f6954ce292d564dE",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "6017705a41bd459e96f5778c8f4136f19a6bf33d99fe2c40ecc9c6cf84d50a0e",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 2192,
+        "length": 851,
+        "body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x5367da0..0x53680f3) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 828,
+      "relocations": [
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 2192,
+      "source_body_sha256": "3a3afddf698437fe0c1544b1b913f0010f050f31a79f5152a4da5959e2d1d3d2"
+    },
+    {
+      "id": "node115-fp-consensus-b31-5368100",
+      "label": "ValueState<B104,B96,()>::serialize (BufWriter, copy 3) (0x5368100)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87458048,
+      "end": 87458725,
+      "start_va": "0x5368100",
+      "end_va": "0x53683a5",
+      "size": 677,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17hbaa33a16f30e8582E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "da715dfdd8cb1f8896c367067db6ee6f62e224a156a8d3d86ecba30eb87e059d",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 3709,
+        "length": 677,
+        "body_sha256": "71c293ace84a3049f7b1d78ca70335695dffbc7ecc2ae4cc02a8233ca5566afb"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x5368100..0x53683a5) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 649,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 3709,
+      "source_body_sha256": "71c293ace84a3049f7b1d78ca70335695dffbc7ecc2ae4cc02a8233ca5566afb"
+    },
+    {
+      "id": "node115-fp-consensus-b31-53685f0",
+      "label": "ValueState<B32,NoVoter,()>::serialize (BufWriter, copy 3) (0x53685f0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87459312,
+      "end": 87459959,
+      "start_va": "0x53685f0",
+      "end_va": "0x5368877",
+      "size": 647,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h6bc797dc1399fd13E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "4e6a32b50be2a4491bdd4582837b11f18054e2038a314c4577e14f4cb822ae6b",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 6759,
+        "length": 647,
+        "body_sha256": "500b6d59f8da985cc5e5eb7250f74248e42015aa3c5410f434a1538db0fd34b1"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x53685f0..0x5368877) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 619,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 590,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 6759,
+      "source_body_sha256": "500b6d59f8da985cc5e5eb7250f74248e42015aa3c5410f434a1538db0fd34b1"
+    },
+    {
+      "id": "node115-fp-consensus-b31-5368ac0",
+      "label": "ValueState<B104,B72,()>::serialize (Vec, copy 2) (0x5368ac0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87460544,
+      "end": 87461397,
+      "start_va": "0x5368ac0",
+      "end_va": "0x5368e15",
+      "size": 853,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h7c6b5425bd68fc36E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "50618cc9b4e8c50d4755f757f9f99294fbd580e2afc79a2a8a5df4fe806ccba8",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 853,
+        "body_sha256": "abded4735b9947ac58075f34018c52cc8697fb53d6837398ed79b277f53d29c4"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x5368ac0..0x5368e15) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 830,
+      "relocations": [
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 619,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 690,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 763,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 800,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 836,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 0,
+      "source_body_sha256": "abded4735b9947ac58075f34018c52cc8697fb53d6837398ed79b277f53d29c4"
+    },
+    {
+      "id": "node115-fp-consensus-b31-5368e20",
+      "label": "ValueState<B32,B20,()>::serialize (BufWriter, copy 6) (0x5368e20)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87461408,
+      "end": 87462074,
+      "start_va": "0x5368e20",
+      "end_va": "0x53690ba",
+      "size": 666,
+      "family": "ValueState",
+      "symbol": "_ZN21consensus_rmp_batch311_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..ValueState$LT$A$C$B$C$S$GT$$GT$9serialize17h52424d59a30b8c67E",
+      "authenticated_keys": [
+        "hvs",
+        "vks"
+      ],
+      "target_body_sha256": "26ed1a1d1fa6a00d4a538f3402f8749e326bf3ebdc64fe8eac50e6954e014f73",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 3043,
+        "length": 666,
+        "body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x5368e20..0x53690ba) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 639,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 3043,
+      "source_body_sha256": "3ebb47d2bf5240811eabcc3a26e5330b322f65db1f67aa8fa8ca246a8da749ea"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536c740",
+      "label": "UniqueKeyState<UserUsd,B32,B20,()>::serialize (BufWriter, copy 3) (0x536c740)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87476032,
+      "end": 87476742,
+      "start_va": "0x536c740",
+      "end_va": "0x536ca06",
+      "size": 710,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h31a06a6da59b267dE",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "a6bda8165d4166775b1bbe4dedaa7f71069ef2fa41049ab3688ec34feb378b77",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 9730,
+        "length": 710,
+        "body_sha256": "eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536c740..0x536ca06) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 666,
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 9730,
+      "source_body_sha256": "eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536ca10",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (Vec, copy 4) (0x536ca10)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87476752,
+      "end": 87477814,
+      "start_va": "0x536ca10",
+      "end_va": "0x536ce36",
+      "size": 1062,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hb918033948b8c36aE",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "8231ca082a3902dcfc0309231e8f150053b0071fd318621e6b00b73b7e55094d",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 13280,
+        "length": 1062,
+        "body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536ca10..0x536ce36) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1021,
+      "relocations": [
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 745,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 781,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 818,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 857,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 894,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 927,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 969,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1009,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1045,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 13280,
+      "source_body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536d0f0",
+      "label": "UniqueKeyState<B32,B32,B20,()>::serialize (BufWriter, copy 4) (0x536d0f0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87478512,
+      "end": 87479142,
+      "start_va": "0x536d0f0",
+      "end_va": "0x536d366",
+      "size": 630,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hd83dcaec1ff289b4E",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "a04ec3d3b1e940fc176cd76010d7bfd73821716ff7ff157d088f398f77cb61af",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 9100,
+        "length": 630,
+        "body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536d0f0..0x536d366) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 587,
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 9100,
+      "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536d620",
+      "label": "UniqueKeyState<(),B32,B20,()>::serialize (Vec, copy 4) (0x536d620)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87479840,
+      "end": 87481002,
+      "start_va": "0x536d620",
+      "end_va": "0x536daaa",
+      "size": 1162,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h1377acc020c3d156E",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "feb68d4d8c826898d2f76e728b0ddb51af0b4a68f2607f7566a9ed7968867ba8",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 10440,
+        "length": 1162,
+        "body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536d620..0x536daaa) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1125,
+      "relocations": [
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 878,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 929,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 984,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1036,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1084,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1139,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 10440,
+      "source_body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536dab0",
+      "label": "UniqueKeyState<UserUsd,B32,B20,()>::serialize (Vec, copy 3) (0x536dab0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87481008,
+      "end": 87482022,
+      "start_va": "0x536dab0",
+      "end_va": "0x536dea6",
+      "size": 1014,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17haa62f77cf6a18558E",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "46c84b1e799f630ed43ac28f5961f8ef7a54d143fdfd3085ea3c0be16af7ae72",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 12266,
+        "length": 1014,
+        "body_sha256": "0d86ff1c27fb5c7c86e5720b9410be46a4daf47a7bac9f48c9c20aadb44d0cb5"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536dab0..0x536dea6) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 977,
+      "relocations": [
+        {
+          "offset": 285,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 670,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 703,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 739,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 815,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 852,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 885,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 924,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 961,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 997,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 12266,
+      "source_body_sha256": "0d86ff1c27fb5c7c86e5720b9410be46a4daf47a7bac9f48c9c20aadb44d0cb5"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536deb0",
+      "label": "UniqueKeyState<B32,B32,B20,()>::serialize (BufWriter, copy 5) (0x536deb0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87482032,
+      "end": 87482662,
+      "start_va": "0x536deb0",
+      "end_va": "0x536e126",
+      "size": 630,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hd83dcaec1ff289b4E",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "2a80ff524ddb485ff473e3d59ca030d927bc67b6c05bac80a8a35fc6430702d4",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 9100,
+        "length": 630,
+        "body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536deb0..0x536e126) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 587,
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 9100,
+      "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536e3e0",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (BufWriter, copy 4) (0x536e3e0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87483360,
+      "end": 87484024,
+      "start_va": "0x536e3e0",
+      "end_va": "0x536e678",
+      "size": 664,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h2f0914f0461682bfE",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "259115080e14f6f01cc22dbde1fb81b0a6a9de6c081871ae1143d008d3a70000",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 11602,
+        "length": 664,
+        "body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536e3e0..0x536e678) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 616,
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 610,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 11602,
+      "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536e680",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (Vec, copy 5) (0x536e680)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87484032,
+      "end": 87485094,
+      "start_va": "0x536e680",
+      "end_va": "0x536eaa6",
+      "size": 1062,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hb918033948b8c36aE",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "ab4e8f3f0d400b541fdfcf93114589422f73e0ecb86edc9ae1029c5a2f190ae5",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 13280,
+        "length": 1062,
+        "body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536e680..0x536eaa6) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1021,
+      "relocations": [
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 745,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 781,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 818,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 857,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 894,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 927,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 969,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1009,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1045,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 13280,
+      "source_body_sha256": "800b34ba171e9e034900db2cf18ee8453b74162eeeeac3d5e81188b5c60a9900"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536eab0",
+      "label": "UniqueKeyState<Hash,B32,B20,()>::serialize (BufWriter, copy 5) (0x536eab0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87485104,
+      "end": 87485768,
+      "start_va": "0x536eab0",
+      "end_va": "0x536ed48",
+      "size": 664,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h2f0914f0461682bfE",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "5ea39d5ded1086c96c7a369cd5344ec61815adef4381b72f45c8a1582f0b5ace",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 11602,
+        "length": 664,
+        "body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536eab0..0x536ed48) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 617,
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 610,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 11602,
+      "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536f000",
+      "label": "UniqueKeyState<B32,B32,B20,()>::serialize (BufWriter, copy 6) (0x536f000)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87486464,
+      "end": 87487094,
+      "start_va": "0x536f000",
+      "end_va": "0x536f276",
+      "size": 630,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hd83dcaec1ff289b4E",
+      "authenticated_keys": [
+        "N",
+        "Q",
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "10a9d9b5bc6542a457d8cc2b4e12e5f3b4d03d7431d072a6ef7f29bd810334f8",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 9100,
+        "length": 630,
+        "body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536f000..0x536f276) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 587,
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 9100,
+      "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6"
+    },
+    {
+      "id": "node115-fp-consensus-b31-536f280",
+      "label": "UniqueKeyState<(),B32,B20,()>::serialize (Vec, copy 5) (0x536f280)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 87487104,
+      "end": 87488266,
+      "start_va": "0x536f280",
+      "end_va": "0x536f70a",
+      "size": 1162,
+      "family": "UniqueKeyState",
+      "symbol": "_ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h1377acc020c3d156E",
+      "authenticated_keys": [
+        "qst",
+        "vts"
+      ],
+      "target_body_sha256": "039f3aa71fdb92b4b98adf43fcac66b93c7f3e011cda41f8febf8ca75a09ebfd",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-31/bodies.bin",
+        "encoding": "binary",
+        "offset": 10440,
+        "length": 1162,
+        "body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored rmp-serde 1.3.0 / rmp 0.8.15)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x536f280..0x536f70a) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-31/records.json",
+      "raw_equal_bytes": 1125,
+      "relocations": [
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 878,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 929,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 984,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1036,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1084,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1139,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "source_offset": 10440,
+      "source_body_sha256": "fdb6b31b41166f7dc073d4bd231c7b2c2851bbaf2fd1c8823456a6f95f6f610c"
+    }
+  ]
+}

@@ -173,6 +173,54 @@ def main():
         CHECKS[0] += 1
     else:
         raise AssertionError("no raise: bool capacity_bytes")
+    for bad, label in [
+            ({"begin_present": True,
+              "elements": [element(trees={
+                  0x318: Node("N", str_b="oops"), 0x2E8: None})],
+              "capacity_bytes": ELEMENT_STRIDE}, "node string shape guard"),
+            ({"begin_present": "false", "elements": [],
+              "capacity_bytes": 0}, "begin presence exact bool guard")]:
+        try:
+            destroy_vector(bad)
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, "guard missed: %s" % label)
+    bad_kind = StringField("heap", 3)
+    bad_kind.kind = "bogus"
+    strings = inline_strings()
+    strings[0x00] = bad_kind
+    try:
+        destroy_vector({"begin_present": True,
+                        "elements": [element(strings=strings)],
+                        "capacity_bytes": ELEMENT_STRIDE})
+        check(False, "mutated kind must raise")
+    except ValueError:
+        check(True, "mutated kind raises")
+    strings = inline_strings()
+    strings[False] = strings.pop(0x00)
+    try:
+        destroy_vector({"begin_present": True,
+                        "elements": [element(strings=strings)],
+                        "capacity_bytes": ELEMENT_STRIDE})
+        check(False, "bool offset key must raise")
+    except ValueError:
+        check(True, "bool offset key raises")
+    class Alias(str):
+        pass
+
+    for key in ("begin_present", "elements", "capacity_bytes", "trees", "strings"):
+        item = element()
+        vector = {"begin_present": True, "elements": [item],
+                  "capacity_bytes": ELEMENT_STRIDE}
+        owner = vector if key in vector else item
+        owner[Alias(key)] = owner.pop(key)
+        try:
+            destroy_vector(vector)
+        except ValueError:
+            check(True, "refused aliased field " + key)
+        else:
+            check(False, "accepted aliased field " + key)
     print("checks pass (%d)" % CHECKS[0])
 
 

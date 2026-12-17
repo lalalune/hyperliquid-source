@@ -1,0 +1,1551 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-Copt-level=3",
+   "-Coverflow-checks=yes",
+   "-Clto=thin",
+   "-Ccodegen-units=1",
+   "--crate-type=rlib",
+   "--crate-name=rules",
+   "--out-dir=out",
+   "rules.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-Copt-level=3",
+   "-Coverflow-checks=yes",
+   "-Clto=thin",
+   "--crate-type=bin",
+   "--crate-name=node",
+   "-Csave-temps",
+   "-Ccodegen-units=16",
+   "--extern=rules=out/librules.rlib",
+   "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+   "--out-dir=out",
+   "node.rs"
+  ]
+ ],
+ "source_sha256": {
+  "node.rs": "02a62e0edaac040173c0e7241118b6f975e14560e557bedadacb7938e239f1c6",
+  "rules.rs": "e4ca6dba3b715b9ec5d9e7f01e4983feca2ec14f1ab438fbba31ca40307a062c"
+ },
+ "got": {
+  "0x64df4a0": "0x635de30",
+  "0x64e8658": "0x4f44890",
+  "0x64eb2c0": "0x4f3f000",
+  "0x64e8670": "0x4f383e0",
+  "0x64e8640": "0x4f3b0f0",
+  "0x64e9330": "0x36f7770",
+  "0x64e9120": "0x36eac80",
+  "0x64e8000": "0x36ef330",
+  "0x64eb2c8": "0x4f3bf00"
+ },
+ "imports": {
+  "0x64dfb50": "memcmp",
+  "0x64df508": "memcpy"
+ },
+ "control": {
+  "edit": "remove the swap",
+  "dedup_sizes": [
+   221,
+   226,
+   232,
+   268,
+   333
+  ]
+ },
+ "records": [
+  {
+   "start": 36800288,
+   "end": 36800600,
+   "role": "keep the last entry of equal keys",
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by",
+   "source_body_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "target_body_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "prediction_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "comparison": {
+    "bytes": 312,
+    "raw_equal_bytes": 312,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 312,
+    "equal_non_relocation_bytes": 312,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [],
+   "sites": [],
+   "consensus_source": "node/src/consensus/state.rs",
+   "source_offset": 0
+  },
+  {
+   "start": 95610992,
+   "end": 95611282,
+   "role": "keep the last entry of equal keys",
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by",
+   "source_body_sha256": "5d833f73c50eef01b418174aec9ca6c70e6529aedcd165605ec69f3b33884653",
+   "target_body_sha256": "5d833f73c50eef01b418174aec9ca6c70e6529aedcd165605ec69f3b33884653",
+   "prediction_sha256": "5d833f73c50eef01b418174aec9ca6c70e6529aedcd165605ec69f3b33884653",
+   "comparison": {
+    "bytes": 290,
+    "raw_equal_bytes": 290,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [],
+   "sites": [],
+   "consensus_source": "node/src/consensus/node_ips.rs",
+   "source_offset": 312
+  },
+  {
+   "start": 95605200,
+   "end": 95605512,
+   "role": "keep the last entry of equal keys",
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by",
+   "source_body_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "target_body_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "prediction_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "comparison": {
+    "bytes": 312,
+    "raw_equal_bytes": 312,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 312,
+    "equal_non_relocation_bytes": 312,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [],
+   "sites": [],
+   "consensus_source": "node/src/consensus/validator_set.rs",
+   "source_offset": 602
+  },
+  {
+   "start": 36799776,
+   "end": 36800275,
+   "role": "keep the last entry of equal keys",
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by",
+   "source_body_sha256": "7690004ec3973651bad282a91b1ea9a65a7cce82fd65bd8ac7c7fa0c8ca19b15",
+   "target_body_sha256": "7690004ec3973651bad282a91b1ea9a65a7cce82fd65bd8ac7c7fa0c8ca19b15",
+   "prediction_sha256": "7690004ec3973651bad282a91b1ea9a65a7cce82fd65bd8ac7c7fa0c8ca19b15",
+   "comparison": {
+    "bytes": 499,
+    "raw_equal_bytes": 499,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 499,
+    "equal_non_relocation_bytes": 499,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [],
+   "sites": [],
+   "consensus_source": null,
+   "source_offset": 914
+  },
+  {
+   "start": 64589824,
+   "end": 64590136,
+   "role": "keep the last entry of equal keys",
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by",
+   "source_body_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "target_body_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "prediction_sha256": "b0da65b42a0b5f1bea941c34249f63d6cfea9f27fb6ac0cf4e6c81290af3fbe4",
+   "comparison": {
+    "bytes": 312,
+    "raw_equal_bytes": 312,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 312,
+    "equal_non_relocation_bytes": 312,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [],
+   "sites": [],
+   "consensus_source": null,
+   "source_offset": 1413
+  },
+  {
+   "start": 64594208,
+   "end": 64594457,
+   "role": "keep the last entry of equal keys",
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by",
+   "source_body_sha256": "316d8bb2377690520c323d2467e87004cac8ed1e39705be6fcef66b10dd9d06c",
+   "target_body_sha256": "316d8bb2377690520c323d2467e87004cac8ed1e39705be6fcef66b10dd9d06c",
+   "prediction_sha256": "316d8bb2377690520c323d2467e87004cac8ed1e39705be6fcef66b10dd9d06c",
+   "comparison": {
+    "bytes": 249,
+    "raw_equal_bytes": 249,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 249,
+    "equal_non_relocation_bytes": 249,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [],
+   "sites": [],
+   "consensus_source": null,
+   "source_offset": 1725
+  },
+  {
+   "start": 47906960,
+   "end": 47907249,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "8697f516e6b5660c1636e6b4a71f788ffebf5ae637adba0e494396129e5f2475",
+   "target_body_sha256": "4c7c1ab3c396c5058dc20fdbb0d7684a5e7ac36b72689cb4844c1e0fc5ce90a7",
+   "prediction_sha256": "4c7c1ab3c396c5058dc20fdbb0d7684a5e7ac36b72689cb4844c1e0fc5ce90a7",
+   "comparison": {
+    "bytes": 289,
+    "raw_equal_bytes": 261,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 261,
+    "equal_non_relocation_bytes": 261,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     50,
+     105,
+     106,
+     107,
+     108,
+     156,
+     157,
+     158,
+     159,
+     207,
+     208,
+     209,
+     210,
+     226,
+     227,
+     228,
+     229,
+     277,
+     278,
+     279,
+     280,
+     285,
+     286,
+     287,
+     288
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 105,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 156,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 207,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 226,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 277,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 36800288
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 37390256
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 38593408
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 40660720
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105809496
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": "node/src/consensus/state.rs",
+   "source_offset": 1974
+  },
+  {
+   "start": 81525376,
+   "end": 81525670,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "ebfd989424d5217d233a2d586552a08e92802b5ffe9244382739cbc50e3f0b2b",
+   "target_body_sha256": "0bb514a0aa3aa32818a8acbb7d823ca076803a3d96e91a79653b16d181a6bcac",
+   "prediction_sha256": "0bb514a0aa3aa32818a8acbb7d823ca076803a3d96e91a79653b16d181a6bcac",
+   "comparison": {
+    "bytes": 294,
+    "raw_equal_bytes": 270,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 266,
+    "equal_non_relocation_bytes": 266,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     106,
+     107,
+     108,
+     157,
+     158,
+     159,
+     208,
+     209,
+     210,
+     227,
+     228,
+     229,
+     230,
+     282,
+     283,
+     284,
+     285,
+     290,
+     291,
+     292,
+     293
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 106,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 157,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 208,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 227,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 282,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 290,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 95610992
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 85357888
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 92288096
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 87969984
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105820864
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": "node/src/consensus/node_ips.rs",
+   "source_offset": 2263
+  },
+  {
+   "start": 81527296,
+   "end": 81527585,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "8697f516e6b5660c1636e6b4a71f788ffebf5ae637adba0e494396129e5f2475",
+   "target_body_sha256": "ed573edf5dcdc4110d9073ae33274333cd27b5e49854c48945c26e03e351fd9f",
+   "prediction_sha256": "ed573edf5dcdc4110d9073ae33274333cd27b5e49854c48945c26e03e351fd9f",
+   "comparison": {
+    "bytes": 289,
+    "raw_equal_bytes": 265,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 261,
+    "equal_non_relocation_bytes": 261,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     105,
+     106,
+     107,
+     156,
+     157,
+     158,
+     207,
+     208,
+     209,
+     226,
+     227,
+     228,
+     229,
+     277,
+     278,
+     279,
+     280,
+     285,
+     286,
+     287,
+     288
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 105,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 156,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 207,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 226,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 277,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 95605200
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 85338848
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 92284848
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 87973296
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105809520
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": "node/src/consensus/validator_set.rs",
+   "source_offset": 2557
+  },
+  {
+   "start": 47906096,
+   "end": 47906393,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "d55b4283e6282e43db70664bc9a55e0e6cc811a043955ffd5ed318e0ac90a31f",
+   "target_body_sha256": "6c09c7104b1fb5f075241f267bb1243466b1855cd75408cba6512faa55944099",
+   "prediction_sha256": "6c09c7104b1fb5f075241f267bb1243466b1855cd75408cba6512faa55944099",
+   "comparison": {
+    "bytes": 297,
+    "raw_equal_bytes": 269,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 269,
+    "equal_non_relocation_bytes": 269,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     50,
+     109,
+     110,
+     111,
+     112,
+     160,
+     161,
+     162,
+     163,
+     211,
+     212,
+     213,
+     214,
+     230,
+     231,
+     232,
+     233,
+     285,
+     286,
+     287,
+     288,
+     293,
+     294,
+     295,
+     296
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 109,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 211,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 230,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 293,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 36799776
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 37404512
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 38603104
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 40662512
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105809472
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": null,
+   "source_offset": 2846
+  },
+  {
+   "start": 63723904,
+   "end": 63724193,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "8697f516e6b5660c1636e6b4a71f788ffebf5ae637adba0e494396129e5f2475",
+   "target_body_sha256": "9613b5ab9574e8a052ef147664039fcb5a5c99ff1c6c7e62bcc72c384180d5ac",
+   "prediction_sha256": "9613b5ab9574e8a052ef147664039fcb5a5c99ff1c6c7e62bcc72c384180d5ac",
+   "comparison": {
+    "bytes": 289,
+    "raw_equal_bytes": 264,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 261,
+    "equal_non_relocation_bytes": 261,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     105,
+     106,
+     107,
+     108,
+     156,
+     157,
+     158,
+     207,
+     208,
+     209,
+     226,
+     227,
+     228,
+     229,
+     277,
+     278,
+     279,
+     280,
+     285,
+     286,
+     287,
+     288
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 105,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 156,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 207,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 226,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 277,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 64589824
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 59248048
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 72758912
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 70699648
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105812784
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": null,
+   "source_offset": 3143
+  },
+  {
+   "start": 63724496,
+   "end": 63724790,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "f8d61200554a0fb92e8f26d0ade1ae912de4fe210758f1ae5727b089522f79a1",
+   "target_body_sha256": "75b34ab4522c1918189538cbfb6eb712abcab738c3dad0530d6f192a0bbc72e5",
+   "prediction_sha256": "75b34ab4522c1918189538cbfb6eb712abcab738c3dad0530d6f192a0bbc72e5",
+   "comparison": {
+    "bytes": 294,
+    "raw_equal_bytes": 269,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 266,
+    "equal_non_relocation_bytes": 266,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     106,
+     107,
+     108,
+     109,
+     157,
+     158,
+     159,
+     208,
+     209,
+     210,
+     227,
+     228,
+     229,
+     230,
+     282,
+     283,
+     284,
+     285,
+     290,
+     291,
+     292,
+     293
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 106,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 157,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 208,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 227,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 282,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 290,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 64594208
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 59224928
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 72766864
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 70714224
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105812256
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": null,
+   "source_offset": 3432
+  },
+  {
+   "start": 63725296,
+   "end": 63725585,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "8697f516e6b5660c1636e6b4a71f788ffebf5ae637adba0e494396129e5f2475",
+   "target_body_sha256": "aff2e1ca026dbd41d3252205fe14cee5e82befcab3b8c20cc70103db3c897392",
+   "prediction_sha256": "aff2e1ca026dbd41d3252205fe14cee5e82befcab3b8c20cc70103db3c897392",
+   "comparison": {
+    "bytes": 289,
+    "raw_equal_bytes": 264,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 261,
+    "equal_non_relocation_bytes": 261,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     105,
+     106,
+     107,
+     108,
+     156,
+     157,
+     158,
+     207,
+     208,
+     209,
+     226,
+     227,
+     228,
+     229,
+     277,
+     278,
+     279,
+     280,
+     285,
+     286,
+     287,
+     288
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 105,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 156,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 207,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 226,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 277,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 64589824
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 59311344
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 72758912
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 70699648
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105807872
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": null,
+   "source_offset": 3726
+  },
+  {
+   "start": 81523248,
+   "end": 81523537,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "8697f516e6b5660c1636e6b4a71f788ffebf5ae637adba0e494396129e5f2475",
+   "target_body_sha256": "19e8d6d7baebd27141ac30642712b5a1fbd73a38a5ae410d93c4bccfaedfdec1",
+   "prediction_sha256": "19e8d6d7baebd27141ac30642712b5a1fbd73a38a5ae410d93c4bccfaedfdec1",
+   "comparison": {
+    "bytes": 289,
+    "raw_equal_bytes": 265,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 261,
+    "equal_non_relocation_bytes": 261,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     105,
+     106,
+     107,
+     156,
+     157,
+     158,
+     207,
+     208,
+     209,
+     226,
+     227,
+     228,
+     229,
+     277,
+     278,
+     279,
+     280,
+     285,
+     286,
+     287,
+     288
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 105,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 156,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 207,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 226,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 277,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 95605200
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 85293488
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 92284848
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 87973296
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105807872
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": null,
+   "source_offset": 4015
+  },
+  {
+   "start": 81526416,
+   "end": 81526710,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "f8d61200554a0fb92e8f26d0ade1ae912de4fe210758f1ae5727b089522f79a1",
+   "target_body_sha256": "21228ff62e96e749468f7605450f39f5b38b9af0509f04963aa10ccfb531dd16",
+   "prediction_sha256": "21228ff62e96e749468f7605450f39f5b38b9af0509f04963aa10ccfb531dd16",
+   "comparison": {
+    "bytes": 294,
+    "raw_equal_bytes": 270,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 266,
+    "equal_non_relocation_bytes": 266,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     106,
+     107,
+     108,
+     157,
+     158,
+     159,
+     208,
+     209,
+     210,
+     227,
+     228,
+     229,
+     230,
+     282,
+     283,
+     284,
+     285,
+     290,
+     291,
+     292,
+     293
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 106,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 157,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 208,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 227,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 282,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 290,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 95606352
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 85371136
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 92318832
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 88010048
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105820872
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": null,
+   "source_offset": 4304
+  },
+  {
+   "start": 81526720,
+   "end": 81527009,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "8697f516e6b5660c1636e6b4a71f788ffebf5ae637adba0e494396129e5f2475",
+   "target_body_sha256": "b2548e6d69acd0337a0235a6877237264911d53d6fdaea37d1180acdee7e6a80",
+   "prediction_sha256": "b2548e6d69acd0337a0235a6877237264911d53d6fdaea37d1180acdee7e6a80",
+   "comparison": {
+    "bytes": 289,
+    "raw_equal_bytes": 265,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 261,
+    "equal_non_relocation_bytes": 261,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     105,
+     106,
+     107,
+     156,
+     157,
+     158,
+     207,
+     208,
+     209,
+     226,
+     227,
+     228,
+     229,
+     277,
+     278,
+     279,
+     280,
+     285,
+     286,
+     287,
+     288
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 105,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 156,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 207,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 226,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 277,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 95605200
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 85377344
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 92284848
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 87973296
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105809496
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": null,
+   "source_offset": 4598
+  },
+  {
+   "start": 81527600,
+   "end": 81527897,
+   "role": "build a map from entries",
+   "symbol": "_ZN4node3map5build",
+   "source_body_sha256": "d55b4283e6282e43db70664bc9a55e0e6cc811a043955ffd5ed318e0ac90a31f",
+   "target_body_sha256": "f6bf81390161dee2eb683489bcadb1163e2d6910e7a1aa9d27b5c4dbacb3d01f",
+   "prediction_sha256": "f6bf81390161dee2eb683489bcadb1163e2d6910e7a1aa9d27b5c4dbacb3d01f",
+   "comparison": {
+    "bytes": 297,
+    "raw_equal_bytes": 273,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 269,
+    "equal_non_relocation_bytes": 269,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     47,
+     48,
+     49,
+     109,
+     110,
+     111,
+     160,
+     161,
+     162,
+     211,
+     212,
+     213,
+     230,
+     231,
+     232,
+     233,
+     285,
+     286,
+     287,
+     288,
+     293,
+     294,
+     295,
+     296
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 109,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 211,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 230,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 293,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "3vec16Vec$LT$T$C$A$GT$8dedup_by",
+     "destination": 95606720
+    },
+    {
+     "role": "BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator",
+     "destination": 85355872
+    },
+    {
+     "role": "VecDeque$LT$T$C$A$GT$9shrink_to",
+     "destination": 92282016
+    },
+    {
+     "role": "smallsort25insertion_sort_shift_left",
+     "destination": 87976608
+    },
+    {
+     "role": "6stable14driftsort_main",
+     "destination": 105809472
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "consensus_source": null,
+   "source_offset": 4887
+  }
+ ]
+}

@@ -17,6 +17,6 @@ that is an own API policy, not native malformed-container rejection. Guard,
 row fields and storage are supplied premises. No original global values,
 initialization result, diagnostic effect or caller validity is assumed.
 
-Direct rustc research builds use edition2021/rustc1.94.1 on macOS arm64, with
+Direct rustc research builds use edition2021/rustc1.95.0 on macOS arm64, with
 no external crates or invented Cargo workspace. A successful host build is
 not a Linux node build, original ABI, target-byte identity or component gate.

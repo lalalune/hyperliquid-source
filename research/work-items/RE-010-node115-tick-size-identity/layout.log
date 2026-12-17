@@ -1,0 +1,45 @@
+Source e77f837ba677aac0ee213d07c05634f313f5557b
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-tick-size-identity/verify.py
+Before, exit 1 (last line)
+ValueError: drift in records.json
+After, exit 0
+verified second linked layout 1209722dbc2dddac7c9bae3e0474a3ef174f37f7ac9814cfb63b708a311839b4
+[807, 767, 767]
+
+Static comparison and one-bit flips at each byte position
+tick-size #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-i3914-l1-shared-tick-size-3be2a50 0x3be2a50 0x3be2d77 registered body and relocations unchanged
+archived body fcb69a7640e68d353ac1855ebea6eba3eb362009a9ca4c2988e8ef1a812a529f report e926e061680b401d044c451c154ff203f7843dc7537c863f879c30adbab41167
+linked body 1209722dbc2dddac7c9bae3e0474a3ef174f37f7ac9814cfb63b708a311839b4 report 0adb7fbd10fbcc2d5de8188bbc7626ecd84380213edae1a14751122ef330fe14
+raw 767 -> 767 of 807 ; qualified 767 / 767
+original controls rejected on each body 15/15
+field-offset type archived-i32 linked-i32 target-i32 target-VA
+0x68 4 -1884 -1884 11749380 0x47172c0
+0x76 4 -10794 -10794 3077814 0x3ed2180
+0x2ea 2 13458 13442 42548122 0x64768d8
+0x2f0 41 14412 14396 42978028 0x64df830
+0x2f7 2 13493 13477 42547501 0x6476678
+0x303 41 14097 14081 42977481 0x64df620
+0x30a 2 13450 13434 42548434 0x6476a30
+0x310 41 14548 14532 42978020 0x64df848
+0x317 2 13365 13349 42667461 0x6493b30
+0x323 41 14065 14049 42977449 0x64df620
+archive single-byte mutations rejected 807
+linked single-byte mutations rejected 807
+linked report single-byte mutations rejected 3152
+all other bytes agree with both ELF bodies and #115 767
+
+$ python3 -B -m unittest -v tests.test_l1_shared_tick_size_115 tests.test_l1_shared_nonce_check_identity_115
+test_packet_replays (tests.test_l1_shared_tick_size_115.TickSizeIdentity115Tests.test_packet_replays) ... ok
+test_registry_row (tests.test_l1_shared_tick_size_115.TickSizeIdentity115Tests.test_registry_row) ... ok
+test_packet_replays (tests.test_l1_shared_nonce_check_identity_115.NonceCheckIdentity115Tests.test_packet_replays) ... ok
+test_packet_replays_from_both_link_layouts (tests.test_l1_shared_nonce_check_identity_115.NonceCheckIdentity115Tests.test_packet_replays_from_both_link_layouts) ... ok
+test_registry_rows (tests.test_l1_shared_nonce_check_identity_115.NonceCheckIdentity115Tests.test_registry_rows) ... ok
+test_wrapper_packet_replays (tests.test_l1_shared_nonce_check_identity_115.NonceCheckIdentity115Tests.test_wrapper_packet_replays) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 50.906s
+
+OK

@@ -207,20 +207,35 @@ def expected(with_cache):
     return json.dumps(result, indent=2)+'\n', ''.join(code)
 
 
+def compared(report):
+    """Everything but the sizes of bodies that never had a comparable extent."""
+    report = json.loads(json.dumps(report))
+    for row in report['records']:
+        del row['source_offset']
+        if row['comparison'] is None:
+            require('boundary_gap' in row or row['source_size'] != row['end']-row['start'], 'new extent match')
+            del row['source_size'], row['source_body_sha256']
+    return report
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     report, raw = replay(args.directory)
-    current = any(r['start'] == 0x57d32a0 and r['source_size'] == 421 for r in report['records'])
+    size, = (r['source_size'] for r in report['records'] if r['start'] == 0x57d32a0)
+    current = size != 344
     data = json.dumps(report, indent=2)+'\n'
     if args.write:
         require(not current, 'keep the original comparison and the argument cache delta separate')
         (HERE / 'records.json').write_text(data)
         (HERE / 'rebuilt.hex').write_text(raw)
-    else:
+    elif size in (344, 421):
         require((data, raw) == expected(current), 'config probe changed')
+    else:
+        # The later reload moves code between units, which changes unmatched bodies only.
+        require(compared(report) == compared(json.loads(expected(False)[0])), 'compared body changed')
     print(SHA256, report['helpers'])
     print(len(report['calls']), 'calls, 6 opcode and 11 operand mutations checked')
     for r in report['records']:

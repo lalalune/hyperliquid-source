@@ -1,0 +1,12 @@
+[package]
+name = "hl_l1s_maser_l1"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
+rmp-serde = "1.3.0"
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["std", "serde"] }
+hl_l1s_maser_util = { path = "../util" }

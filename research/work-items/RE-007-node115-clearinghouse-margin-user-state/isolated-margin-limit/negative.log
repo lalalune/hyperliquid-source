@@ -1,0 +1,55 @@
+     Running tests/integration.rs (work/w8-3916/mutant-target/debug/deps/integration-b475f504025ee3a1)
+
+running 1 test
+test position_margin_summary_0x448b800_and_available_margin_0x3beb700_match_rules ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+     Running tests/isolated_margin_limit.rs (work/w8-3916/mutant-target/debug/deps/isolated_margin_limit-4181d67df037d0de)
+
+running 2 tests
+test signed_limit_applies_to_required_margin_after_leverage_and_cap ... FAILED
+test exact_minimum_and_subtraction_underflow_have_distinct_reports ... ok
+
+failures:
+
+---- signed_limit_applies_to_required_margin_after_leverage_and_cap stdout ----
+
+thread 'signed_limit_applies_to_required_margin_after_leverage_and_cap' (154196) panicked at tests/isolated_margin_limit.rs:42:5:
+assertion `left == right` failed
+  left: Ok((-9223372036854775808, false))
+ right: Err(NegativeMarginUsed(-9223372036854775808))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    signed_limit_applies_to_required_margin_after_leverage_and_cap
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test isolated_margin_limit`
+exit 101
+     Running tests/isolated_margin_limit.rs (work/w8-3916/mutant-target/debug/deps/isolated_margin_limit-4181d67df037d0de)
+
+running 2 tests
+test exact_minimum_and_subtraction_underflow_have_distinct_reports ... FAILED
+test signed_limit_applies_to_required_margin_after_leverage_and_cap ... ok
+
+failures:
+
+---- exact_minimum_and_subtraction_underflow_have_distinct_reports stdout ----
+
+thread 'exact_minimum_and_subtraction_underflow_have_distinct_reports' (161618) panicked at tests/isolated_margin_limit.rs:56:9:
+assertion `left == right` failed
+  left: Ok((-9223372036854775808, true))
+ right: Ok((-9223372036854775808, false))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exact_minimum_and_subtraction_underflow_have_distinct_reports
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test isolated_margin_limit`
+exit 101

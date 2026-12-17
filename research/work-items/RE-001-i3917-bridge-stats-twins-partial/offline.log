@@ -1,0 +1,27 @@
+$ python3 -B research/work-items/RE-001-i3917-bridge-stats-twins-partial/verify.py
+twin instructions 518 differing bytes 60 position-only 97 ctx-field 5 unexplained 0
+caller l1/src/bridge2.rs 477 60
+indexmap_get_mut /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs 820 30
+navigate_161 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 161 36
+navigate_534 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 534 47
+hash fn {'va': '0x4ef4560', 'size': 363, 'calls': 1}
+direct calls 11 differing pairs [('0x4de2a50', '0x4de15e0')]
+exit=0
+
+$ python3 -B research/work-items/RE-001-i3917-bridge-stats-twins-partial/probe.py
+target insns 518
+probe insns 508
+matched insns (LCS) 354
+differing lines (unified diff) 394
+direct-call relocations 7
+   _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash.llvm.2122072163886925647-0x4
+   _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find.llvm.11956603976022520602-0x4
+   .text._ZN10twin_probe3ent-0x4
+   .text._ZN10twin_probe6or_def-0x4
+   _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next.llvm.18219949992557521312-0x4
+   _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop-0x4
+   _Unwind_Resume-0x4
+exit=0
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)

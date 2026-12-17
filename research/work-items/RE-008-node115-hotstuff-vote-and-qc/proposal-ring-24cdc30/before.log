@@ -1,0 +1,11 @@
+error[E0432]: unresolved import `node115_consensus::voting::proposal_ring`
+ --> research/work-items/RE-008-node115-hotstuff-vote-and-qc/proposal-ring-24cdc30/compare.rs:3:5
+  |
+3 |     proposal_ring::ProposalRecord,
+  |     ^^^^^^^^^^^^^ could not find `proposal_ring` in `voting`
+
+error[E0599]: no method named `select_proposal_ring` found for enum `ProposalStep<E>` in the current scope
+  --> research/work-items/RE-008-node115-hotstuff-vote-and-qc/proposal-ring-24cdc30/compare.rs:36:37
+   |
+36 |                 let selected = step.select_proposal_ring(
+   |                                -----^^^^^^^^^^^^^^^^^^^^ method not found in `ProposalStep<()>`

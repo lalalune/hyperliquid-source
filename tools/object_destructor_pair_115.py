@@ -41,7 +41,8 @@ MASK64 = (1 << 64) - 1
 def _is_null_array(value):
     # The +0x48 array slot is a qword pointer: a wide-zero
     # integer spelling is the null that skips delete[].
-    if isinstance(value, bool):
+    if isinstance(value, bool) or isinstance(value, float) or (
+            isinstance(value, int) and type(value) is not int):
         raise ValueError("array is not a pointer value: %r" % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
@@ -76,6 +77,11 @@ def destroy(obj, events, member_destroy):
     # bool array refuses with the object untouched, not after
     # the member is destroyed and the vptr replaced.
     null_array = _is_null_array(obj.array)
+    if type(events) is not list:
+        raise ValueError("events is not an exact list: %r" % (events,))
+    if not callable(member_destroy):
+        raise ValueError("member_destroy is not callable: %r"
+                         % (member_destroy,))
     obj.vptr = VPTR
     events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
     member_destroy(obj.member, events)

@@ -1,0 +1,568 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-i3916-risk-liquidation-find-map-wave6",
+  "component": "risk",
+  "issue": 3916,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "build": {
+    "toolchain": "rustc 1.95.0",
+    "flags": [
+      "-C",
+      "opt-level=3",
+      "-C",
+      "lto=thin",
+      "-C",
+      "codegen-units=16",
+      "-C",
+      "overflow-checks=false"
+    ],
+    "forbid_unsafe_code": true
+  },
+  "summary": {
+    "windows": 2,
+    "total_bytes": 1493,
+    "raw_equal_windows_after": 0,
+    "raw_equal_bytes_after": 1414,
+    "non_relocation_diffs_total": 0,
+    "total_relocations": 26,
+    "relocations_placed": 6,
+    "relocations_remaining": 20,
+    "shift8_controls_failed": 6,
+    "bitflip_controls_failed": 2,
+    "va_shift1_controls_failed": 2,
+    "reversibility_verified": 2
+  },
+  "records": [
+    {
+      "id": "node115-i3916-w6-risk-543e990",
+      "label": "<SmallMapIter<u64, Pos64> as Iterator>::find_map liquidation order pricing (saturating, risk #3916, 0x543e990)",
+      "component": "risk",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 88336784,
+      "end": 88337528,
+      "size": 744,
+      "target_body_sha256": "fc49833420700041c145d67f1947daaad7e4ca46d7ed9df6330735a37d8d8eb0",
+      "unlinked_offset": 0,
+      "unlinked_body_sha256": "49d51cb9d65fa51203d18639ac98f0f275fdc903ac68e774cf6705c64ffaeac3",
+      "placed_offset": 0,
+      "placed_body_sha256": "95615545da8382b82cfd36469b8c50a0778a57d4c0b85a781aec4b841c9fe162",
+      "source_offset": 0,
+      "source_body_sha256": "95615545da8382b82cfd36469b8c50a0778a57d4c0b85a781aec4b841c9fe162",
+      "relocations": [
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 734,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "unlinked_relocations": [
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN36node115_risk_liquidation_find_map_w625SmallMapIter$LT$K$C$V$GT$9next_slow17ha282f77ec9d50f2fE"
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_0"
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_1"
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_2"
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_3"
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "round"
+        },
+        {
+          "offset": 509,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_4"
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_4"
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_5"
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI5_6"
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN36node115_risk_liquidation_find_map_w64Meta9tick_size17h58022bd3d3d043b9E"
+        },
+        {
+          "offset": 734,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.5db1d2d1220551899fe3e452da073a2b.2"
+        },
+        {
+          "offset": 740,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 85196768,
+          "oracle": "registry_non_risk_window:node115-w20-sysroot-mono-513ffe0"
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105781392,
+          "oracle": "rela_dyn_got_to_non_risk_window:node115-std-63efe40"
+        },
+        {
+          "offset": 740,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772576,
+          "oracle": "rela_dyn_got_to_non_risk_window:node115-std-1680cbf"
+        }
+      ],
+      "remaining_relocations": [
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 734,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 705,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3916-w6-risk-294e1d0",
+      "label": "<SmallMapIter<u64, Pos64> as Iterator>::find_map liquidation order pricing (checked, risk #3916, 0x294e1d0)",
+      "component": "risk",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 43311568,
+      "end": 43312317,
+      "size": 749,
+      "target_body_sha256": "1a8043ecfcd0a5feaf690f7fa9fa29d181f662fcb61cc0e141ea97bc5dacaaac",
+      "unlinked_offset": 744,
+      "unlinked_body_sha256": "5c0ac3ec4b77a2c43c46ea1c68df9969dd38223e5df75082cc29423e4c9f9dd5",
+      "placed_offset": 744,
+      "placed_body_sha256": "69295bcc146e692ad9c430aeacdb417f763566bb12cb5d79758c3e86e043b710",
+      "source_offset": 744,
+      "source_body_sha256": "69295bcc146e692ad9c430aeacdb417f763566bb12cb5d79758c3e86e043b710",
+      "relocations": [
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 739,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "unlinked_relocations": [
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN36node115_risk_liquidation_find_map_w625SmallMapIter$LT$K$C$V$GT$9next_slow17ha282f77ec9d50f2fE"
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI6_0"
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI6_1"
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI6_2"
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI6_3"
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "round"
+        },
+        {
+          "offset": 509,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI6_4"
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI6_4"
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI6_5"
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI6_6"
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN36node115_risk_liquidation_find_map_w64Meta9tick_size17h58022bd3d3d043b9E"
+        },
+        {
+          "offset": 739,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.5db1d2d1220551899fe3e452da073a2b.1"
+        },
+        {
+          "offset": 745,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 37281200,
+          "oracle": "registry_non_risk_window:node115-w20-sysroot-mono-238ddb0"
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105781392,
+          "oracle": "rela_dyn_got_to_non_risk_window:node115-std-63efe40"
+        },
+        {
+          "offset": 745,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772576,
+          "oracle": "rela_dyn_got_to_non_risk_window:node115-std-1680cbf"
+        }
+      ],
+      "remaining_relocations": [
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 739,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 709,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

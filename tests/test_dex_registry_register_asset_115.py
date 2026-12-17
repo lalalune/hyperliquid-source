@@ -1,0 +1,71 @@
+"""Offline verification and negative controls for RE-007-node115-dex-registry-register-asset (issue #3920)."""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research" / "work-items" / "RE-007-node115-dex-registry-register-asset"
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
+
+def _load_rebuild():
+    spec = importlib.util.spec_from_file_location("dexreg_register_asset_rebuild", PACKET / "rebuild.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class DexRegistryRegisterAsset115Tests(unittest.TestCase):
+    def setUp(self):
+        self.mod = _load_rebuild()
+        self.doc = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
+        self.bodies = (PACKET / "bodies.bin").read_bytes()
+
+    def test_manifest_sha256_and_zero_registry_deps(self):
+        lines = [
+            line.strip()
+            for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        self.assertGreaterEqual(len(lines), 10)
+        for line in lines:
+            want, rel = line.split("  ", 1)
+            target = PACKET / rel
+            self.assertTrue(target.is_file(), f"Missing manifest file: {rel}")
+            self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(), want, rel)
+        lock_txt = (PACKET / "probe" / "Cargo.lock").read_text(encoding="utf-8")
+        self.assertNotIn("registry+", lock_txt)
+
+    def test_committed_artifacts_and_negative_controls(self):
+        bin_data = (ROOT / "artifacts" / "node" / "115" / "hl-node").read_bytes()
+        fdes = self.mod.load_fde_map()
+        sm = self.mod.verify_records(self.doc, self.bodies, bin_data, fdes, live_units=None)
+        self.assertEqual(sm["window_count"], 5)
+        self.assertEqual(sm["first_party_windows"], 4)
+        self.assertEqual(sm["first_party_bytes"], 2116)
+        self.assertEqual(sm["dependency_windows"], 1)
+        self.assertEqual(sm["dependency_bytes"], 204)
+        self.assertEqual(sm["total_bytes"], 2320)
+        self.assertEqual(sm["raw_equal_bytes"], 2123)
+        self.assertEqual(sm["relocation_bytes"], 204)
+        rejected = self.mod.run_negative_controls(self.doc, self.bodies, bin_data, fdes)
+        self.assertEqual(rejected, 6)
+
+    def test_registered_windows_match_records(self):
+        reg = byte_progress.load_registry(ROOT)
+        by_id = {w["id"]: w for w in reg["windows"]}
+        for rec in self.doc["records"]:
+            win = by_id[rec["id"]]
+            self.assertEqual((win["start"], win["end"]), (rec["start"], rec["end"]))
+            self.assertEqual(win["target_body_sha256"], rec["target_body_sha256"])
+            self.assertEqual(win["source"]["body_sha256"], rec["source_body_sha256"])
+
+
+if __name__ == "__main__":
+    unittest.main()

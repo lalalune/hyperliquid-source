@@ -1,0 +1,19 @@
+$ bash research/work-items/RE-002-node115-deps-wave-alloy-serde/build.sh ../as1
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 39.36s
+    Finished `release` profile [optimized] target(s) in 43.35s
+    Finished `release` profile [optimized] target(s) in 24.54s
+    Finished `release` profile [optimized] target(s) in 17.28s
+$ bash research/work-items/RE-002-node115-deps-wave-alloy-serde/build.sh ../as2
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 47.25s
+    Finished `release` profile [optimized] target(s) in 46.88s
+    Finished `release` profile [optimized] target(s) in 23.33s
+    Finished `release` profile [optimized] target(s) in 13.68s
+$ python3 research/work-items/RE-002-node115-deps-wave-alloy-serde/census.py --write ../as1 ../as2
+2 identical builds; excluded {'probe or sysroot symbol': 71}
+verified {"fdes": 647, "bytes": 326552, "raw_equal_bytes": 302793, "shapes": 276}
+$ python3 research/work-items/RE-002-node115-deps-wave-alloy-serde/census.py
+verified {"fdes": 647, "bytes": 326552, "raw_equal_bytes": 302793, "shapes": 276}

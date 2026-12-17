@@ -1,0 +1,166 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "drop_store_map_iter",
+      "start": 46720336,
+      "end": 46720563,
+      "source_offset": 0,
+      "source_body_sha256": "88cb5679f700e6580c887e6e91af7fb2eb647e38113f927d50186f34603fa860",
+      "target_body_sha256": "a02d07ec19535ebdc7437822f7f6af50dac7b0e45b8de16fc0d9c5fee0a9ef88",
+      "target_hex": "4157415641545350833f0275304c8b6708488b77204885f67433488b471831c94c39e0490f43cc4829c84c89e14829c14989f64929ce761e4c89e6eb1f4883c4085b415c415e415fe9934e7fff4531f631f631c0eb064801c64531f6488b5f10488d0c80488d3ccb4829c6e810d981ff4889df4c89f6e805d981ff4d85e4741e49c1e4034b8d34a44889df31d24883c4085b415c415e415fff25b20e85034883c4085b415c415e415fc34989c7eb0e4989c74889df4c89f6e8c3d881ff4d85e4741349c1e4034b8d34a44889df31d2ff157b0e85034c89ffe823247603ff158d0e8503",
+      "relocations": [
+        {
+          "offset": 73,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 108,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 119,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 154,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 185,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 209,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 217,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 223,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 73,
+          "role": "btree_into_iter_drop",
+          "address": "0x2483430",
+          "callee_window": "node115-rsc-2483430"
+        },
+        {
+          "offset": 108,
+          "role": "slice_drop",
+          "address": "0x24abed0"
+        },
+        {
+          "offset": 119,
+          "role": "slice_drop",
+          "address": "0x24abed0"
+        },
+        {
+          "offset": 154,
+          "role": "_rjem_sdallocx",
+          "address": "0x64df4a0",
+          "slot_value": "0x635de30",
+          "callee_window": "node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 185,
+          "role": "slice_drop",
+          "address": "0x24abed0"
+        },
+        {
+          "offset": 209,
+          "role": "_rjem_sdallocx",
+          "address": "0x64df4a0",
+          "slot_value": "0x635de30",
+          "callee_window": "node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 217,
+          "role": "_Unwind_Resume",
+          "address": "0x63f0a50"
+        },
+        {
+          "offset": 223,
+          "role": "panic_in_cleanup",
+          "address": "0x64df4c0",
+          "slot_value": "0x1680cab",
+          "callee_window": "node115-std-1680cab"
+        }
+      ],
+      "comparison": {
+        "bytes": 227,
+        "raw_equal_bytes": 195,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 195,
+        "equal_non_relocation_bytes": 195,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          73,
+          74,
+          75,
+          76,
+          108,
+          109,
+          110,
+          111,
+          119,
+          120,
+          121,
+          122,
+          154,
+          155,
+          156,
+          157,
+          185,
+          186,
+          187,
+          188,
+          209,
+          210,
+          211,
+          212,
+          217,
+          218,
+          219,
+          220,
+          223,
+          224,
+          225,
+          226
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 195,
+        "linked operand": 32,
+        "source symbol": 8
+      },
+      "direct_callers": [
+        "0x2bead5d"
+      ]
+    }
+  ]
+}

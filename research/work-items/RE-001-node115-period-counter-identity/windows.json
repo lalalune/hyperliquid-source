@@ -1,0 +1,17 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo rustc --release --offline --lib in src/node115-base, CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1, chrono path dependency src/node115-base/vendor/chrono-0.4.38",
+ "records": [
+  {
+   "label": "bucket_guard::period_counter::PeriodCounter::record",
+   "symbol": "_ZN12node115_base12bucket_guard14period_counter13PeriodCounter6record",
+   "start": 69254592,
+   "end": 69255083,
+   "source_offset": 0,
+   "source_body_sha256": "b6ff1ccc09ddb941a1b3bd88600c4aca7f4c0a87ebe72168fd98e904aa148990",
+   "target_body_sha256": "b6ff1ccc09ddb941a1b3bd88600c4aca7f4c0a87ebe72168fd98e904aa148990",
+   "relocations": []
+  }
+ ]
+}

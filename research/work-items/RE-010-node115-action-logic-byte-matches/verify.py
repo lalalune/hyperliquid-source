@@ -573,6 +573,40 @@ def _collect_json_intervals(obj: object, out: list[tuple[int, int]]) -> None:
             _collect_json_intervals(v, out)
 
 
+def _nonce_claims(packet: dict, windows: list[dict], registry: list[dict]) -> dict:
+    """Check the defining-crate citation separately from the two downstream claims."""
+    ref = packet["sibling"]
+    src, = (w for w in windows if w["id"] == "node115-action-logic-nonce-set-de-rmp-1")
+    start, end = int(src["start_va"], 16), int(src["end_va"], 16)
+    owners = [w for w in registry if w["start"] < end and start < w["end"]]
+    fields = ("offset", "width", "kind", "addend")
+
+    def relocations(row):
+        return [tuple(rel[k] for k in fields) for rel in row["relocations"]]
+
+    if not (
+        packet["target_sha256"] == EXPECTED_BINARY_SHA256
+        and packet["component"] == src["component"] == "l1-shared"
+        and ref["id"] == "cross-check only; registered as node115 window 0x4227d30 elsewhere"
+        and (ref["start"], ref["end"], ref["size"]) == (start, end, end - start)
+        and ref["location"] == src["anchor"]
+        and ref["source_body_sha256"] == src["compiled_sha256"]
+        and ref["target_body_sha256"] == src["target_sha256"]
+        and relocations(ref) == relocations(src)
+        and len(owners) == 1
+        and owners[0]["id"] == "node115-fp-w8-l1-shared-4227d30"
+        and owners[0]["target"] == "node115"
+        and (owners[0]["start"], owners[0]["end"]) == (start, end)
+        and owners[0].get("prior_candidate", owners[0])["source"]["body_sha256"] == src["compiled_sha256"]
+        and owners[0]["target_body_sha256"] == src["target_sha256"]
+        and owners[0]["component"] == src["component"]
+    ):
+        raise AssertionError("unverified nonce decoder cross-check")
+    # Only the verified reference itself is a citation. Still inspect every
+    # field nested under it and all other intervals, even identical claims.
+    return {**packet, "sibling": list(ref.values())}
+
+
 def check_disjointness(windows: list[dict]) -> None:
     # 1. Internal strict disjointness
     intervals = sorted((int(w["start_va"], 16), int(w["end_va"], 16), w["id"]) for w in windows)
@@ -580,8 +614,8 @@ def check_disjointness(windows: list[dict]) -> None:
         if s2 < e1:
             raise AssertionError(f"internal overlap: {id1} 0x{s1:x}..0x{e1:x} vs {id2} 0x{s2:x}..0x{e2:x}")
 
-    # 2. Wave-7 consolidation-safe check against research/byte-windows.json
-    bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
+    # 2. Consolidated ranges also live in component shards.
+    bw = bp.load_registry(REPO_ROOT, BYTE_WINDOWS_PATH)
     for ew in bw.get("windows", []):
         bs = _to_int(ew.get("start"))
         be = _to_int(ew.get("end"))
@@ -608,7 +642,10 @@ def check_disjointness(windows: list[dict]) -> None:
         if pkt == own_name or not any(tag in pkt for tag in SIBLING_PACKET_TAGS):
             continue
         sib_intervals: list[tuple[int, int]] = []
-        _collect_json_intervals(json.loads(jpath.read_text(encoding="utf-8")), sib_intervals)
+        packet = json.loads(jpath.read_text(encoding="utf-8"))
+        if pkt == "RE-010-node115-l1-shared-nonce-set-byte-matches" and jpath.name == "records.json":
+            packet = _nonce_claims(packet, windows, bw["windows"])
+        _collect_json_intervals(packet, sib_intervals)
         for bs, be in sib_intervals:
             for s, e, wid in intervals:
                 if s < be and bs < e:

@@ -1,0 +1,22 @@
+work item: RE-015-node115-info-api-embedded-future-drops
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-015-node115-info-api-embedded-future-drops/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest
+rejected: flipped body
+rejected: dropped relocation
+rejected: moved relocation
+rejected: shortened extent
+rejected: changed source
+rejected: missing record
+rejected: body destructor renamed
+8 negative controls rejected
+0x29ea1e0..0x29ea321 batch5: _ZN4core3ptr72drop_in_place$LT$mylib..Outer..combined..$u7b$$u7b$closure$u7d$$u7d$$GT$
+0x29f1dc0..0x29f1e6a wave2: _ZN4core3ptr94drop_in_place$LT$mylib..AbciStateInfoHandler..wa_str24_r128e2..$u7b$$u7b$closure$u7d$$u7d$$GT$
+PASS: 2 FDEs, 491 B compared, 447 raw-equal, 48 relocation bytes, 0 other differences
+
+$ overlaps.py   (after registering 0x29ea1e0 and 0x29f1dc0; empty output = no overlaps)
+$ python3 -B -m unittest tests.test_info_api_embedded_future_drops_115
+Ran 2 tests in 7.507s
+
+OK

@@ -1,0 +1,54 @@
++ python3 -B research/work-items/RE-010-i3912-recovery-collector-match/verify.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+542 synthetic collector/cleanup cases, 6 landing pads, 151 instruction addresses, 3 mutations rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3713300..0x3713523 raw 507/547, 507/507 outside ten RELA fields
+547/547 after binding, 40/40 exception table bytes, 537 Rust cases per clean build
+Rejected 547 target mutations, ten binding changes, truncation and previous 529-byte body
+records.json e381fc91bf4323a06a8f0b7ed26839e59e6a2355a554095f4f0299ac182cc72d
+rebuilt.hex 13fb32722fba8526ef00f7814894c6eb63a74f3c96418f2e090d726db95dcd40
++ python3 -B research/work-items/RE-010-i3912-recovery-collector-match/typed-expiry/compare.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+542 synthetic collector/cleanup cases, 6 landing pads, 151 instruction addresses, 3 mutations rejected
+standard two equal builds, 537 Rust cases each, 40/40 LSDA bytes, 496 of 547 raw, 496 of 507 outside relocations
+fold two equal builds, 537 Rust cases each, 40/40 LSDA bytes, 507 of 547 raw, 507 of 507 outside relocations
+542 synthetic collector/cleanup cases, 6 landing pads, 151 instruction addresses, 3 mutations rejected
+build 0 14ca67f5c166eb20a712c55ad2731ff099ede779470f991ebe1e58dc5e61669f 537 Rust checks
+build 1 14ca67f5c166eb20a712c55ad2731ff099ede779470f991ebe1e58dc5e61669f 537 Rust checks
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 collector.rs 52578a40c2d724c4efad28d8c7606fb88d394756a409193598d8367791db4d1d
+capstone 5.0.7
+0x36d1860 128 3658678b633b2e950fda8cc38637095a39df3c25b01db802e92210d2d6f8d764 bound object
+pad 0x36d18a4 0x36d18a4
+pad 0x36d18da 0x36d18da
+panic Location object 00000000000000000c000000000000004e00000009000000
+0x3713300 529 7c627a54e47ea28c485d179de8c21bf889e21efce22cbc6ace385e15f97d224b bound object
+pad 0x37134c2 0x37134d6
+pad 0x37134da 0x37134ed
+pad 0x37134d4 0x37134e7
+pad 0x371350b 0x371351d
+original expectation ([0, 418, 0], 2, 'abort', [0])
+observed ('abort', 2, [0, 2], [57750742, 57481380, 57750759], '6eaf0c9f3c9cf0ac65e48e3789907c9d4092840177fb4b04884179128a59ab8d')
+case ([0, 418], 3, [0, 417, 0], [3]) ('abort', 2, [3], [57750765, 57750813], '6eaf0c9f3c9cf0ac65e48e3789907c9d4092840177fb4b04884179128a59ab8d')
+case ([0, 418, 1], 6, [2, 3, 4, -1], [0, 2]) ('abort', 4, [0, 2], [57750742, 57481380, 57481434], 'b14e068e418e01a6516d0ba3588e280123f59ac5a45e0906d0fe6a2a1efc6db5')
+cases 801 7cad50b24b1ff54901959989f3783c2492e00edc9518189610e0ab291202de5d
+abort 172
+capacity 473
+ok 122
+recover 34
+0x36d1860 rust 41 unvisited ['0x36d1878', '0x36d18bd']
+0x36d1860 node 41 unvisited ['0x36d1878', '0x36d18bd']
+0x3713300 rust 111 unvisited ['0x37134c0']
+0x3713300 node 113 unvisited ['0x37134d4']
+rejected 0x3713300 0xb0 output or guard
+rejected 0x3713300 0x11c call count or exit ok 1 capacity 1 [] [418] [] []
+rejected 0x36d1860 0x6c released success
+Typed collector and #115, 801 cases with identical landing addresses 7cad50b24b1ff54901959989f3783c2492e00edc9518189610e0ab291202de5d
+Fold rejected 507 code, 10 binding and 40 exception table mutations
+standard.json 84beb81d2cdaa14cc30a22259fda82d89d1e86887db2b9e53990630c2b5485e2
+records.json e88c60c3f0e93d5bea36a2eca4ed018ccaa83fa85fd3d12162a396ad6e407327

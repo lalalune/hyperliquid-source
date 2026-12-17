@@ -1,0 +1,15 @@
+
+======================================================================
+ERROR: test_verify_packet_end_to_end (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_collections_monomorph_census_115.py", line 42, in test_verify_packet_end_to_end
+    self.mod.verify(rebuild=False)
+  File "research/work-items/RE-002-node115-collections-monomorph-census/census.py", line 583, in verify
+    raise SystemExit(f'Window {wid} ({s:#x}..{e:#x}) overlaps occupied windows')
+SystemExit: Window node115-coll-w12-5ca92d0 (0x5ca92d0..0x5ca933c) overlaps occupied windows
+
+----------------------------------------------------------------------
+Ran 10 tests in 25.355s
+
+FAILED (errors=1)

@@ -1,0 +1,208 @@
+{
+  "work_item": "RE-006-i3915-books-order-eval-and-pair-wave2",
+  "component": "orderbook",
+  "issue": 3915,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "summary": {
+    "windows": 3,
+    "total_bytes": 1093,
+    "raw_equal_bytes": 1025,
+    "relocation_bytes": 80,
+    "non_relocation_bytes": 1013,
+    "non_relocation_diffs": 0
+  },
+  "windows": [
+    {
+      "id": "node115-i3915-w2-orderbook-46deb90",
+      "label": "Books::pair_last_trade_px_lookup (l1/src/books.rs:14:16)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 74312592,
+      "end": 74312877,
+      "size": 285,
+      "target_body_sha256": "83183fa11d642b75ca3b071e69a19cadfa2bb1308514c72f74cfc3669ce8685d",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-books-order-eval-and-pair-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 285,
+        "body_sha256": "ef3bc63ca5bb4af70feb361c2c0556f35bc1739528449d6107dd541a1f234f48"
+      },
+      "relocations": [
+        {
+          "offset": 98,
+          "length": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "length": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "length": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "length": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "length": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "length": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 261,
+      "non_relocation_bytes": 261,
+      "equal_non_relocation_bytes": 261,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3915-w2-orderbook-556c5e0",
+      "label": "Books::eval_perp_order_by_oid (l1/src/books.rs:14:16, +0x3ae0)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 89572832,
+      "end": 89573236,
+      "size": 404,
+      "target_body_sha256": "3f100e97d88d9ad3de0be6237fd3dc4e46517cf6de55f92fe729256f5ecb1c98",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-books-order-eval-and-pair-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 285,
+        "length": 404,
+        "body_sha256": "eb958b630cf24881da63e8c90f4a444d542effc644458676690a56786d085b35"
+      },
+      "relocations": [
+        {
+          "offset": 64,
+          "length": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "length": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "length": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "length": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "length": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "length": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "length": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 382,
+      "non_relocation_bytes": 376,
+      "equal_non_relocation_bytes": 376,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3915-w2-orderbook-556c780",
+      "label": "Books::eval_spot_order_by_oid (l1/src/books.rs:14:16, +0x4650)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 89573248,
+      "end": 89573652,
+      "size": 404,
+      "target_body_sha256": "623e9bfe88f6506ff9d0f5c48acea06b82de25bcc96e53ab80e6ac7ea3eb45f3",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-books-order-eval-and-pair-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 689,
+        "length": 404,
+        "body_sha256": "4f3caa38f40c62ce2bf535dbc2ac013844723e6cd1df3eb26c5e54de672469dd"
+      },
+      "relocations": [
+        {
+          "offset": 64,
+          "length": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "length": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "length": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "length": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "length": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "length": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "length": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 382,
+      "non_relocation_bytes": 376,
+      "equal_non_relocation_bytes": 376,
+      "relocation_qualified": true
+    }
+  ]
+}

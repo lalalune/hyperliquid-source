@@ -254,6 +254,36 @@ def test_bool_and_float_field_and_counter_refuse():
         pass
     assert log == [("acquire", 9), ("release",)]
 
+def test_subclass_counter_and_bad_prepare_refuse_before_zeroing():
+    # An int-subclass counter passed the isinstance pre-check but
+    # the loop's exact-int store refused it after the first
+    # element was zeroed and prepare had run. Both it and a
+    # non-callable prepare must refuse before any element lands
+    # and before the guard is acquired.
+    class Spelling(int):
+        pass
+
+    for holder, prepare in (
+            ({"counter": Spelling(0), "ready": 0}, lambda e: None),
+            (make_holder(), None)):
+        element = make_element("a")
+        log = []
+        calls = []
+        cb = prepare if prepare is None else (
+            lambda e: calls.append(e["name"]))
+        try:
+            element_prepare(
+                holder,
+                {"field_0x00": 1, "first": [element], "second": []},
+                cb, guard_log=log)
+            raise AssertionError("bad counter/prepare did not raise")
+        except ValueError:
+            pass
+        assert "zeroed_0xa88" not in element
+        assert calls == [] and log == []
+        assert holder["ready"] == 0
+
+
 def _main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]

@@ -1,0 +1,27 @@
+[package]
+name = "arb_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "arbmain"
+path = "main.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+ext = { path = "../probe/ext" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+strum = "0.26"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 4
+lto = "thin"

@@ -1,0 +1,134 @@
+{
+ "work_item": "RE-007-node115-risk-spot-hold-reserve",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-spot-hold-reserve",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "--emit=obj",
+   "-C",
+   "relocation-model=pie"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "codegen_units": 1
+  },
+  "locked": {
+   "indexmap": "2.7.1",
+   "hashbrown": "0.15.2",
+   "equivalent": "1.0.3"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 293,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 270,
+  "relocation_bytes": 28,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-spot-try-add-hold-3bf4b00",
+   "function": "spot_try_add_hold",
+   "component": "risk",
+   "role": "SpotClearinghouse hold reservation (raise hold_wei while hold+wei fits total_wei)",
+   "attribution": "Operates on the SpotClearinghouse user-state IndexMap at self+0x370, the map read through 0x4716cc0 by the registered risk windows 0x3bf4950/0x3bf4fa0/0x3bf4c30, and on the same per-token (total, hold) balance pair; lies in the l1/src/spot_clearinghouse code range 0x3bf2be0..0x3c027e0. Reached only through GOT slot 0x64e5af8 (41 indirect call sites, including the registered risk window 0x3bfa340).",
+   "start": 62868224,
+   "end": 62868517,
+   "start_hex": "0x3bf4b00",
+   "end_hex": "0x3bf4c25",
+   "target_fde_bytes": 293,
+   "built_bytes": 293,
+   "source_offset": 0,
+   "source_body_sha256": "29c211e08161b8faf68312c74e759a5655cc64064fc63b5a0a4edfc76e4e192d",
+   "target_body_sha256": "e088c2ec0534a89103f8fad07b0cd7bccc062d1b8bd20032a00fa2a5e7a1f8cd",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 73,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hc8a3187f3c4cffd2E",
+     "resolved": "0x4717440"
+    },
+    {
+     "offset": 146,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hfe07fb43913dfd72E",
+     "resolved": "0x3ee69c0"
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon13balance_entry17h66a3e5bf32f44276E",
+     "resolved": "0x3ccabb0"
+    },
+    {
+     "offset": 194,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon10or_default17h455ef931eebee087E",
+     "resolved": "0x3f16820"
+    },
+    {
+     "offset": 244,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon7discard17he8de76f8b4b3de62E",
+     "resolved": "0x3d08df0"
+    },
+    {
+     "offset": 280,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.c9748d5744494e13730d798e19d2d2b6.7",
+     "resolved": "0x6476660"
+    },
+    {
+     "offset": 289,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 293,
+   "raw_equal_bytes": 270,
+   "relocation_bytes": 28,
+   "non_relocation_bytes": 265,
+   "equal_non_relocation_bytes": 265,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+RE-007 #3916 node115 IndexMap lookups, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-indexmap-lookups/verify.py --write
+RE-007-node115-risk-indexmap-lookups: 2/2 complete FDEs relocation-qualified (0 raw-equal), 301 target bytes, 281 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 6 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-indexmap-lookups/verify.py --rebuild --report
+node115-risk-indexmap-require-row-3c06c10 0x3c06c10..0x3c06c95 status=relocation-qualified built=133 target=133
+  reloc +0x004c kind=4  addend=-4  built=00000000 target=6006b100 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h1c0696c454512351E
+  reloc +0x005a kind=4  addend=-4  built=00000000 target=12b62c00 -> 0x3ed2280 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h68f44e4de5792a7bE
+  bytes=133 raw_equal=127 relocation_field=8 non_relocation_differences=[]
+node115-risk-indexmap-value-of-3c048f0 0x3c048f0..0x3c04998 status=relocation-qualified built=168 target=168
+  reloc +0x0052 kind=4  addend=-4  built=00000000 target=7a29b100 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h1c0696c454512351E
+  reloc +0x0062 kind=4  addend=-4  built=00000000 target=2ad82c00 -> 0x3ed2180 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h378df3a2c59d25b4E
+  reloc +0x0098 kind=2  addend=-4  built=00000000 target=a4f18802 -> 0x6493b30 .data.rel.ro..Lanon.7662aa0b6253f81651c9a32540811ec4.2
+  reloc +0x00a4 kind=9  addend=-4  built=00000000 target=88ac8d02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=168 raw_equal=154 relocation_field=16 non_relocation_differences=[]
+RE-007-node115-risk-indexmap-lookups: 2/2 complete FDEs relocation-qualified (0 raw-equal), 301 target bytes, 281 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 6 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-indexmap-lookups/scan.sh
+variants.py 1 insert 1 == committed src/main.rs
+variant N KIND M = 0 get_mut 0
+  000000000000029d _ZN11risk_lookup11require_row17hbaec221f6de24c03E
+  000000000000028f _ZN11risk_lookup8value_of17h4c4091539ad80d8dE
+  00000000000001e5 _ZN4core4hash5impls50_$LT$impl$u20$core..hash..Hash$u20$for$u20$u64$GT$4
+variant N KIND M = 1 get_mut 0
+  000000000000002c _ZN11risk_lookup11require_row17hbaec221f6de24c03E
+  0000000000000047 _ZN11risk_lookup8value_of17h4c4091539ad80d8dE
+  00000000000001e5 _ZN4core4hash5impls50_$LT$impl$u20$core..hash..Hash$u20$for$u20$u64$GT$4
+  000000000000028c _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17h02be3355db68
+  0000000000000268 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17hbcae556ed4ad
+variant N KIND M = 3 get_mut 0
+  000000000000002c _ZN11risk_lookup11require_row17hbaec221f6de24c03E
+  0000000000000047 _ZN11risk_lookup8value_of17h4c4091539ad80d8dE
+  00000000000001e5 _ZN4core4hash5impls50_$LT$impl$u20$core..hash..Hash$u20$for$u20$u64$GT$4
+  000000000000028c _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17h02be3355db68
+  0000000000000268 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17hbcae556ed4ad
+variant N KIND M = 1 insert 0
+  000000000000016d _ZN11risk_lookup11require_row17hbaec221f6de24c03E
+  0000000000000159 _ZN11risk_lookup8value_of17h4c4091539ad80d8dE
+  00000000000001e5 _ZN4core4hash5impls50_$LT$impl$u20$core..hash..Hash$u20$for$u20$u64$GT$4
+  0000000000000163 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h1c0696c454512351E
+variant N KIND M = 1 insert 1
+  0000000000000085 _ZN11risk_lookup11require_row17hbaec221f6de24c03E
+  00000000000000a8 _ZN11risk_lookup8value_of17h4c4091539ad80d8dE
+  00000000000001e5 _ZN4core4hash5impls50_$LT$impl$u20$core..hash..Hash$u20$for$u20$u64$GT$4
+  0000000000000163 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h1c0696c454512351E
+  00000000000000f4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h378df3a
+  00000000000000f4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h68f44e4
+variant N KIND M = 1 insert 2
+  0000000000000085 _ZN11risk_lookup11require_row17hbaec221f6de24c03E
+  00000000000000a8 _ZN11risk_lookup8value_of17h4c4091539ad80d8dE
+  00000000000001e5 _ZN4core4hash5impls50_$LT$impl$u20$core..hash..Hash$u20$for$u20$u64$GT$4
+  0000000000000163 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h1c0696c454512351E
+  00000000000000f4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h378df3a
+  00000000000000f4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h68f44e4
+target FDE sizes: 0x3c06c10 0x85, 0x3c048f0 0xa8; target calls IndexMap::hash and IndexMapCore::get_index_of out of line
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-indexmap-lookups/cfi.sh
+built FDE rows (pc ranges are section-relative)
+000000b0 0000000000000024 000000b4 FDE cie=00000000 pc=0000000000000000..0000000000000085
+   LOC           CFA      rbx   r14   ra    
+0000000000000000 rsp+8    u     u     c-8   
+0000000000000002 rsp+16   u     u     c-8   
+0000000000000003 rsp+24   u     u     c-8   
+0000000000000004 rsp+32   c-24  c-16  c-8   
+0000000000000081 rsp+24   c-24  c-16  c-8   
+0000000000000082 rsp+16   c-24  c-16  c-8   
+0000000000000084 rsp+8    c-24  c-16  c-8   
+
+000000ec 0000000000000030 000000f0 FDE cie=00000000 pc=0000000000000000..00000000000000a8
+   LOC           CFA      rbx   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     c-8   
+0000000000000002 rsp+16   u     u     u     c-8   
+0000000000000004 rsp+24   u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     c-8   
+0000000000000009 rsp+48   c-32  c-24  c-16  c-8   
+000000000000008c rsp+32   c-32  c-24  c-16  c-8   
+000000000000008d rsp+24   c-32  c-24  c-16  c-8   
+000000000000008f rsp+16   c-32  c-24  c-16  c-8   
+0000000000000091 rsp+8    c-32  c-24  c-16  c-8   
+0000000000000092 rsp+48   c-32  c-24  c-16  c-8   
+
+target FDE rows
+001a92d8 0000000000000030 001a92dc FDE cie=00000000 pc=0000000003c048f0..0000000003c04998
+   LOC           CFA      rbx   r14   r15   ra    
+0000000003c048f0 rsp+8    u     u     u     c-8   
+0000000003c048f2 rsp+16   u     u     u     c-8   
+0000000003c048f4 rsp+24   u     u     u     c-8   
+0000000003c048f5 rsp+32   u     u     u     c-8   
+0000000003c048f9 rsp+48   c-32  c-24  c-16  c-8   
+0000000003c0497c rsp+32   c-32  c-24  c-16  c-8   
+0000000003c0497d rsp+24   c-32  c-24  c-16  c-8   
+0000000003c0497f rsp+16   c-32  c-24  c-16  c-8   
+0000000003c04981 rsp+8    c-32  c-24  c-16  c-8   
+0000000003c04982 rsp+48   c-32  c-24  c-16  c-8   
+
+001a96bc 0000000000000024 001a96c0 FDE cie=00000000 pc=0000000003c06c10..0000000003c06c95
+   LOC           CFA      rbx   r14   ra    
+0000000003c06c10 rsp+8    u     u     c-8   
+0000000003c06c12 rsp+16   u     u     c-8   
+0000000003c06c13 rsp+24   u     u     c-8   
+0000000003c06c14 rsp+32   c-24  c-16  c-8   
+0000000003c06c91 rsp+24   c-24  c-16  c-8   
+0000000003c06c92 rsp+16   c-24  c-16  c-8   
+0000000003c06c94 rsp+8    c-24  c-16  c-8   
+
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-indexmap-lookups/callers.py 0x3c06c10 0x3c048f0
+0x3c06c10 call/jmp rel32 sites 1 [('0x46dbfcf', '0x46dbba0', 1292)]
+0x3c06c10 R_X86_64_RELATIVE pointers 0 []
+0x3c048f0 call/jmp rel32 sites 0 []
+0x3c048f0 R_X86_64_RELATIVE pointers 1 ['00000000064e9578']
+0x3c048f0 indirect call/jmp [rip] via 0x64e9578 1 [('0x38e73db', '0x38e6d40', 2479)]
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-indexmap-lookups/location.py 0x6493b30
+Location 0x6493b30: file ptr 0x449ca9 len 57 -> /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-indexmap-lookups/Cargo.toml --offline --locked --target-dir work/risk-indexmap-test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/main.rs (work/risk-indexmap-test/debug/deps/risk_lookup-59514f160b29040e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (work/risk-indexmap-test/debug/deps/target_vectors-c7ed837e72d302c1)
+
+running 3 tests
+test layouts_match_target_offsets ... ok
+test value_of_covers_empty_single_and_hashed_paths ... ok
+test require_row_covers_empty_single_and_hashed_paths ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+

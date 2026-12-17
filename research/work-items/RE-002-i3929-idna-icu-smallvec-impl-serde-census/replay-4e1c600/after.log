@@ -1,0 +1,17 @@
+test_harness_safety_licenses_and_attribution (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_harness_safety_licenses_and_attribution) ... ok
+test_impl_serde_identity_rejects_other_sources (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_impl_serde_identity_rejects_other_sources) ... ok
+test_negative_controls_rejected (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_negative_controls_rejected) ... ok
+test_nv_uint_requires_the_pinned_comparison_and_census_owner (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_nv_uint_requires_the_pinned_comparison_and_census_owner) ... ok
+test_only_the_superseded_placement_is_exempt (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_only_the_superseded_placement_is_exempt) ... ok
+test_registry_holds_every_census_window (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_registry_holds_every_census_window) ... ok
+test_staged_byte_progress_load_coverage (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_staged_byte_progress_load_coverage) ... ok
+test_verify_and_manifest (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_verify_and_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 18.988s
+
+OK
+VERIFIED: 26 FDEs, 19,164 B (17,819 raw-equal), 0 overlaps, 0 first-party leaks.
+VERIFIED: impl-serde serialize_uint x5 cite serialize.rs:170:20 and call to_hex_raw 0x2eabb50; 7 call sites pass the 66/32-byte buffers.
+VERIFIED: 26 FDEs, 19,164 B (17,819 raw-equal), 0 overlaps, 0 first-party leaks.
+VERIFIED: impl-serde serialize_uint x5 cite serialize.rs:170:20 and call to_hex_raw 0x2eabb50; 7 call sites pass the 66/32-byte buffers.

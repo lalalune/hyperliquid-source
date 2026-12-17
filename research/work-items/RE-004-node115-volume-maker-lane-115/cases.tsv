@@ -1,0 +1,36 @@
+# RE-004-node115-volume-maker-lane-115: node #115 fill-path volume lanes interpreted by verify.py
+# notional 123456789000, DEX +0x4e0 0.75, date 20000; user i is the 20-byte key of fill side i
+# writer: mode, side, marker, user, lane 0 delta, lane 1 delta (fill date row of the user's DEX window), +0x50 delta, +0x58 delta, +0x60 delta, aggregate lane 0 delta, lane 1 delta, then on the written windows 0x3674670 lane 0 and lane 1 and 0x5b015a0 (14 days to date + 1)
+# perp quote: -, side, marker, user, input +0x3c (cross flag), input +0x3d
+# spot quote: -, side, marker, user, input +0x35 (flag), input +0x34
+# today: the readers' today (fill date + 1); row: window, date, lane 0, lane 1 before the writer
+today	20001
+row	user	19998	140000	60000
+row	user	19999	140011	60013
+row	user	20000	140022	60026
+row	aggregate	19999	141000	61000
+row	aggregate	20000	141011	61013
+writer	hip3	0	0	0	0	925925	925925	9259259	925925	0	0	420033	1105964	282011
+writer	hip3	0	1	0	925925	0	925925	9259259	925925	0	0	1345958	180039	282011
+writer	hip3	0	255	0	925925	0	925925	9259259	925925	0	0	1345958	180039	282011
+writer	hip3	1	0	1	925925	0	925925	9259259	925925	925925	9259259	1345958	180039	1207936
+writer	hip3	1	1	1	0	925925	925925	9259259	925925	925925	9259259	420033	1105964	1207936
+writer	hip3	1	255	1	925925	0	925925	9259259	925925	925925	9259259	1345958	180039	1207936
+writer	plain	0	0	0	0	9259259	9259259	9259259	0	0	0	420033	9439298	282011
+writer	plain	0	1	0	9259259	0	9259259	9259259	0	0	0	9679292	180039	282011
+writer	plain	0	255	0	9259259	0	9259259	9259259	0	0	0	9679292	180039	282011
+writer	plain	1	0	1	9259259	0	9259259	9259259	0	9259259	9259259	9679292	180039	9541270
+writer	plain	1	1	1	0	9259259	9259259	9259259	0	9259259	9259259	420033	9439298	9541270
+writer	plain	1	255	1	9259259	0	9259259	9259259	0	9259259	9259259	9679292	180039	9541270
+perp quote	-	0	0	0	1	1
+perp quote	-	0	1	0	0	1
+perp quote	-	0	255	0	0	1
+perp quote	-	1	0	1	0	1
+perp quote	-	1	1	1	1	1
+perp quote	-	1	255	1	0	1
+spot quote	-	0	0	0	1	1
+spot quote	-	0	1	0	0	1
+spot quote	-	0	255	0	254	1
+spot quote	-	1	0	1	0	1
+spot quote	-	1	1	1	1	1
+spot quote	-	1	255	1	255	1

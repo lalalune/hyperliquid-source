@@ -1,0 +1,65 @@
+artifacts/node/115/hl-node: OK
+RE-001 #3906 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+glibc 2.39
+cargo 1.97.1 (c980f4866 2026-06-30)
+fa88767f15202fa66f24ec647d3b36e827c6661d
+7d5dcf8205a27e387e89138051dc15b613bc8062a347c1c1c59ca04a22688cc6  tools/compaction_dump_66e0_115.py
+75e138f52ae4a5aba665a4256ed23280752a039ecd6f20bfaa95415ffe7daf95  tests/test_compaction_dump_66e0_115.py
+ok parse_u64 plain
+ok parse_u64 spaces
+ok parse_u64 plus
+ok parse_u64 minus
+ok parse_u64 empty
+ok parse_u64 no digits
+ok parse_u64 trailing junk
+ok parse_u64 overflow
+ok stall_sum
+ALL TESTS PASSED
+c53793c93821ce3b531c590f5c0983d19bcd7448
+6d8cd0a60963d3d794f08bb2351ccf35cce4680ed9760011cf54f368131e3884  tools/compaction_dump_66e0_115.py
+d350897b742eda550f414238f3ccd981e654658ddb8737c6ccdf667238b185c1  tests/test_compaction_dump_66e0_115.py
+ok parse_u64 plain
+ok parse_u64 spaces
+ok parse_u64 plus
+ok parse_u64 minus
+ok parse_u64 empty
+ok parse_u64 no digits
+ok parse_u64 trailing junk
+ok parse_u64 overflow
+ok parse_u64 negative overflow
+ok parse_u64 negative max magnitude
+ok parse_u64 non-ascii digit
+ok parse_u64 superscript digit
+ok parse_u64 stops at non-ascii digit
+ok stall_sum
+ALL TESTS PASSED
+PR tests on base
+AssertionError: parse_u64 negative overflow: got 1, want 18446744073709551615
+LC_ALL C
+UTF-8 input | libc u64 | bytes consumed | errno | base | PR
+'0' | 0 | 1 | 0 | 0 | 0
+'42' | 42 | 2 | 0 | 42 | 42
+'18446744073709551615' | 18446744073709551615 | 20 | 0 | 18446744073709551615 | 18446744073709551615
+'18446744073709551616' | 18446744073709551615 | 20 | 34 | 18446744073709551615 | 18446744073709551615
+'-18446744073709551615' | 1 | 21 | 0 | 1 | 1
+'-18446744073709551616' | 18446744073709551615 | 21 | 34 | 1 | 18446744073709551615
+'-1' | 18446744073709551615 | 2 | 0 | 18446744073709551615 | 18446744073709551615
+'\u0663' | 0 | 0 | 0 | 1587 | 0
+'\xb2' | 0 | 0 | 0 | 130 | 0
+'12\u06634' | 12 | 2 | 0 | 17074 | 12
+' \t\n\x0b\x0c\r+42' | 42 | 9 | 0 | 42 | 42
+'\xa042' | 0 | 0 | 0 | 0 | 0
+'' | 0 | 0 | 0 | 0 | 0
+'abc' | 0 | 0 | 0 | 0 | 0
+'12x' | 12 | 2 | 0 | 12 | 12
+'2K' | 2 | 1 | 0 | 2 | 2
+'3m' | 3 | 1 | 0 | 3 | 3
+'4G' | 4 | 1 | 0 | 4 | 4
+'5t' | 5 | 1 | 0 | 5 | 5
+'2 K' | 2 | 1 | 0 | 2 | 2
+stall 0 0 base/PR [0, 0]
+stall 10 32 base/PR [42, 42]
+stall 18446744073709551615 1 base/PR [0, 0]
+stall 18446744073709551615 2 base/PR [1, 1]

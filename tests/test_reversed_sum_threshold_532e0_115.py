@@ -166,6 +166,20 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(Holder([], flag=257).flag, 1)
         self.assertEqual(sum_second_fields([el(0, (1 << 64) + 5)]), 5)
 
+    def test_check_applies_reversal_and_flag_clear_to_holder(self):
+        # The native reversal is in place and clears the flag
+        # before the sum, so a second check on the same holder
+        # sees the reversed range and does not reverse it back.
+        holder = Holder([el(1, 0x8000), el(2, 0x8000)], flag=1)
+        elems, flag_after, _ = check(holder)
+        self.assertEqual(elems, [el(2, 0x8000), el(1, 0x8000)])
+        self.assertEqual(flag_after, 0)
+        self.assertEqual(holder.range_pair, [el(2, 0x8000), el(1, 0x8000)])
+        self.assertEqual(holder.flag, 0)
+        elems, flag_after, _ = check(holder)
+        self.assertEqual(elems, [el(2, 0x8000), el(1, 0x8000)])
+        self.assertEqual(flag_after, 0)
+
     def test_consumer_branch_refuses_non_integer_result(self):
         # check() returns a Python bool, so bool stays accepted;
         # a float/str result is refused instead of crashing.

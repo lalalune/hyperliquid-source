@@ -1,0 +1,66 @@
+RE-008 consensus UnboundedReceiver + Arc drop glue 0x5a555c0 compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-receiver-arc-drop-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 0.04s
+    Finished `release` profile [optimized] target(s) in 0.04s
+    Finished `release` profile [optimized] target(s) in 0.04s
+{"bytes": 84, "equal_non_relocation_bytes": 68, "non_relocation_bytes": 68, "raw_equal_bytes": 73, "relocation_bytes": 16, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-receiver-arc-drop-bytes/rebuild.py
+{"bytes": 84, "equal_non_relocation_bytes": 68, "non_relocation_bytes": 68, "raw_equal_bytes": 73, "relocation_bytes": 16, "relocation_qualified": true}
+$ python3 -B - (print records.json controls, callers, relocation destinations)
+0x5a555c0 0x5a55614 _ZN4core3ptr41drop_in_place$LT$receiver_arc_drop..R$GT$17hdd101cd1f04cd735E
+ fde [{"start": 94721472, "end": 94721556, "lsda": 4093484, "section": ".text"}]
+ callers ['0x5a7d258', '0x5a7d2a7', '0x5a7e320']
+ control {"name": "codegen-units=4", "source_length": 131, "same_length": false, "relocation_qualified": null}
+ control {"name": "codegen-units=16", "source_length": 137, "same_length": false, "relocation_qualified": null}
+ reloc +8 source _ZN4core3ptr94drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$receiver_arc_up..M$GT$$GT$17h4238af6cfdd3a7b1E target direct 0x5a5cf00
+ reloc +38 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h8e8260ea450f4da4E target slot 0x64e6eb0 RELATIVE addend 0x5a8c0f0
+ reloc +72 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h8e8260ea450f4da4E target slot 0x64e6eb0 RELATIVE addend 0x5a8c0f0
+ reloc +80 source _Unwind_Resume target direct 0x63f0a50
+$ python3 -B research/work-items/RE-008-node115-consensus-receiver-arc-drop-bytes/rebuild.py --attribution
+caller 0x5a7d258 fde 0x5a7c7d0 0x5a7d380 []
+caller 0x5a7d2a7 fde 0x5a7c7d0 0x5a7d380 []
+caller 0x5a7e320 fde 0x5a7dce0 0x5a7e357 ['consensus/server.rs:193', 'consensus/server.rs:200']
+$ overlaps.py   (registry overlap check over research/byte-windows.json and shards; prints nothing when clean)
+$ python3 - (capstone: prologue of 0x5a5cf00 and whole drop_slow 0x5a8c0f0)
+  | import sys, capstone
+  | sys.path.insert(0, "tools")
+  | from elf_index import sections
+  | B = open("artifacts/node/115/hl-node", "rb").read()
+  | def rd(va, n):
+  |     for s in sections(B):
+  |         if s["address"] and s["address"] <= va < s["address"] + s["size"]:
+  |             return B[s["offset"] + va - s["address"]:][:n]
+  | md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+  | for a, n in ((0x5a5cf00, 0x40), (0x5a8c0f0, 0x1e)):
+  |     print(hex(a))
+  |     for i in md.disasm(rd(a, n), a):
+  |         print("  %x: %s %s" % (i.address, i.mnemonic, i.op_str))
+0x5a5cf00
+  5a5cf00: push r15
+  5a5cf02: push r14
+  5a5cf04: push rbx
+  5a5cf05: sub rsp, 0x20
+  5a5cf09: mov rbx, rdi
+  5a5cf0c: mov r15, qword ptr [rdi]
+  5a5cf0f: cmp byte ptr [r15 + 0x1b8], 0
+  5a5cf17: jne 0x5a5cf21
+  5a5cf19: mov byte ptr [r15 + 0x1b8], 1
+  5a5cf21: lock or qword ptr [r15 + 0x1c0], 1
+  5a5cf2a: lea r14, [r15 + 0x188]
+  5a5cf31: mov cl, 1
+  5a5cf33: xor eax, eax
+  5a5cf35: lock cmpxchg byte ptr [r15 + 0x188], cl
+0x5a8c0f0
+  5a8c0f0: mov rdi, qword ptr [rdi]
+  5a8c0f3: cmp rdi, -1
+  5a8c0f7: je 0x5a8c10d
+  5a8c0f9: lock dec qword ptr [rdi + 8]
+  5a8c0fe: jne 0x5a8c10d
+  5a8c100: mov esi, 0x18
+  5a8c105: xor edx, edx
+  5a8c107: jmp qword ptr [rip + 0xa53393]
+  5a8c10d: ret 

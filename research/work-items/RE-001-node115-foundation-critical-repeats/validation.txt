@@ -1,0 +1,163 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build a
+
+running 3 tests
+test repeat_throttle::tests::earlier_readings_saturate_and_the_next_short_tick_drains ... ok
+test repeat_throttle::tests::effective_flag_and_location_partition_the_table ... ok
+test repeat_throttle::tests::primary_skips_short_and_preserves_suppressed_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+Rejected ten site changes, ten instruction changes and two redirects.
+Excluded reserve body 1434 versus 1430. Handler and cadence not counted.
+{'bytes': 1262, 'raw_equal_bytes': 1254, 'relocation_bytes': 8, 'non_relocation_bytes': 1254, 'equal_non_relocation_bytes': 1254, 'windows': 2, 'raw_equal_windows': 1, 'relocation_qualified_windows': 2}
+counts
+0x1545390 1352 versus 1377, excluded
+0x15585c0 1342 versus 1431, excluded
+Rejected ten instruction changes and both table redirects.
+{'bytes': 443, 'raw_equal_bytes': 435, 'relocation_bytes': 8, 'non_relocation_bytes': 435, 'equal_non_relocation_bytes': 435, 'windows': 2, 'raw_equal_windows': 1, 'relocation_qualified_windows': 2}
+operation
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+354 bytes, eight bound operands, 40 raw LSDA bytes.
+Rejected 11 instruction changes and eight redirects. Handler 166 versus 4485.
+{'bytes': 354, 'raw_equal_bytes': 322, 'relocation_bytes': 32, 'non_relocation_bytes': 322, 'equal_non_relocation_bytes': 322}
+build b
+
+running 3 tests
+test repeat_throttle::tests::earlier_readings_saturate_and_the_next_short_tick_drains ... ok
+test repeat_throttle::tests::effective_flag_and_location_partition_the_table ... ok
+test repeat_throttle::tests::primary_skips_short_and_preserves_suppressed_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+Rejected ten site changes, ten instruction changes and two redirects.
+Excluded reserve body 1434 versus 1430. Handler and cadence not counted.
+{'bytes': 1262, 'raw_equal_bytes': 1254, 'relocation_bytes': 8, 'non_relocation_bytes': 1254, 'equal_non_relocation_bytes': 1254, 'windows': 2, 'raw_equal_windows': 1, 'relocation_qualified_windows': 2}
+counts
+0x1545390 1352 versus 1377, excluded
+0x15585c0 1342 versus 1431, excluded
+Rejected ten instruction changes and both table redirects.
+{'bytes': 443, 'raw_equal_bytes': 435, 'relocation_bytes': 8, 'non_relocation_bytes': 435, 'equal_non_relocation_bytes': 435, 'windows': 2, 'raw_equal_windows': 1, 'relocation_qualified_windows': 2}
+operation
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+354 bytes, eight bound operands, 40 raw LSDA bytes.
+Rejected 11 instruction changes and eight redirects. Handler 166 versus 4485.
+{'bytes': 354, 'raw_equal_bytes': 322, 'relocation_bytes': 32, 'non_relocation_bytes': 322, 'equal_non_relocation_bytes': 322}
+accumulator c
+Checked 16 context changes, 17 opcodes, 185 redirects.
+9 new, 7 rechecked, 7876 bytes including caller.
+0x1545d20 Accumulator constructor 335/394 raw
+0x4c29bc0 drop_in_place 35/41 raw
+0x4c32970 drop_in_place 32/40 raw
+0x4c831d0 insert_recursing 3460/3758 raw
+0x4da4020 Entry::or_insert_with accumulator 376/402 raw
+0x51c3e20 drop_in_place 32/40 raw
+0x51f1850 tree insertion 344/395 raw
+0x57d7310 drop_in_place 36/41 raw
+0x57ef980 ring insertion 250/282 raw
+accumulator d
+Checked 16 context changes, 17 opcodes, 185 redirects.
+9 new, 7 rechecked, 7876 bytes including caller.
+0x1545d20 Accumulator constructor 335/394 raw
+0x4c29bc0 drop_in_place 35/41 raw
+0x4c32970 drop_in_place 32/40 raw
+0x4c831d0 insert_recursing 3460/3758 raw
+0x4da4020 Entry::or_insert_with accumulator 376/402 raw
+0x51c3e20 drop_in_place 32/40 raw
+0x51f1850 tree insertion 344/395 raw
+0x57d7310 drop_in_place 36/41 raw
+0x57ef980 ring insertion 250/282 raw
+node115-base tests
+test repeat_throttle::tests::earlier_readings_saturate_and_the_next_short_tick_drains ... ok
+test repeat_throttle::tests::primary_skips_short_and_preserves_suppressed_count ... ok
+test repeat_throttle::tests::effective_flag_and_location_partition_the_table ... ok
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+node115-base feature
+test repeat_throttle::tests::earlier_readings_saturate_and_the_next_short_tick_drains ... ok
+test repeat_throttle::tests::primary_skips_short_and_preserves_suppressed_count ... ok
+test repeat_throttle::tests::effective_flag_and_location_partition_the_table ... ok
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -4,7 +4,17 @@
 //! Target: Linux x86-64 node #115
 //! (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 
+pub mod address_reads;
+pub mod db_adapter;
+pub mod executor;
+pub mod interpreter;
+pub mod journal;
+pub mod sha256;
+pub mod system_contracts;
+pub mod u256;
 pub mod archive;
+pub mod deposit_logs;
+pub mod fork_state;
 pub mod gas;
 pub mod lt_hash;
 pub mod precompiles;
@@ -48,4 +58,32 @@ pub use precompiles::{
     run_scaled_precompile, scaled_precompile_divisor, ReadPrecompileOutput, ScaledPrecompileError,
     READ_PRECOMPILE_BASE_GAS, READ_PRECOMPILE_GAS_PER_BYTE, READ_PRECOMPILE_MAX_INPUT_LEN,
     READ_PRECOMPILE_SUFFIXES, SCALED_PRECOMPILES,
+};
+
+/// 20-byte EVM address.
+pub type Address = [u8; 20];
+/// 32-byte hash.
+pub type B256 = [u8; 32];
+
+pub use db_adapter::{
+    AccountChange, AccountInfo, CommitError, EvmDatabase, EvmDatabaseCommit, StateChanges,
+    KECCAK_EMPTY,
+};
+pub use executor::{
+    build_big_evm_block_and_apply_l1_effects, build_evm_block_and_apply_l1_effects,
+    build_small_evm_block_and_apply_l1_effects, extract_l1_effects, AccessListItem, BlockExecutor,
+    BlockOutput, ExecError, ExecutorConfig, HyperEvmPrecompiles, L1Effect, L1EffectSink, Receipt,
+    Transaction, TxKind, TxRejection,
+};
+pub use interpreter::{ExitKind, Fatal, Halt, Machine, Precompiles};
+pub use system_contracts::install_system_contracts;
+pub use u256::U256;
+
+pub use fork_state::{
+    clamp_base_fee_wei, dispatch_read_precompile, EvmAccountRecord, EvmStateAdapter,
+    EvmStateCheckpoint, HyperEvmBlockEnv, HyperEvmSpecId, ReadPrecompileProvider,
+    TxAdmissionError, BIG_BLOCK_FEE_STATE_OFFSET, CORE_WRITER_JUMP_TABLE_TARGETS,
+    EVM_DB_ACCOUNTS_SELECTOR, EVM_DB_CONTRACTS_SELECTOR, EVM_DB_STORAGE_SELECTOR,
+    HYPER_EVM_HARDFORK_NAMES, LT_HASHES_FILENAME, MIN_BASE_FEE_WEI, OSAKA_TX_GAS_LIMIT_CAP,
+    SMALL_BLOCK_FEE_STATE_OFFSET,
 };

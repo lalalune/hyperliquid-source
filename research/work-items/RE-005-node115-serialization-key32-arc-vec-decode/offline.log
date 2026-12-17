@@ -1,0 +1,20 @@
+$ python3 research/work-items/RE-005-node115-serialization-key32-arc-vec-decode/rebuild.py --rebuild
+  reloc +24 kind 4 _RINvNtCskXugAcv34E5_12bincode_fork6arrmod15decode_u8_arrayKj20_INtB4_11DecoderImplNtB4_11SliceReaderNtB4_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x2cd7ca0
+  reloc +88 kind 2 _RINvXs3_CskXugAcv34E5_12bincode_forkhNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x232b1b0
+  reloc +101 kind 4 _RINvNtCskXugAcv34E5_12bincode_fork6vecmod15decode_vec_withhINtB4_11DecoderImplNtB4_11SliceReaderNtB4_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x232bd60
+  reloc +136 kind 9 _rjem_malloc -> node field points at 0x64df480
+  reloc +260 kind 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error -> node field points at 0x64df490
+  reloc +284 kind 9 _rjem_sdallocx -> node field points at 0x64df4a0
+  reloc +292 kind 4 _Unwind_Resume -> node field points at 0x63f0a50
+REBUILD OK: 0x2e37230..0x2e37358 296 B, 268 raw-equal, 268/268 non-relocation bytes equal, 7 relocations (28 B)
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-key32-arc-vec-decode/rebuild.py --check
+  reloc +24 kind 4 _RINvNtCskXugAcv34E5_12bincode_fork6arrmod15decode_u8_arrayKj20_INtB4_11DecoderImplNtB4_11SliceReaderNtB4_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x2cd7ca0
+  reloc +88 kind 2 _RINvXs3_CskXugAcv34E5_12bincode_forkhNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x232b1b0
+  reloc +101 kind 4 _RINvNtCskXugAcv34E5_12bincode_fork6vecmod15decode_vec_withhINtB4_11DecoderImplNtB4_11SliceReaderNtB4_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x232bd60
+  reloc +136 kind 9 _rjem_malloc -> node field points at 0x64df480
+  reloc +260 kind 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error -> node field points at 0x64df490
+  reloc +284 kind 9 _rjem_sdallocx -> node field points at 0x64df4a0
+  reloc +292 kind 4 _Unwind_Resume -> node field points at 0x63f0a50
+CHECK OK: 0x2e37230..0x2e37358 296 B, 268 raw-equal, 268/268 non-relocation bytes equal, 7 relocations (28 B)
+exit 0

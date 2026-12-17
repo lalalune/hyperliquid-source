@@ -1,0 +1,143 @@
+push   rbp
+push   r15
+push   r14
+push   r13
+push   r12
+push   rbx
+sub    rsp,0xf8
+mov    rbx,rsi
+mov    r14,rdi
+movzx  eax,BYTE PTR [rsi+0x40]
+lea    rcx,[rip+X]
+movsxd rax,DWORD PTR [rcx+rax*4]
+add    rax,rcx
+jmp    rax
+mov    QWORD PTR [rsp+0x8],rdx
+mov    BYTE PTR [rbx+0x41],0x0
+mov    r12,QWORD PTR [rbx]
+mov    r13,QWORD PTR [rbx+0x8]
+mov    r15,QWORD PTR [rbx+0x10]
+mov    rbp,QWORD PTR [rbx+0x18]
+movups xmm0,XMMWORD PTR [rbx+0x20]
+movaps XMMWORD PTR [rsp+0x80],xmm0
+mov    edi,0x38
+call   QWORD PTR [rip+X]
+test   rax,rax
+je T
+mov    rsi,rax
+mov    QWORD PTR [rax],r12
+mov    QWORD PTR [rax+0x8],r13
+mov    QWORD PTR [rax+0x10],r15
+movaps xmm0,XMMWORD PTR [rsp+0x80]
+movups XMMWORD PTR [rax+0x18],xmm0
+mov    QWORD PTR [rax+0x28],rbp
+mov    BYTE PTR [rax+0x30],0x0
+mov    QWORD PTR [rbx+0x30],rax
+lea    rax,[rip+X]
+mov    QWORD PTR [rbx+0x38],rax
+mov    rdx,QWORD PTR [rsp+0x8]
+jmp T
+mov    rsi,QWORD PTR [rbx+0x30]
+mov    rax,QWORD PTR [rbx+0x38]
+lea    r15,[rbx+0x30]
+lea    rdi,[rsp+0x80]
+call   QWORD PTR [rax+0x18]
+cmp    WORD PTR [rsp+0x80],0x1a3
+jne T
+mov    WORD PTR [r14],0x1a3
+mov    al,0x3
+jmp T
+movaps xmm0,XMMWORD PTR [rsp+0xe0]
+movaps XMMWORD PTR [rsp+0x70],xmm0
+movaps xmm0,XMMWORD PTR [rsp+0xd0]
+movaps XMMWORD PTR [rsp+0x60],xmm0
+movaps xmm0,XMMWORD PTR [rsp+0xc0]
+movaps XMMWORD PTR [rsp+0x50],xmm0
+movaps xmm0,XMMWORD PTR [rsp+0x80]
+movaps xmm1,XMMWORD PTR [rsp+0x90]
+movaps xmm2,XMMWORD PTR [rsp+0xa0]
+movaps xmm3,XMMWORD PTR [rsp+0xb0]
+movaps XMMWORD PTR [rsp+0x40],xmm3
+movaps XMMWORD PTR [rsp+0x30],xmm2
+movaps XMMWORD PTR [rsp+0x20],xmm1
+movaps XMMWORD PTR [rsp+0x10],xmm0
+mov    r15,QWORD PTR [rbx+0x30]
+mov    r12,QWORD PTR [rbx+0x38]
+mov    rax,QWORD PTR [r12]
+test   rax,rax
+je T
+mov    rdi,r15
+call   rax
+mov    rsi,QWORD PTR [r12+0x8]
+test   rsi,rsi
+je T
+mov    rax,QWORD PTR [r12+0x10]
+tzcnt  rcx,rax
+xor    edx,edx
+cmp    rax,rsi
+cmova  edx,ecx
+cmp    rax,0x11
+cmovae edx,ecx
+mov    rdi,r15
+call   QWORD PTR [rip+X]
+movaps xmm0,XMMWORD PTR [rsp+0x70]
+movaps XMMWORD PTR [r14+0x60],xmm0
+movaps xmm0,XMMWORD PTR [rsp+0x60]
+movaps XMMWORD PTR [r14+0x50],xmm0
+movaps xmm0,XMMWORD PTR [rsp+0x50]
+movaps XMMWORD PTR [r14+0x40],xmm0
+movaps xmm0,XMMWORD PTR [rsp+0x10]
+movaps xmm1,XMMWORD PTR [rsp+0x20]
+movaps xmm2,XMMWORD PTR [rsp+0x30]
+movaps xmm3,XMMWORD PTR [rsp+0x40]
+movaps XMMWORD PTR [r14+0x30],xmm3
+movaps XMMWORD PTR [r14+0x20],xmm2
+movaps XMMWORD PTR [r14+0x10],xmm1
+movaps XMMWORD PTR [r14],xmm0
+mov    al,0x1
+mov    BYTE PTR [rbx+0x40],al
+mov    rax,r14
+add    rsp,0xf8
+pop    rbx
+pop    r12
+pop    r13
+pop    r14
+pop    r15
+pop    rbp
+ret
+mov    edi,0x8
+mov    esi,0x38
+call   QWORD PTR [rip+X]
+ud2
+lea    rdi,[rip+X]
+call   QWORD PTR [rip+X]
+lea    rdi,[rip+X]
+call   QWORD PTR [rip+X]
+mov    r14,rax
+mov    rdi,r15
+mov    rsi,r12
+call T
+jmp T
+mov    r14,rax
+mov    rdi,r15
+call T
+jmp T
+call   QWORD PTR [rip+X]
+mov    r14,rax
+test   r12,r12
+je T
+mov    rdi,r13
+mov    rsi,r12
+xor    edx,edx
+call   QWORD PTR [rip+X]
+cmp    BYTE PTR [rbx+0x41],0x0
+je T
+mov    rsi,QWORD PTR [rbx]
+test   rsi,rsi
+je T
+mov    rdi,QWORD PTR [rbx+0x8]
+xor    edx,edx
+call   QWORD PTR [rip+X]
+mov    BYTE PTR [rbx+0x40],0x2
+mov    rdi,r14
+call T

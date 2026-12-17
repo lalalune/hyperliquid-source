@@ -1,0 +1,80 @@
+RE-001 Foundation blocking references for #3906
+Linux x86_64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+Capstone 5.0.7
+$ bash "$old/build.sh" "$out/a"
+    Finished `release` profile [optimized] target(s) in 7.49s
+    Finished `release` profile [optimized] target(s) in 9.91s
+    Finished `release` profile [optimized] target(s) in 5.71s
+test tests::outside_the_runtime ... ok
+test tests::current_thread_rejects_before_running_work ... ok
+test tests::worker_reentry_and_unwind ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B "$old/verify.py" "$out/a"
+Checked 7 context changes, 55 opcodes, 996 redirects and TLS rewrites.
+20 dispatch windows, 10738 bytes
+22 new, 33 rechecked, 20406 bytes total.
+ValueError: changed records.json
+Initial assumption that every prior ID shared a prefix failed
+    assert row["dependency"] and fresh["prior_id"] == f"node115-foundation-blocking-{a:x}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Checking each ID against the original registry
+$ python3 -B "$p/rebuild.py" "$out/a" "$out/base.json" --output "$p"
+Disjoint FDEs by shared destinations {(20, 15): 11, (15, 15): 1, (15, 20): 19}
+Checked 7 context changes, 55 opcodes, 996 redirects and TLS rewrites.
+20 dispatch windows, 10738 bytes
+22 new, 33 rechecked, 20406 bytes total.
+Replayed 20406 f631cae440dab2350eeb5c5b3684c035159a2a78b1566891eb2a54eaa109bfd8 subsequent registrations 21
+By relocation kind {2: 240, 22: 23, 9: 180, 4: 60} {'before': 8545, 'after': 10535, 'bytes': 10738, 'remaining': 60, 'placed': 503}
+19214a76c9422896847f145fb9fc9dcd8849abbc29907e395b94ca60dd14c68b comparison.json
+52ab8cc4c6c6b3ae865698eb8656809b793403da203be76d9b024ecbc3777fd4 previous.json
+1898f9e469df7d799859dfec42be7d648e31de7ef4d24ffbf0a79e1aba67e72b placed.bin
+$ bash "$old/build.sh" "$out/b"
+    Finished `release` profile [optimized] target(s) in 13.61s
+    Finished `release` profile [optimized] target(s) in 14.42s
+    Finished `release` profile [optimized] target(s) in 6.93s
+test tests::outside_the_runtime ... ok
+test tests::current_thread_rejects_before_running_work ... ok
+test tests::worker_reentry_and_unwind ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B "$p/rebuild.py" "$out/b" "$out/base.json"
+Disjoint FDEs by shared destinations {(20, 15): 11, (15, 15): 1, (15, 20): 19}
+Checked 7 context changes, 55 opcodes, 996 redirects and TLS rewrites.
+20 dispatch windows, 10738 bytes
+22 new, 33 rechecked, 20406 bytes total.
+Replayed 20406 f631cae440dab2350eeb5c5b3684c035159a2a78b1566891eb2a54eaa109bfd8 subsequent registrations 21
+By relocation kind {2: 240, 22: 23, 9: 180, 4: 60} {'before': 8545, 'after': 10535, 'bytes': 10738, 'remaining': 60, 'placed': 503}
+19214a76c9422896847f145fb9fc9dcd8849abbc29907e395b94ca60dd14c68b comparison.json
+52ab8cc4c6c6b3ae865698eb8656809b793403da203be76d9b024ecbc3777fd4 previous.json
+1898f9e469df7d799859dfec42be7d648e31de7ef4d24ffbf0a79e1aba67e72b placed.bin
+Replay after placement
+Disjoint FDEs by shared destinations {(20, 15): 11, (15, 15): 1, (15, 20): 19}
+Checked 7 context changes, 55 opcodes, 996 redirects and TLS rewrites.
+20 dispatch windows, 10738 bytes
+22 new, 33 rechecked, 20406 bytes total.
+Replayed 20406 f631cae440dab2350eeb5c5b3684c035159a2a78b1566891eb2a54eaa109bfd8 subsequent registrations 21
+By relocation kind {2: 240, 22: 23, 9: 180, 4: 60} {'before': 8545, 'after': 10535, 'bytes': 10738, 'remaining': 60, 'placed': 503}
+19214a76c9422896847f145fb9fc9dcd8849abbc29907e395b94ca60dd14c68b comparison.json
+52ab8cc4c6c6b3ae865698eb8656809b793403da203be76d9b024ecbc3777fd4 previous.json
+1898f9e469df7d799859dfec42be7d648e31de7ef4d24ffbf0a79e1aba67e72b placed.bin
+Rust blocking test and eight Python suites as listed in README.md
+
+running 2 tests
+test every_nonzero_mode_uses_the_adapter_once ... ok
+test direct_mode_skips_the_adapter_and_moves_the_result ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+...........................................                              [100%]
+43 passed in 67.21s (0:01:07)

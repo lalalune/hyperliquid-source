@@ -1,6 +1,6 @@
 """Model tests for node #115 routine 0x5d5ab60 (rvalue string concat)."""
 from tools.rvalue_string_concat_5ab60_115 import (
-    MAX_SIZE, LengthError, concat, empty_sso, make_string)
+    MAX_SIZE, LengthError, capacity, concat, empty_sso, make_string)
 
 
 def test_empty_plus_empty_is_append_sso():
@@ -14,7 +14,7 @@ def test_short_plus_short_under_15_is_append_sso_copy():
     result, path, lhs_after, _ = concat(lhs, rhs)
     assert path == "append"
     assert result["bytes"] == b"hello world" and result["sso"]
-    assert lhs_after["bytes"] == b"hello world"  # SSO lhs keeps its copy
+    assert lhs_after == empty_sso()
 
 
 def test_short_plus_short_over_15_is_append_heap_and_lhs_reset():
@@ -116,3 +116,70 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool/list native field not refused")
+
+
+def test_heap_result_capacity_is_usable():
+    result, path, _lhs_after, _rhs_after = concat(
+        make_string(b"0123456789abcdef"), make_string(b"XYZ"))
+    assert path == "append" and not result["sso"]
+    assert result["capacity"] == len(result["bytes"])
+    assert capacity(result) == len(result["bytes"])
+    again, _path, _l, _r = concat(result, make_string(b"!"))
+    assert again["bytes"] == b"0123456789abcdefXYZ!"
+    # Insert path move-constructs rhs, so its capacity survives.
+    inserted, path, _l, _r = concat(
+        make_string(b"a" * 20, capacity=20, sso=False),
+        make_string(b"b" * 10, capacity=64, sso=False))
+    assert path == "insert" and inserted["capacity"] == 64
+    # Append into a roomy heap lhs keeps that buffer's capacity.
+    appended, path, _l, _r = concat(
+        make_string(b"a" * 20, capacity=64, sso=False),
+        make_string(b"b" * 10, capacity=10, sso=False))
+    assert path == "append" and appended["capacity"] == 64
+
+
+def test_grown_capacity_doubles_like_libstdcxx():
+    # (lhs length, lhs heap capacity or None for SSO, rhs length, result capacity)
+    for size, cap, extra, expected in (
+            (20, 20, 10, 40), (20, 20, 20, 40), (20, 20, 21, 41),
+            (10, None, 6, 30), (15, None, 15, 30), (15, None, 16, 31)):
+        lhs = make_string(b"a" * size, capacity=cap, sso=cap is None)
+        rhs = make_string(b"b" * extra, capacity=extra, sso=extra <= 15)
+        result, path, _l, _r = concat(lhs, rhs)
+        assert path == "append" and result["capacity"] == expected
+
+
+def test_short_heap_append_keeps_reserved_buffer_and_resets_lhs():
+    lhs = make_string(b"ab", 64, False)
+    result, path, after, _ = concat(lhs, make_string(b"cd"))
+    assert (path, result, after) == ("append", make_string(b"abcd", 64, False), empty_sso())
+    # A second operation must still see the reserved 64-byte buffer.
+    again, path, _, _ = concat(result, make_string(b"x" * 16, 32, False))
+    assert (path, capacity(again)) == ("append", 64)
+
+
+def test_sso_copy_tails_all_reset_source():
+    for n in range(16):
+        data = bytes(range(n))
+        result, path, after, _ = concat(make_string(data), empty_sso())
+        assert (result, path, after) == (make_string(data), "append", empty_sso())
+
+
+def test_grown_capacity_drives_next_path_choice():
+    result, path, _, _ = concat(make_string(b"a" * 10), make_string(b"b" * 6))
+    assert (path, result["sso"], capacity(result)) == ("append", False, 30)
+    again, path, _, _ = concat(result, make_string(b"xx", 24, False))
+    assert (path, capacity(again)) == ("append", 30)
+
+
+def test_capacity_width_and_conditional_rhs_read():
+    bad = {"bytes": b"x", "capacity": True, "sso": False}
+    lhs = make_string(b"a" * 20, (1 << 64) + 64, False)
+    result, path, _, _ = concat(lhs, bad)
+    assert (path, capacity(result)) == ("append", 64)
+    for invalid in (True, None, [], 1.0):
+        try:
+            concat(make_string(b"a" * 20, 20, False), dict(bad, capacity=invalid))
+        except ValueError:
+            continue
+        raise AssertionError("invalid capacity accepted when read")

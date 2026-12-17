@@ -1,0 +1,12 @@
+[workspace]
+[package]
+name="diskprobe"
+edition="2024"
+version="0.1.0"
+[lib]
+path="lib.rs"
+[dependencies]
+sysinfo="=0.29.11"
+[profile.release]
+overflow-checks=true
+lto="thin"

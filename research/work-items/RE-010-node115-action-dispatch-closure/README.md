@@ -1,5 +1,9 @@
 # RE-010: Node #115 Complete `action-dispatch` (Central Router & 92 Handler Entries) Full-Scope Closure
 
+> **Correction (2026-12-17):** the list below is not complete. Node #115 has three compiled copies of the dispatch code.
+> An [action entry inventory](../RE-010-node115-action-entry-inventory/README.md) finds 462 more functions (636,694 bytes): the
+> handlers of the central copy and nearly all of the other two copies. The 105 functions recorded here are unchanged.
+
 ## Scope & Target
 
 - **Target binary**: `artifacts/node/115/hl-node` (`105,896,032` bytes, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).

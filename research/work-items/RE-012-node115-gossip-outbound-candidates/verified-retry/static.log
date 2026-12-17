@@ -1,0 +1,50 @@
+RE-012 #3927 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+ 4596d8 76657269 66696564                    verified
+ 451d50 636f6e6e 65637469 6f6e5f63 6f756e74  connection_count
+ 4fac987:	48 8d 4b 08          	lea    rcx,[rbx+0x8]
+ 4fac98b:	48 8d 35 46 cd 4a fb 	lea    rsi,[rip+0xfffffffffb4acd46]        # 4596d8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58eed58>
+ 4fac997:	ba 08 00 00 00       	mov    edx,0x8
+ 4fac99c:	e8 1f d3 0c 00       	call   5079cc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xcce770>
+ 4fac9ad:	48 8d 35 9c 53 4a fb 	lea    rsi,[rip+0xfffffffffb4a539c]        # 451d50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f66e0>
+ 4fac9b9:	ba 10 00 00 00       	mov    edx,0x10
+ 4fac9be:	48 89 d9             	mov    rcx,rbx
+ 4fac9c1:	e8 4a a8 0c 00       	call   5077210 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xcd1220>
+ 2dd2b3d:	48 83 f9 40          	cmp    rcx,0x40
+ 2dd2b41:	76 3f                	jbe    2dd2b82 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f758ae>
+ 5a84f18:	0f b6 42 40          	movzx  eax,BYTE PTR [rdx+0x40]
+ 5a84f1c:	88 83 a6 02 00 00    	mov    BYTE PTR [rbx+0x2a6],al
+ 5a84f22:	0f b6 42 42          	movzx  eax,BYTE PTR [rdx+0x42]
+ 5a84f26:	88 83 a7 02 00 00    	mov    BYTE PTR [rbx+0x2a7],al
+ 5a854e7:	8b 04 8a             	mov    eax,DWORD PTR [rdx+rcx*4]
+ 5a854ea:	89 83 a0 02 00 00    	mov    DWORD PTR [rbx+0x2a0],eax
+ 5a8567c:	0f b6 83 a7 02 00 00 	movzx  eax,BYTE PTR [rbx+0x2a7]
+ 5a8568a:	8b 93 a0 02 00 00    	mov    edx,DWORD PTR [rbx+0x2a0]
+ 5a8569e:	89 93 c0 02 00 00    	mov    DWORD PTR [rbx+0x2c0],edx
+ 5a856ab:	88 83 ce 02 00 00    	mov    BYTE PTR [rbx+0x2ce],al
+ 5a856d1:	e8 ca f3 fd ff       	call   5a64aa0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e3990>
+ 5a859be:	80 bb a6 02 00 00 01 	cmp    BYTE PTR [rbx+0x2a6],0x1
+ 5a859c5:	0f 85 12 10 00 00    	jne    5a869dd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c1a53>
+ 5a859cb:	8b 83 a0 02 00 00    	mov    eax,DWORD PTR [rbx+0x2a0]
+ 5a859fd:	48 c7 83 c0 02 00 00 	mov    QWORD PTR [rbx+0x2c0],0x1
+ 5a85a2c:	e8 0f 4c fe ff       	call   5a6a640 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2dddf0>
+ 5a85b05:	41 80 ff 44          	cmp    r15b,0x44
+ 5a85b32:	49 83 fe 04          	cmp    r14,0x4
+ 5a866e9:	e8 f2 53 04 00       	call   5acbae0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x27c950>
+ 5a8671f:	e8 3c 52 d3 ff       	call   57bb960 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58cad0>
+ 5a86a77:	e9 8a e8 ff ff       	jmp    5a85306 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c312a>
+ 5acbb05:	49 8b 57 08          	mov    rdx,QWORD PTR [r15+0x8]
+ 5acbb6b:	74 16                	je     5acbb83 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x27c8ad>
+ 5acbb6d:	80 7a 08 01          	cmp    BYTE PTR [rdx+0x8],0x1
+ 5acbb71:	74 71                	je     5acbbe4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x27c84c>
+ 5acbbaf:	80 7a 10 00          	cmp    BYTE PTR [rdx+0x10],0x0
+ 5acbbb6:	75 2c                	jne    5acbbe4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x27c84c>
+ 5acbbe4:	8b 28                	mov    ebp,DWORD PTR [rax]
+ 5acbc6b:	e9 9e 00 00 00       	jmp    5acbd0e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x27c722>
+ 5acbcd1:	80 7a 08 01          	cmp    BYTE PTR [rdx+0x8],0x1
+ 5acbcd5:	74 68                	je     5acbd3f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x27c6f1>
+ 5acbd05:	80 7a 10 00          	cmp    BYTE PTR [rdx+0x10],0x0
+ 5acbd0c:	75 31                	jne    5acbd3f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x27c6f1>
+ 5acbd3f:	44 8b 20             	mov    r12d,DWORD PTR [rax]
+ 5acbd6b:	47 89 24 be          	mov    DWORD PTR [r14+r15*4],r12d

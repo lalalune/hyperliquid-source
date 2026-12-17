@@ -24,9 +24,6 @@ pub const USER_OUTCOME_DISABLED_TAG: u16 = 0x92;
 pub const USER_OUTCOME_BLOCKED_TAG: u16 = 0x193;
 pub const USER_OUTCOME_BLOCKED_SUBCODE: u8 = 7;
 
-/// `user_outcome` refusal tag when account is absent (`0x283b65e`).
-pub const USER_OUTCOME_UNKNOWN_USER_TAG: u16 = 0x15;
-
 /// Number of serialized fields in `ActionDelayer` (`.rodata 0x5c9a34`: `struct ActionDelayer with 6 elements`).
 pub const ACTION_DELAYER_FIELD_COUNT: usize = 6;
 
@@ -108,15 +105,18 @@ pub enum UserOutcomeEntryReject {
     Disabled { tag: u16 },
     /// Blocked flag `[ctx + 0x2a8] != 0` -> tag `0x193`, sub-code `7`.
     Blocked { tag: u16, subcode: u8 },
-    /// Sender absent from user set -> tag `0x15`.
-    UnknownUser { tag: u16 },
+    /// Caller found in the vault map -> tag `0x15`.
+    VaultForbidden { tag: u16 },
 }
 
 /// Evaluates the exact ordered entry guards of `l1/src/action/user_outcome.rs` (`0x283b5b0`).
-pub const fn check_user_outcome_entry(
+/// Pass the original caller. Both map representations test key membership
+/// before any address substitution. The flag checks can skip the lookup.
+pub fn check_user_outcome_entry(
     outcomes_enabled: bool,
     outcomes_blocked: bool,
-    user_exists: bool,
+    caller: &Address,
+    is_vault: impl FnOnce(&Address) -> bool,
 ) -> Result<(), UserOutcomeEntryReject> {
     if !outcomes_enabled {
         return Err(UserOutcomeEntryReject::Disabled {
@@ -129,9 +129,9 @@ pub const fn check_user_outcome_entry(
             subcode: USER_OUTCOME_BLOCKED_SUBCODE,
         });
     }
-    if !user_exists {
-        return Err(UserOutcomeEntryReject::UnknownUser {
-            tag: USER_OUTCOME_UNKNOWN_USER_TAG,
+    if is_vault(caller) {
+        return Err(UserOutcomeEntryReject::VaultForbidden {
+            tag: crate::error_display::TAG_VAULT_FORBIDDEN,
         });
     }
     Ok(())

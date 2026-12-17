@@ -1,0 +1,158 @@
+$ git rev-parse HEAD
+ce648ca2f68306197ce3172ed775ed1fbdb2dc1f
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ sha256sum bincode-2.0.1.crate (cargo cache)
+36eaf5d7b090263e8150820482d5d93cd964a81e4019913c972f4edcc6edb740
+$ python3 -B research/work-items/RE-005-node115-bincode-fork-unwind-records/verify.py --rebuild --registry
+
+running 2 tests
+test limit_and_overflow ... ok
+test marker_and_failure_position ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test limit_and_overflow ... ok
+test marker_and_failure_position ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rebuild: 65 windows bound to compiled functions; cold_invalid_int candidates equal: 3
+rebuild: records identical to records.json
+registry 0x1607c70 403 [('fp-serialization.json', 'serialization')]
+registry 0x1607e10 421 [('fp-serialization.json', 'serialization')]
+registry 0x1607fc0 421 [('fp-serialization.json', 'serialization')]
+registry 0x1608170 419 [('fp-serialization.json', 'serialization')]
+registry 0x1608320 19 [('fp-serialization.json', 'serialization')]
+registry 0x1608340 806 [('fp-serialization.json', 'serialization')]
+registry 0x1608670 304 [('fp-serialization.json', 'serialization')]
+registry 0x16087a0 2381 [('fp-serialization.json', 'serialization')]
+registry 0x16090f0 9 [('fp-serialization.json', 'serialization')]
+registry 0x1609100 513 [('fp-serialization.json', 'serialization')]
+registry 0x1609310 19 [('fp-serialization.json', 'serialization')]
+registry 0x1609330 346 [('fp-serialization.json', 'serialization')]
+registry 0x1609490 421 [('fp-serialization.json', 'serialization')]
+registry 0x1609640 514 [('fp-serialization.json', 'serialization')]
+registry 0x1609850 221 [('fp-serialization.json', 'serialization')]
+registry 0x1609930 47 [('fp-serialization.json', 'serialization')]
+registry 0x1609a40 44 [('fp-serialization.json', 'serialization')]
+registry 0x1609a70 58 [('fp-serialization.json', 'serialization')]
+registry 0x22f5be0 25 [('fp-serialization.json', 'serialization')]
+registry 0x22f5c20 25 [('fp-serialization.json', 'serialization')]
+registry 0x232b1b0 89 [('fp-serialization.json', 'serialization')]
+registry 0x2787fd0 118 [('fp-serialization.json', 'serialization')]
+registry 0x2788050 151 [('fp-serialization.json', 'serialization')]
+registry 0x27880f0 43 [('fp-serialization.json', 'serialization')]
+registry 0x2788120 120 [('fp-serialization.json', 'serialization')]
+registry 0x29b0550 25 [('fp-serialization.json', 'serialization')]
+registry 0x29b05d0 25 [('fp-serialization.json', 'serialization')]
+registry 0x2cd7960 89 [('fp-serialization.json', 'serialization')]
+registry 0x2cd79c0 243 [('fp-serialization.json', 'serialization')]
+registry 0x2cd7ac0 229 [('fp-serialization.json', 'serialization')]
+registry 0x2cd7bb0 229 [('fp-serialization.json', 'serialization')]
+registry 0x2cd7ca0 115 [('fp-serialization.json', 'serialization')]
+registry 0x2cd7d20 102 [('fp-serialization.json', 'serialization')]
+registry 0x2cd7d90 540 [('fp-serialization.json', 'serialization')]
+registry 0x44dc0f0 25 [('fp-serialization.json', 'serialization')]
+registry 0x44dc510 25 [('fp-serialization.json', 'serialization')]
+registry 0x4e04fc0 89 [('byte-windows.json', 'serialization')]
+registry 0x50d93a0 25 [('fp-serialization.json', 'serialization')]
+registry 0x50d9500 25 [('fp-serialization.json', 'serialization')]
+registry 0x5821150 243 [('fp-serialization.json', 'serialization')]
+registry 0x5821250 229 [('fp-serialization.json', 'serialization')]
+registry 0x5821340 229 [('fp-serialization.json', 'serialization')]
+registry 0x5821430 115 [('fp-serialization.json', 'serialization')]
+registry 0x58214b0 141 [('fp-serialization.json', 'serialization')]
+registry 0x5821540 479 [('fp-serialization.json', 'serialization')]
+registry 0x5821f30 422 [('fp-serialization.json', 'serialization')]
+registry 0x58220e0 119 [('fp-serialization.json', 'serialization')]
+registry 0x5822160 119 [('fp-serialization.json', 'serialization')]
+registry 0x58221e0 118 [('fp-serialization.json', 'serialization')]
+registry 0x5822260 120 [('fp-serialization.json', 'serialization')]
+registry 0x58222e0 140 [('fp-serialization.json', 'serialization')]
+registry 0x5822370 43 [('fp-serialization.json', 'serialization')]
+registry 0x58223a0 43 [('fp-serialization.json', 'serialization')]
+registry 0x58223d0 143 [('fp-serialization.json', 'serialization')]
+registry 0x5822460 45 [('fp-serialization.json', 'serialization')]
+registry 0x5822490 293 [('fp-serialization.json', 'serialization')]
+registry 0x58225c0 316 [('fp-serialization.json', 'serialization')]
+registry 0x5822700 14 [('fp-serialization.json', 'serialization')]
+registry 0x5822710 316 [('fp-serialization.json', 'serialization')]
+registry 0x5822850 180 [('fp-serialization.json', 'serialization')]
+registry 0x5822910 640 [('fp-serialization.json', 'serialization')]
+registry 0x5822b90 180 [('fp-serialization.json', 'serialization')]
+registry 0x5b09670 25 [('fp-serialization.json', 'serialization')]
+registry 0x5b09810 25 [('fp-serialization.json', 'serialization')]
+registry 0x5b56950 89 [('fp-serialization.json', 'serialization')]
+0x1607c70 403 range True program True cie True hdr True program_bytes 28
+0x1607e10 421 range True program True cie True hdr True program_bytes 28
+0x1607fc0 421 range True program True cie True hdr True program_bytes 28
+0x1608170 419 range True program True cie True hdr True program_bytes 28
+0x1608320 19 range True program True cie True hdr True program_bytes 4
+0x1608340 806 range True program True cie True hdr True program_bytes 56
+0x1608670 304 range True program True cie True hdr True program_bytes 16
+0x16087a0 2381 range True program True cie True hdr True program_bytes 76
+0x16090f0 9 range True program True cie True hdr True program_bytes 4
+0x1609100 513 range True program True cie True hdr True program_bytes 44
+0x1609310 19 range True program True cie True hdr True program_bytes 4
+0x1609330 346 range True program True cie True hdr True program_bytes 72
+0x1609490 421 range True program True cie True hdr True program_bytes 28
+0x1609640 514 range True program True cie True hdr True program_bytes 64
+0x1609850 221 range True program True cie True hdr True program_bytes 32
+0x1609930 47 range True program True cie True hdr True program_bytes 4
+0x1609a40 44 range True program True cie True hdr True program_bytes 4
+0x1609a70 58 range True program True cie True hdr True program_bytes 8
+0x22f5be0 25 range True program True cie True hdr True program_bytes 4
+0x22f5c20 25 range True program True cie True hdr True program_bytes 4
+0x232b1b0 89 range True program True cie True hdr True program_bytes 4
+0x2787fd0 118 range True program True cie True hdr True program_bytes 28
+0x2788050 151 range True program True cie True hdr True program_bytes 32
+0x27880f0 43 range True program True cie True hdr True program_bytes 4
+0x2788120 120 range True program True cie True hdr True program_bytes 28
+0x29b0550 25 range True program True cie True hdr True program_bytes 4
+0x29b05d0 25 range True program True cie True hdr True program_bytes 4
+0x2cd7960 89 range True program True cie True hdr True program_bytes 4
+0x2cd79c0 243 range True program True cie True hdr True program_bytes 40
+0x2cd7ac0 229 range True program True cie True hdr True program_bytes 36
+0x2cd7bb0 229 range True program True cie True hdr True program_bytes 36
+0x2cd7ca0 115 range True program True cie True hdr True program_bytes 4
+0x2cd7d20 102 range True program True cie True hdr True program_bytes 4
+0x2cd7d90 540 range True program True cie True hdr True program_bytes 60
+0x44dc0f0 25 range True program True cie True hdr True program_bytes 4
+0x44dc510 25 range True program True cie True hdr True program_bytes 4
+0x4e04fc0 89 range True program True cie True hdr True program_bytes 4
+0x50d93a0 25 range True program True cie True hdr True program_bytes 4
+0x50d9500 25 range True program True cie True hdr True program_bytes 4
+0x5821150 243 range True program True cie True hdr True program_bytes 40
+0x5821250 229 range True program True cie True hdr True program_bytes 36
+0x5821340 229 range True program True cie True hdr True program_bytes 36
+0x5821430 115 range True program True cie True hdr True program_bytes 4
+0x58214b0 141 range True program True cie True hdr True program_bytes 12
+0x5821540 479 range True program True cie True hdr True program_bytes 60
+0x5821f30 422 range True program True cie True hdr True program_bytes 32
+0x58220e0 119 range True program True cie True hdr True program_bytes 12
+0x5822160 119 range True program True cie True hdr True program_bytes 12
+0x58221e0 118 range True program True cie True hdr True program_bytes 28
+0x5822260 120 range True program True cie True hdr True program_bytes 28
+0x58222e0 140 range True program True cie True hdr True program_bytes 32
+0x5822370 43 range True program True cie True hdr True program_bytes 4
+0x58223a0 43 range True program True cie True hdr True program_bytes 4
+0x58223d0 143 range True program True cie True hdr True program_bytes 32
+0x5822460 45 range True program True cie True hdr True program_bytes 4
+0x5822490 293 range True program True cie True hdr True program_bytes 48
+0x58225c0 316 range True program True cie True hdr True program_bytes 44
+0x5822700 14 range True program True cie True hdr True program_bytes 4
+0x5822710 316 range True program True cie True hdr True program_bytes 44
+0x5822850 180 range True program True cie True hdr True program_bytes 28
+0x5822910 640 range True program True cie True hdr True program_bytes 32
+0x5822b90 180 range True program True cie True hdr True program_bytes 28
+0x5b09670 25 range True program True cie True hdr True program_bytes 4
+0x5b09810 25 range True program True cie True hdr True program_bytes 4
+0x5b56950 89 range True program True cie True hdr True program_bytes 4
+summary: 65/65 windows equal in FDE range, CFA program with padding, CIE record and hdr entry; 14549 code bytes; 1460 FDE program bytes
+controls: 2015/2015 rejected; 30 distinct programs; 15 windows have a next FDE with the same range and program
+exit 0

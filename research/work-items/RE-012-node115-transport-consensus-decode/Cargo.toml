@@ -1,0 +1,49 @@
+[workspace]
+
+[package]
+name = "consensus-decode"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "parking_lot"] }
+net-utils = { path = "../../../src/net-utils", features = ["tcp-client", "channels"] }
+bincode-fork = { path = "../../../src/bincode-fork" }
+node115-base = { path = "../../../src/node115-base" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 7
+
+[profile.release.package."*"]
+codegen-units = 64
+
+[profile.release.package.net-utils]
+codegen-units = 24
+
+[patch.crates-io]
+anyhow = { path = "../../../src/node115-base/vendor/anyhow-1.0.86" }
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+bytes = { path = "../../../src/net-utils/vendor/bytes-1.12.2" }
+cc = { path = "../../../src/node115-db/vendor/cc-1.13.0" }
+cfg-if = { path = "../../../src/net-utils/vendor/cfg-if-1.0.5" }
+find-msvc-tools = { path = "../../../src/node115-db/vendor/find-msvc-tools-0.1.17" }
+libc = { path = "../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../src/net-utils/vendor/lock_api-0.4.14" }
+mio = { path = "../../../src/net-utils/vendor/mio-1.2.5" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+parking_lot = { path = "../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../../../src/net-utils/vendor/scopeguard-1.2.0" }
+shlex = { path = "../../../src/node115-consensus/vendor/shlex-2.0.1" }
+smallvec = { path = "../../../src/net-utils/vendor/smallvec-1.16.6" }
+socket2 = { path = "../../../src/net-utils/vendor/socket2-0.6.5" }
+tikv-jemalloc-sys = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tokio = { path = "../../../src/net-utils/vendor/tokio-1.53.1" }

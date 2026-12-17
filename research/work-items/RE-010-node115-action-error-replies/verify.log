@@ -1,0 +1,27 @@
+input artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+anchors: 53
+call_sites_0x25f77a0: {"functions": 6, "sites": 6}
+call_sites_0x46de430: {"functions": 22, "sites": 27}
+call_sites_0x4e4c690: {"functions": 12, "sites": 12}
+callers: 6
+classes: {"display": 183, "display_flagged": 168, "masked": 67}
+converter_listing_sha256: "30aa8aec7433e70ed18eacca41f8a4741e14c6940c5a5058a5df2797c5814eb5"
+public_codes: {"count": 418, "max": 548, "min": 0, "unique": 418, "unused_below_max": 131}
+success_tags: 15
+control copy 2 reclassifies tag 0xa6 as flagged       rejected: class table of 0x46de430 differs
+control copy 3 reclassifies tag 0x158 as plain        rejected: class table of 0x4e4c690 differs
+control copy 1 unmasks tag 0x81                       rejected: class table of 0x46de430 differs
+control arm table points into the store block         rejected: arms of 0x25f77a0 are [39, 154, 288, 375]
+control two public codes collide                      rejected: public codes are not unique
+control masked template text                          rejected: masked template
+control masked template hole                          rejected: masked template
+control flag test removed                             rejected: first copy has 130 instructions
+control once state offset                             rejected: masked bytes differ at +0x114 in 0x46de430
+control code function widened to a byte index         rejected: code function body
+control Display slot rebound                          rejected: slot 0x64e28a0 does not bind 0x46ef710
+control lazy initial state                            rejected: Once state is not INCOMPLETE (3)
+control panic location column                         rejected: string.rs location in 0x4e4c690
+control caller flag source                            rejected: edx setter before 0x2c710fc is []
+control success tag 14 arm                            rejected: success arm shapes ['vec_0x70_via_0x3d72170', 'vec_0x70_via_0x3d72990', 'copy_20_at_1', 'copy_24_at_8', 'nested_result_word_at_0x18', 'nested_result_unit', 'copy_8_at_8', 'copy_20_at_1', 'copy_8_at_8', 'copy_8_at_8', 'copy_1_at_1', 'copy_32_at_1', 'copy_24_at_8', 'datetime_millis_and_copy_16_at_8', 'copy_8_at_8']
+control success word 15 made an arm                   rejected: word 15 lands on an instruction start
+controls 16 rejected 0 accepted

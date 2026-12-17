@@ -1,0 +1,99 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "flags": [
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Csymbol-mangling-version=v0",
+  "-Clto=thin",
+  "--crate-type=bin"
+ ],
+ "codegen_units": {
+  "request": 1
+ },
+ "records": [
+  {
+   "function": "request",
+   "start": 48460640,
+   "end": 48461012,
+   "bytes": 372,
+   "raw_equal_bytes": 352,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "e9695257b154e1587c358698cdf65622b6e77a3b36a86e2de0181dad6e950419",
+   "source_offset": 0,
+   "source_length": 372,
+   "source_body_sha256": "d0b937a0ced276ae4e74eb73b2bb099640908e22c5ecca55b1382d005768bbf6",
+   "relocations": [
+    {
+     "offset": 112,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 142,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 267,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 309,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 353,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "calls": [
+    {
+     "offset": 112,
+     "target_destination": "0x2935e30",
+     "registry_window": "node115-w2-thinlto-2935e30"
+    },
+    {
+     "offset": 142,
+     "target_destination": "0x2935e30",
+     "registry_window": "node115-w2-thinlto-2935e30"
+    },
+    {
+     "offset": 267,
+     "target_destination": "0x231e050",
+     "registry_window": "node115-coll-w12-231e050"
+    },
+    {
+     "offset": 309,
+     "target_destination": "0x231e050",
+     "registry_window": "node115-coll-w12-231e050"
+    },
+    {
+     "offset": 353,
+     "target_destination": "0x231e050",
+     "registry_window": "node115-coll-w12-231e050"
+    }
+   ],
+   "attribution": "first-party",
+   "basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO), unlinked; 5 recorded calls, not placed"
+  }
+ ],
+ "total": {
+  "windows": 1,
+  "bytes": 372,
+  "raw_equal_bytes": 352,
+  "relocations": 5
+ }
+}

@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+5.0.7
+f13ca67f9dbd0d643b6be746ed1d5e5f1e5d03ef1b3ff8e2ee87a19b38a90474  src/evm/src/fork_state.rs
+38b81584d56a311171e09624a18efa62c055c38fc98f3d6ab0b4faeba1b5eacf  src/evm/src/precompiles.rs
+6a6a1d3a2d739f034fc99dcc89abd5f2ce510f0b65bfffcd59d8fe55a0420cf6  src/evm/src/system.rs
+41753a7cc6ae5df78655e7a68d50d9324fbf30bd0fb3d6494abeaeab95a584d5  src/evm/Cargo.lock
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 python3 3.12.3
+0812 (uint64) Invalid input
+0814 (uint32) Invalid input
+debug
+0801 len=0 Error("truncated read precompile input") expected Error("Invalid input")
+0801 len=0 Error("truncated read precompile input") expected Error("Invalid input")
+checks=354840 mismatches=178424 provider_calls=58088
+
+thread 'main' (158048) panicked at research/work-items/RE-011-i3918-precompile-routing/integer-callback-errors/check.rs:79:5:
+assertion `left == right` failed
+  left: 178424
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

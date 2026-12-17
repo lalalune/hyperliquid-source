@@ -1,0 +1,102 @@
+RE-001 #3906 / #11196 Linux x86-64 #115 calendar-hour offline replay
+The two original raw records.json diffs come from the same checkout under /node and /node-alt, --save in an isolated scratch copy.
+Each checkout used CARGO_NET_OFFLINE=true and PYTHONPATH=.:tools.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Read-only project path /node
+bash research/work-items/RE-001-node115-foundation-hour/build.sh <work>/node-rebuild
+python3 -B research/work-items/RE-001-node115-foundation-hour/verify.py <work>/node-rebuild
+The original verifier stopped after checking linked.bin and unlinked.bin.
+ValueError: changed records.json
+python3 -B research/work-items/RE-001-node115-foundation-hour/verify.py <work>/node-rebuild --save
+@@ -6,7 +6,7 @@
+       "end": 22444948,
+       "method": "calendar hour",
+       "dependency": null,
+-      "symbol": "_ZN6driver4time13calendar_hour17hf6282fbd6ff3c35fE",
++      "symbol": "_ZN6driver4time13calendar_hour17h835ff26d704b0994E",
+       "source_offset": 0,
+       "source_body_sha256": "5633af48ac4ab84223a43a74f7bb9d2d4ec45f39583746b09732bd590a06bb77",
+       "target_body_sha256": "1c40eb321e4ae81144d7199392e3294281f22a618155a9cba1e5b211f53fca87",
+Read-only project path /node-alt
+bash research/work-items/RE-001-node115-foundation-hour/build.sh <work>/node-alt-rebuild
+python3 -B research/work-items/RE-001-node115-foundation-hour/verify.py <work>/node-alt-rebuild
+The original verifier stopped after checking linked.bin and unlinked.bin.
+ValueError: changed records.json
+python3 -B research/work-items/RE-001-node115-foundation-hour/verify.py <work>/node-alt-rebuild --save
+@@ -6,7 +6,7 @@
+       "end": 22444948,
+       "method": "calendar hour",
+       "dependency": null,
+-      "symbol": "_ZN6driver4time13calendar_hour17hf6282fbd6ff3c35fE",
++      "symbol": "_ZN6driver4time13calendar_hour17h50e215bcdd16f22eE",
+       "source_offset": 0,
+       "source_body_sha256": "5633af48ac4ab84223a43a74f7bb9d2d4ec45f39583746b09732bd590a06bb77",
+       "target_body_sha256": "1c40eb321e4ae81144d7199392e3294281f22a618155a9cba1e5b211f53fca87",
+The replay comparison accepts only the local function symbol hash variation.
+Original upstream verifier SHA-256 eb78ff0cc9887d8e6a8483cd0d2df662a94a5c349a78265cb1c7aec99261c280
+Patched verifier SHA-256 d309663cb146cb1bac5561fede2231746a54dc4fe6487a0f5ff176477ae0f3eb
+The next output was recorded with the patched verifier mounted over its parent checkout. The first line is the authenticated #115 digest, the second the checkout commit.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a817a1a3ec8e1f79a80666ec2e6ed0bd1f7f47a9
+README.md: OK
+build.sh: OK
+formatter.py: OK
+formatter.rs: OK
+linked.bin: OK
+main.rs: OK
+rebuilt.hex: OK
+records.json: OK
+unlinked.bin: OK
+validation.txt: OK
+verify.py: OK
+Calendar hour symbol: archived _ZN6driver4time13calendar_hour17hf6282fbd6ff3c35fE, rebuilt _ZN6driver4time13calendar_hour17h835ff26d704b0994E
+one-copy replay matches including three binary/hex files
+Calendar hour symbol: archived _ZN6driver4time13calendar_hour17hf6282fbd6ff3c35fE, rebuilt _ZN6driver4time13calendar_hour17h835ff26d704b0994E
+two-copy replay matches including three binary/hex files
+Calendar hour symbol: archived _ZN6driver4time13calendar_hour17hf6282fbd6ff3c35fE, rebuilt _ZN6driver4time13calendar_hour17h835ff26d704b0994E
+replay replay matches including three binary/hex files
+Calendar hour symbol: archived _ZN6driver4time13calendar_hour17hf6282fbd6ff3c35fE, rebuilt _ZN6driver4time13calendar_hour17h50e215bcdd16f22eE
+replay replay matches including three binary/hex files
+wrong name rejected: calendar hour symbol
+non-hex rejected: calendar hour symbol
+changed source rejected: changed records.json
+changed target rejected: changed records.json
+changed helper rejected: changed records.json
+changed relocation rejected: changed records.json
+changed text rejected: changed records.json
+verify.py local
+28 calls in 11 FDEs, two vtables, two unwrap locations.
+Rejected five arithmetic or offset changes and 13 redirects.
+Hour {'bytes': 196, 'raw_equal_bytes': 144, 'relocation_bytes': 52, 'non_relocation_bytes': 144, 'equal_non_relocation_bytes': 144, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 326, 'raw_equal_bytes': 278, 'relocation_bytes': 52, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 6, 'raw_equal_windows': 1, 'relocation_qualified_windows': 6}
+TryFromIntError Debug 291 vs 293.
+Formatter inputs {'bytes': 314, 'raw_equal_bytes': 276, 'relocation_bytes': 40, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Four support bodies {'bytes': 1809, 'raw_equal_bytes': 1777, 'relocation_bytes': 32, 'non_relocation_bytes': 1777, 'equal_non_relocation_bytes': 1777, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+Placed 314/314 bytes in two FDEs. Rejected duplicate text at 0x4645bb
+Calendar hour symbol: archived _ZN6driver4time13calendar_hour17hf6282fbd6ff3c35fE, rebuilt _ZN6driver4time13calendar_hour17ha0d02ab6187ea509E
+verify.py node-rebuild
+28 calls in 11 FDEs, two vtables, two unwrap locations.
+Rejected five arithmetic or offset changes and 13 redirects.
+Hour {'bytes': 196, 'raw_equal_bytes': 144, 'relocation_bytes': 52, 'non_relocation_bytes': 144, 'equal_non_relocation_bytes': 144, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 326, 'raw_equal_bytes': 278, 'relocation_bytes': 52, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 6, 'raw_equal_windows': 1, 'relocation_qualified_windows': 6}
+TryFromIntError Debug 291 vs 293.
+Formatter inputs {'bytes': 314, 'raw_equal_bytes': 276, 'relocation_bytes': 40, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Four support bodies {'bytes': 1809, 'raw_equal_bytes': 1777, 'relocation_bytes': 32, 'non_relocation_bytes': 1777, 'equal_non_relocation_bytes': 1777, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+Placed 314/314 bytes in two FDEs. Rejected duplicate text at 0x4645bb
+Calendar hour symbol: archived _ZN6driver4time13calendar_hour17hf6282fbd6ff3c35fE, rebuilt _ZN6driver4time13calendar_hour17h835ff26d704b0994E
+verify.py node-alt-rebuild
+28 calls in 11 FDEs, two vtables, two unwrap locations.
+Rejected five arithmetic or offset changes and 13 redirects.
+Hour {'bytes': 196, 'raw_equal_bytes': 144, 'relocation_bytes': 52, 'non_relocation_bytes': 144, 'equal_non_relocation_bytes': 144, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 326, 'raw_equal_bytes': 278, 'relocation_bytes': 52, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 6, 'raw_equal_windows': 1, 'relocation_qualified_windows': 6}
+TryFromIntError Debug 291 vs 293.
+Formatter inputs {'bytes': 314, 'raw_equal_bytes': 276, 'relocation_bytes': 40, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Four support bodies {'bytes': 1809, 'raw_equal_bytes': 1777, 'relocation_bytes': 32, 'non_relocation_bytes': 1777, 'equal_non_relocation_bytes': 1777, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+Placed 314/314 bytes in two FDEs. Rejected duplicate text at 0x4645bb
+Calendar hour symbol: archived _ZN6driver4time13calendar_hour17hf6282fbd6ff3c35fE, rebuilt _ZN6driver4time13calendar_hour17h50e215bcdd16f22eE

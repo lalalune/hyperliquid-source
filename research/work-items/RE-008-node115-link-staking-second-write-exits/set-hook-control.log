@@ -1,0 +1,7 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+set_hook	-Copt-level=3	message_present=True
+set_hook	-Copt-level=3 -Clto=fat	message_present=True
+take_hook	-Copt-level=3	message_present=True
+take_hook	-Copt-level=3 -Clto=fat	message_present=True
+no_hook	-Copt-level=3	message_present=False
+no_hook	-Copt-level=3 -Clto=fat	message_present=False

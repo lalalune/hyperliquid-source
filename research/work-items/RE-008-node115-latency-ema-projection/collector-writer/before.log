@@ -1,0 +1,5 @@
+error[E0599]: no method named `write_collector` found for struct `DailyLiner` in the current scope
+   --> tests/collector_writer.rs:48:12
+    |
+ 48 |     writer.write_collector(rows(0), 0, 0).unwrap();
+    |            ^^^^^^^^^^^^^^^

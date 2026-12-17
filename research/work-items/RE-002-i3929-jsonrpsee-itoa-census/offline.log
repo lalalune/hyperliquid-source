@@ -1,0 +1,48 @@
++ set -x
++ cd research/work-items/RE-002-i3929-jsonrpsee-itoa-census
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
++ grep -A1 -E 'name = .(itoa|jsonrpsee-types|jsonrpsee-core|serde_json).$' harness/Cargo.lock
+name = "itoa"
+version = "1.0.11"
+--
+name = "jsonrpsee-core"
+version = "0.26.1"
+--
+name = "jsonrpsee-types"
+version = "0.26.1"
+--
+name = "serde_json"
+version = "1.0.154"
++ cd harness
++ CARGO_TARGET_DIR=/tmp/hbt-itoa-jr
++ RUSTFLAGS='-C save-temps'
++ cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s) in 0.04s
++ python3 census.py --build jritoa /tmp/hbt-itoa-jr/x86_64-unknown-linux-gnu/release/deps research/work-items/RE-002-i3929-jsonrpsee-itoa-census/harness
+{"schema_version": 1, "target": "artifacts/node/115/hl-node", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)", "window_prefix": "node115-i3929-jritoa-", "window_count": 1, "relocation_qualified_windows": 1, "raw_equal_windows": 0, "total_bytes": 184, "raw_equal_bytes": 157, "relocation_qualified_bytes": 184, "stats": {"lower_unregistered": 16050, "same_length": 1922, "rejected_weak_similarity": 1921}, "bodies_sha256": "b078c41e3232737477b9af4d1a82df0b69e478ca675050a8b54da38f0c18724f"}
+  vendored-crates  jsonrpsee_types          qualified=True       184 B
++ sha256sum census.json bodies.bin
+bb388b6b053377c6f14981e08d6125e558a5f6b285492e0171dcd84c578f4eeb  census.json
+b078c41e3232737477b9af4d1a82df0b69e478ca675050a8b54da38f0c18724f  bodies.bin
++ python3 census.py --verify
+VERIFIED: 1 same-extent windows, 184 B, 1 relocation-qualified, 157 raw-equal B
++ python3 nonreloc_diff.py
++ cd ../../..
++ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-jsonrpsee-itoa-census
+registered 1 windows from research/work-items/RE-002-i3929-jsonrpsee-itoa-census
++ overlaps.py
++ echo overlaps_rc=0
+overlaps_rc=0
+--- itoa 1.0.19 control: same harness copied to /tmp/jr19src, cargo update -p itoa --precise 1.0.19, same build recipe into /tmp/hbt-jr19; then this packet build (itoa 1.0.11) ---
++ grep -A1 "name = \"itoa\"" /tmp/jr19src/Cargo.lock
++ nm -S -C /tmp/hbt-jr19/x86_64-unknown-linux-gnu/release/deps/*.rcgu.o 2>/dev/null | grep -E " [tT] .*Serialize for jsonrpsee_types::params::Id>::serialize$" | awk "{print strtonum(\"0x\"\$2), \$0}" | cut -c1-160
++ nm -S -C /tmp/hbt-itoa-jr/x86_64-unknown-linux-gnu/release/deps/*.rcgu.o 2>/dev/null | grep -E " [tT] .*Serialize for jsonrpsee_types::params::Id>::serialize$" | awk "{print strtonum(\"0x\"\$2), \$0}" | cut -c1-160
+name = "itoa"
+version = "1.0.19"
+198 0000000000000000 00000000000000c6 T jsonrpsee_types::params::_::<impl serde_core::ser::Serialize for jsonrpsee_types::params::Id>::serialize
+299 0000000000000000 000000000000012b T jsonrpsee_types::params::_::<impl serde_core::ser::Serialize for jsonrpsee_types::params::Id>::serialize
+286 0000000000000000 000000000000011e T jsonrpsee_types::params::_::<impl serde_core::ser::Serialize for jsonrpsee_types::params::Id>::serialize
+184 0000000000000000 00000000000000b8 T jsonrpsee_types::params::_::<impl serde_core::ser::Serialize for jsonrpsee_types::params::Id>::serialize

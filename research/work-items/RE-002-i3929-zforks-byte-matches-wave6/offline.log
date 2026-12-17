@@ -1,0 +1,6 @@
+MATCH node115-zforks-w6-35bdb30 (alloc::collections::btree::search alloc::collections::btree::search::<&str, ForkCondition>): 0x35bdb30..0x35bdc20 240 B, 236/236 non-reloc equal outside 1 relocs
+MATCH node115-zforks-w6-5bd51a0 (z_forks/reth-ethereum-forks src/hardforks/mod.rs:150:20): 0x5bd51a0..0x5bd5668 1224 B, 1152/1152 non-reloc equal outside 18 relocs
+BYTE CONTROLS OK: 2/2 single-byte flips rejected
+SOURCE CONTROL OK: chain_hardforks_insert ('.position(|(_, c)| *c > condition)' -> '.position(|(_, c)| *c >= condition)') broke match
+SOURCE CONTROL OK: chain_hardforks_insert ('        if acc == 0 {' -> '        if acc != 0 {') broke match
+ALL CHECKS PASSED: 2/2 FDEs (1464 B, 1388/1388 non-reloc equal), 2x deterministic rebuild, 2/2 byte controls, 2/2 source controls

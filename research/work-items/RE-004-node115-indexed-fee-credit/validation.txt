@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+credit_extra 0x3c1a3f0 {'bytes': 283, 'raw_equal_bytes': 260, 'relocation_bytes': 28, 'non_relocation_bytes': 255, 'equal_non_relocation_bytes': 255, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [51, 52, 53, 115, 116, 117, 182, 183, 184, 205, 206, 207, 213, 214, 215, 249, 250, 251, 252, 260, 261, 262, 263], 'non_relocation_difference_offsets': []}
+credit_secondary 0x3c1a250 {'bytes': 411, 'raw_equal_bytes': 368, 'relocation_bytes': 52, 'non_relocation_bytes': 359, 'equal_non_relocation_bytes': 359, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [54, 55, 56, 119, 120, 121, 193, 194, 195, 216, 217, 218, 224, 225, 226, 266, 267, 268, 274, 275, 276, 293, 294, 295, 301, 302, 303, 337, 338, 339, 340, 348, 349, 350, 351, 377, 378, 379, 380, 388, 389, 390, 391], 'non_relocation_difference_offsets': []}
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two identical objects, 694 corruptions rejected
+
+running 4 tests
+test tests::accessed_offsets ... ok
+test tests::address_tail_and_token_survive_map_growth ... ok
+test tests::independent_saturation_and_word_selection ... ok
+test tests::zero_secondary_skips_both_maps_but_zero_extra_creates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+fee UnsignedAdd overflow at src/lib.rs:93:9
+fee UnsignedAdd overflow at src/lib.rs:104:9
+fee UnsignedAdd overflow at src/lib.rs:106:9
+......................................................................
+----------------------------------------------------------------------
+Ran 70 tests in 16.551s
+
+OK

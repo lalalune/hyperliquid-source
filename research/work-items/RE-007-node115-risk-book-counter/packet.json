@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-book-counter",
+ "windows": [
+  {
+   "id": "node115-risk-book-counter-quote-3c06980",
+   "function": "counter_quote",
+   "start": "0x3c06980",
+   "role": "slots[idx].key -> ids -> rows; other side of the row (u64 +0x18 or +0x38) indexes a 0x158-byte token vec; single-entry px vec and 1e8 room check; Result<(px, NonZero room), u8 code>",
+   "attribution": "Walks the IndexMap<u64,u64> at self+0 and the self+0x90 rows map (bucket 0xa0, core get_index_of 0x3ed2280) already seen in 0x3c07530; placement next to the risk book functions is the only risk attribution."
+  }
+ ]
+}

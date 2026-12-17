@@ -1,0 +1,55 @@
+{
+ "addr": "0x3c059f0",
+ "file": "lib_pie.rs",
+ "variants": [
+  [
+   "committed",
+   []
+  ],
+  [
+   "key_without_temporary",
+   [
+    [
+     "s.pairs.get(&{ key })",
+     "s.pairs.get(&key)"
+    ]
+   ]
+  ],
+  [
+   "ctx_in_own_let",
+   [
+    [
+     "        let res = ob_pair_values_t46deb90(&pair, &Ctx { books, skip: &skip, conv_ctx: &s.head, conv_table: &tbl.head });\n",
+     "        let ctx = Ctx { books, skip: &skip, conv_ctx: &s.head, conv_table: &tbl.head };\n        let res = ob_pair_values_t46deb90(&pair, &ctx);\n"
+    ]
+   ]
+  ],
+  [
+   "tail_question_marks_in_body",
+   [
+    [
+     "        join(res)\n    }",
+     "        Ok((res[0]?, res[1]?))\n    }"
+    ]
+   ]
+  ],
+  [
+   "tail_ref_or_pattern",
+   [
+    [
+     "        join(res)\n    }",
+     "        match (&res[0], &res[1]) {\n            (Err(e), _) | (_, Err(e)) => Err(*e),\n            (Ok(a), Ok(b)) => Ok((*a, *b)),\n        }\n    }"
+    ]
+   ]
+  ],
+  [
+   "let_else_tuple_instead_of_zip",
+   [
+    [
+     "        let Some(pair) = x.zip(y) else { return Err(ConvErr::E0) };\n",
+     "        let (Some(x), Some(y)) = (x, y) else { return Err(ConvErr::E0) };\n        let pair = (x, y);\n"
+    ]
+   ]
+  ]
+ ]
+}

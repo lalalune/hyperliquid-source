@@ -1,0 +1,44 @@
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: this `if` statement can be collapsed
+   --> src/handlers.rs:923:17
+error: this returns a `Result<_, ()>`
+    --> src/handlers.rs:1130:1
+error: very complex type used. Consider factoring parts into `type` definitions
+  --> src/transaction.rs:33:10
+error: this function can be simplified using the `async fn` syntax
+  --> src/transaction.rs:79:1
+error: could not compile `evm-rpc` (lib) due to 4 previous errors
+error: could not compile `evm-rpc` (lib test) due to 4 previous errors
+status=101
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+status=0
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 7268 evidence-packet manifests and 51177 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+status=0
+response-raw-value
+{"cases": 6746, "mismatches": 0, "input_sha": "ae99468ef22438581c6bd1658b74a634546baccc0417a4db8234e7fc3b82700f", "output_sha": "531f894db63b322c6520c2c42dc3f1e9350fc345cb4c974c4b5cfa6910d51cc2", "first": []}
+response-data-order
+{"cases": 8256, "mismatches": 0, "input_sha": "8a9d5b325f4723e5eb6a318b85a3197df5a8e424c3618bc41ef0c85b3792f88e", "output_sha": "735d92e400f0b40f3031eb7ca22f4e908c507dceda7e00ba32bd31c57e21525c", "first": []}
+response-result-selection
+{"cases": 16915, "mismatches": 0, "input_sha": "e5090cc948fb8fc4ac49fe62b51ef5168d5e45928710a4921884e63f53434c54", "output_sha": "5645ebe1dac5132f2e735ba4602b914b586c8fbc8e14b6018df847e83881491a", "first": []}

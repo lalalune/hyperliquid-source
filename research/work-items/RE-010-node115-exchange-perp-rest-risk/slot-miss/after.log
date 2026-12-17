@@ -1,0 +1,52 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cf17385db3f0b8dd2cf2ba88731be1948c80dc197c40dd2f0ec7f6f5dc7619af  src/exchange/src/perp_rest_risk.rs
+d09c1f4606cdf149eb73f7b5e243a8d0b4bb3619a345535e1ae4475fa58462ba  src/exchange/tests/perp_removal_slot.rs
+911885e4c3f1045db47ef1cd9f99e7feb6c007ae4240c3a30bd7985a1856a518  src/node115-orderbook/src/matching.rs
+bc920103c40c4d88027b7b0a2248e23424db57db171bc9cc01ef091f9ce5a95c  src/node115-orderbook/src/books.rs
+4916578ffc202b9e182cf9fddaf99fa232eb3444
+debug
+test cancellation_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=3
+test maker_exhaustion_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=3
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test perp_removal_counts_once_before_failed_release ... ok
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+release
+test cancellation_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=3
+test maker_exhaustion_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=3
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test perp_removal_counts_once_before_failed_release ... ok
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+maker-fill
+debug-margin mismatches 0 of 48
+debug-funding mismatches 0 of 48
+release-margin mismatches 0 of 48
+release-funding mismatches 0 of 48
+rest-count
+debug mismatches 0 of 24 admission 0
+release mismatches 0 of 24 admission 0
+cancel-release
+debug-margin mismatches 0 of 48
+debug-funding mismatches 0 of 48
+release-margin mismatches 0 of 48
+release-funding mismatches 0 of 48
+b2cffc95e60406f12b5606f5d4aae0a771b4c430
+debug
+test cancellation_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=3
+test maker_exhaustion_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=3
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test perp_removal_counts_once_before_failed_release ... ok
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+release
+test cancellation_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=3
+test maker_exhaustion_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=3
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test perp_removal_counts_once_before_failed_release ... ok
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

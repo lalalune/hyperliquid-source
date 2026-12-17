@@ -1,0 +1,22 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+running 109 tests
+test role_dispatch_matches_inner_elf_decisions ... ok
+test role_dispatch_precedes_continuation ... ok
+test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+running 23 tests
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 tools/verify_packets.py
+Verified 7741 evidence-packet manifests and 54414 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Stale catalogue: README.md; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+2

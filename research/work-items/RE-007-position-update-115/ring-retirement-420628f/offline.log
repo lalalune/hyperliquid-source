@@ -1,0 +1,285 @@
+artifacts/node/115/hl-node: OK
+c6168d6bd104b994d1497a909dedae4e32a4b4b53079296f4773b6bd56cbc649  research/work-items/RE-007-position-update-115/ring-retirement-420628f/probe.rs
+2be10ffe234d85fa9119fea0f4dc586c4da76dd30c89d71737969452402c59b1  research/work-items/RE-007-position-update-115/ring-retirement-420628f/compare.py
+80f0d0aeb5f082cb128b06c0c94a5efd3f5e844e54764a81eb66e8b12772734f  research/work-items/RE-007-position-update-115/ring-retirement-420628f/replay.sh
+be258ef0e105c97127bfb6bbe43a532ef28e2218e71dd9381e9c9cb8223dbf2e  src/node115-position-transition/Cargo.lock
+391cf0290b2dd020776571f48f8c4846a815d7f8379170ab8a25ae33ef61560d  src/node115-position-transition/src/book.rs
+44e85f77d4ab5d8686bc80ac264b94bc4f180f1ff7af13adafdae1f059d05334  src/node115-position-transition/src/collection.rs
+8e7bf5c6d429871c14024e72e957e53bc9e5c011fa22e2501a46f6ac82b75b5a  src/node115-position-transition/src/lib.rs
+dc4325a5d3c322cff3202222f4a91bc5bd8c30fe8bbc29a102348b899d746797  src/node115-position-transition/src/merge.rs
+78ec5c0d48641573c6c1bc078abf25b464aa8bbce26b586aa204afea9df444ee  src/node115-position-transition/src/physical.rs
+754c3e526ad83e1d90c8ef8615779021293e5428af43d629e7bb64b0e1dd888c  src/node115-position-transition/src/ring_merge.rs
+26401c2557127b73c14d2dbd4d2997524ff9f689c1c4cb5e9678f9ed0a8d74e7  src/node115-position-transition/src/ring.rs
+97bf317a4a1389cf459322ac6fae327ab1b5de250f1bcaf64fac56275ca7a210  src/node115-position-transition/src/tree.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+5.0.7
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+005a857c 0000000000000050 00211e54 FDE cie=0039672c pc=0000000003ce5cf0..0000000003ce5fe9
+005c43b0 0000000000000048 0022dc88 FDE cie=0039672c pc=0000000003db0ea0..0000000003db1191
+005f02e4 0000000000000050 00259bbc FDE cie=0039672c pc=0000000004205f50..00000000042065c8
+0060a35c 0000000000000050 00273c34 FDE cie=0039672c pc=00000000045802d0..00000000045808ab
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004205fb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b42480>:
+ 4205fb0:	e8 1b a3 37 00       	call   45802d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17c8160>
+ 4205fb5:	4c 8b 44 24 08       	mov    r8,QWORD PTR [rsp+0x8]
+ 4205fba:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 4205fbf:	48 8b 4c 24 18       	mov    rcx,QWORD PTR [rsp+0x18]
+ 4205fc4:	48 8b 7c 24 20       	mov    rdi,QWORD PTR [rsp+0x20]
+ 4205fc9:	be 02 00 00 00       	mov    esi,0x2
+ 4205fce:	eb 17                	jmp    4205fe7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b42449>
+ 4205fd0:	31 d2                	xor    edx,edx
+ 4205fd2:	31 c0                	xor    eax,eax
+ 4205fd4:	31 ff                	xor    edi,edi
+ 4205fd6:	48 85 c0             	test   rax,rax
+ 4205fd9:	40 0f 95 c7          	setne  dil
+ 4205fdd:	48 0f 44 d0          	cmove  rdx,rax
+ 4205fe1:	45 31 c0             	xor    r8d,r8d
+ 4205fe4:	48 89 fe             	mov    rsi,rdi
+ 4205fe7:	48 89 74 24 08       	mov    QWORD PTR [rsp+0x8],rsi
+ 4205fec:	4c 89 44 24 10       	mov    QWORD PTR [rsp+0x10],r8
+ 4205ff1:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000042061db <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b42255>:
+ 42061db:	e8 10 fb ad ff       	call   3ce5cf0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2062740>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000420626f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b421c1>:
+ 420626f:	83 7c 24 08 02       	cmp    DWORD PTR [rsp+0x8],0x2
+ 4206274:	75 21                	jne    4206297 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b42199>
+ 4206276:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 420627b:	48 85 c0             	test   rax,rax
+ 420627e:	74 46                	je     42062c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b4216a>
+ 4206280:	48 8b 7c 24 18       	mov    rdi,QWORD PTR [rsp+0x18]
+ 4206285:	48 c1 e0 03          	shl    rax,0x3
+ 4206289:	48 8d 34 c0          	lea    rsi,[rax+rax*8]
+ 420628d:	31 d2                	xor    edx,edx
+ 420628f:	ff 15 0b 92 2d 02    	call   QWORD PTR [rip+0x22d920b]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 4206295:	eb 2f                	jmp    42062c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b4216a>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000042062c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b4216a>:
+ 42062c6:	49 8b 3f             	mov    rdi,QWORD PTR [r15]
+ 42062c9:	49 8b 4f 08          	mov    rcx,QWORD PTR [r15+0x8]
+ 42062cd:	49 8b 57 10          	mov    rdx,QWORD PTR [r15+0x10]
+ 42062d1:	49 8b 77 18          	mov    rsi,QWORD PTR [r15+0x18]
+ 42062d5:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+ 42062df:	48 39 c7             	cmp    rdi,rax
+ 42062e2:	75 16                	jne    42062fa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b42136>
+ 42062e4:	31 c0                	xor    eax,eax
+ 42062e6:	48 85 c9             	test   rcx,rcx
+ 42062e9:	48 0f 44 f1          	cmove  rsi,rcx
+ 42062ed:	0f 95 c0             	setne  al
+ 42062f0:	31 ff                	xor    edi,edi
+ 42062f2:	49 89 f0             	mov    r8,rsi
+ 42062f5:	48 89 c6             	mov    rsi,rax
+ 42062f8:	eb 05                	jmp    42062ff <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b42131>
+ 42062fa:	b8 02 00 00 00       	mov    eax,0x2
+ 42062ff:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 4206304:	48 89 7c 24 10       	mov    QWORD PTR [rsp+0x10],rdi
+ 4206309:	48 89 4c 24 18       	mov    QWORD PTR [rsp+0x18],rcx
+ 420630e:	48 89 54 24 20       	mov    QWORD PTR [rsp+0x20],rdx
+ 4206313:	48 89 74 24 28       	mov    QWORD PTR [rsp+0x28],rsi
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000042064cc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b41f64>:
+ 42064cc:	e8 3f 2f ad ff       	call   3cd9410 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x206f020>
+ 42064d1:	4d 85 e4             	test   r12,r12
+ 42064d4:	0f 84 76 fe ff ff    	je     4206350 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b420e0>
+ 42064da:	48 8b 43 20          	mov    rax,QWORD PTR [rbx+0x20]
+ 42064de:	48 ff c0             	inc    rax
+ 42064e1:	48 c7 c1 ff ff ff ff 	mov    rcx,0xffffffffffffffff
+ 42064e8:	48 0f 44 c1          	cmove  rax,rcx
+ 42064ec:	48 89 43 20          	mov    QWORD PTR [rbx+0x20],rax
+ 42064f0:	e9 5b fe ff ff       	jmp    4206350 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b420e0>
+ 42064f5:	83 7c 24 08 02       	cmp    DWORD PTR [rsp+0x8],0x2
+ 42064fa:	75 21                	jne    420651d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b41f13>
+ 42064fc:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 4206501:	48 85 c0             	test   rax,rax
+ 4206504:	74 40                	je     4206546 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b41eea>
+ 4206506:	48 8b 7c 24 18       	mov    rdi,QWORD PTR [rsp+0x18]
+ 420650b:	48 c1 e0 03          	shl    rax,0x3
+ 420650f:	48 8d 34 c0          	lea    rsi,[rax+rax*8]
+ 4206513:	31 d2                	xor    edx,edx
+ 4206515:	ff 15 85 8f 2d 02    	call   QWORD PTR [rip+0x22d8f85]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 420651b:	eb 29                	jmp    4206546 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b41eea>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003ce5e51 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x20625df>:
+ 3ce5e51:	49 83 ff 20          	cmp    r15,0x20
+ 3ce5e55:	0f 92 c1             	setb   cl
+ 3ce5e58:	20 c1                	and    cl,al
+ 3ce5e5a:	80 f9 01             	cmp    cl,0x1
+ 3ce5e5d:	0f 85 2b 01 00 00    	jne    3ce5f8e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x20624a2>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003ce5ee9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2062547>:
+ 3ce5ee9:	e8 b2 af 0c 00       	call   3db0ea0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1f97590>
+
+running 10 tests
+..........
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+754 cases 364 snapshot 597 source 4832898397a2cb899633b2c9679b573d8dbcf2c4c9dfec012a41d3576a4bcbed
+
+running 10 tests
+..........
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.00s
+754 cases 364 snapshot 597 source 4832898397a2cb899633b2c9679b573d8dbcf2c4c9dfec012a41d3576a4bcbed
+Rejected s/if capacity != 0/if false/
+AssertionError: ('0 3 0 7 0 0', '0', 'Source=504 0')
+Rejected s/rows.shape().0,/rows.shape().2,/
+AssertionError: ('0 3 0 7 0 0', '0', 'Source=504 0')
+warning: unused variable: `capacity`
+   --> work/risk.yin7BGnT/physical.rs:229:21
+    |
+229 |                 let capacity = snapshot.shape().0;
+    |                     ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_capacity`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+Rejected s/retire(RingOwner::Snapshot, capacity)/retire(RingOwner::Snapshot, rows.shape().0)/
+AssertionError: ('0 3 0 0 0 0', 'Snapshot=216 0', '0')

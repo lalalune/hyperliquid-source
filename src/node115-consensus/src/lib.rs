@@ -14,7 +14,10 @@
 //!   stale/duplicate guards (`0x2e1da10`);
 //! - [`heartbeat`]: validator heartbeat liveness window (`0x5a71e20` / `0x5a71ee0`,
 //!   180-second lookback `0xb4` and `"validator_latency_ema"` tracking);
+//! - [`override_watch`]: `consensus_override_fraction` watcher (`0x5a794a0`);
 //! - [`proposer`]: deterministic stake-weighted proposer selection (`0x595cb30`);
+//! - [`state_queries`]: proposer, stake and jailed queries of the timer
+//!   (`0x2e1b5a0`, `0x2e11140`, `0x2e19800`);
 //! - [`tc_verify`]: timeout certificate verification (`0x5960390` + `0x564b510`);
 //! - [`timeout_flow`]: first-timer polling selector (`0x2cdca20`) and
 //!   saturating timeout counter (`0x2e098e0` arm `0x8000000000000006`);
@@ -31,12 +34,20 @@
 
 pub mod admission;
 pub mod block_rules;
+pub mod certificate_decode;
 pub mod commit;
 pub mod heartbeat;
+pub mod liner;
+pub mod override_watch;
 pub mod proposer;
 pub mod round_progression;
+pub mod rpc_block;
+pub mod rpc_prefix;
+pub mod rpc_store;
 pub mod signature_decode;
 pub mod signing;
+pub mod state_queries;
+pub mod tc_dispatch;
 pub mod tc_verify;
 pub mod timeout_flow;
 pub mod voting;
@@ -70,8 +81,13 @@ pub use commit::{
     TwoChainCommitOutcome, TwoChainCommitStore, block_round_from_parent_cert,
     has_strict_two_thirds_quorum_u128,
 };
+pub use certificate_decode::{
+    CertificateRead, OptionalCertificateError, OptionalCertificateRead, TimeoutCertificateRead,
+    decode_certificate_prefix, decode_optional_certificate_prefix, decode_timeout_certificate_prefix,
+};
 pub use heartbeat::{
-    HEARTBEAT_WINDOW_SECS, HeartbeatTracker, VALIDATOR_LATENCY_EMA_KEY, ValidatorHeartbeatRecord,
+    HEARTBEAT_WINDOW_SECS, HeartbeatClass, HeartbeatError, HeartbeatRows, HeartbeatSample,
+    HeartbeatTracker, VALIDATOR_LATENCY_EMA_KEY, ValidatorHeartbeatRecord, query_heartbeat_rows,
 };
 pub use nested_certificate::{
     Certificate, Context, Output as CertificateDecisionOutput, Rejection as CertificateRejection,

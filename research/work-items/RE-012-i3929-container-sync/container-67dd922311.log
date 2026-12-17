@@ -1,0 +1,18 @@
+source 67dd9223115bffc418f27bfef28d9a32f77a09da
+docker 29.7.0
+image sha256:5f35cac007666627480fee6270ab8dec50ae22d2d1e88f04b8ef5dc7d13c973e linux/amd64 user=hluser
+interfaces: lo
+== follower starts before its peer
+port 3002: height 1 root 0x319d4a1f8b9b98219b9937776be8d60b5fcc36b3404fceaf8d74821c9b68e725
+port 3002: open order ids: 1 2
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+== seed starts: the follower fetches block 2 with the signed cancel
+port 3002: height 2 root 0xd26506e74b876b365d0d9e70c62f260c3e32fb753a3af76e1730893394b1b9cb
+port 3002: open order ids: 2
+== both killed; the follower restarts alone
+port 3002: height 2 root 0xd26506e74b876b365d0d9e70c62f260c3e32fb753a3af76e1730893394b1b9cb
+port 3002: open order ids: 2
+== negative control: one byte of every stored ledgers.bin changed
+error: checkpoint restore failed: ABCI BLAKE3 state root mismatch: expected 0xd26506e74b876b365d0d9e70c62f260c3e32fb753a3af76e1730893394b1b9cb, computed 0xc447e6d7cabbc3849736eee95c9cda367472ea7ac8362a26f960f40a25079e65
+exit 4
+PASS

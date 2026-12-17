@@ -104,6 +104,8 @@ Assumptions recorded explicitly:
     init loop.
 """
 
+import inspect
+
 MASK64 = (1 << 64) - 1
 
 # Native bad_array_new_length trip point for the element byte span.
@@ -182,8 +184,24 @@ def materialize(out, group, allocator):
     if allocator is None:
         raise ValueError("allocator oracle is required")
 
-    def alloc(size, rdx, rcx):
-        return allocator(size, rdx, rcx)
+    # The documented size-only form is wrapped by arity, decided
+    # from the signature up front: probing by calling would either
+    # double-call a failing allocator or mask its own TypeError.
+    try:
+        parameters = list(inspect.signature(allocator).parameters.values())
+    except (TypeError, ValueError):
+        parameters = []
+    positional = [p for p in parameters
+                  if p.kind in (inspect.Parameter.POSITIONAL_ONLY,
+                                inspect.Parameter.POSITIONAL_OR_KEYWORD)]
+    variadic = any(p.kind is inspect.Parameter.VAR_POSITIONAL
+                   for p in parameters)
+    if len(positional) == 1 and not variadic:
+        def alloc(size, rdx, rcx):
+            return allocator(size)
+    else:
+        def alloc(size, rdx, rcx):
+            return allocator(size, rdx, rcx)
 
     byte_span = _signed64(group["byte_span"], "byte_span")
     elements = group["elements"]

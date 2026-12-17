@@ -6,6 +6,7 @@ use super::{
     deadline,
 };
 use anyhow::{Error, Result, bail};
+use node115_base::build_mode::cached_arguments;
 use std::{
     net::{IpAddr, Ipv4Addr, SocketAddr},
     time::Instant,
@@ -66,16 +67,17 @@ impl Client {
     }
 
     /// Only a successful replacement drops an existing stream (0x5ab2c14).
+    /// The formatted label is freed first (0x5ab2c0e), so the result is
+    /// bound before the assignment.
     pub async fn connect(&mut self, seconds: f64) -> Result<()> {
         let address = self.address;
-        self.stream = Some(
-            deadline::connect(
-                Stream::connect(address),
-                seconds,
-                &format!("TcpClient connect {}", self.description),
-            )
-            .await?,
-        );
+        let stream = deadline::connect(
+            Stream::connect(address),
+            seconds,
+            &format!("TcpClient connect {}", self.description),
+        )
+        .await?;
+        self.stream = Some(stream);
         Ok(())
     }
 
@@ -218,7 +220,18 @@ impl Outbound {
         self.dropped
     }
 
-    fn connected(&mut self, started: Instant) {
+    fn failed(&mut self, now: impl FnOnce() -> Instant, arguments: impl FnOnce() -> &'static str) {
+        // 0x5a7fc37 (dial) and 0x5a7fe68 (write) check the cache
+        // only on entry to a failure streak. Every failure restarts the timer.
+        if self.failed_at.is_none() {
+            arguments();
+        }
+        self.failed_at = Some(now());
+    }
+
+    fn connected(&mut self, started: Instant, arguments: impl FnOnce() -> &'static str) {
+        // 0x5a7fc72 checks the cache even on the first successful dial.
+        arguments();
         if self.failed_at.is_some() || self.connected_before {
             self.reject_before = Some(started);
         }
@@ -251,9 +264,9 @@ impl Outbound {
         if !cooling_down && !self.client.is_connected() {
             let started = now();
             match self.client.connect(2.0).await {
-                Ok(()) => self.connected(started),
+                Ok(()) => self.connected(started, cached_arguments),
                 Err(error) => {
-                    self.failed_at = Some(now());
+                    self.failed(&mut now, cached_arguments);
                     drop(error);
                 }
             }
@@ -265,7 +278,7 @@ impl Outbound {
             return self.drop_item();
         }
         if let Err(error) = self.client.write(payload, 20.0).await {
-            self.failed_at = Some(now());
+            self.failed(&mut now, cached_arguments);
             drop(error);
             return self.drop_item();
         }
@@ -275,3 +288,6 @@ impl Outbound {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod retry_tests;

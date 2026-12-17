@@ -1,0 +1,246 @@
+
+running 2 tests
+test remove::tests::remove_returns_both_words_and_checks_all_lanes ... ok
+test tests::grow_replace_then_erase ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test remove::tests::remove_returns_both_words_and_checks_all_lanes ... ok
+test tests::grow_replace_then_erase ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+003330d4 000000000000004c 003330d8 FDE cie=00000000 pc=0000000005be1fd0..0000000005be222b
+0x5be3a2c e89fe5ffff call 0x5be1fd0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005be1fd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166460>:
+ 5be1fd0:	55                   	push   rbp
+ 5be1fd1:	41 57                	push   r15
+ 5be1fd3:	41 56                	push   r14
+ 5be1fd5:	41 55                	push   r13
+ 5be1fd7:	41 54                	push   r12
+ 5be1fd9:	53                   	push   rbx
+ 5be1fda:	48 83 ec 48          	sub    rsp,0x48
+ 5be1fde:	49 89 d6             	mov    r14,rdx
+ 5be1fe1:	48 8b 12             	mov    rdx,QWORD PTR [rdx]
+ 5be1fe4:	48 8b 05 8d da 8f 00 	mov    rax,QWORD PTR [rip+0x8fda8d]        # 64dfa78 <__register_atfork@plt+0xedee8>
+ 5be1feb:	4c 8b 00             	mov    r8,QWORD PTR [rax]
+ 5be1fee:	48 33 56 20          	xor    rdx,QWORD PTR [rsi+0x20]
+ 5be1ff2:	49 8b 46 08          	mov    rax,QWORD PTR [r14+0x8]
+ 5be1ff6:	4c 31 c0             	xor    rax,r8
+ 5be1ff9:	48 f7 e2             	mul    rdx
+ 5be1ffc:	48 89 fb             	mov    rbx,rdi
+ 5be1fff:	48 31 d0             	xor    rax,rdx
+ 5be2002:	49 33 46 10          	xor    rax,QWORD PTR [r14+0x10]
+ 5be2006:	4d 33 46 18          	xor    r8,QWORD PTR [r14+0x18]
+ 5be200a:	49 f7 e0             	mul    r8
+ 5be200d:	48 31 c2             	xor    rdx,rax
+ 5be2010:	48 83 7e 10 00       	cmp    QWORD PTR [rsi+0x10],0x0
+ 5be2015:	0f 84 c8 01 00 00    	je     5be21e3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16624d>
+ 5be201b:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+ 5be201e:	4c 8b 46 08          	mov    r8,QWORD PTR [rsi+0x8]
+ 5be2022:	48 89 d7             	mov    rdi,rdx
+ 5be2025:	48 c1 ef 39          	shr    rdi,0x39
+ 5be2029:	66 0f 6e c7          	movd   xmm0,edi
+ 5be202d:	66 0f 60 c0          	punpcklbw xmm0,xmm0
+ 5be2031:	f2 0f 70 c0 00       	pshuflw xmm0,xmm0,0x0
+ 5be2036:	66 0f 70 c0 44       	pshufd xmm0,xmm0,0x44
+ 5be203b:	45 31 db             	xor    r11d,r11d
+ 5be203e:	66 0f 76 c9          	pcmpeqd xmm1,xmm1
+ 5be2042:	45 31 d2             	xor    r10d,r10d
+ 5be2045:	4c 21 c2             	and    rdx,r8
+ 5be2048:	f3 0f 6f 14 10       	movdqu xmm2,XMMWORD PTR [rax+rdx*1]
+ 5be204d:	66 0f 6f da          	movdqa xmm3,xmm2
+ 5be2051:	66 0f 74 d8          	pcmpeqb xmm3,xmm0
+ 5be2055:	66 44 0f d7 fb       	pmovmskb r15d,xmm3
+ 5be205a:	45 85 ff             	test   r15d,r15d
+ 5be205d:	74 61                	je     5be20c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166370>
+ 5be205f:	f3 45 0f bc ef       	tzcnt  r13d,r15d
+ 5be2064:	49 01 d5             	add    r13,rdx
+ 5be2067:	4d 21 c5             	and    r13,r8
+ 5be206a:	49 c1 e5 06          	shl    r13,0x6
+ 5be206e:	49 89 c4             	mov    r12,rax
+ 5be2071:	4d 29 ec             	sub    r12,r13
+ 5be2074:	f3 41 0f 6f 1e       	movdqu xmm3,XMMWORD PTR [r14]
+ 5be2079:	f3 41 0f 6f 66 10    	movdqu xmm4,XMMWORD PTR [r14+0x10]
+ 5be207f:	f3 41 0f 6f 6c 24 c0 	movdqu xmm5,XMMWORD PTR [r12-0x40]
+ 5be2086:	66 0f 74 eb          	pcmpeqb xmm5,xmm3
+ 5be208a:	f3 41 0f 6f 5c 24 d0 	movdqu xmm3,XMMWORD PTR [r12-0x30]
+ 5be2091:	66 0f 74 dc          	pcmpeqb xmm3,xmm4
+ 5be2095:	66 0f db dd          	pand   xmm3,xmm5
+ 5be2099:	66 0f d7 eb          	pmovmskb ebp,xmm3
+ 5be209d:	81 fd ff ff 00 00    	cmp    ebp,0xffff
+ 5be20a3:	74 5f                	je     5be2104 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16632c>
+ 5be20a5:	41 8d 6f ff          	lea    ebp,[r15-0x1]
+ 5be20a9:	66 44 21 fd          	and    bp,r15w
+ 5be20ad:	41 89 ef             	mov    r15d,ebp
+ 5be20b0:	75 ad                	jne    5be205f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1663d1>
+ 5be20b2:	66 66 66 66 66 2e 0f 	data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 5be20b9:	1f 84 00 00 00 00 00
+ 5be20c0:	49 83 fb 01          	cmp    r11,0x1
+ 5be20c4:	74 15                	je     5be20db <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166355>
+ 5be20c6:	66 44 0f d7 ca       	pmovmskb r9d,xmm2
+ 5be20cb:	45 85 c9             	test   r9d,r9d
+ 5be20ce:	74 21                	je     5be20f1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16633f>
+ 5be20d0:	f3 45 0f bc c9       	tzcnt  r9d,r9d
+ 5be20d5:	49 01 d1             	add    r9,rdx
+ 5be20d8:	4d 21 c1             	and    r9,r8
+ 5be20db:	66 0f 74 d1          	pcmpeqb xmm2,xmm1
+ 5be20df:	66 44 0f d7 da       	pmovmskb r11d,xmm2
+ 5be20e4:	45 85 db             	test   r11d,r11d
+ 5be20e7:	75 4c                	jne    5be2135 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1662fb>
+ 5be20e9:	41 bb 01 00 00 00    	mov    r11d,0x1
+ 5be20ef:	eb 03                	jmp    5be20f4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16633c>
+ 5be20f1:	45 31 db             	xor    r11d,r11d
+ 5be20f4:	4c 01 d2             	add    rdx,r10
+ 5be20f7:	48 83 c2 10          	add    rdx,0x10
+ 5be20fb:	49 83 c2 10          	add    r10,0x10
+ 5be20ff:	e9 41 ff ff ff       	jmp    5be2045 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1663eb>
+ 5be2104:	41 0f 10 44 24 e0    	movups xmm0,XMMWORD PTR [r12-0x20]
+ 5be210a:	41 0f 10 4c 24 f0    	movups xmm1,XMMWORD PTR [r12-0x10]
+ 5be2110:	0f 11 4b 18          	movups XMMWORD PTR [rbx+0x18],xmm1
+ 5be2114:	0f 11 43 08          	movups XMMWORD PTR [rbx+0x8],xmm0
+ 5be2118:	0f 10 01             	movups xmm0,XMMWORD PTR [rcx]
+ 5be211b:	0f 10 49 10          	movups xmm1,XMMWORD PTR [rcx+0x10]
+ 5be211f:	41 0f 11 44 24 e0    	movups XMMWORD PTR [r12-0x20],xmm0
+ 5be2125:	41 0f 11 4c 24 f0    	movups XMMWORD PTR [r12-0x10],xmm1
+ 5be212b:	b8 01 00 00 00       	mov    eax,0x1
+ 5be2130:	e9 99 00 00 00       	jmp    5be21ce <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166262>
+ 5be2135:	42 0f b6 14 08       	movzx  edx,BYTE PTR [rax+r9*1]
+ 5be213a:	84 d2                	test   dl,dl
+ 5be213c:	0f 89 d2 00 00 00    	jns    5be2214 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x16621c>
+ 5be2142:	41 0f 10 06          	movups xmm0,XMMWORD PTR [r14]
+ 5be2146:	41 0f 10 4e 10       	movups xmm1,XMMWORD PTR [r14+0x10]
+ 5be214b:	0f 29 4c 24 10       	movaps XMMWORD PTR [rsp+0x10],xmm1
+ 5be2150:	0f 29 04 24          	movaps XMMWORD PTR [rsp],xmm0
+ 5be2154:	0f 10 01             	movups xmm0,XMMWORD PTR [rcx]
+ 5be2157:	0f 10 49 10          	movups xmm1,XMMWORD PTR [rcx+0x10]
+ 5be215b:	0f 29 44 24 20       	movaps XMMWORD PTR [rsp+0x20],xmm0
+ 5be2160:	0f 29 4c 24 30       	movaps XMMWORD PTR [rsp+0x30],xmm1
+ 5be2165:	80 e2 01             	and    dl,0x1
+ 5be2168:	49 8d 49 f0          	lea    rcx,[r9-0x10]
+ 5be216c:	4c 21 c1             	and    rcx,r8
+ 5be216f:	42 88 3c 08          	mov    BYTE PTR [rax+r9*1],dil
+ 5be2173:	40 88 7c 08 10       	mov    BYTE PTR [rax+rcx*1+0x10],dil
+ 5be2178:	0f b6 ca             	movzx  ecx,dl
+ 5be217b:	66 0f 6e c1          	movd   xmm0,ecx
+ 5be217f:	66 0f c6 05 08 e6 86 	shufpd xmm0,XMMWORD PTR [rip+0xfffffffffa86e608],0x2        # 450790 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f7ca0>
+ 5be2186:	fa 02
+ 5be2188:	f3 0f 6f 4e 10       	movdqu xmm1,XMMWORD PTR [rsi+0x10]
+ 5be218d:	66 0f fb c8          	psubq  xmm1,xmm0
+ 5be2191:	f3 0f 7f 4e 10       	movdqu XMMWORD PTR [rsi+0x10],xmm1
+ 5be2196:	49 c1 e1 06          	shl    r9,0x6
+ 5be219a:	48 89 c1             	mov    rcx,rax
+ 5be219d:	4c 29 c9             	sub    rcx,r9
+ 5be21a0:	49 f7 d9             	neg    r9
+ 5be21a3:	0f 28 04 24          	movaps xmm0,XMMWORD PTR [rsp]
+ 5be21a7:	0f 28 4c 24 10       	movaps xmm1,XMMWORD PTR [rsp+0x10]
+ 5be21ac:	66 0f 6f 54 24 20    	movdqa xmm2,XMMWORD PTR [rsp+0x20]
+ 5be21b2:	66 0f 6f 5c 24 30    	movdqa xmm3,XMMWORD PTR [rsp+0x30]
+ 5be21b8:	42 0f 11 44 08 c0    	movups XMMWORD PTR [rax+r9*1-0x40],xmm0
+ 5be21be:	f3 0f 7f 59 f0       	movdqu XMMWORD PTR [rcx-0x10],xmm3
+ 5be21c3:	f3 0f 7f 51 e0       	movdqu XMMWORD PTR [rcx-0x20],xmm2
+ 5be21c8:	0f 11 49 d0          	movups XMMWORD PTR [rcx-0x30],xmm1
+ 5be21cc:	31 c0                	xor    eax,eax
+ 5be21ce:	48 89 03             	mov    QWORD PTR [rbx],rax
+ 5be21d1:	48 89 d8             	mov    rax,rbx
+ 5be21d4:	48 83 c4 48          	add    rsp,0x48
+ 5be21d8:	5b                   	pop    rbx
+ 5be21d9:	41 5c                	pop    r12
+ 5be21db:	41 5d                	pop    r13
+ 5be21dd:	41 5e                	pop    r14
+ 5be21df:	41 5f                	pop    r15
+ 5be21e1:	5d                   	pop    rbp
+ 5be21e2:	c3                   	ret
+ 5be21e3:	48 8d 46 20          	lea    rax,[rsi+0x20]
+ 5be21e7:	49 89 f7             	mov    r15,rsi
+ 5be21ea:	be 01 00 00 00       	mov    esi,0x1
+ 5be21ef:	4c 89 ff             	mov    rdi,r15
+ 5be21f2:	49 89 d4             	mov    r12,rdx
+ 5be21f5:	48 89 c2             	mov    rdx,rax
+ 5be21f8:	49 89 cd             	mov    r13,rcx
+ 5be21fb:	b9 01 00 00 00       	mov    ecx,0x1
+ 5be2200:	ff 15 7a a0 90 00    	call   QWORD PTR [rip+0x90a07a]        # 64ec280 <__register_atfork@plt+0xfa6f0>
+ 5be2206:	4c 89 e2             	mov    rdx,r12
+ 5be2209:	4c 89 e9             	mov    rcx,r13
+ 5be220c:	4c 89 fe             	mov    rsi,r15
+ 5be220f:	e9 07 fe ff ff       	jmp    5be201b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166415>
+ 5be2214:	66 0f 6f 00          	movdqa xmm0,XMMWORD PTR [rax]
+ 5be2218:	66 0f d7 d0          	pmovmskb edx,xmm0
+ 5be221c:	f3 44 0f bc ca       	tzcnt  r9d,edx
+ 5be2221:	42 0f b6 14 08       	movzx  edx,BYTE PTR [rax+r9*1]
+ 5be2226:	e9 17 ff ff ff       	jmp    5be2142 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1662ee>
+
+target sha256 d23f2e8885c58d61ae87d89d35e0d30caf3a5b9a0231d0f539cdf1162e64c1e5
+00000000064dfa78  0000000000000008 R_X86_64_RELATIVE                         64ffe90
+00000000064ec280  0000000000000008 R_X86_64_RELATIVE                         5be12a0
+00721fb4 0000000000000050 0038b88c FDE cie=0039672c pc=0000000005be12a0..0000000005be16db
+target 0x450790 0000000000000000ffffffffffffffff
+restore_slot
+603
+feea4315eeb4881d459de0a33a19eb4904355bbd4053c8979330461cd93249a9
+554157415641554154534883ec484989d6488b1248335620488b05000000004c8b00498b46084c31c048f7e24889fb4831d0493346104d33461849f7e04831c248837e10000f84c8010000488b064c8b46084889d748c1ef39660f6ec7660f60c0f20f70c000660f70c0444531db660f76c94531d24c21c2f30f6f1410660f6fda660f74d866440fd7fb4585ff7461f3450fbcef4901d54d21c549c1e5064989c44d29ecf3410f6f1ef3410f6f6610f3410f6f6c24c0660f74ebf3410f6f5c24d0660f74dc660fdbdd660fd7eb81fdffff0000745f418d6fff664421fd4189ef75ad66666666662e0f1f8400000000004983fb01741566440fd7ca4585c97421f3450fbcc94901d14d21c1660f74d166440fd7da4585db754c41bb01000000eb034531db4c01d24883c2104983c210e941ffffff410f104424e0410f104c24f00f114b180f1143080f10010f104910410f114424e0410f114c24f0b801000000e999000000420fb6140884d20f89d2000000410f1006410f104e100f294c24100f2904240f10010f1049100f294424200f294c243080e201498d49f04c21c142883c0840887c08100fb6ca660f6ec1660fc6050000000002f30f6f4e10660ffbc8f30f7f4e1049c1e1064889c14c29c949f7d90f2804240f284c2410660f6f542420660f6f5c2430420f114408c0f30f7f59f0f30f7f51e00f1149d031c04889034889d84883c4485b415c415d415e415f5dc3488d46204989f7be010000004c89ff4989d44889c24989cdb901000000ff15000000004c89e24c89e94c89fee907feffff660f6f00660fd7d0f3440fbcca420fb61408e917ffffff
+RELOCATION RECORDS FOR [.text._ZN35node115_transient_rollback_physical12restore_slot17h5c2d046088ba7dd3E]:
+OFFSET           TYPE              VALUE
+000000000000001b R_X86_64_GOTPCREL  _ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h23f56b3316e6a589E-0x0000000000000004
+00000000000001b3 R_X86_64_PC32     .LCPI0_0-0x0000000000000005
+0000000000000232 R_X86_64_GOTPCREL  _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h2d6a2d92746f1d69E-0x0000000000000004
+
+
+loop candidate raw differences 19, seed relocation at +0x1b
+restore_slot
+603
+dae9561701d95ee170f725d3d7acdaad6d9c5154e60462d03a9f002c686ea664
+554157415641554154534883ec484989d6488b12488b05000000004c8b0048335620498b46084c31c048f7e24889fb4831d0493346104d33461849f7e04831c248837e10000f84c8010000488b064c8b46084889d748c1ef39660f6ec7660f60c0f20f70c000660f70c0444531db660f76c94531d24c21c2f30f6f1410660f6fda660f74d866440fd7fb4585ff7461f3450fbcef4901d54d21c549c1e5064989c44d29ecf3410f6f1ef3410f6f6610f3410f6f6c24c0660f74ebf3410f6f5c24d0660f74dc660fdbdd660fd7eb81fdffff0000745f418d6fff664421fd4189ef75ad66666666662e0f1f8400000000004983fb01741566440fd7ca4585c97421f3450fbcc94901d14d21c1660f74d166440fd7da4585db754c41bb01000000eb034531db4c01d24883c2104983c210e941ffffff410f104424e0410f104c24f00f114b180f1143080f10010f104910410f114424e0410f114c24f0b801000000e999000000420fb6140884d20f89d2000000410f1006410f104e100f294c24100f2904240f10010f1049100f294424200f294c243080e201498d49f04c21c142883c0840887c08100fb6ca660f6ec1660fc6050000000002f30f6f4e10660ffbc8f30f7f4e1049c1e1064889c14c29c949f7d90f2804240f284c2410660f6f542420660f6f5c2430420f114408c0f30f7f59f0f30f7f51e00f1149d031c04889034889d84883c4485b415c415d415e415f5dc3488d46204989f7be010000004c89ff4989d44889c24989cdb901000000ff15000000004c89e24c89e94c89fee907feffff660f6f00660fd7d0f3440fbcca420fb61408e917ffffff
+RELOCATION RECORDS FOR [.text._ZN35node115_transient_rollback_physical12restore_slot17h5c2d046088ba7dd3E]:
+OFFSET           TYPE              VALUE
+0000000000000017 R_X86_64_GOTPCREL  _ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h23f56b3316e6a589E-0x0000000000000004
+00000000000001b3 R_X86_64_PC32     .LCPI0_0-0x0000000000000005
+0000000000000232 R_X86_64_GOTPCREL  _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h2d6a2d92746f1d69E-0x0000000000000004
+
+
+0000000000000000 l       .rodata.cst16	0000000000000000 .LCPI0_0 0000000000000000ffffffffffffffff
+unmatched local reserve versus 1083 target bytes 0000000000000000 00000000000006b8 T _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h2d6a2d92746f1d69E
+raw unequal offsets [23, 24, 25, 435, 436, 437, 438, 562, 563, 564]
+rejected single-bit changes 603 extent changes 2
+593/603 raw, 603/603 placed d23f2e8885c58d61ae87d89d35e0d30caf3a5b9a0231d0f539cdf1162e64c1e5 wrong destinations rejected 3
+restore_slot
+603
+dae9561701d95ee170f725d3d7acdaad6d9c5154e60462d03a9f002c686ea664
+554157415641554154534883ec484989d6488b12488b05000000004c8b0048335620498b46084c31c048f7e24889fb4831d0493346104d33461849f7e04831c248837e10000f84c8010000488b064c8b46084889d748c1ef39660f6ec7660f60c0f20f70c000660f70c0444531db660f76c94531d24c21c2f30f6f1410660f6fda660f74d866440fd7fb4585ff7461f3450fbcef4901d54d21c549c1e5064989c44d29ecf3410f6f1ef3410f6f6610f3410f6f6c24c0660f74ebf3410f6f5c24d0660f74dc660fdbdd660fd7eb81fdffff0000745f418d6fff664421fd4189ef75ad66666666662e0f1f8400000000004983fb01741566440fd7ca4585c97421f3450fbcc94901d14d21c1660f74d166440fd7da4585db754c41bb01000000eb034531db4c01d24883c2104983c210e941ffffff410f104424e0410f104c24f00f114b180f1143080f10010f104910410f114424e0410f114c24f0b801000000e999000000420fb6140884d20f89d2000000410f1006410f104e100f294c24100f2904240f10010f1049100f294424200f294c243080e201498d49f04c21c142883c0840887c08100fb6ca660f6ec1660fc6050000000002f30f6f4e10660ffbc8f30f7f4e1049c1e1064889c14c29c949f7d90f2804240f284c2410660f6f542420660f6f5c2430420f114408c0f30f7f59f0f30f7f51e00f1149d031c04889034889d84883c4485b415c415d415e415f5dc3488d46204989f7be010000004c89ff4989d44889c24989cdb901000000ff15000000004c89e24c89e94c89fee907feffff660f6f00660fd7d0f3440fbcca420fb61408e917ffffff
+RELOCATION RECORDS FOR [.text._ZN35node115_transient_rollback_physical12restore_slot17h5c2d046088ba7dd3E]:
+OFFSET           TYPE              VALUE
+0000000000000017 R_X86_64_GOTPCREL  _ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h23f56b3316e6a589E-0x0000000000000004
+00000000000001b3 R_X86_64_PC32     .LCPI0_0-0x0000000000000005
+0000000000000232 R_X86_64_GOTPCREL  _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h2d6a2d92746f1d69E-0x0000000000000004
+
+
+0000000000000000 l       .rodata.cst16	0000000000000000 .LCPI0_0 0000000000000000ffffffffffffffff
+unmatched local reserve versus 1083 target bytes 0000000000000000 00000000000006b8 T _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h2d6a2d92746f1d69E
+raw unequal offsets [23, 24, 25, 435, 436, 437, 438, 562, 563, 564]
+rejected single-bit changes 603 extent changes 2
+593/603 raw, 603/603 placed d23f2e8885c58d61ae87d89d35e0d30caf3a5b9a0231d0f539cdf1162e64c1e5 wrong destinations rejected 3

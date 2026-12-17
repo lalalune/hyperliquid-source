@@ -1,0 +1,36 @@
+RE-001 #3913 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3
+pass tuple struct SideMap 22f56c0->5eabf6 46dd8f0->7d9f64 50d8e90->91b417
+pass tuple struct OracleKindMap 22f5ae0->5ead08 3d527d0->7bd390 53d5f10->924c81
+pass enum Entry 24202c0->5ed2ac 42296f0->7c835d 5942650->937cdf
+pass enum UntriggeredOrder 24203d0->5ed391 38dbc00->7a043f 5941d50->937de1
+pass struct UserStateSerde 2420530->5ed348 38db6e0->7a042a 5942010->937d74
+pass tuple struct UnvalidatedVec 24a7dd0->5eec6e 452a060->7d3ac9 57d18b0->93601b
+pass tuple struct UnvalidatedMap 24a7df0->5eecab 452a080->7d3b06 57d1910->936058
+pass tuple struct UnvalidatedSet 24a7e10->5eec53 452a1e0->7d3aae 57d1a90->936000
+pass tuple struct Ntli 25eb7e0->5f161d 46de390->7da082 50d8f30->91b42b
+pass tuple struct UsdcNtli 25eb880->5f168f 46ddcf0->7da18c 50d90e0->91b450
+pass tuple struct VoteTracker 26a1550->5f4043 3f146b0->7c5bbd 57d19d0->936073
+pass tuple struct Books 26a1820->5f3f12 3f14690->7c2813 5942070->937c35
+pass tuple struct UsdcPx 26a19d0->5f3fb6 3f14750->7c3299 57d1a10->935f4c
+pass enum QuorumStatus 292c9d0->5ff455 36cd050->79d064 53d5d70->924bd5
+FAIL tuple struct UnvalidatedKeyword 292d270->7d1433 44dc430->7d1433 50d9420->7d1433
+prefixes 7d1433=b'tuple struct UnvalidatedKeywordvaultAdd' 7d168e=b'tuple struct UnvalidatedKeywordToHintis' 7d16e6=b'tuple struct UnvalidatedKeywordToValues'
+pass tuple struct SignatureTracker 2c7d050->60d10f 44dc270->7d220d 57d1ad0->9360d5
+pass tuple struct LegMap 2d4a020->61686e 42290a0->7c8333 5a2f210->93a3f8
+pass tuple struct SubDeployers 2d4a080->6168b0 46ddcb0->7da1f6 53d5930->924889
+controls 17 pass 1 fail
+split 0x320b868 0x4bdb910
+split 0x6d9c8a 0x87ab06
+band agreement 52 / 54
+leave-one-group-out assignments stable 54/54
+band 0 0x2772fb0 0x5f6899
+band 1 0x36cd3f0 0x79cd41
+band 2 0x5616890 0x929531
+ordered prediction 0x5f6899 0x79cd41 0x929531
+0x2772fb0 before 488b3e488b4608488b4018488d3500000000ba1c000000ffe0 after=original 488b3e488b4608488b4018488d35d738e8fdba1c000000ffe0 7e7a6df3bffad288172c4a71e0a460d3a6435cc0175551865d835f667cc6600f
+rejected 79cd41:7f9d02fe 929531:6f651bfe
+0x36cd3f0 before 488b3e488b4608488b4018488d3500000000ba1c000000ffe0 after=original 488b3e488b4608488b4018488d353ff90cfdba1c000000ffe0 02e6ae5c7f91da2e2f8aaac0346f490d971ac5c1ab803ea49eec626699d75e3c
+rejected 5f6899:9794f2fc 929531:2fc125fd
+0x5616890 before 488b3e488b4608488b4018488d3500000000ba1c000000ffe0 after=original 488b3e488b4608488b4018488d358f2c31fbba1c000000ffe0 715a4238d5a0e22b08e56ede98891d3b4e6249e841b0887fc41678d3d22d5732
+rejected 5f6899:f7fffdfa 79cd41:9f6418fb
+raw windows 0->3/3 bytes 63->75/75 wrong copies rejected 6/6 bit flips rejected 12/12

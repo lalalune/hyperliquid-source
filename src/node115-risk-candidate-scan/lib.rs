@@ -1,5 +1,12 @@
 //! Selected normal continuation of 0x2f063f0 after its helper outputs.
-//! Row construction, lookups, diagnostics and public units remain open.
+//! Lookups, diagnostics and public units remain open.
+mod rows;
+pub use rows::ring_rows;
+mod tree;
+pub use tree::tree_rows;
+mod base;
+pub use base::{scan_base, NegativeAdjustment};
+
 #[derive(Clone, Copy, Debug)]
 pub struct Row {
     pub tag: u64,
@@ -11,9 +18,21 @@ pub struct Row {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stop {
+    /// Retained for callers matching the old restricted projection. Never emitted.
     Decimals,
     NegativeWord,
 }
+
+// #115 VA 0x6426a0. Round after each multiplication, including beyond 10^22.
+const POWERS: [f64; 256] = {
+    let mut table = [1.0; 256];
+    let mut i = 1;
+    while i < table.len() {
+        table[i] = table[i - 1] * 10.0;
+        i += 1;
+    }
+    table
+};
 
 /// On a valid resolved input, returns the first accepted candidate in row order.
 /// `base` is the already-combined helper result, `held` is incoming R9, and
@@ -26,10 +45,6 @@ pub fn scan(
     quantity: i64,
     decimals: u8,
 ) -> Result<Option<f64>, Stop> {
-    const POWERS: [f64; 22] = [
-        1.0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16,
-        1e17, 1e18, 1e19, 1e20, 1e21,
-    ];
     let magnitude = quantity.unsigned_abs() as f64;
     let direction = if quantity <= 0 { -1.0 } else { 1.0 };
     for row in rows {
@@ -38,10 +53,8 @@ pub fn scan(
         }
         let normalized = if quantity == 0 {
             0.0
-        } else if decimals <= 21 {
-            magnitude / POWERS[usize::from(decimals)]
         } else {
-            return Err(Stop::Decimals);
+            magnitude / POWERS[usize::from(decimals)]
         };
         // A negative row word takes a native exceptional branch, not this path.
         if row.word_10 < 0 {
@@ -105,7 +118,9 @@ mod tests {
         assert_eq!(scan(&[r], -1_000_000, 0, 1, 0), Ok(Some(2.0)));
         assert_eq!(scan(&[row(1, 0, 1_999_999)], -1_000_000, 0, 1, 0), Ok(None));
         assert_eq!(scan(&[r], -1_000_000, 0, 0, 0), Ok(None));
-        assert_eq!(scan(&[r], 1, 0, 1, 22), Err(Stop::Decimals));
+        assert_eq!(scan(&[r], 1, 0, 1, 22), Ok(None));
+        assert_eq!(scan(&[row(0, 0, 0)], -1, 0, 100, 22), Ok(Some(2e14)));
+        assert_eq!(scan(&[r], -1, 0, 1, 255), Ok(None));
         assert_eq!(
             scan(&[Row { word_10: -1, ..r }], 1, 0, 1, 0),
             Err(Stop::NegativeWord)

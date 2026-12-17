@@ -1,0 +1,38 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+B-tree to ring               0x23744a0..0x2374721   641 B sha256 ba22d3f116a81a4c76674904008bbf8c29ccfb0660f9285799e5549b0fe87c77
+B-tree dying next            0x24465c0..0x244696a   938 B sha256 316d430242335af8d1975d9a8032c385b9311be127137d5b3ebe355404c3242b
+VecDeque insert at index     0x24b9e30..0x24b9f3f   271 B sha256 8c5b4872281b90af355824b85185b84ca023f2c02a890ccd7cbc5e3c9a8545d2
+ring key search              0x24c5280..0x24c53a1   289 B sha256 efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541
+VecDeque remove              0x24d9b90..0x24d9e03   627 B sha256 873ca76302d5d070434b938e06e46c238e181176872d0df58ff2fb8b785a072e
+setOpenInterestCaps apply    0x2c44900..0x2c44c42   834 B sha256 c07fd3b1d6359d3efb04a2260e68ae30165ffda52c7a997c99f71276e0011ad7
+map insert                   0x2dc3ef0..0x2dc432d  1085 B sha256 ea0e49fd17ecfe9de6ed08c5ecc4e8206dbbafc733a9a54411eb84b7813d0719
+map remove                   0x2dcd2b0..0x2dcd59e   750 B sha256 981b5d6095396ea74b11cd863c7dfe2d9b78ada6d07423970dc3fdd688acd08e
+RawVec grow_one, through GOT 0x64e66d8 0x43bbbf0..0x43bbc54   100 B sha256 270ccf1145f535574c3c2fa933d3570a0f3c7f41f565a439eceef113d3c92f0e
+RawVec finish_grow           0x43bd550..0x43bd639   233 B sha256 0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd
+status drop                  0x44e0810..0x44e0b5a   842 B sha256 e8c136eb7b8f24923666832f0e90775dc8a2d1b34ed125cf971b2042f8664646
+VecDeque grow, through GOT 0x64e5c48 0x57fca80..0x57fcb18   152 B sha256 616f41ea3782a039661137883ea9e39363d9536aa34082122aa9e594683f8db3
+raw 7 body 0x2c48fb3: calls 0x24a4e60, 0x2c4efa0, then 0x2c44900(rdi=[ctx+0x7c8], rsi=[ctx+0x7d0])
+apply            5:9;10001:50;10002:-;20005:7 -> ok ring:7:7 ring:10001:50;10003:4 ring:20002:3;20003:4;20005:7 | stores 0x24b9f14/0x24b9f18,0x24d9d3d/0x24d9d3d | free:192
+overwrite        10001:2;10004:0 -> ok ring:7:7 ring:10001:2;10004:0 | stores -/0x2dc425e | free:192
+remove-absent    10009:-;10000:- -> ok ring:7:7 ring:10001:1 | stores - | free:192
+remove-to-empty  10001:- -> ok ring:7:7 ring:- | stores - | free:192
+middle-wrap      10002:2;10004:4 -> ok ring:7:7 ring:10001:1;10002:2;10003:3;10004:4;10005:5 | stores 0x24b9f14/0x24b9f18,0x57fcaeb/0x57fcaeb | realloc:64->128,free:192
+empty-map        19999:1;10000:18446744073709551615 -> ok ring:7:7 ring:10000:18446744073709551615;19999:1 | stores 0x24b9f14/0x24b9f18 | malloc:64,free:192
+main-only        0:1;9999:- -> ok ring:7:7 ring:- | stores - | free:192
+grow-64          10100:100 -> ok ring:7:7 ring:10000:0;10001:1;10002:2;10003:3;10004:4;10005:5;10006:6;10007:7;10008:8;1000 | stores 0x24b9f14/0x24b9f18 | free:192
+tree-31          10001:7 -> ok ring:7:7 ring:10000:0;10001:7;10002:1;10004:2;10006:3;10008:4;10010:5;10012:6;10014:7;1001 | stores 0x24b9f14/0x24b9f18 | malloc:496,free:192,free:192,free:192,free:192,free:288,real
+panic            10001:1;20001:2 -> panic:0x156 ring:7:7 ring:10001:1 | stores 0x24b9f14/0x24b9f18 | malloc:64
+steps 6578; instructions executed per body: 0x23744a0:94, 0x24465c0:150, 0x24b9e30:72, 0x24c5280:92, 0x24d9b90:49, 0x2c44900:134, 0x2dc3ef0:121, 0x2dcd2b0:69, 0x43bbbf0:24, 0x43bd550:54, 0x44e0810:15, 0x57fca80:40
+control 0x2c44aa4 0b->0c row index shr 11 -> 12 (asset / 20000)         8/10 vectors change
+control 0x2c44add 78->80 Main test +0x378 -> +0x380                     2/10 vectors change
+control 0x2c44af1 30->38 map field schema+0x30 -> +0x38                 9/10 vectors change
+control 0x2c44af6 84->85 Option tag je -> jne (insert/remove swap)      9/10 vectors change
+control 0x2c44ac9 10->18 row stride 0x510 -> 0x518                      9/10 vectors change
+control 0x2dc4088 40->3f ring-to-tree threshold 64 -> 63 (B-tree path)  1/10 vectors change
+control 0x2dc3f24 20->1f tree-to-ring threshold 32 -> 31 (B-tree path)  1/10 vectors change
+oracle.tsv sha256 eaf6e622e654611d62c03bedcc0b0e355b27a0a7ca1e7e6987dd7fb5106f011d
+OK: oracle.tsv re-derived from #115 bytes
+digest control: verify.py refuses another input
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+dex-registry: 25 passed, 0 failed

@@ -1,0 +1,65 @@
+matches 80 80
+branch inversion 0x5ce9519 matches 64
+branch inversion 0x5ce9521 matches 68
+branch inversion 0x5ce9529 matches 32
+branch inversion 0x5cf2d94 matches 0
+branch inversion 0x5cf2d99 matches 28
+branch inversion 0x5cf2ea2 matches 4
+branch inversion 0x5cf2eac matches 56
+branch inversion 0x5ab68a2 matches 0
+matches send, errno (144, 246)
+mutated 0x5cdfd88 je 0x5cdfcf0 (120, 246)
+mutated 0x5cdfde8 je 0x5cdfe0b (120, 246)
+mutated 0x5cdfd72 and r12d, 0x32 (140, 246)
+mutated 0x5cdfd76 xor r12, 0xff003e (132, 246)
+mutated 0x5cdfdca and r12d, 0x32 (140, 246)
+mutated 0x5cdfdce xor r12, 0xff003e (132, 246)
+mutated 0x5cdfd63 cmp al, 0xc (120, 242)
+mutated 0x5cdf243 mov al, 0xc (120, 244)
+reject inversion 0x5ab6887 je
+reject inversion 0x5cf2d99 jne
+reject inversion 0x5cf2dc1 je
+reject inversion 0x5cead76 jae
+reject inversion 0x5cead7b jno
+reject inversion 0x5c84247 jne
+reject inversion 0x5a52497 jne
+ticks (24, 24)
+mutated immediate 0x5cead89 (20, 24)
+mutated immediate 0x5ceadfa (8, 24)
+mutated immediate 0x5ceae19 (18, 24)
+ownership [(0, 'false'), (2, 'false'), (1, 'true'), (0, 'false'), (2, 'false'), (1, 'true')]
+matches 126 126
+mutated 0x5cfd02f matches 84
+mutated 0x5cfd036 matches 112
+mutated 0x5cfd044 matches 84
+mutated 0x5cfd101 matches 118
+mutated 0x5cfd124 matches 110
+mutated 0x5cfd134 matches 102
+mutated 0x5cfd120 matches 110
+matches 910 910
+mutated 0x5ceeeb0 8d8800000000 matches 14
+mutated 0x5ceeebb 81e10000fe7f matches 398
+mutated 0x5ceeeb8 83e23e matches 654
+mutated 0x5cef07b 41bc01000080 matches 904
+mutated 0x5cef0b3 be35000000 matches 896
+mutated 0x5cfd258 41f6c60b matches 798
+matches 256 256
+mutated 0x5ceee50 a802 matches 192
+mutated 0x5ceee59 a805 matches 192
+mutated 0x5ceee5f a811 matches 200
+mutated 0x5ceee6b f7c600200000 matches 224
+mutated 0x5ceee75 a805 matches 240
+mutated 0x5ceee79 83f809 matches 252
+mutated 0x5ceeeea a809 matches 240
+mutated 0x5ceee80 4883ca05 matches 224
+mutated 0x5ceee87 4883c909 matches 214
+mutated 0x5ceee92 83e200 matches 128
+mutated 0x5ceee95 83e003 matches 208
+matches 158 158
+mutated 0x5ceed75 4181fe01ca9a3b matches 146
+mutated 0x5ceed9e 418d8e3e420f00 matches 140
+mutated 0x5ceedb6 b9e9030000 matches 120
+mutated 0x5ceedc5 48c1e933 matches 110
+mutated 0x5ceedd7 b8feffff7f matches 126
+mutated 0x5ceede3 b9feffff7f matches 114
+mutated 0x5ceef1a 83f905 matches 154

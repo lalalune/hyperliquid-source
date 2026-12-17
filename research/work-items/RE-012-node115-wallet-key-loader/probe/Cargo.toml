@@ -1,0 +1,10 @@
+[workspace]
+members = ["kk", "ecore", "base", "node", "hl"]
+resolver = "2"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[patch.crates-io]
+anyhow = { path = "anyhow" }

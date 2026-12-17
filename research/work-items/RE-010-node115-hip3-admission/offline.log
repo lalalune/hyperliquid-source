@@ -1,0 +1,74 @@
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --crate-type bin --edition 2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin --crate-name ad_val_ref -Cllvm-args=-cold-callsite-rel-freq=1 with locked ad_val_ref dependencies
+Two independent rustc builds agree
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c0cb20..0x2c0d184 1566/1636 raw, 1564 equal outside 18 relocations
+Arm 82, all placed text, four GOT slots, CFI and 52 LSDA bytes checked
+IndexMap panic location differs at line 697 vs 762
+test_complete_comparison (tests.test_action_dispatch_hip3_admission_115.Hip3Admission.test_complete_comparison) ... ok
+test_fields_and_bindings (tests.test_action_dispatch_hip3_admission_115.Hip3Admission.test_fields_and_bindings) ... ok
+test_length_dex_index_key_and_error_moves (tests.test_action_dispatch_hip3_admission_115.Hip3Admission.test_length_dex_index_key_and_error_moves) ... ok
+test_unwind_and_location (tests.test_action_dispatch_hip3_admission_115.Hip3Admission.test_unwind_and_location) ... ok
+test_every_linked_field (tests.test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_every_linked_field) ... ok
+test_native_pairs_and_negative_rebuilds (tests.test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_native_pairs_and_negative_rebuilds) ... ok
+test_predicate_and_quotient_boundaries (tests.test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_predicate_and_quotient_boundaries) ... ok
+test_predicate_corruption (tests.test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_predicate_corruption) ... ok
+test_timed_calls_are_distinct (tests.test_action_dispatch_hip3_liquidator_transfer_115.LiquidatorTransfer.test_timed_calls_are_distinct) ... ok
+test_manifest_sha256_and_no_pycache (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_verify_self_test_and_summary_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.689s
+
+OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c0cb20..0x2c0d184 1566/1636 raw, 1564 equal outside 18 relocations
+Arm 82, all placed text, four GOT slots, CFI and 52 LSDA bytes checked
+IndexMap panic location differs at line 697 vs 762
+central_hip3_liquidator_transfer 0x2c0cb20 1542 1636 extent mismatch, no credit
+direct_hip3_liquidator_transfer 0x285e370 282 267 extent mismatch, no credit
+process_hip3_liquidator_transfer 0x2c675a0 557 550 extent mismatch, no credit
+timed_hip3_liquidator_transfer 0x5349b70 282 267 extent mismatch, no credit
+timed_process_hip3_liquidator_transfer 0x55e7a80 557 550 extent mismatch, no credit
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 111 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

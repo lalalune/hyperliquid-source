@@ -1,0 +1,20 @@
+[package]
+name = "dex-asset-text-replay"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "check"
+path = "check.rs"
+
+[dependencies]
+dex-registry = { path = "../../../../src/dex-registry" }
+node115-f64-decimal = { path = "../../../../src/node115-f64-decimal" }
+rust_decimal = { path = "../../../../src/hl-node/vendor/rust_decimal-1.36.0", default-features = false }
+
+[patch.crates-io]
+arrayvec = { path = "../../../../src/hl-node/vendor/arrayvec-0.7.9" }
+
+[workspace]

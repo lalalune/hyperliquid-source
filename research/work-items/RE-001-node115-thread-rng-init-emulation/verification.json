@@ -1,0 +1,190 @@
+{
+  "capstone": "5.0.7",
+  "controls": {
+    "cached-avx-bit-0x2000": {
+      "expected_to_differ": true,
+      "first": "init-avx",
+      "patches": {
+        "0x5bb93df": "40->20"
+      },
+      "rows_changed": 2
+    },
+    "detected-avx-bit-0x2000": {
+      "expected_to_differ": true,
+      "first": "init-detect-avx",
+      "patches": {
+        "0x5bb940a": "40->20"
+      },
+      "rows_changed": 1
+    },
+    "entropy-test-inverted": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb93ad": "85->84"
+      },
+      "rows_changed": 17
+    },
+    "error-box-size-8": {
+      "expected_to_differ": true,
+      "first": "init-entropy-fail-2",
+      "patches": {
+        "0x5bb95f2": "04->08"
+      },
+      "rows_changed": 4
+    },
+    "error-vtable-plus8": {
+      "expected_to_differ": true,
+      "first": "init-entropy-fail-2",
+      "patches": {
+        "0x5bb9606": "b6->be"
+      },
+      "rows_changed": 3
+    },
+    "fork-counter-1": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb9549": "00->01"
+      },
+      "rows_changed": 11
+    },
+    "index-0x3f": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb94f9": "40->3f"
+      },
+      "rows_changed": 12
+    },
+    "once-test-inverted": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb944e": "85->84"
+      },
+      "rows_changed": 13
+    },
+    "rcbox-size-0x160": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb9472": "70->60"
+      },
+      "rows_changed": 13
+    },
+    "remaining-0x20000": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb9540": "01->02"
+      },
+      "rows_changed": 9
+    },
+    "seed-length-31": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb939d": "20->1f"
+      },
+      "rows_changed": 17
+    },
+    "strong-2": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb9488": "01->02"
+      },
+      "rows_changed": 12
+    },
+    "threshold-0x10001": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb9533": "00->01"
+      },
+      "rows_changed": 12
+    },
+    "unreachable-arm-int3": {
+      "expected_to_differ": false,
+      "first": null,
+      "patches": {
+        "0x5bb95d6": "48->cc"
+      },
+      "rows_changed": 0
+    },
+    "weak-0": {
+      "expected_to_differ": true,
+      "first": "init-sse",
+      "patches": {
+        "0x5bb9490": "01->00"
+      },
+      "rows_changed": 12
+    }
+  },
+  "coordinate_system": "ELF virtual addresses",
+  "executed": {
+    "chacha-init": "21/32",
+    "closure": "85/85",
+    "entropy-error": "12/12",
+    "lazy": "137/157",
+    "once": "9/9",
+    "rcbox-oom": "3/3",
+    "store": "18/23",
+    "unreachable": "0/4"
+  },
+  "lazy_fde": {
+    "bytes": 738,
+    "end": "0x5bb9622",
+    "instructions": 157,
+    "sha256": "228247d48f29837191f445765792b6b4511f4f61df8232766bd1dc78b36942fb"
+  },
+  "limits": "Hooks stand in for the entropy provider, CPU detection, the call through 0x64df9f0, the allocator, the allocation-failure handler, the error panic 0x5bb9790, the destructor registration and the block refill. Unwinding is modelled from the LSDA of 0x1501360 only. The captured node is not run.",
+  "locations": {
+    "0x64bd688": "library/std/src/sys/thread_local/native/lazy.rs:98:36",
+    "0x64bd6f8": "rand-0.8.5/src/rngs/thread.rs:72:17",
+    "0x64bd728": "rand-0.8.5/src/rngs/adapter/reseeding.rs:319:18"
+  },
+  "once_word": {
+    "file_value": 3,
+    "section": ".data",
+    "va": "0x64fdfb8"
+  },
+  "rip_operands": {
+    "0x5bb95d6": "0x9400de",
+    "0x5bb95dd": "0x64bd688",
+    "0x5bb95e9": "0x64df730",
+    "0x5bb97b6": "0x436dc3",
+    "0x5bb97bd": "0x64bd6f8",
+    "0x5bb97c9": "0x64df6b8"
+  },
+  "rows": 17,
+  "rows_sha256": "2676f814f864ca61ec31730c2463521e2a304cb741bf160e572662738ca6fdf1",
+  "rust_vectors": "src/node115-rng-buffer-selection/tests/target_init.tsv",
+  "slots": {
+    "0x64df6b8": "0x1680e80",
+    "0x64df730": "0x1680e60",
+    "0x64df9f0": "0x5c87d50"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "texts": {
+    "0x436dc3": "21636f756c64206e6f7420696e697469616c697a65207468726561645f726e673a20c000",
+    "0x9400de": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465"
+  },
+  "vtables": {
+    "0x64bd6a0": [
+      "0",
+      "8",
+      "8",
+      "R:0x5bb96c0",
+      "R:0x5bb9650"
+    ],
+    "0x64bd7c0": [
+      "0",
+      "4",
+      "4",
+      "R:0x1771200",
+      "R:0x17715e0"
+    ]
+  }
+}

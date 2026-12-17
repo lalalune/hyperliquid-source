@@ -1,0 +1,11 @@
+error[E0599]: no method named `check_checkpoint` found for struct `NonValidatorGossip<L>` in the current scope
+   --> tests/nonvalidator_startup.rs:401:22
+    |
+400 |                   let decision = ready
+    |  ________________________________-
+--
+error[E0599]: no method named `check_checkpoint` found for struct `NonValidatorGossip<L>` in the current scope
+   --> tests/nonvalidator_startup.rs:471:32
+    |
+471 |             let result = ready.check_checkpoint(
+    |                          ------^^^^^^^^^^^^^^^^ method not found in `NonValidatorGossip<u8>`

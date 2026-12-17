@@ -4,6 +4,8 @@
 //! `0x5a2d540..0x5a2d788` (`ClientBlocksError`), `0x5aabd20..0x5aabf7a` (`GossipStatus`),
 //! and `0x5aaa460..0x5aaa628` (`Peers` record).
 
+use bincode_fork::de::GossipStatusWire;
+use bincode_fork::wire_compat::gossip_address_vector::Record as PeerRecord;
 use bincode_fork::{
     AllowedEnumVariants, ByteVec, Decode, DecodeError, DecoderImpl, Encode, EncodeError,
     EncoderImpl, Reader, Writer,
@@ -132,14 +134,15 @@ impl Encode for GossipStatus {
 
 impl Decode for GossipStatus {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        let hardfork_height = decoder.read_u64()?;
-        let latest_height = decoder.read_u64()?;
-        let hardfork = Hardfork::decode(decoder)?;
-        let latest_consensus_round = Option::<u64>::decode(decoder)?;
+        // The inner option has its own Round error context at #115 0x5aabf16.
+        let GossipStatusWire {
+            fields: [hardfork_height, latest_height, version, round],
+            round: latest_consensus_round,
+        } = GossipStatusWire::decode(decoder)?;
         Ok(Self {
             hardfork_height,
             latest_height,
-            hardfork,
+            hardfork: Hardfork { version, round },
             latest_consensus_round,
         })
     }
@@ -260,8 +263,6 @@ impl Decode for ClientBlocksError {
     }
 }
 
-static NODE_IP_VARIANTS: AllowedEnumVariants = AllowedEnumVariants::Range { min: 0, max: 0 };
-
 /// Peer record matching node #115 `0x5aaa460..0x5aaa628` (`NodeIp::Ip(Ipv4Addr)`, `bool`, `u64`),
 /// byte-identical on the wire to `node115-gossip-address-vector::Record` and
 /// `node115-peers-response-set::Peer`.
@@ -273,6 +274,14 @@ pub struct PeerEntry {
 }
 
 impl PeerEntry {
+    fn from_record(row: PeerRecord) -> Self {
+        Self {
+            ip: Ipv4Addr::from((row.fixed as u32).to_le_bytes()),
+            is_validator: row.flag,
+            value: row.value,
+        }
+    }
+
     pub fn socket_addr(self, port: u16) -> SocketAddrV4 {
         SocketAddrV4::new(self.ip, port)
     }
@@ -290,31 +299,22 @@ impl Encode for PeerEntry {
 
 impl Decode for PeerEntry {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        let variant = decoder.read_u32()?;
-        if variant != 0 {
-            return Err(DecodeError::UnexpectedVariant {
-                type_name: "NodeIp",
-                allowed: &NODE_IP_VARIANTS,
-                found: variant,
-            });
-        }
-        let mut octets = [0u8; 4];
-        decoder.claim_bytes_read(4)?;
-        decoder.reader_mut().read(&mut octets)?;
-        let is_validator = bool::decode(decoder)?;
-        let value = decoder.read_u64()?;
-        Ok(Self {
-            ip: Ipv4Addr::from(octets),
-            is_validator,
-            value,
-        })
+        PeerRecord::decode(decoder).map(Self::from_record)
+    }
+
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        // #115 0x232cdc5 reserves 24 bytes per record and refunds each at
+        // 0x232ceac. Decode with that layout before projecting to PeerEntry.
+        let rows = Vec::<PeerRecord>::decode(decoder)?;
+        Ok(rows.into_iter().map(Self::from_record).collect())
     }
 }
 
 /// Gossip response envelope. The success payload here is the opaque loopback
 /// fixture. The #115 structured Client vector is handled by node-runtime's gossip_rpc.
 /// - Tag 0: `ClientBlocks(Result<Vec<ByteVec>, ClientBlocksError>)` for loopback
-/// - Tag 1: `Peers(Vec<PeerEntry>)`
+/// - Tag 1: `Peers(Vec<PeerEntry>)` decodes in IPv4 octet order, with the
+///   last wire row per address. Encoding writes the supplied rows as-is.
 /// - Tag 2: `GossipStatus(Option<GossipStatus>)`
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GossipRpcResponse {
@@ -350,8 +350,31 @@ impl Decode for GossipRpcResponse {
             0 => Ok(Self::ClientBlocks(
                 Result::<Vec<ByteVec>, ClientBlocksError>::decode(decoder)?,
             )),
-            1 => Ok(Self::Peers(Vec::<PeerEntry>::decode(decoder)?)),
-            2 => Ok(Self::GossipStatus(Option::<GossipStatus>::decode(decoder)?)),
+            1 => {
+                let mut peers = Vec::<PeerEntry>::decode(decoder)?;
+                peers.sort_by_key(|peer| peer.ip.octets());
+                // #115 0x2dd2ab0 and 0x2dd2b06 replace the entire kept row.
+                // Stable sorting preserves wire order within each address.
+                peers.dedup_by(|later, kept| {
+                    if later.ip != kept.ip {
+                        return false;
+                    }
+                    *kept = *later;
+                    true
+                });
+                Ok(Self::Peers(peers))
+            }
+            // #115 0x5aac85e consumes one byte. Only the outer rejection
+            // at 0x5aaca7f uses the GossipStatus type name.
+            2 => match decoder.read_u8()? {
+                0 => Ok(Self::GossipStatus(None)),
+                1 => GossipStatus::decode(decoder).map(|status| Self::GossipStatus(Some(status))),
+                found => Err(DecodeError::UnexpectedVariant {
+                    type_name: "core::option::Option<node::gossip_rpc::GossipStatus>",
+                    allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+                    found: found.into(),
+                }),
+            },
             other => Err(DecodeError::UnexpectedVariant {
                 type_name: "GossipRpcResponse",
                 allowed: &GOSSIP_RESP_VARIANTS,

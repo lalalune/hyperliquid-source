@@ -27,7 +27,7 @@ error enums, callback effects or live quantity policy. Raw signed words have
 unknown economic units. The optional lookup, notification and diagnostic
 helpers remain unresolved.
 
-Reproduce with Python/Capstone5.0.6 and Rust1.94.1 from the repository root:
+Reproduce with Python/Capstone5.0.6 and Rust1.95.0 from the repository root:
 
 ```sh
 python3 research/work-items/RE-004-quantity-change-115/build.py \

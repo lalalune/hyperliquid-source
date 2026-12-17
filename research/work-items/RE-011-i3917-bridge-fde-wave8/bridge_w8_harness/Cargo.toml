@@ -1,0 +1,9 @@
+[workspace]
+members = ["base_bt", "btree_probe", "base_pop", "pop_probe"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

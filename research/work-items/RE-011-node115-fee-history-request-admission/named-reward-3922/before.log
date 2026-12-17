@@ -1,0 +1,29 @@
+
+running 3 tests
+. 1/3
+reward_option_omitted_or_null_skips_the_field --- FAILED
+reward_option_present_keeps_one_row_per_block --- FAILED
+
+failures:
+
+---- reward_option_omitted_or_null_skips_the_field stdout ----
+
+thread 'reward_option_omitted_or_null_skips_the_field' (127174) panicked at tests/fee_history_handler.rs:451:9:
+assertion `left == right` failed: {"blockCount":2,"newestBlock":"0x6"}
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32602,\"message\":\"Invalid params\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"baseFeePerGas\":[\"0x7\",\"0x7\",\"0x7\"],\"gasUsedRatio\":[0.5,0.5],\"baseFeePerBlobGas\":[\"0x0\",\"0x0\",\"0x0\"],\"blobGasUsedRatio\":[0.0,0.0],\"oldestBlock\":\"0x5\"}}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- reward_option_present_keeps_one_row_per_block stdout ----
+
+thread 'reward_option_present_keeps_one_row_per_block' (127175) panicked at tests/fee_history_handler.rs:470:9:
+{"newest_block":"0x6","block_count":2,"reward_percentiles":[]} -> {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"Invalid params"}}
+
+
+failures:
+    reward_option_omitted_or_null_skips_the_field
+    reward_option_present_keeps_one_row_per_block
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test fee_history_handler`

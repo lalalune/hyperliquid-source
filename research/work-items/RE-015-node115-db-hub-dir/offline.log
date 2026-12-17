@@ -1,0 +1,234 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x57c4420 --stop-address=0x57c461c artifacts/node/115/hl-node | tail -n +7
+00000000057c4420 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x584010>:
+ 57c4420:	push   r15
+ 57c4422:	push   r14
+ 57c4424:	push   rbx
+ 57c4425:	sub    rsp,0x70
+ 57c4429:	mov    rbx,rsi
+ 57c442c:	mov    r14,rdi
+ 57c442f:	mov    QWORD PTR [rsp+0x38],0x0
+ 57c4438:	mov    QWORD PTR [rsp+0x40],0x1
+ 57c4441:	mov    QWORD PTR [rsp+0x48],0x0
+ 57c444a:	xor    eax,eax
+ 57c444c:	cmp    rax,QWORD PTR [rsi]
+ 57c444f:	jno    57c4499 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583f97>
+ 57c4451:	mov    r15,QWORD PTR [rip+0xd1c4c0]        # 64e0918 <__register_atfork@plt+0xeed88>
+ 57c4458:	mov    eax,DWORD PTR [r15+0x50]
+ 57c445c:	test   eax,eax
+ 57c445e:	jne    57c458d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583ea3>
+ 57c4464:	add    r15,0x18
+ 57c4468:	mov    QWORD PTR [rsp+0x10],r15
+ 57c446d:	lea    rax,[rip+0xfffffffffbece41c]        # 1692890 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46b5ba0>
+ 57c4474:	mov    QWORD PTR [rsp+0x18],rax
+ 57c4479:	lea    rsi,[rip+0xcec738]        # 64b0bb8 <__register_atfork@plt+0xbf028>
+ 57c4480:	lea    rdx,[rip+0xfffffffffac7f9b2]        # 443e39 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x59045f7>
+ 57c4487:	lea    rdi,[rsp+0x38]
+ 57c448c:	lea    rcx,[rsp+0x10]
+ 57c4491:	call   QWORD PTR [rip+0xd1b259]        # 64df6f0 <__register_atfork@plt+0xedb60>
+ 57c4497:	jmp    57c44d2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583f5e>
+ 57c4499:	mov    QWORD PTR [rsp+0x30],rbx
+ 57c449e:	lea    rax,[rsp+0x30]
+ 57c44a3:	mov    QWORD PTR [rsp+0x10],rax
+ 57c44a8:	lea    rax,[rip+0xfffffffffbed28a1]        # 1696d50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46b16e0>
+ 57c44af:	mov    QWORD PTR [rsp+0x18],rax
+ 57c44b4:	lea    rsi,[rip+0xcec6fd]        # 64b0bb8 <__register_atfork@plt+0xbf028>
+ 57c44bb:	lea    rdx,[rip+0xfffffffffac77395]        # 43b857 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x590cbd9>
+ 57c44c2:	lea    rdi,[rsp+0x38]
+ 57c44c7:	lea    rcx,[rsp+0x10]
+ 57c44cc:	call   QWORD PTR [rip+0xd1b21e]        # 64df6f0 <__register_atfork@plt+0xedb60>
+ 57c44d2:	test   al,al
+ 57c44d4:	jne    57c4566 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583eca>
+ 57c44da:	mov    rax,QWORD PTR [rsp+0x48]
+ 57c44df:	mov    QWORD PTR [rsp+0x20],rax
+ 57c44e4:	movups xmm0,XMMWORD PTR [rsp+0x38]
+ 57c44e9:	movaps XMMWORD PTR [rsp+0x10],xmm0
+ 57c44ee:	mov    QWORD PTR [rsp+0x40],0x0
+ 57c44f7:	mov    QWORD PTR [rsp+0x48],0x2
+ 57c4500:	mov    WORD PTR [rsp+0x50],0x100
+ 57c4507:	lea    rax,[rsp+0x10]
+ 57c450c:	mov    QWORD PTR [rsp+0x38],rax
+ 57c4511:	lea    rdi,[rsp+0x58]
+ 57c4516:	lea    rsi,[rsp+0x38]
+ 57c451b:	call   5168300 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbe0130>
+ 57c4520:	mov    rax,QWORD PTR [rbx+0x10]
+ 57c4524:	mov    QWORD PTR [r14+0x10],rax
+ 57c4528:	movups xmm0,XMMWORD PTR [rbx]
+ 57c452b:	movups XMMWORD PTR [r14],xmm0
+ 57c452f:	mov    rax,QWORD PTR [rsp+0x68]
+ 57c4534:	mov    QWORD PTR [r14+0x28],rax
+ 57c4538:	movups xmm0,XMMWORD PTR [rsp+0x58]
+ 57c453d:	movups XMMWORD PTR [r14+0x18],xmm0
+ 57c4542:	mov    rsi,QWORD PTR [rsp+0x10]
+ 57c4547:	test   rsi,rsi
+ 57c454a:	je     57c4559 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583ed7>
+ 57c454c:	mov    rdi,QWORD PTR [rsp+0x18]
+ 57c4551:	xor    edx,edx
+ 57c4553:	call   QWORD PTR [rip+0xd1af47]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 57c4559:	mov    rax,r14
+ 57c455c:	add    rsp,0x70
+ 57c4560:	pop    rbx
+ 57c4561:	pop    r14
+ 57c4563:	pop    r15
+ 57c4565:	ret
+ 57c4566:	lea    rdi,[rip+0xfffffffffb171cd9]        # 936246 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x54121ea>
+ 57c456d:	lea    rcx,[rip+0xcec6bc]        # 64b0c30 <__register_atfork@plt+0xbf0a0>
+ 57c4574:	lea    r8,[rip+0xcec66d]        # 64b0be8 <__register_atfork@plt+0xbf058>
+ 57c457b:	lea    rdx,[rsp+0xf]
+ 57c4580:	mov    esi,0x37
+ 57c4585:	call   QWORD PTR [rip+0xd1b115]        # 64df6a0 <__register_atfork@plt+0xedb10>
+ 57c458b:	ud2
+ 57c458d:	mov    QWORD PTR [rsp+0x30],r15
+ 57c4592:	lea    rax,[rsp+0x30]
+ 57c4597:	mov    QWORD PTR [rsp+0x10],rax
+ 57c459c:	lea    rdi,[r15+0x50]
+ 57c45a0:	lea    rcx,[rip+0xc443c9]        # 6408970 <__register_atfork@plt+0x16de0>
+ 57c45a7:	lea    r8,[rip+0xc443ea]        # 6408998 <__register_atfork@plt+0x16e08>
+ 57c45ae:	lea    rdx,[rsp+0x10]
+ 57c45b3:	mov    esi,0x1
+ 57c45b8:	call   QWORD PTR [rip+0xd1b432]        # 64df9f0 <__register_atfork@plt+0xede60>
+ 57c45be:	jmp    57c4464 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583fcc>
+ 57c45c3:	mov    r14,rax
+ 57c45c6:	mov    rsi,QWORD PTR [rsp+0x10]
+ 57c45cb:	test   rsi,rsi
+ 57c45ce:	je     57c45f1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583e3f>
+ 57c45d0:	mov    rdi,QWORD PTR [rsp+0x18]
+ 57c45d5:	jmp    57c45e9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583e47>
+ 57c45d7:	mov    r14,rax
+ 57c45da:	mov    rsi,QWORD PTR [rsp+0x38]
+ 57c45df:	test   rsi,rsi
+ 57c45e2:	je     57c45f1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583e3f>
+ 57c45e4:	mov    rdi,QWORD PTR [rsp+0x40]
+ 57c45e9:	xor    edx,edx
+ 57c45eb:	call   QWORD PTR [rip+0xd1aeaf]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 57c45f1:	movabs rax,0x8000000000000000
+ 57c45fb:	mov    rsi,QWORD PTR [rbx]
+ 57c45fe:	cmp    rsi,rax
+ 57c4601:	je     57c4614 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583e1c>
+ 57c4603:	test   rsi,rsi
+ 57c4606:	je     57c4614 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x583e1c>
+ 57c4608:	mov    rdi,QWORD PTR [rbx+0x8]
+ 57c460c:	xor    edx,edx
+ 57c460e:	call   QWORD PTR [rip+0xd1ae8c]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 57c4614:	mov    rdi,r14
+ 57c4617:	call   63f0a50 <_Unwind_Resume@plt>
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x5168300 --stop-address=0x51683b6 artifacts/node/115/hl-node | tail -n +7
+0000000005168300 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbe0130>:
+ 5168300:	push   r15
+ 5168302:	push   r14
+ 5168304:	push   r12
+ 5168306:	push   rbx
+ 5168307:	sub    rsp,0x68
+ 516830b:	mov    rbx,rdi
+ 516830e:	lea    rdi,[rsp+0x8]
+ 5168313:	call   5b80150 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1c82e0>
+ 5168318:	mov    rsi,QWORD PTR [rsp+0x18]
+ 516831d:	test   rsi,rsi
+ 5168320:	je     51683cd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbe0063>
+ 5168326:	mov    rdi,QWORD PTR [rsp+0x10]
+ 516832b:	lea    rax,[rsp+0x7]
+ 5168330:	mov    QWORD PTR [rsp+0x38],rax
+ 5168335:	cmp    rsi,0x1
+ 5168339:	jne    5168406 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbe002a>
+ 516833f:	mov    r14,QWORD PTR [rsp+0x8]
+ 5168344:	mov    r12,QWORD PTR [rsp+0x10]
+ 5168349:	mov    r15,QWORD PTR [rsp+0x18]
+ 516834e:	mov    edi,0x70
+ 5168353:	call   QWORD PTR [rip+0x1377127]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 5168359:	test   rax,rax
+ 516835c:	je     5168420 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbe0010>
+ 5168362:	mov    QWORD PTR [rax],0x0
+ 5168369:	mov    WORD PTR [rax+0x62],0x0
+ 516836f:	mov    QWORD PTR [rsp+0x30],0x0
+ 5168378:	mov    QWORD PTR [rsp+0x28],rax
+ 516837d:	mov    QWORD PTR [rsp+0x20],0x0
+ 5168386:	shl    r15,0x4
+ 516838a:	add    r15,r12
+ 516838d:	mov    BYTE PTR [rsp+0x38],0x4
+ 5168392:	mov    QWORD PTR [rsp+0x48],r12
+ 5168397:	mov    QWORD PTR [rsp+0x50],r12
+ 516839c:	mov    QWORD PTR [rsp+0x58],r14
+ 51683a1:	mov    QWORD PTR [rsp+0x60],r15
+ 51683a6:	lea    rdi,[rsp+0x28]
+ 51683ab:	lea    rsi,[rsp+0x38]
+ 51683b0:	lea    rdx,[rsp+0x20]
+ 51683b5:	.byte 0xe8
+$ grep -P "^0x5168300\t" research/work-items/RE-001-node115-fde-residual-ledger/residual.tsv
+0x5168300	0x5168472	370	0x391a80	100941	dependency:rust-alloc
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x1692890 --stop-address=0x16928a4 artifacts/node/115/hl-node | tail -n +7
+0000000001692890 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46b5ba0>:
+ 1692890:	mov    rax,rsi
+ 1692893:	mov    rsi,QWORD PTR [rdi+0x8]
+ 1692897:	mov    rdx,QWORD PTR [rdi+0x10]
+ 169289b:	mov    rdi,rax
+ 169289e:	jmp    QWORD PTR [rip+0x4e4ce7c]        # 64df720 <__register_atfork@plt+0xedb90>
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x1696d50 --stop-address=0x1696d67 artifacts/node/115/hl-node | tail -n +7
+0000000001696d50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46b16e0>:
+ 1696d50:	mov    rax,rsi
+ 1696d53:	mov    rcx,QWORD PTR [rdi]
+ 1696d56:	mov    rsi,QWORD PTR [rcx+0x8]
+ 1696d5a:	mov    rdx,QWORD PTR [rcx+0x10]
+ 1696d5e:	mov    rdi,rax
+ 1696d61:	jmp    QWORD PTR [rip+0x4e489b9]        # 64df720 <__register_atfork@plt+0xedb90>
+$ python3 research/work-items/RE-015-node115-db-hub-dir/verify.py --build 2>&1 | grep -v -i warn
+build: fn _ZN3hub7new_hub17ha4c8cea81c332ba7E 508 B sha256 d5bca9898f97fe0cb3e4e54ee5aedaf570cb76e2a6ab52e7bd667d919dba44c5 relocations 21
+fn 0x57c4420..0x57c461c 508 B relocation_fields=21 raw_equal_bytes=442 relocation_qualified=True internal_branches=3
+  +52 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +80 lea .text -> 0x1692890: fmt::Argument function: String Display (str pad of ptr,len at +8,+0x10); registered window node115-sysroot-storage-shard-1692890 (storage)
+  +92 lea .data.rel.ro -> 0x64b0bb8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x57e1950', '0x57b96f0', '0x57b95e0', '0x4f2cdb0']
+  +99 lea .rodata -> 0x443e39: rodata 27 B equal to the harness: c0182f68797065726c69717569645f646174612f64625f68756200
+  +115 call .got -> 0x1680500: registered window node115-std-1680500 (foundation)
+  +139 lea .text -> 0x1696d50: fmt::Argument function: &String Display (deref, then str pad); registered window node115-sysroot-storage-shard-1696d50 (storage)
+  +151 lea .data.rel.ro -> 0x64b0bb8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x57e1950', '0x57b96f0', '0x57b95e0', '0x4f2cdb0']
+  +158 lea .rodata -> 0x43b857: rodata 2 B equal to the harness: c000
+  +174 call .got -> 0x1680500: registered window node115-std-1680500 (foundation)
+  +252 call .text -> 0x5168300: direct call to the out-of-line BTreeMap::from_iter instance (370-B FDE, residual ledger tag dependency:rust-alloc)
+  +309 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +329 lea .rodata -> 0x936246: rodata 55 B equal to the harness: 6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79
+  +336 lea .data.rel.ro -> 0x64b0c30: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x57b9360', '0x57e1950']
+  +343 lea .data.rel.ro -> 0x64b0be8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x4313e9', '0x4345eb']
+  +359 call .got -> 0x1680c30: registered window node115-std-1680c30 (foundation)
+  +387 lea .data.rel.ro -> 0x6408970: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +394 lea .data.rel.ro -> 0x6408998: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +410 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +461 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +496 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +504 call .plt -> 0x63f0a50: PLT stub
+masked-equal twins: []
+location 0x64b0be8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs:2916:14
+location 0x6408998 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+$ python3 research/work-items/RE-015-node115-db-hub-dir/verify.py --check
+check: records.json reproduces
+fn 0x57c4420..0x57c461c 508 B relocation_fields=21 raw_equal_bytes=442 relocation_qualified=True internal_branches=3
+  +52 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +80 lea .text -> 0x1692890: fmt::Argument function: String Display (str pad of ptr,len at +8,+0x10); registered window node115-sysroot-storage-shard-1692890 (storage)
+  +92 lea .data.rel.ro -> 0x64b0bb8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x57e1950', '0x57b96f0', '0x57b95e0', '0x4f2cdb0']
+  +99 lea .rodata -> 0x443e39: rodata 27 B equal to the harness: c0182f68797065726c69717569645f646174612f64625f68756200
+  +115 call .got -> 0x1680500: registered window node115-std-1680500 (foundation)
+  +139 lea .text -> 0x1696d50: fmt::Argument function: &String Display (deref, then str pad); registered window node115-sysroot-storage-shard-1696d50 (storage)
+  +151 lea .data.rel.ro -> 0x64b0bb8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x57e1950', '0x57b96f0', '0x57b95e0', '0x4f2cdb0']
+  +158 lea .rodata -> 0x43b857: rodata 2 B equal to the harness: c000
+  +174 call .got -> 0x1680500: registered window node115-std-1680500 (foundation)
+  +252 call .text -> 0x5168300: direct call to the out-of-line BTreeMap::from_iter instance (370-B FDE, residual ledger tag dependency:rust-alloc)
+  +309 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +329 lea .rodata -> 0x936246: rodata 55 B equal to the harness: 6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79
+  +336 lea .data.rel.ro -> 0x64b0c30: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x57b9360', '0x57e1950']
+  +343 lea .data.rel.ro -> 0x64b0be8: data.rel.ro object (String fmt::Write vtable, Error Debug vtable or Location), RELATIVE slots ['0x4313e9', '0x4345eb']
+  +359 call .got -> 0x1680c30: registered window node115-std-1680c30 (foundation)
+  +387 lea .data.rel.ro -> 0x6408970: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +394 lea .data.rel.ro -> 0x6408998: STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances
+  +410 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +461 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +496 call .got -> 0x635de30: registered window node115-native-w3-tls-0320 (foundation)
+  +504 call .plt -> 0x63f0a50: PLT stub
+masked-equal twins: []
+location 0x64b0be8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs:2916:14
+location 0x6408998 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+$ python3 research/work-items/RE-015-node115-db-hub-dir/variants.py 2>&1 | grep size
+committed                          size 508/508 instructions-matched 111/111
+inline-never-collect-wrapper       size 508/508 instructions-matched 111/111
+pub-inline-never-collect-wrapper   size 509/508 instructions-matched 111/111
+static-config-same-crate           size 493/508 instructions-matched 107/111
+format-macro                       size 270/508 instructions-matched 38/111
+$ python3 tools/byte_window_overlaps.py

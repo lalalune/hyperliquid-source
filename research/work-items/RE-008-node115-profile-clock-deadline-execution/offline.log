@@ -1,0 +1,218 @@
+# RE-008 #3928 profile-clock deadline execution: offline log
+# base 38ea2d5be; Python 3.12.3; capstone 5.0.7; numpy 2.3.5
+# rustc 1.95.0 (59807616e 2026-04-14); cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+# binary never executed; target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+$ python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --cargo
+{
+ "cases": {
+  "total": 416,
+  "named": 86,
+  "random": 330
+ },
+ "coverage": {
+  "0x3d66200": {
+   "instructions": 69,
+   "executed": 69,
+   "not_executed": []
+  },
+  "0x15ed960": {
+   "instructions": 140,
+   "executed": 140,
+   "not_executed": []
+  },
+  "0x63efe40": {
+   "instructions": 24,
+   "executed": 24,
+   "not_executed": []
+  },
+  "0x162a9a0": {
+   "instructions": 87,
+   "executed": 68
+  },
+  "0x16290d0": {
+   "instructions": 145,
+   "executed": 132
+  }
+ },
+ "summary": {
+  "rows_by_converter_path": {
+   "below_one": 64,
+   "fallback": 56,
+   "fraction": 239,
+   "integral": 37,
+   "zero": 20
+  },
+  "fallback_durations": {
+   "0.000000000": 42,
+   "18446744073709.551615000": 14
+  },
+  "zero_path_durations": {
+   "0.000000000": 20
+  },
+  "stays_in_leap_second": 42,
+  "max_fallback": 22,
+  "i64_nanosecond_cap": 92,
+  "deadline_equals_start": 64
+ },
+ "results_sha256": "9e910e5f64560400a837c43de9f0bb9dcf1b890f458fa258f5d6c65823eadde7"
+}
+controls: subsecond_round_up_disabled_0x15edab5 -> tie_3_over_1024_late, fraction_round_up_disabled_0x15edb2e -> tie_1_plus_3_over_1024_late, subnanosecond_threshold_0x3e1_0x15eda4f -> seven_tenths_ns_late, negative_inputs_take_exact_path_0x15ed968 -> negative_one_late, fallback_clamp_2_pow_63_0x459090 -> two_pow_64_late, nanosecond_cap_minus_one_0x3d66237 -> two_pow_64_late, leap_branch_never_taken_0x162a9cf -> half_leap, one_byte_image_change -> SHA-256 mismatch detected
+ok: 416 cases interpreted; the Rust table and records.json match
+
+running 2 tests
+test imported_cooldowns_match_node115_conversion ... ok
+test profile_clocks_unlock_exactly_at_node115_deadline ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+ok: set_profile_cooldowns and the profile clocks reproduce all 416 interpreted results
+
+$ sh research/work-items/RE-008-node115-profile-clock-deadline-execution/mutants.sh
+mutant fraction_dropped_on_import: generated test fails as required
+    thread 'imported_cooldowns_match_node115_conversion' (915167) panicked at tests/profile_clock_deadline_115.rs:472:9:
+      left: (0, 0)
+     right: (0, 500000000)
+    thread 'profile_clocks_unlock_exactly_at_node115_deadline' (915168) panicked at tests/profile_clock_deadline_115.rs:511:13:
+mutant fallback_high_clamp_to_zero: generated test fails as required
+    thread 'imported_cooldowns_match_node115_conversion' (915418) panicked at tests/profile_clock_deadline_115.rs:472:9:
+      left: (0, 0)
+     right: (18446744073709, 551615000)
+    thread 'profile_clocks_unlock_exactly_at_node115_deadline' (915419) panicked at tests/profile_clock_deadline_115.rs:511:13:
+mutant leap_second_never_kept: generated test fails as required
+    thread 'profile_clocks_unlock_exactly_at_node115_deadline' (915668) panicked at tests/profile_clock_deadline_115.rs:511:13:
+      left: Ok(())
+     right: Err(309)
+    test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutant no_i64_nanosecond_cap: generated test fails as required
+    thread 'profile_clocks_unlock_exactly_at_node115_deadline' (915916) panicked at src/jailing.rs:53:25:
+    test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+validator_lifecycle.rs and jailing.rs restored
+
+$ cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml  (summary lines)
+     Running unittests src/lib.rs 
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/change_input_bounds.rs 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/cooldown_deadline_115.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/delegate_refusal_frontier.rs 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/eligibility.rs 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/history_lookup.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/history_membership.rs 
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/integration.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/live_jailing.rs 
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/live_membership.rs 
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/manual_unjail.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/no_lockup_validator.rs 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/optional_profile.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/owner_weights.rs 
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/profile_clock_deadline_115.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/profile_conflicts.rs 
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/profile_ip_jail.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/protected_signer.rs 
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/ranking.rs 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/registration_jail.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/registration_profile_precedence.rs 
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/reward_rate_115.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/snapshot_jailing.rs 
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/supplied_cooldown.rs 
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/token_delegate_deadline.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+
+$ cargo clippy --offline --locked --manifest-path src/node115-staking/Cargo.toml --all-targets
+warning: items after a test module
+warning: `node115-staking` (lib test) generated 1 warning (run `cargo clippy --fix --lib -p node115-staking --tests -- ` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+
+# Review fix for 2bcb4e77ce: the generator's tail still wrote Some(start) after that commit made
+# last_global_signer_or_ip_change a JailingTime and hand-edited the generated test.
+# base 112135eab plus this fix; Python 3.12.3; capstone 5.0.7; numpy 2.3.5
+# rustc 1.95.0 (59807616e 2026-04-14); rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+# binary never executed; target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+## the finding, reproduced with the generator as committed in 2bcb4e77ce
+$ python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --write
+ok: 416 cases interpreted; the Rust table and records.json match
+$ git diff --stat -- src/node115-staking/tests/profile_clock_deadline_115.rs research/work-items/RE-008-node115-profile-clock-deadline-execution/records.json
+ src/node115-staking/tests/profile_clock_deadline_115.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test profile_clock_deadline_115
+error[E0308]: mismatched types
+   --> tests/profile_clock_deadline_115.rs:497:53
+    |             -------------------------------------   ^^^^^^^^^^^ expected `JailingTime`, found `Option<JailingTime>`
+error: could not compile `node115-staking` (test "profile_clock_deadline_115") due to 1 previous error
+exit 101
+
+## the fixed generator
+$ python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py
+ok: 416 cases interpreted; the Rust table and records.json match
+exit 0
+$ python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --write && git diff --exit-code --stat -- src/node115-staking/tests/profile_clock_deadline_115.rs research/work-items/RE-008-node115-profile-clock-deadline-execution/records.json
+ok: 416 cases interpreted; the Rust table and records.json match
+no difference: test and records.json reproduced byte for byte
+$ PATH=/usr/bin:/bin python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --write && git diff --exit-code --stat -- src/node115-staking/tests/profile_clock_deadline_115.rs research/work-items/RE-008-node115-profile-clock-deadline-execution/records.json  # no rustfmt
+rustfmt on PATH: None
+ok: 416 cases interpreted; the Rust table and records.json match
+no difference: test and records.json reproduced byte for byte
+$ sha256sum src/node115-staking/tests/profile_clock_deadline_115.rs
+ab135fd51b4d9ebde305d136e1bab4a459d9e89b188279cf6f0c19338946f023  src/node115-staking/tests/profile_clock_deadline_115.rs
+
+## check-mode controls (each edit restored with git checkout)
+control line 497 set back to Some(start), the 2bcb4e77ce drift:
+   src/node115-staking/tests/profile_clock_deadline_115.rs | 2 +-
+   1 file changed, 1 insertion(+), 1 deletion(-)
+  verify failed: the Rust test differs from verify.py's rendering outside the table (hand edit or rustfmt drift)
+  exit 1
+control global-clock tag 0x136 -> 0x135 in the test code:
+   src/node115-staking/tests/profile_clock_deadline_115.rs | 2 +-
+   1 file changed, 1 insertion(+), 1 deletion(-)
+  verify failed: the Rust test differs from verify.py's rendering outside the table (hand edit or rustfmt drift)
+  exit 1
+control half_late deadline nanos + 1 in the table:
+   src/node115-staking/tests/profile_clock_deadline_115.rs | 2 +-
+   1 file changed, 1 insertion(+), 1 deletion(-)
+  verify failed: the Rust table differs from the interpreted results
+  exit 1
+
+$ python3 -B research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --cargo
+ok: 416 cases interpreted; the Rust table and records.json match
+test imported_cooldowns_match_node115_conversion ... ok
+test profile_clocks_unlock_exactly_at_node115_deadline ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ok: set_profile_cooldowns and the profile clocks reproduce all 416 interpreted results
+exit 0
+$ sh research/work-items/RE-008-node115-profile-clock-deadline-execution/mutants.sh
+mutant fraction_dropped_on_import: generated test fails as required
+mutant fallback_high_clamp_to_zero: generated test fails as required
+mutant leap_second_never_kept: generated test fails as required
+mutant no_i64_nanosecond_cap: generated test fails as required
+validator_lifecycle.rs and jailing.rs restored
+exit 0
+$ cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml
+32 suites: 122 passed, 0 failed
+exit 0
+status:  M research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py

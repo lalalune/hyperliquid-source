@@ -1,0 +1,55 @@
+++ for d in work/groups-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-groups/build.sh work/groups-a
+++ for d in work/groups-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-groups/build.sh work/groups-b
+++ work/groups-a/large-test
+
+running 2 tests
+test tests::fills_slots_once_and_stops_at_the_first_error ... ok
+test tests::rejects_leaves_and_other_child_counts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+++ work/groups-a/small-test
+
+running 2 tests
+test tests::fills_slots_once_and_stops_at_the_first_error ... ok
+test tests::rejects_leaves_and_other_child_counts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+++ python3 -B research/work-items/RE-002-node115-elf-root-groups/replay.py work/groups-a work/groups-b
+RE-002-node115-elf-root-groups a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+trials 1088 matches 22 callers 469
+bytes 19010 relocation 208 raw equal 18846
+0x14bbf10 small children 3 bytes 458 callers 2
+0x262f860 small children 9 bytes 1312 callers 1
+0x262fd80 small children 2 bytes 311 callers 1
+0x262fec0 small children 4 bytes 621 callers 1
+0x2630130 small children 6 bytes 900 callers 3
+0x26304c0 small children 3 bytes 458 callers 24
+0x2630690 small children 8 bytes 1144 callers 1
+0x2630b10 small children 7 bytes 1008 callers 2
+0x41ad070 large children 5 bytes 847 callers 36
+0x41ad3c0 large children 9 bytes 1492 callers 7
+0x41ad9a0 large children 4 bytes 712 callers 32
+0x41adc70 large children 3 bytes 529 callers 174
+0x41ade90 large children 6 bytes 1001 callers 19
+0x41ae280 large children 2 bytes 347 callers 124
+0x41ae3e0 large children 7 bytes 1135 callers 6
+0x41ae850 large children 8 bytes 1292 callers 4
+0x4e1ab10 small children 6 bytes 900 callers 3
+0x4e1aea0 small children 4 bytes 621 callers 1
+0x4e1b110 small children 9 bytes 1312 callers 1
+0x4e1b630 small children 7 bytes 1008 callers 2
+0x4e1ba20 small children 8 bytes 1144 callers 1
+0x4e1bea0 small children 3 bytes 458 callers 24
+++ python3 -B -m unittest -v tests/test_elf_root_groups_115.py
+test_payload_class_and_count_are_distinguished (tests.test_elf_root_groups_115.GroupTests.test_payload_class_and_count_are_distinguished) ... ok
+test_population (tests.test_elf_root_groups_115.GroupTests.test_population) ... ok
+test_reject_body_and_edge_changes (tests.test_elf_root_groups_115.GroupTests.test_reject_body_and_edge_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.696s
+
+OK

@@ -1,0 +1,29 @@
+$ python3 verify.py
+node115-fees-stake-discount-tier-json-pretty-5497300 0x5497300 {'bytes': 716, 'raw_equal_bytes': 643, 'relocation_qualified': True} 20 relocations bound, 716 one-bit corruptions rejected
+  twin 0x2765db0 raw-equal 642 of 716 destinations canonical->twin Frac 0x5495080->0x2762880, do_reserve_and_handle 0x5963a10->0x231e050, serialize_key 0x510d230->0x26077c0 ; not credited (rule h)
+node115-fees-stake-discount-tiers-json-pretty-5497750 0x5497750 {'bytes': 518, 'raw_equal_bytes': 478, 'relocation_qualified': True} 11 relocations bound, 518 one-bit corruptions rejected
+  twin 0x2766510 raw-equal 475 of 518 destinations canonical->twin do_reserve_and_handle 0x5963a10->0x231e050, serialize_entry 0x5090cb0->0x25a6cc0 ; not credited (rule h)
+  twin 0x36a5230 raw-equal 478 of 518 destinations canonical->twin do_reserve_and_handle 0x5963a10->0x43bd910, serialize_entry 0x5090cb0->0x4663a10 ; not credited (rule h)
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 window(s), 1234 bytes relocation-qualified
+[exit 0]
+$ python3 verify.py --build
+built ore..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..StakeDiscountTier$GT$9serialize17hc81a01e85fd440d2E 716 bytes
+built re..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..StakeDiscountTiers$GT$9serialize17h0bf7ccee33362baaE 518 bytes
+negative control (serde_json without the raw_value feature) serialize sizes: {'StakeDiscountTier': [3, 255, 675, 771], 'StakeDiscountTiers': [502]}
+node115-fees-stake-discount-tier-json-pretty-5497300 0x5497300 {'bytes': 716, 'raw_equal_bytes': 643, 'relocation_qualified': True} 20 relocations bound, 716 one-bit corruptions rejected
+  twin 0x2765db0 raw-equal 642 of 716 destinations canonical->twin Frac 0x5495080->0x2762880, do_reserve_and_handle 0x5963a10->0x231e050, serialize_key 0x510d230->0x26077c0 ; not credited (rule h)
+node115-fees-stake-discount-tiers-json-pretty-5497750 0x5497750 {'bytes': 518, 'raw_equal_bytes': 478, 'relocation_qualified': True} 11 relocations bound, 518 one-bit corruptions rejected
+  twin 0x2766510 raw-equal 475 of 518 destinations canonical->twin do_reserve_and_handle 0x5963a10->0x231e050, serialize_entry 0x5090cb0->0x25a6cc0 ; not credited (rule h)
+  twin 0x36a5230 raw-equal 478 of 518 destinations canonical->twin do_reserve_and_handle 0x5963a10->0x43bd910, serialize_entry 0x5090cb0->0x4663a10 ; not credited (rule h)
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 window(s), 1234 bytes relocation-qualified
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs
+3c26a88a62f11e73ef4e603e0d126cbffb2d5f312efbf973161681b7b1f82c45  harness/Cargo.lock
+bc64e4b3e3b83eef3675a781ade0614402096250f02f3cc7940660a4d4c3804d  harness/Cargo.toml
+07cea76deecd07090fa3598c71af926e4d5e83351206f83ac546444935f1dfd3  harness/src/main.rs
+[exit 0]
+$ python3 tools/byte_window_overlaps.py   (from the repository root, after registering the windows)
+[exit 0, no output = no overlapping node115 windows]

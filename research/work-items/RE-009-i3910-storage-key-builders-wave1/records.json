@@ -1,0 +1,432 @@
+{
+  "schema_version": 1,
+  "packet": "RE-009-i3910-storage-key-builders-wave1",
+  "target": {
+    "node": 115,
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "compiler": {
+    "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": "--edition=2024 --crate-type=bin -C opt-level=3 -C overflow-checks=yes -C lto=thin -C codegen-units=1 (+ zero-dep jem_shim rlib)"
+  },
+  "summary": {
+    "window_count": 6,
+    "total_bytes": 1127,
+    "raw_equal_bytes": 965,
+    "masked_relocations": 50,
+    "non_relocation_differences": 0
+  },
+  "bodies_sha256": "d19de0ae9e1b6c40c8c75c82ed6098f5c03690aa97ae29efd71970ae49336710",
+  "records": [
+    {
+      "id": "node115-fp-i3910-storage-prefix-h256-empty-57c4870",
+      "label": "storage prefix_h256_empty key builder (0x57c4870)",
+      "component": "storage",
+      "symbol": "_ZN12key_builders17prefix_h256_empty17h71b92518d278e7aaE",
+      "start": 92031088,
+      "end": 92031209,
+      "length": 121,
+      "source_offset": 0,
+      "source_body_sha256": "e8d8e47f3fd260e908904d6052d74cfbc9ca81433cff7f7ed4e4da49b07e9499",
+      "target_body_sha256": "4bf5469d0f69699fc49eaf698fa9e3fa3601374263b3fc5bc05d25e985e69987",
+      "relocations": [
+        {
+          "offset": 19,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 109,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 117,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 105,
+      "non_relocation_bytes": 101,
+      "non_relocation_equal_bytes": 101,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3910-storage-prefix-u64-be-57c48f0",
+      "label": "storage prefix_u64_be key builder (0x57c48f0)",
+      "component": "storage",
+      "symbol": "_ZN12key_builders13prefix_u64_be17h97aea4674190bf43E",
+      "start": 92031216,
+      "end": 92031460,
+      "length": 244,
+      "source_offset": 121,
+      "source_body_sha256": "02190a9364056a1f679a7cb6a64555696c85170e61240cfb86c893c69aab1d0a",
+      "target_body_sha256": "9e83574f351a3f5b2fae3178fe1f3e60eccd23448cbc88bd90797cedbc0754b0",
+      "relocations": [
+        {
+          "offset": 21,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 219,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 210,
+      "non_relocation_bytes": 200,
+      "non_relocation_equal_bytes": 200,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3910-storage-btreemap-intoiter-drop-2480b30",
+      "label": "storage drop_in_place<btree_map::IntoIter<String, Val72>> (CGU 1, 0x2480b30)",
+      "component": "storage",
+      "symbol": "_ZN4core3ptr112drop_in_place$LT$alloc..collections..btree..map..IntoIter$LT$alloc..string..String$C$key_builders..Val72$GT$$GT$17h6231f76f94020751E",
+      "start": 38275888,
+      "end": 38276082,
+      "length": 194,
+      "source_offset": 365,
+      "source_body_sha256": "429997e29e61375396fdae4b1a3804061f927ae436b5062be8ac4a5db1ab8a56",
+      "target_body_sha256": "ff87bb9390217076c1f384f0c1f0188c1aba7d48a470f1454921eddaaa88512e",
+      "relocations": [
+        {
+          "offset": 25,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 166,
+      "non_relocation_bytes": 166,
+      "non_relocation_equal_bytes": 166,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3910-storage-btreemap-intoiter-drop-24832e0",
+      "label": "storage drop_in_place<btree_map::IntoIter<String, Val72>> (CGU 2, 0x24832e0)",
+      "component": "storage",
+      "symbol": "_ZN4core3ptr112drop_in_place$LT$alloc..collections..btree..map..IntoIter$LT$alloc..string..String$C$key_builders..Val72$GT$$GT$17h6231f76f94020751E",
+      "start": 38286048,
+      "end": 38286242,
+      "length": 194,
+      "source_offset": 559,
+      "source_body_sha256": "429997e29e61375396fdae4b1a3804061f927ae436b5062be8ac4a5db1ab8a56",
+      "target_body_sha256": "a984ff1b7eafc176a8b15f3c1f1d6df43c5f7420261347b208db5c45c12eb4f4",
+      "relocations": [
+        {
+          "offset": 25,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 166,
+      "non_relocation_bytes": 166,
+      "non_relocation_equal_bytes": 166,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3910-storage-trio-or-pair-drop-22f9a90",
+      "label": "storage drop_in_place<TrioOrPair> (CGU 1, 0x22f9a90)",
+      "component": "storage",
+      "symbol": "_ZN4core3ptr45drop_in_place$LT$key_builders..TrioOrPair$GT$17h4e62dba1e0f0168eE",
+      "start": 36674192,
+      "end": 36674379,
+      "length": 187,
+      "source_offset": 753,
+      "source_body_sha256": "ce30439b0b608fbca08e1c51db4ac1cbd4cdcf1b7f3d9acefa56d40eeb646035",
+      "target_body_sha256": "81a9feaf14254fcc05653b77954b03d2ac1afadd5a7d43d9bf74bf07ee57c36d",
+      "relocations": [
+        {
+          "offset": 47,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 79,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 142,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 159,
+      "non_relocation_bytes": 147,
+      "non_relocation_equal_bytes": 147,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3910-storage-trio-or-pair-drop-22fa360",
+      "label": "storage drop_in_place<TrioOrPair> (CGU 2, 0x22fa360)",
+      "component": "storage",
+      "symbol": "_ZN4core3ptr45drop_in_place$LT$key_builders..TrioOrPair$GT$17h4e62dba1e0f0168eE",
+      "start": 36676448,
+      "end": 36676635,
+      "length": 187,
+      "source_offset": 940,
+      "source_body_sha256": "ce30439b0b608fbca08e1c51db4ac1cbd4cdcf1b7f3d9acefa56d40eeb646035",
+      "target_body_sha256": "707deb8dcb801679c35d39109b94799515701d0accc1a6ae644689c6fed86f0f",
+      "relocations": [
+        {
+          "offset": 47,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 79,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 142,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "size": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "size": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "raw_equal_bytes": 159,
+      "non_relocation_bytes": 147,
+      "non_relocation_equal_bytes": 147,
+      "relocation_qualified": true
+    }
+  ]
+}

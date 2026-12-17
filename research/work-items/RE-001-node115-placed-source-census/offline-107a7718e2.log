@@ -1,0 +1,59 @@
+$ git rev-parse HEAD
+c87f79faa74b8a64e40031ec3f4f1cc0b85d3b3f
+exit=0
+
+$ sha256sum research/catalogue/byte-coverage.json research/byte-windows.json
+178b7e255cc855ac2df255fc4a0fce0bc35085e5dac6079f5d28fee95f815884  research/catalogue/byte-coverage.json
+841d6b40a52cbd259221d85f846767e9d4a5e51b586cf39ebe0cd595d3dd5395  research/byte-windows.json
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-placed-source-census/census.py research/work-items/RE-001-node115-placed-source-census/census.json
+unplaced filename, source_kind mentions plac/link: 85 windows; 14 kinds
+dependency|linked {"bytes": 19230867, "fallback_raw_equal_bytes": 17384228, "fallback_unverifiable_bytes": 11097, "fallback_unverifiable_current_raw_equal_bytes": 11097, "fallback_unverifiable_windows": 17, "fallback_verified_bytes": 18651062, "fallback_verified_current_raw_equal_bytes": 18589364, "fallback_verified_windows": 35635, "no_unplaced_fallback_bytes": 568708, "no_unplaced_fallback_current_raw_equal_bytes": 568681, "no_unplaced_fallback_windows": 5528, "not_in_catalogue": 0, "raw_equal_bytes": 19169142, "windows": 41180}
+dependency|placed {"bytes": 7252132, "fallback_raw_equal_bytes": 6161354, "fallback_unverifiable_bytes": 454, "fallback_unverifiable_current_raw_equal_bytes": 454, "fallback_unverifiable_windows": 2, "fallback_verified_bytes": 6851568, "fallback_verified_current_raw_equal_bytes": 6778674, "fallback_verified_windows": 28668, "no_unplaced_fallback_bytes": 400110, "no_unplaced_fallback_current_raw_equal_bytes": 397235, "no_unplaced_fallback_windows": 872, "not_in_catalogue": 0, "raw_equal_bytes": 7176363, "windows": 29542}
+dependency|unplaced {"bytes": 9700910, "not_in_catalogue": 1, "raw_equal_bytes": 8983198, "windows": 17175}
+first-party|linked {"bytes": 568006, "fallback_raw_equal_bytes": 444115, "fallback_unverifiable_bytes": 4519, "fallback_unverifiable_current_raw_equal_bytes": 4519, "fallback_unverifiable_windows": 6, "fallback_verified_bytes": 490681, "fallback_verified_current_raw_equal_bytes": 487280, "fallback_verified_windows": 1401, "no_unplaced_fallback_bytes": 72806, "no_unplaced_fallback_current_raw_equal_bytes": 72692, "no_unplaced_fallback_windows": 457, "not_in_catalogue": 0, "raw_equal_bytes": 564491, "windows": 1864}
+first-party|placed {"bytes": 1937992, "fallback_raw_equal_bytes": 1674852, "fallback_unverifiable_bytes": 16851, "fallback_unverifiable_current_raw_equal_bytes": 16107, "fallback_unverifiable_windows": 9, "fallback_verified_bytes": 1820416, "fallback_verified_current_raw_equal_bytes": 1776403, "fallback_verified_windows": 3822, "no_unplaced_fallback_bytes": 100725, "no_unplaced_fallback_current_raw_equal_bytes": 99006, "no_unplaced_fallback_windows": 323, "not_in_catalogue": 0, "raw_equal_bytes": 1891516, "windows": 4154}
+first-party|unplaced {"bytes": 5597908, "not_in_catalogue": 18, "raw_equal_bytes": 5121640, "windows": 6712}
+total|linked {"bytes": 19798873, "fallback_raw_equal_bytes": 17828343, "fallback_unverifiable_bytes": 15616, "fallback_unverifiable_current_raw_equal_bytes": 15616, "fallback_unverifiable_windows": 23, "fallback_verified_bytes": 19141743, "fallback_verified_current_raw_equal_bytes": 19076644, "fallback_verified_windows": 37036, "no_unplaced_fallback_bytes": 641514, "no_unplaced_fallback_current_raw_equal_bytes": 641373, "no_unplaced_fallback_windows": 5985, "not_in_catalogue": 0, "raw_equal_bytes": 19733633, "windows": 43044}
+total|placed {"bytes": 9190124, "fallback_raw_equal_bytes": 7836206, "fallback_unverifiable_bytes": 17305, "fallback_unverifiable_current_raw_equal_bytes": 16561, "fallback_unverifiable_windows": 11, "fallback_verified_bytes": 8671984, "fallback_verified_current_raw_equal_bytes": 8555077, "fallback_verified_windows": 32490, "no_unplaced_fallback_bytes": 500835, "no_unplaced_fallback_current_raw_equal_bytes": 496241, "no_unplaced_fallback_windows": 1195, "not_in_catalogue": 0, "raw_equal_bytes": 9067879, "windows": 33696}
+total|unplaced {"bytes": 15298818, "not_in_catalogue": 19, "raw_equal_bytes": 14104838, "windows": 23887}
+exit=0
+
+$ sha256sum research/work-items/RE-001-node115-placed-source-census/census.json
+26c35d39d08498741ec46bddd30d13fab938519cf81ca9dd8ca24fa22d883133  research/work-items/RE-001-node115-placed-source-census/census.json
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-placed-source-census/summary.py
+scope windows bytes raw_equal_bytes no_unplaced_fallback_windows no_unplaced_fallback_bytes fallback_verified_windows fallback_verified_current_raw_equal_bytes fallback_raw_equal_bytes unplaced_bytes
+total 76740 28988997 28801512 7180 1142349 69526 27631721 25664549 15298818
+first-party 6018 2505998 2456007 780 173531 5223 2263683 2118967 5597908
+dependency 70722 26482999 26345505 6400 968818 64303 25368038 23545582 9700910
+component:abci 544 72258 69672 383 32358 161 37314 35024 591592
+component:action-dispatch 133 157303 153975 4 708 126 144652 139883 99315
+component:action-wire 639 234352 230579 0 0 638 230060 221818 1523204
+component:assets 177 40828 38605 0 0 177 38605 36891 95675
+component:bridge 184 64695 64624 19 11125 165 53570 49683 53212
+component:consensus 239 91121 89690 0 0 239 89690 82622 95814
+component:constants 69 41762 41762 5 11304 64 30458 28220 1959
+component:dex-registry 325 170170 165440 0 0 325 165440 158198 76065
+component:evm 696 112915 111101 62 17993 634 93212 87239 435580
+component:evm-rpc 125 16156 16102 19 2754 106 13402 10929 42061
+component:exchange 266 54196 51207 20 6678 246 44658 42764 63060
+component:fees 87 7702 7293 0 0 87 7293 6854 56363
+component:foundation 70633 27197609 27046976 6326 969441 64304 26077781 24201189 11325110
+component:info-api 168 45593 45101 0 0 168 45101 40238 49311
+component:l1-shared 77 11970 11457 0 0 77 11457 10482 27023
+component:node-runtime 337 79617 76952 207 47592 130 30421 28040 26429
+component:orderbook 295 79597 77700 10 2841 285 74898 69561 68085
+component:risk 465 106445 104607 8 1592 457 103027 95454 61105
+component:serialization 83 27223 27109 25 13196 58 14027 12877 19173
+component:staking 381 114145 113324 3 804 378 112520 106976 496542
+component:storage 356 129276 125079 0 0 356 125079 117676 10768
+component:transport 324 98416 97917 89 23963 208 53816 48551 51541
+component:vaults 137 35648 35240 0 0 137 35240 33380 29831
+total raw-equal bytes that depend on placement (current minus unplaced fallback): 3136963 of which in windows without fallback: 1137614
+first-party raw-equal bytes that depend on placement (current minus unplaced fallback): 337040 of which in windows without fallback: 171698
+dependency raw-equal bytes that depend on placement (current minus unplaced fallback): 2799923 of which in windows without fallback: 965916
+exit=0
+

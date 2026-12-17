@@ -1,0 +1,152 @@
+Final replay.sh (exit 0); static JSON separately in static.json.
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.75s
+     Running unittests lib.rs (src/node115-twap-quantity/target/debug/deps/node115_twap_quantity-82a2dffac14926b5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (src/node115-twap-quantity/target/debug/deps/contract-29847499f0f4a319)
+
+running 4 tests
+test duration_normalization_and_saturation ... ok
+test terminal_index_skips_target_float_and_size_rounding ... ok
+test notional_boundary_and_minimum_rounding ... ok
+test rational_binary64_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests node115_twap_quantity
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/twap_drain.rs (src/node115-orderbook/target/debug/deps/twap_drain-759552dc36cd3fd9)
+
+running 4 tests
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_reference.rs (src/node115-orderbook/target/debug/deps/twap_reference-e94e82a82786091b)
+
+running 2 tests
+test missing_reference_reschedules_then_finishes ... ok
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_spot_quantity.rs (src/node115-orderbook/target/debug/deps/twap_spot_quantity-6b180db03252e452)
+
+running 3 tests
+test exact_price_scale_relation_preserves_shared_schedule ... ok
+test terminal_rounding_guard_and_filled_guard ... ok
+test strict_spot_threshold_and_ceil_minimum ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_spot_units.rs (src/node115-orderbook/target/debug/deps/twap_spot_units-a38cf44938f35c25)
+
+running 1 test
+test spot_small_notional_flushes_into_matcher_and_finishes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_take.rs (src/node115-orderbook/target/debug/deps/twap_take-11d98ca9904154df)
+
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-twap-quantity v0.1.0 (/home/user/jobs/4/src/node115-twap-quantity)
+    Finished `release` profile [optimized] target(s) in 1.81s
+     Running unittests lib.rs (src/node115-twap-quantity/target/release/deps/node115_twap_quantity-6f4d2f9d49f1d220)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (src/node115-twap-quantity/target/release/deps/contract-8acd32806b073d83)
+
+running 4 tests
+test duration_normalization_and_saturation ... ok
+test notional_boundary_and_minimum_rounding ... ok
+test terminal_index_skips_target_float_and_size_rounding ... ok
+test rational_binary64_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_twap_quantity
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.03s
+     Running tests/twap_drain.rs (src/node115-orderbook/target/release/deps/twap_drain-54a837517fba1e81)
+
+running 4 tests
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_reference.rs (src/node115-orderbook/target/release/deps/twap_reference-b9e8df4eda177597)
+
+running 2 tests
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+test missing_reference_reschedules_then_finishes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_spot_quantity.rs (src/node115-orderbook/target/release/deps/twap_spot_quantity-8b4a986b1536f2e7)
+
+running 3 tests
+test terminal_rounding_guard_and_filled_guard ... ok
+test strict_spot_threshold_and_ceil_minimum ... ok
+test exact_price_scale_relation_preserves_shared_schedule ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_spot_units.rs (src/node115-orderbook/target/release/deps/twap_spot_units-5f6fcecfaea6a4e5)
+
+running 1 test
+test spot_small_notional_flushes_into_matcher_and_finishes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_take.rs (src/node115-orderbook/target/release/deps/twap_take-0b19c2f6d9e57638)
+
+running 2 tests
+test only_a_successful_last_take_removes_the_user ... ok
+test missing_take_preserves_the_user_created_by_advance ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-twap-quantity v0.1.0 (/home/user/jobs/4/src/node115-twap-quantity)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.69s
+
+Final make verify (exit 0):
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9658 evidence-packet manifests and 70584 entries (1 grandfathered rows reference no committed file).

@@ -1,0 +1,10 @@
+[package]
+name = "hl_cl_fees_l1"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+indexmap = { version = "=2.7.1", features = ["serde"] }
+hashbrown = "=0.15.2"
+hl_cl_fees_ext = { path = "../ext" }

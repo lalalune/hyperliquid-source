@@ -178,11 +178,11 @@ fn hyperliquidity_tick_ladder_cost_and_seed_validation() {
         seeded_levels: 5,
         funding_cap: 1_000_000_000,
         already_exists: false,
-        held_balance: 1,
+        held_balance: 150_000,
         has_token_hold: false,
         quote_is_usdc: true,
         has_max_supply: true,
-        available_token_balance: Some(100 * 15),
+        base_wei_per_sz: 100,
         decimals_diff: 6,
         is_special_token: false,
         token_name: "HYPE",
@@ -190,6 +190,13 @@ fn hyperliquidity_tick_ladder_cost_and_seed_validation() {
     let ok = validate_hyperliquidity_seed(&input, |_| Some(0)).unwrap();
     assert_eq!(ok.levels.len(), 20);
     assert!(ok.cost > 0);
+
+    // #115 0x38bc5b4 compares the converted 15 * 100 * 10^2 to the held word.
+    input.held_balance -= 1;
+    assert_eq!(
+        validate_hyperliquidity_seed(&input, |_| Some(0)),
+        Err("Hyperliquidity has incorrect balance")
+    );
 
     input.levels = 4_001;
     assert_eq!(
@@ -372,5 +379,26 @@ fn nonce_set_deserialization_and_state_guards_enforce_node115_invariants() {
     assert_eq!(
         classify_bole_user_lookup(100, Some(3), true),
         BoleUserLookupOutcome::Resolved { reserve_index: 3 }
+    );
+}
+
+#[test]
+fn nonce_set_validates_past_the_initial_messagepack_reserve() {
+    // #115 reader 0x17ca95a caps the initial allocation, while 0x17ca9b2
+    // counts down the original length. Exercise the post-decode boundary.
+    const RESERVE: usize = 0x20000;
+    let mut values: Vec<u64> = (0..=RESERVE as u64).collect();
+    let ring = NonceRing::from_deserialized(values.clone()).unwrap();
+    assert!(ring.iter().eq(values.iter().copied()));
+
+    let last = values[RESERVE - 1];
+    values[RESERVE] = last;
+    assert_eq!(
+        NonceRing::from_deserialized(values),
+        Err(NonceInvariantError {
+            index: RESERVE,
+            prev: last,
+            next: last,
+        })
     );
 }

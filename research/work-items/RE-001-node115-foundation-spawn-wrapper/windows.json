@@ -1,0 +1,224 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "RUSTFLAGS=\"-C relocation-model=pie\" cargo +1.95.0 build --release --offline --locked",
+ "records": [
+  {
+   "label": "base/src/lu.rs named launch of \"override fraction updater\" (boxed 224-byte future)",
+   "symbol": "_ZN24foundation_spawn_wrapper31spawn_override_fraction_updater",
+   "start": 94868352,
+   "end": 94868634,
+   "source_offset": 0,
+   "source_body_sha256": "7972f2a60951d4501132c19eeed07838d208902e48e4392dfdc1371587895e80",
+   "target_body_sha256": "c3203702592a6f0ad0b55792386dfb2617b285f634c91d4873cb0b3ce0ee750c",
+   "relocations": [
+    {
+     "offset": 76,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 103,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 120,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 127,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 145,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 172,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 203,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 210,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 223,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 235,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 243,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 272,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "fields": [
+    {
+     "offset": 76,
+     "target": "0x64df480",
+     "target_note": "slot -> 0x6355830",
+     "ours": "slot -> _rjem_malloc"
+    },
+    {
+     "offset": 103,
+     "target": "0x64df508",
+     "target_note": "slot -> memcpy@GLIBC_2.14",
+     "ours": "slot -> memcpy@GLIBC_2.14"
+    },
+    {
+     "offset": 109,
+     "target": "0x64f03d8",
+     "target_note": "data 0300000000000000",
+     "ours": "_ZN24foundation_spawn_wrapper4INIT"
+    },
+    {
+     "offset": 120,
+     "target": "0x93b67b",
+     "target_note": "bytes 'override fraction updater'",
+     "ours": "(unnamed)"
+    },
+    {
+     "offset": 127,
+     "target": "0x64b8e18",
+     "target_note": "slot -> 0x5a3c960",
+     "ours": "slot -> _ZN4core3ptr107drop_in_place$LT$foundation_spawn_wrapper..spawn_override_fraction_updater..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+    },
+    {
+     "offset": 145,
+     "target": "0x15d6730",
+     "target_note": "FDE start",
+     "ours": "_ZN24foundation_spawn_wrapper7handoff"
+    },
+    {
+     "offset": 172,
+     "target": "0x64df490",
+     "target_note": "slot -> 0x141e251",
+     "ours": "slot -> _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 196,
+     "target": "0x64f03d8",
+     "target_note": "data 0300000000000000",
+     "ours": "_ZN24foundation_spawn_wrapper4INIT"
+    },
+    {
+     "offset": 203,
+     "target": "0x6401200",
+     "target_note": "data 0000000000000000",
+     "ours": "(unnamed)"
+    },
+    {
+     "offset": 210,
+     "target": "0x6401480",
+     "target_note": "Location base/src/lu.rs:215:36",
+     "ours": "slot -> (unnamed)"
+    },
+    {
+     "offset": 223,
+     "target": "0x64df9f0",
+     "target_note": "slot -> 0x5c87d50",
+     "ours": "slot -> _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+    },
+    {
+     "offset": 235,
+     "target": "0x64b8e18",
+     "target_note": "slot -> 0x5a3c960",
+     "ours": "slot -> _ZN4core3ptr107drop_in_place$LT$foundation_spawn_wrapper..spawn_override_fraction_updater..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+    },
+    {
+     "offset": 243,
+     "target": "0x15dacd0",
+     "target_note": "FDE start",
+     "ours": "_ZN4core3ptr161drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Send$GT$$GT$$GT$"
+    },
+    {
+     "offset": 251,
+     "target": "0x64df4c0",
+     "target_note": "slot -> 0x1680cab",
+     "ours": "slot -> _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 264,
+     "target": "0x5a3c960",
+     "target_note": "FDE start",
+     "ours": "_ZN4core3ptr107drop_in_place$LT$foundation_spawn_wrapper..spawn_override_fraction_updater..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+    },
+    {
+     "offset": 272,
+     "target": "0x63f0a50",
+     "target_note": "data ff2522d70f006801",
+     "ours": "(unnamed)"
+    },
+    {
+     "offset": 278,
+     "target": "0x64df4c0",
+     "target_note": "slot -> 0x1680cab",
+     "ours": "slot -> _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ]
+}

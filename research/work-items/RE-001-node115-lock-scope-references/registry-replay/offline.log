@@ -1,0 +1,52 @@
+Python 3.14.10
+202b34840f71ec17471a65be3507389e1f63e160f01e3c2e909c2f232fa35cfc  research/work-items/RE-001-node115-foundation-lock-owned/rebuilt.hex
+a3d0aa71976d4f39c472265b5cb8c2e8d37d358b98fe84f5ca04f00907c1df83  research/work-items/RE-001-node115-foundation-lock-owned/records.json
+d0faad329a9b6b824503529fde66583eb48e88895e2ac79922b0d9d51803581d  research/byte-windows/fp-foundation.json
+b1191f6382a03f745bed1f11137a562ccf2f6b034abf799d747d9edc1e605498  tools/byte_progress.py
+eddc0b431c3519ac365d6949a4c9cf7179391fd102aee7fd5ec13085f7dfd400  tests/test_lock_scope_references_115.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+inline 32 shards 37 anchor 0x29b30c0
+research/byte-windows/fp-foundation.json d0faad329a9b6b824503529fde66583eb48e88895e2ac79922b0d9d51803581d matches 58
+anchor source research/work-items/RE-001-node115-foundation-lock-scopes/rebuilt.hex
+placed.bin source rows 57
+Before
+test_placed_operands_and_application_pairs (test_lock_scope_references_115.LockScopeReferences.test_placed_operands_and_application_pairs) ... ERROR
+test_rejected_owned_captures (test_lock_scope_references_115.LockScopeReferences.test_rejected_owned_captures) ... ok
+
+======================================================================
+ERROR: test_placed_operands_and_application_pairs (test_lock_scope_references_115.LockScopeReferences.test_placed_operands_and_application_pairs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_lock_scope_references_115.py", line 80, in test_placed_operands_and_application_pairs
+    table = self.bindings()
+  File "tests/test_lock_scope_references_115.py", line 55, in bindings
+    self.assertEqual(self.live[a]["source"]["path"], str(INITIAL / "rebuilt.hex"))
+                     ~~~~~~~~~^^^
+KeyError: 43724992
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.473s
+
+FAILED (errors=1)
+exit=1
+After
+test_placed_operands_and_application_pairs (test_lock_scope_references_115.LockScopeReferences.test_placed_operands_and_application_pairs) ... ok
+test_rejected_owned_captures (test_lock_scope_references_115.LockScopeReferences.test_rejected_owned_captures) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.210s
+
+OK
+Independent negative control
+0x29b1360 trial hash rejected
+0x29b4ca0 trial hash rejected
+0x29b5660 trial hash rejected
+0x29b69f0 trial hash rejected
+0x29b73b0 trial hash rejected
+0x29bbff0 trial hash rejected
+0x29c0bf0 trial hash rejected
+0x29c2890 trial hash rejected
+0x29c3bc0 trial hash rejected
+0x29cca90 trial hash rejected
+0x29cddc0 trial hash rejected
+0x29d5120 trial hash rejected

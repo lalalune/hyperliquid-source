@@ -1,0 +1,324 @@
+Original layout, new test
+test archive_header_and_body_boundaries ... FAILED
+
+failures:
+
+---- archive_header_and_body_boundaries stdout ----
+
+thread 'archive_header_and_body_boundaries' (1604086) panicked at tests/admission.rs:187:5:
+assertion `left == right` failed
+  left: 768
+ right: 816
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    archive_header_and_body_boundaries
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test admission`
+bash research/work-items/RE-009-node115-archive-header-layout/check.sh (offline, excerpts)
+405 |     pub fn chain(&self) -> Chain {
+405 |     pub fn chain(&self) -> Chain<'_> {
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+48 |     pub fn by_ref(&self) -> Ref<T> {
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+running 1 test
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 7 tests
+test x86_64_row_strides ... ok
+test archive_header_and_body_boundaries ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test legacy_map_alias_and_missing_price ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test receipt_positions_required_and_type_checked ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+405 |     pub fn chain(&self) -> Chain {
+405 |     pub fn chain(&self) -> Chain<'_> {
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+48 |     pub fn by_ref(&self) -> Ref<T> {
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+running 1 test
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 7 tests
+test archive_header_and_body_boundaries ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test binary_signature_parity_and_address_boundaries ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test legacy_map_alias_and_missing_price ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+405 |     pub fn chain(&self) -> Chain {
+405 |     pub fn chain(&self) -> Chain<'_> {
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+48 |     pub fn by_ref(&self) -> Ref<T> {
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+running 1 test
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 7 tests
+test x86_64_row_strides ... ok
+test archive_header_and_body_boundaries ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test legacy_map_alias_and_missing_price ... ok
+test receipt_positions_required_and_type_checked ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+405 |     pub fn chain(&self) -> Chain {
+405 |     pub fn chain(&self) -> Chain<'_> {
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+48 |     pub fn by_ref(&self) -> Ref<T> {
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+running 1 test
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 7 tests
+test archive_header_and_body_boundaries ... ok
+test x86_64_row_strides ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test legacy_map_alias_and_missing_price ... ok
+test receipt_positions_required_and_type_checked ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+405 |     pub fn chain(&self) -> Chain {
+405 |     pub fn chain(&self) -> Chain<'_> {
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+48 |     pub fn by_ref(&self) -> Ref<T> {
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+Eb/Rpc point, absent, bad seal, malformed row/key, namespace, shard, inclusive bounds, 14 scans, retained handle and reopen passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+28 complete FDEs, 286 mutations and 9 slot redirects rejected
+0x41d5d90 checked block 893 828 None
+0x176cc20 wire conversion 467 605 None
+0x1427910 header RLP 1380 1380 1344
+0x2dabca0 input map 507 471 None
+0x24d42d0 input ring shrink 327 327 301
+0x2489020 input guard 128 128 120
+0x26ce820 input small sort 557 557 549
+0x2da77c0 address map 520 469 None
+0x24d2dd0 address ring shrink 327 327 301
+0x24888d0 address guard 128 128 120
+0x2698f40 typed point 257 394 None
+0x2698000 typed scan 1405 1484 None
+0x231bc30 row projection 514 514 350
+0x28262a0 pair iterator drop 194 194 170
+0x2304b90 projected buffer drop 190 190 170
+8 entry mutations and 43 masked redirects rejected
+405 |     pub fn chain(&self) -> Chain {
+405 |     pub fn chain(&self) -> Chain<'_> {
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+48 |     pub fn by_ref(&self) -> Ref<T> {
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+0x2a191e0 BlockReader point future 967 28 relocations, all positions challenged
+0x29e6c90 Drop point future 235 7 relocations, all positions challenged
+0x29e7380 Drop range future 235 7 relocations, all positions challenged
+0x29ec2f0 Drop point join future 95 2 relocations, all positions challenged
+0x29ec150 Drop range join future 95 2 relocations, all positions challenged
+0x29f5570 Drop archive reader 50 2 relocations, all positions challenged
+0x2a02770 Format blocking task diagnostic 58 3 relocations, all positions challenged
+0x2a02070 Wrap literal blocking task diagnostic 51 2 relocations, all positions challenged
+0x16940b0 BlockReaderError display recheck 297 16 relocations, all positions challenged
+0x2b3ddb0 unmatched 720 vs 747
+0x2e4b3d0 unmatched 339 vs 354
+0x29b0880 unmatched 246 vs 227
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x2ac5080 BlockReader release from spawn 50 42 raw equal, 2 operands, all byte mutations rejected
+0x2ab7290 Point task cell release 209 171 raw equal, 10 operands, all byte mutations rejected
+0x2ab6390 Range task cell release 266 220 raw equal, 12 operands, all byte mutations rejected
+0x2b16880 Range task take output 226 190 raw equal, 9 operands, all byte mutations rejected
+0x2ab3c40 Point task stage release 236 212 raw equal, 6 operands, all byte mutations rejected
+0x2ab3bf0 Range task core stage release 80 68 raw equal, 3 operands, all byte mutations rejected
+0x2ab3a40 Range task stage release 80 68 raw equal, 3 operands, all byte mutations rejected
+0x2a99020 Range poll vector release 206 182 raw equal, 6 operands, all byte mutations rejected
+0x2aa2690 Range worker result release 307 283 raw equal, 6 operands, all byte mutations rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+9 constructor stores, 8 release operands, 23 field changes, 22 mutation controls
+0x2315060 Archive receipt vector release 192 168 raw equal, 6 operands, all byte mutations rejected
+0x2312560 Archive system transaction vector release 94 79 raw equal, 4 operands, all byte mutations rejected
+stored-archive-errors/check.sh recheck (tail)
+
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.13s
+6 stored decode failures checked, including unread suffixes
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x26985d0 398 398 (342, 'raw equal, all byte changes rejected')
+0x26e2a80 430 430 (370, 'raw equal, all byte changes rejected')
+0x5c3ee30 454 454 (377, 'raw equal, all byte changes rejected')
+0x262da70 20 20 (16, 'raw equal, all byte changes rejected')
+0x26ae850 56 56 (44, 'raw equal, all byte changes rejected')
+prior-link-symbols.json 6 54 reversible labels
+prior-symbols.json 28 1277 reversible labels
+29 distinct records verified

@@ -1,0 +1,25 @@
+430038c78b99e0a2a47d71b0f6f0303d57a1c478
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+
+running 1 test
+vote_expiry_keeps_whole_targets_with_any_future_proposal --- FAILED
+
+failures:
+
+---- vote_expiry_keeps_whole_targets_with_any_future_proposal stdout ----
+
+thread 'vote_expiry_keeps_whole_targets_with_any_future_proposal' (101839) panicked at tests/live_jailing.rs:199:5:
+assertion `left == right` failed
+  left: {[9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 1]: {[9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 2]: JailingTime { major: -1, seconds: 86399, nanos: 17 }}, [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 2]: {}}
+ right: {[9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 5]: {[9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 3]: JailingTime { major: -2, seconds: 86399, nanos: 18 }, [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 4]: JailingTime { major: -1, seconds: 86399, nanos: 18 }}}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    vote_expiry_keeps_whole_targets_with_any_future_proposal
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test live_jailing`
+exit=101

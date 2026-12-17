@@ -1,0 +1,31 @@
+   Compiling ext v0.1.0 (<TMP_PATH>
+   Compiling app v0.1.0 (<TMP_PATH>
+    Finished `release` profile [optimized] target(s) in 8.45s
+     Running unittests src/main.rs (target/release/deps/app-e43b8dec29c68f36)
+
+running 3 tests
+test tests::exchange_perp_dexs_offsets_match_node115 ... ok
+test tests::parsers_reject_overlong_and_delegate_valid_coins ... ok
+test tests::unval_length_100_boundary_matches_node115 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/ext-f550a602ea3cf673)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ext
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling app v0.1.0 (<TMP_PATH>
+    Finished `release` profile [optimized] target(s) in 14.98s
+   Compiling ext v0.1.0 (<TMP_PATH>
+   Compiling app v0.1.0 (<TMP_PATH>
+    Finished `release` profile [optimized] target(s) in 5.44s
+staged action-dispatch: windows=362 bytes=249839 raw_equal_bytes=242974 raw_equal_windows=38
+PASS RE-010-i3924-action-dispatch-perp-coin-parsers-wave4: 9 FDEs (3801 B, 3801 raw-equal B, 9 raw-equal FDEs, 27/27 relocs placed, 0 non-reloc diffs)

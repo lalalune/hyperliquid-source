@@ -1,0 +1,258 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+fe758caffc782378ca62f3725e995f98081360a55899b9bd7761cc9920d477ea  src/dex-registry/Cargo.lock
+c94bb5969f68cf6bc6126121ff8ec38a88017f5305422db9a337d2ca24d4c125  src/dex-registry/src/registry.rs
+baf5f1917b9f6f29fc380ae453db4de6f65f95c95ae14d2e94cfe7f78d3fb928  src/dex-registry/src/registry/asset.rs
+a9379444414daf6be902bd562d1b77747208ad1620298d29022e87629d1c1717  src/dex-registry/src/registry/tables.rs
+594cd6fec4b8c253eca674393bcb04c341bf5b233e61dce40a249ebf44ae36b8  src/dex-registry/src/registry/decimal.rs
+7afba52f9625c76b8fd0935000eb0adcad4b73190acc233e07fcb56a4fcde385  src/dex-registry/src/registry/oracle.rs
+673d4089ed9381de6377f9ece4a1b77e25b04159ce634d25ca3d51e119f177c9  src/dex-registry/src/registry/admission.rs
+cee2c5361f70140529651b259a1d0eea738b6b88265800633346618ad66c2e93  src/dex-registry/tests/registration_pair.rs
+0001bfe8 0000000000000030 0001bfec FDE cie=00000000 pc=000000000167fa70..000000000167fe99
+00200160 0000000000000010 00200164 FDE cie=00000000 pc=00000000043cd590..00000000043cd5a4
+00576b60 0000000000000050 001e0438 FDE cie=0039672c pc=00000000038b3f90..00000000038b4546
+005fdf2c 0000000000000050 00267804 FDE cie=0039672c pc=000000000446af70..000000000446b06e
+005fe538 0000000000000050 00267e10 FDE cie=0039672c pc=000000000447d760..000000000447db37
+00000000064df6e8  0000000000000008 R_X86_64_RELATIVE                         141e3a0
+00000000064df720  0000000000000008 R_X86_64_RELATIVE                         167fa70
+00000000064df9f8  0000000b00000006 R_X86_64_GLOB_DAT      0000000000000000 bcmp@GLIBC_2.2.5 + 0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 434aac c0013a00                             ..:.
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000038b3fca <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2494466>:
+ 38b3fca:	4c 8b 66 10          	mov    r12,QWORD PTR [rsi+0x10]
+ 38b3fce:	49 8b 44 24 08       	mov    rax,QWORD PTR [r12+0x8]
+ 38b3fd3:	48 83 78 10 00       	cmp    QWORD PTR [rax+0x10],0x0
+ 38b3fd8:	0f 84 e2 03 00 00    	je     38b43c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2494070>
+ 38b3fde:	4c 8b 68 08          	mov    r13,QWORD PTR [rax+0x8]
+ 38b3fe2:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 38b3fe9:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 38b3fee:	e8 1d c8 c2 00       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 38b3ff3:	48 8b 4c 24 10       	mov    rcx,QWORD PTR [rsp+0x10]
+ 38b3ff8:	48 8b 11             	mov    rdx,QWORD PTR [rcx]
+ 38b3ffb:	48 89 54 24 08       	mov    QWORD PTR [rsp+0x8],rdx
+ 38b4000:	48 83 fa 01          	cmp    rdx,0x1
+ 38b4004:	75 39                	jne    38b403f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24943f1>
+ 38b4006:	49 8b 44 24 08       	mov    rax,QWORD PTR [r12+0x8]
+ 38b400b:	48 8b 49 08          	mov    rcx,QWORD PTR [rcx+0x8]
+ 38b400f:	48 89 0c 24          	mov    QWORD PTR [rsp],rcx
+ 38b4013:	48 3b 48 10          	cmp    rcx,QWORD PTR [rax+0x10]
+ 38b4017:	0f 83 d4 03 00 00    	jae    38b43f1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x249403f>
+ 38b401d:	48 8b 58 08          	mov    rbx,QWORD PTR [rax+0x8]
+ 38b4021:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 38b4028:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 38b402d:	e8 de c7 c2 00       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 38b4032:	48 69 04 24 10 05 00 00 	imul   rax,QWORD PTR [rsp],0x510
+ 38b403a:	48 01 c3             	add    rbx,rax
+ 38b403d:	eb 0f                	jmp    38b404e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x24943e2>
+ 38b403f:	48 8b 41 08          	mov    rax,QWORD PTR [rcx+0x8]
+ 38b4043:	48 89 04 24          	mov    QWORD PTR [rsp],rax
+ 38b4047:	48 8d 98 00 02 00 00 	lea    rbx,[rax+0x200]
+ 38b404e:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 38b4053:	48 89 de             	mov    rsi,rbx
+ 38b4056:	4c 89 fa             	mov    rdx,r15
+ 38b4059:	48 89 e9             	mov    rcx,rbp
+ 38b405c:	4d 89 e8             	mov    r8,r13
+ 38b405f:	e8 fc 96 bc 00       	call   447d760 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18cacd0>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446afc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dd470>:
+ 446afc0:	49 3b ac 24 78 03 00 00 	cmp    rbp,QWORD PTR [r12+0x378]
+ 446afc8:	70 e6                	jo     446afb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dd480>
+ 446afca:	49 8b 84 24 a0 04 00 00 	mov    rax,QWORD PTR [r12+0x4a0]
+ 446afd2:	4c 39 70 10          	cmp    QWORD PTR [rax+0x10],r14
+ 446afd6:	75 d8                	jne    446afb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dd480>
+ 446afd8:	48 8b 78 08          	mov    rdi,QWORD PTR [rax+0x8]
+ 446afdc:	4c 89 fe             	mov    rsi,r15
+ 446afdf:	4c 89 f2             	mov    rdx,r14
+ 446afe2:	ff 15 10 4a 07 02    	call   QWORD PTR [rip+0x2074a10]        # 64df9f8 <__register_atfork@plt+0xede68>
+ 446afe8:	85 c0                	test   eax,eax
+ 446afea:	75 c4                	jne    446afb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dd480>
+ 446afec:	eb 19                	jmp    446b007 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18dd429>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000447d85c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18cabd4>:
+ 447d85c:	4c 89 44 24 48       	mov    QWORD PTR [rsp+0x48],r8
+ 447d861:	49 89 f6             	mov    r14,rsi
+ 447d864:	48 8b 86 a0 04 00 00 	mov    rax,QWORD PTR [rsi+0x4a0]
+ 447d86b:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 447d870:	48 8d 05 19 fd f4 ff 	lea    rax,[rip+0xfffffffffff4fd19]        # 43cd590 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197aea0>
+ 447d877:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 447d87c:	48 8d 35 29 72 fb fb 	lea    rsi,[rip+0xfffffffffbfb7229]        # 434aac <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5913984>
+ 447d883:	48 8d 7c 24 30       	lea    rdi,[rsp+0x30]
+ 447d888:	48 8d 44 24 08       	lea    rax,[rsp+0x8]
+ 447d88d:	49 89 d4             	mov    r12,rdx
+ 447d890:	48 89 c2             	mov    rdx,rax
+ 447d893:	ff 15 4f 1e 06 02    	call   QWORD PTR [rip+0x2061e4f]        # 64df6e8 <__register_atfork@plt+0xedb58>
+ 447d899:	4c 89 e0             	mov    rax,r12
+ 447d89c:	4d 8b 6c 24 10       	mov    r13,QWORD PTR [r12+0x10]
+ 447d8a1:	49 83 fd 64          	cmp    r13,0x64
+ 447d8a5:	76 0b                	jbe    447d8b2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18cab7e>
+ 447d8a7:	66 c7 03 58 01       	mov    WORD PTR [rbx],0x158
+ 447d8ac:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+ 447d8b0:	eb 2b                	jmp    447d8dd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18cab53>
+ 447d8b2:	4c 8b 64 24 40       	mov    r12,QWORD PTR [rsp+0x40]
+ 447d8b7:	4d 39 e5             	cmp    r13,r12
+ 447d8ba:	72 1c                	jb     447d8d8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18cab58>
+ 447d8bc:	48 8b 68 08          	mov    rbp,QWORD PTR [rax+0x8]
+ 447d8c0:	4c 8b 7c 24 38       	mov    r15,QWORD PTR [rsp+0x38]
+ 447d8c5:	4c 89 ff             	mov    rdi,r15
+ 447d8c8:	48 89 ee             	mov    rsi,rbp
+ 447d8cb:	4c 89 e2             	mov    rdx,r12
+ 447d8ce:	ff 15 24 21 06 02    	call   QWORD PTR [rip+0x2062124]        # 64df9f8 <__register_atfork@plt+0xede68>
+ 447d8d4:	85 c0                	test   eax,eax
+ 447d8d6:	74 31                	je     447d909 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18cab27>
+ 447d8d8:	66 c7 03 56 01       	mov    WORD PTR [rbx],0x156
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000043cd590 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197aea0>:
+ 43cd590:	48 89 f0             	mov    rax,rsi
+ 43cd593:	48 8b 77 08          	mov    rsi,QWORD PTR [rdi+0x8]
+ 43cd597:	48 8b 57 10          	mov    rdx,QWORD PTR [rdi+0x10]
+ 43cd59b:	48 89 c7             	mov    rdi,rax
+ 43cd59e:	ff 25 7c 21 11 02    	jmp    QWORD PTR [rip+0x211217c]        # 64df720 <__register_atfork@plt+0xedb90>
+baseline
+admission_before_metadata_for_staged_and_existing_pairs --- FAILED
+selected_keys_and_main_names_have_distinct_sources --- FAILED
+  left: 2
+ right: 0
+  left: Err(Asset(Rejected(Admission(Prefix))))
+ right: Err(Asset(Rejected(Metadata(UnknownKey(50)))))
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+full_name
+admission_before_metadata_for_staged_and_existing_pairs --- FAILED
+selected_keys_and_main_names_have_distinct_sources --- FAILED
+  left: Err(Asset(Rejected(Admission(Prefix))))
+ right: Err(Asset(Rejected(Admission(UnknownName([67])))))
+  left: Err(Asset(Rejected(Admission(Prefix))))
+ right: Err(Asset(Rejected(Metadata(UnknownKey(50)))))
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

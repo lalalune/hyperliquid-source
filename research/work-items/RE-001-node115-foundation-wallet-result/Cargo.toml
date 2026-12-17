@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "wallet-comparison"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+k256 = "=0.13.3"
+primitive-types = "=0.12.2"
+
+[[bin]]
+name = "driver"
+path = "driver.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

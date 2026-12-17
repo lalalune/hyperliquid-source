@@ -1,10 +1,14 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry  # noqa: E402
+
 PACKET = ROOT / "research/work-items/RE-012-node115-gossip-cache-direct-store-census"
 SPEC = importlib.util.spec_from_file_location("cache_store_census", PACKET / "scan.py")
 SCAN = importlib.util.module_from_spec(SPEC)
@@ -44,7 +48,7 @@ class GossipCacheDirectStoreCensusTests(unittest.TestCase):
 
     def test_inflate_candidate_matches_registered_dependency_window(self):
         row = next(
-            item for item in json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
+            item for item in load_registry(ROOT)["windows"]
             if item["id"] == "node115-vendor-6305940"
         )
         group = next(g for g in self.records["triple_groups"] if g["fde_start"] == 0x6305940)

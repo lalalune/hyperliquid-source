@@ -1,0 +1,15 @@
+E..
+======================================================================
+ERROR: test_live_sbom_invariants_and_monotonic_baseline (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_live_sbom_invariants_and_monotonic_baseline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_audit_i8595_source_license_bom_115.py", line 40, in test_live_sbom_invariants_and_monotonic_baseline
+    audit.assert_bom_invariants(live)
+  File "research/work-items/RE-002-i3929-release-source-license-bom/audit.py", line 433, in assert_bom_invariants
+    raise ValueError(
+ValueError: Production include_bytes!/include_str! found: [{'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 211, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 319, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 416, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 500, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 609, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 620, 'code': 'let years = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 677, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 756, 'code': 'let log=include_str!("../../../research/work-items/RE-005-node115-action-named-wire/proposal-helper-errors/target.log");'}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 832, 'code': 'let log = include_str!('}, {'file': 'src/node115-governance-codec/src/proposal.rs', 'line': 915, 'code': 'let log=include_str!("../../../research/work-items/RE-005-node115-action-named-wire/proposal-value-stream/target.log");'}]
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.277s
+
+FAILED (errors=1)

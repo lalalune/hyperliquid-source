@@ -1,0 +1,977 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": "node115",
+  "source_sha256": "bb0831150c5989ad56d923538dd8286192a6b22b5c4ca022acdeebe4f80351fe",
+  "linked_sha256": "4b42f12f0fd802ac2c5d70656400d58b58593ad9f872f96c39c2ff7fab7f3953",
+  "bytes": 708,
+  "locks": [
+    [
+      "probe.toml",
+      "Cargo.toml",
+      "8528753a85979dc63258630a6f8c35b0edadd5bceb773aa5f61b6ed1e5664242"
+    ],
+    [
+      "probe.lock",
+      "Cargo.lock",
+      "eb3931e68932e4c5da2aca6b6a25f0a32508aedbe0192f7ec3840fe9661c04d4"
+    ],
+    [
+      "probe.rs",
+      "src/main.rs",
+      "02e07f70b48ac0497484fb2359d9f4a9c5e55ba79b6c4241dc207aeb4af58dd2"
+    ]
+  ],
+  "raw_equal_before": 656,
+  "records": [
+    {
+      "id": "node115-zforks-w4-vendored-crates-173d560",
+      "start": 24368480,
+      "length": 708,
+      "end": 24369188,
+      "source_symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_str17h4afcf74722217c6bE",
+      "dependency": "vendored-crates",
+      "source_sha256": "bb0831150c5989ad56d923538dd8286192a6b22b5c4ca022acdeebe4f80351fe",
+      "sha256": "4b42f12f0fd802ac2c5d70656400d58b58593ad9f872f96c39c2ff7fab7f3953",
+      "offset": 0,
+      "source_offset": 0,
+      "fields": [
+        [
+          54,
+          9,
+          -4,
+          "_ZN10serde_json3ser6ESCAPE17h84c8b16a7ac36eb7E"
+        ],
+        [
+          61,
+          9,
+          -4,
+          "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E"
+        ],
+        [
+          154,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          173,
+          9,
+          -4,
+          "_ZN10serde_json3ser6ESCAPE17h84c8b16a7ac36eb7E"
+        ],
+        [
+          180,
+          9,
+          -4,
+          "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E"
+        ],
+        [
+          346,
+          4,
+          -4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+        ],
+        [
+          400,
+          4,
+          -4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+        ],
+        [
+          407,
+          9,
+          -4,
+          "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E"
+        ],
+        [
+          459,
+          4,
+          -4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+        ],
+        [
+          520,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          600,
+          4,
+          -4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+        ],
+        [
+          646,
+          4,
+          -4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+        ],
+        [
+          687,
+          4,
+          -4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+        ]
+      ],
+      "bindings": [
+        105780184,
+        105780192,
+        105772296,
+        105780184,
+        105780192,
+        23989456,
+        23989456,
+        105780192,
+        23989456,
+        105772296,
+        23989456,
+        23989456,
+        23989456
+      ],
+      "references": [
+        {
+          "method": "adjacent tables and GOT",
+          "index": 0,
+          "alternatives": [
+            105772296,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            1
+          ]
+        },
+        {
+          "method": "adjacent tables and GOT",
+          "index": 1,
+          "alternatives": [
+            105772296,
+            105780184
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            1
+          ]
+        },
+        {
+          "method": "GLOB_DAT",
+          "index": 2,
+          "alternatives": [
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2
+          ]
+        },
+        {
+          "method": "adjacent tables and GOT",
+          "index": 3,
+          "alternatives": [
+            105772296,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            1
+          ]
+        },
+        {
+          "method": "adjacent tables and GOT",
+          "index": 4,
+          "alternatives": [
+            105772296,
+            105780184
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            1
+          ]
+        },
+        {
+          "method": "flanking reserve calls",
+          "index": 5,
+          "alternatives": [
+            21082192,
+            21238608,
+            21287024,
+            21308544,
+            21321232,
+            21386352,
+            21802064,
+            23190464,
+            23463552,
+            23682944,
+            23710304,
+            23726336,
+            24565296,
+            24758464,
+            36823120,
+            48674624,
+            48815072,
+            48868192,
+            48926864,
+            49231728,
+            49407072,
+            71031056,
+            74793456,
+            75005584,
+            93731344,
+            96213600,
+            96286176,
+            96331408,
+            96597616,
+            96736704,
+            96828912,
+            97285264,
+            97571824
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "flanking reserve calls",
+          "index": 6,
+          "alternatives": [
+            21082192,
+            21238608,
+            21287024,
+            21308544,
+            21321232,
+            21386352,
+            21802064,
+            23190464,
+            23463552,
+            23682944,
+            23710304,
+            23726336,
+            24565296,
+            24758464,
+            36823120,
+            48674624,
+            48815072,
+            48868192,
+            48926864,
+            49231728,
+            49407072,
+            71031056,
+            74793456,
+            75005584,
+            93731344,
+            96213600,
+            96286176,
+            96331408,
+            96597616,
+            96736704,
+            96828912,
+            97285264,
+            97571824
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "adjacent tables and GOT",
+          "index": 7,
+          "alternatives": [
+            105772296,
+            105780184
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            1
+          ]
+        },
+        {
+          "method": "flanking reserve calls",
+          "index": 8,
+          "alternatives": [
+            21082192,
+            21238608,
+            21287024,
+            21308544,
+            21321232,
+            21386352,
+            21802064,
+            23190464,
+            23463552,
+            23682944,
+            23710304,
+            23726336,
+            24565296,
+            24758464,
+            36823120,
+            48674624,
+            48815072,
+            48868192,
+            48926864,
+            49231728,
+            49407072,
+            71031056,
+            74793456,
+            75005584,
+            93731344,
+            96213600,
+            96286176,
+            96331408,
+            96597616,
+            96736704,
+            96828912,
+            97285264,
+            97571824
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "GLOB_DAT",
+          "index": 9,
+          "alternatives": [
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2
+          ]
+        },
+        {
+          "method": "flanking reserve calls",
+          "index": 10,
+          "alternatives": [
+            21082192,
+            21238608,
+            21287024,
+            21308544,
+            21321232,
+            21386352,
+            21802064,
+            23190464,
+            23463552,
+            23682944,
+            23710304,
+            23726336,
+            24565296,
+            24758464,
+            36823120,
+            48674624,
+            48815072,
+            48868192,
+            48926864,
+            49231728,
+            49407072,
+            71031056,
+            74793456,
+            75005584,
+            93731344,
+            96213600,
+            96286176,
+            96331408,
+            96597616,
+            96736704,
+            96828912,
+            97285264,
+            97571824
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "flanking reserve calls",
+          "index": 11,
+          "alternatives": [
+            21082192,
+            21238608,
+            21287024,
+            21308544,
+            21321232,
+            21386352,
+            21802064,
+            23190464,
+            23463552,
+            23682944,
+            23710304,
+            23726336,
+            24565296,
+            24758464,
+            36823120,
+            48674624,
+            48815072,
+            48868192,
+            48926864,
+            49231728,
+            49407072,
+            71031056,
+            74793456,
+            75005584,
+            93731344,
+            96213600,
+            96286176,
+            96331408,
+            96597616,
+            96736704,
+            96828912,
+            97285264,
+            97571824
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "flanking reserve calls",
+          "index": 12,
+          "alternatives": [
+            21082192,
+            21238608,
+            21287024,
+            21308544,
+            21321232,
+            21386352,
+            21802064,
+            23190464,
+            23463552,
+            23682944,
+            23710304,
+            23726336,
+            24565296,
+            24758464,
+            36823120,
+            48674624,
+            48815072,
+            48868192,
+            48926864,
+            49231728,
+            49407072,
+            71031056,
+            74793456,
+            75005584,
+            93731344,
+            96213600,
+            96286176,
+            96331408,
+            96597616,
+            96736704,
+            96828912,
+            97285264,
+            97571824
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 656,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 13,
+      "source_corruptions": 708,
+      "section": 3,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xccaee8",
+        "cie_va": "0xca6ed8",
+        "target_fde": "48000000144002007026a700c402000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020323020e38410e30420e28420e20420e18420e10410e08410e50",
+        "source_fde": "480000001c00000000000000c402000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020323020e38410e30420e28420e20420e18420e10410e08410e50",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "Wave 4 compiler body and target FDE",
+        "fde_end": 24369188,
+        "alignment_remainder": 0
+      }
+    }
+  ],
+  "reference_groups": [
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json3ser6ESCAPE17h84c8b16a7ac36eb7E",
+      "address": 105780184,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E",
+      "address": 105780192,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "memcpy",
+      "address": 105772296,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json3ser6ESCAPE17h84c8b16a7ac36eb7E",
+      "address": 105780184,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E",
+      "address": 105780192,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE",
+      "address": 23989456,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE",
+      "address": 23989456,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E",
+      "address": 105780192,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE",
+      "address": 23989456,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "memcpy",
+      "address": 105772296,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE",
+      "address": 23989456,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE",
+      "address": 23989456,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE",
+      "address": 23989456,
+      "sites": []
+    }
+  ],
+  "witnesses": [
+    {
+      "start": 24373056,
+      "pc": 24373415,
+      "length": 413,
+      "destination": 23989456,
+      "credited": false,
+      "sha256": "bb088512532b5003aa70122c993a553e0e6a039e1705c53af53fa91ef00321fe"
+    },
+    {
+      "start": 24373056,
+      "pc": 24373452,
+      "length": 413,
+      "destination": 23989456,
+      "credited": false,
+      "sha256": "bb088512532b5003aa70122c993a553e0e6a039e1705c53af53fa91ef00321fe"
+    },
+    {
+      "start": 24374720,
+      "pc": 24375605,
+      "length": 1919,
+      "destination": 23989456,
+      "credited": false,
+      "sha256": "d177af796638e6e8b16b1fd3806b2acffc314233738828810e13321a6ee414db"
+    },
+    {
+      "start": 24374720,
+      "pc": 24375644,
+      "length": 1919,
+      "destination": 23989456,
+      "credited": false,
+      "sha256": "d177af796638e6e8b16b1fd3806b2acffc314233738828810e13321a6ee414db"
+    }
+  ],
+  "aliases": {},
+  "placement_evidence": {
+    "compiler_candidates": {
+      "24368480": [
+        {
+          "unit": "vec",
+          "section": 3,
+          "symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_str17h4afcf74722217c6bE",
+          "fields": [
+            [
+              54,
+              9,
+              -4,
+              "_ZN10serde_json3ser6ESCAPE17h84c8b16a7ac36eb7E"
+            ],
+            [
+              61,
+              9,
+              -4,
+              "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E"
+            ],
+            [
+              154,
+              9,
+              -4,
+              "memcpy"
+            ],
+            [
+              173,
+              9,
+              -4,
+              "_ZN10serde_json3ser6ESCAPE17h84c8b16a7ac36eb7E"
+            ],
+            [
+              180,
+              9,
+              -4,
+              "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E"
+            ],
+            [
+              346,
+              4,
+              -4,
+              "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+            ],
+            [
+              400,
+              4,
+              -4,
+              "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+            ],
+            [
+              407,
+              9,
+              -4,
+              "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E"
+            ],
+            [
+              459,
+              4,
+              -4,
+              "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+            ],
+            [
+              520,
+              9,
+              -4,
+              "memcpy"
+            ],
+            [
+              600,
+              4,
+              -4,
+              "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+            ],
+            [
+              646,
+              4,
+              -4,
+              "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+            ],
+            [
+              687,
+              4,
+              -4,
+              "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h47f6babd5817cefaE"
+            ]
+          ],
+          "same_fields": true
+        }
+      ]
+    },
+    "prior": {
+      "zforks-wave4-byte-matches": [
+        "d07ae385e0a4e92d761b9cd1190876a1c4c8f630da7c3a0d5516d7333b77e508",
+        "0c5a15d2aa75f16bbcfe2a7f801867fdcc979b42fe304e6af85d97aff9a7bd7d"
+      ]
+    },
+    "peers": [
+      [
+        24373415,
+        24373056,
+        23989456
+      ],
+      [
+        24373452,
+        24373056,
+        23989456
+      ],
+      [
+        24375605,
+        24374720,
+        23989456
+      ],
+      [
+        24375644,
+        24374720,
+        23989456
+      ]
+    ],
+    "reserves": {
+      "21082192": "b2e74fa7dfed608a1a43c92dacf22960d1fd210accefcc4e57919d5fcaa86710",
+      "21238608": "c9f349362aab116ca034c07ad891a0703c3a0753f71f7ed7246df19c9a0d5754",
+      "21287024": "578d0d562af04c1d3d5c6a495ba5816798e8279653691a0ca73a3e2d8753d92b",
+      "21308544": "51a8bef0ca446bca5f8a213cca9640959cc694d06986e357be4d3282a3b9bbdf",
+      "21321232": "72cfd4f27029bc790000310e21d29e8a995c8ba3e47b403c6e7d40e3383704ed",
+      "21386352": "3a3d6de093904eeade72cd58fecc8e58afbccae7ef6a8cd2cb4e1c55a5be711e",
+      "21802064": "f56298b1374a10b591992a8a3571356add62e2f8dabd11cb02a7bad56fff9ee7",
+      "23190464": "bf54047ad8529ef4d2d589653382656ec25df7d63ff6f7a4e352bea442cbff88",
+      "23463552": "e196b82593357464a296331fbe13be93e3b9d42a54e0ea067ec3716a0529c137",
+      "23682944": "42c52efb4e05eef5dad55ae41cca4feec7b2b08e72f938e262eb607fe77099d1",
+      "23710304": "43005d88e9ad8a1a491d8d3dbc50294058a3b839935a36996b26f41938ebc32f",
+      "23726336": "a55eb315a45affb08119f706a6ecd8cf00d58ca415774d11c4ebecaccadb54de",
+      "23989456": "650279e7ec50e4e7e5f6360e0dc04c4837cca1ee7fdd72650c22943f27b58ee3",
+      "24565296": "48f52d28a50c655cf7fa17dcda14cc3e7524dfcde2b6c4559d785d60f9951ca4",
+      "24758464": "d42c1ca8c894fac7cbc0fcb693416349d47295013c3714964c207249a625b689",
+      "36823120": "7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484",
+      "48674624": "3473a73eff20a9faf9fc6f4a7b32575097ea8a82161b7af3fa2084b2cbdffa1b",
+      "48815072": "d81e0ced0da02eb2e870d5bb09f9822e0e88b00c484643288e217093abbac4b9",
+      "48868192": "d5b0e5a6f60aa30cffc7c81304f683ce0cbc690dd90f68772af83d860de6cfc1",
+      "48926864": "66fa843d6b5436c03b1e48c46a135f191fc94fac8b7ef645f2c664ab4a85de72",
+      "49231728": "dbc61b1f59bf605bac63eec3617c72eaba77554d7090010172125c3093e187c6",
+      "49407072": "5955b6f1eae9773950c45ba66911d11184e22c5716f11a9be9d4e4d7a60b75e8",
+      "71031056": "4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503",
+      "74793456": "4793c8d576393d26ce5b0604b1686cdf484023fd8d1e199ffaf2c73475723365",
+      "75005584": "7fc7594fb5daeabc82d35c4bfa28523f26770387cac870bea97135df031a64fa",
+      "93731344": "37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0",
+      "96213600": "19b7af323a0c2a217c9ecc8687bbbba0aa24cdeca92054b7c6b7cb09fbda3905",
+      "96286176": "7322555f2a1daaa310226047a81726611f1776d4121f4a7c1d8bb4c9cdc183b4",
+      "96331408": "e535945f11c9ae6255d52fd45351f0a0863c655491e5ca41a49bb6b0ce7d0276",
+      "96597616": "c84dce6e26bf8c21ac3a12990349d8c3e60b97f57fd3ac409bdef335a9289291",
+      "96736704": "f45808286b82486918c362812694a0962f3f6fb9d8cf221e533993737cb717be",
+      "96828912": "093202e07bc889c2776f369601bee001469b26e418ddeef6170c98534b273df3",
+      "97285264": "d30450b2dff25968b3b0dc24f501d761faa36ccac602b9d5ac7c8d66c66bac3d",
+      "97571824": "d51319dab990533730aed6b61bd55afb677f30b227513745f0f8683d37285efb"
+    },
+    "table_slots": {
+      "_ZN10serde_json3ser6ESCAPE17h84c8b16a7ac36eb7E": 105780184,
+      "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17h0f087f964dd58c27E": 105780192
+    },
+    "data_address": 9727436,
+    "data_sha256": "fded237751d150ed8e353d32ca1f8b941509912869ea63851ee463f4509ce523",
+    "memcpy": 105772296
+  }
+}

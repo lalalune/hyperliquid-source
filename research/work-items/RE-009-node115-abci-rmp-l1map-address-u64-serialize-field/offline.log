@@ -1,0 +1,25 @@
+== 2026-12-17T11:11:44Z, tree c12e2ccc92 ==
+$ python3 --version
+Python 3.12.3
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-address-u64-serialize-field/record.py --out /tmp/l1rec --write
+    Finished `release` profile [optimized] target(s) in 14.00s
+    Finished `release` profile [optimized] target(s) in 15.12s
+    Finished `release` profile [optimized] target(s) in 14.88s
+    Finished `release` profile [optimized] target(s) in 14.88s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5678ea0 rmp_l1map_address_u64_serialize_field_5678ea0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h3b1e1c94d40ad46aE 271 {'bytes': 271, 'raw_equal_bytes': 264, 'relocation_bytes': 8, 'non_relocation_bytes': 263, 'equal_non_relocation_bytes': 263, 'raw_equal': False, 'relocation_qualified': True}
+  link 46 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 255 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h18d7a72806eb53a7E 0x52d3e50
+  call sites [('0x548151a', ['node115-fp-i3923-abci-large-w5-5480950']), ('0x54824ca', ['node115-fp-i3923-abci-large-w5-5481900']), ('0x5674254', ['node115-fp-i3923-abci-exloc-w6-5673ff0'])]
+  census 271 ['0x2ce9040', '0x3d32190', '0x5678d30', '0x5678ea0']
+control Serialize passes the bare two-variant iterator to collect_seq, without the IterWrap newtype [291] relocation_qualified False
+control row value type u32 instead of u64 (24-byte rows) [280] relocation_qualified False
+control no inline hint on L1Map::iter [291] relocation_qualified False
+bodies.bin bde3b5dfde4714b17b8861fcfd8fec06c841a78a3613619c0c465f9563f195c7
+compiled.json f90d968057cf60215085545fc0a8b9dd46ec216e750533b08e5e38ca4d140a86
+exit 0

@@ -1,0 +1,43 @@
+   Compiling node115-u64-reader-state v0.1.0 (./src/node115-u64-reader-state)
+   Compiling node115-signed-scalar v0.1.0 (./src/node115-signed-scalar)
+   Compiling node115-varint-buffer-writer v0.1.0 (./src/node115-varint-buffer-writer)
+   Compiling node115-attachment-reader v0.1.0 (./src/node115-attachment-reader)
+   Compiling node115-bulk-record-decoder v0.1.0 (./src/node115-bulk-record-decoder)
+   Compiling node115-gossip-address-vector v0.1.0 (./src/node115-gossip-address-vector)
+   Compiling node115-field1-5-varint-reader v0.1.0 (./src/node115-field1-5-varint-reader)
+   Compiling node115-tcp-bincode-error v0.1.0 (./src/node115-tcp-bincode-error)
+   Compiling node115-u32-varint v0.1.0 (./src/node115-u32-varint)
+   Compiling bincode-fork v0.1.0 (./src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
+     Running tests/vector_prefix.rs (src/bincode-fork/target/debug/deps/vector_prefix-4037dbc065fe9be8)
+
+running 3 tests
+test nonminimal_count_and_limit_precedence ... ok
+test blob_length ... FAILED
+test record_count ... FAILED
+
+failures:
+
+---- blob_length stdout ----
+
+thread 'blob_length' (13862) panicked at tests/vector_prefix.rs:15:13:
+assertion `left == right` failed
+  left: Some(InvalidIntegerType { expected: Usize, found: U128 })
+ right: Some(InvalidIntegerType { expected: U64, found: U128 })
+
+---- record_count stdout ----
+
+thread 'record_count' (13864) panicked at tests/vector_prefix.rs:15:13:
+assertion `left == right` failed
+  left: Some(InvalidIntegerType { expected: Usize, found: U128 })
+ right: Some(InvalidIntegerType { expected: U64, found: U128 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    blob_length
+    record_count
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test vector_prefix`

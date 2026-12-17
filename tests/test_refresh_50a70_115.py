@@ -244,6 +244,37 @@ def main():
     dispose_pointer(None, hooks)
     check("dispose null silent", hooks.events == [])
 
+    # 10b. Null qword spellings: the destination (rdi), source
+    # (rsi), +0x1930 old pointer and +0x08 produce pointer are
+    # qwords, so a plain 0 (or 2**64 wrapping to it) is the same
+    # null the binary tests, not only None -- as the ptr08 arm
+    # already reads a plain 0. A null old/produce pointer is
+    # skipped; a null destination/source is refused before any
+    # hook runs.
+    for null_ptr in (0, 2 ** 64):
+        hooks = Hooks()
+        dispose_pointer(null_ptr, hooks)
+        check("dispose null qword silent", hooks.events == [])
+        hooks = Hooks()
+        source = Source(counter=0, flag=0, ptr_field=null_ptr)
+        refresh(Dest(byte0=0), source, hooks)
+        check("slow null qword old skips disposal",
+              not any(e[0] in ("delete", "call_vtable1")
+                      for e in hooks.events)
+              and source.ptr_field == "new")
+        for dest, src in ((null_ptr, Source()), (Dest(), null_ptr)):
+            hooks = Hooks()
+            try:
+                refresh(dest, src, hooks)
+                check("null qword dest/source raises", False)
+            except ValueError:
+                check("null qword dest/source raises",
+                      hooks.events == [])
+        hooks = Hooks(produce_result=null_ptr)
+        refresh(Dest(byte0=1), Source(counter=1, flag=0), hooks)
+        check("null qword produce skips delete[]",
+              "delete_array" not in kinds(hooks.events))
+
     # 11. Native widths: the +0x1938 counter is a dword
     # (mov/test/add/mov %eax), the +0x17b0 flag and the
     # destination first byte are bytes (cmpb), and the

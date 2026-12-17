@@ -1,0 +1,32 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=/tmp/tib RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-token-index-collect/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 26.97s
+$ python3 research/work-items/RE-004-node115-token-index-collect/compare.py /tmp/tib/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc8f9c75d8c28d62cE
+== target 0x5b7c5a0 compiled size 398 target size 398
+relocation_qualified True raw_equal_bytes 370 non_relocation_difference_bytes 0
+instructions target 104 compiled 104
+$ python3 research/work-items/RE-004-node115-token-index-collect/census.py --generate /tmp/tib/x86_64-unknown-linux-gnu/release/deps
+Generated 1 windows (398 B, raw_equal=370 B, unique_bodies=1, bodies.bin=398 B)
+$ python3 research/work-items/RE-004-node115-token-index-collect/census.py --verify --rebuild 2>&1 | tail -2
+    Finished `release` profile [optimized] target(s) in 37.01s
+Verified 1 complete first-party assets FDE(s) (398 B, raw_equal=370 B / 92.96%)
+$ TWIN SCAN: committed body vs every 398-byte .text FDE (relocation-masked, tools/byte_progress.compare)
+fdes_of_398_bytes 79 relocation_qualified_hits ['0x5b7c5a0']
+$ NEGATIVE CONTROL 1: harness copy /tmp/tineg1 without the tikv-jemallocator global allocator (lock not updated, so built without --locked)
+$ CARGO_TARGET_DIR=/tmp/tineg1t RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --manifest-path /tmp/tineg1/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 3.89s
+$ python3 research/work-items/RE-004-node115-token-index-collect/compare.py /tmp/tineg1t/x86_64-unknown-linux-gnu/release/deps | head -3
+expected one 398-byte from_iter body, found 0
+$ NEGATIVE CONTROL 2: harness copy /tmp/tineg2 with Tok lacking repr(C) (rustc may reorder fields)
+$ CARGO_TARGET_DIR=/tmp/tineg2t RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path /tmp/tineg2/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 27.98s
+$ python3 research/work-items/RE-004-node115-token-index-collect/compare.py /tmp/tineg2t/x86_64-unknown-linux-gnu/release/deps | head -6
+symbol _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc8f9c75d8c28d62cE
+== target 0x5b7c5a0 compiled size 398 target size 398
+relocation_qualified False raw_equal_bytes 368 non_relocation_difference_bytes 2
+instructions target 104 compiled 104
+$ NEGATIVE CONTROL 1 detail: sizes of from_iter bodies in that build
+spec_from_iter_nested body sizes [390]
+UNMATCHED NEAR-TWIN 0x235feb0 FDE size 403 (not registered by this packet)

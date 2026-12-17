@@ -1,0 +1,163 @@
+[
+  {
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": "0x2e1f740",
+    "end": "0x2e1f9a5",
+    "size": 613,
+    "label": ".text._ZN12batch_lookup10BatchStore6lookup17hf3de5df7f103d358E",
+    "dependency": null,
+    "source": "src/node115-consensus/src/voting/batch_lookup.rs",
+    "source_sha256": "feb656a82f4e7cbf941a72019b979251708ad38a5963ea879d85ff2096ae9ddc",
+    "compiler_offset": 0,
+    "compiler_size": 611,
+    "compiler_sha256": "04b4f2afac540816a2f97dccbde5d2ec048090d186868defdcda7742be35ed88",
+    "target_body_sha256": "85596d1536d4ecd744b511eb7cce18f746aca217fc61b7ac068e9920b05dccd7",
+    "raw_equal": false,
+    "raw_matched_bytes": null,
+    "result": "extent-mismatch",
+    "relocations": [
+      [
+        77,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        248,
+        "R_X86_64_PLT32",
+        ".text._ZN12batch_lookup6search17h276af15e86b8ab40E"
+      ],
+      [
+        371,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        527,
+        "R_X86_64_PLT32",
+        ".text._ZN12batch_lookup6search17hd045e3686fe95bf7E"
+      ]
+    ],
+    "destinations": {
+      "77": 105773904,
+      "248": 38569936,
+      "371": 105773904,
+      "527": 38555536
+    },
+    "shifted_jumps": [
+      "0xb7",
+      "0x132",
+      "0x15d",
+      "0x1d8",
+      "0x1ef",
+      "0x218",
+      "0x222"
+    ],
+    "target_byte_flips_detected": 613
+  },
+  {
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": "0x24c87d0",
+    "end": "0x24c8997",
+    "size": 455,
+    "label": ".text._ZN12batch_lookup6search17h276af15e86b8ab40E",
+    "dependency": "rust-alloc",
+    "source": "src/node115-consensus/src/voting/batch_lookup.rs",
+    "source_sha256": "feb656a82f4e7cbf941a72019b979251708ad38a5963ea879d85ff2096ae9ddc",
+    "compiler_offset": 611,
+    "compiler_size": 455,
+    "compiler_sha256": "ee9076fafca60d9557e38823287108851ee2eb60f8e5846199a35de042588819",
+    "target_body_sha256": "ee8001589d7903ee354c84921f47161d8f3f4d4fd4871e4f4dbbc85a6dc8e8e7",
+    "raw_equal": false,
+    "raw_matched_bytes": 435,
+    "result": "relocation-qualified",
+    "relocations": [
+      [
+        68,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        224,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        266,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        365,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        408,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ]
+    ],
+    "destinations": {
+      "68": 105773904,
+      "224": 105773904,
+      "266": 105773904,
+      "365": 105773904,
+      "408": 105773904
+    },
+    "shifted_jumps": [],
+    "target_byte_flips_detected": 455
+  },
+  {
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": "0x24c4f90",
+    "end": "0x24c5157",
+    "size": 455,
+    "label": ".text._ZN12batch_lookup6search17hd045e3686fe95bf7E",
+    "dependency": "rust-alloc",
+    "source": "src/node115-consensus/src/voting/batch_lookup.rs",
+    "source_sha256": "feb656a82f4e7cbf941a72019b979251708ad38a5963ea879d85ff2096ae9ddc",
+    "compiler_offset": 1066,
+    "compiler_size": 455,
+    "compiler_sha256": "1ba7878ccdb52683f38ccff183a9131ab16964ff00d6214404b2e9aa468ed27c",
+    "target_body_sha256": "6bbfa0e2ab2c6802de897dce04d1ccb3d944c46ebd976221553c6bd93fcc9458",
+    "raw_equal": false,
+    "raw_matched_bytes": 435,
+    "result": "relocation-qualified",
+    "relocations": [
+      [
+        68,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        224,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        266,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        365,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ],
+      [
+        408,
+        "R_X86_64_GOTPCREL",
+        "memcmp"
+      ]
+    ],
+    "destinations": {
+      "68": 105773904,
+      "224": 105773904,
+      "266": 105773904,
+      "365": 105773904,
+      "408": 105773904
+    },
+    "shifted_jumps": [],
+    "target_byte_flips_detected": 455
+  }
+]

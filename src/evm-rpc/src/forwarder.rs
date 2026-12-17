@@ -115,3 +115,37 @@ pub fn build_send_raw_tx_json_rpc(raw_tx: &[u8]) -> String {
         encode_raw_tx_hex(raw_tx)
     )
 }
+
+pub use node115_raw_response_translation::Response;
+use node115_raw_response_translation::{
+    collect::Halt,
+    select::{forwarded, SelectionError},
+    value::Stop,
+    Finished,
+};
+
+/// Translate a completed UTF-8 response body at the forward poll (0x174ab57).
+/// Both local and remote RPC errors are completed responses. Err preserves
+/// reconstruction boundaries, which must never masquerade as peer failures.
+pub fn finish_forward_body(body: &str) -> Result<Response, Finished<SelectionError>> {
+    match forwarded(body.as_bytes()) {
+        Finished::Response(response) => Ok(response),
+        Finished::TrailingError22 { .. }
+        | Finished::DecodeError(
+            SelectionError::NoVariant
+            | SelectionError::Collect(
+                Halt::BeforeTypeError { .. } | Halt::Value(Stop::Syntax { .. }),
+            ),
+        ) => {
+            let error = ForwardError::new(ForwardErrorKind::InvalidResponse);
+            Ok(Response::Error {
+                tag: 2,
+                category: 7,
+                code: error.jsonrpc_code,
+                message: error.message().as_bytes().to_vec(),
+                data: None,
+            })
+        }
+        boundary => Err(boundary),
+    }
+}

@@ -1,0 +1,14 @@
+$ python3 -B research/work-items/RE-010-node115-gated-transfer-handler/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+send 0x283ca00..0x283cbef raw 462/495, 9 operands placed
+1 FDEs 495 bytes
+$ python3 -B research/work-items/RE-010-node115-gated-transfer-handler/verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+send 0x283ca00..0x283cbef raw 462/495, 9 operands placed
+1 FDEs 495 bytes
+$ unittest
+....
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK

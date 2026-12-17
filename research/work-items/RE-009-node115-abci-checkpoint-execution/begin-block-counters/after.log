@@ -1,0 +1,12 @@
+   Compiling node115-abci v0.1.0 (/tmp/source/src/node115-abci)
+    Finished `test` profile [unoptimized] target(s) in 0.86s
+     Running tests/checkpoint_execution.rs (/tmp/counters-new/debug/deps/checkpoint_execution-4d712793d0cb3d5f)
+
+running 5 tests
+test compact_begin_action_counts_use_the_stored_dates_only_on_a_new_bucket ... ok
+test compact_begin_bucket_precedes_duplicate_rows_and_respects_count_guard ... ok
+test compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead ... ok
+test compact_begin_empty_block_cannot_complete_with_zero_period ... ok
+test compact_begin_resets_action_counts_before_the_first_group ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s

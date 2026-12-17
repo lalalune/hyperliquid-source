@@ -1,0 +1,132 @@
+# 2026-12-14T07:51:14Z offline clean build
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ CARGO_TARGET_DIR=work/i8595/target-al-clean CARGO_BUILD_JOBS=4 RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-002-i3929-alloy-rlp-vendor-census/harness/Cargo.toml
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.228
+   Compiling zeroize v1.9.2
+   Compiling syn v2.0.119
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.5
+   Compiling generic-array v0.14.7
+   Compiling libc v0.2.191
+   Compiling subtle v2.6.1
+   Compiling serde v1.0.228
+   Compiling const-oid v0.9.6
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling digest v0.10.7
+   Compiling cc v1.13.0
+   Compiling getrandom v0.2.17
+   Compiling der v0.7.10
+   Compiling rand_core v0.6.4
+   Compiling paste v1.0.15
+   Compiling base16ct v0.2.0
+   Compiling ff v0.13.1
+   Compiling spki v0.7.3
+   Compiling hybrid-array v0.4.15
+   Compiling syn v3.0.10
+   Compiling group v0.13.0
+   Compiling crypto-bigint v0.5.5
+   Compiling serde_derive v1.0.228
+   Compiling alloy-rlp-derive v0.3.16
+   Compiling serdect v0.2.0
+   Compiling sec1 v0.7.3
+   Compiling bytes v1.12.2
+   Compiling pkcs8 v0.10.2
+   Compiling sha3-asm v0.1.9
+   Compiling hmac v0.12.1
+   Compiling unicode-segmentation v1.13.3
+   Compiling arrayvec v0.7.9
+   Compiling ruint v1.21.1
+   Compiling alloy-rlp v0.3.16
+   Compiling convert_case v0.10.0
+   Compiling rfc6979 v0.4.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling signature v2.2.0
+   Compiling unicode-xid v0.2.6
+   Compiling ruint-macro v1.2.1
+   Compiling elliptic-curve v0.13.8
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling ecdsa v0.16.9
+   Compiling digest v0.11.3
+   Compiling derive_more-impl v2.1.1
+   Compiling keccak v0.2.2
+   Compiling cpufeatures v0.3.1
+   Compiling foldhash v0.2.0
+   Compiling ident_case v1.0.1
+   Compiling strsim v0.11.1
+   Compiling itoa v1.0.19
+   Compiling hashbrown v0.17.2
+   Compiling const-hex v1.20.0
+   Compiling sha3 v0.11.0
+   Compiling k256 v0.13.4
+   Compiling keccak-asm v0.1.6
+   Compiling derive_more v2.1.1
+   Compiling rustc-hash v2.1.4
+   Compiling thiserror v2.0.21
+   Compiling alloy-primitives v1.6.1
+   Compiling thiserror-impl v2.0.21
+   Compiling darling_core v0.24.1
+   Compiling once_cell v1.21.4
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling syn-solidity v1.7.3
+   Compiling macro-string v0.2.0
+   Compiling proc-macro-error-attr3 v3.0.1
+   Compiling memchr v2.8.4
+   Compiling dunce v1.0.5
+   Compiling equivalent v1.0.3
+   Compiling darling_core v0.23.0
+   Compiling heck v0.5.0
+   Compiling crc-catalog v2.5.0
+   Compiling crc v3.4.0
+   Compiling alloy-sol-macro-input v1.7.3
+   Compiling indexmap v2.14.2
+   Compiling darling_macro v0.23.0
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.25.0
+   Compiling proc-macro-error3 v3.0.1
+   Compiling tracing-core v0.1.36
+   Compiling smallvec v1.16.6
+   Compiling pin-project-lite v0.2.19
+   Compiling tracing v0.1.44
+   Compiling nybbles v0.4.8
+   Compiling alloy-serde v2.6.1
+   Compiling alloy-sol-macro-expander v1.7.3
+   Compiling serde_with v3.25.0
+   Compiling darling v0.23.0
+   Compiling alloy-eip2124 v0.2.0
+   Compiling alloy-eip7928 v0.4.13
+   Compiling alloy-eip7702 v0.6.4
+   Compiling alloy-eip2930 v0.2.4
+   Compiling auto_impl v1.4.0
+   Compiling either v1.19.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling alloy-tx-macros v2.6.1
+   Compiling alloy-sol-macro v1.7.3
+   Compiling alloy-trie v0.9.5
+   Compiling alloy-sol-types v1.6.1
+   Compiling alloy-eips v2.1.1
+   Compiling alloy-consensus v2.1.1
+   Compiling hl_i3929_alloy_lib v0.1.0 (/home/shaw/Work/hl-swarm-main/research/work-items/RE-002-i3929-alloy-rlp-vendor-census/harness/lib_alloy)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_i3929_alloy_bin v0.1.0 (/home/shaw/Work/hl-swarm-main/research/work-items/RE-002-i3929-alloy-rlp-vendor-census/harness/bin_alloy)
+    Finished `release` profile [optimized] target(s) in 3m 17s
+
++ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-002-i3929-alloy-rlp-vendor-census/census.py --verify
+VERIFIED: 32 FDEs, 19,099 B (18,001 raw-equal), 0 overlaps, 0 first-party leaks.

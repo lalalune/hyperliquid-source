@@ -1,0 +1,14 @@
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+send 0x23989e0..0x2398c3f raw 594/607, 4 operands placed
+1 FDEs 607 bytes
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+send 0x23989e0..0x2398c3f raw 594/607, 4 operands placed
+1 FDEs 607 bytes
+$ unittest
+....
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK

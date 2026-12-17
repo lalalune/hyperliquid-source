@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "issue": 3906,
+  "component": "foundation",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "bodies_sha256": "ce83a64f3a1356f3bc802d5fac550b2aff2e34dadd34d5c799eb3c779638e42e",
+  "summary": {
+    "window_count": 5,
+    "total_bytes": 1345,
+    "raw_equal_bytes": 1113,
+    "relocation_bytes": 248,
+    "relocation_count": 62,
+    "non_relocation_bytes": 1097,
+    "non_relocation_diffs": 0
+  },
+  "negative_controls": {
+    "bit_flip_rejected": 5,
+    "reloc_shift_rejected": 5,
+    "bad_kind_rejected": 5,
+    "truncation_rejected": 5
+  },
+  "records": [
+    {
+      "id": "node115-i3906-lazy-mutex-run-3str-14c2a40",
+      "symbol": "lazy_mutex_run_3str",
+      "label": "base/src/lazy_mutex.rs:46:17 LazyLockId::run (3-Option<String> closure)",
+      "component": "foundation",
+      "start": 21768768,
+      "end": 21769036,
+      "size": 268,
+      "source_offset": 0,
+      "source_body_sha256": "66e195728d71c65b5e1e9590c6b090cb25d84be637daa6b5fa77791be42b4eec",
+      "relocations": [
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "3859bdfff5581cd4525e6c586973fbf0e01d847b4f676b5afcefd76137bb1d84",
+      "comparison": {
+        "bytes": 268,
+        "raw_equal_bytes": 226,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 220,
+        "equal_non_relocation_bytes": 220,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3906-lazy-mutex-run-2str-14c2b50",
+      "symbol": "lazy_mutex_run_2str",
+      "label": "base/src/lazy_mutex.rs:46:17 LazyLockId::run (2-Option<String> closure)",
+      "component": "foundation",
+      "start": 21769040,
+      "end": 21769287,
+      "size": 247,
+      "source_offset": 268,
+      "source_body_sha256": "d3a743e9f380e2e6ac820d6a9c20f0446c51f0590b2baba47472e861b0b876a3",
+      "relocations": [
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "074affff6e4b9cdde4a45cde23119c255abf8f58d91fed46e8362100e5af0efc",
+      "comparison": {
+        "bytes": 247,
+        "raw_equal_bytes": 208,
+        "relocation_bytes": 44,
+        "non_relocation_bytes": 203,
+        "equal_non_relocation_bytes": 203,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3906-liner-new-14c3b30",
+      "symbol": "liner_new_with_flush_period",
+      "label": "base/src/liner.rs:28:38 Liner::new",
+      "component": "foundation",
+      "start": 21773104,
+      "end": 21773446,
+      "size": 342,
+      "source_offset": 515,
+      "source_body_sha256": "a33cf3005b6512b297619b4a6a267b24dcdfada814d76dd6b2e5b1e0c01ea230",
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 214,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 338,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "bafeb0d4f9f666d7cd8078cc82788d7226908826a3e10035fba8c575488bb95b",
+      "comparison": {
+        "bytes": 342,
+        "raw_equal_bytes": 280,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 278,
+        "equal_non_relocation_bytes": 278,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3906-wallet-sign-heap-36aaf10",
+      "symbol": "wallet_sign_heap_payload",
+      "label": "base/src/wallet.rs:38:55 heap-backed payload sign and op",
+      "component": "foundation",
+      "start": 57323280,
+      "end": 57323510,
+      "size": 230,
+      "source_offset": 857,
+      "source_body_sha256": "0b29e5b4867643d99365c114a4d79a9d6026303d377bbbc220cf7424adf056cb",
+      "relocations": [
+        {
+          "offset": 27,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "98513eb74d9449bf469425940d4ae673921f4494e34133e938a9f4f37f324582",
+      "comparison": {
+        "bytes": 230,
+        "raw_equal_bytes": 183,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 182,
+        "equal_non_relocation_bytes": 182,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3906-wallet-checked-marker-3d37d70",
+      "symbol": "wallet_checked_marker_number",
+      "label": "base/src/wallet.rs:38:55 checked marker and number dispatch",
+      "component": "foundation",
+      "start": 64191856,
+      "end": 64192114,
+      "size": 258,
+      "source_offset": 1087,
+      "source_body_sha256": "68b4a7c69993ac30eec111781a28dfd40328b522b7c29ef1b47ccf835730550f",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 199,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "7dcdc199ce51b22697fb9e049a2730779b4055ec6177751c04c47846623fa940",
+      "comparison": {
+        "bytes": 258,
+        "raw_equal_bytes": 216,
+        "relocation_bytes": 44,
+        "non_relocation_bytes": 214,
+        "equal_non_relocation_bytes": 214,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

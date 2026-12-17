@@ -62,3 +62,44 @@ fn prepare_append_and_strict_flush() {
     assert!(fs::read(&path).unwrap().ends_with(&oversized));
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn rejected_period_never_opens_the_destination() {
+    const CHILD: &str = "NODE115_BASE_INVALID_PERIOD";
+    if std::env::var_os(CHILD).is_none() {
+        for setting in ["bad", "-1", "NaN"] {
+            let output = Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "rejected_period_never_opens_the_destination",
+                    "--nocapture",
+                ])
+                .env(CHILD, "1")
+                .env("LINER_FLUSH_PERIOD", setting)
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{setting} {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+        }
+        return;
+    }
+
+    let root = std::env::temp_dir().join(format!("period-error-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    for name in ["initial", "poisoned"] {
+        let path = root.join(name).join("log");
+        let result = std::panic::catch_unwind(|| RecordWriter::open(path.to_str().unwrap().into()));
+        let created = path.exists();
+        assert!(result.is_err());
+        assert!(path.parent().unwrap().is_dir());
+        if created {
+            fs::remove_dir_all(&root).unwrap();
+            panic!("unwinding the {name} failure opened the file");
+        }
+    }
+    fs::remove_dir_all(root).unwrap();
+}

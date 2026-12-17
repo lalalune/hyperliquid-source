@@ -17,9 +17,20 @@ use std::path::{Path, PathBuf};
 /// Default `DbHub` root suffix formatted relative to `STATIC_CONFIG.cham_dir` (+0x18) (`0x4e33f70`, `.rodata 0x443e3b`).
 pub const DEFAULT_DB_HUB_SUBDIR: &str = "hyperliquid_data/db_hub";
 
-/// Build `{cham_dir}/hyperliquid_data/db_hub` matching `db/src/db_hub.rs:25:38` (`0x4e33ef0`).
+/// The template at 0x443e39 always emits a slash. An empty prefix gives
+/// an absolute path, and trailing separators remain part of the owner key.
 pub fn default_db_hub_path(cham_dir: &Path) -> PathBuf {
-    cham_dir.join(DEFAULT_DB_HUB_SUBDIR)
+    let mut path = cham_dir.as_os_str().to_os_string();
+    path.push("/");
+    path.push(DEFAULT_DB_HUB_SUBDIR);
+    path.into()
+}
+
+/// Select the core hub root at the auxiliary writer's two open branches
+/// (0x51d0490 and 0x51d06db). The gate is the input byte at +0x23.
+/// Both edges into 0x51d0499 supply the default home to the owner map.
+pub fn auxiliary_db_hub_path(cham_dir: &Path, open_flag: u8) -> Option<PathBuf> {
+    (open_flag != 0).then(|| default_db_hub_path(cham_dir))
 }
 
 pub use node115_db_hub_byte_key::{LayoutError, Lookup as ByteKeyLookup, Node as ByteKeyNode, lookup as byte_key_lookup};
@@ -81,7 +92,7 @@ impl DbKind {
     /// `aws_name` is the configuration byte at +0x48. This is independent
     /// of shard selection: ExplorerUserTxs shares shard 1 but has no writer.
     pub fn dhs_writer_name(self, aws_name: u8) -> Option<String> {
-        if !matches!(self, Self::EvmTxs | Self::EvmBlockNumbers | Self::EvmBlocks)
+        if !self.has_dhs_writer()
             || matches!(aws_name, 10 | 19..=26 | 32)
         {
             return None;
@@ -166,6 +177,48 @@ impl DbKind {
         } else {
             2
         }
+    }
+
+    /// Typed shard used to index the hub's handle map at `db_hub.rs:51:18`.
+    /// The exhaustive match compiles to the two bit tests at 0x3d4c7e5 and
+    /// 0x3d4c825 (see RE-009-node115-storage-shard-router-byte-matches).
+    pub fn shard(self) -> crate::rocks_db::RocksDbShard {
+        use crate::rocks_db::RocksDbShard;
+        match self {
+            Self::Candle
+            | Self::FundingLedgerUpdates
+            | Self::NonFundingLedgerUpdates
+            | Self::BoleInterest
+            | Self::PortfolioSamples
+            | Self::UserFills
+            | Self::AssetTrades
+            | Self::LegacyRewardHistory
+            | Self::FundingHistory
+            | Self::AssetCtxHistory
+            | Self::OrderHistory
+            | Self::UserTwapSliceFills
+            | Self::TwapHistory
+            | Self::UserPositionSamples
+            | Self::UserAggregatedFills
+            | Self::SpotEvents
+            | Self::GovProposals
+            | Self::DelegatorEvents
+            | Self::DelegatorRewardHistory
+            | Self::ValidatorBucketStats
+            | Self::SettledOutcomes
+            | Self::SettledQuestions => RocksDbShard::Exchange,
+            Self::ExplorerUserTxs | Self::EvmTxs | Self::EvmBlockNumbers | Self::EvmBlocks => {
+                RocksDbShard::Rpc
+            }
+            Self::EvmStateAccounts | Self::EvmStateContracts | Self::EvmStateStorage => {
+                RocksDbShard::EvmState
+            }
+        }
+    }
+
+    /// Whether the kind owns an hourly `dhs/<kind>` writer (0x3d4c99b).
+    pub fn has_dhs_writer(self) -> bool {
+        matches!(self, Self::EvmTxs | Self::EvmBlockNumbers | Self::EvmBlocks)
     }
 
     /// Exact core-tier predicate `kind <= 0x14` (`0x3d4c7fa` / `0x57c590a`).
@@ -312,6 +365,11 @@ impl OfflineDbHub {
 
     /// Persist a checkpoint directory with a shard sub-directory and completion marker
     /// matching `db/src/db_hub.rs:62,66,68` (`0x1692ca0`: `create_dir_all` + shard copy + `write_bytes_to_file`).
+    ///
+    /// Fixture-only publication: the marker is written in place with `fs::write`.
+    /// #115 publishes it at 0x1692e90 through 0x1505a50 and 0x15024a0 (staged write
+    /// below the configured base, external `mv`, regular files left alone), which
+    /// `db_home::publish::Staging::touch` models.
     pub fn write_checkpoint_marker(
         &self,
         dest_dir: &Path,

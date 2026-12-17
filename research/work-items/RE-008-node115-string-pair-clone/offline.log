@@ -1,0 +1,23 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cc --version | head -1
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+$ python3 -B research/work-items/RE-008-node115-string-pair-clone/verify.py
++40 _rjem_malloc type 9: GOT 64df480 -> 6355830 registered as .0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
++63 memcpy type 9: GOT 64df508 GLOB_DAT memcpy
++86 _ZN54_$LT$pair..Opaque176$u20$as$u20$cor type 4: call 5b5ce60 (complete FDE; out-of-line clone of the 0xb0-byte field, identity not established)
++118 memcpy type 9: GOT 64df508 GLOB_DAT memcpy
++149 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12hand type 9: GOT 64df498 -> 141e264 registered as ustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
++171 _rjem_sdallocx type 9: GOT 64df4a0 -> 635de30 registered as -1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
++179 _Unwind_Resume type 4: PLT 63f0a50 -> JUMP_SLOT 64ee178 _Unwind_Resume
+5b5c100 183 B raw 163/183, non-reloc 155/155, linked equal, 183 mutation controls, caller 0x5b3fc9c
+PASS 1 window, 183 B, two builds, 7 relocation destinations identified or bound, mutation controls
+$ overlaps.py (after registration; no output = none)

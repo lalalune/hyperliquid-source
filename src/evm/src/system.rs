@@ -201,6 +201,81 @@ where
     })
 }
 
+/// One static word of a `CoreWriter` action payload.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AbiWord {
+    Address,
+    Bool,
+    /// Unsigned integer of this many bytes.
+    Uint(usize),
+}
+
+impl AbiWord {
+    /// Leading bytes that must be zero. The last byte of a `bool` is free: any
+    /// nonzero value decodes as true.
+    const fn padding(self) -> usize {
+        match self {
+            Self::Address => 12,
+            Self::Bool => 31,
+            Self::Uint(bytes) => 32 - bytes,
+        }
+    }
+}
+
+/// Argument tuple of a `CoreWriter` action, read from the type name in the
+/// failure helper that its decoder calls. Evidence:
+/// `research/work-items/RE-011-node115-evm-identity-batch-4`.
+///
+/// `None` for inactive actions and for action 9, whose `(address,string)` is dynamic.
+#[must_use]
+pub const fn core_writer_action_words(action_id: u32) -> Option<&'static [AbiWord]> {
+    use AbiWord::{Address, Bool, Uint};
+    Some(match action_id {
+        1 => &[Uint(4), Bool, Uint(8), Uint(8), Bool, Uint(1), Uint(16)],
+        2 => &[Address, Bool, Uint(8)],
+        3 => &[Address, Uint(8), Bool],
+        4 | 5 => &[Uint(8)],
+        6 => &[Address, Uint(8), Uint(8)],
+        7 => &[Uint(8), Bool],
+        8 => &[Uint(8), Uint(1), Uint(8)],
+        10 => &[Uint(4), Uint(8)],
+        11 => &[Uint(4), Uint(16)],
+        12 => &[Uint(8), Address],
+        13 => &[Address, Address, Uint(4), Uint(4), Uint(8), Uint(8)],
+        15 => &[Uint(1), Uint(8), Uint(8)],
+        16 => &[Address, Uint(1)],
+        17 => &[Uint(1), Uint(4), Uint(4), Uint(8)],
+        _ => return None,
+    })
+}
+
+/// Split a static `CoreWriter` payload into its words, rejecting a short payload
+/// before nonzero padding. Bytes after the tuple are ignored.
+///
+/// `None` when [`core_writer_action_words`] has no static tuple for the action.
+pub fn split_core_writer_payload(
+    action_id: u32,
+    payload: &[u8],
+) -> Option<Result<Vec<&[u8]>, IntegerReadError>> {
+    let words = core_writer_action_words(action_id)?;
+    let Some(tuple) = payload.get(..32 * words.len()) else {
+        return Some(Err(IntegerReadError::Truncated));
+    };
+    Some(
+        words
+            .iter()
+            .zip(tuple.chunks_exact(32))
+            .map(|(kind, word)| {
+                let (padding, value) = word.split_at(kind.padding());
+                if padding.iter().any(|&b| b != 0) {
+                    return Err(IntegerReadError::NonCanonical);
+                }
+                Ok(value)
+            })
+            .collect(),
+    )
+}
+
 /// Encode a `CoreWriter` v1 frame (`[version, action_id_be24, payload...]`).
 #[must_use]
 pub fn encode_core_writer_frame(version: u8, action_id: u32, payload: &[u8]) -> Option<Vec<u8>> {
@@ -231,7 +306,10 @@ pub enum ReadPrecompileInputDecoder {
     AddressAndUint,
     /// `0x3897200` (318 B): 1-word (`>= 32` B) decoder (`0x0812`).
     SingleWord3897200,
-    /// `0x38f9750` (213 B): generic `ethabi::decode` word decoder.
+    /// Inline position inputs at 0x38e1060 and 0x38e41f0.
+    AddressAndUint16,
+    AddressAndUint32,
+    /// Other inline decoders. 0x38f9750 drops the ABI error.
     GenericEthAbi,
 }
 
@@ -245,9 +323,120 @@ pub const fn read_precompile_input_decoder(suffix: u16) -> Option<ReadPrecompile
         }
         0x0801 | 0x0811 => Some(ReadPrecompileInputDecoder::AddressAndUint),
         0x0812 => Some(ReadPrecompileInputDecoder::SingleWord3897200),
-        0x0800 | 0x0802 | 0x0803 | 0x0804 | 0x0805 | 0x080f | 0x0810 | 0x0813 => {
+        0x0800 => Some(ReadPrecompileInputDecoder::AddressAndUint16),
+        0x0813 => Some(ReadPrecompileInputDecoder::AddressAndUint32),
+        0x0802 | 0x0803 | 0x0804 | 0x0805 | 0x080f | 0x0810 => {
             Some(ReadPrecompileInputDecoder::GenericEthAbi)
         }
         _ => None,
+    }
+}
+
+/// Successful payloads of the integer decoders, widening address tuple values to u64.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum IntegerReadInput {
+    Index(u32),
+    AddressAndValue([u8; 20], u64),
+    Value(u64),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum IntegerReadError {
+    Truncated,
+    NonCanonical,
+}
+
+/// None leaves non-integer callbacks to their own decoders. Check the entire
+/// tuple's length before validating padding. Gas admission is caller-owned,
+/// and trailing bytes count toward gas but are ignored by these decoders.
+pub fn decode_integer_read(
+    suffix: u16,
+    input: &[u8],
+) -> Option<Result<IntegerReadInput, IntegerReadError>> {
+    use IntegerReadInput::*;
+    use ReadPrecompileInputDecoder::*;
+
+    fn word<const N: usize>(bytes: &[u8]) -> Result<[u8; N], IntegerReadError> {
+        let (padding, value) = bytes.split_at(32 - N);
+        if padding.iter().any(|&b| b != 0) {
+            return Err(IntegerReadError::NonCanonical);
+        }
+        Ok(value.try_into().expect("one complete ABI word"))
+    }
+
+    let decoder = read_precompile_input_decoder(suffix)?;
+    let size = match decoder {
+        SingleWordUint | SingleWord3897200 => 32,
+        AddressAndUint | AddressAndUint16 | AddressAndUint32 => 64,
+        _ => return None,
+    };
+    let Some(tuple) = input.get(..size) else {
+        return Some(Err(IntegerReadError::Truncated));
+    };
+    Some(match decoder {
+        SingleWordUint => word(tuple).map(u32::from_be_bytes).map(Index),
+        SingleWord3897200 => word(tuple).map(u64::from_be_bytes).map(Value),
+        AddressAndUint | AddressAndUint16 | AddressAndUint32 => {
+            word(&tuple[..32]).and_then(|address| {
+                let index = &tuple[32..];
+                let value = match decoder {
+                    AddressAndUint16 => u64::from(u16::from_be_bytes(word(index)?)),
+                    AddressAndUint32 => u64::from(u32::from_be_bytes(word(index)?)),
+                    _ => u64::from_be_bytes(word(index)?),
+                };
+                Ok(AddressAndValue(address, value))
+            })
+        }
+        _ => unreachable!(),
+    })
+}
+
+#[cfg(test)]
+mod core_writer_payload_tests {
+    use super::*;
+
+    #[test]
+    fn every_active_static_action_has_a_tuple() {
+        for id in 0..=18 {
+            let expected = is_core_writer_action_id_active(id) && id != 9;
+            assert_eq!(core_writer_action_words(id).is_some(), expected, "{id}");
+            assert_eq!(split_core_writer_payload(id, &[0; 224]).is_some(), expected);
+        }
+    }
+
+    #[test]
+    fn splits_a_limit_order() {
+        let mut payload = [0u8; 224];
+        payload[31] = 7; // asset
+        payload[63] = 2; // any nonzero byte is true
+        payload[208..].fill(0xff); // 128-bit client order ID
+        let words = split_core_writer_payload(1, &payload).unwrap().unwrap();
+        assert_eq!(words.len(), 7);
+        assert_eq!(words[0], [0, 0, 0, 7]);
+        assert_eq!(words[1], [2]);
+        assert_eq!(words[6], [0xff; 16]);
+    }
+
+    #[test]
+    fn rejects_padding_and_short_payloads() {
+        for id in CORE_WRITER_ACTIVE_ACTION_IDS {
+            let Some(words) = core_writer_action_words(id) else {
+                continue;
+            };
+            let size = 32 * words.len();
+            let run = |payload: &[u8]| split_core_writer_payload(id, payload).unwrap().err();
+            assert_eq!(run(&vec![0; size]), None);
+            assert_eq!(run(&vec![1; size - 1]), Some(IntegerReadError::Truncated));
+            for (i, word) in words.iter().enumerate() {
+                let mut payload = vec![0; size + 1];
+                payload[size] = 1; // ignored trailing byte
+                let last = 32 * i + word.padding() - 1;
+                payload[last] = 1;
+                assert_eq!(run(&payload), Some(IntegerReadError::NonCanonical), "{id}:{i}");
+                payload[last] = 0;
+                payload[last + 1] = 1;
+                assert_eq!(run(&payload), None, "{id}:{i}");
+            }
+        }
     }
 }

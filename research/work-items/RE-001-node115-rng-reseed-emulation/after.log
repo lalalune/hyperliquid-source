@@ -1,0 +1,27 @@
+# base ccea7b919ecec0e87a34d9b3d8814a136cdcacaa + this change: src/node115-rng-buffer-selection/src/lib.rs sha256 14b91bf2801bfb705b3f7665d26a1f41247e33a3a73100604732a9a2e3a53765
+# python3 -B research/work-items/RE-001-node115-rng-reseed-emulation/verify.py
+{"cases": 127, "controls": 9, "executed": {"helper": 85, "initializer": 21, "window": 23}, "kinds": {"alloc-abort": 2, "overflow": 13, "refill": 26, "reseed": 79, "word": 7}}
+# cargo +1.95.0 test --offline --locked  --manifest-path src/node115-rng-buffer-selection/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test fallback_composition_updates_only_the_refill_state_and_consumes_word_zero ... ok
+test fallback_matches_the_standalone_refill_contract ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test corrupted_target_rows_are_rejected ... ok
+test safe_policy_matches_every_emulated_node115_row ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-rng-buffer-selection/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test fallback_matches_the_standalone_refill_contract ... ok
+test fallback_composition_updates_only_the_refill_state_and_consumes_word_zero ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test corrupted_target_rows_are_rejected ... ok
+test safe_policy_matches_every_emulated_node115_row ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# cargo +1.95.0 clippy --all-targets --offline --locked -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+# cargo +1.95.0 fmt --check
+fmt clean

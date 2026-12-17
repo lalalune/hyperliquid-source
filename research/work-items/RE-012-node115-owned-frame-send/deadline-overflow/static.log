@@ -1,0 +1,127 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+00000000064e1358  0000000000000008 R_X86_64_RELATIVE                         5ce94c0
+007076ec 0000000000000030 00370fc4 FDE cie=0039672c pc=0000000005ab5be0..0000000005ab6cdc
+0x5ab5be0 4348 ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186
+0x5ab6498 f20f1083c8020000 movsd xmm0, qword ptr [rbx + 0x2c8]
+0x5ab64a0 ff15caaaa200 call qword ptr [rip + 0xa2aaca]
+0x5ab64a6 4989c6 mov r14, rax
+0x5ab64a9 4189d4 mov r12d, edx
+0x5ab64ac c683d102000000 mov byte ptr [rbx + 0x2d1], 0
+0x5ab64b3 bf01000000 mov edi, 1
+0x5ab64b8 e823de1c00 call 0x5c842e0
+0x5ab64bd 4989c5 mov r13, rax
+0x5ab64c0 4d01f5 add r13, r14
+0x5ab64c3 0f90c0 seto al
+0x5ab64c6 4d85f6 test r14, r14
+0x5ab64c9 0f98c1 sets cl
+0x5ab64cc 30c1 xor cl, al
+0x5ab64ce 0f8584000000 jne 0x5ab6558
+0x5ab64d4 4189d7 mov r15d, edx
+0x5ab64d7 4501e7 add r15d, r12d
+0x5ab64da 4181ff00ca9a3b cmp r15d, 0x3b9aca00
+0x5ab64e1 7215 jb 0x5ab64f8
+0x5ab64e3 49ffc5 inc r13
+0x5ab64e6 7070 jo 0x5ab6558
+0x5ab64e8 4181c7003665c4 add r15d, 0xc4653600
+0x5ab64ef 4181ff00ca9a3b cmp r15d, 0x3b9aca00
+0x5ab64f6 7460 je 0x5ab6558
+0x5ab64f8 488d3d491ca000 lea rdi, [rip + 0xa01c49]
+0x5ab64ff ff1543a3a200 call qword ptr [rip + 0xa2a343]
+0x5ab6505 4889442450 mov qword ptr [rsp + 0x50], rax
+0x5ab650a 4889542458 mov qword ptr [rsp + 0x58], rdx
+0x5ab650f 488d8a40020000 lea rcx, [rdx + 0x240]
+0x5ab6516 488db260010000 lea rsi, [rdx + 0x160]
+0x5ab651d a801 test al, 1
+0x5ab651f 480f45ce cmovne rcx, rsi
+0x5ab6523 81b99000000000ca9a3b cmp dword ptr [rcx + 0x90], 0x3b9aca00
+0x5ab652d 0f8441060000 je 0x5ab6b74
+0x5ab6533 4c89ac24c0000000 mov qword ptr [rsp + 0xc0], r13
+0x5ab653b 4489bc24c8000000 mov dword ptr [rsp + 0xc8], r15d
+0x5ab6543 4889442460 mov qword ptr [rsp + 0x60], rax
+0x5ab6548 4889542468 mov qword ptr [rsp + 0x68], rdx
+0x5ab654d 48c744247002000000 mov qword ptr [rsp + 0x70], 2
+0x5ab6556 eb0d jmp 0x5ab6565
+0x5ab6558 488d7c2460 lea rdi, [rsp + 0x60]
+0x5ab655d 31f6 xor esi, esi
+0x5ab655f ff15d3aea200 call qword ptr [rip + 0xa2aed3]
+0072d3fc 0000000000000034 00396cd4 FDE cie=0039672c pc=0000000005cf1ee0..0000000005cf1fbb
+0x5cf1ee0 219 0cab806bc923ed06e2cb133c76760bfc201b376efa3c2cb94b01cab8693194b1
+0x5cf1ee0 55 push rbp
+0x5cf1ee1 4156 push r14
+0x5cf1ee3 53 push rbx
+0x5cf1ee4 4883ec10 sub rsp, 0x10
+0x5cf1ee8 4889fb mov rbx, rdi
+0x5cf1eeb bf01000000 mov edi, 1
+0x5cf1ef0 e8eb23f9ff call 0x5c842e0
+0x5cf1ef5 4989c6 mov r14, rax
+0x5cf1ef8 4981c600096438 add r14, 0x38640900
+0x5cf1eff 706d jo 0x5cf1f6e
+0x5cf1f01 89d5 mov ebp, edx
+0x5cf1f03 81fa00ca9a3b cmp edx, 0x3b9aca00
+0x5cf1f09 720b jb 0x5cf1f16
+0x5cf1f0b 49ffc6 inc r14
+0x5cf1f0e 705e jo 0x5cf1f6e
+0x5cf1f10 81c5003665c4 add ebp, 0xc4653600
+0x5cf1f16 488d3d43477d00 lea rdi, [rip + 0x7d4743]
+0x5cf1f1d ff1525e97e00 call qword ptr [rip + 0x7ee925]
+0x5cf1f23 48890424 mov qword ptr [rsp], rax
+0x5cf1f27 4889542408 mov qword ptr [rsp + 8], rdx
+0x5cf1f2c 488d8a40020000 lea rcx, [rdx + 0x240]
+0x5cf1f33 488db260010000 lea rsi, [rdx + 0x160]
+0x5cf1f3a a801 test al, 1
+0x5cf1f3c 480f45ce cmovne rcx, rsi
+0x5cf1f40 81b99000000000ca9a3b cmp dword ptr [rcx + 0x90], 0x3b9aca00
+0x5cf1f4a 743b je 0x5cf1f87
+0x5cf1f4c 4c897360 mov qword ptr [rbx + 0x60], r14
+0x5cf1f50 896b68 mov dword ptr [rbx + 0x68], ebp
+0x5cf1f53 488903 mov qword ptr [rbx], rax
+0x5cf1f56 48895308 mov qword ptr [rbx + 8], rdx
+0x5cf1f5a 48c7431002000000 mov qword ptr [rbx + 0x10], 2
+0x5cf1f62 4889d8 mov rax, rbx
+0x5cf1f65 4883c410 add rsp, 0x10
+0x5cf1f69 5b pop rbx
+0x5cf1f6a 415e pop r14
+0x5cf1f6c 5d pop rbp
+0x5cf1f6d c3 ret
+0x5cf1f6e 488d3d4c83c5fa lea rdi, [rip - 0x53a7cb4]
+0x5cf1f75 488d1514217d00 lea rdx, [rip + 0x7d2114]
+0x5cf1f7c be28000000 mov esi, 0x28
+0x5cf1f81 ff15e9d77e00 call qword ptr [rip + 0x7ed7e9]
+0x5cf1f87 488d3dddaac5fa lea rdi, [rip - 0x53a5523]
+0x5cf1f8e 488d15cb467d00 lea rdx, [rip + 0x7d46cb]
+0x5cf1f95 be73000000 mov esi, 0x73
+0x5cf1f9a ff15d0d77e00 call qword ptr [rip + 0x7ed7d0]
+0x5cf1fa0 0f0b ud2
+00725b08 0000000000000024 0038f3e0 FDE cie=0039672c pc=0000000005c842e0..0000000005c843a9
+0x5c842e0 201 3efe331bdc612bff27ad3c487fbff92d57a2e097820c38f87506703794918f30
+0x5c842e0 55 push rbp
+0x5c842e1 4889e5 mov rbp, rsp
+0x5c842e4 53 push rbx
+0x5c842e5 4883ec18 sub rsp, 0x18
+0x5c842e9 488d75e0 lea rsi, [rbp - 0x20]
+0x5c842ed ff1555cf8500 call qword ptr [rip + 0x85cf55]
+0x5c842f3 83f8ff cmp eax, -1
+0x5c842f6 7449 je 0x5c84341
+0x5c842f8 488b55e8 mov rdx, qword ptr [rbp - 0x18]
+0x5c842fc 4881fa00ca9a3b cmp rdx, 0x3b9aca00
+0x5c84303 730b jae 0x5c84310
+0x5c84305 488b45e0 mov rax, qword ptr [rbp - 0x20]
+0x5c84309 4883c418 add rsp, 0x18
+0x5c8430d 5b pop rbx
+0x5c8430e 5d pop rbp
+0x5c8430f c3 ret
+00000000064e0f70  0000000000000008 R_X86_64_RELATIVE                         15ed960
+00000000064e1438  0000000000000008 R_X86_64_RELATIVE                         5cf1ee0
+00000000064e0848  0000000000000008 R_X86_64_RELATIVE                         5cf2b50
+00000000064e0848  0000000000000008 R_X86_64_RELATIVE                         5cf2b50
+00000000064e1248  0000003000000006 R_X86_64_GLOB_DAT      0000000000000000 clock_gettime@GLIBC_2.17 + 0
+0x94a2c1 b'overflow when adding duration to instant'
+0x94ca6b b'A Tokio 1.x context was found, but timers are disabled. Call `enable_time` on the runtime builder to enable timers.'
+reject 0x5ab64ce je
+reject 0x5ab64e1 jae
+reject 0x5ab64e6 jno
+reject 0x5cf1eff jno
+Rust vs decoded add (14, 14)
+mutated immediate 0x5ab64da (10, 14)
+mutated immediate 0x5cf1ef8 (6, 14)

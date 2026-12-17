@@ -34,7 +34,7 @@ pub struct LoopbackSyncReport {
     pub follower_abci_root: [u8; 32],
 }
 
-fn block_ranges(follower: u64, seed: u64) -> impl Iterator<Item = (u64, u64)> {
+pub(crate) fn block_ranges(follower: u64, seed: u64) -> impl Iterator<Item = (u64, u64)> {
     let count = seed.saturating_sub(follower).div_ceil(MAX_CLIENT_BLOCK_ROUNDS);
     (0..count).map(move |i| {
         let through = follower + i * MAX_CLIENT_BLOCK_ROUNDS;
@@ -108,7 +108,7 @@ pub fn run_loopback_peer_sync(
 
     let mut cfg = GossipConfigInner::default_for_chain(Chain::Mainnet, vec![Ipv4Addr::LOCALHOST])?;
     cfg.try_new_peers = true;
-    cfg.n_gossip_peers = 16;
+    cfg.n_gossip_peers = Some(16);
     let mut peer_table = PeerTable::from_config(&cfg);
     let discovered_peers = discover_peers_from(gossip_addr, &mut peer_table)?;
     let remote_status = query_gossip_status(gossip_addr)?;

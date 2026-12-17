@@ -1,0 +1,23 @@
+
+running 2 tests
+. 1/2
+tier_perps_filter_full_width_words_before_window_reads --- FAILED
+
+failures:
+
+---- tier_perps_filter_full_width_words_before_window_reads stdout ----
+
+thread 'tier_perps_filter_full_width_words_before_window_reads' (73666) panicked at tests/tier_selection.rs:1072:5:
+assertion `left == right` failed
+  left: [0, 18, 44, 53, 55, 58, 59, 60, 108, 109, 110]
+ right: [0, 18, 44, 53, 55, 58, 59, 60, 108, 109]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tier_perps_filter_full_width_words_before_window_reads
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test tier_selection`
+exit 101

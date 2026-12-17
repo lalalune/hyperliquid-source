@@ -1,0 +1,15 @@
+24ff06f830bc92328f212a63598d8495e41a0d38
+/// Tag 418 with side 2 reaches 0x2d2e170, which supplies two zero
+/// quantities at +48 and +56. Timestamp +40 is unused by this projection.
+pub fn batch_side_two(
+    record: &[u8; 64],
+    pairs: &[[u64; 2]],
+    tokens: &[Decimals],
+) -> Result<Option<SideTwoScalars>, Stop> {
+    if record[..2] != 0x1a2u16.to_le_bytes() || record[16] != 2 {
+        return Ok(None);
+    }
+    let mut input = [0; 64];
+    input[..40].copy_from_slice(&record[24..]);
+    side_two_scalars(&input, pairs, tokens).map(Some)
+}

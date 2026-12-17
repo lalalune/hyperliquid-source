@@ -1,0 +1,27 @@
+python3 research/work-items/RE-008-alt-chain-diagnostics/replay.py --write
+RE-008-alt-chain-diagnostics a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"consensus": {"alternatives": 18, "bytes": 1150, "gain": 183, "tables": 113, "windows": 46}, "evm": {"alternatives": 12, "bytes": 2025, "gain": 324, "tables": 118, "windows": 81}, "staking": {"alternatives": 24, "bytes": 4050, "gain": 647, "tables": 250, "windows": 162}}
+Raw matches, +8 shifts rejected and opcode mutations rejected: 289
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-chain-visitors/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/main.rs (work/target-consensus-evm-alt/debug/deps/node115_alt_chain_visitors-b78d0e28fd644e3f)
+
+running 1 test
+test tests::one_unpadded_write_propagates_the_sink_result ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -m unittest -v tests/test_alt_chain_diagnostics_115.py
+test_exact_rebuild (tests.test_alt_chain_diagnostics_115.ChainDiagnostics.test_exact_rebuild) ...    Compiling serde_core v1.0.229 (/workspace/workers/consensus-evm-alt/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling node115-alt-chain-visitors v0.1.0 (/workspace/workers/consensus-evm-alt/src/node115-alt-chain-visitors)
+    Finished `release` profile [optimized] target(s) in 3.44s
+ok
+test_singular_plural_boundaries (tests.test_alt_chain_diagnostics_115.ChainDiagnostics.test_singular_plural_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 4.622s
+
+OK
+RE-008-alt-chain-diagnostics a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"consensus": {"alternatives": 18, "bytes": 1150, "gain": 183, "tables": 113, "windows": 46}, "evm": {"alternatives": 12, "bytes": 2025, "gain": 324, "tables": 118, "windows": 81}, "staking": {"alternatives": 24, "bytes": 4050, "gain": 647, "tables": 250, "windows": 162}}
+Raw matches, +8 shifts rejected and opcode mutations rejected: 289

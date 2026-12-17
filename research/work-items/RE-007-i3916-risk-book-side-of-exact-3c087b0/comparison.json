@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-i3916-risk-book-side-of-exact-3c087b0",
+  "task": "RE-007",
+  "issue": 3916,
+  "component": "risk",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "build": {
+    "command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--offline",
+      "--locked",
+      "--release",
+      "--bin",
+      "risk_book",
+      "-q",
+      "--",
+      "--emit=obj"
+    ],
+    "profile": [
+      "opt-level=3",
+      "codegen-units=1",
+      "overflow-checks=true"
+    ],
+    "double_build_verified": true
+  },
+  "summary": {
+    "windows": 1,
+    "total_bytes": 338,
+    "raw_equal_windows_after": 0,
+    "relocation_qualified_windows": 1,
+    "raw_equal_bytes": 310,
+    "relocation_bytes": 32,
+    "non_relocation_diffs_total": 0,
+    "relocations_total": 8,
+    "relocations_placed": 0,
+    "bitflip_controls_failed": 1,
+    "va_shift1_controls_failed": 1,
+    "reloc_shift_controls_failed": 1,
+    "reversibility_verified": 1
+  },
+  "records": [
+    {
+      "id": "node115-risk-book-side-of-3c087b0",
+      "component": "risk",
+      "label": "id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (exact 338 B rebuild, 0x3c087b0)",
+      "role": "Book::side_of(key) exact 338 B match resolving extent-mismatch on node115-risk-book-side-of-3c087b0",
+      "start": 62949296,
+      "end": 62949634,
+      "start_hex": "0x3c087b0",
+      "end_hex": "0x3c08902",
+      "size": 338,
+      "built_symbol": "_ZN9risk_book7side_of17h01cf353821ab686cE",
+      "target_body_sha256": "5a27ae0348eef21ec1ddb94b134c663820dee1842445f89a153c95743f187453",
+      "unlinked_offset": 0,
+      "unlinked_body_sha256": "21e26c4559ffca59cf5345d5e778ba18f8ae511e28e2a6c3b4179210578031ab",
+      "placed_offset": 0,
+      "placed_body_sha256": "21e26c4559ffca59cf5345d5e778ba18f8ae511e28e2a6c3b4179210578031ab",
+      "source_offset": 0,
+      "source_body_sha256": "21e26c4559ffca59cf5345d5e778ba18f8ae511e28e2a6c3b4179210578031ab",
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_equal_bytes": 310,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 306,
+      "non_relocation_diffs": 0,
+      "relocations_total": 8,
+      "relocations_placed": 0,
+      "fields": [],
+      "remaining_relocations": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h26d84ebc86357592E"
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h284178533fd65979E"
+        },
+        {
+          "offset": 194,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h26d84ebc86357592E"
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h26b186aa8b3e88ecE"
+        },
+        {
+          "offset": 297,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.89b4e503dcb11f548839fbde3aa78031.2"
+        },
+        {
+          "offset": 312,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.89b4e503dcb11f548839fbde3aa78031.2"
+        },
+        {
+          "offset": 334,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h26d84ebc86357592E"
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h284178533fd65979E"
+        },
+        {
+          "offset": 194,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h26d84ebc86357592E"
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h26b186aa8b3e88ecE"
+        },
+        {
+          "offset": 297,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.89b4e503dcb11f548839fbde3aa78031.2"
+        },
+        {
+          "offset": 312,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.89b4e503dcb11f548839fbde3aa78031.2"
+        },
+        {
+          "offset": 334,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+        }
+      ],
+      "negative_controls": {
+        "bitflip_rejected": true,
+        "va_shift1_rejected": true,
+        "reloc_shift_rejected": true
+      }
+    }
+  ]
+}

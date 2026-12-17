@@ -1,0 +1,253 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-011-node115-bridge-identity-wave1",
+ "component": "bridge",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "toolchain": {
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_triple": "x86_64-unknown-linux-gnu",
+  "rlib_flags": [
+   "--edition=2021",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=1"
+  ],
+  "bin_flags": [
+   "--edition=2021",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=1",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps"
+  ],
+  "relocation_model": "default (pic) for rlibs",
+  "object": "post-thin-LTO reconstruction crate object"
+ },
+ "source": {
+  "dir": "src/bridge/identity115/wave1",
+  "allocator_shim": "src/bridge/identity115/support/jemalloc_shim.rs",
+  "sha256": {
+   "lib.rs": "bfa6860163cf89eee2bbc66be6565bbebff685e7bfabd7a02a19f9d415e1ba07",
+   "stubs.rs": "183a27d596afe24f5ebf2799276e07f5b3e3e188730993320a351f80816b0950",
+   "jemalloc_shim.rs": "9dc3d3c408924767179f8b0159eb5ecbea8f94a53307e9de181ce7a51e499589"
+  }
+ },
+ "bodies": {
+  "path": "bodies.bin",
+  "bytes": 403,
+  "sha256": "d6c661bcca5d7f096e947db13d366c9325a9192079a9163b8a5bd974203739f0"
+ },
+ "summary": {
+  "windows": 1,
+  "bytes": 403,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 342,
+  "relocation_bytes": 68,
+  "equal_non_relocation_bytes": 335,
+  "non_relocation_bytes": 335
+ },
+ "records": [
+  {
+   "id": "node115-bridge-id-w1-44d83f0",
+   "component": "bridge",
+   "symbol": "bridge2_record_withdrawal",
+   "role": "Bridge2 withdrawal ledger insert and balance debit (l1/src/bridge2.rs:145,147)",
+   "start": 72188912,
+   "end": 72189315,
+   "start_hex": "0x44d83f0",
+   "end_hex": "0x44d8583",
+   "bytes": 403,
+   "target_body_sha256": "d3646ce228b7fcb507b3daf39b0480a9a44400f41bfd1842e2b613dad151cd6c",
+   "source_offset": 0,
+   "source_body_sha256": "d6c661bcca5d7f096e947db13d366c9325a9192079a9163b8a5bd974203739f0",
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_equal_bytes": 342,
+   "relocation_bytes": 68,
+   "non_relocation_bytes": 335,
+   "equal_non_relocation_bytes": 335,
+   "raw_difference_offsets": [
+    84,
+    85,
+    86,
+    87,
+    125,
+    126,
+    127,
+    128,
+    253,
+    254,
+    255,
+    256,
+    261,
+    262,
+    263,
+    267,
+    268,
+    269,
+    270,
+    283,
+    284,
+    286,
+    292,
+    293,
+    294,
+    295,
+    299,
+    300,
+    301,
+    302,
+    310,
+    311,
+    313,
+    317,
+    318,
+    319,
+    320,
+    337,
+    338,
+    339,
+    340,
+    344,
+    345,
+    346,
+    347,
+    351,
+    352,
+    353,
+    354,
+    367,
+    368,
+    370,
+    385,
+    386,
+    393,
+    394,
+    395,
+    396,
+    399,
+    400,
+    402
+   ],
+   "non_relocation_difference_offsets": [],
+   "relocations": [
+    {
+     "offset": 84,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "kind": 2,
+     "width": 4,
+     "addend": 12
+    },
+    {
+     "offset": 253,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 260,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 283,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 310,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 317,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 337,
+     "kind": 2,
+     "width": 4,
+     "addend": 12
+    },
+    {
+     "offset": 344,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 351,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 367,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 393,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 399,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

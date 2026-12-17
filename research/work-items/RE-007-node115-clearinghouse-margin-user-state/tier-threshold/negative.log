@@ -1,0 +1,20 @@
+running 1 test
+test cross_requirements_at_registered_tier_boundary ... FAILED
+
+failures:
+
+---- cross_requirements_at_registered_tier_boundary stdout ----
+
+thread 'cross_requirements_at_registered_tier_boundary' (183545) panicked at tests/margin_threshold.rs:51:13:
+assertion `left == right` failed: Backstop at 1019
+  left: Cross(Figures(-1019, 16, 1019))
+ right: Cross(Figures(-1019, 17, 1019))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cross_requirements_at_registered_tier_boundary
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test margin_threshold`

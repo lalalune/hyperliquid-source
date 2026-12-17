@@ -1,0 +1,2749 @@
+{
+  "schema_version": 1,
+  "packet": "RE-001-i3917-bridge-relocations-raw-equal",
+  "issue": 3917,
+  "component": "bridge",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "tools": {
+    "python": "3.14.10",
+    "capstone": "5.0.7"
+  },
+  "write_str_got_slot": "0x64df720",
+  "write_str_witnesses": [
+    {
+      "id": "node115-fp-dbg-w2-node-runtime-5aab090",
+      "start": 95072400,
+      "end": 95072450
+    },
+    {
+      "id": "node115-fp-dbg-w2-node-runtime-5b56320",
+      "start": 95773472,
+      "end": 95773572
+    }
+  ],
+  "summary": {
+    "windows": 69,
+    "total_bytes": 13074,
+    "raw_equal_windows_before": 0,
+    "raw_equal_windows_after": 69,
+    "raw_equal_bytes_before": 12405,
+    "raw_equal_bytes_after": 13074,
+    "raw_equal_bytes_gain": 669,
+    "relocations_placed": 172,
+    "relocations_remaining": 0,
+    "shift8_controls_failed": 172,
+    "jt_shift4_controls_failed": 22,
+    "bitflip_controls_failed": 69,
+    "reversibility_verified": 69,
+    "placed_bin_sha256": "e0ccec7a67991f361479b2a39600af8aa4feeeb0fda69e44aa98476872bbcf89",
+    "by_category": {
+      "visitor_expecting": {
+        "windows": 54,
+        "bytes": 1350,
+        "relocations_placed": 54
+      },
+      "wave4_field_visitor": {
+        "windows": 13,
+        "bytes": 11526,
+        "relocations_placed": 101
+      },
+      "display_fmt": {
+        "windows": 2,
+        "bytes": 198,
+        "relocations_placed": 17
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fp-w3-exp-029-struct-bridgevalidatorset-2420a20",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x2420a20",
+      "end_va": "0x2420a39",
+      "start": 37882400,
+      "end": 37882425,
+      "size": 25,
+      "placed_offset": 0,
+      "target_body_sha256": "f84c8e17bbf16ffdc0ef1940d8fc2c2357c538213b5628c6ac39dee7c4c883a1",
+      "unlinked_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "placed_body_sha256": "f84c8e17bbf16ffdc0ef1940d8fc2c2357c538213b5628c6ac39dee7c4c883a1",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7982559,
+          "basis": "unique_rodata_singleton:struct BridgeValidatorSet"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-2420a60",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x2420a60",
+      "end_va": "0x2420a79",
+      "start": 37882464,
+      "end": 37882489,
+      "size": 25,
+      "placed_offset": 25,
+      "target_body_sha256": "d8924b463e8cd1756640dcc0ae05804da53718d1d827fef82f9ca4797629e3d3",
+      "unlinked_body_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+      "placed_body_sha256": "d8924b463e8cd1756640dcc0ae05804da53718d1d827fef82f9ca4797629e3d3",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8198989,
+          "basis": "unique_rodata_singleton:tuple struct DestinationChainId"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-228-tuple-struct-bridgeepoch-25eb4b0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x25eb4b0",
+      "end_va": "0x25eb4c9",
+      "start": 39761072,
+      "end": 39761097,
+      "size": 25,
+      "placed_offset": 50,
+      "target_body_sha256": "a431dd018fe599aa8f32731a99a7e80f1875e66c992e74eeaa3fa126637eaddc",
+      "unlinked_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "placed_body_sha256": "a431dd018fe599aa8f32731a99a7e80f1875e66c992e74eeaa3fa126637eaddc",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195555,
+          "basis": "unique_rodata_singleton:tuple struct BridgeEpoch"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-229-tuple-struct-bridgevalidator-25eb4d0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x25eb4d0",
+      "end_va": "0x25eb4e9",
+      "start": 39761104,
+      "end": 39761129,
+      "size": 25,
+      "placed_offset": 75,
+      "target_body_sha256": "f2999679150e4f14a1ddb8b7bf60191e8feed1565b2b108f35e7abd0b5e414d5",
+      "unlinked_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "placed_body_sha256": "f2999679150e4f14a1ddb8b7bf60191e8feed1565b2b108f35e7abd0b5e414d5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195716,
+          "basis": "unique_rodata_singleton:tuple struct BridgeValidator"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-094-struct-pendingwithdrawals-2773350",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x2773350",
+      "end_va": "0x2773369",
+      "start": 41366352,
+      "end": 41366377,
+      "size": 25,
+      "placed_offset": 100,
+      "target_body_sha256": "44c8daa8481d4e3cfecffee6dc3de796dac69bf1b9ab0e5a05002a1e862208fc",
+      "unlinked_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "placed_body_sha256": "44c8daa8481d4e3cfecffee6dc3de796dac69bf1b9ab0e5a05002a1e862208fc",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7983302,
+          "basis": "unique_rodata_singleton:struct PendingWithdrawals"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-128-struct-totalwithdrawal-2773ad0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x2773ad0",
+      "end_va": "0x2773ae9",
+      "start": 41368272,
+      "end": 41368297,
+      "size": 25,
+      "placed_offset": 125,
+      "target_body_sha256": "a89d60c8b6d9f775b81d04ee0044b48e24cb84567a5a67706080fd2ab5d5a34d",
+      "unlinked_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "a89d60c8b6d9f775b81d04ee0044b48e24cb84567a5a67706080fd2ab5d5a34d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7983250,
+          "basis": "unique_rodata_singleton:struct TotalWithdrawal"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-28618e0",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x28618e0",
+      "end_va": "0x28621e3",
+      "start": 42342624,
+      "end": 42344931,
+      "size": 2307,
+      "placed_offset": 150,
+      "target_body_sha256": "f6f26c60d73cdf13872a81e54e086ea83bdb90ae1d6a25855aed6976e0892db6",
+      "unlinked_body_sha256": "d19f9c8c312633ef286bd83228ab2eed9b4df90f9c32e52f9e95e8ba5b52989e",
+      "placed_body_sha256": "f6f26c60d73cdf13872a81e54e086ea83bdb90ae1d6a25855aed6976e0892db6",
+      "raw_equal_before": 2299,
+      "raw_equal_after": 2307,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6257828,
+          "basis": "blind_rodata_jt:32_cells"
+        },
+        {
+          "offset": 1120,
+          "width": 4,
+          "kind": 2,
+          "addend": 124,
+          "destination": 6257828,
+          "basis": "blind_rodata_jt:32_cells"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-28621f0",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x28621f0",
+      "end_va": "0x286248e",
+      "start": 42344944,
+      "end": 42345614,
+      "size": 670,
+      "placed_offset": 2457,
+      "target_body_sha256": "fe51de689cbd62918c4374e0c924d957336f55f156a21be9b9681af5847ea279",
+      "unlinked_body_sha256": "af6fbd7c215988023a63c63cd628898b917e81a71ca244c3f7fa8858f287e777",
+      "placed_body_sha256": "fe51de689cbd62918c4374e0c924d957336f55f156a21be9b9681af5847ea279",
+      "raw_equal_before": 602,
+      "raw_equal_after": 670,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6258012,
+          "basis": "blind_rodata_jt:32_cells"
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4548464,
+          "basis": "unique_cst16:sit_block_number"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4529184,
+          "basis": "unique_cst16:last_pruned_depo"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540032,
+          "basis": "unique_cst16:ed_deposits_data"
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525920,
+          "basis": "unique_cst16:finished_deposit"
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543552,
+          "basis": "unique_cst16:to_deposit_votes"
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549456,
+          "basis": "unique_cst16:eth_id_to_deposi"
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524304,
+          "basis": "unique_cst16:rawal_signatures"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549440,
+          "basis": "unique_cst16:withdrawal_signa"
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543536,
+          "basis": "unique_cst16:gnatures\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4523248,
+          "basis": "unique_cst16:validator_set_si"
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524288,
+          "basis": "unique_cst16:withdrawal_final"
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4534464,
+          "basis": "unique_cst16:validator_set_fi"
+        },
+        {
+          "offset": 588,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540976,
+          "basis": "unique_cst16:thdrawal_to_time"
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525904,
+          "basis": "unique_cst16:finished_withdra"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-2862490",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x2862490",
+      "end_va": "0x286272e",
+      "start": 42345616,
+      "end": 42346286,
+      "size": 670,
+      "placed_offset": 3127,
+      "target_body_sha256": "7b75ae32dbefe27f57410ce6dc41bc067533e8f92322ca62fd9f43202a7f21b9",
+      "unlinked_body_sha256": "79e1b11e9228560640fe82dfaacc737eacf56746c109861ec8dc1535be9c64a8",
+      "placed_body_sha256": "7b75ae32dbefe27f57410ce6dc41bc067533e8f92322ca62fd9f43202a7f21b9",
+      "raw_equal_before": 602,
+      "raw_equal_after": 670,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6258140,
+          "basis": "blind_rodata_jt:32_cells"
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4548464,
+          "basis": "unique_cst16:sit_block_number"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4529184,
+          "basis": "unique_cst16:last_pruned_depo"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540032,
+          "basis": "unique_cst16:ed_deposits_data"
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525920,
+          "basis": "unique_cst16:finished_deposit"
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543552,
+          "basis": "unique_cst16:to_deposit_votes"
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549456,
+          "basis": "unique_cst16:eth_id_to_deposi"
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524304,
+          "basis": "unique_cst16:rawal_signatures"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549440,
+          "basis": "unique_cst16:withdrawal_signa"
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543536,
+          "basis": "unique_cst16:gnatures\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4523248,
+          "basis": "unique_cst16:validator_set_si"
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524288,
+          "basis": "unique_cst16:withdrawal_final"
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4534464,
+          "basis": "unique_cst16:validator_set_fi"
+        },
+        {
+          "offset": 588,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540976,
+          "basis": "unique_cst16:thdrawal_to_time"
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525904,
+          "basis": "unique_cst16:finished_withdra"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-28657c0",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x28657c0",
+      "end_va": "0x28658bb",
+      "start": 42358720,
+      "end": 42358971,
+      "size": 251,
+      "placed_offset": 3797,
+      "target_body_sha256": "29e968a36280db8837238b4e319ab987be81058109130dffac601355ce71732c",
+      "unlinked_body_sha256": "5756c121763c7009b1d996f229a50d13e5467ee743e5dbd77beb5453c1422719",
+      "placed_body_sha256": "29e968a36280db8837238b4e319ab987be81058109130dffac601355ce71732c",
+      "raw_equal_before": 243,
+      "raw_equal_after": 251,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6258732,
+          "basis": "blind_rodata_jt:12+19_cells"
+        },
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "destination": 6258732,
+          "basis": "blind_rodata_jt:12+19_cells"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-28658c0",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x28658c0",
+      "end_va": "0x28659bb",
+      "start": 42358976,
+      "end": 42359227,
+      "size": 251,
+      "placed_offset": 4048,
+      "target_body_sha256": "f582dfb18b9fd3df4e3649e908750b29ff13701a9171f9f8ecac1b285be948ba",
+      "unlinked_body_sha256": "5e1a44574dad88ab84796a580221d0f22ea4915f9d9ede52d3756da3ae2f3b38",
+      "placed_body_sha256": "f582dfb18b9fd3df4e3649e908750b29ff13701a9171f9f8ecac1b285be948ba",
+      "raw_equal_before": 243,
+      "raw_equal_after": 251,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6258856,
+          "basis": "blind_rodata_jt:12+19_cells"
+        },
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "destination": 6258856,
+          "basis": "blind_rodata_jt:12+19_cells"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-028-struct-bridge2-292c7b0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292c7b0",
+      "end_va": "0x292c7c9",
+      "start": 43173808,
+      "end": 43173833,
+      "size": 25,
+      "placed_offset": 4299,
+      "target_body_sha256": "3993890d9ac503758d4dd4e630a48cc7efef397017bfaa24312b5c9e723c249e",
+      "unlinked_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "placed_body_sha256": "3993890d9ac503758d4dd4e630a48cc7efef397017bfaa24312b5c9e723c249e",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194096,
+          "basis": "unique_rodata_singleton:struct Bridge2"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-292c850",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292c850",
+      "end_va": "0x292c869",
+      "start": 43173968,
+      "end": 43173993,
+      "size": 25,
+      "placed_offset": 4324,
+      "target_body_sha256": "627bba45e42908c2351972ae83789ac23c30b61ce5e26e40c3ac09f4c49efe20",
+      "unlinked_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "placed_body_sha256": "627bba45e42908c2351972ae83789ac23c30b61ce5e26e40c3ac09f4c49efe20",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194130,
+          "basis": "unique_rodata_singleton:enum EventType"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-292c950",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292c950",
+      "end_va": "0x292c969",
+      "start": 43174224,
+      "end": 43174249,
+      "size": 25,
+      "placed_offset": 4349,
+      "target_body_sha256": "b0f92caffb143631d5f010e74ef0b82b508ddc17908faf1e8f457968645f1447",
+      "unlinked_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "b0f92caffb143631d5f010e74ef0b82b508ddc17908faf1e8f457968645f1447",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195035,
+          "basis": "unique_rodata_singleton:struct FinishedDeposit"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-292cb90",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292cb90",
+      "end_va": "0x292cba9",
+      "start": 43174800,
+      "end": 43174825,
+      "size": 25,
+      "placed_offset": 4374,
+      "target_body_sha256": "7c070e4887d6a63cb442ce09a2b64a9d3dbe0543624b9d8a48a6656b72e53233",
+      "unlinked_body_sha256": "5c4a94b8ed4a4fb26115efb981c06142eed9f515c58ea1d22fa1979529cdf654",
+      "placed_body_sha256": "7c070e4887d6a63cb442ce09a2b64a9d3dbe0543624b9d8a48a6656b72e53233",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8161066,
+          "basis": "unique_rodata_singleton:struct L1ValidatorVoteBridgeDepositAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-292cd30",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292cd30",
+      "end_va": "0x292cd49",
+      "start": 43175216,
+      "end": 43175241,
+      "size": 25,
+      "placed_offset": 4399,
+      "target_body_sha256": "27a0a49954d484e34843540a95ee0b2f6b8133fd8e0170dafb68a18c38fff175",
+      "unlinked_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "placed_body_sha256": "27a0a49954d484e34843540a95ee0b2f6b8133fd8e0170dafb68a18c38fff175",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195214,
+          "basis": "unique_rodata_singleton:struct DestinationAndUsd"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-292d4d0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292d4d0",
+      "end_va": "0x292d4e9",
+      "start": 43177168,
+      "end": 43177193,
+      "size": 25,
+      "placed_offset": 4424,
+      "target_body_sha256": "5538906f2d50afb7f59b293b213ca8feefcb4a40114999cc5cdfdacec87509fc",
+      "unlinked_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "placed_body_sha256": "5538906f2d50afb7f59b293b213ca8feefcb4a40114999cc5cdfdacec87509fc",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194307,
+          "basis": "unique_rodata_singleton:struct UserAndUsd"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-041-struct-etheventid-292d810",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292d810",
+      "end_va": "0x292d829",
+      "start": 43178000,
+      "end": 43178025,
+      "size": 25,
+      "placed_offset": 4449,
+      "target_body_sha256": "1e07835fa9bf8bb6a16ab82fdf389e8061e1ad2c83101c1da1ff3739a4e87dfb",
+      "unlinked_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "placed_body_sha256": "1e07835fa9bf8bb6a16ab82fdf389e8061e1ad2c83101c1da1ff3739a4e87dfb",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194290,
+          "basis": "unique_rodata_singleton:struct EthEventId"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-292d990",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292d990",
+      "end_va": "0x292d9a9",
+      "start": 43178384,
+      "end": 43178409,
+      "size": 25,
+      "placed_offset": 4474,
+      "target_body_sha256": "7c61296d25404631374f495b3d393b7dca365806b845e6d11df5dc98802881c3",
+      "unlinked_body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+      "placed_body_sha256": "7c61296d25404631374f495b3d393b7dca365806b845e6d11df5dc98802881c3",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195190,
+          "basis": "unique_rodata_singleton:struct DepositVoteStats"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-292d9b0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292d9b0",
+      "end_va": "0x292d9c9",
+      "start": 43178416,
+      "end": 43178441,
+      "size": 25,
+      "placed_offset": 4499,
+      "target_body_sha256": "3cd65597102881027f8bb1656638784f2fb16be7a637a6a3ec79f81ab0990b3c",
+      "unlinked_body_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+      "placed_body_sha256": "3cd65597102881027f8bb1656638784f2fb16be7a637a6a3ec79f81ab0990b3c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8199810,
+          "basis": "unique_rodata_singleton:struct ValidatorSignWithdrawalAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-168-struct-voteethfinalizedwithdrawalaction-292d9f0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292d9f0",
+      "end_va": "0x292da09",
+      "start": 43178480,
+      "end": 43178505,
+      "size": 25,
+      "placed_offset": 4524,
+      "target_body_sha256": "25d89bfc26383388448cfa9e12f7b2cdb70211eca0b6ff5972eb61f9ce6fdb66",
+      "unlinked_body_sha256": "7b1bda33b30977739bc0c558ee5213b90e0eb5559f26f678e24805110e6d8ec9",
+      "placed_body_sha256": "25d89bfc26383388448cfa9e12f7b2cdb70211eca0b6ff5972eb61f9ce6fdb66",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8199947,
+          "basis": "unique_rodata_singleton:struct VoteEthFinalizedWithdrawalAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-166-struct-voteethdepositaction-292dd50",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x292dd50",
+      "end_va": "0x292dd69",
+      "start": 43179344,
+      "end": 43179369,
+      "size": 25,
+      "placed_offset": 4549,
+      "target_body_sha256": "862a248140e0f467060fc1043e7f46875f515d6d1c76e4292dbc9a67f58b3b07",
+      "unlinked_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "placed_body_sha256": "862a248140e0f467060fc1043e7f46875f515d6d1c76e4292dbc9a67f58b3b07",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8234253,
+          "basis": "unique_rodata_singleton:struct VoteEthDepositAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-167-struct-voteethfinalizedvalidatorsetupdateaction-29b06f0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x29b06f0",
+      "end_va": "0x29b0709",
+      "start": 43714288,
+      "end": 43714313,
+      "size": 25,
+      "placed_offset": 4574,
+      "target_body_sha256": "e5271e2bd81e40f32fae540a6df5bcaef39dbb7c8f788ceb792b373e47c4fabf",
+      "unlinked_body_sha256": "36f47a95461967b04a42741c350a8b98e520a9e9a60e40c7e54aaf005b327937",
+      "placed_body_sha256": "e5271e2bd81e40f32fae540a6df5bcaef39dbb7c8f788ceb792b373e47c4fabf",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8200670,
+          "basis": "unique_rodata_singleton:struct VoteEthFinalizedValidatorSetUpdateAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-128-struct-totalwithdrawal-36cd0b0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x36cd0b0",
+      "end_va": "0x36cd0c9",
+      "start": 57462960,
+      "end": 57462985,
+      "size": 25,
+      "placed_offset": 4599,
+      "target_body_sha256": "cf22a3f3f771896a3e63d99c27e18e48e2571527382a246fe7bb695ec3c53512",
+      "unlinked_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "cf22a3f3f771896a3e63d99c27e18e48e2571527382a246fe7bb695ec3c53512",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7983250,
+          "basis": "unique_rodata_singleton:struct TotalWithdrawal"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-029-struct-bridgevalidatorset-36cd0d0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x36cd0d0",
+      "end_va": "0x36cd0e9",
+      "start": 57462992,
+      "end": 57463017,
+      "size": 25,
+      "placed_offset": 4624,
+      "target_body_sha256": "2dc55d16f7f79e7bafd545ffe54bad43e683c7904ae38f8680f149147e930449",
+      "unlinked_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "placed_body_sha256": "2dc55d16f7f79e7bafd545ffe54bad43e683c7904ae38f8680f149147e930449",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7982559,
+          "basis": "unique_rodata_singleton:struct BridgeValidatorSet"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-094-struct-pendingwithdrawals-36cd230",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x36cd230",
+      "end_va": "0x36cd249",
+      "start": 57463344,
+      "end": 57463369,
+      "size": 25,
+      "placed_offset": 4649,
+      "target_body_sha256": "7160d0b91ca011f7883ac87a8a8df9669aa469b25d81742c98fe801d2799fb9b",
+      "unlinked_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "placed_body_sha256": "7160d0b91ca011f7883ac87a8a8df9669aa469b25d81742c98fe801d2799fb9b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7983302,
+          "basis": "unique_rodata_singleton:struct PendingWithdrawals"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-41ffcb0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x41ffcb0",
+      "end_va": "0x41ffcc9",
+      "start": 69205168,
+      "end": 69205193,
+      "size": 25,
+      "placed_offset": 4674,
+      "target_body_sha256": "bccc069d916a7af95cf48e017b44e614104bdaff0b21f7f62a65b710a6379edd",
+      "unlinked_body_sha256": "5c4a94b8ed4a4fb26115efb981c06142eed9f515c58ea1d22fa1979529cdf654",
+      "placed_body_sha256": "bccc069d916a7af95cf48e017b44e614104bdaff0b21f7f62a65b710a6379edd",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8161066,
+          "basis": "unique_rodata_singleton:struct L1ValidatorVoteBridgeDepositAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-4442e00",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x4442e00",
+      "end_va": "0x4443703",
+      "start": 71577088,
+      "end": 71579395,
+      "size": 2307,
+      "placed_offset": 4699,
+      "target_body_sha256": "47934234dbe068ed5c16f1a1c7c00f4b786bae0ff75214ed2952e1f16c3b9bd9",
+      "unlinked_body_sha256": "d19f9c8c312633ef286bd83228ab2eed9b4df90f9c32e52f9e95e8ba5b52989e",
+      "placed_body_sha256": "47934234dbe068ed5c16f1a1c7c00f4b786bae0ff75214ed2952e1f16c3b9bd9",
+      "raw_equal_before": 2299,
+      "raw_equal_after": 2307,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8177208,
+          "basis": "blind_rodata_jt:32_cells"
+        },
+        {
+          "offset": 1120,
+          "width": 4,
+          "kind": 2,
+          "addend": 124,
+          "destination": 8177208,
+          "basis": "blind_rodata_jt:32_cells"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-4443710",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x4443710",
+      "end_va": "0x44439ae",
+      "start": 71579408,
+      "end": 71580078,
+      "size": 670,
+      "placed_offset": 7006,
+      "target_body_sha256": "e506bc990b188782cbec7fc738643e64958e60930ac6a0ba3bb85dee25039956",
+      "unlinked_body_sha256": "79e1b11e9228560640fe82dfaacc737eacf56746c109861ec8dc1535be9c64a8",
+      "placed_body_sha256": "e506bc990b188782cbec7fc738643e64958e60930ac6a0ba3bb85dee25039956",
+      "raw_equal_before": 611,
+      "raw_equal_after": 670,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8177392,
+          "basis": "blind_rodata_jt:32_cells"
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4548464,
+          "basis": "unique_cst16:sit_block_number"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4529184,
+          "basis": "unique_cst16:last_pruned_depo"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540032,
+          "basis": "unique_cst16:ed_deposits_data"
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525920,
+          "basis": "unique_cst16:finished_deposit"
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543552,
+          "basis": "unique_cst16:to_deposit_votes"
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549456,
+          "basis": "unique_cst16:eth_id_to_deposi"
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524304,
+          "basis": "unique_cst16:rawal_signatures"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549440,
+          "basis": "unique_cst16:withdrawal_signa"
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543536,
+          "basis": "unique_cst16:gnatures\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4523248,
+          "basis": "unique_cst16:validator_set_si"
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524288,
+          "basis": "unique_cst16:withdrawal_final"
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4534464,
+          "basis": "unique_cst16:validator_set_fi"
+        },
+        {
+          "offset": 588,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540976,
+          "basis": "unique_cst16:thdrawal_to_time"
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525904,
+          "basis": "unique_cst16:finished_withdra"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-44439b0",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x44439b0",
+      "end_va": "0x4443c4e",
+      "start": 71580080,
+      "end": 71580750,
+      "size": 670,
+      "placed_offset": 7676,
+      "target_body_sha256": "f350f949851dee3750e000f2ebc18cb8488723ce6f88b848a238f85207aa0ded",
+      "unlinked_body_sha256": "af6fbd7c215988023a63c63cd628898b917e81a71ca244c3f7fa8858f287e777",
+      "placed_body_sha256": "f350f949851dee3750e000f2ebc18cb8488723ce6f88b848a238f85207aa0ded",
+      "raw_equal_before": 611,
+      "raw_equal_after": 670,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8177520,
+          "basis": "blind_rodata_jt:32_cells"
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4548464,
+          "basis": "unique_cst16:sit_block_number"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4529184,
+          "basis": "unique_cst16:last_pruned_depo"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540032,
+          "basis": "unique_cst16:ed_deposits_data"
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525920,
+          "basis": "unique_cst16:finished_deposit"
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543552,
+          "basis": "unique_cst16:to_deposit_votes"
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549456,
+          "basis": "unique_cst16:eth_id_to_deposi"
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524304,
+          "basis": "unique_cst16:rawal_signatures"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549440,
+          "basis": "unique_cst16:withdrawal_signa"
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543536,
+          "basis": "unique_cst16:gnatures\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4523248,
+          "basis": "unique_cst16:validator_set_si"
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524288,
+          "basis": "unique_cst16:withdrawal_final"
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4534464,
+          "basis": "unique_cst16:validator_set_fi"
+        },
+        {
+          "offset": 588,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540976,
+          "basis": "unique_cst16:thdrawal_to_time"
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525904,
+          "basis": "unique_cst16:finished_withdra"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-4446940",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x4446940",
+      "end_va": "0x4446a3b",
+      "start": 71592256,
+      "end": 71592507,
+      "size": 251,
+      "placed_offset": 8346,
+      "target_body_sha256": "e2b95a5511903be35ef4b4ad2cf6057b36840de50e8f42a0c4e511fe9aa1927d",
+      "unlinked_body_sha256": "5e1a44574dad88ab84796a580221d0f22ea4915f9d9ede52d3756da3ae2f3b38",
+      "placed_body_sha256": "e2b95a5511903be35ef4b4ad2cf6057b36840de50e8f42a0c4e511fe9aa1927d",
+      "raw_equal_before": 243,
+      "raw_equal_after": 251,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8178108,
+          "basis": "blind_rodata_jt:12+19_cells"
+        },
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "destination": 8178108,
+          "basis": "blind_rodata_jt:12+19_cells"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-4446a40",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x4446a40",
+      "end_va": "0x4446b3b",
+      "start": 71592512,
+      "end": 71592763,
+      "size": 251,
+      "placed_offset": 8597,
+      "target_body_sha256": "f9d154b4f81b9883f12f04de4ec116920d3ad829188aac67469708622a0dea06",
+      "unlinked_body_sha256": "5756c121763c7009b1d996f229a50d13e5467ee743e5dbd77beb5453c1422719",
+      "placed_body_sha256": "f9d154b4f81b9883f12f04de4ec116920d3ad829188aac67469708622a0dea06",
+      "raw_equal_before": 243,
+      "raw_equal_after": 251,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8178232,
+          "basis": "blind_rodata_jt:12+19_cells"
+        },
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "destination": 8178232,
+          "basis": "blind_rodata_jt:12+19_cells"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-4464d10",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x4464d10",
+      "end_va": "0x4464d29",
+      "start": 71716112,
+      "end": 71716137,
+      "size": 25,
+      "placed_offset": 8848,
+      "target_body_sha256": "ae02f5b7218a8511b3fe01aea17a239341fc9977bf5752093032fad2ac1b88cb",
+      "unlinked_body_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+      "placed_body_sha256": "ae02f5b7218a8511b3fe01aea17a239341fc9977bf5752093032fad2ac1b88cb",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8199810,
+          "basis": "unique_rodata_singleton:struct ValidatorSignWithdrawalAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-168-struct-voteethfinalizedwithdrawalaction-44662d0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44662d0",
+      "end_va": "0x44662e9",
+      "start": 71721680,
+      "end": 71721705,
+      "size": 25,
+      "placed_offset": 8873,
+      "target_body_sha256": "74a6103517a10f28e73f8e5e126f686f1caa06f549e535bd6c75d6a23911f34f",
+      "unlinked_body_sha256": "7b1bda33b30977739bc0c558ee5213b90e0eb5559f26f678e24805110e6d8ec9",
+      "placed_body_sha256": "74a6103517a10f28e73f8e5e126f686f1caa06f549e535bd6c75d6a23911f34f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8199947,
+          "basis": "unique_rodata_singleton:struct VoteEthFinalizedWithdrawalAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-167-struct-voteethfinalizedvalidatorsetupdateaction-4468000",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x4468000",
+      "end_va": "0x4468019",
+      "start": 71729152,
+      "end": 71729177,
+      "size": 25,
+      "placed_offset": 8898,
+      "target_body_sha256": "67af63db4eec8b41ed27fbc4364d53dbfb7dd4bb84df85b45c2e01b823b7d279",
+      "unlinked_body_sha256": "36f47a95461967b04a42741c350a8b98e520a9e9a60e40c7e54aaf005b327937",
+      "placed_body_sha256": "67af63db4eec8b41ed27fbc4364d53dbfb7dd4bb84df85b45c2e01b823b7d279",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8200670,
+          "basis": "unique_rodata_singleton:struct VoteEthFinalizedValidatorSetUpdateAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-44dbfd0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dbfd0",
+      "end_va": "0x44dbfe9",
+      "start": 72204240,
+      "end": 72204265,
+      "size": 25,
+      "placed_offset": 8923,
+      "target_body_sha256": "66e8fa087c70b38aacd1f1b12160ec630eed67df26bb5f797e66c661796e7acb",
+      "unlinked_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "placed_body_sha256": "66e8fa087c70b38aacd1f1b12160ec630eed67df26bb5f797e66c661796e7acb",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194130,
+          "basis": "unique_rodata_singleton:enum EventType"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-44dc070",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dc070",
+      "end_va": "0x44dc089",
+      "start": 72204400,
+      "end": 72204425,
+      "size": 25,
+      "placed_offset": 8948,
+      "target_body_sha256": "dd4fc9c87f2723d6037675816649f5523aaf719c6235f47083550ea37d7848f9",
+      "unlinked_body_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+      "placed_body_sha256": "dd4fc9c87f2723d6037675816649f5523aaf719c6235f47083550ea37d7848f9",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8198989,
+          "basis": "unique_rodata_singleton:tuple struct DestinationChainId"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-44dc2b0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dc2b0",
+      "end_va": "0x44dc2c9",
+      "start": 72204976,
+      "end": 72205001,
+      "size": 25,
+      "placed_offset": 8973,
+      "target_body_sha256": "e355ef4440432a6e047282a96ff1b4e724a5990ef8f25aa9ddbf11e84ac70052",
+      "unlinked_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "placed_body_sha256": "e355ef4440432a6e047282a96ff1b4e724a5990ef8f25aa9ddbf11e84ac70052",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195214,
+          "basis": "unique_rodata_singleton:struct DestinationAndUsd"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-44dc2d0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dc2d0",
+      "end_va": "0x44dc2e9",
+      "start": 72205008,
+      "end": 72205033,
+      "size": 25,
+      "placed_offset": 8998,
+      "target_body_sha256": "b8afe513ff21eca024ff625354eb20a2d5231cd1bd37fc1410553c541dfe018a",
+      "unlinked_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "placed_body_sha256": "b8afe513ff21eca024ff625354eb20a2d5231cd1bd37fc1410553c541dfe018a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194307,
+          "basis": "unique_rodata_singleton:struct UserAndUsd"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-028-struct-bridge2-44dc450",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dc450",
+      "end_va": "0x44dc469",
+      "start": 72205392,
+      "end": 72205417,
+      "size": 25,
+      "placed_offset": 9023,
+      "target_body_sha256": "217ac352636b4e8c10a61033a41fad30b34579c394ed9e338e6e8f9f21e41099",
+      "unlinked_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "placed_body_sha256": "217ac352636b4e8c10a61033a41fad30b34579c394ed9e338e6e8f9f21e41099",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194096,
+          "basis": "unique_rodata_singleton:struct Bridge2"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-041-struct-etheventid-44dc890",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dc890",
+      "end_va": "0x44dc8a9",
+      "start": 72206480,
+      "end": 72206505,
+      "size": 25,
+      "placed_offset": 9048,
+      "target_body_sha256": "e23a01fd156b5834e017d733a614392ea1da59441865277a6a5dcbdc9e557175",
+      "unlinked_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "placed_body_sha256": "e23a01fd156b5834e017d733a614392ea1da59441865277a6a5dcbdc9e557175",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194290,
+          "basis": "unique_rodata_singleton:struct EthEventId"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-229-tuple-struct-bridgevalidator-44dc930",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dc930",
+      "end_va": "0x44dc949",
+      "start": 72206640,
+      "end": 72206665,
+      "size": 25,
+      "placed_offset": 9073,
+      "target_body_sha256": "263ca6805a7c1b220036927b42c189a120c8bb8d1b9d68f62bd87c31ca3aeea2",
+      "unlinked_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "placed_body_sha256": "263ca6805a7c1b220036927b42c189a120c8bb8d1b9d68f62bd87c31ca3aeea2",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195716,
+          "basis": "unique_rodata_singleton:tuple struct BridgeValidator"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-228-tuple-struct-bridgeepoch-44dca10",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dca10",
+      "end_va": "0x44dca29",
+      "start": 72206864,
+      "end": 72206889,
+      "size": 25,
+      "placed_offset": 9098,
+      "target_body_sha256": "b6f52b1c348a23ff28e6836f4641103c6c54234143a3aeeee659cc2e7683906f",
+      "unlinked_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "placed_body_sha256": "b6f52b1c348a23ff28e6836f4641103c6c54234143a3aeeee659cc2e7683906f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195555,
+          "basis": "unique_rodata_singleton:tuple struct BridgeEpoch"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-44dca70",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dca70",
+      "end_va": "0x44dca89",
+      "start": 72206960,
+      "end": 72206985,
+      "size": 25,
+      "placed_offset": 9123,
+      "target_body_sha256": "465afef91893346d8bb12a15f23b6513c7127b9dee297740a9cca899ca2bb4df",
+      "unlinked_body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+      "placed_body_sha256": "465afef91893346d8bb12a15f23b6513c7127b9dee297740a9cca899ca2bb4df",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195190,
+          "basis": "unique_rodata_singleton:struct DepositVoteStats"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-44dcad0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x44dcad0",
+      "end_va": "0x44dcae9",
+      "start": 72207056,
+      "end": 72207081,
+      "size": 25,
+      "placed_offset": 9148,
+      "target_body_sha256": "fc9557426392b60944851efa00ce205d36dcfbe5f3e81c2e56a17124892aa68c",
+      "unlinked_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "fc9557426392b60944851efa00ce205d36dcfbe5f3e81c2e56a17124892aa68c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195035,
+          "basis": "unique_rodata_singleton:struct FinishedDeposit"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w9-bridge-44e5f40",
+      "category": "display_fmt",
+      "component": "bridge",
+      "start_va": "0x44e5f40",
+      "end_va": "0x44e5fd4",
+      "start": 72245056,
+      "end": 72245204,
+      "size": 148,
+      "placed_offset": 9173,
+      "target_body_sha256": "75b0faa98ef828dbcb82c89707455dd8cacf2a9fcca8e5ec9787c8d1a9e30cb3",
+      "unlinked_body_sha256": "7fa4ab523fbf3f307c828d41359d8d4401dc04a8889cc933452cc56785a9b355",
+      "placed_body_sha256": "75b0faa98ef828dbcb82c89707455dd8cacf2a9fcca8e5ec9787c8d1a9e30cb3",
+      "raw_equal_before": 97,
+      "raw_equal_after": 148,
+      "fields": [
+        {
+          "offset": 9,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8192352,
+          "basis": "blind_rodata_jt:6_cells"
+        },
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194864,
+          "basis": "cgu_rodata_block5:Deposit"
+        },
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "basis": "witness_got:Formatter::write_str"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194930,
+          "basis": "cgu_rodata_block5:FinalizedValidatorSetUpdate"
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "basis": "witness_got:Formatter::write_str"
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194892,
+          "basis": "cgu_rodata_block5:RequestedWithdrawal"
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "basis": "witness_got:Formatter::write_str"
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194911,
+          "basis": "cgu_rodata_block5:FinalizedWithdrawal"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "basis": "witness_got:Formatter::write_str"
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194871,
+          "basis": "cgu_rodata_block5:InvalidatedWithdrawal"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "basis": "witness_got:Formatter::write_str"
+        },
+        {
+          "offset": 130,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4555968,
+          "basis": "unique_rodata_singleton:RequestedValidatorSetUpdate"
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "basis": "witness_got:Formatter::write_str"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w8-bridge-457cf20",
+      "category": "display_fmt",
+      "component": "bridge",
+      "start_va": "0x457cf20",
+      "end_va": "0x457cf52",
+      "start": 72863520,
+      "end": 72863570,
+      "size": 50,
+      "placed_offset": 9321,
+      "target_body_sha256": "c58f8cc33d5e9435c1673125066c53c97f4021401ef2281d7623840cb7a1d51e",
+      "unlinked_body_sha256": "0e2e71fb89f08022ac5edd81a73b5922750671c35fc7785f394372aa762a88e6",
+      "placed_body_sha256": "c58f8cc33d5e9435c1673125066c53c97f4021401ef2281d7623840cb7a1d51e",
+      "raw_equal_before": 34,
+      "raw_equal_after": 50,
+      "fields": [
+        {
+          "offset": 11,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8207963,
+          "basis": "unique_rodata_singleton:Finalizer"
+        },
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "basis": "witness_got:Formatter::write_str"
+        },
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8207957,
+          "basis": "unique_rodata_singleton:LockerFinalizer"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772832,
+          "basis": "witness_got:Formatter::write_str"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-166-struct-voteethdepositaction-4692c80",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x4692c80",
+      "end_va": "0x4692c99",
+      "start": 74001536,
+      "end": 74001561,
+      "size": 25,
+      "placed_offset": 9371,
+      "target_body_sha256": "df0c71d3ff2744c206d617346725fd7861cb04765f7157a0c65946264e9319c0",
+      "unlinked_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "placed_body_sha256": "df0c71d3ff2744c206d617346725fd7861cb04765f7157a0c65946264e9319c0",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8234253,
+          "basis": "unique_rodata_singleton:struct VoteEthDepositAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-029-struct-bridgevalidatorset-51adc90",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x51adc90",
+      "end_va": "0x51adca9",
+      "start": 85646480,
+      "end": 85646505,
+      "size": 25,
+      "placed_offset": 9396,
+      "target_body_sha256": "ff2ae3ce476fcbf02e606d8c70bf78219fa3ac9c133e6a81f18b14450e3d5d01",
+      "unlinked_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "placed_body_sha256": "ff2ae3ce476fcbf02e606d8c70bf78219fa3ac9c133e6a81f18b14450e3d5d01",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7982559,
+          "basis": "unique_rodata_singleton:struct BridgeValidatorSet"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-229-tuple-struct-bridgevalidator-53d5890",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x53d5890",
+      "end_va": "0x53d58a9",
+      "start": 87906448,
+      "end": 87906473,
+      "size": 25,
+      "placed_offset": 9421,
+      "target_body_sha256": "d28369af03bfa196c7d1922e3f6238900c66509d2c913bf5e767cf0457b64a51",
+      "unlinked_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "placed_body_sha256": "d28369af03bfa196c7d1922e3f6238900c66509d2c913bf5e767cf0457b64a51",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195716,
+          "basis": "unique_rodata_singleton:tuple struct BridgeValidator"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-228-tuple-struct-bridgeepoch-53d6350",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x53d6350",
+      "end_va": "0x53d6369",
+      "start": 87909200,
+      "end": 87909225,
+      "size": 25,
+      "placed_offset": 9446,
+      "target_body_sha256": "2de9aded46eb6e73678e63137eccef480c02c708cdfd217d00a99df9423ab4d1",
+      "unlinked_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "placed_body_sha256": "2de9aded46eb6e73678e63137eccef480c02c708cdfd217d00a99df9423ab4d1",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195555,
+          "basis": "unique_rodata_singleton:tuple struct BridgeEpoch"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-168-struct-voteethfinalizedwithdrawalaction-53d6530",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x53d6530",
+      "end_va": "0x53d6549",
+      "start": 87909680,
+      "end": 87909705,
+      "size": 25,
+      "placed_offset": 9471,
+      "target_body_sha256": "f8d6237f0e297ec7547761660dca8c71b8ce8abfde7635b889ef6cf9cbca353f",
+      "unlinked_body_sha256": "7b1bda33b30977739bc0c558ee5213b90e0eb5559f26f678e24805110e6d8ec9",
+      "placed_body_sha256": "f8d6237f0e297ec7547761660dca8c71b8ce8abfde7635b889ef6cf9cbca353f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8199947,
+          "basis": "unique_rodata_singleton:struct VoteEthFinalizedWithdrawalAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-128-struct-totalwithdrawal-5941db0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5941db0",
+      "end_va": "0x5941dc9",
+      "start": 93593008,
+      "end": 93593033,
+      "size": 25,
+      "placed_offset": 9496,
+      "target_body_sha256": "82b0bf5b625cad08df4b82618b73d498174a008422ca93fb557a795058ca7a94",
+      "unlinked_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "82b0bf5b625cad08df4b82618b73d498174a008422ca93fb557a795058ca7a94",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7983250,
+          "basis": "unique_rodata_singleton:struct TotalWithdrawal"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-5942030",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5942030",
+      "end_va": "0x5942049",
+      "start": 93593648,
+      "end": 93593673,
+      "size": 25,
+      "placed_offset": 9521,
+      "target_body_sha256": "f9ae94bec473246b574ab96c6558bdad8a6c545b2beb6605618298302e3f94bb",
+      "unlinked_body_sha256": "25277ff16d187ae4342bb8c410790346daf45a7df6d826e8e6b689bda84024ca",
+      "placed_body_sha256": "f9ae94bec473246b574ab96c6558bdad8a6c545b2beb6605618298302e3f94bb",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8199810,
+          "basis": "unique_rodata_singleton:struct ValidatorSignWithdrawalAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-59420d0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x59420d0",
+      "end_va": "0x59420e9",
+      "start": 93593808,
+      "end": 93593833,
+      "size": 25,
+      "placed_offset": 9546,
+      "target_body_sha256": "a34bd95a219b59edc7262033d21c4758cc8110734175e5cfb31847a31275904a",
+      "unlinked_body_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+      "placed_body_sha256": "a34bd95a219b59edc7262033d21c4758cc8110734175e5cfb31847a31275904a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8198989,
+          "basis": "unique_rodata_singleton:tuple struct DestinationChainId"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-5942250",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5942250",
+      "end_va": "0x5942269",
+      "start": 93594192,
+      "end": 93594217,
+      "size": 25,
+      "placed_offset": 9571,
+      "target_body_sha256": "37dbbed3e9b4a306785a8dfb69c0a80a8b81dcf2af3166ca18c97c0fbf1a011c",
+      "unlinked_body_sha256": "5c4a94b8ed4a4fb26115efb981c06142eed9f515c58ea1d22fa1979529cdf654",
+      "placed_body_sha256": "37dbbed3e9b4a306785a8dfb69c0a80a8b81dcf2af3166ca18c97c0fbf1a011c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8161066,
+          "basis": "unique_rodata_singleton:struct L1ValidatorVoteBridgeDepositAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-094-struct-pendingwithdrawals-59425b0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x59425b0",
+      "end_va": "0x59425c9",
+      "start": 93595056,
+      "end": 93595081,
+      "size": 25,
+      "placed_offset": 9596,
+      "target_body_sha256": "39deb3af1c2280ee208381074bd09b4f5a20cbd501f36247a790fc953a394e2a",
+      "unlinked_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "placed_body_sha256": "39deb3af1c2280ee208381074bd09b4f5a20cbd501f36247a790fc953a394e2a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 7983302,
+          "basis": "unique_rodata_singleton:struct PendingWithdrawals"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-166-struct-voteethdepositaction-5942670",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5942670",
+      "end_va": "0x5942689",
+      "start": 93595248,
+      "end": 93595273,
+      "size": 25,
+      "placed_offset": 9621,
+      "target_body_sha256": "db91e255552b330c2a2adc967ed0fc68caf1122bf4f8b6adee8f5c312eec2d79",
+      "unlinked_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "placed_body_sha256": "db91e255552b330c2a2adc967ed0fc68caf1122bf4f8b6adee8f5c312eec2d79",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8234253,
+          "basis": "unique_rodata_singleton:struct VoteEthDepositAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-167-struct-voteethfinalizedvalidatorsetupdateaction-5942750",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5942750",
+      "end_va": "0x5942769",
+      "start": 93595472,
+      "end": 93595497,
+      "size": 25,
+      "placed_offset": 9646,
+      "target_body_sha256": "3b94d552f130828e2a2ffd68a88ae3b6b4565ff24385c34a8a13dd72972e3a38",
+      "unlinked_body_sha256": "36f47a95461967b04a42741c350a8b98e520a9e9a60e40c7e54aaf005b327937",
+      "placed_body_sha256": "3b94d552f130828e2a2ffd68a88ae3b6b4565ff24385c34a8a13dd72972e3a38",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8200670,
+          "basis": "unique_rodata_singleton:struct VoteEthFinalizedValidatorSetUpdateAction"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-5ae3260",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x5ae3260",
+      "end_va": "0x5ae3b63",
+      "start": 95302240,
+      "end": 95304547,
+      "size": 2307,
+      "placed_offset": 9671,
+      "target_body_sha256": "5594e2bcb761b4ba12223f35e982364ea2ca5bc3f5feb5f5c3965520c89cac99",
+      "unlinked_body_sha256": "d19f9c8c312633ef286bd83228ab2eed9b4df90f9c32e52f9e95e8ba5b52989e",
+      "placed_body_sha256": "5594e2bcb761b4ba12223f35e982364ea2ca5bc3f5feb5f5c3965520c89cac99",
+      "raw_equal_before": 2299,
+      "raw_equal_after": 2307,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9685428,
+          "basis": "blind_rodata_jt:32_cells"
+        },
+        {
+          "offset": 1120,
+          "width": 4,
+          "kind": 2,
+          "addend": 124,
+          "destination": 9685428,
+          "basis": "blind_rodata_jt:32_cells"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-5ae3b70",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x5ae3b70",
+      "end_va": "0x5ae3e0e",
+      "start": 95304560,
+      "end": 95305230,
+      "size": 670,
+      "placed_offset": 11978,
+      "target_body_sha256": "5ec3a21df36d8db41f92b1e2e62a33fbf7ae5ae5527c91bca5f7317f0de25396",
+      "unlinked_body_sha256": "79e1b11e9228560640fe82dfaacc737eacf56746c109861ec8dc1535be9c64a8",
+      "placed_body_sha256": "5ec3a21df36d8db41f92b1e2e62a33fbf7ae5ae5527c91bca5f7317f0de25396",
+      "raw_equal_before": 602,
+      "raw_equal_after": 670,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9685612,
+          "basis": "blind_rodata_jt:32_cells"
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4548464,
+          "basis": "unique_cst16:sit_block_number"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4529184,
+          "basis": "unique_cst16:last_pruned_depo"
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540032,
+          "basis": "unique_cst16:ed_deposits_data"
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525920,
+          "basis": "unique_cst16:finished_deposit"
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543552,
+          "basis": "unique_cst16:to_deposit_votes"
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549456,
+          "basis": "unique_cst16:eth_id_to_deposi"
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524304,
+          "basis": "unique_cst16:rawal_signatures"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549440,
+          "basis": "unique_cst16:withdrawal_signa"
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543536,
+          "basis": "unique_cst16:gnatures\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4523248,
+          "basis": "unique_cst16:validator_set_si"
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524288,
+          "basis": "unique_cst16:withdrawal_final"
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524272,
+          "basis": "unique_cst16:_finalized_votes"
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4534464,
+          "basis": "unique_cst16:validator_set_fi"
+        },
+        {
+          "offset": 588,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540976,
+          "basis": "unique_cst16:thdrawal_to_time"
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525904,
+          "basis": "unique_cst16:finished_withdra"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-5ae4780",
+      "category": "wave4_field_visitor",
+      "component": "bridge",
+      "start_va": "0x5ae4780",
+      "end_va": "0x5ae487b",
+      "start": 95307648,
+      "end": 95307899,
+      "size": 251,
+      "placed_offset": 12648,
+      "target_body_sha256": "2ea1c2b90bc8fbe7cafe4998bce34611ac1d3624fe43bfeabccd4c4cd8545940",
+      "unlinked_body_sha256": "5e1a44574dad88ab84796a580221d0f22ea4915f9d9ede52d3756da3ae2f3b38",
+      "placed_body_sha256": "2ea1c2b90bc8fbe7cafe4998bce34611ac1d3624fe43bfeabccd4c4cd8545940",
+      "raw_equal_before": 243,
+      "raw_equal_after": 251,
+      "fields": [
+        {
+          "offset": 19,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9685976,
+          "basis": "blind_rodata_jt:12+19_cells"
+        },
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "destination": 9685976,
+          "basis": "blind_rodata_jt:12+19_cells"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-5b09230",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5b09230",
+      "end_va": "0x5b09249",
+      "start": 95457840,
+      "end": 95457865,
+      "size": 25,
+      "placed_offset": 12899,
+      "target_body_sha256": "0fdf799b7f2f4782e5eec541aae68c8cdd394230d746ca0369403edaf6152682",
+      "unlinked_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "placed_body_sha256": "0fdf799b7f2f4782e5eec541aae68c8cdd394230d746ca0369403edaf6152682",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194130,
+          "basis": "unique_rodata_singleton:enum EventType"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-5b09250",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5b09250",
+      "end_va": "0x5b09269",
+      "start": 95457872,
+      "end": 95457897,
+      "size": 25,
+      "placed_offset": 12924,
+      "target_body_sha256": "c4dc5747382f7129a72a2d03e74ba725a5046556e1b124100a7fbf0c04fd5ebc",
+      "unlinked_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "placed_body_sha256": "c4dc5747382f7129a72a2d03e74ba725a5046556e1b124100a7fbf0c04fd5ebc",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194307,
+          "basis": "unique_rodata_singleton:struct UserAndUsd"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-5b092d0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5b092d0",
+      "end_va": "0x5b092e9",
+      "start": 95458000,
+      "end": 95458025,
+      "size": 25,
+      "placed_offset": 12949,
+      "target_body_sha256": "214bc4d04e85ee31a77625edfc54d34ed7d7206385df69ff31636abf49d60f3a",
+      "unlinked_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "placed_body_sha256": "214bc4d04e85ee31a77625edfc54d34ed7d7206385df69ff31636abf49d60f3a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195214,
+          "basis": "unique_rodata_singleton:struct DestinationAndUsd"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-5b09450",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5b09450",
+      "end_va": "0x5b09469",
+      "start": 95458384,
+      "end": 95458409,
+      "size": 25,
+      "placed_offset": 12974,
+      "target_body_sha256": "e0afa67f0943980557dd835b4b0481905a0f2714c6737748deee29d511bd1b45",
+      "unlinked_body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+      "placed_body_sha256": "e0afa67f0943980557dd835b4b0481905a0f2714c6737748deee29d511bd1b45",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195190,
+          "basis": "unique_rodata_singleton:struct DepositVoteStats"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-028-struct-bridge2-5b094b0",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5b094b0",
+      "end_va": "0x5b094c9",
+      "start": 95458480,
+      "end": 95458505,
+      "size": 25,
+      "placed_offset": 12999,
+      "target_body_sha256": "cedfb5273963500340ee305548240a33e966ee76d7f8f507bd091ea615523d54",
+      "unlinked_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "placed_body_sha256": "cedfb5273963500340ee305548240a33e966ee76d7f8f507bd091ea615523d54",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194096,
+          "basis": "unique_rodata_singleton:struct Bridge2"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-bridge-5b09590",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5b09590",
+      "end_va": "0x5b095a9",
+      "start": 95458704,
+      "end": 95458729,
+      "size": 25,
+      "placed_offset": 13024,
+      "target_body_sha256": "9ca4a603607bbf763f79559b11f39b7196b97a4aff3ec99b8cc66c5edfdbf23d",
+      "unlinked_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "9ca4a603607bbf763f79559b11f39b7196b97a4aff3ec99b8cc66c5edfdbf23d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8195035,
+          "basis": "unique_rodata_singleton:struct FinishedDeposit"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-041-struct-etheventid-5b09750",
+      "category": "visitor_expecting",
+      "component": "bridge",
+      "start_va": "0x5b09750",
+      "end_va": "0x5b09769",
+      "start": 95459152,
+      "end": 95459177,
+      "size": 25,
+      "placed_offset": 13049,
+      "target_body_sha256": "7fe8a8d0ff1f27ff2536151bbee653a7f4f2c1b693f2309eb27025937b07a247",
+      "unlinked_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "placed_body_sha256": "7fe8a8d0ff1f27ff2536151bbee653a7f4f2c1b693f2309eb27025937b07a247",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 8194290,
+          "basis": "unique_rodata_singleton:struct EthEventId"
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}

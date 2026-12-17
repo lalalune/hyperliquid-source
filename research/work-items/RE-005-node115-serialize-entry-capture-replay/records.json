@@ -1,0 +1,953 @@
+{
+ "work_item": "RE-005-node115-serialize-entry-capture-replay",
+ "task": "RE-005",
+ "issue": 3912,
+ "target_binary": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14); LLVM 22.1.2 (its lib/libLLVM.so.22.1-rust-1.95.0-stable)",
+ "builds": {
+  "1": "dispatch build.sh: action_serialize.rs, 16 codegen units",
+  "ctx-1": "dispatch build.sh: action_serialize.rs + entry_context.rs, 5 codegen units"
+ },
+ "pipeline": {
+  "llvm_args": [
+   "-mergefunc-use-aliases",
+   "-preserve-alignment-assumptions-during-inlining=false",
+   "-import-cold-multiplier=0.1",
+   "-generate-arange-section",
+   "-trap-unreachable",
+   "-no-trap-after-noreturn"
+  ],
+  "passes": "thinlto<O3>",
+  "cpu": "x86-64",
+  "triple": "x86_64-unknown-linux-gnu"
+ },
+ "after_import_sha256": {
+  "1/cgu.00": "71d59a7ccf70934b88d0b452e65910a89a88b273f2c00a8d0339768a0f34536c",
+  "1/cgu.01": "48356a50db9cad193a5d5dc234cdb3aab3fd9f2e567239c4a1cb80536cb03935",
+  "1/cgu.02": "615b5681f8ba0180b9ad891df7a7b97f5e52da54c2f8e51807fb297126a6fd94",
+  "1/cgu.03": "3629f8d694e510e489f4d45127a0d30bf51c34f9aa6401d9a9fdff5b15a36533",
+  "1/cgu.04": "d6835c9249d7e665eb6abcdf65005311b15ef85b2b1cb7dfa3f33075eaacd4d8",
+  "1/cgu.05": "fcc1ee20631d3bd0102fafa7dce1cf883b02a47605cf0617465b3689b081403c",
+  "1/cgu.06": "b707d681390aebd9d63df63bb3ef4dd9a4acb2de0bddcd87ba71fcf14dab2eac",
+  "1/cgu.07": "0ad40ff50659112d91af13a7c65d34fa731529cd1b3947c5549e12a8a83ad3dc",
+  "1/cgu.08": "228b7f75882cd5f34baffbbd2f2033df9de7dad09483f7930920de3cdc251d2c",
+  "1/cgu.09": "fba4b08a8ed1f1d9c9bc41a550ac618733c94664fdafe419e9bd90561e24d7cf",
+  "1/cgu.10": "4f7ab7f5f9445856ef8235cf3a92342acc34866006f4aa9c6a7bbf3fb8c5a64a",
+  "1/cgu.11": "81899a0401398b97e7366707f8acd671074bbfca91cb5d0b6592b504b2435b01",
+  "1/cgu.12": "35a1374a7c204558b3c8b16936c916e601a26e9b06c6464986a59345fa296939",
+  "1/cgu.13": "db801c2f44fa04d9585f05b77d2233c3af4314c2eee39effebc2343c2c9ea09a",
+  "1/cgu.14": "435c8eee726427a5d8eb32cad22c5f21ac08126899c4271e4b46226fa655fa75",
+  "1/cgu.15": "c0602fc8c50546e60b25a8164fbb48cbc3bbd08fdb3782dd25f0cdd000f5b6cc",
+  "ctx-1/cgu.0": "8fa330d67511700dc149c2d1250845a57723e91cc3d9fee34d7e22ae66e3e02e",
+  "ctx-1/cgu.1": "3525900b135899e6cc2a68cc8419d5d01fc3febd5a6e5746bc3b53a2184847b0",
+  "ctx-1/cgu.2": "b08c5972b1451c971a7569ff257171e65b1a92a3f09170b19b4f012c5e69beaa",
+  "ctx-1/cgu.3": "6a8757983eb1e001b9979ac47c812fa4ce267681ccf69f95610c3f1876ba8e59",
+  "ctx-1/cgu.4": "1e418d3e2b967a2c0b40c5afb74d46ca3e858da3b645b1d8374ccb934e0565ac"
+ },
+ "ir": {
+  "1": [
+   [
+    "placement",
+    "serialize_entry::<str, str>",
+    "cgu.07:external"
+   ],
+   [
+    "placement",
+    "write_str::<Vec<u8>>",
+    "cgu.03:external"
+   ],
+   [
+    "placement",
+    "write_str::<&mut FallibleWriter>",
+    "cgu.03:external"
+   ],
+   [
+    "placement",
+    "write_marker::<Vec<u8>>",
+    "cgu.05:external"
+   ],
+   [
+    "placement",
+    "Vec::<u8>::extend_from_slice",
+    "cgu.11:external"
+   ],
+   [
+    "placement",
+    "do_reserve_and_handle",
+    "cgu.04:external"
+   ],
+   [
+    "placement",
+    "TaggedSerializer::serialize_unit_struct",
+    "cgu.10:external"
+   ],
+   [
+    "placement",
+    "Marker::to_u8",
+    "cgu.05:internal"
+   ],
+   [
+    "write_str",
+    "own cgu.03 input",
+    "no-captures-attribute"
+   ],
+   [
+    "write_str",
+    "own cgu.03 after-import",
+    "no-captures-attribute"
+   ],
+   [
+    "write_str",
+    "own cgu.03 after-pm",
+    "captures(none)"
+   ],
+   [
+    "write_str",
+    "entry cgu.07 input",
+    "declare,no-captures-attribute"
+   ],
+   [
+    "write_str",
+    "entry cgu.07 after-import",
+    "available_externally,no-captures-attribute"
+   ],
+   [
+    "write_str",
+    "entry cgu.07 after-pm",
+    "declare,no-captures-attribute"
+   ],
+   [
+    "compound",
+    "entry cgu.07 after-pm",
+    "no-captures-attribute"
+   ]
+  ],
+  "ctx-1": [
+   [
+    "placement",
+    "serialize_entry::<str, str>",
+    "cgu.2:external"
+   ],
+   [
+    "placement",
+    "write_str::<Vec<u8>>",
+    "cgu.2:external"
+   ],
+   [
+    "placement",
+    "write_str::<&mut FallibleWriter>",
+    "cgu.2:external"
+   ],
+   [
+    "placement",
+    "write_marker::<Vec<u8>>",
+    "cgu.1:external"
+   ],
+   [
+    "placement",
+    "Vec::<u8>::extend_from_slice",
+    "cgu.2:external"
+   ],
+   [
+    "placement",
+    "do_reserve_and_handle",
+    "cgu.1:external"
+   ],
+   [
+    "placement",
+    "TaggedSerializer::serialize_unit_struct",
+    "cgu.2:external"
+   ],
+   [
+    "placement",
+    "Marker::to_u8",
+    "cgu.1:internal"
+   ],
+   [
+    "write_str",
+    "own cgu.2 input",
+    "no-captures-attribute"
+   ],
+   [
+    "write_str",
+    "own cgu.2 after-import",
+    "no-captures-attribute"
+   ],
+   [
+    "write_str",
+    "own cgu.2 after-pm",
+    "captures(none)"
+   ],
+   [
+    "write_str",
+    "entry cgu.2 input",
+    "define,no-captures-attribute"
+   ],
+   [
+    "write_str",
+    "entry cgu.2 after-import",
+    "define,no-captures-attribute"
+   ],
+   [
+    "write_str",
+    "entry cgu.2 after-pm",
+    "define,captures(none)"
+   ],
+   [
+    "compound",
+    "entry cgu.2 after-pm",
+    "captures(none)"
+   ]
+  ]
+ },
+ "fidelity": {
+  "1": {
+   "modules": 16,
+   "functions": 148,
+   "equal": 148,
+   "controls": {
+    "function": "_ZN100_$LT$re005_action_serialize..payloads..ApproveAgent3Action$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h4ccaabfe299b8bf0E",
+    "object_cgu": "cgu.00",
+    "rejected": [
+     "body byte",
+     "addend",
+     "constant"
+    ]
+   }
+  },
+  "ctx-1": {
+   "modules": 5,
+   "functions": 148,
+   "equal": 148
+  }
+ },
+ "experiments": {
+  "R0": {
+   "module": "cgu.07",
+   "edits": [],
+   "serialize_entry": {
+    "object_cgu": "cgu.07",
+    "bytes": 222,
+    "sha256": "474ed5c4e1577c161d00f8c17a4a8e19de0c2d04f896015101e5abeea656ab2e",
+    "hex": "4157415641554154534d89cf4d89c44989f64889fb49bd000000000000008031c0483b067135498b7e284889d64889cae8000000004883f80275714d392e7543498b7e284c89e64c89fae8000000004883f80275574983c504eb594c89f74889d64889cae8000000004883f802754a418b462083f8ff7459ffc0418946204d392e74bd4c89f74c89e64c89fae8000000004883f8027522418b462083f8ff7431ffc0418946204983c504eb0848894308488953104c892beb0b4c892b48894308488953104889d85b415c415d415e415fc3488d3d00000000ff1500000000",
+    "relocations": [
+     {
+      "offset": 49,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN3rmp6encode3str9write_str17hfca0b9f5788f159aE"
+     },
+     {
+      "offset": 75,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN3rmp6encode3str9write_str17hfca0b9f5788f159aE"
+     },
+     {
+      "offset": 101,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E"
+     },
+     {
+      "offset": 141,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E"
+     },
+     {
+      "offset": 212,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "anon.a992e40fb94821eb1fc27b249eaaf1d6.1.llvm.7210682657191462479"
+     },
+     {
+      "offset": 218,
+      "kind": 41,
+      "addend": -4,
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+     }
+    ]
+   },
+   "profile": [
+    {
+     "codegen_units": "16",
+     "start_va": "0x36b1600",
+     "function": "Action::serialize",
+     "target_bytes": "10621",
+     "compiled": "10621@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x36ab7f0",
+     "function": "ValidatorL1StreamAction::serialize",
+     "target_bytes": "284",
+     "compiled": "284@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x471c040",
+     "function": "TaggedSerializer::serialize_unit_struct",
+     "target_bytes": "283",
+     "compiled": "283@cgu.10",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41b1ac0",
+     "function": "SerializeMap::serialize_entry::<str, str>",
+     "target_bytes": "219",
+     "compiled": "222@cgu.07",
+     "matched": "no"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6110",
+     "function": "rmp::encode::write_str (serializer)",
+     "target_bytes": "1270",
+     "compiled": "532@cgu.03,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6610",
+     "function": "rmp::encode::write_str (Vec<u8> buffer)",
+     "target_bytes": "532",
+     "compiled": "532@cgu.03,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x3d4f6d0",
+     "function": "rmp::encode::write_map_len",
+     "target_bytes": "713",
+     "compiled": "713@cgu.05",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41aba50",
+     "function": "MaybeUnknownLengthCompound::end",
+     "target_bytes": "438",
+     "compiled": "438@cgu.07",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x43bd910",
+     "function": "RawVec::do_reserve_and_handle",
+     "target_bytes": "142",
+     "compiled": "142@cgu.04",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x46d72c0",
+     "function": "ReassessFeesAction::serialize",
+     "target_bytes": "201",
+     "compiled": "198@cgu.00",
+     "matched": "no"
+    }
+   ]
+  },
+  "R1": {
+   "module": "cgu.07",
+   "edits": [
+    [
+     "captures-none",
+     "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E",
+     0
+    ]
+   ],
+   "serialize_entry": {
+    "object_cgu": "cgu.07",
+    "bytes": 219,
+    "sha256": "ff6816182332640827050d705fd83c06baceefdea75b4a46365bbd2652f5da9b",
+    "hex": "4157415641554154534d89cf4d89c44989f64889fb49bd000000000000008031c0483b067117498b7e284889d64889cae8000000004883f802742aeb434c89f74889d64889cae8000000004883f8027565418b462083f8ff7474ffc0418946204d392e7528498b7e284c89e64c89fae8000000004883f80275064983c504eb0848894308488953104c892beb344c89f74c89e64c89fae8000000004883f8027515418b462083f8ff7424ffc0418946204983c504ebd24c892b48894308488953104889d85b415c415d415e415fc3488d3d00000000ff1500000000",
+    "relocations": [
+     {
+      "offset": 49,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN3rmp6encode3str9write_str17hfca0b9f5788f159aE"
+     },
+     {
+      "offset": 71,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E"
+     },
+     {
+      "offset": 112,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN3rmp6encode3str9write_str17hfca0b9f5788f159aE"
+     },
+     {
+      "offset": 151,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E"
+     },
+     {
+      "offset": 209,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "anon.a992e40fb94821eb1fc27b249eaaf1d6.1.llvm.7210682657191462479"
+     },
+     {
+      "offset": 215,
+      "kind": 41,
+      "addend": -4,
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+     }
+    ]
+   },
+   "profile": [
+    {
+     "codegen_units": "16",
+     "start_va": "0x36b1600",
+     "function": "Action::serialize",
+     "target_bytes": "10621",
+     "compiled": "10621@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x36ab7f0",
+     "function": "ValidatorL1StreamAction::serialize",
+     "target_bytes": "284",
+     "compiled": "284@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x471c040",
+     "function": "TaggedSerializer::serialize_unit_struct",
+     "target_bytes": "283",
+     "compiled": "283@cgu.10",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41b1ac0",
+     "function": "SerializeMap::serialize_entry::<str, str>",
+     "target_bytes": "219",
+     "compiled": "219@cgu.07",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6110",
+     "function": "rmp::encode::write_str (serializer)",
+     "target_bytes": "1270",
+     "compiled": "532@cgu.03,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6610",
+     "function": "rmp::encode::write_str (Vec<u8> buffer)",
+     "target_bytes": "532",
+     "compiled": "532@cgu.03,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x3d4f6d0",
+     "function": "rmp::encode::write_map_len",
+     "target_bytes": "713",
+     "compiled": "713@cgu.05",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41aba50",
+     "function": "MaybeUnknownLengthCompound::end",
+     "target_bytes": "438",
+     "compiled": "438@cgu.07",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x43bd910",
+     "function": "RawVec::do_reserve_and_handle",
+     "target_bytes": "142",
+     "compiled": "142@cgu.04",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x46d72c0",
+     "function": "ReassessFeesAction::serialize",
+     "target_bytes": "201",
+     "compiled": "198@cgu.00",
+     "matched": "no"
+    }
+   ]
+  },
+  "R2": {
+   "module": "cgu.07",
+   "edits": [
+    [
+     "captures-none",
+     "_ZN3rmp6encode3str9write_str17hfca0b9f5788f159aE",
+     0
+    ]
+   ],
+   "serialize_entry": {
+    "object_cgu": "cgu.07",
+    "bytes": 222,
+    "sha256": "474ed5c4e1577c161d00f8c17a4a8e19de0c2d04f896015101e5abeea656ab2e"
+   },
+   "profile": [
+    {
+     "codegen_units": "16",
+     "start_va": "0x36b1600",
+     "function": "Action::serialize",
+     "target_bytes": "10621",
+     "compiled": "10621@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x36ab7f0",
+     "function": "ValidatorL1StreamAction::serialize",
+     "target_bytes": "284",
+     "compiled": "284@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x471c040",
+     "function": "TaggedSerializer::serialize_unit_struct",
+     "target_bytes": "283",
+     "compiled": "283@cgu.10",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41b1ac0",
+     "function": "SerializeMap::serialize_entry::<str, str>",
+     "target_bytes": "219",
+     "compiled": "222@cgu.07",
+     "matched": "no"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6110",
+     "function": "rmp::encode::write_str (serializer)",
+     "target_bytes": "1270",
+     "compiled": "532@cgu.03,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6610",
+     "function": "rmp::encode::write_str (Vec<u8> buffer)",
+     "target_bytes": "532",
+     "compiled": "532@cgu.03,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x3d4f6d0",
+     "function": "rmp::encode::write_map_len",
+     "target_bytes": "713",
+     "compiled": "713@cgu.05",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41aba50",
+     "function": "MaybeUnknownLengthCompound::end",
+     "target_bytes": "438",
+     "compiled": "438@cgu.07",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x43bd910",
+     "function": "RawVec::do_reserve_and_handle",
+     "target_bytes": "142",
+     "compiled": "142@cgu.04",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x46d72c0",
+     "function": "ReassessFeesAction::serialize",
+     "target_bytes": "201",
+     "compiled": "198@cgu.00",
+     "matched": "no"
+    }
+   ]
+  },
+  "R3": {
+   "module": "all",
+   "edits": [
+    [
+     "captures-none",
+     "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E",
+     0
+    ]
+   ],
+   "serialize_entry": {
+    "object_cgu": "cgu.07",
+    "bytes": 219,
+    "sha256": "ff6816182332640827050d705fd83c06baceefdea75b4a46365bbd2652f5da9b"
+   },
+   "profile": [
+    {
+     "codegen_units": "16",
+     "start_va": "0x36b1600",
+     "function": "Action::serialize",
+     "target_bytes": "10621",
+     "compiled": "10621@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x36ab7f0",
+     "function": "ValidatorL1StreamAction::serialize",
+     "target_bytes": "284",
+     "compiled": "284@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x471c040",
+     "function": "TaggedSerializer::serialize_unit_struct",
+     "target_bytes": "283",
+     "compiled": "283@cgu.10",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41b1ac0",
+     "function": "SerializeMap::serialize_entry::<str, str>",
+     "target_bytes": "219",
+     "compiled": "219@cgu.07",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6110",
+     "function": "rmp::encode::write_str (serializer)",
+     "target_bytes": "1270",
+     "compiled": "532@cgu.03,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6610",
+     "function": "rmp::encode::write_str (Vec<u8> buffer)",
+     "target_bytes": "532",
+     "compiled": "532@cgu.03,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x3d4f6d0",
+     "function": "rmp::encode::write_map_len",
+     "target_bytes": "713",
+     "compiled": "713@cgu.05",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41aba50",
+     "function": "MaybeUnknownLengthCompound::end",
+     "target_bytes": "438",
+     "compiled": "438@cgu.07",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x43bd910",
+     "function": "RawVec::do_reserve_and_handle",
+     "target_bytes": "142",
+     "compiled": "142@cgu.04",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x46d72c0",
+     "function": "ReassessFeesAction::serialize",
+     "target_bytes": "201",
+     "compiled": "198@cgu.00",
+     "matched": "no"
+    }
+   ]
+  },
+  "R4": {
+   "module": "cgu.07",
+   "edits": [
+    [
+     "define",
+     "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E"
+    ]
+   ],
+   "serialize_entry": {
+    "object_cgu": "cgu.07",
+    "bytes": 219,
+    "sha256": "ff6816182332640827050d705fd83c06baceefdea75b4a46365bbd2652f5da9b"
+   },
+   "profile": [
+    {
+     "codegen_units": "16",
+     "start_va": "0x36b1600",
+     "function": "Action::serialize",
+     "target_bytes": "10621",
+     "compiled": "10621@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x36ab7f0",
+     "function": "ValidatorL1StreamAction::serialize",
+     "target_bytes": "284",
+     "compiled": "284@cgu.06",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x471c040",
+     "function": "TaggedSerializer::serialize_unit_struct",
+     "target_bytes": "283",
+     "compiled": "283@cgu.10",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41b1ac0",
+     "function": "SerializeMap::serialize_entry::<str, str>",
+     "target_bytes": "219",
+     "compiled": "219@cgu.07",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6110",
+     "function": "rmp::encode::write_str (serializer)",
+     "target_bytes": "1270",
+     "compiled": "532@cgu.03,532@cgu.07,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41c6610",
+     "function": "rmp::encode::write_str (Vec<u8> buffer)",
+     "target_bytes": "532",
+     "compiled": "532@cgu.03,532@cgu.07,1270@cgu.03",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x3d4f6d0",
+     "function": "rmp::encode::write_map_len",
+     "target_bytes": "713",
+     "compiled": "713@cgu.05",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x41aba50",
+     "function": "MaybeUnknownLengthCompound::end",
+     "target_bytes": "438",
+     "compiled": "438@cgu.07",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x43bd910",
+     "function": "RawVec::do_reserve_and_handle",
+     "target_bytes": "142",
+     "compiled": "142@cgu.04",
+     "matched": "yes"
+    },
+    {
+     "codegen_units": "16",
+     "start_va": "0x46d72c0",
+     "function": "ReassessFeesAction::serialize",
+     "target_bytes": "201",
+     "compiled": "198@cgu.00",
+     "matched": "no"
+    }
+   ],
+   "write_str_vec_cgu07": {
+    "object_cgu": "cgu.07",
+    "bytes": 532,
+    "sha256": "0399da40396d4f451ad5b43af87e42c34b7c93e70c7c125069412fb165823c42",
+    "hex": "55415741564155415453504889d34989f74989fe4189dd83fb20735c40b5a04d8b66104d39260f8402010000400fb6ed0fb6f389efe800000000498b7e084288042749ffc44d8966104080fddb746881fdda000000757f89dd66c1c508498b064c29e04883f8010f860b0100006642892c274983c402eb5a4181fd000100000f838d000000498b364d8b66104c39e60f8433010000498b7e0842c60427d949ffc44d8966104c39e60f844101000042881c2749ffc4eb1b410fcd498b064c29e04883f8030f86d600000046892c274983c4044d896610498b064c29e04839c377714885db740f4c01e74c89fe4889daff15000000004901dc4d896610b80200000031d24883c4085b415c415d415e415f5dc34181fd00000100400f92c54080f5db4d8b66104d39260f85fefeffffba01000000b90100000041b8010000004c89f74c89e6e8000000004d8b6610e9dafeffffb90100000041b8010000004c89f74c89e64889dae800000000498b7e084d8b6610e96effffffba02000000b90100000041b8010000004c89f74c89e6e800000000498b7e084d8b6610e9cdfeffffba04000000b90100000041b8010000004c89f74c89e6e800000000498b7e084d8b6610e902ffffffba01000000b90100000041b8010000004c89f74c89e6e800000000498b364d8b6610e9a6feffffba01000000b90100000041b8010000004c89f7e800000000498b7e084d8b6610e99afeffff",
+    "relocations": [
+     {
+      "offset": 54,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN3rmp6marker6Marker5to_u817h36a00f0a35d986caE.llvm.9493609384994940943"
+     },
+     {
+      "offset": 241,
+      "kind": 41,
+      "addend": -4,
+      "symbol": "memcpy"
+     },
+     {
+      "offset": 325,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4f2af0f81776a0c2E"
+     },
+     {
+      "offset": 359,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4f2af0f81776a0c2E"
+     },
+     {
+      "offset": 399,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4f2af0f81776a0c2E"
+     },
+     {
+      "offset": 439,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4f2af0f81776a0c2E"
+     },
+     {
+      "offset": 479,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4f2af0f81776a0c2E"
+     },
+     {
+      "offset": 515,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4f2af0f81776a0c2E"
+     }
+    ]
+   }
+  }
+ },
+ "name_order": {
+  "1": {
+   "objects": 16,
+   "adjacent_pairs": 132,
+   "descending_pairs": 0
+  },
+  "ctx-1": {
+   "objects": 5,
+   "adjacent_pairs": 143,
+   "descending_pairs": 0
+  }
+ },
+ "callees": [
+  [
+   "cgu.03",
+   "write_marker::<Vec<u8>>",
+   "declare,no-captures-attribute"
+  ],
+  [
+   "cgu.03",
+   "Vec::<u8>::extend_from_slice",
+   "declare,no-captures-attribute"
+  ],
+  [
+   "cgu.11",
+   "do_reserve_and_handle",
+   "declare,no-captures-attribute"
+  ],
+  [
+   "cgu.04",
+   "do_reserve_and_handle",
+   "define,captures(none)"
+  ]
+ ],
+ "to_u8": {
+  "object_cgu": "cgu.05",
+  "bytes": 78,
+  "sha256": "97a69885f4ce8f473e5c0139e173b3c35bbee945b4519ffa9ad5d7e5bdbe1aaa",
+  "hex": "89f80fb6c88d9140ffffff83fa207301c381f98f0000007e1b81f990000000742281f9a000000075084080e61f4080cea089f0c385c974f94080e60f4080ce8089f0c34080e60f4080ce9089f0c3",
+  "relocations": []
+ },
+ "to_u8_calls": [
+  {
+   "function": "0x41c6610",
+   "compiled_symbol": "_ZN3rmp6encode3str9write_str17ha2ccc7cb84e2cae0E",
+   "compiled_bytes": 532,
+   "object_cgu": "cgu.03",
+   "offset": 54,
+   "kind": 4,
+   "relocation_symbol": "_ZN3rmp6marker6Marker5to_u817h36a00f0a35d986caE.llvm.9493609384994940943"
+  },
+  {
+   "function": "0x41c6110",
+   "compiled_symbol": "_ZN3rmp6encode3str9write_str17hfca0b9f5788f159aE",
+   "compiled_bytes": 1270,
+   "object_cgu": "cgu.03",
+   "offset": 289,
+   "kind": 4,
+   "relocation_symbol": "_ZN3rmp6marker6Marker5to_u817h36a00f0a35d986caE.llvm.9493609384994940943"
+  }
+ ],
+ "sweep": {
+  "configs": 29,
+  "thin_configs": 26,
+  "serialize_entry": [
+   "ctx5-import50",
+   "ctx5-import70",
+   "ctx5-import100",
+   "ctx5-import150",
+   "ctx5-import200",
+   "ctx5-import300",
+   "ctx5-import500",
+   "ctx5-import1000",
+   "ctx5-import3000"
+  ],
+  "unit_struct": [
+   "ctx5-import30",
+   "main16-import100",
+   "ctx-default-cgus"
+  ],
+  "both_write_str": [
+   "main16-import70",
+   "main16-import100",
+   "main16-import150",
+   "main16-import200",
+   "main16-import300",
+   "main16-import500",
+   "main16-import1000",
+   "main16-import3000"
+  ],
+  "all_three": [],
+  "compound_captures_none": [
+   "ctx5-import50",
+   "ctx5-import70",
+   "ctx5-import100",
+   "ctx5-import150",
+   "ctx5-import200",
+   "ctx5-import300",
+   "ctx5-import500",
+   "ctx5-import1000",
+   "ctx5-import3000"
+  ],
+  "serialize_entry_219": [
+   "ctx5-import50",
+   "ctx5-import70",
+   "ctx5-import100",
+   "ctx5-import150",
+   "ctx5-import200",
+   "ctx5-import300",
+   "ctx5-import500",
+   "ctx5-import1000",
+   "ctx5-import3000"
+  ]
+ }
+}

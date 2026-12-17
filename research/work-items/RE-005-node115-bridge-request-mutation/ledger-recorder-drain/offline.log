@@ -1,0 +1,113 @@
+# offline.log: ledger-recorder-drain (RE-005, #3917)
+date (UTC): 2026-12-17T07:56:37Z
+repository base: 2c8e3ec0a92c4551a5c5019b237f8493a497df86
+host: Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14)
+tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+harness ../ledger-recorder-emulation/verify.py sha256: eb231cc34d94dd7fc56007ee6caac596e535544e9042ad42177b2e288f5a668e
+target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static interpretation and offline tests only. The node binary was read as bytes and never executed.
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-drain/verify.py
+control block_time_test_from_0xb5c   {'0x51fd0e3': '0x58->0x5c'}: 1 rows changed
+control ours_writer_word_from_0x7a0  {'0x51fdea3': '0x98->0xa0'}: 1 rows changed
+control ours_mode_js_to_jns          {'0x51fdeb6': '0x88->0x89'}: 10 rows changed
+control ours_take_pointer_0x10       {'0x51fdeed': '0x08->0x10'}: 8 rows changed
+control ours_shift_je_to_jne         {'0x51fdf0b': '0x84->0x85'}: 8 rows changed
+control ours_receiver_0x7a0          {'0x51fe045': '0x98->0xa0'}: 8 rows changed
+control ours_block_number_over_local_time {'0x51fe08a': '0x28->0x30'}: 8 rows changed
+control ours_drop_stride_0xf0        {'0x51fe0b9': '0xf8->0xf0'}: 6 rows changed
+control ours_dealloc_size_0xf0       {'0x51fe0dc': '0xf8->0xf0'}: 6 rows changed
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+keys {'0x4e3d4a0>0x50e91b0>0x51cd590': ['local_time@+0x20', 'block_time@+0x2c', 'block_number@+0x18', 'events@+0x0']}
+inner variants 0=CDeposit, 1=Delegation, 2=CWithdrawal, 3=LedgerUpdate, 4=ValidatorRewards, 5=Funding, 6=GossipPriorityAuctionRestart, 7=CreateSubAccount
+drained                now=1 writers=0x4e3d4a0@+0x798 after=cap=0;len=0;ptr=dangling releases=dealloc:users#0:0x14:0;dealloc:users#1:0x14:0;dealloc:users#2:0x14:0;dealloc:users#3:0x14: syncs=none
+drained_shift          now=1 writers=0x4e3d4a0@+0x798 after=cap=0;len=0;ptr=dangling releases=dealloc:users#0:0x14:0;dealloc:users#1:0x14:0;dealloc:users#2:0x14:0;dealloc:users#3:0x14: syncs=none
+drained_shift_midnight now=1 writers=0x4e3d4a0@+0x798 after=cap=0;len=0;ptr=dangling releases=dealloc:users#0:0x14:0;dealloc:users#1:0x14:0;dealloc:users#2:0x14:0;dealloc:users#3:0x14: syncs=none
+drained_shift_max      now=1 writers=0x4e3d4a0@+0x798 after=cap=0;len=0;ptr=dangling releases=dealloc:users#0:0x14:0;dealloc:users#1:0x14:0;dealloc:users#2:0x14:0;dealloc:users#3:0x14: syncs=none
+drained_flag           now=1 writers=0x4e3d4a0@+0x798 after=cap=0;len=0;ptr=dangling releases=dealloc:users#0:0x14:0;dealloc:users#1:0x14:0;dealloc:users#2:0x14:0;dealloc:users#3:0x14: syncs=none
+drained_flag_sync      now=1 writers=0x4e3d4a0@+0x798 after=cap=0;len=0;ptr=dangling releases=dealloc:users#0:0x14:0;dealloc:users#1:0x14:0;dealloc:users#2:0x14:0;dealloc:users#3:0x14: syncs=sync_get:+0x7e0;sync_drop:0x77e0
+no_block_time          now=0 writers=none after=cap=8;len=7;ptr=buffer releases=none syncs=none
+recorder_none          now=0 writers=none after=cap=8;len=7;ptr=buffer releases=none syncs=none
+event_line_mode        now=0 writers=none after=mode=0x8000000000000000 releases=none syncs=none
+block_line_mode        now=0 writers=none after=mode=0x8000000000000002 releases=none syncs=none
+empty_buffer           now=1 writers=0x4e3d4a0@+0x798 after=cap=0;len=0;ptr=dangling releases=none syncs=none
+all_buffered           now=8 writers=0x4e3cf00@+0x3b0,0x4e3ad40@+0x478,0x4e3a3e0@+0x540,0x4e3d0e0@+0x608,0x4e398a0@+0x6d0,0x4e3d4a0@+0x798,0x4e3c3c0@+0x860,0x4e39c60@+0x928 after=cap=0;len=0;ptr=dangling releases=dealloc:vec+0x3b0:0xe8:0;dealloc:vec+0x478:0x140:0;dealloc:vec+0x540:0x58:0;dealloc:vec+0x syncs=none
+scenarios 12, controls detected 9/9
+oracle.tsv matches
+PASS
+exit 0 (2 s)
+
+## cargo test --offline --locked  --manifest-path src/bridge/Cargo.toml --test ledger_recorder_drain_emulated --test ledger_recorder_emulated
+running 2 tests
+test drained_records_are_the_collector_rows_in_order ... ok
+test drain_block_matches_the_interpreted_drain ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
+test model_matches_the_interpreted_collector_and_recorder ... ok
+test shifted_local_time_follows_the_clock_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+exit 0
+
+## cargo test --offline --locked --release --manifest-path src/bridge/Cargo.toml --test ledger_recorder_drain_emulated --test ledger_recorder_emulated
+running 2 tests
+test drained_records_are_the_collector_rows_in_order ... ok
+test drain_block_matches_the_interpreted_drain ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
+test model_matches_the_interpreted_collector_and_recorder ... ok
+test shifted_local_time_follows_the_clock_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+
+## cargo test --offline --locked --manifest-path src/bridge/Cargo.toml (whole crate, result lines)
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+      7 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      4 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      1 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      2 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      2 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+exit 0
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-recorder-drain/rust_mutants.py
+mutant drain without a block time (0x51fd0e1): killed by drain_block_matches_the_interpreted_drain
+mutant clock read before the block-time test (0x51fd0e1): killed by drain_block_matches_the_interpreted_drain
+mutant non-buffer modes drained (0x51fdeb5): killed by drain_block_matches_the_interpreted_drain
+mutant buffer copied, not taken (0x51fdedb): killed by drain_block_matches_the_interpreted_drain
+mutant empty buffer writes no line (0x51fdead): killed by drain_block_matches_the_interpreted_drain
+mutant events reversed (0x51fe049): killed by drain_block_matches_the_interpreted_drain
+mutant no shift in the drain (0x51fdf07): killed by drain_block_matches_the_interpreted_drain
+mutant block number plus one (0x51fe086): killed by drain_block_matches_the_interpreted_drain
+8/8 mutants killed
+exit 0
+
+## sibling mutant scripts after the model change (they mutate the same source file)
+## ledger-recorder-emulation
+mutant weekday code of the new year off by one day (table 0x46be3b): killed by shifted_local_time_follows_the_clock_rows, model_matches_the_interpreted_collector_and_recorder
+22/22 mutants killed
+exit 0
+## finalized-withdrawal-ledger-event
+mutant hash from the input (0x2c02f86): killed by decision_records_one_withdraw_delta_from_native_lanes
+13/13 mutants killed
+exit 0
+## finalized-withdrawal-emulation
+mutant errors forwarded only with flag 1 (0x2c02e62): killed by model_matches_all_three_interpreted_instantiations
+15/15 mutants killed
+exit 0
+finalized_withdrawal.rs after the runs: e0ca4571ad686a034f2af6e4a58ceaba385ee68fbd4c8688f9d9ff13da514bee
+
+## rustfmt --edition 2021 --check (the three changed Rust files)
+exit 0
+
+## cargo clippy --offline --locked --manifest-path src/bridge/Cargo.toml --tests (lines naming the changed files)
+0

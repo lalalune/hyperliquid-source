@@ -1,0 +1,176 @@
+$ python3 -B research/work-items/RE-011-node115-evm-rpc-identity-batch-8/verify.py --write
+    Finished `release` profile [optimized] target(s) in 0.02s
+RE-011-node115-evm-rpc-identity-batch-8 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+Reader types agree with the parameters of 6 registered methods.
+0x2d0f8f0 next::<[u8; 20]> 877 raw 805 qualified True edges 19 call sites 5
+0x2d0fc60 next::<[u8; 32]> 909 raw 837 qualified True edges 19 call sites 5
+0x2d0fff0 next::<bool> 795 raw 723 qualified True edges 19 call sites 5
+0x2d10310 next::<TransactionRequest> 1075 raw 972 qualified True edges 27 call sites 8
+0x2d10750 next::<Index> 769 raw 697 qualified True edges 19 call sites 5
+0x2d10a60 next::<BlockNumberOrTag> 798 raw 727 qualified True edges 19 call sites 5
+0x2d10d80 invalid_params::<JSON error> 419 raw 333 qualified True edges 22 call sites 7
+0x2d10f30 invalid_params::<String> 218 raw 186 qualified True edges 8 call sites 4
+Changed bytes, short extents and missing relocations rejected for all bodies.
+Reader of another value type rejected.
+{'bytes': 5860, 'raw_equal_bytes': 5280, 'relocation_bytes': 608, 'non_relocation_bytes': 5252, 'equal_non_relocation_bytes': 5252, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8}
+
+$ python3 -B research/work-items/RE-011-node115-evm-rpc-identity-batch-8/verify.py
+    Finished `release` profile [optimized] target(s) in 0.02s
+RE-011-node115-evm-rpc-identity-batch-8 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+Reader types agree with the parameters of 6 registered methods.
+0x2d0f8f0 next::<[u8; 20]> 877 raw 805 qualified True edges 19 call sites 5
+0x2d0fc60 next::<[u8; 32]> 909 raw 837 qualified True edges 19 call sites 5
+0x2d0fff0 next::<bool> 795 raw 723 qualified True edges 19 call sites 5
+0x2d10310 next::<TransactionRequest> 1075 raw 972 qualified True edges 27 call sites 8
+0x2d10750 next::<Index> 769 raw 697 qualified True edges 19 call sites 5
+0x2d10a60 next::<BlockNumberOrTag> 798 raw 727 qualified True edges 19 call sites 5
+0x2d10d80 invalid_params::<JSON error> 419 raw 333 qualified True edges 22 call sites 7
+0x2d10f30 invalid_params::<String> 218 raw 186 qualified True edges 8 call sites 4
+Changed bytes, short extents and missing relocations rejected for all bodies.
+Reader of another value type rejected.
+{'bytes': 5860, 'raw_equal_bytes': 5280, 'relocation_bytes': 608, 'non_relocation_bytes': 5252, 'equal_non_relocation_bytes': 5252, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8}
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.09s
+
+running 8 tests
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test param_sequence::tests::a_bad_value_ends_the_sequence ... ok
+test param_sequence::tests::a_missing_bracket_is_reported_and_leaves_the_text ... ok
+test permit_pools::tests::clipped_counts_and_independent_timeout_selection ... ok
+test permit_pools::tests::reload_updates_both_slots_before_cloning_and_preserves_old_handles ... ok
+test param_sequence::tests::reads_values_in_order_then_reports_the_end ... ok
+test param_sequence::tests::optional_values_may_be_null_or_absent ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test hash_width_is_checked_before_its_digits ... ok
+test fixed_hash_keeps_wire_byte_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test canceled_after_first_poll_releases_each_read ... ok
+test missing_block_bypasses_conversions_and_errors_propagate ... ok
+test ready_keeps_the_projection_inputs_across_suspension ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test cancel_drops_reader ... ok
+test selector_jump_table_and_resume ... ok
+test pending_selector_bypasses_read_and_failure_preserves_payload ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test near_miss_models_are_rejected ... ok
+test tail_entries_match_every_native_vector ... ok
+test helper_matches_every_native_vector ... ok
+test body_entries_match_every_native_vector ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+
+running 1 test
+test selection_matches_native_rows_total_and_rewards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+test optional_blob_fields_are_independent ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test argument_type_errors_keep_the_first_value_and_map_cleanup_position ... ok
+test integer_position_precedes_array_cleanup_and_duplicate_keys ... ok
+test byte_type_errors_consume_only_scalars ... ok
+test duplicate_position_stops_before_colon_only_after_a_valid_first_value ... ok
+test named_missing_position_is_relative_to_params_and_includes_brace ... ok
+test missing_data_tracks_only_the_outer_request_in_a_batch ... ok
+test invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll ... ok
+test named_and_positional_values_share_the_forward_poll ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+test only_admitted_forwards_consume_completions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test system_transaction_objects ... ok
+test all_29_node115_methods_registered_and_exercised ... ok
+test system_archive_presence ... ok
+test block_number_archive_routes ... ok
+test transaction_number_archive_routes ... ok
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test all_29_methods_register_and_reject_duplicates ... ok
+test fee_history_and_store_key_codecs ... ok
+test permit_limiter_and_filter_bounds ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test all_26_registrations_survive_insertion_errors ... ok
+test independent_futures_hold_the_server_until_completion_or_cancellation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test cancelled_handler_releases_request_state_in_frame_order ... ok
+test unpolled_request_releases_every_capture_once ... ok
+test completion_releases_the_handler_state_before_encoding ... ok
+test simulations_do_not_retain_extensions_while_pending ... ok
+test rejected_parameters_answer_without_a_handler ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test object_arguments_are_read_together ... ok
+test first_bad_positional_argument_answers_without_a_handler ... ok
+test positional_arguments_follow_declaration_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test acquisition_error_and_absent_keys_skip_inner_poll ... ok
+test cancellation_releases_once_without_resolving_again ... ok
+test resume_in_place_and_release_after_ready ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

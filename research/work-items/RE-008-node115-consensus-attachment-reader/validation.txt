@@ -1,0 +1,110 @@
+RE-008 offline attachment callback replay
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+74e2d618131b90a0e2192526ad4507d44fbfdd10e3d3890b7b61c5af50229af3  src/node115-attachment-reader/lib.rs
+fd6afd281a93e28074d355f28306c340bb88c2f492ebc3501a879874d65c4cb2  src/node115-u64-reader-state/lib.rs
+$ rustfmt +1.95.0 --check --edition 2021 research/work-items/RE-008-node115-consensus-attachment-reader/attach.rs
+$ python3 -B research/work-items/RE-008-node115-consensus-attachment-reader/replay_attachment.py --write
+    Finished `release` profile [optimized] target(s) in 0.09s
+
+running 3 tests
+test cases::every_prefix_and_budget ... 24448 attachment prefix/limit cases
+ok
+test cases::payload_bypasses_byte_callback ... ok
+test cases::raw_callback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json 30f33a4883a39979a455af0ddb17796d081702d9531dce0226a873de5e4536d6
+bodies.bin 6db9e5534c8837afb181daca9d7864b5b01edef26b055eb024a05a05e43301db
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4e04e90 7 RELAs {'bytes': 296, 'raw_equal_bytes': 271, 'equal_non_relocation_bytes': 268}
+0x5b56950 0 RELAs {'bytes': 89, 'raw_equal_bytes': 89, 'equal_non_relocation_bytes': 89}
+PASS whole row, byte, prior hash, GOT/PLT, operand and opcode controls
+Unqualified blob 248/249 bytes, local u64 226/229 bytes
+{'total': 300, 'matched': 276, 'total_bytes': 121063, 'matched_bytes': 104322}
+$ python3 -B research/work-items/RE-008-node115-consensus-attachment-reader/replay_attachment.py --cache work/re008-close/deps
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling libc v0.2.191
+   Compiling cc v1.12.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 42.31s
+
+running 3 tests
+test cases::every_prefix_and_budget ... 24448 attachment prefix/limit cases
+ok
+test cases::payload_bypasses_byte_callback ... ok
+test cases::raw_callback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json 30f33a4883a39979a455af0ddb17796d081702d9531dce0226a873de5e4536d6
+bodies.bin 6db9e5534c8837afb181daca9d7864b5b01edef26b055eb024a05a05e43301db
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4e04e90 7 RELAs {'bytes': 296, 'raw_equal_bytes': 271, 'equal_non_relocation_bytes': 268}
+0x5b56950 0 RELAs {'bytes': 89, 'raw_equal_bytes': 89, 'equal_non_relocation_bytes': 89}
+PASS whole row, byte, prior hash, GOT/PLT, operand and opcode controls
+Unqualified blob 248/249 bytes, local u64 226/229 bytes
+{'total': 300, 'matched': 276, 'total_bytes': 121063, 'matched_bytes': 104322}
+$ python3 -B research/work-items/RE-008-node115-consensus-attachment-reader/replay_attachment.py
+    Finished `release` profile [optimized] target(s) in 0.84s
+
+running 3 tests
+test cases::every_prefix_and_budget ... 24448 attachment prefix/limit cases
+ok
+test cases::payload_bypasses_byte_callback ... ok
+test cases::raw_callback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json 30f33a4883a39979a455af0ddb17796d081702d9531dce0226a873de5e4536d6
+bodies.bin 6db9e5534c8837afb181daca9d7864b5b01edef26b055eb024a05a05e43301db
+RE-008 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4e04e90 7 RELAs {'bytes': 296, 'raw_equal_bytes': 271, 'equal_non_relocation_bytes': 268}
+0x5b56950 0 RELAs {'bytes': 89, 'raw_equal_bytes': 89, 'equal_non_relocation_bytes': 89}
+PASS whole row, byte, prior hash, GOT/PLT, operand and opcode controls
+Unqualified blob 248/249 bytes, local u64 226/229 bytes
+{'total': 300, 'matched': 276, 'total_bytes': 121063, 'matched_bytes': 104322}
+Registry comparison before and after insertion
+First-party / dependency [(5248, 1867763), (63574, 24559843)] -> [(5250, 1868148), (63574, 24559843)]
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 39.194s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+Related test via tools.run_tests.test_command
+Testing test_wave20_consolidation_115.py
+test_manifest (test_wave20_consolidation_115.Wave20Consolidation115.test_manifest) ... ok
+test_reinjected_duplicate_is_rejected (test_wave20_consolidation_115.Wave20Consolidation115.test_reinjected_duplicate_is_rejected) ... ok
+test_skipped_duplicates_match_kept_copy (test_wave20_consolidation_115.Wave20Consolidation115.test_skipped_duplicates_match_kept_copy) ... ok
+test_totals_and_skips (test_wave20_consolidation_115.Wave20Consolidation115.test_totals_and_skips) ... ok
+test_verify_passes (test_wave20_consolidation_115.Wave20Consolidation115.test_verify_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 15.715s
+
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+attempted 1 failed 0 []
+$ make reproduce (excerpt)
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

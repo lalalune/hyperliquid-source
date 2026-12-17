@@ -1,0 +1,203 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+379ebd3b57b73e790e44bfa63be4c2d30feb765d3ffff8daca4c54ec1eba70ee  src/node115-funding-read-reset/lib.rs
+dc5de26ee854ef8aadc865ad32ece0f07bec7814c4721cc0e1107d3b1e3c7dce  src/node115-funding-read-reset/Cargo.lock
+9c06fdc9ae2b0cd3f7b45bc11a5671d5155e16519fceb32cd40e9d49acdb9336  research/work-items/RE-010-node115-exchange-funding/missing-key-storage/capacity.rs
+00000330 0000000000000018 00000334 FDE cie=00000000 pc=000000000141e264..000000000141e279
+00313d60 0000000000000028 00313d64 FDE cie=00000000 pc=0000000005962380..00000000059623e4
+003144c4 0000000000000034 003144c8 FDE cie=00000000 pc=0000000005963650..0000000005963739
+00386970 0000000000000010 00386974 FDE cie=00000000 pc=0000000006355830..00000000063558f2
+00386a38 0000000000000064 00386a3c FDE cie=00000000 pc=000000000635a7a0..000000000635c6c7
+00386af0 0000000000000010 00386af4 FDE cie=00000000 pc=000000000635de30..000000000635ded5
+004e1594 0000000000000050 0014ae6c FDE cie=0039672c pc=0000000002bdf8f0..0000000002beafa1
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df498  0000000000000008 R_X86_64_RELATIVE                         141e264
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064df588  0000000000000008 R_X86_64_RELATIVE                         635a7a0
+00000000064e5ad0  0000000000000008 R_X86_64_RELATIVE                         5962380
+00000000064e6ab8  0000000000000008 R_X86_64_RELATIVE                         5962380
+00000000064e7188  0000000000000008 R_X86_64_RELATIVE                         5962380
+00000000064e78a0  0000000000000008 R_X86_64_RELATIVE                         5962380
+00000000064ebf58  0000000000000008 R_X86_64_RELATIVE                         5962380
+ 313:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 319 <_ZN26node115_funding_read_reset12FundingBatch13collect_reads17h4ba1199357015c0fE+0x319>
+			315: R_X86_64_GOTPCREL	_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h47ae17b3aeb58187E-0x4
+0000000000000000 <_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h47ae17b3aeb58187E>:
+   0:	50                   	push   %rax
+   1:	48 8b 37             	mov    (%rdi),%rsi
+   4:	ba 08 00 00 00       	mov    $0x8,%edx
+   9:	e8 00 00 00 00       	call   e <_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h47ae17b3aeb58187E+0xe>
+			a: R_X86_64_PLT32	.text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$14grow_amortized17h46451180d9f528a7E-0x4
+   e:	48 b9 01 00 00 00 00 	movabs $0x8000000000000001,%rcx
+  15:	00 00 80
+  18:	48 39 c8             	cmp    %rcx,%rax
+  1b:	75 02                	jne    1f <_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h47ae17b3aeb58187E+0x1f>
+  1d:	58                   	pop    %rax
+  1e:	c3                   	ret
+  1f:	48 89 c7             	mov    %rax,%rdi
+  22:	48 89 d6             	mov    %rdx,%rsi
+  25:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 2b <_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h47ae17b3aeb58187E+0x2b>
+			27: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+
+Disassembly of section .text.unlikely._ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h542c09a64cd44e65E:
+Capstone 5.0.7
+0x5962380 RE-002-node115-vecdeque-growth-link/linked-code.bin 4700 100 0d6cce4351bf4d345a0c7e0752a0909c22d292870179d4fa6afa0be27d1cd54f
+0x5963650 RE-002-node115-alloc-vector-link/linked-code.bin 54578 233 2f2072b8150471eda3ff36a70d029b609d17a224f93abbabb08ef5dc22659896
+0x141e264 RE-001-node115-reserve-growth/linked.bin 67 21 0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0
+0x6355830 RE-002-node115-jemalloc-source-link/linked-code.bin 50066 194 72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af
+0x635a7a0 RE-002-node115-jemalloc-source-link/linked-code.bin 70359 7975 6b5a96317e55871400a859fb0185014ab4bc0b6b20ebe3fc7a7c5db40f68f1c1
+0x635de30 RE-002-node115-jemalloc-source-link/linked-code.bin 84307 165 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+rechecked bytes 8688
+0x2bdfb78 48c784248002000000000000 mov qword ptr [rsp + 0x280], 0
+0x2bdfb84 48c784248802000008000000 mov qword ptr [rsp + 0x288], 8
+0x2bdfb90 48c784249002000000000000 mov qword ptr [rsp + 0x290], 0
+0x2bdfd80 4c8bb42490020000 mov r14, qword ptr [rsp + 0x290]
+0x2bdfd88 4c3bb42480020000 cmp r14, qword ptr [rsp + 0x280]
+0x2bdfd90 0f85f1feffff jne 0x2bdfc87
+0x2bdfd96 488dbc2480020000 lea rdi, [rsp + 0x280]
+0x2bdfd9e ff15fc7a9003 call qword ptr [rip + 0x3907afc]
+0x2bdfda4 e9defeffff jmp 0x2bdfc87
+0x2bdfc87 488b842488020000 mov rax, qword ptr [rsp + 0x288]
+0x2bdfc8f 4a891cf0 mov qword ptr [rax + r14*8], rbx
+0x2bdfc93 49ffc6 inc r14
+0x2bdfc96 4c89b42490020000 mov qword ptr [rsp + 0x290], r14
+0x2bdfc9e 6690 nop
+0x2bdfdc7 488bb42480020000 mov rsi, qword ptr [rsp + 0x280]
+0x2bdfdcf 4885f6 test rsi, rsi
+0x2bdfdd2 7414 je 0x2bdfde8
+0x2bdfdd4 488bbc2488020000 mov rdi, qword ptr [rsp + 0x288]
+0x2bdfddc 48c1e603 shl rsi, 3
+0x2bdfde0 31d2 xor edx, edx
+0x2bdfde2 ff15b8f68f03 call qword ptr [rip + 0x38ff6b8]
+0x5962380 4156 push r14
+0x5962382 53 push rbx
+0x5962383 4883ec18 sub rsp, 0x18
+0x5962387 4889fb mov rbx, rdi
+0x596238a 488b37 mov rsi, qword ptr [rdi]
+0x596238d 488d0436 lea rax, [rsi + rsi]
+0x5962391 4883f805 cmp rax, 5
+0x5962395 41be04000000 mov r14d, 4
+0x596239b 4c0f43f0 cmovae r14, rax
+0x596239f 488b5708 mov rdx, qword ptr [rdi + 8]
+0x59623a3 4889e7 mov rdi, rsp
+0x59623a6 41b808000000 mov r8d, 8
+0x59623ac 41b908000000 mov r9d, 8
+0x59623b2 4c89f1 mov rcx, r14
+0x59623b5 e896120000 call 0x5963650
+0x59623ba 833c2401 cmp dword ptr [rsp], 1
+0x59623be 7414 je 0x59623d4
+0x59623c0 488b442408 mov rax, qword ptr [rsp + 8]
+0x59623c5 48894308 mov qword ptr [rbx + 8], rax
+0x59623c9 4c8933 mov qword ptr [rbx], r14
+0x59623cc 4883c418 add rsp, 0x18
+0x59623d0 5b pop rbx
+0x59623d1 415e pop r14
+0x59623d3 c3 ret
+0x59623d4 488b7c2408 mov rdi, qword ptr [rsp + 8]
+0x59623d9 488b742410 mov rsi, qword ptr [rsp + 0x10]
+0x59623de ff15b4d0b700 call qword ptr [rip + 0xb7d0b4]
+0x5963650 4157 push r15
+0x5963652 4156 push r14
+0x5963654 4154 push r12
+0x5963656 53 push rbx
+0x5963657 50 push rax
+0x5963658 4c89c8 mov rax, r9
+0x596365b 4d89c7 mov r15, r8
+0x596365e 4989d0 mov r8, rdx
+0x5963661 4889fb mov rbx, rdi
+0x5963664 48f7e1 mul rcx
+0x5963667 4989c6 mov r14, rax
+0x596366a 0f90c0 seto al
+0x596366d 48b90000000000000080 movabs rcx, 0x8000000000000000
+0x5963677 4c29f9 sub rcx, r15
+0x596367a 4939ce cmp r14, rcx
+0x596367d 0f97c1 seta cl
+0x5963680 08c1 or cl, al
+0x5963682 41bc01000000 mov r12d, 1
+0x5963688 740d je 0x5963697
+0x596368a b808000000 mov eax, 8
+0x596368f 4531f6 xor r14d, r14d
+0x5963692 e98f000000 jmp 0x5963726
+0x5963697 4885f6 test rsi, rsi
+0x596369a 7437 je 0x59636d3
+0x596369c 4983ff11 cmp r15, 0x11
+0x59636a0 0f92c0 setb al
+0x59636a3 4d39f7 cmp r15, r14
+0x59636a6 0f96c1 setbe cl
+0x59636a9 84c8 test al, cl
+0x59636ab 7518 jne 0x59636c5
+0x59636ad f3490fbcd7 tzcnt rdx, r15
+0x59636b2 4885d2 test rdx, rdx
+0x59636b5 740e je 0x59636c5
+0x59636b7 4c89c7 mov rdi, r8
+0x59636ba 4c89f6 mov rsi, r14
+0x59636bd ff15bdbeb700 call qword ptr [rip + 0xb7bebd]
+0x59636c3 eb42 jmp 0x5963707
+0x59636c5 4c89c7 mov rdi, r8
+0x59636c8 4c89f6 mov rsi, r14
+0x59636cb ff15b7beb700 call qword ptr [rip + 0xb7beb7]
+0x59636d1 eb34 jmp 0x5963707
+0x59636d3 4d85f6 test r14, r14
+0x59636d6 743f je 0x5963717
+0x59636d8 4983ff11 cmp r15, 0x11
+0x59636dc 0f92c0 setb al
+0x59636df 4d39f7 cmp r15, r14
+0x59636e2 0f96c1 setbe cl
+0x59636e5 84c8 test al, cl
+0x59636e7 7515 jne 0x59636fe
+0x59636e9 f3490fbcf7 tzcnt rsi, r15
+0x59636ee 4885f6 test rsi, rsi
+0x59636f1 740b je 0x59636fe
+0x59636f3 4c89f7 mov rdi, r14
+0x59636f6 ff1594beb700 call qword ptr [rip + 0xb7be94]
+0x59636fc eb09 jmp 0x5963707
+0x59636fe 4c89f7 mov rdi, r14
+0x5963701 ff1579bdb700 call qword ptr [rip + 0xb7bd79]
+0x5963707 4885c0 test rax, rax
+0x596370a 750e jne 0x596371a
+0x596370c 4c897b08 mov qword ptr [rbx + 8], r15
+0x5963710 b810000000 mov eax, 0x10
+0x5963715 eb0f jmp 0x5963726
+0x5963717 4c89f8 mov rax, r15
+0x596371a 48894308 mov qword ptr [rbx + 8], rax
+0x596371e b810000000 mov eax, 0x10
+0x5963723 4531e4 xor r12d, r12d
+0x5963726 4c893403 mov qword ptr [rbx + rax], r14
+0x596372a 4c8923 mov qword ptr [rbx], r12
+0x596372d 4883c408 add rsp, 8
+0x5963731 5b pop rbx
+0x5963732 415c pop r12
+0x5963734 415e pop r14
+0x5963736 415f pop r15
+0x5963738 c3 ret
+0x141e264 55 push rbp
+0x141e265 4889e5 mov rbp, rsp
+0x141e268 4885ff test rdi, rdi
+0x141e26b 7506 jne 0x141e273
+0x141e26d ff153d140c05 call qword ptr [rip + 0x50c143d]
+0x141e273 ff1517120c05 call qword ptr [rip + 0x50c1217]
+edge and shifted target rejected 0x2bdfd9e 0x64e78a0 0x5962380
+edge and shifted target rejected 0x59623de 0x64df498 0x141e264
+edge and shifted target rejected 0x5963701 0x64df480 0x6355830
+edge and shifted target rejected 0x59636cb 0x64df588 0x635a7a0
+edge and shifted target rejected 0x2bdfde2 0x64df4a0 0x635de30
+same-callee alternatives rejected 4
+1 0 4 32 malloc
+5 4 8 64 realloc
+9 8 16 128 realloc
+17 16 32 256 realloc
+33 32 64 512 realloc
+65 64 128 1024 realloc
+129 128 256 2048 realloc
+257 256 512 4096 realloc
+513 512 1024 8192 realloc
+1025 1024 2048 16384 realloc
+2049 2048 4096 32768 realloc
+4097 4096 8192 65536 realloc
+8193 8192 16384 131072 realloc
+changed minimum rejected
+0000000000000000 00000000000002c5 T _ZN26node115_funding_read_reset12FundingBatch13collect_reads17h4ba1199357015c0fE
+0000000000000000 0000000000000026 T _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17he3cd35cdb5fa2912E
+ 283:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 289 <_ZN26node115_funding_read_reset12FundingBatch13collect_reads17h4ba1199357015c0fE+0x289>
+			285: R_X86_64_GOTPCREL	_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17he3cd35cdb5fa2912E-0x4

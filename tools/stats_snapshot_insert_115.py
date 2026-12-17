@@ -53,6 +53,15 @@ OK = 0
 INVALID_ARGUMENT = 4
 
 
+def _is_null_qword(value):
+    # Pointer qwords (slot r8, source +0x68, old node, header
+    # +0x58, Status message +0x08) read an exact-int spelling
+    # wrapping to 0 as the same null as None; opaque tokens
+    # stay live.
+    return value is None or (type(value) is int
+                             and value & MAX_U64 == 0)
+
+
 def _qword(value):
     # Bound/lower/upper are qwords (node +0x08/+0x10/+0x18); a
     # non-integer is left alone so comparisons behave as before.
@@ -78,7 +87,8 @@ class Status:
 
     def copy(self):
         return Status(self.code, self.subcode,
-                      None if self.message is None else str(self.message))
+                      None if _is_null_qword(self.message)
+                      else str(self.message))
 
 
 def state_init_bytes():
@@ -246,7 +256,8 @@ class SnapshotNode:
         # Header fields are a dword at +0x50 and a word at +0x54.
         owner["header_u32"] = self.fields["header_u32"] & 0xFFFFFFFF
         owner["header_u16"] = self.fields["header_u16"] & 0xFFFF
-        owner["header_ptr"] = (None if self.fields["header_ptr"] is None
+        owner["header_ptr"] = (None if _is_null_qword(
+            self.fields["header_ptr"])
                                else str(self.fields["header_ptr"]))
         return owner
 
@@ -308,7 +319,7 @@ def insert(node, bound, upper, source_bound, entries):
     Returns the node. The state struct, the seek key and the
     produce call are recorded, not executed (the iterator is
     virtual)."""
-    if node.source is None:
+    if _is_null_qword(node.source):
         node.fields["flag"] = 0
         return node
     _state = state_init_bytes()
@@ -363,7 +374,7 @@ def caller_build(owner, source, lower, upper, slot, source_tree=None,
     is a dict with a 'node' key (the snapshot slot, r8). When
     the slot itself is None the InvalidArgument Status is
     returned. Returns (status, node_or_None)."""
-    if slot is None:
+    if _is_null_qword(slot):
         return Status(INVALID_ARGUMENT, 0, NOT_PREALLOCATED_MSG), None
     flag_nonzero = bool(source.get("flag_4c9", 0)) if source else False
     node_type = "B" if flag_nonzero else "A"
@@ -374,7 +385,7 @@ def caller_build(owner, source, lower, upper, slot, source_tree=None,
         insert(node, lower, upper, source_bound, entries or [])
     old = slot.get("node")
     slot["node"] = node
-    if old is not None:
+    if not _is_null_qword(old):
         old.deleting_delete()
     node.slot7_copy_header(owner)
     return Status(), node

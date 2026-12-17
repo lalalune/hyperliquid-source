@@ -1,0 +1,180 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+   Compiling node115-tcp-compression-plan v0.1.0 (src/node115-tcp-compression-plan)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (src/node115-tcp-compression-plan/target/debug/deps/node115_tcp_compression_plan-1ad76e5b4cd0df6e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/probe.rs (src/node115-tcp-compression-plan/target/debug/deps/compression_plan_probe-ca69e85858208295)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/report.rs (src/node115-tcp-compression-plan/target/debug/deps/report-7e49e357d61fea8d)
+
+running 2 tests
+test report_survives_wire_failure_and_inner_prefix_truncation ... ok
+test report_uses_clamped_length_and_skips_early_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_tcp_compression_plan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-tcp-compression-plan v0.1.0 (src/node115-tcp-compression-plan)
+    Finished `release` profile [optimized] target(s) in 0.23s
+     Running unittests src/lib.rs (src/node115-tcp-compression-plan/target/release/deps/node115_tcp_compression_plan-93983efa06b29f23)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/probe.rs (src/node115-tcp-compression-plan/target/release/deps/compression_plan_probe-c852bca275c555fc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/report.rs (src/node115-tcp-compression-plan/target/release/deps/report-41f2baa9bd3d9f99)
+
+running 2 tests
+test report_uses_clamped_length_and_skips_early_failures ... ok
+test report_survives_wire_failure_and_inner_prefix_truncation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_tcp_compression_plan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-tcp-compression-plan v0.1.0 (src/node115-tcp-compression-plan)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cases": 81951,
+  "excluded_unrepresentable_u64_rows": 96,
+  "valid_subset_selected_after_rust": true,
+  "fixture_sha256": "d047fad965e7ea684609435b7f26ceb30251e6ad761095abbe95ec974b2b1086",
+  "fixture_frozen_before_new_rust": true,
+  "results": [
+    {
+      "name": "production0",
+      "optimization": 0,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 0,
+      "first_mismatch": null,
+      "actual_sha256": "de11bc7d078a9cbde18dac2669b241b06325968e9b03ccf2907754f00b67db41",
+      "library_sha256": "55d667974728031eb3768d09ba9e7fcd82a80b8c055da92571648c4bfed03657"
+    },
+    {
+      "name": "production3",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 0,
+      "first_mismatch": null,
+      "actual_sha256": "de11bc7d078a9cbde18dac2669b241b06325968e9b03ccf2907754f00b67db41",
+      "library_sha256": "77434a7db821ac845281302ce094c2712beef1972e052b42d73275a51279b5c8"
+    },
+    {
+      "name": "threshold",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 144,
+      "first_mismatch": 66336,
+      "actual_sha256": "c242e721b358df4796681519b341fc0f859f77eaaf9fbb707e8b201105069e47",
+      "library_sha256": "05bf75e00d1c21f95982e9b598e49b26e96d354d9f4d35519808cf57e51c408d"
+    },
+    {
+      "name": "full-width-field",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 835,
+      "first_mismatch": 3998,
+      "actual_sha256": "fae9370ecf962c0992fb316ab7720c8e312fdb156ca0dc2f2cd8c1bf3063c312",
+      "library_sha256": "b06febc502b59f4fb6ff48d233793bce32cf2ae22a110e2846a25cf71d2eb5ff"
+    },
+    {
+      "name": "codec-split",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 144,
+      "first_mismatch": 67487,
+      "actual_sha256": "1c8b40b0feeded1ff107b5e46fe12faed0fffea9ae7ae86d1b5bf036c32d999b",
+      "library_sha256": "1133f21680ce16712946ec7ab30c2300addcb807e0244c4de488bb1f30b000a3"
+    },
+    {
+      "name": "inner-endian",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 74758,
+      "first_mismatch": 0,
+      "actual_sha256": "062f0ebedf48db17fc76711edd0d27dac76fa640d6f19e9a36eb9ce76644a677",
+      "library_sha256": "e2410a2f2ab27e1777127088de9f67e77e33554a30dacdc916ab3e1e77f0afa4"
+    },
+    {
+      "name": "caller-clamp",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 6521,
+      "first_mismatch": 1148,
+      "actual_sha256": "be23d5ee2997a8f7504521e2a268f0dda9be656c04098f791ec597857a6632ac",
+      "library_sha256": "d18529b98522021d55b792064085451b2b75824f4ac10de1901040a8ed092490"
+    },
+    {
+      "name": "outer-endian",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 73361,
+      "first_mismatch": 0,
+      "actual_sha256": "86d405cabd0d364714630c1c27239b158c8d546ca72dd7377ba3328c41a0aaa1",
+      "library_sha256": "7ac02527e0730552c4098fec2e4d91cc73f5e0469975fad6dcaec406844f7cfe"
+    },
+    {
+      "name": "success-marker",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 71802,
+      "first_mismatch": 0,
+      "actual_sha256": "2488b118578b692d50b9e9f5f2f2ec5698941fc94b5d3d8e99acc6478d135c5b",
+      "library_sha256": "d54ec1cc12738cf2f3ddd89ab67592f91ce0afcf655de97fc2663c8452c60870"
+    },
+    {
+      "name": "unwrap-fallback",
+      "optimization": 3,
+      "exit": 0,
+      "rows": 81951,
+      "mismatches": 70324,
+      "first_mismatch": 0,
+      "actual_sha256": "a0d65c463795927a9ff0b01e41879892b09a04457f876f120a11a219deb563c3",
+      "library_sha256": "eb0223d499772b7fa516274261984edb0876bdaffe3099a3c07a4cdd0b546d14"
+    }
+  ],
+  "source_sha256": {
+    "src/node115-tcp-compression-plan/Cargo.lock": "011108d12781c34639bfe4826f2c8670fb8f1228df2b201375581aabad346cc0",
+    "src/node115-tcp-compression-plan/Cargo.toml": "81fcd5258ccac869d391be10da668867614809a53598ee39c8472742d008a109",
+    "src/node115-tcp-compression-plan/README.md": "611dfb9d44c0e8ca58bf35e36a7951ee438f62ac80ec33664473c41f06c45a57",
+    "src/node115-tcp-compression-plan/src/lib.rs": "f9abcf0f88f281deb1dfbb94689a9f0f7c41a4418ad6dc82e86755e225cd55fc",
+    "src/node115-tcp-compression-plan/src/probe.rs": "487fd6a0570a13e19a66acce4e32ee08db2ea19da97be8b19b3148b31bae32ef",
+    "src/node115-tcp-compression-plan/tests/report.rs": "58764515718134fddc1cf3961984fe2becd3de53205c944e7f7f7388f2b8b852"
+  },
+  "captured_code_executed_or_emulated": false
+}

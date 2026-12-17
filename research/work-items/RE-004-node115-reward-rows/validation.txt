@@ -1,0 +1,36 @@
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 -V
+Python 3.12.3
++ uname -sm
+Linux x86_64
++ python3 research/work-items/RE-004-node115-reward-rows/verify.py
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x4506370 0x45065c0
+{'bytes': 592, 'raw_equal_bytes': 576, 'relocation_bytes': 16, 'non_relocation_bytes': 576, 'equal_non_relocation_bytes': 576, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [565, 566, 567, 568, 571, 572, 573, 574, 580, 581, 582, 583, 586, 587, 588, 589], 'non_relocation_difference_offsets': []}
+Two identical objects, 16 exception bytes equal, 592 single-bit changes rejected
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --lib reward_rows
+   Compiling node115-spot-scalar-conversions v0.1.0 (/workspace/workers/fees-3913/src/node115-spot-scalar-conversions)
+   Compiling node115-assets v0.1.0 (/workspace/workers/fees-3913/src/node115-assets)
+   Compiling node115-fees v0.1.0 (/workspace/workers/fees-3913/src/node115-fees)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s
+     Running unittests src/lib.rs (src/node115-fees/target/debug/deps/node115_fees-d3ff50914479084c)
+
+running 3 tests
+test reward_rows::tests::deque_changes_span_without_revisiting_rows ... ok
+test reward_rows::tests::writer_layout ... ok
+test reward_rows::tests::tree_visits_internal_keys_and_leaves_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
++ python3 -m unittest tests.test_re010_claim_rewards_115 tests.test_fee_trial_referral_rewards_115 tests.test_fees_closure_115
+............................................................................
+----------------------------------------------------------------------
+Ran 76 tests in 8.693s
+
+OK

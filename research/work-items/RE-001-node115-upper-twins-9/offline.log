@@ -1,0 +1,22 @@
+$ git rev-parse HEAD (selection base)
+97783e6765e5a6f69040b7884b77f8ed36ed7f5b
+$ python3 work/prsodd/clus.py   (clusters, bytes, unregistered upper-half twins sharing a masked key with a registered window)
+184 108915 494
+$ python3 work/prsodd/twins.py  (rerun on the working tree after the rule (h) registry retirement; same result as the selection run) (qualifying twins, bytes, non-qualifying)
+126 51451 Counter({'nq': 368})
+$ python3 work/prsodd/twins_ev.py  (evidence-relocation variant: qualifying, bytes)
+3 2001 [('nq', 365), ('q', 3)]
+$ exclusions: twin starts appearing as "start": N in another work item, ignoring FDE descriptor objects (cie/fde keys, target_fde)
+88
+$ python3 work/prsodd/callers.py
+117 13 0
+$ python3 work/prsodd/mkpairs.py research/work-items/RE-001-node115-upper-twins-9  (records, component==sibling component; output copied from the run before the rule (h) filter, which then rewrote twins.json/edges.json)
+40 Counter({True: 37, False: 3})
+$ rule (h) filter: keep records whose every masked site resolves to the same destination in twin and sibling
+kept 8 of 40 (32 records / 13,422 bytes resolve at least one site elsewhere)
+$ python3 build.py
+records 8 bytes 598 bodies 6 558
+$ python3 verify.py
+records 8 bytes 598 raw_equal 0 sites 19 same_resolved 19 controls rejected 14 / 14
+$ python3 work/prsodd/register_twins.py research/work-items/RE-001-node115-upper-twins-9
+added 8

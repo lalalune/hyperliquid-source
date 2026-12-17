@@ -1,0 +1,89 @@
+RE-007 #3916 node115 risk serde newtype deserializers, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-newtype-de/verify.py --write
+RE-007-node115-risk-newtype-de: 3/3 complete FDEs relocation-qualified (0 raw-equal), 51 target bytes, 27 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 12 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-newtype-de/verify.py --rebuild --report
+node115-risk-newtype-de-3c04a00 0x3c04a00..0x3c04a11 status=relocation-qualified built=17 target=17
+  reloc +0x0003 kind=2  addend=-4  built=00000000 target=c967bbfc -> 0x7bb1d0 .rodata..Lanon.38ebb2f6b6489db773119fb8dc009c0d.0
+  reloc +0x000d kind=4  addend=-4  built=00000000 target=6f3934ff -> 0x2f48380 _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct17h70062af997ee303fE
+  bytes=17 raw_equal=9 relocation_field=8 non_relocation_differences=[]
+node115-risk-newtype-de-3c05340 0x3c05340..0x3c05351 status=relocation-qualified built=17 target=17
+  reloc +0x0003 kind=2  addend=-4  built=00000000 target=905ebbfc -> 0x7bb1d7 .rodata..Lanon.38ebb2f6b6489db773119fb8dc009c0d.2
+  reloc +0x000d kind=4  addend=-4  built=00000000 target=2f3034ff -> 0x2f48380 _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct17hadc7fefb8ac0216cE
+  bytes=17 raw_equal=9 relocation_field=8 non_relocation_differences=[]
+node115-risk-newtype-de-3c0bf40 0x3c0bf40..0x3c0bf51 status=relocation-qualified built=17 target=17
+  reloc +0x0003 kind=2  addend=-4  built=00000000 target=61d784fc -> 0x4596a8 .Lanon.38ebb2f6b6489db773119fb8dc009c0d.1
+  reloc +0x000d kind=4  addend=-4  built=00000000 target=2fc433ff -> 0x2f48380 _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct17hbb5ddd7595077906E
+  bytes=17 raw_equal=9 relocation_field=8 non_relocation_differences=[]
+RE-007-node115-risk-newtype-de: 3/3 complete FDEs relocation-qualified (0 raw-equal), 51 target bytes, 27 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 12 negative controls rejected, rebuild identical
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-newtype-de/negatives.py
+a) Outcome renamed to Outcomes: built 17 B, relocation_qualified=False
+b) Outcome as a braced struct: built 7 B, target 17 B: extent mismatch (not qualified)
+c) Question as a two-field tuple struct: built 7 B, target 17 B: extent mismatch (not qualified)
+negative variants rejected: 3/3
+exit 0
+
+$ bash research/work-items/RE-007-node115-risk-newtype-de/cfi.sh > work/risk-newtype-de-cfi.txt && cat work/risk-newtype-de-cfi.txt
+built FDE rows (pc ranges are section-relative)
+00000018 0000000000000010 0000001c FDE cie=00000000 pc=0000000000000000..0000000000000011
+
+0000002c 0000000000000010 00000030 FDE cie=00000000 pc=0000000000000000..0000000000000011
+
+00000040 0000000000000010 00000044 FDE cie=00000000 pc=0000000000000000..0000000000000011
+
+target FDE rows
+001a9330 0000000000000010 001a9334 FDE cie=00000000 pc=0000000003c04a00..0000000003c04a11
+
+001a9470 0000000000000010 001a9474 FDE cie=00000000 pc=0000000003c05340..0000000003c05351
+
+001a9c58 0000000000000010 001a9c5c FDE cie=00000000 pc=0000000003c0bf40..0000000003c0bf51
+
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-newtype-de/cfi_compare.py < work/risk-newtype-de-cfi.txt
+FDE size 0x11: 0 rows, equal to target: True
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-newtype-de/callers.py 0x3c04a00 0x3c05340 0x3c0bf40
+0x3c04a00 call/jmp rel32 sites 3 [('0x30b2038', '0x30b07c0', 10396), ('0x3171d0a', '0x3171450', 20480), ('0x3296b85', '0x3296500', 2315)]
+0x3c04a00 R_X86_64_RELATIVE pointers 0 []
+0x3c05340 call/jmp rel32 sites 1 [('0x33b0a96', '0x33af520', 8071)]
+0x3c05340 R_X86_64_RELATIVE pointers 0 []
+0x3c0bf40 call/jmp rel32 sites 3 [('0x31722ce', '0x3171450', 20480), ('0x3173aa3', '0x3171450', 20480), ('0x31aa725', '0x31aa0a0', 2315)]
+0x3c0bf40 R_X86_64_RELATIVE pointers 0 []
+exit 0
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3c04a00 --stop-address=0x3c04a11 artifacts/node/115/hl-node | tail -n 3
+ 3c04a00:	lea    rdx,[rip+0xfffffffffcbb67c9]        # 7bb1d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558d260>
+ 3c04a07:	mov    ecx,0x7
+ 3c04a0c:	jmp    2f48380 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e000b0>
+exit 0
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3c05340 --stop-address=0x3c05351 artifacts/node/115/hl-node | tail -n 3
+ 3c05340:	lea    rdx,[rip+0xfffffffffcbb5e90]        # 7bb1d7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558d259>
+ 3c05347:	mov    ecx,0xe
+ 3c0534c:	jmp    2f48380 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e000b0>
+exit 0
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3c0bf40 --stop-address=0x3c0bf51 artifacts/node/115/hl-node | tail -n 3
+ 3c0bf40:	lea    rdx,[rip+0xfffffffffc84d761]        # 4596a8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58eed88>
+ 3c0bf47:	mov    ecx,0x8
+ 3c0bf4c:	jmp    2f48380 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e000b0>
+exit 0

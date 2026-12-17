@@ -1,0 +1,128 @@
+{
+ "work_item": "RE-007-node115-risk-average-samples",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-average-samples",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--offline",
+   "--bin",
+   "hl_avs_bin"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": "hl_avs_l1: 256, others default"
+  },
+  "locked": {
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 360,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 337,
+  "relocation_bytes": 24,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-average-samples-447f950",
+   "function": "add_samples",
+   "component": "risk",
+   "role": "oracle price-average batch: for each (asset, px) of a consumed Vec<(u64, u64)>, skip assets in a BTreeSet<u64> at +0x4c8, else L1Map entry(asset).or_default() at +0x238 and update(now, px, asset, &meta)",
+   "attribution": "Callees decoded from the target: L1Map::entry 0x3cd4600 and Entry::or_default 0x3f15ab0 (fp-foundation windows; 48-byte value with f64 default 30.0), the decaying price average update 0x4525f90 (assets lane RE-004 i3908-b9, perp_meta.rs:163/287 inlined); risk scope covers oracles (research/components.json). No direct caller in .text; no panic Location of its own.",
+   "dependency": null,
+   "start": 71825744,
+   "end": 71826104,
+   "start_hex": "0x447f950",
+   "end_hex": "0x447fab8",
+   "target_fde_bytes": 360,
+   "built_bytes": 360,
+   "source_offset": 0,
+   "source_body_sha256": "004a6db95f05a17584783d406c9b0684898521555766aba8fa29caa305c2108b",
+   "target_body_sha256": "8cc45b0c173b09984ed59af6655fee1511923c08c60da1cb5a62adcdf7dd223c",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMs_Cs4Ng7vAU5J7t_9hl_avs_l1NtB4_5L1Map5entry",
+     "resolved": "0x3cd4600"
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMs0_Cs4Ng7vAU5J7t_9hl_avs_l1NtB5_5Entry10or_default",
+     "resolved": "0x3f15ab0"
+    },
+    {
+     "offset": 271,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMCs4Ng7vAU5J7t_9hl_avs_l1NtB2_7Average6update",
+     "resolved": "0x4525f90"
+    },
+    {
+     "offset": 302,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 348,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 356,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 360,
+   "raw_equal_bytes": 337,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 336,
+   "equal_non_relocation_bytes": 336,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

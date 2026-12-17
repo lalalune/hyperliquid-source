@@ -1,0 +1,15 @@
+[package]
+name="typed3922"
+version="0.0.0"
+edition="2021"
+license="MIT"
+[workspace]
+[dependencies]
+unexpected3922={path="../raw-unexpected"}
+serde_core="=1.0.229"
+serde_json={version="=1.0.154",features=["raw_value"]}
+[lib]
+path="../../../../src/node115-evm-rpc-field-identifier-expecting/raw_type.rs"
+[[bin]]
+name="typed"
+path="probe.rs"

@@ -1,0 +1,144 @@
+[
+  {
+    "label": "certificate adapter",
+    "start": 95597824,
+    "end": 95598047,
+    "size": 223,
+    "offset": 0,
+    "dependency": null,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "target_body_sha256": "bf23fa9f086b2dd4c277e818cf36a4a7a0d634bf5da4df14aedff99ca7f0f08a",
+    "source": "adapt.hex",
+    "source_sha256": "0b0e93fa413ccc3c7dba5f5503845a2381d4aef82796c373c170f39110df2f8c",
+    "rust_sha256": "bfdbdb3204a24cce789e4ffc2565ed70b1f780e585cc3b22a4f215291eb0dcef",
+    "raw_equal": 198,
+    "placed_equal": 223,
+    "lsda_equal": 44,
+    "corruptions_rejected": 223,
+    "relocations": [
+      {
+        "offset": 42,
+        "label": "validate",
+        "address": 83549376,
+        "kind": "R_X86_64_PLT32",
+        "addend": -4,
+        "destination": 83549376
+      },
+      {
+        "offset": 128,
+        "label": "release_block",
+        "address": 105795480,
+        "kind": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "destination": 94951360
+      },
+      {
+        "offset": 148,
+        "label": "release_list",
+        "address": 105795488,
+        "kind": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "destination": 94942176
+      },
+      {
+        "offset": 184,
+        "label": "release_list",
+        "address": 105795488,
+        "kind": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "destination": 94942176
+      },
+      {
+        "offset": 192,
+        "label": "panic_in_cleanup",
+        "address": 105772224,
+        "kind": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "destination": 23596203
+      },
+      {
+        "offset": 205,
+        "label": "drop_in_place",
+        "address": 95467040,
+        "kind": "R_X86_64_PLT32",
+        "addend": -4,
+        "destination": 95467040
+      },
+      {
+        "offset": 213,
+        "label": "_Unwind_Resume",
+        "address": 104794704,
+        "kind": "R_X86_64_PLT32",
+        "addend": -4,
+        "destination": 104794704
+      },
+      {
+        "offset": 219,
+        "label": "panic_in_cleanup",
+        "address": 105772224,
+        "kind": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "destination": 23596203
+      }
+    ]
+  },
+  {
+    "label": "owner pair drop",
+    "start": 95467040,
+    "end": 95467143,
+    "size": 103,
+    "offset": 0,
+    "dependency": "compiler drop glue",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "target_body_sha256": "5bf43e0e9fc4909a1abdbcfee5dfae5fca0bc7429ed3789607c28d43a518d09c",
+    "source": "drop_in_place.hex",
+    "source_sha256": "972ad142a6f696c2b1c3b12f728a4ffb9f381f02c10a6e890e8c56af56295656",
+    "rust_sha256": "bfdbdb3204a24cce789e4ffc2565ed70b1f780e585cc3b22a4f215291eb0dcef",
+    "raw_equal": 88,
+    "placed_equal": 103,
+    "lsda_equal": 28,
+    "corruptions_rejected": 103,
+    "relocations": [
+      {
+        "offset": 21,
+        "label": "release_block",
+        "address": 105795480,
+        "kind": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "destination": 94951360
+      },
+      {
+        "offset": 51,
+        "label": "release_list",
+        "address": 105795488,
+        "kind": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "destination": 94942176
+      },
+      {
+        "offset": 85,
+        "label": "release_list",
+        "address": 105795488,
+        "kind": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "destination": 94942176
+      },
+      {
+        "offset": 93,
+        "label": "_Unwind_Resume",
+        "address": 104794704,
+        "kind": "R_X86_64_PLT32",
+        "addend": -4,
+        "destination": 104794704
+      },
+      {
+        "offset": 99,
+        "label": "panic_in_cleanup",
+        "address": 105772224,
+        "kind": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "destination": 23596203
+      }
+    ]
+  }
+]

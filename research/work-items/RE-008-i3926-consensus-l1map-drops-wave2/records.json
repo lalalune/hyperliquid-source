@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-008-i3926-consensus-l1map-drops-wave2",
+  "issue": "#3926",
+  "component": "consensus",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "profile": "release (opt-level=3, lto=thin, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0)",
+  "forbid_unsafe_code": true,
+  "window_count": 6,
+  "total_bytes": 1496,
+  "raw_equal_bytes": 1365,
+  "raw_equal_pct": 91.24,
+  "total_relocations": 33,
+  "total_masked_bytes": 132,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "4d5520b2de0b99f22f817b68ca103d44c12678bc02284541494994be680a66c8",
+  "records": [
+    {
+      "id": "node115-fp-i3926-consensus-w2-2de6400",
+      "label": "consensus drop_in_place<(VecDeque<[u8; 32]>, L1Map<[u8; 64], ()>)> (0x2de6400)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 48129024,
+      "end": 48129227,
+      "size": 203,
+      "symbol_needle": "drop_in_place$LT$consensus_drops_w2..ConsPair203_64$GT$",
+      "target_body_sha256": "239c0f3e2581501b6e9b41587886a45a419a68df76dc216c3267e3ee9948d242",
+      "source_offset": 0,
+      "source_body_sha256": "31a980636957108d2b708689f743056b315f52f33b0a4185bd20f3495f054f18",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 203,
+        "body_sha256": "31a980636957108d2b708689f743056b315f52f33b0a4185bd20f3495f054f18"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 191,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3926-consensus-w2-2dd84b0",
+      "label": "consensus drop_in_place<(VecDeque<u64>, L1Map<[u8; 24], ()>)> (0x2dd84b0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 48071856,
+      "end": 48072059,
+      "size": 203,
+      "symbol_needle": "drop_in_place$LT$consensus_drops_w2..ConsPair203_24$GT$",
+      "target_body_sha256": "58a713c15aae433e14d01eb4a4408607cb8ae5a03c6249365c8a9bab41ddf014",
+      "source_offset": 203,
+      "source_body_sha256": "1c086b83bf761e6fdab428880f00e1c3eac6958ee2a14a9212ff5a5cb8bf031c",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 203,
+        "length": 203,
+        "body_sha256": "1c086b83bf761e6fdab428880f00e1c3eac6958ee2a14a9212ff5a5cb8bf031c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 191,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3926-consensus-w2-2ddbc50",
+      "label": "consensus drop_in_place<(VecDeque<u64>, L1Map<[u8; 40], ()>)> (0x2ddbc50)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 48086096,
+      "end": 48086299,
+      "size": 203,
+      "symbol_needle": "drop_in_place$LT$consensus_drops_w2..ConsPair203_40$GT$",
+      "target_body_sha256": "c874efc263e9bda9b78a40b26f1f564d9e9fcc04a36ad8b76adfbae6d4f7a7cb",
+      "source_offset": 406,
+      "source_body_sha256": "4e61f3cb0eba9a922079ee796c3b2b0b3d85f916298122b4ea328b7f88e10572",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 406,
+        "length": 203,
+        "body_sha256": "4e61f3cb0eba9a922079ee796c3b2b0b3d85f916298122b4ea328b7f88e10572"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 191,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3926-consensus-w2-2de43e0",
+      "label": "consensus drop_in_place<L1Map<K408, V408>> (stride 408 B) (0x2de43e0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 48120800,
+      "end": 48121000,
+      "size": 200,
+      "symbol_needle": "L1Map$LT$consensus_drops_w2..K408$C$consensus_drops_w2..V408$GT$$GT$",
+      "target_body_sha256": "bb2e2489320f4f91eb0b77001bded1de2af321a498c2853185042334cdef9e79",
+      "source_offset": 609,
+      "source_body_sha256": "0dca88c7834fe5b6f4242b89e737427eb8634e62cbd99c4bc7134d8880f9fb4b",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 609,
+        "length": 200,
+        "body_sha256": "0dca88c7834fe5b6f4242b89e737427eb8634e62cbd99c4bc7134d8880f9fb4b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 188,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 5,
+      "masked_bytes": 20,
+      "raw_equal_bytes": 181,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3926-consensus-w2-2df2fd0",
+      "label": "consensus drop_in_place<([u64; 2], Vec<u8>, L1Map<K96b, V96b>)> (0x2df2fd0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 48181200,
+      "end": 48181534,
+      "size": 334,
+      "symbol_needle": "drop_in_place$LT$consensus_drops_w2..Cons334$GT$",
+      "target_body_sha256": "0b5f4b5f9725ff35082f37cc10453c1ab909c239d164023d53298d609a8778ca",
+      "source_offset": 809,
+      "source_body_sha256": "c60cdede968b0c75637b1bbb56706ab96aa2afd5840b0c7af2818de62fb76736",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 809,
+        "length": 334,
+        "body_sha256": "c60cdede968b0c75637b1bbb56706ab96aa2afd5840b0c7af2818de62fb76736"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 31,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 9,
+      "masked_bytes": 36,
+      "raw_equal_bytes": 298,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3926-consensus-w2-24b3f00",
+      "label": "consensus drop_in_place<(L1Map<[u8; 24], ()>, BTreeMap<[u8; 32], ()>, BTreeMap<[u8; 32], ()>, TailDrop)> (0x24b3f00)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 38485760,
+      "end": 38486113,
+      "size": 353,
+      "symbol_needle": "drop_in_place$LT$consensus_drops_w2..Cons353$GT$",
+      "target_body_sha256": "7d48c126e38730b94e798970b978c79b240b5773e784d10ec0791f67a89fbfaa",
+      "source_offset": 1143,
+      "source_body_sha256": "b73d4a215d7d8d515075520d8828ea5d4fc7860a6204fe0adf4000ac3d41ecfb",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1143,
+        "length": 353,
+        "body_sha256": "b73d4a215d7d8d515075520d8828ea5d4fc7860a6204fe0adf4000ac3d41ecfb"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/records.json",
+      "relocations": [
+        {
+          "offset": 28,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 292,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 323,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 10,
+      "masked_bytes": 40,
+      "raw_equal_bytes": 313,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+offline.log for RE-012-node115-channel-sender-drop-twins (2026-12-17)
+
+$ python3 -B research/work-items/RE-012-node115-channel-sender-drop-twins/check.py --write
+{"start": "0x1c54130", "bytes": 270, "raw_equal_bytes": 238, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x22fa5f0", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x2428dc0", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x24aa600", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x26a8640", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x2775670", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x2a94a40", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+
+$ python3 -B research/work-items/RE-012-node115-channel-sender-drop-twins/check.py
+{"start": "0x1c54130", "bytes": 270, "raw_equal_bytes": 238, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x22fa5f0", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x2428dc0", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x24aa600", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x26a8640", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x2775670", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+{"start": "0x2a94a40", "bytes": 270, "raw_equal_bytes": 239, "relocation_qualified": true, "referents_equal_canonical": true, "call_sites_equal_canonical": true}
+rc=0
+
+$ python3 ~/bin/overlaps.py   (swarm overlap checker; prints nothing when no registered windows overlap)
+rc=0
+
+Negative control: one flipped bit in copy 0x1c54130 must fail the comparison.
+$ python3 -B neg.py   (script text below)
+import sys, json
+sys.path.insert(0, 'tools'); import byte_progress as bp
+rec = json.load(open('research/work-items/RE-012-node115-channel-forwarder-workers/records.json'))['records'][4]
+r = json.load(open('research/work-items/RE-012-node115-channel-sender-drop-twins/records.json'))['records'][0]
+code = open('research/work-items/RE-012-node115-channel-forwarder-workers/rebuilt.bin', 'rb').read()[rec['source_offset']:rec['source_offset'] + 270]
+import importlib.util
+spec = importlib.util.spec_from_file_location('e', 'research/work-items/RE-012-node115-rw-tracking-ctor/check.py'); e = importlib.util.module_from_spec(spec); spec.loader.exec_module(e)
+node = e.NODE.read_bytes()
+nat = bytearray(e.read_va(node, e.sections(node), 0x1c54130, 270))
+print('unflipped', bp.compare(code, bytes(nat), rec['relocations'])['relocation_qualified'])
+nat[0] ^= 1
+print('bitflip byte 0', bp.compare(code, bytes(nat), rec['relocations'])['relocation_qualified'])
+--- output
+unflipped True
+bitflip byte 0 False
+
+Scan of the remaining normalized-twin candidates after registration (scratch tools work/tr/twins.py
+and work/tr/twinref.py, not committed; the seven channel copies no longer appear because they are now covered).
+$ python3 -B work/tr/twins.py transport
+node115-fp-report-lines-476f710 0x476f710 -> 0x4e3d680 521
+node115-fp-report-lines-476f710 0x476f710 -> 0x4e3f760 521
+node115-fp-report-lines-476f710 0x476f710 -> 0x4e40010 521
+node115-rw-observers-47708f0 0x47708f0 -> 0x24ab4c0 61
+node115-rw-observers-47708f0 0x47708f0 -> 0x24b6c20 61
+node115-rw-observers-47708f0 0x47708f0 -> 0x47702a0 61
+node115-tcp-2a026d0 0x2a026d0 -> 0x4303420 100
+node115-tcp-2a026d0 0x2a026d0 -> 0x4747350 100
+node115-tcp-2a026d0 0x2a026d0 -> 0x4ece7e0 100
+node115-tcp-4ece740 0x4ece740 -> 0x4303420 100
+node115-tcp-4ece740 0x4ece740 -> 0x4747350 100
+node115-tcp-4ece740 0x4ece740 -> 0x4ece7e0 100
+node115-tcp-4775ea0 0x4775ea0 -> 0x4303420 100
+node115-tcp-4775ea0 0x4775ea0 -> 0x4747350 100
+node115-tcp-4775ea0 0x4775ea0 -> 0x4ece7e0 100
+node115-tcp-2a02200 0x2a02200 -> 0x43032d0 146
+node115-tcp-2a02200 0x2a02200 -> 0x47472b0 146
+node115-tcp-2a02200 0x2a02200 -> 0x4ece350 146
+node115-tcp-4ece680 0x4ece680 -> 0x43032d0 146
+node115-tcp-4ece680 0x4ece680 -> 0x47472b0 146
+node115-tcp-4ece680 0x4ece680 -> 0x4ece350 146
+node115-tcp-4775bf0 0x4775bf0 -> 0x43032d0 146
+node115-tcp-4775bf0 0x4775bf0 -> 0x47472b0 146
+node115-tcp-4775bf0 0x4775bf0 -> 0x4ece350 146
+node115-tcp-477aa10 0x477aa10 -> 0x3f46c20 101
+node115-tcp-477ab20 0x477ab20 -> 0x3f46e20 72
+node115-tcp-477ab20 0x477ab20 -> 0x4ecde90 72
+node115-tcp-4ece0b0 0x4ece0b0 -> 0x3f46e20 72
+node115-tcp-4ece0b0 0x4ece0b0 -> 0x4ecde90 72
+node115-tcp-4783b60 0x4783b60 -> 0x5a56f00 148
+node115-tcp-4783d80 0x4783d80 -> 0x5a56f00 148
+node115-tcp-client-5a52520 0x5a52520 -> 0x5a56f00 148
+node115-tcp-client-5a4fb70 0x5a4fb70 -> 0x5a56f00 148
+node115-tokio-optional-stream-29eeb00 0x29eeb00 -> 0x5a56f00 148
+node115-tokio-optional-stream-29f0f60 0x29f0f60 -> 0x5a56f00 148
+node115-tokio-optional-stream-2ab8d80 0x2ab8d80 -> 0x5a56f00 148
+node115-tokio-optional-stream-2abc8b0 0x2abc8b0 -> 0x5a56f00 148
+node115-tokio-optional-stream-2c9cb10 0x2c9cb10 -> 0x5a56f00 148
+node115-tokio-optional-stream-2ca0820 0x2ca0820 -> 0x5a56f00 148
+node115-tokio-optional-stream-5953da0 0x5953da0 -> 0x5a56f00 148
+node115-tokio-optional-stream-5956560 0x5956560 -> 0x5a56f00 148
+node115-tokio-optional-stream-5b1fbb0 0x5b1fbb0 -> 0x5a56f00 148
+node115-tokio-optional-stream-5b24790 0x5b24790 -> 0x5a56f00 148
+node115-fde-comptwin-26a40c0 0x26a40c0 -> 0x50dd470 115
+node115-fde-comptwin-26a4140 0x26a4140 -> 0x50dd470 115
+node115-fde-comptwin-2d4d0b0 0x2d4d0b0 -> 0x4e3d680 521
+node115-fde-comptwin-2d4d0b0 0x2d4d0b0 -> 0x4e3f760 521
+node115-fde-comptwin-2d4d0b0 0x2d4d0b0 -> 0x4e40010 521
+node115-fde-comptwin-2d4d540 0x2d4d540 -> 0x4e3d680 521
+node115-fde-comptwin-2d4d540 0x2d4d540 -> 0x4e3f760 521
+node115-fde-comptwin-2d4d540 0x2d4d540 -> 0x4e40010 521
+node115-fde-comptwin-2d4e520 0x2d4e520 -> 0x4e3d680 521
+node115-fde-comptwin-2d4e520 0x2d4e520 -> 0x4e3f760 521
+node115-fde-comptwin-2d4e520 0x2d4e520 -> 0x4e40010 521
+node115-fde-comptwin-2d4e9c0 0x2d4e9c0 -> 0x4e3d680 521
+node115-fde-comptwin-2d4e9c0 0x2d4e9c0 -> 0x4e3f760 521
+node115-fde-comptwin-2d4e9c0 0x2d4e9c0 -> 0x4e40010 521
+node115-fde-deptwin-2ca6cb0 0x2ca6cb0 -> 0x5a57c90 121
+hits 58
+$ python3 -B work/tr/twinref.py <scan output>
+BAD node115-fp-report-lines-476f710 0x4e3d680 521 [('br', '0x4770570', '0x4e507b0'), ('br', '0x4774800', '0x50e3dc0')]
+BAD node115-fp-report-lines-476f710 0x4e3f760 521 [('br', '0x4770570', '0x4e507b0'), ('br', '0x4774800', '0x50e7c90')]
+BAD node115-fp-report-lines-476f710 0x4e40010 521 [('br', '0x4770570', '0x4e507b0'), ('br', '0x4774800', '0x50e9340')]
+BAD node115-rw-observers-47708f0 0x24ab4c0 61 [('br', '0x4766c60', '0x246e040')]
+BAD node115-rw-observers-47708f0 0x24b6c20 61 [('br', '0x4766c60', '0x246e040')]
+OK  node115-rw-observers-47708f0 0x47702a0 61 []
+NORELOC node115-tcp-2a026d0 0x4303420
+NORELOC node115-tcp-2a026d0 0x4747350
+NORELOC node115-tcp-2a026d0 0x4ece7e0
+NORELOC node115-tcp-4ece740 0x4303420
+NORELOC node115-tcp-4ece740 0x4747350
+NORELOC node115-tcp-4ece740 0x4ece7e0
+NORELOC node115-tcp-4775ea0 0x4303420
+NORELOC node115-tcp-4775ea0 0x4747350
+NORELOC node115-tcp-4775ea0 0x4ece7e0
+NORELOC node115-tcp-2a02200 0x43032d0
+NORELOC node115-tcp-2a02200 0x47472b0
+NORELOC node115-tcp-2a02200 0x4ece350
+NORELOC node115-tcp-4ece680 0x43032d0
+NORELOC node115-tcp-4ece680 0x47472b0
+NORELOC node115-tcp-4ece680 0x4ece350
+NORELOC node115-tcp-4775bf0 0x43032d0
+NORELOC node115-tcp-4775bf0 0x47472b0
+NORELOC node115-tcp-4775bf0 0x4ece350
+NORELOC node115-tcp-477aa10 0x3f46c20
+NORELOC node115-tcp-477ab20 0x3f46e20
+NORELOC node115-tcp-477ab20 0x4ecde90
+NORELOC node115-tcp-4ece0b0 0x3f46e20
+NORELOC node115-tcp-4ece0b0 0x4ecde90
+NORELOC node115-tcp-4783b60 0x5a56f00
+NORELOC node115-tcp-4783d80 0x5a56f00
+NORELOC node115-tcp-client-5a52520 0x5a56f00
+NORELOC node115-tcp-client-5a4fb70 0x5a56f00
+NORELOC node115-tokio-optional-stream-29eeb00 0x5a56f00
+NORELOC node115-tokio-optional-stream-29f0f60 0x5a56f00
+NORELOC node115-tokio-optional-stream-2ab8d80 0x5a56f00
+NORELOC node115-tokio-optional-stream-2abc8b0 0x5a56f00
+NORELOC node115-tokio-optional-stream-2c9cb10 0x5a56f00
+NORELOC node115-tokio-optional-stream-2ca0820 0x5a56f00
+NORELOC node115-tokio-optional-stream-5953da0 0x5a56f00
+NORELOC node115-tokio-optional-stream-5956560 0x5a56f00
+NORELOC node115-tokio-optional-stream-5b1fbb0 0x5a56f00
+NORELOC node115-tokio-optional-stream-5b24790 0x5a56f00
+BAD node115-fde-comptwin-26a40c0 0x50dd470 115 [('br', '0x26e2a40', '0x5101070')]
+BAD node115-fde-comptwin-26a4140 0x50dd470 115 [('mem', '0x43aa89', '0x43dbe3'), ('br', '0x26e2a40', '0x5101070')]
+BAD node115-fde-comptwin-2d4d0b0 0x4e3d680 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25f6ee0', '0x50e3dc0')]
+BAD node115-fde-comptwin-2d4d0b0 0x4e3f760 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25f6ee0', '0x50e7c90')]
+BAD node115-fde-comptwin-2d4d0b0 0x4e40010 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25f6ee0', '0x50e9340')]
+BAD node115-fde-comptwin-2d4d540 0x4e3d680 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25f0250', '0x50e3dc0')]
+BAD node115-fde-comptwin-2d4d540 0x4e3f760 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25f0250', '0x50e7c90')]
+BAD node115-fde-comptwin-2d4d540 0x4e40010 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25f0250', '0x50e9340')]
+BAD node115-fde-comptwin-2d4e520 0x4e3d680 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25ec850', '0x50e3dc0')]
+BAD node115-fde-comptwin-2d4e520 0x4e3f760 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25ec850', '0x50e7c90')]
+BAD node115-fde-comptwin-2d4e520 0x4e40010 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25ec850', '0x50e9340')]
+BAD node115-fde-comptwin-2d4e9c0 0x4e3d680 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25ed7f0', '0x50e3dc0')]
+BAD node115-fde-comptwin-2d4e9c0 0x4e3f760 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25ed7f0', '0x50e7c90')]
+BAD node115-fde-comptwin-2d4e9c0 0x4e40010 521 [('br', '0x2df6940', '0x4e507b0'), ('br', '0x25ed7f0', '0x50e9340')]
+NORELOC node115-fde-deptwin-2ca6cb0 0x5a57c90
+summary: BAD 19, NORELOC 38, OK 1
+BAD = some referent differs from the canonical copy; NORELOC = canonical window has no relocation list.
+None of these are registered by this packet.
+$ python3 -B -m unittest -v tests/test_transport_channel_sender_drop_twins_115.py
+test_check_reproduces_records (tests.test_transport_channel_sender_drop_twins_115.ChannelSenderDropTwins.test_check_reproduces_records) ... ok
+test_manifest (tests.test_transport_channel_sender_drop_twins_115.ChannelSenderDropTwins.test_manifest) ... ok
+test_records_share_canonical_relocations (tests.test_transport_channel_sender_drop_twins_115.ChannelSenderDropTwins.test_records_share_canonical_relocations) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.426s
+
+OK
+(run before this log entry was added, with a manifest covering the log as it stood; appending this entry changes the log, so the manifest was regenerated and the test rerun with the same result)

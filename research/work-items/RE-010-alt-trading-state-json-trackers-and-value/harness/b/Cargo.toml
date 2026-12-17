@@ -1,0 +1,14 @@
+[package]
+name = "alt_trading_json_w2_bin"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+second = ["alt_trading_json_w2/second"]
+
+[dependencies]
+alt_trading_json_w2 = { path = "../l" }
+rmp-serde = "=1.3.0"
+tikv-jemallocator = "=0.6.0"
+
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }

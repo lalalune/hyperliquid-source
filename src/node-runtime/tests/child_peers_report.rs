@@ -55,3 +55,67 @@ fn duplicate_addresses_do_not_form_a_record() {
         Err(DuplicateChildPeerAddress(address))
     );
 }
+
+#[test]
+fn second_snapshot_replaces_the_first_only_on_change() {
+    let mut cache = node_runtime::peer_report::ChildPeerReportCache::default();
+    let first = ChildPeerStatus {
+        address: Ipv4Addr::new(192, 0, 2, 10),
+        verified_flags: 0,
+        connection_count: 1,
+    };
+    let second = ChildPeerStatus {
+        verified_flags: 1,
+        ..first
+    };
+    let stamp = "2026-01-02T03:04:05";
+    let initial = cache.line_if_changed(stamp, vec![first]).unwrap().unwrap();
+    let changed = cache.line_if_changed(stamp, vec![second]).unwrap().unwrap();
+    assert_eq!(
+        changed,
+        "[\"2026-01-02T03:04:05\",[\"child_peers status\",[[{\"Ip\":\"192.0.2.10\"},{\"verified\":true,\"connection_count\":1}]]]]\n"
+    );
+    assert_eq!(cache.line_if_changed("later", vec![second]), Ok(None));
+    assert_eq!(
+        cache.line_if_changed(stamp, vec![first, second]),
+        Err(DuplicateChildPeerAddress(first.address))
+    );
+    assert_eq!(cache.line_if_changed(stamp, vec![second]), Ok(None));
+
+    // Raw byte control: same encoded boolean, different comparison byte.
+    let raw = ChildPeerStatus {
+        verified_flags: 3,
+        ..second
+    };
+    assert_eq!(cache.line_if_changed(stamp, vec![raw]), Ok(Some(changed)));
+    assert_eq!(cache.line_if_changed(stamp, vec![raw]), Ok(None));
+    assert_eq!(cache.line_if_changed(stamp, vec![first]), Ok(Some(initial)));
+}
+
+#[test]
+fn absent_empty_and_count_only_changes_are_distinct() {
+    let mut cache = node_runtime::peer_report::ChildPeerReportCache::default();
+    let row = ChildPeerStatus {
+        address: Ipv4Addr::new(192, 0, 2, 10),
+        verified_flags: 0,
+        connection_count: 1,
+    };
+    let two = ChildPeerStatus {
+        connection_count: 2,
+        ..row
+    };
+    for (rows, expected) in [
+        (vec![], true),
+        (vec![], false),
+        (vec![row], true),
+        (vec![two], true),
+        (vec![two], false),
+        (vec![], true),
+        (vec![], false),
+    ] {
+        assert_eq!(
+            cache.line_if_changed("T", rows).unwrap().is_some(),
+            expected
+        );
+    }
+}

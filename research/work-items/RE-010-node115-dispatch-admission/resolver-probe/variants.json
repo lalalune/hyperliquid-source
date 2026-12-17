@@ -1,0 +1,11 @@
+{
+ "committed_cell": "pub fn resolve(ctx: &Exchange, user: &std::cell::Cell<User>) -> Option<User> {\n    ctx.map.get(user.get()).map(|a| ctx.map.get(a.target).map_or(a.target, |b| b.target))\n}\n",
+ "value_select": "pub fn resolve(ctx: &Exchange, user: &User) -> Option<User> {\n    let first = ctx.map.get(*user)?.target;\n    Some(ctx.map.get(first).map_or(first, |row| row.target))\n}\n",
+ "pointer_select": "pub fn resolve(ctx: &Exchange, user: &User) -> Option<User> {\n    let row = ctx.map.get(*user)?;\n    Some(*ctx.map.get(row.target).map_or(&row.target, |r| &r.target))\n}\n",
+ "row_select": "pub fn resolve(ctx: &Exchange, user: &User) -> Option<User> {\n    let row = ctx.map.get(*user)?;\n    Some(ctx.map.get(row.target).unwrap_or(row).target)\n}\n",
+ "local_copy_select": "pub fn resolve(ctx: &Exchange, user: &User) -> Option<User> {\n    let first = ctx.map.get(*user)?.target;\n    Some(*ctx.map.get(first).map_or(&first, |r| &r.target))\n}\n",
+ "mut_key_early_return": "pub fn resolve(ctx: &Exchange, user: &User) -> Option<User> {\n    let mut user = *user;\n    let row = ctx.map.get(user)?;\n    if let Some(r) = ctx.map.get(row.target) {\n        return Some(r.target);\n    }\n    user = row.target;\n    Some(user)\n}\n",
+ "mut_key_pointer_select": "pub fn resolve(ctx: &Exchange, user: &User) -> Option<User> {\n    let mut user = *user;\n    let row = ctx.map.get(user)?;\n    let second = ctx.map.get(row.target);\n    user = row.target;\n    Some(*second.map_or(&user, |r| &r.target))\n}\n",
+ "fallback_after_search": "pub fn resolve(ctx: &Exchange, user: &User) -> Option<User> {\n    let row = ctx.map.get(*user)?;\n    let second = ctx.map.get(row.target);\n    let fallback = row.target;\n    Some(*second.map_or(&fallback, |r| &r.target))\n}\n",
+ "mut_key_value_select": "pub fn resolve(ctx: &Exchange, user: &User) -> Option<User> {\n    let mut user = *user;\n    let row = ctx.map.get(user)?;\n    let second = ctx.map.get(row.target);\n    user = row.target;\n    Some(second.map_or(user, |r| r.target))\n}\n"
+}

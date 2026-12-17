@@ -1,0 +1,308 @@
+{
+  "work_item": "RE-012-i3911-rwlock-delay-entry",
+  "issue": 3911,
+  "component": "transport",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "python": "3.14.10"
+  },
+  "build_options": {
+    "profile": "release",
+    "opt_level": 3,
+    "overflow_checks": true,
+    "codegen_units": 16,
+    "dependencies": {
+      "parking_lot": "0.12.3",
+      "rustc-hash": "2.1.0"
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3911-rwlock-record-delay-4771f70",
+      "label": "net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)",
+      "component": "transport",
+      "dependency": null,
+      "start": 74915696,
+      "end": 74916329,
+      "start_hex": "0x4771f70",
+      "end_hex": "0x47721e9",
+      "length": 633,
+      "symbol": "_ZN22rwlock_delay_entry_11512record_delay17hc732ca563f07e660E",
+      "source_kind": "first-party clean-room rebuild",
+      "source_offset": 0,
+      "source_body_sha256": "e4758dc61b8aa78e609c5e64d069a49e92674e0a51c67259ed5501e3cf40d714",
+      "target_body_sha256": "c81db3b4bb2aa99031e3f8c19e1adfa0f270021285b5440c4487b24ef6fa4c1b",
+      "raw_equal_bytes": 605,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 605,
+      "equal_non_relocation_bytes": 605,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 45,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 410,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 501,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 527,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 610,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 621,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 629,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "verified_operands": [
+        {
+          "offset": 45,
+          "va": "0x4771f9d",
+          "kind": 4,
+          "addend": -4,
+          "target_disp": -11585,
+          "dest": "0x476f260",
+          "resolved": "0x476f260",
+          "role": "HashMap::<ReadSite, WriterDelay, FxBuildHasher>::rustc_entry"
+        },
+        {
+          "offset": 410,
+          "va": "0x477210a",
+          "kind": 2,
+          "addend": -4,
+          "target_disp": -70357118,
+          "dest": "0x459090",
+          "resolved": "0x459090",
+          "role": "rodata f64 u64::MAX as f64 (0x43f0000000000000)"
+        },
+        {
+          "offset": 501,
+          "va": "0x4772165",
+          "kind": 9,
+          "addend": -4,
+          "target_disp": 30859407,
+          "dest": "0x64e01f8",
+          "resolved": "0x5bb59d0",
+          "role": "parking_lot::raw_mutex::RawMutex::lock_slow"
+        },
+        {
+          "offset": 527,
+          "va": "0x477217f",
+          "kind": 9,
+          "addend": -4,
+          "target_disp": 30862773,
+          "dest": "0x64e0f38",
+          "resolved": "0x5bb5650",
+          "role": "parking_lot::raw_mutex::RawMutex::unlock_slow"
+        },
+        {
+          "offset": 610,
+          "va": "0x47721d2",
+          "kind": 4,
+          "addend": -4,
+          "target_disp": 29878394,
+          "dest": "0x63f0a50",
+          "resolved": "0x63f0a50",
+          "role": "_Unwind_Resume@plt"
+        },
+        {
+          "offset": 621,
+          "va": "0x47721dd",
+          "kind": 9,
+          "addend": -4,
+          "target_disp": 30862679,
+          "dest": "0x64e0f38",
+          "resolved": "0x5bb5650",
+          "role": "parking_lot::raw_mutex::RawMutex::unlock_slow"
+        },
+        {
+          "offset": 629,
+          "va": "0x47721e5",
+          "kind": 9,
+          "addend": -4,
+          "target_disp": 30855895,
+          "dest": "0x64df4c0",
+          "resolved": "0x1680cab",
+          "role": "core::panicking::panic_cannot_unwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-rwlock-readsite-hash-one-477e2b0",
+      "label": "core::hash::BuildHasher::hash_one<ReadSite> with rustc-hash 2.1.0 (0x477e2b0)",
+      "component": "transport",
+      "dependency": "rust-core",
+      "start": 74965680,
+      "end": 74966450,
+      "start_hex": "0x477e2b0",
+      "end_hex": "0x477e5b2",
+      "length": 770,
+      "symbol": "_ZN4core4hash11BuildHasher8hash_one17hbe6e279b4e8526d5E",
+      "source_kind": "licensed Rust sysroot + rustc-hash 2.1.0 rebuild",
+      "source_offset": 633,
+      "source_body_sha256": "2bc5fd3f03e6e844260e5409e50a2e4f3d59318959e42e7576bb4c3265690373",
+      "target_body_sha256": "2bc5fd3f03e6e844260e5409e50a2e4f3d59318959e42e7576bb4c3265690373",
+      "raw_equal_bytes": 770,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 770,
+      "equal_non_relocation_bytes": 770,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "relocations": [],
+      "verified_operands": []
+    },
+    {
+      "id": "node115-i3911-rwlock-readsite-rustc-entry-476f260",
+      "label": "hashbrown::rustc_entry::HashMap<ReadSite, WriterDelay, FxBuildHasher>::rustc_entry (0x476f260)",
+      "component": "transport",
+      "dependency": "rust-std",
+      "start": 74904160,
+      "end": 74904696,
+      "start_hex": "0x476f260",
+      "end_hex": "0x476f478",
+      "length": 536,
+      "symbol": "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entry17h97e8138a2c0ac55fE",
+      "source_kind": "licensed Rust std/hashbrown + rustc-hash 2.1.0 rebuild",
+      "source_offset": 1403,
+      "source_body_sha256": "fa8c3f23071af291bd5a9a4d58b8925d6cd471437ff0288b20f6e3b81bd00bc9",
+      "target_body_sha256": "e744c078c335c55883645509e9839665201372bd5f72968a1223d4e7f2bfb421",
+      "raw_equal_bytes": 526,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 524,
+      "equal_non_relocation_bytes": 524,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 31,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 96,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 530,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "verified_operands": [
+        {
+          "offset": 31,
+          "va": "0x476f27f",
+          "kind": 4,
+          "addend": -4,
+          "target_disp": 61485,
+          "dest": "0x477e2b0",
+          "resolved": "0x477e2b0",
+          "role": "BuildHasher::hash_one::<ReadSite>"
+        },
+        {
+          "offset": 96,
+          "va": "0x476f2c0",
+          "kind": 9,
+          "addend": -4,
+          "target_disp": 30869300,
+          "dest": "0x64df9f8",
+          "resolved": "GLOB_DAT:bcmp",
+          "role": "libc bcmp GLOB_DAT"
+        },
+        {
+          "offset": 530,
+          "va": "0x476f472",
+          "kind": 9,
+          "addend": -4,
+          "target_disp": 30915778,
+          "dest": "0x64eb138",
+          "resolved": "0x47642d0",
+          "role": "RawTable::reserve_rehash"
+        }
+      ]
+    }
+  ],
+  "already_registered_siblings": {
+    "0x4763690": "node115-tcp-keys-4763690",
+    "0x4763750": "node115-tcp-keys-4763750"
+  },
+  "open_gaps": {
+    "reserve_rehash_0x47642d0": {
+      "target_bytes": 1731,
+      "rebuilt_bytes": 1707,
+      "note": "Retained as unaligned gap (24 B call-encoding/allocator delta); not registered in delta."
+    }
+  },
+  "summary": {
+    "fdes": 3,
+    "first_party_fdes": 1,
+    "dependency_fdes": 2,
+    "total_bytes": 1939,
+    "first_party_bytes": 633,
+    "dependency_bytes": 1306,
+    "raw_equal_bytes": 1901,
+    "raw_equal_windows": 1,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 1899,
+    "equal_non_relocation_bytes": 1899,
+    "all_relocation_qualified": true,
+    "negative_controls": {
+      "unmasked_byte_bit_flips_tested": 1899,
+      "unmasked_byte_bit_flips_rejected": 1899,
+      "unmasked_byte_bit_flips_ok": true,
+      "reloc_plus8_shifts_tested": 10,
+      "reloc_plus8_shifts_rejected": 10,
+      "reloc_plus8_shifts_ok": true,
+      "rustc_hash_2_1_0_vs_2_1_1": {
+        "2.1.0": {
+          "size": 770,
+          "raw_equal_bytes": 770,
+          "exact_match": true,
+          "diffs": []
+        },
+        "2.1.1": {
+          "size": 770,
+          "raw_equal_bytes": 769,
+          "exact_match": false,
+          "diffs": [
+            {
+              "offset": 703,
+              "rebuilt": "0x1a",
+              "target": "0x14"
+            }
+          ]
+        }
+      },
+      "rustc_hash_2_1_1_rejected_ok": true,
+      "already_registered_siblings_excluded_ok": true
+    }
+  }
+}

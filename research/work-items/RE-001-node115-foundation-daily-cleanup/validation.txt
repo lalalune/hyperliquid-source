@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline comparison c
+11 daily releases, 4 accumulator edges
+Rejected 99 code mutations and 341 operand changes.
+New {'bytes': 4878, 'raw_equal_bytes': 3854, 'relocation_bytes': 1116, 'non_relocation_bytes': 3762, 'equal_non_relocation_bytes': 3762, 'windows': 27, 'raw_equal_windows': 0, 'relocation_qualified_windows': 27}
+Rechecked {'bytes': 1084, 'raw_equal_bytes': 851, 'relocation_bytes': 248, 'non_relocation_bytes': 836, 'equal_non_relocation_bytes': 836, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Local helper lengths and separate matched target lengths [('0x14c3950', 314, 354), ('0x1533e80', 5, 346), ('0x1570bf0', 343, 347), ('0x2337a10', 31, 482), ('0x41d42a0', 31, 482), ('0x4779700', 31, 442), ('0x582c410', 31, 442), ('0x14c4d00', 168, 209)]
+Offline comparison d
+11 daily releases, 4 accumulator edges
+Rejected 99 code mutations and 341 operand changes.
+New {'bytes': 4878, 'raw_equal_bytes': 3854, 'relocation_bytes': 1116, 'non_relocation_bytes': 3762, 'equal_non_relocation_bytes': 3762, 'windows': 27, 'raw_equal_windows': 0, 'relocation_qualified_windows': 27}
+Rechecked {'bytes': 1084, 'raw_equal_bytes': 851, 'relocation_bytes': 248, 'non_relocation_bytes': 836, 'equal_non_relocation_bytes': 836, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Local helper lengths and separate matched target lengths [('0x14c3950', 314, 354), ('0x1533e80', 5, 346), ('0x1570bf0', 343, 347), ('0x2337a10', 31, 482), ('0x41d42a0', 31, 482), ('0x4779700', 31, 442), ('0x582c410', 31, 442), ('0x14c4d00', 168, 209)]
+node115-base tests
+test an_unused_stream_opens_when_replaced_or_dropped ... ok
+test failed_final_flush_releases_the_directory_registration ... ok
+test failed_release_installs_the_new_writer_before_unwinding ... ok
+166 passed 0 failed
+node115-base feature
+test an_unused_stream_opens_when_replaced_or_dropped ... ok
+test failed_release_installs_the_new_writer_before_unwinding ... ok
+test failed_final_flush_releases_the_directory_registration ... ok
+184 passed 0 failed

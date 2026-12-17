@@ -1,0 +1,22 @@
+[package]
+name = "dexreg_slot_apply"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+support = { path = "support" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(neg_niche_slot)", "cfg(neg_single_drop_user)", "cfg(neg_consuming_prepare)"] }
+
+[workspace]
+members = ["support"]

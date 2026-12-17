@@ -1,0 +1,133 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "user_rate_check",
+      "start": 37348240,
+      "end": 37348513,
+      "source_offset": 0,
+      "source_body_sha256": "6f37d19e1dad2bcba45d782c924201a559fb944d25a00b74c0514e09b147d6e3",
+      "target_body_sha256": "48a8babf4d09da84f180843c9bb0779ef97a328767116f2f24d7b7cba5c897b0",
+      "target_hex": "554157415641554154534883ec684989d64989f748897c24088b426889442418488b426048894424104c8da2b0090000488bbae8090000488bb2f00900004c89fae86a017d00418b4f10894c2430410f10070f294424204c8d7c2438488d4c24204c89ff4c89e64889c2e8b19a35004c89ffe8e98b35004989c7498b9628070000498b8e300700004d8ba6380700004d8bae40070000488b1d036d1404488d6c24104889c74889eeffd34989d889c3498d7f184889ee4c89e24c89e941ffd084db750866b9860184c0742f498b473048ffc048c7c1ffffffff480f44c149894730498b86a80a000048ffc0480f44c1498986a80a000066b9a201488b4424086689084883c4685b415c415d415e415f5dc3",
+      "relocations": [
+        {
+          "offset": 66,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 107,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 115,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 153,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 66,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash",
+          "address": "0x2b6e540",
+          "callee_window": "node115-w20-unattributed-a-2b6e540"
+        },
+        {
+          "offset": 107,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map4core5entry64_$LT$impl$u20$indexmap..map..core..IndexMapCore$LT$K$C$V$GT$$GT$5entry",
+          "address": "0x26f7eb0",
+          "callee_window": "node115-w21-ihb-26f7eb0"
+        },
+        {
+          "offset": 115,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$14or_insert_with",
+          "address": "0x26f6ff0"
+        },
+        {
+          "offset": 153,
+          "kind": 9,
+          "symbol": "_ZN12node115_base12bucket_guard14period_counter13PeriodCounter6record",
+          "address": "0x64e5130",
+          "slot_value": "0x420bdc0",
+          "callee_window": "node115-fp-foundation-period-counter-420bdc0"
+        }
+      ],
+      "comparison": {
+        "bytes": 273,
+        "raw_equal_bytes": 260,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 257,
+        "equal_non_relocation_bytes": 257,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          66,
+          67,
+          68,
+          107,
+          108,
+          109,
+          115,
+          116,
+          117,
+          153,
+          154,
+          155,
+          156
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 257,
+        "linked operand": 16,
+        "source symbol": 4
+      },
+      "direct_callers": [
+        "0x2c2d016",
+        "0x2c2d7af",
+        "0x2c2f9ed",
+        "0x2c3572d",
+        "0x2c358bd",
+        "0x2c3911e",
+        "0x2c39b37",
+        "0x2c3a097",
+        "0x2c3ae8a",
+        "0x2c3b501",
+        "0x2c3bdd7",
+        "0x2c3c880",
+        "0x2c6bcbc",
+        "0x2c75228"
+      ],
+      "caller_windows": [
+        "unregistered FDE 0x2c2cf50",
+        "unregistered FDE 0x2c2d6f0",
+        "unregistered FDE 0x2c2f930",
+        "unregistered FDE 0x2c343b0",
+        "unregistered FDE 0x2c343b0",
+        "unregistered FDE 0x2c39080",
+        "unregistered FDE 0x2c39ab0",
+        "unregistered FDE 0x2c3a010",
+        "unregistered FDE 0x2c3adf0",
+        "unregistered FDE 0x2c3b470",
+        "unregistered FDE 0x2c3bd50",
+        "unregistered FDE 0x2c3c800",
+        "node115-fp-exchange-token-action-2c6bbf0",
+        "unregistered FDE 0x2c74e40"
+      ]
+    }
+  ]
+}

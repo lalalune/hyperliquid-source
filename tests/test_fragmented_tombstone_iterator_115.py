@@ -432,6 +432,41 @@ def main():
     trace_c = it13c.destroy()
     check("free_key_cache_heap" in trace_c, "D1 frees the heap key cache")
 
+    # -- null-qword pointer spellings ----------------------------------------------
+    for cache in (False, True):
+        for null in (None, 0, 1 << 64):
+            try:
+                m.FragmentedRangeTombstoneIterator(null, bw, 100, from_cache=cache)
+            except ValueError as error:
+                check("fragment list" in str(error), "null list rejected before bounds")
+            else:
+                check(False, "constructor needs a list to load both bounds")
+
+        for bound in (None, 0, 1 << 64, b"", b"m"):
+            itb = m.FragmentedRangeTombstoneIterator(
+                fl6, bw, 100, upper_bound=bound, from_cache=cache)
+            expected = None if cache and bound != b"m" else bound
+            check(itb.upper_bound == expected, "only cache normalizes empty bounds")
+            pos = (None, len(fl6.seqnums) if cache else 0)
+            check((itb.frag, itb.seq_idx) == pos, "constructor loads the expected end")
+            check((itb.shadow_frag, itb.shadow_seq_idx) == pos, "initial shadow agrees")
+    for null in (None, 0, 1 << 64):
+        itv = m.FragmentedRangeTombstoneIterator(fl6, bw, 100)
+        itv.seek_to_first()
+        itv.frag_list = null
+        check(itv.valid() is False,
+              "null-qword frag_list is invalid even at a live frag")
+        itu = m.FragmentedRangeTombstoneIterator(
+            fl6, m.TimestampedComparator(), 100, upper_bound=null)
+        itu.seek_to_covering_tombstone(b"b")
+        check((itu.frag, itu.seq_idx) == (0, 0),
+              "null-qword upper bound skips the clamp like None")
+        itd = m.FragmentedRangeTombstoneIterator(
+            fl6, bw, 100, cache_ptr=null, second_ptr=null)
+        check(itd.destroy() == ["reset_vtable", "reset_base_vtable",
+                                "cleanable_do_cleanup"],
+              "null-qword cache/second shared_ptrs release nothing")
+
     # -- layout constants ---------------------------------------------------------------
     check(m.TYPE_RANGE_DELETION == 0x0F, "kTypeRangeDeletion is 0x0f")
     check(m.pack_sequence_and_type(0x1234, 0x0F) == bytes.fromhex("0f34120000000000"),

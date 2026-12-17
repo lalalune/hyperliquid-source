@@ -1,0 +1,93 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source": "src/node115-fees/src/referral_total.rs",
+  "source_sha256": "8cc175088641f0cf2ca89d368ac4b21ac792f306eaa4ae7b677cf6901634a53c",
+  "rustc_flags": [
+    "--crate-type=lib",
+    "--edition=2021",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=on"
+  ],
+  "relative_slots": {
+    "0x64e4ea8": "0x4524e40",
+    "0x64e8bb8": "0x3c1ec40"
+  },
+  "caller": "0x2f107ff",
+  "locations": {
+    "0x646e990": [
+      "l1/src/qtys/impl_ntl.rs",
+      682,
+      1
+    ]
+  },
+  "negative_control": {
+    "change": "tree_next without black_box",
+    "bytes": 589,
+    "relocation_qualified": false
+  },
+  "records": [
+    {
+      "method": "total_volume",
+      "symbol": "_ZN14referral_total10VolumeUser12total_volume17h2a8e1e519d287958E",
+      "start": 63040576,
+      "end": 63041005,
+      "fde": 15013828,
+      "target_hex": "488b87a00000004889c148f7d9712d488b87a800000031c94989c04885c0400f95c674074c8b87b8000000488b97b00000004088f131ff4889ceeb5e488b97b80000004885d2742b488b8fb000000031f64839c1480f43f04829f14989c04929c84889d64c29c677104801ca31f64889d0eb0631c931c031f6488b97a8000000486bf9384801d7486bc0384801d0486bce384801d1be02000000554157415641554154534883ec48488934244c8d64240848897c24084889442410488954241848894c242048c744242800000000488944243048895424384c894424404531ff488d1d69fc840248c7c5ffffffff4989e64883fe027559660f1f840000000000488b442408488b4c24104839c87521410f10442410410f110424488944241848894c2420488b442408483b4424107447488d483848894c2408488d50084885c0751beb576666662e0f1f8400000000004c89f7e88874baff4885c0743e4c8b2a4c89e84c01f8721c488b34244989c74883fe0275dbeb8931c0488d50084885c075dbeb1731ff4889deff15d9608c024d01fd4c0f42ed4c89e8ebcd4c89f84883c4485b415c415d415e415f5dc3",
+      "target_body_sha256": "5b76fb16f8e972656fcc5089b95415e57933aa53ad5c6ca866f0197b3fed5b77",
+      "source_offset": 0,
+      "source_body_sha256": "67af73f051039a60d798ebeaf128b5e82d55376ee10b454fdb79ca89c8563615",
+      "relocations": [
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.83c67b63ed343adaecf1cfb6d6df785e.3",
+          "symbol_va": 105310608
+        },
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN14referral_total9tree_next17h2cffdbc9b50a51c6E",
+          "symbol_va": 58483232
+        },
+        {
+          "offset": 395,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN14referral_total15report_overflow17h7b1e342f3aab9647E",
+          "symbol_va": 105795240
+        }
+      ],
+      "comparison": {
+        "bytes": 429,
+        "raw_equal_bytes": 417,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 417,
+        "equal_non_relocation_bytes": 417,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          227,
+          228,
+          229,
+          230,
+          340,
+          341,
+          342,
+          343,
+          395,
+          396,
+          397,
+          398
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "mutations_rejected": 429
+    }
+  ]
+}

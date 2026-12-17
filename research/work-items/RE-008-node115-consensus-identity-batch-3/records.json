@@ -1,0 +1,246 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=rlib",
+    "--target=x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1",
+    "-Crelocation-model=pie",
+    "--emit=llvm-bc",
+    "-o",
+    "writers.bc",
+    "root.rs"
+  ],
+  "source_sha256": "dea27fd2dcf85a2bb037044a55abebc7213f9d7a98f30eac7c90fe502ebef392",
+  "object_sha256": "8a3243ebdf9f8a5ae480c070b464a00646b030489eb2a0bc2ffc9c6eaaddaf06",
+  "records": [
+    {
+      "name": "Consensus liner UTF-8 abbreviation (0x4ec7ff0)",
+      "start": 82608112,
+      "end": 82608487,
+      "bounds": "Whole #115 FDE, two direct callers, two liner.rs Locations and full Rust function section",
+      "source_symbol": "_ZN4root5liner10abbreviate17h42f24d41bc66ef9dE",
+      "source_offset": 0,
+      "source_body_sha256": "3df9b2f89b83eef6fbdc9fbceaa80f1c2b6be537c90465374e3942cb088eb27d",
+      "source_length": 375,
+      "target_body_sha256": "8a6fe8f7736c3f04b5c0248f092bde36203b59eaf69339f324760229e282cf5a",
+      "prediction_sha256": "8a6fe8f7736c3f04b5c0248f092bde36203b59eaf69339f324760229e282cf5a",
+      "comparison": {
+        "bytes": 375,
+        "raw_equal_bytes": 340,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 339,
+        "equal_non_relocation_bytes": 339,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          218,
+          219,
+          220,
+          221,
+          253,
+          254,
+          255,
+          280,
+          281,
+          282,
+          283,
+          294,
+          295,
+          296,
+          297,
+          313,
+          314,
+          315,
+          316,
+          328,
+          329,
+          330,
+          331,
+          339,
+          340,
+          341,
+          342,
+          363,
+          364,
+          365,
+          366,
+          371,
+          372,
+          373,
+          374
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 218,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "type": 41,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "type": 41,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 328,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "type": 41,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "type": 41,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "role": "suffix",
+          "symbol": ".data.rel.ro.alloc_398d6c8a26f5d1583d377da1046c7c2c",
+          "destination": 105503968,
+          "got_target": null
+        },
+        {
+          "role": "Display",
+          "symbol": ".text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h1463ec9705891122E",
+          "destination": 90268448,
+          "got_target": null
+        },
+        {
+          "role": "descriptor",
+          "symbol": ".Lalloc_1e0002781b09054cefc71458c9bcd61f",
+          "destination": 4414812,
+          "got_target": null
+        },
+        {
+          "role": "format_inner",
+          "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "destination": 105772776,
+          "got_target": 21095328
+        },
+        {
+          "role": "_rjem_sdallocx",
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "got_target": 104193584
+        },
+        {
+          "role": "prefix",
+          "symbol": ".data.rel.ro.alloc_b6b6509be66336aacd6b87b0cdf86b73",
+          "destination": 105503944,
+          "got_target": null
+        },
+        {
+          "role": "slice_error_fail",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail",
+          "destination": 105772656,
+          "got_target": 23594688
+        },
+        {
+          "role": "_rjem_sdallocx",
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "got_target": 104193584
+        },
+        {
+          "role": "_Unwind_Resume",
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "got_target": null
+        }
+      ],
+      "baseline_hex": "41574156534883ec404989f6488b76104883fe15720b498b5e0866813b3078741c498b461048894710410f10060f11074889f84883c4405b415e415fc3b906000000807b06bf7f35b905000000807b05bf7f2ab904000000807b04bf7f1fb903000000807b03bf7f14b902000000807b02bf7f0931c9807b01c00f9dc1807c33fcbf7e06488d56fceb27807c33fdbf7e06488d56fdeb1a807c33febf7e06488d56feeb0d488d56ff807c33ffc0480f4cd64885c9740a803c0bc00f8c8500000048891c2448894c24084889f04829d07612803c13c07d0e4c8d05000000004889f1eb6b75f24801da488954241048894424184889e04889442420488d05000000004889442428488d4c241048894c24304889442438488d3500000000488d5424204989ffff1500000000498b364885f6740b4889df31d2ff15000000004c89f8e9eefeffff4c8d050000000031d24889dfff15000000000f0b4989c7498b364885f6740b4889df31d2ff15000000004c89ffe800000000",
+      "baseline_comparison": {
+        "bytes": 375,
+        "raw_equal_bytes": 338,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 339,
+        "equal_non_relocation_bytes": 337,
+        "raw_equal": false,
+        "relocation_qualified": false,
+        "raw_difference_offsets": [
+          185,
+          187,
+          218,
+          219,
+          220,
+          221,
+          253,
+          254,
+          255,
+          280,
+          281,
+          282,
+          283,
+          294,
+          295,
+          296,
+          297,
+          313,
+          314,
+          315,
+          316,
+          328,
+          329,
+          330,
+          331,
+          339,
+          340,
+          341,
+          342,
+          363,
+          364,
+          365,
+          366,
+          371,
+          372,
+          373,
+          374
+        ],
+        "non_relocation_difference_offsets": [
+          185,
+          187
+        ]
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ use crate::nested_certificate::{
     Certificate, Context, StakeSetProvider, quorum::quorum, stake::StakeMap,
 };
 use crate::tc_verify::{TcSignatureEntry, VerifiableTimeoutCertificate};
+use crate::voting::VOTE_PACING_DELAY_NANOS;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -273,6 +274,22 @@ pub trait ProposerProvider {
     fn proposer_for_round(&self, round: u64) -> Option<Address>;
 }
 
+/// Bind the schedule to the full QC retained at state+0x720 for one advance.
+/// At 0x2e1999a, 0x2e199c3 and 0x2e19e79 the history query comes from
+/// state+0x760 even as the requested schedule slot changes. Rebind on replacement.
+pub struct RoundProposers<'a> {
+    pub history: &'a crate::proposer::ProposerScheduleHistory,
+    pub highest_qc: &'a Certificate,
+}
+
+impl ProposerProvider for RoundProposers<'_> {
+    fn proposer_for_round(&self, round: u64) -> Option<Address> {
+        self.history
+            .select_for_rounds(round, self.highest_qc.f40)
+            .ok()
+    }
+}
+
 /// Provider boundary for `0x2e112f0`'s stake-set lookup + stake sums + quorum check.
 pub trait TimeoutQuorumChecker {
     type Error: Clone + Eq + core::fmt::Debug;
@@ -334,6 +351,161 @@ impl<S: StakeSetProvider> TimeoutQuorumChecker for TimeoutStakes<'_, S> {
     }
 }
 
+/// chrono `NaiveDateTime` as stored at `state+0xb90` and `state+0xb9c`: the packed date
+/// (`year << 13 | ordinal << 4 | year flags`), the second of the day and the nanosecond,
+/// which is at least 1e9 inside a leap second.
+pub type PackedDateTime = (i32, u32, u32);
+
+/// `NaiveDateTime::MAX` (`+262142-12-31 23:59:59.999999999`) at .rodata `0x4679d0`.
+pub const PACKED_DATE_TIME_MAX: PackedDateTime = (0x7fff_d6de, 86_399, 999_999_999);
+
+/// `1970-01-01 00:00:00`, the value the consensus constructor 0x2e1b6b0 stores in both
+/// the earliest vote time (`0x2e1cb8f`, `0x2e1cb9b`) and the clock (`0x2e1ccb3`, `0x2e1ccbf`).
+pub const PACKED_UNIX_EPOCH: PackedDateTime = (0x00f6_401a, 0, 0);
+
+/// Reconstructs `0x2e19c58..0x2e19d9a`: a valid `clock` plus `nanos` (below one second)
+/// through `NaiveTime::overflowing_add_signed` (`0x162a9a0`) and `NaiveDate::add_days`
+/// (`0x16290d0`), or [`PACKED_DATE_TIME_MAX`] when the next day is out of range.
+pub fn packed_add_subsecond(clock: PackedDateTime, nanos: u32) -> PackedDateTime {
+    let (date, mut seconds, mut frac) = clock;
+    debug_assert!(nanos < 1_000_000_000);
+    if frac >= 1_000_000_000 {
+        // A leap second absorbs the delta unless it reaches the next second.
+        if nanos == 0 || frac < 2_000_000_000 - nanos {
+            return (date, seconds, frac + nanos);
+        }
+        frac -= 1_000_000_000;
+    }
+    frac += nanos;
+    if frac >= 1_000_000_000 {
+        frac -= 1_000_000_000;
+        seconds += 1;
+    }
+    if seconds < 86_400 {
+        return (date, seconds, frac);
+    }
+    let ordinal = (date >> 4) & 0x1ff;
+    let days_in_year = if date & 8 == 0 { 366 } else { 365 };
+    let next = if ordinal < days_in_year {
+        date + 16
+    } else {
+        let year = (date >> 13) + 1;
+        if year > 262_142 {
+            return PACKED_DATE_TIME_MAX;
+        }
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        // The low three flag bits advance by the length of the finished year.
+        let weekday = ((date & 7) - 1 + days_in_year) % 7 + 1;
+        (year << 13) | 16 | if leap { 0 } else { 8 } | weekday
+    };
+    (next, seconds - 86_400, frac)
+}
+
+/// Leap days before `year mod 400 = y` in the 400-year cycle, year 0 being a leap year: the
+/// 401-byte table at .rodata `0x46bcaa` that `0x162a290` indexes.
+const fn leap_days_before(y: i64) -> i64 {
+    (y + 3) / 4 - (y + 99) / 100 + (y + 399) / 400
+}
+
+/// Day number of a packed date, 0000-01-01 being day 1, as `0x162a290` derives it: 146,097
+/// days per 400-year cycle, 365 per remaining year, the leap days before it and the ordinal.
+/// The flag bits are not read.
+pub const fn packed_day_number(date: i32) -> i64 {
+    let year = (date >> 13) as i64;
+    let y = year.rem_euclid(400);
+    year.div_euclid(400) * 146_097 + y * 365 + leap_days_before(y) + ((date >> 4) & 0x1ff) as i64
+}
+
+/// Day number of [`PACKED_UNIX_EPOCH`].
+const UNIX_EPOCH_DAY: i64 = packed_day_number(PACKED_UNIX_EPOCH.0);
+
+/// chrono's `NaiveDateTime::signed_duration_since` on (day number, second, nanosecond): whole
+/// days, then the seconds of the day, which gain one when `later` has the larger second while
+/// `earlier` is inside a leap second (nanoseconds of at least 1e9) and lose one in the mirrored
+/// case, then the nanoseconds (`0x162a352..0x162a410`).
+fn day_time_since(later: (i64, u32, u32), earlier: (i64, u32, u32)) -> i128 {
+    let (day_a, secs_a, frac_a) = later;
+    let (day_b, secs_b, frac_b) = earlier;
+    let mut secs = i128::from(day_a - day_b) * 86_400 + i128::from(secs_a) - i128::from(secs_b);
+    if secs_a > secs_b && frac_b >= 1_000_000_000 {
+        secs += 1;
+    } else if secs_a < secs_b && frac_a >= 1_000_000_000 {
+        secs -= 1;
+    }
+    secs * 1_000_000_000 + i128::from(frac_a) - i128::from(frac_b)
+}
+
+/// Reconstructs `0x162a290` (slot `0x64e0fc0`): the signed nanoseconds from `earlier` to `later`.
+pub fn packed_duration_since(later: PackedDateTime, earlier: PackedDateTime) -> i128 {
+    day_time_since(
+        (packed_day_number(later.0), later.1, later.2),
+        (packed_day_number(earlier.0), earlier.1, earlier.2),
+    )
+}
+
+/// Day number, second of the day and nanosecond of a time held as nanoseconds after
+/// 1970-01-01 00:00:00. Such a time is never inside a leap second.
+fn unix_day_time(nanos: u64) -> (i64, u32, u32) {
+    let secs = nanos / 1_000_000_000;
+    (
+        (secs / 86_400) as i64 + UNIX_EPOCH_DAY,
+        (secs % 86_400) as u32,
+        (nanos % 1_000_000_000) as u32,
+    )
+}
+
+/// The packed form of a time held as nanoseconds after 1970-01-01 00:00:00, for callers that
+/// keep Unix time; it is not a target routine. Year flags follow chrono: bit 3 set in common
+/// years, and in the low three bits the dominical letter of January 1 (A=5, B=4, C=3, D=2,
+/// E=1, F=7, G=6), the flags [`packed_add_subsecond`] carries across each year end.
+pub fn packed_from_unix_nanos(nanos: u64) -> PackedDateTime {
+    let (day, secs, frac) = unix_day_time(nanos);
+    let cycle = (day - 1).rem_euclid(146_097);
+    let mut y = cycle / 365;
+    let mut ordinal0 = cycle % 365;
+    if ordinal0 < leap_days_before(y) {
+        y -= 1;
+        ordinal0 += 365 - leap_days_before(y);
+    } else {
+        ordinal0 -= leap_days_before(y);
+    }
+    let year = (day - 1).div_euclid(146_097) * 400 + y;
+    let leap = y % 4 == 0 && (y % 100 != 0 || y == 0);
+    // 0000-01-01 (day 1) is a Saturday, the January 1 of letter B (4).
+    let january_first = day - ordinal0;
+    let letter = ((january_first - 1).rem_euclid(7) + 3) % 7 + 1;
+    let flags = if leap { 0 } else { 8 } | letter;
+    (((year << 13) | ((ordinal0 + 1) << 4) | flags) as i32, secs, frac)
+}
+
+/// The tagged 48-byte value at `state+0x78` (the seed) and in the mutex cell at
+/// `[state+0xa8]+0x18` as `0x2e19920` reads it. The meaning of tag 0 and of the words after
+/// the round is not established; `0x2e19920` copies them with the seed but never reads them.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum CertifiedMark {
+    /// Tag 2.
+    #[default]
+    Unset,
+    /// Tag 0.
+    Other,
+    /// Tag 1 with the round in the second word.
+    Round(u64),
+}
+
+/// Reconstructs `0x2e19baa..0x2e19c31`, the update under the lock byte at
+/// `[state+0xa8]+0x10`. An unset seed skips it; an unset cell first takes the seed.
+pub fn record_certified_mark(seed: CertifiedMark, shared: &mut CertifiedMark, cert_round: u64) {
+    if seed == CertifiedMark::Unset {
+        return;
+    }
+    if *shared == CertifiedMark::Unset {
+        *shared = seed;
+    }
+    if !matches!(*shared, CertifiedMark::Round(round) if round > cert_round) {
+        *shared = CertifiedMark::Round(cert_round);
+    }
+}
+
 /// Consensus round state subset mutated by `0x2e112f0`, `0x2e154e0`, and `0x2e19920`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RoundState<Q = u64> {
@@ -358,9 +530,44 @@ pub struct RoundState<Q = u64> {
     pub leader_timer_enabled: bool,
     /// Outbound queue (`state+0x3c0`)
     pub outbound: Vec<OutboundMessageKind>,
+    /// `state+0xb9c`, the packed state clock; [`PACKED_UNIX_EPOCH`] after construction.
+    pub clock: PackedDateTime,
+    /// `state+0xb90`, the earliest vote time; [`PACKED_UNIX_EPOCH`] after construction.
+    pub min_vote_time: PackedDateTime,
+    /// `state+0xbd4`: set by the constructor 0x2e1b6b0 when the self address (its argument
+    /// `+0x1b0`, also stored at `+0xbc0`) is a key of the 20-byte-key B-tree at argument `+0xb0`
+    /// (search `0x2e1b96f..0x2e1ba64`, stored at `0x2e1cf14`; RE-008-node115-vote-pacing-source).
+    pub vote_pacing_enabled: bool,
+    /// `state+0x78`
+    pub certified_mark_seed: CertifiedMark,
+    /// `[state+0xa8]+0x18`, shared behind a mutex.
+    pub shared_certified_mark: CertifiedMark,
 }
 
 impl<Q> RoundState<Q> {
+    fn broadcast_local_timeout(&mut self) {
+        self.timed_out_this_round = true;
+        self.outbound
+            .extend(local_timeout_broadcast_plan(self.last_tc.is_some()));
+    }
+
+    /// First timer event through successful scheduler reset (0x2e099fa..0x2e09ad1).
+    /// The caller supplies the event clock and handles actual timer scheduling.
+    pub fn on_primary_timer_expiry(&mut self, clock: PackedDateTime) {
+        self.clock = clock;
+        let tick = crate::timeout_flow::saturating_timeout_tick(self.timeout_counter);
+        self.timeout_counter = tick.new_count;
+
+        // The repeat at 0x2e09a47 is independent of the flag set by 0x2e09a35.
+        if !self.timed_out_this_round {
+            self.broadcast_local_timeout();
+        }
+        if tick.exceeds_initial_threshold {
+            self.broadcast_local_timeout();
+        }
+        self.primary_timer_enabled = true;
+    }
+
     pub fn new(self_address: Address, round: u64) -> Self {
         Self {
             self_address,
@@ -374,6 +581,11 @@ impl<Q> RoundState<Q> {
             primary_timer_enabled: false,
             leader_timer_enabled: false,
             outbound: Vec::new(),
+            clock: PACKED_UNIX_EPOCH,
+            min_vote_time: PACKED_UNIX_EPOCH,
+            vote_pacing_enabled: false,
+            certified_mark_seed: CertifiedMark::Unset,
+            shared_certified_mark: CertifiedMark::Unset,
         }
     }
 }
@@ -438,6 +650,17 @@ pub fn advance_round<Q, P: ProposerProvider>(
     } else {
         RoundMetricCode::SameRoundQc
     };
+
+    let seed = state.certified_mark_seed;
+    record_certified_mark(seed, &mut state.shared_certified_mark, cert_round);
+
+    // Without a TC, a certificate for a round other than the last voted one moves the
+    // earliest vote time to the clock plus the f64 at `0x459038` (0.05 s) or plus zero.
+    if !has_tc && state.last_voted_round != cert_round {
+        let pacing = state.vote_pacing_enabled;
+        let delay = if pacing { VOTE_PACING_DELAY_NANOS } else { 0 };
+        state.min_vote_time = packed_add_subsecond(state.clock, delay as u32);
+    }
 
     // State reset (`0x2e19dad..0x2e19df7`).
     state.timeouts.clear();
@@ -521,9 +744,7 @@ pub fn check_timeout_quorum_and_advance<Q: Clone, C: TimeoutQuorumChecker, P: Pr
     let mut amplified_local_timeout = false;
     if should_amplify_timeout(state.timed_out_this_round, signed_stake, total_stake) {
         amplified_local_timeout = true;
-        state.timed_out_this_round = true;
-        let msgs = local_timeout_broadcast_plan(state.last_tc.is_some());
-        state.outbound.extend(msgs);
+        state.broadcast_local_timeout();
     }
 
     if !quorum_reached {
@@ -624,6 +845,51 @@ mod tests {
         let mut a = [0u8; 20];
         a[19] = b;
         a
+    }
+
+    #[test]
+    fn highest_qc_history_selects_round_leader() {
+        use crate::{
+            HotStuffVoteState, ProposerScheduleHistory, nested_certificate::sigmap::SigMap,
+        };
+
+        let history = ProposerScheduleHistory {
+            jailed_snapshots: vec![(0, vec![])],
+            stake_snapshots: vec![
+                (0, vec![(addr(1), 1), (addr(2), 1)]),
+                (1800, vec![(addr(3), 1)]),
+            ],
+            ..Default::default()
+        };
+        // Below 2000, snapshot 0 alternates 1 and 2. Slot 2002 selects 1,
+        // whereas slot 1999 would select 2. At 2000 the query reaches 1800.
+        for (f40, leader) in [(1999, 1), (2000, 3)] {
+            let qc = Certificate {
+                sigs: SigMap::tree([]),
+                pair: [0; 2],
+                f30: 2001,
+                f38: 2000,
+                f40,
+                hash: [0; 32],
+            };
+            for local in 1..=3 {
+                let mut votes = HotStuffVoteState::default();
+                let mut state = RoundState::<Certificate>::new(addr(local), 2001);
+                let proposers = RoundProposers {
+                    history: &history,
+                    highest_qc: &qc,
+                };
+                let out = votes.process_certificate(&mut state, &proposers, qc.clone());
+                assert!(out.updated_highest_qc && out.advance.advanced);
+                assert_eq!(state.round, 2002);
+                assert_eq!(
+                    out.advance.leader_timer_reset,
+                    local == leader,
+                    "{f40}/{local}"
+                );
+                assert_eq!(state.leader_timer_enabled, local == leader);
+            }
+        }
     }
 
     #[test]

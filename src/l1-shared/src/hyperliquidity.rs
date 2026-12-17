@@ -159,11 +159,14 @@ pub struct SeedCheckInput<'a> {
     pub seeded_levels: u64,
     pub funding_cap: u64,
     pub already_exists: bool,
+    /// First word of the balance entry, in base-token wei.
     pub held_balance: u64,
     pub has_token_hold: bool,
     pub quote_is_usdc: bool,
     pub has_max_supply: bool,
-    pub available_token_balance: Option<u64>,
+    /// Validated 10^(base.wei_decimals - base.sz_decimals) from the base token row.
+    pub base_wei_per_sz: u64,
+    /// Price tick exponent uses the quote token's wei decimals instead.
     pub decimals_diff: u8,
     pub is_special_token: bool,
     pub token_name: &'a str,
@@ -241,11 +244,12 @@ where
         return Err("zero Hyperliquidity order size");
     }
 
-    // Step 6: token balance must match size * (levels - seeded).
-    let expected_tokens = input
+    // Step 6: 0x38bc5a4 calls 0x3c4b1a0 on the unseeded size. Both a failed
+    // conversion and a mismatch with the held word branch to 0x38bc6e1.
+    let unseeded_size = input
         .order_size
         .saturating_mul(input.levels - input.seeded_levels);
-    if input.available_token_balance != Some(expected_tokens) {
+    if unseeded_size.checked_mul(input.base_wei_per_sz) != Some(input.held_balance) {
         return Err("Hyperliquidity has incorrect balance");
     }
 

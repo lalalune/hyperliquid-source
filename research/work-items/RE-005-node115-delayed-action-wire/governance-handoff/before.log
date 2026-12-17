@@ -1,0 +1,28 @@
+   Compiling node115-signed-action-four-field v0.1.0 (src/node115-signed-action-four-field)
+   Compiling action-wire v0.1.0 (src/action-wire)
+error[E0599]: no function or associated item named `try_append_governance` found for struct `DelayedActionRecord<'a>` in the current scope
+   --> tests/delayed_governance.rs:54:47
+    |
+ 54 |             let result = DelayedActionRecord::try_append_governance(
+    |                                               ^^^^^^^^^^^^^^^^^^^^^ function or associated item not found in `DelayedActionRecord<'_>`
+    |
+note: if you're trying to build a new `DelayedActionRecord<'_>`, consider using `user::named::<impl DelayedActionRecord<'a>>::decode` which returns `Option<DelayedActionRecord<'_>>`
+   --> src/user/named.rs:684:5
+    |
+684 |     pub fn decode(bytes: &'a [u8], data_mode: DataMode) -> Option<Self> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no function or associated item named `try_append_governance` found for struct `DelayedActionRecord<'a>` in the current scope
+   --> tests/delayed_governance.rs:100:38
+    |
+100 |                 DelayedActionRecord::try_append_governance(
+    |                                      ^^^^^^^^^^^^^^^^^^^^^ function or associated item not found in `DelayedActionRecord<'_>`
+    |
+note: if you're trying to build a new `DelayedActionRecord<'_>`, consider using `user::named::<impl DelayedActionRecord<'a>>::decode` which returns `Option<DelayedActionRecord<'_>>`
+   --> src/user/named.rs:684:5
+    |
+684 |     pub fn decode(bytes: &'a [u8], data_mode: DataMode) -> Option<Self> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `action-wire` (test "delayed_governance") due to 2 previous errors

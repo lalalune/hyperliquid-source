@@ -1,0 +1,15 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-oracle-scaled-value",
+ "recipe": "object",
+ "windows": [
+  {
+   "id": "node115-risk-oracle-scaled-value-4485840",
+   "function": "scaled_value",
+   "start": "0x4485840",
+   "role": "Clearinghouse oracle per-asset value times row factor (checked)",
+   "attribution": "Its bounds-check Location 0x648ba20 is l1/src/clearinghouse/oracle/oracle.rs:433:18; lies in the clearinghouse code range 0x447e7c0..0x448bc30."
+  }
+ ]
+}

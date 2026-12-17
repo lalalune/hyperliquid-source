@@ -53,7 +53,12 @@ def chunked_array_teardown(holder, chunk_size):
     """holder: None (inner null), or {"inner_count": int, "slots": [...]}.
     slots lists the chunk pointers in the order the loop visits them.
     Returns the ordered op list."""
-    if holder is None:
+    # The inner pointer at [holder+0x00] is a qword: a plain 0
+    # (or 2**64 wrapping to it) is the same null inner that
+    # returns plainly, not only None -- as the 0x5d58fb0 sibling
+    # model already reads it.
+    if holder is None or (type(holder) is int
+                          and holder & MASK64 == 0):
         return []
     ops = []
     for _slot in holder["slots"]:

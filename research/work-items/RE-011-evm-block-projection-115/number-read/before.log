@@ -1,0 +1,23 @@
+   Compiling evm v0.1.0 (/home/user/project/src/evm)
+   Compiling evm-rpc v0.1.0 (/home/user/project/src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.90s
+     Running tests/handlers_and_routing.rs (src/evm-rpc/target/debug/deps/handlers_and_routing-0f8387aceb214ace)
+
+running 1 test
+test block_number_archive_routes ... FAILED
+
+failures:
+
+---- block_number_archive_routes stdout ----
+
+thread 'block_number_archive_routes' (129297) panicked at tests/handlers_and_routing.rs:355:5:
+[("latest", true, Some("0x0"), Some("0x2")), ("latest", false, Some("0x0"), Some("0x2")), ("earliest", true, Some("0x2"), Some("0x0")), ("earliest", false, Some("0x2"), Some("0x0")), ("pending", true, Some("0x2"), None), ("pending", false, Some("0x2"), None), ("0x0000000000000000000000000000000000000000000000000000000000000001", true, Some("error"), Some("0x1")), ("0x0000000000000000000000000000000000000000000000000000000000000001", false, Some("error"), Some("0x1"))]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    block_number_archive_routes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`

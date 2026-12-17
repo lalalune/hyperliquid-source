@@ -1,0 +1,175 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pie"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "validate_profile",
+   "start": 74036544,
+   "end": 74037029,
+   "source_offset": 0,
+   "source_body_sha256": "799793da3b98d9974b97804740894fe4e4d44c2121f1050bb202e584a3953469",
+   "target_body_sha256": "4aabef52b1419b824a525df8aa81975a366127f31e4185b0be5a3e52d4fe38f6",
+   "relocations": [
+    {
+     "offset": 449,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 470,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 449,
+     "target": "0x64df4a0",
+     "role": "release name buffer"
+    },
+    {
+     "offset": 470,
+     "target": "0x64df4a0",
+     "role": "release description buffer"
+    }
+   ],
+   "comparison": {
+    "bytes": 485,
+    "raw_equal_bytes": 477,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 477,
+    "equal_non_relocation_bytes": 477,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     449,
+     450,
+     451,
+     452,
+     470,
+     471,
+     472,
+     473
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "saturating_stake_sum",
+   "start": 70589920,
+   "end": 70590294,
+   "source_offset": 485,
+   "source_body_sha256": "919160c532a8ba8c6db0a8cb04f6ad1a1bdcd48beefeb72080f0e2a9e6ecd18d",
+   "target_body_sha256": "03c7f7ae16b73c2f1ea62da0d18727a77fd9bc6464180870593fce5bcb87731e",
+   "relocations": [
+    {
+     "offset": 308,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 308,
+     "target": "0x37c4430",
+     "role": "B-tree cursor step (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 374,
+    "raw_equal_bytes": 370,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 370,
+    "equal_non_relocation_bytes": 370,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     308,
+     309,
+     310,
+     311
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "drain_withdrawals",
+   "start": 63158160,
+   "end": 63158485,
+   "source_offset": 859,
+   "source_body_sha256": "1a623bda5e75fcb5f3ca22927a9f43507d5c3a713f556172fb9b118a5d2bf2a6",
+   "target_body_sha256": "2b0a32b054e698d2e79e02cebdff77e2a49580336bb4a0e64f04690ffd9692d8",
+   "relocations": [
+    {
+     "offset": 29,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 240,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 307,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 29,
+     "target": "0x3cec4e0",
+     "role": "split queue at now (contract)"
+    },
+    {
+     "offset": 240,
+     "target": "0x3d70460",
+     "role": "collect matured rows (contract)"
+    },
+    {
+     "offset": 307,
+     "target": "0x3d5dfb0",
+     "role": "collect paid rows (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 325,
+    "raw_equal_bytes": 316,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 313,
+    "equal_non_relocation_bytes": 313,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     29,
+     30,
+     31,
+     240,
+     241,
+     242,
+     307,
+     308,
+     309
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

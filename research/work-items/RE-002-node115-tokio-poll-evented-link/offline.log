@@ -1,0 +1,86 @@
+RE-002 node #115 Tokio PollEvented cancellation
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils) 2.47
+Archived roots
+greetings-f9c6122db7468f1a.greetings.ff1580e685dae3f1-cgu.6.rcgu.o section 41 object 0f8d4a2573378811ea08b74a719e346c104702b1fae8174a5b8976a491354749 code 2e1f48dd8409a583f8f07d1111d159eebd8d70385c93707dd36e16c3920298d1
+2e1f48dd8409a583f8f07d1111d159eebd8d70385c93707dd36e16c3920298d1 unlinked-code.bin
+d868c3b6823d0c06b9501011c51954a6e27a443e69cda7aeb92fded03d139056 compiler.json
+greetings-f24d89572aa8e394.greetings.3339b8c4cf06baf-cgu.7.rcgu.o section 38 object 5e6df6383201f535bd64d2e5014cd0a621788f34b764e6ddc1f40032aea13273 code 2e1f48dd8409a583f8f07d1111d159eebd8d70385c93707dd36e16c3920298d1
+2e1f48dd8409a583f8f07d1111d159eebd8d70385c93707dd36e16c3920298d1 unlinked-code.bin
+d868c3b6823d0c06b9501011c51954a6e27a443e69cda7aeb92fded03d139056 compiler.json
+Fresh greeting builds from the earlier typed-probe and limit-shape source trees
+typed
+    Finished `release` profile [optimized] target(s) in 47.18s
+    82: 0000000000000000   571 FUNC    GLOBAL HIDDEN    39 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h61c69383a126e64aE
+limit
+    Finished `release` profile [optimized] target(s) in 24.84s
+    73: 0000000000000000   571 FUNC    GLOBAL HIDDEN    38 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4f0055a4235b78ddE
+greetings-f24d89572aa8e394.greetings.3339b8c4cf06baf-cgu.7.rcgu.o section 38 object 477e1253ac9de048abf3215d2fc602b3423e6e3abc1945b9c3d61a6eb181e99b code 2e1f48dd8409a583f8f07d1111d159eebd8d70385c93707dd36e16c3920298d1
+greetings-f9c6122db7468f1a.greetings.ff1580e685dae3f1-cgu.7.rcgu.o section 39 object f8365932d6bee5f63d0b750c97654e0afdcef8ab4fef567acc7c99b7c061adde code 2e1f48dd8409a583f8f07d1111d159eebd8d70385c93707dd36e16c3920298d1
+2e1f48dd8409a583f8f07d1111d159eebd8d70385c93707dd36e16c3920298d1 unlinked-code.bin
+d868c3b6823d0c06b9501011c51954a6e27a443e69cda7aeb92fded03d139056 compiler.json
+Current greeting, CGU 8
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hacca31d46fcd9b0fE
+Current greeting variants. variant changes the driver CGU count, net changes the net-utils count, import changes LLVM import-instr-limit.
+variant-10.fn
+   297: 0000000000000000   156 FUNC    GLOBAL HIDDEN   172 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-11.fn
+   110: 0000000000000000   149 FUNC    GLOBAL HIDDEN    51 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-12.fn
+    63: 0000000000000000   149 FUNC    GLOBAL HIDDEN    26 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-13.fn
+    49: 0000000000000000   149 FUNC    GLOBAL HIDDEN    17 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-14.fn
+    61: 0000000000000000   144 FUNC    GLOBAL HIDDEN    23 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-15.fn
+    47: 0000000000000000   144 FUNC    GLOBAL HIDDEN    21 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-16.fn
+    43: 0000000000000000   545 FUNC    GLOBAL HIDDEN    15 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-17.fn
+    24: 0000000000000000   545 FUNC    GLOBAL HIDDEN    10 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-24.fn
+    24: 0000000000000000   345 FUNC    GLOBAL HIDDEN    12 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-4.fn
+   213: 0000000000000000   149 FUNC    GLOBAL HIDDEN   102 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-5.fn
+   458: 0000000000000000   156 FUNC    GLOBAL HIDDEN   215 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-6.fn
+   169: 0000000000000000   149 FUNC    GLOBAL HIDDEN    95 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-7.fn
+   137: 0000000000000000   149 FUNC    GLOBAL HIDDEN    69 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+variant-9.fn
+   284: 0000000000000000   156 FUNC    GLOBAL HIDDEN   152 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+net-12.fn
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8ce706a042b16543E
+net-16.fn
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3a3fc2009fa8d8a1E
+net-32.fn
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0216e70f008bc05dE
+net-48.fn
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hdf9b4159eff6e5abE
+net-64.fn
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h672e5a20adcadc13E
+net-8.fn
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h69bacdc77f159054E
+import-140.fn
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+import-200.fn
+   243: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+import-300.fn
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+import-500.fn
+   244: 0000000000000000   156 FUNC    GLOBAL HIDDEN    97 _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h19c897648b3a5b4cE
+Earlier dial variant. Size, driver, units, non-relocation differences, offsets, digest, symbol
+571 dial-c4f0f9ed4350c4af 8 1 [49] 0c225c5982766ec7a55e09c35c11139c30fe4b303912a72fc8822668b11cfa3e _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$GT$4d
+First replay
+1e2b08023c9f7b5dca2b5418eb03b90126f7ebc2611da9f5f33eecbb0862fc53 linked-code.bin
+58ecc1aa84f4e4131c437829ac5fde8a37f52be601a6da68597bdc1755202c11 linked-comparison.json
+Second replay
+1e2b08023c9f7b5dca2b5418eb03b90126f7ebc2611da9f5f33eecbb0862fc53 linked-code.bin
+58ecc1aa84f4e4131c437829ac5fde8a37f52be601a6da68597bdc1755202c11 linked-comparison.json
+Independent checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prior 312 c14afa622a5b1a50d6059e4c522f50cca7f1d42b286edfbb4c66463c608d1efc
+0x4781080 to 0x47812bb unlinked 471 linked 571 different 0 1e2b08023c9f7b5dca2b5418eb03b90126f7ebc2611da9f5f33eecbb0862fc53
+Shifted 25 26 alternatives 35 83 table/drop pairs 31 202
+Single-bit failures 571

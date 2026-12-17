@@ -27,6 +27,18 @@ binary dereferences both pointers with no check).
 """
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value):
+    # The +0x08 string field has observed target null tests.
+    # Wide-zero integer spellings take that null arm; opaque
+    # allocation ids stay live. Top-level record arguments are
+    # deliberately excluded: the binary dereferences them unchecked.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 class NullRecordError(ValueError):
     """Raised when the model is given a null record pointer."""
 
@@ -34,7 +46,7 @@ class NullRecordError(ValueError):
 def clone_string(text, tracker):
     """The 0x61cf610 clone: strlen + new[] + strncpy_chk of len + 1.
 
-    Returns a fresh allocation id whose string equals the input.
+    Returns a fresh id for the prefix preceding the first NUL.
     """
     # The id must be fresh: len() alone collides when the tracker was
     # seeded with non-contiguous ids (e.g. only "alloc1" present), which
@@ -46,7 +58,7 @@ def clone_string(text, tracker):
     while new_id in tracker["strings"]:
         suffix += 1
         new_id = f"alloc{suffix}"
-    tracker["strings"][new_id] = text
+    tracker["strings"][new_id] = text.partition("\0")[0]
     return new_id
 
 
@@ -72,7 +84,8 @@ def copy_record(dest, src, tracker):
         raise ValueError("field32 must be an exact integer")
     if type(field16) is not int:
         raise ValueError("field16 must be an exact integer")
-    src_text = None if dest is src else src.get("text")
+    src_text = None if dest is src \
+        or _is_null_pointer(src.get("text")) else src.get("text")
     cloned_text = None
     if src_text is not None:
         if type(src_text) is not str \
@@ -85,7 +98,8 @@ def copy_record(dest, src, tracker):
     dest["field16"] = field16 & 0xFFFF
     # Prologue zero: the prior destination string is dropped here,
     # with no delete, before the clone runs.
-    dropped_old = dest.get("text")
+    dropped_old = None if _is_null_pointer(dest.get("text")) \
+        else dest.get("text")
     dest["text"] = None
     if src_text is not None:
         dest["text"] = clone_string(cloned_text, tracker)

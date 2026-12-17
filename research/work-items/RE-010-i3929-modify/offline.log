@@ -1,0 +1,182 @@
+$ python3 research/work-items/RE-010-i3929-modify/check.py
+37 anchors match, and each rejects a changed byte
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test modify --test perp_orders
+running 47 tests
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... ok
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::a_batch_weighs_as_much_as_its_rows ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test leverage::tests::a_stored_leverage_is_not_zero ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... ok
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... ok
+test modify::tests::links_and_builder_fees_refuse_the_block ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... ok
+test modify::tests::an_order_that_cannot_be_replaced_stays ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... ok
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... ok
+test modify::tests::with_a_the_new_order_needs_no_old_one ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test modify::tests::rows_run_in_order_after_a_check_of_all ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+running 1 test
+test replaced_orders_survive_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+running 7 tests
+test orders_rest_until_the_margin_is_used_up ... ok
+test a_block_that_would_trade_changes_nothing ... ok
+test a_snapshot_of_a_checkpoint_has_the_json_of_node_115 ... ok
+test open_orders_are_answered_in_the_json_of_node_115 ... ok
+test each_order_is_checked_on_its_own_and_an_invalid_batch_as_a_whole ... ok
+test a_snapshot_that_would_be_wrong_is_not_written ... ok
+test restarts_between_blocks_do_not_change_the_results ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+Deliberate faults, each put in the source alone and then taken out:
+Without a fault all tests pass
+FAULT: const BATCH_MODIFY: u64 = 0x86 + 2; -> const BATCH_MODIFY: u64 = 0x86 + 14;
+test modify::tests::an_order_that_cannot_be_replaced_stays ... FAILED
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... FAILED
+test modify::tests::rows_run_in_order_after_a_check_of_all ... FAILED
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... FAILED
+test modify::tests::links_and_builder_fees_refuse_the_block ... FAILED
+test modify::tests::with_a_the_new_order_needs_no_old_one ... FAILED
+test result: FAILED. 41 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+FAULT: const TAG_NOT_FOUND: u16 = 0x3b; -> const TAG_NOT_FOUND: u16 = 0x3c;
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... FAILED
+test modify::tests::an_order_that_cannot_be_replaced_stays ... FAILED
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... FAILED
+test modify::tests::rows_run_in_order_after_a_check_of_all ... FAILED
+test result: FAILED. 43 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+FAULT: const TAG_NOT_ALLOWED: u16 = 0x3c; -> const TAG_NOT_ALLOWED: u16 = 0x3b;
+test modify::tests::with_a_the_new_order_needs_no_old_one ... FAILED
+test modify::tests::an_order_that_cannot_be_replaced_stays ... FAILED
+test result: FAILED. 45 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+FAULT: const TAG_NOT_PLACED: u16 = 0x3d; -> const TAG_NOT_PLACED: u16 = 0xc8;
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... FAILED
+test modify::tests::with_a_the_new_order_needs_no_old_one ... FAILED
+test result: FAILED. 45 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+FAULT: if rows.iter().any(|row| (10_000..110_000).contains(&row.order.asset)) { -> if false {
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+FAULT: rows.extend(order); -> rows.extend([0; 56]);
+test modify::tests::rows_run_in_order_after_a_check_of_all ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+FAULT: if let Err(tag) = request.admit(user, ledger.markets.len())? { -> if let Err(tag) = Ok::<(), u16>(()) {
+test modify::tests::rows_run_in_order_after_a_check_of_all ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+FAULT: Err(DispatchError::AssetOutOfRange(_)) => Ok(Err(TAG_NO_MARKET)), -> Err(DispatchError::AssetOutOfRange(_)) => Ok(Err(0x195)),
+test modify::tests::rows_run_in_order_after_a_check_of_all ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+FAULT: .filter(|old| old.user == user) -> 
+test modify::tests::an_order_that_cannot_be_replaced_stays ... FAILED
+test modify::tests::with_a_the_new_order_needs_no_old_one ... FAILED
+test result: FAILED. 45 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+FAULT: None if always => {} -> 
+test modify::tests::with_a_the_new_order_needs_no_old_one ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+FAULT: if old.parent_oid.is_some() || old.peer_oid.is_some() || !old.child_oids.is_empty() { -> if false {
+test modify::tests::links_and_builder_fees_refuse_the_block ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+FAULT: if old.builder.is_some() { -> if false {
+test modify::tests::links_and_builder_fees_refuse_the_block ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+FAULT: old.reduce_only != order.reduce_only || -> 
+test modify::tests::an_order_that_cannot_be_replaced_stays ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+FAULT: || old.side != order.side { -> {
+test modify::tests::an_order_that_cannot_be_replaced_stays ... FAILED
+test modify::tests::with_a_the_new_order_needs_no_old_one ... FAILED
+test result: FAILED. 45 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+FAULT: if !always { -> if true {
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... FAILED
+test modify::tests::with_a_the_new_order_needs_no_old_one ... FAILED
+test result: FAILED. 45 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+FAULT: PreparedType::Limit(ALO | GTC) => PreparedType::Limit(ALO), -> PreparedType::Limit(tif @ (ALO | GTC)) => PreparedType::Limit(tif),
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... FAILED
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... FAILED
+test modify::tests::rows_run_in_order_after_a_check_of_all ... FAILED
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... FAILED
+test result: FAILED. 43 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+FAULT: PreparedType::Limit(ALO | GTC) => -> PreparedType::Limit(_) =>
+test modify::tests::an_order_that_cannot_be_replaced_stays ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+FAULT: perp_ledger::cancel(ex, &user, asset, OrderId::Numeric(oid))? .map_err(|error| format!("order not removed: {error:?}"))?; -> let _ = (asset, oid);
+test modify::tests::with_a_the_new_order_needs_no_old_one ... FAILED
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... FAILED
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... FAILED
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... FAILED
+test modify::tests::rows_run_in_order_after_a_check_of_all ... FAILED
+test result: FAILED. 42 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+FAULT: Err(error) if error.status() == Some(TAG_MARKET) => -> Err(error) if false && error.status() == Some(TAG_MARKET) =>
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... FAILED
+test modify::tests::with_a_the_new_order_needs_no_old_one ... FAILED
+test result: FAILED. 45 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+FAULT: Err(error) => return Ok(Err(error)), }; -> Err(_) => return Ok(Err(OrderError::Status(TAG_NOT_PLACED))), };
+test modify::tests::an_order_that_cannot_be_replaced_stays ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+FAULT: Step::Modify(request) => ActionWeight::from_count(request.len() as u64), -> Step::Modify(_) => ActionWeight::ONE,
+test block_actions::tests::a_batch_weighs_as_much_as_its_rows ... FAILED
+test result: FAILED. 46 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+FAULT: if matches!(&step, Step::Modify(request) if request.ids().any(is_trigger)) { -> if false {
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+FAULT: Some(OrderAction::Modify { modification, a })) if !ledgers.perps.markets.is_empty() => -> Some(OrderAction::Modify { modification, a })) =>
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+FAULT: Some(OrderAction::BatchModify { modifies, a })) if !ledgers.perps.markets.is_empty() => -> Some(OrderAction::BatchModify { modifies, a })) =>
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+FAULT: modify::Request::new(&[modification], a, false) -> modify::Request::new(&[modification], false, false)
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+FAULT: modify::Request::new(&modifies, a, true) -> modify::Request::new(&modifies, a, false)
+test replaced_orders_survive_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+26 of 26 faults fail a test

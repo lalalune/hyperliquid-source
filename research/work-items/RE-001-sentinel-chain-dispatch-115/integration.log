@@ -1,0 +1,27 @@
+E               AssertionError: bad slot_offset 112.0 accepted
+...........                                                              [100%]
+11 passed in 2.16s
+FAIL manifest tools/sentinel_chain_dispatch_115.py
+FAIL excerpt verbatim sentinel70_0x5d2efc0.objdump
+$ python3 -B research/work-items/RE-001-sentinel-chain-dispatch-115/verify.py
+PASS artifact digest
+PASS excerpt path sentinel70_0x5d2efc0.objdump
+PASS excerpt sentinel70_0x5d2efc0.objdump
+PASS excerpt path sentinel78_0x5d2ef10.objdump
+PASS excerpt sentinel78_0x5d2ef10.objdump
+PASS excerpt path sentinel98_0x5d2f070.objdump
+PASS excerpt sentinel98_0x5d2f070.objdump
+PASS gate raw bytes 0x5d2efc4
+PASS gate in fresh objdump 0x5d2efc4
+PASS gate raw bytes 0x5d2efcf
+PASS gate in fresh objdump 0x5d2efcf
+PASS gate raw bytes 0x5d2f11f
+PASS gate in fresh objdump 0x5d2f11f
+PASS census sentinel70 calls
+PASS census sentinel70 jumps
+PASS census sentinel78 calls
+PASS census sentinel78 jumps
+PASS census sentinel98 calls
+PASS census sentinel98 jumps
+PASS model tests
+ALL CHECKS PASSED

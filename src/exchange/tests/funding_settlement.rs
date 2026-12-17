@@ -135,3 +135,60 @@ fn active_tree_filters_before_oracle_lookup_and_empty_means_none() {
     );
     assert_eq!(ledger.accounts[&[2; 20]].cross_balance, 17);
 }
+
+#[test]
+fn residual_notifies_zero_leverage_after_size_writes() {
+    use exchange::clearinghouse::leverage_aggregate::{Fault as LeverageFault, Row, User};
+    let key = [1; 20];
+    let rates = BTreeMap::from([(0, f64::from_bits(0x3eea_36e2_eb1c_432c))]);
+    for value in [1234, u32::MAX as u64, 1 << 32, 1 << 63] {
+        let row = Row {
+            price: 1,
+            side_values: [value, 1234],
+            side_quantities: [0, 0],
+            size: 1,
+            leverage: 7,
+        };
+        let secondary = User {
+            assets: BTreeMap::from([(0, row)]),
+            aggregate: 1000,
+        };
+        let mut ledger = FundingLedger {
+            accounts: BTreeMap::from([user(1, 3, 0, 100), user(2, -2, 1, 100)]),
+            leverage_users: BTreeMap::from([(key, secondary)]),
+            ..Default::default()
+        };
+        let mut bypass = ledger.clone();
+        bypass.zero_leverage.insert(([2; 20], 0));
+        bypass
+            .distribute(&rates, &[1_000_000], timestamp())
+            .unwrap();
+        assert_eq!(bypass.leverage_users, ledger.leverage_users);
+
+        ledger.zero_leverage.insert((key, 0));
+        assert_eq!(
+            ledger
+                .distribute(&rates, &[1_000_000], timestamp())
+                .unwrap_err(),
+            DistributionFault::Leverage {
+                user: key,
+                asset: 0,
+                cause: LeverageFault::NewLeverageZero,
+            }
+        );
+        assert_eq!(ledger.leverage_users[&key].assets[&0].leverage, 0);
+        assert_eq!(ledger.leverage_users[&key].aggregate, 1000);
+        assert_eq!(ledger.accounts[&key].cross_balance, 76);
+        assert_eq!(
+            ledger.accounts[&[2; 20]].positions[&0].isolated_balance,
+            124
+        );
+        assert_eq!(ledger.touched, [key].into_iter().collect());
+        assert_eq!(ledger.absolute_sizes[&0], 0);
+        // The same zero is now present in both stores.
+        ledger
+            .distribute(&rates, &[1_000_000], timestamp())
+            .unwrap();
+        assert_eq!(ledger.leverage_users[&key].aggregate, 1000);
+    }
+}

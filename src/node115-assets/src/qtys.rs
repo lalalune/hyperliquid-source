@@ -30,8 +30,8 @@ const fn decimal_divisors<const N: usize>() -> [f64; N] {
 /// The first 20 binary64 powers of ten, also usable as unsigned 64-bit scales.
 pub const POW10_F64: [f64; 20] = decimal_divisors();
 
-/// Node #115 indexes this table with a zero-extended one-byte decimal difference.
-pub(crate) static SPOT_PRICE_DIVISORS: [f64; 256] = decimal_divisors();
+/// Node #115 uses a byte index for both perp sizes and spot price scales (0x91b7c0, 0x5ed748).
+pub(crate) static DECIMAL_DIVISORS: [f64; 256] = decimal_divisors();
 
 /// Maximum perp `sz_decimals` enforced at node #115 `0x22e4888` (`cmp $7, %rax; jae`).
 pub const MAX_PERP_SZ_DECIMALS: u8 = 6;

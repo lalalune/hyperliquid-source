@@ -1,0 +1,566 @@
+{
+  "schema_version": 1,
+  "packet": "research/work-items/RE-009-i3910-prefix-db-and-tar-complete",
+  "target_artifact": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "commands": [
+    "rustc +1.95.0 --edition=2024 --crate-type=rlib --crate-name=jem_shim -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C relocation-model=pic -C embed-bitcode=yes research/work-items/RE-009-i3910-prefix-db-and-tar-complete/jem_shim.rs -o <OUT>/libjem_shim.rlib",
+    "rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=ext -C opt-level=3 -C overflow-checks=yes -C embed-bitcode=yes research/work-items/RE-009-i3910-prefix-db-and-tar-complete/ext.rs -o <OUT>/libext.rlib",
+    "rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=cgu16 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C lto=thin -C save-temps --extern jem_shim=<OUT>/libjem_shim.rlib --extern ext=<OUT>/libext.rlib research/work-items/RE-009-i3910-prefix-db-and-tar-complete/cgu16.rs -o <OUT>/cgu16",
+    "rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=cgu1 -C opt-level=3 -C overflow-checks=yes -C lto=thin -C save-temps --extern jem_shim=<OUT>/libjem_shim.rlib --extern ext=<OUT>/libext.rlib research/work-items/RE-009-i3910-prefix-db-and-tar-complete/cgu1.rs -o <OUT>/cgu1"
+  ],
+  "summary": {
+    "window_count": 6,
+    "total_bytes": 1381,
+    "raw_equal_bytes": 1151,
+    "relocation_count": 65,
+    "relocation_bytes": 260,
+    "non_relocation_bytes": 1121,
+    "equal_non_relocation_bytes": 1121,
+    "non_relocation_diff_count": 0
+  },
+  "bodies_sha256": "8f17ab7d8a60cc503d3a516a5af9f2c1f3b4ce0c2651f508e4d74c8adc0edad7",
+  "records": [
+    {
+      "id": "node115-i3910-storage-db-home-write-tar-complete-4468b70",
+      "label": "db_home::write_tar_complete (node #115)",
+      "component": "storage",
+      "target": "node115",
+      "start": 71732080,
+      "end": 71732247,
+      "start_hex": "0x4468b70",
+      "end_hex": "0x4468c17",
+      "bytes": 167,
+      "target_body_sha256": "ba2f6a301ff8d85767b6226c08da065f5237d83ecf7fb802c9189b758e9f4757",
+      "source_unit": "cgu16",
+      "source_file": "cgu16.rs",
+      "source_symbol": ".text._ZN5cgu1618write_tar_complete17ha14ff8f738da3599E",
+      "source_offset": 0,
+      "source_body_sha256": "c49fef6b52815077e3c4873779f9bc3b3e5e1bd2c4b6b8682d1799d4f2736eb7",
+      "raw_equal_bytes": 128,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 127,
+      "equal_non_relocation_bytes": 127,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 15,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 27,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 39,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 65,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 82,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 91,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 155,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3910-storage-prefix-db-encode-key-b256-3d47ec0",
+      "label": "PrefixDb::encode_key_b256 CGU-1 (node #115)",
+      "component": "storage",
+      "target": "node115",
+      "start": 64257728,
+      "end": 64258073,
+      "start_hex": "0x3d47ec0",
+      "end_hex": "0x3d48019",
+      "bytes": 345,
+      "target_body_sha256": "d2bfa73045704f8fa7a90377eeb0f5cebad495df85a45b4a12e4f8b1ea63ab21",
+      "source_unit": "cgu16",
+      "source_file": "cgu16.rs",
+      "source_symbol": ".text._ZN5cgu168PrefixDb15encode_key_b25617h354563898ee6fc5cE",
+      "source_offset": 167,
+      "source_body_sha256": "7d589364f9adecb262d7cb4da3e38f2e640f2c2747ab8642aef77bc20c0e2e4f",
+      "raw_equal_bytes": 288,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 285,
+      "equal_non_relocation_bytes": 285,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 29,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 268,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 284,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 319,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3910-storage-prefix-db-encode-key-b256-57c4710",
+      "label": "PrefixDb::encode_key_b256 CGU-2 (node #115)",
+      "component": "storage",
+      "target": "node115",
+      "start": 92030736,
+      "end": 92031081,
+      "start_hex": "0x57c4710",
+      "end_hex": "0x57c4869",
+      "bytes": 345,
+      "target_body_sha256": "99afcbe96507fe81d5cc9c077e2e8ab9364f93dd6a23d5c1b7fcecdff0a68eea",
+      "source_unit": "cgu16",
+      "source_file": "cgu16.rs",
+      "source_symbol": ".text._ZN5cgu168PrefixDb15encode_key_b25617h354563898ee6fc5cE",
+      "source_offset": 512,
+      "source_body_sha256": "7d589364f9adecb262d7cb4da3e38f2e640f2c2747ab8642aef77bc20c0e2e4f",
+      "raw_equal_bytes": 300,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 285,
+      "equal_non_relocation_bytes": 285,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 29,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 268,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 284,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 319,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3910-storage-prefix-db-full-key-b256-3d48680",
+      "label": "PrefixDb::full_key_b256 CGU-1 (node #115)",
+      "component": "storage",
+      "target": "node115",
+      "start": 64259712,
+      "end": 64259833,
+      "start_hex": "0x3d48680",
+      "end_hex": "0x3d486f9",
+      "bytes": 121,
+      "target_body_sha256": "764e960a903b60e32cfb0b81fe915a62636c8df2171d5f4649dfc051121910d7",
+      "source_unit": "cgu1",
+      "source_file": "cgu1.rs",
+      "source_symbol": ".text._ZN4cgu18PrefixDb13full_key_b25617h02ebf7278d07373eE",
+      "source_offset": 857,
+      "source_body_sha256": "e8d8e47f3fd260e908904d6052d74cfbc9ca81433cff7f7ed4e4da49b07e9499",
+      "raw_equal_bytes": 104,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 101,
+      "equal_non_relocation_bytes": 101,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 19,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 109,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 117,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3910-storage-prefix-db-full-key-b256-57c4870",
+      "label": "PrefixDb::full_key_b256 CGU-2 (node #115)",
+      "component": "storage",
+      "target": "node115",
+      "start": 92031088,
+      "end": 92031209,
+      "start_hex": "0x57c4870",
+      "end_hex": "0x57c48e9",
+      "bytes": 121,
+      "target_body_sha256": "4bf5469d0f69699fc49eaf698fa9e3fa3601374263b3fc5bc05d25e985e69987",
+      "source_unit": "cgu1",
+      "source_file": "cgu1.rs",
+      "source_symbol": ".text._ZN4cgu18PrefixDb13full_key_b25617h02ebf7278d07373eE",
+      "source_offset": 978,
+      "source_body_sha256": "e8d8e47f3fd260e908904d6052d74cfbc9ca81433cff7f7ed4e4da49b07e9499",
+      "raw_equal_bytes": 105,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 101,
+      "equal_non_relocation_bytes": 101,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 19,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 109,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 117,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3910-storage-typed-db-delete-key-slot-3d4c6a0",
+      "label": "TypedDb::delete_key_slot (node #115)",
+      "component": "storage",
+      "target": "node115",
+      "start": 64276128,
+      "end": 64276410,
+      "start_hex": "0x3d4c6a0",
+      "end_hex": "0x3d4c7ba",
+      "bytes": 282,
+      "target_body_sha256": "a9eab30143c81bf7f35b42183612811617352f1939affd86b2d6a52466e56bc0",
+      "source_unit": "cgu1",
+      "source_file": "cgu1.rs",
+      "source_symbol": ".text._ZN4cgu17TypedDb15delete_key_slot17hfd50405d55ec069fE",
+      "source_offset": 1099,
+      "source_body_sha256": "7c8b418202bfbeb5843d1de4647bdbdde7b18d2a48782361499367e0160b0691",
+      "raw_equal_bytes": 226,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 222,
+      "equal_non_relocation_bytes": 222,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": [],
+      "relocations": [
+        {
+          "offset": 17,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 207,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 250,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 278,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+running 3 tests
+test crit_msg::tests::suppressed_count_saturates_before_draining ... ok
+test crit_msg::tests::only_an_unmatched_production_long_hit_can_poll ... ok
+test crit_msg::tests::ignored_short_hit_restores_count_and_rearms_only_short ... FAILED
+
+failures:
+
+---- crit_msg::tests::ignored_short_hit_restores_count_and_rearms_only_short stdout ----
+
+thread 'crit_msg::tests::ignored_short_hit_restores_count_and_rearms_only_short' (79304) panicked at src/crit_msg.rs:113:9:
+assertion `left == right` failed
+  left: Drain(0)
+ right: Drain(1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    crit_msg::tests::ignored_short_hit_restores_count_and_rearms_only_short
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

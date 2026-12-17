@@ -1,0 +1,117 @@
+RE-012 #3921 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7
+004e7678 0000000000000050 00150f50 FDE cie=0039672c pc=0000000002c7fd80..0000000002c80666
+0x2c7fd80 55 push rbp
+0x2c7fd81 4157 push r15
+0x2c7fd83 4156 push r14
+0x2c7fd85 4155 push r13
+0x2c7fd87 4154 push r12
+0x2c7fd89 53 push rbx
+0x2c7fd8a 4881ec88010000 sub rsp, 0x188
+0x2c7fd91 4889fb mov rbx, rdi
+0x2c7fd94 488b4110 mov rax, qword ptr [rcx + 0x10]
+0x2c7fd98 4889442440 mov qword ptr [rsp + 0x40], rax
+0x2c7fd9d 4885c0 test rax, rax
+0x2c7fda0 741b je 0x2c7fdbd
+0x2c7fda2 4989cd mov r13, rcx
+0x2c7fda5 4989d1 mov r9, rdx
+0x2c7fdbd 48c70302000000 mov qword ptr [rbx], 2
+0x2c7fdef 418b7500 mov esi, dword ptr [r13]
+0x2c7fdf3 418b4504 mov eax, dword ptr [r13 + 4]
+0x2c7fdf7 4889442448 mov qword ptr [rsp + 0x48], rax
+0x2c7fdfc 498b4508 mov rax, qword ptr [r13 + 8]
+0x2c7fe00 4889442468 mov qword ptr [rsp + 0x68], rax
+0x2c7fe05 498b4518 mov rax, qword ptr [r13 + 0x18]
+0x2c7fe09 4889842498000000 mov qword ptr [rsp + 0x98], rax
+0x2c7fe11 410f104520 movups xmm0, xmmword ptr [r13 + 0x20]
+0x2c7fe16 0f29842400010000 movaps xmmword ptr [rsp + 0x100], xmm0
+0x2c7fe1e 498b7d30 mov rdi, qword ptr [r13 + 0x30]
+0x2c7fe22 48ba4b598638d6c56d34 movabs rdx, 0x346dc5d63886594b
+0x2c7fe2c 4c89c8 mov rax, r9
+0x2c7fe2f 48f7e2 mul rdx
+0x2c7fe32 48c1ea0b shr rdx, 0xb
+0x2c7fed1 4c8d7c2470 lea r15, [rsp + 0x70]
+0x2c7fed6 31ed xor ebp, ebp
+0x2c7fed8 486944242810270000 imul rax, qword ptr [rsp + 0x28], 0x2710
+0x2c7fee1 4d89cc mov r12, r9
+0x2c7fee4 4929c4 sub r12, rax
+0x2c7fee7 49892f mov qword ptr [r15], rbp
+0x2c7feea 498bb658010000 mov rsi, qword ptr [r14 + 0x158]
+0x2c7fef1 4939f4 cmp r12, rsi
+0x2c7fef4 0f83de060000 jae 0x2c805d8
+0x2c7fefa 498b8650010000 mov rax, qword ptr [r14 + 0x150]
+0x2c7ff01 4b8d0c64 lea rcx, [r12 + r12*2]
+0x2c7ff05 48c1e105 shl rcx, 5
+0x2c7ff09 488b440820 mov rax, qword ptr [rax + rcx + 0x20]
+0x2c7ff0e 4885c0 test rax, rax
+0x2c7ff11 0f88c6050000 js 0x2c804dd
+0x2c7ff17 4889c5 mov rbp, rax
+0x2c7ff1a 480faf6c2440 imul rbp, qword ptr [rsp + 0x40]
+0x2c7ff20 0f80b7050000 jo 0x2c804dd
+0x2c7ff26 488b742470 mov rsi, qword ptr [rsp + 0x70]
+0x2c7ff2b 4c8b842410010000 mov r8, qword ptr [rsp + 0x110]
+0x2c80113 4885f6 test rsi, rsi
+0x2c80116 4889442430 mov qword ptr [rsp + 0x30], rax
+0x2c8011b 0f84ab000000 je 0x2c801cc
+0x2c80121 488d9424e0000000 lea rdx, [rsp + 0xe0]
+0x2c80129 4c89ef mov rdi, r13
+0x2c8012c 4c89ce mov rsi, r9
+0x2c8012f 4c89f1 mov rcx, r14
+0x2c80132 4989e9 mov r9, rbp
+0x2c80135 ff15ed7d8603 call qword ptr [rip + 0x3867ded]
+0x2c801be 4885f6 test rsi, rsi
+0x2c801c1 4889442430 mov qword ptr [rsp + 0x30], rax
+0x2c801c6 0f8555ffffff jne 0x2c80121
+0x2c801cc 48c744242000000000 mov qword ptr [rsp + 0x20], 0
+0x2c801d5 8b6c240c mov ebp, dword ptr [rsp + 0xc]
+0x2c801f6 418b5538 mov edx, dword ptr [r13 + 0x38]
+0x2c801fa 488dbc24c0000000 lea rdi, [rsp + 0xc0]
+0x2c80202 4c89f6 mov rsi, r14
+0x2c80205 ff15b56b8603 call qword ptr [rip + 0x3866bb5]
+0x2c803d9 4c897b20 mov qword ptr [rbx + 0x20], r15
+0x2c803dd 4c896b28 mov qword ptr [rbx + 0x28], r13
+0x2c803e1 4c897b30 mov qword ptr [rbx + 0x30], r15
+0x2c803ea 488903 mov qword ptr [rbx], rax
+0x2c803f7 f2440f114b08 movsd qword ptr [rbx + 8], xmm9
+0x2c80402 48894310 mov qword ptr [rbx + 0x10], rax
+0x2c8040d f2440f114b18 movsd qword ptr [rbx + 0x18], xmm9
+0x2c80413 896b38 mov dword ptr [rbx + 0x38], ebp
+0x2c8041b 89433c mov dword ptr [rbx + 0x3c], eax
+0x2c8047b f20f116340 movsd qword ptr [rbx + 0x40], xmm4
+0x2c80484 660f115348 movupd xmmword ptr [rbx + 0x48], xmm2
+0x2c80489 f20f115b58 movsd qword ptr [rbx + 0x58], xmm3
+0x2c80494 f20f114360 movsd qword ptr [rbx + 0x60], xmm0
+0x2c804a5 660f116b68 movupd xmmword ptr [rbx + 0x68], xmm5
+0x2c804ae 660f114b78 movupd xmmword ptr [rbx + 0x78], xmm1
+0x2c804b3 889388000000 mov byte ptr [rbx + 0x88], dl
+FDE source instruction bytes checked 486 stores [(0, 8), (32, 8), (40, 8), (48, 8), (0, 8), (8, 8), (16, 8), (24, 8), (56, 4), (60, 4), (64, 8), (72, 16), (88, 8), (96, 8), (104, 16), (120, 16), (136, 1)]
+18000 912228bbbcb35f3f2dd962ac0bcd3bc32b0084c26c8b94a465bf74ffafebd806 1f201e8f23489f6ffc2af42f34ca8dbc68fe9cc7d886db004de15108f32db6b7
+Counter({'Numeric(Prefix(MarkOrProductBoundary))': 4320, 'empty': 3600, 'Selection(MarkBounds)': 2880, 'Numeric(ZeroDivisor)': 1470, 'Numeric(Prefix(EntrySignBoundary))': 1440, 'normal': 1416, 'Asset(EntryAsset)': 1080, 'Tier(MissingMetadata)': 980, 'Asset(FinalAsset)': 544, 'Asset(EntryDecimals)': 270})
+[None, Some(0), Some(3), Some(4529878167224999863), Some(4607182418800017408), Some(4801055969632447885), Some(0), Some(0), Some(4793622892538663441), Some(4756019973358742927), Some(13759601072187902488), Some(4801055969632447885)] [81, 0, 82] 0 79
+src/node115-position-integer/selection.rs 702ef80de2e2173925f090419a1bac201588920ba1e3b5115e0368937f9d74d7
+src/node115-position-integer/tier_search.rs cf2e44f331f7c41ee06206960efb9ae82503af701583770558b9cc95cedb0e5d
+src/node115-margin-range/src/lib.rs 25dcafe6fc27de4497e7679779a27a0f7c63877c08e64c3eb6210dc625ce437b
+src/node115-margin-tree-range/lib.rs 2aac69e1b013d118dba6ffabf5566c617db87b2b59f29def3ddfccd0117eb7fc
+src/node115-position-integer/tier.rs e94c861cfa77e37733cafc20e3763bceb9f9c39414877e5020b2a31bc8f23f5b
+src/node115-position-integer/tier_binding.rs 26ddf44566afbe5f6c41ea96a37d261b8dfd254d25e6d61612468ed507edf955
+src/node115-position-integer/asset.rs 3cee855be322bc96ddfdf13d366cb1593c5e44b3610452b04503c0b9e53de290
+src/node115-position-integer/lib.rs c72bc72e349a80ae0ea68208c8c848676ec86566e027fb624b2a9c1009a4f0e1
+src/node115-position-integer/margin.rs 7390f49872786940e006ae5b2f9002f0780da399714e104d225e1ad58c96df4d
+src/node115-position-integer/ratio.rs aa288adb0d0959cab3cc7915fde7a7c1cf45836922abfa339bfbed89d3fa1aee
+src/node115-position-integer/numeric.rs bd1972c9272e0c7cc9c57360815f75cab723c421c2f700751ac3f459a36184c9
+src/node115-position-integer/direct.rs e81287eafd7e2616c48a864cc34d5f0d0a35f1db294a97415d582c092c42f8f9
+driver.rs 00dc863978835ca8bab62be8a910f6089977ee6fb74d2b440960b65898e02386
+0 '' '' mismatches 0
+3 '' '' mismatches 0
+3 'signed(16)' 'signed(24)' mismatches 6678
+3 'signed(48)' 'signed(40)' mismatches 3594
+3 'signed(32)' 'signed(24)' mismatches 1416
+3 'signed(8)' 'signed(40)' mismatches 1416
+3 '[..4]' '[4..8]' mismatches 1416
+3 'divisor == 0' 'divisor == 3' mismatches 2232
+3 'assets.entry_decimals(&p).map_err(Stop::Asset)?;' '' mismatches 1350
+3 'range,' 'range: range.min(50),' mismatches 72

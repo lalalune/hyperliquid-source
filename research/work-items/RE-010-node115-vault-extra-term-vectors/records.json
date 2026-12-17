@@ -1,0 +1,205 @@
+{
+ "byte_patches_changed_cases": {
+  "always_floor": 77,
+  "amount_ignore_error": 50,
+  "amount_side_1": 173,
+  "amount_store_0x50": 225,
+  "index_disp_0x50": 399,
+  "missing_code_8": 63,
+  "overflow_code_4": 16,
+  "scale_byte": 100,
+  "shares_disp_0": 400,
+  "side_xor_0": 407
+ },
+ "cases": {
+  "amount": 1200,
+  "bole": 3011
+ },
+ "equivalent_variants": [
+  "amount always_floor",
+  "amount missing_reserve_zero",
+  "amount missing_user_refused",
+  "amount user_first",
+  "amount no_presence_test"
+ ],
+ "executed_instructions": 862,
+ "mismatches": 0,
+ "model_variants_refusing_cases": {
+  "amount always_ceil": 1,
+  "amount always_floor": 0,
+  "amount error_word_used": 137,
+  "amount index_swapped": 452,
+  "amount missing_reserve_zero": 0,
+  "amount missing_user_refused": 0,
+  "amount no_presence_test": 0,
+  "amount pass_through_word": 544,
+  "amount saturate": 35,
+  "amount scale_1e12": 374,
+  "amount shares_swapped": 462,
+  "amount side_swapped": 522,
+  "amount user_first": 0,
+  "amount wrap": 35,
+  "bole always_ceil": 568,
+  "bole always_floor": 535,
+  "bole index_swapped": 1600,
+  "bole missing_reserve_zero": 492,
+  "bole missing_user_refused": 432,
+  "bole pass_through_word": 1689,
+  "bole saturate": 108,
+  "bole scale_1e12": 1232,
+  "bole shares_swapped": 1575,
+  "bole side_swapped": 1875,
+  "bole user_first": 81,
+  "bole wrap": 108
+ },
+ "named_cases": {
+  "exact_u64_max": "ok:18446744073709551615",
+  "floor_fits_ceil_overflows_down": "ok:18446744073709551615",
+  "floor_fits_ceil_overflows_up": "err:3",
+  "max_product": "err:3",
+  "max_product_up": "err:3",
+  "one_over_u64": "err:3",
+  "tiny_down": "ok:0",
+  "tiny_up": "ok:1",
+  "unit_index": "ok:12345",
+  "zero_index": "ok:0",
+  "zero_shares": "ok:0"
+ },
+ "outcomes": {
+  "amount absent": 250,
+  "amount absent +events": 2,
+  "amount no-token0": 109,
+  "amount no-token0 +events": 4,
+  "amount token0-err": 137,
+  "amount token0-err +events": 1,
+  "amount token0-ok": 357,
+  "amount token0-ok +events": 37,
+  "amount token0-ok-0": 292,
+  "amount token0-ok-0 +events": 11,
+  "bole err-3": 108,
+  "bole err-9": 492,
+  "bole ok": 1290,
+  "bole ok-zero": 1121
+ },
+ "reached_instructions": {
+  "0x3694920": {
+   "instructions": 181,
+   "reached": 177,
+   "unreached": [
+    "0x36949b2",
+    "0x3694b87",
+    "0x3694b8b",
+    "0x3694b8d"
+   ]
+  },
+  "0x369a210": {
+   "instructions": 109,
+   "reached": 109
+  },
+  "0x44a9430": {
+   "instructions": 224,
+   "reached": 163
+  },
+  "0x4555250": {
+   "instructions": 147,
+   "reached": 146
+  },
+  "0x4556410": {
+   "instructions": 89,
+   "reached": 89
+  },
+  "0x45584b0": {
+   "instructions": 92,
+   "reached": 66
+  },
+  "0x455b7b0": {
+   "instructions": 90,
+   "reached": 90
+  },
+  "0x63efec0": {
+   "instructions": 67,
+   "reached": 22
+  }
+ },
+ "static_facts": [
+  [
+   "sha256",
+   "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  ],
+  [
+   "fde 0x44a9430",
+   "0x44a9430..0x44a97af (895 bytes)"
+  ],
+  [
+   "fde 0x3694920",
+   "0x3694920..0x3694ba9 (649 bytes)"
+  ],
+  [
+   "fde 0x369a210",
+   "0x369a210..0x369a3c2 (434 bytes)"
+  ],
+  [
+   "fde 0x4556410",
+   "0x4556410..0x4556544 (308 bytes)"
+  ],
+  [
+   "fde 0x455b7b0",
+   "0x455b7b0..0x455b8cc (284 bytes)"
+  ],
+  [
+   "fde 0x4555250",
+   "0x4555250..0x455544d (509 bytes)"
+  ],
+  [
+   "fde 0x45584b0",
+   "0x45584b0..0x45585d1 (289 bytes)"
+  ],
+  [
+   "fde 0x63efec0",
+   "0x63efec0..0x63eff7e (190 bytes)"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64e6498",
+   "0x369a210"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64dfaf8",
+   "0x63efec0"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64df9f0",
+   "0x5c87d50"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64e4ea8",
+   "0x4524e40"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64e6d20",
+   "0x3beb980"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64e7bb0",
+   "0x44ae810"
+  ],
+  [
+   "R_X86_64_GLOB_DAT 0x64dfb50",
+   "symbol index 12"
+  ],
+  [
+   "witnesses",
+   36
+  ],
+  [
+   "direct rel32 callers of 0x3694920",
+   "0x44a9687"
+  ],
+  [
+   "call sites through 0x64e7bb0 (0x44ae810)",
+   "0x2c40022,0x44ae5ad,0x5595a4b,0x5599395"
+  ]
+ ],
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_rows": 1161,
+ "vectors_sha256": "08017a5c520c12078c9b6bb051872fdaf30f2f1958f3d4211e8524a55c962d8b"
+}

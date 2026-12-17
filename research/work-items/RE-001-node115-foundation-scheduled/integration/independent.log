@@ -1,0 +1,29 @@
+RE-001 scheduled target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 source file sha256 d4eaff06311268f20274110301e863e9875ea0c822996edfc54d23aa481629ed
+Python 3.12.14 GNU readelf (GNU Binutils) 2.47.20260726 GNU objdump (GNU Binutils) 2.47.20260726
+7 retained packet hashes verified
+Captured 38 distinct requested FDE extents from ELF .eh_frame via GNU readelf
+GNU objdump decoded every instruction in the 16 reported windows
+0x15d6230 0x15d6310 foundation box 160-byte task for named launch raw 166/224 outside masks 160/160
+0x2a90f00 0x2a90fe0 foundation box 176-byte task for named launch raw 161/224 outside masks 160/160
+0x2a90fe0 0x2a910c0 foundation box 2464-byte task for named launch raw 163/224 outside masks 160/160
+0x2a910c0 0x2a911a0 foundation box 6864-byte task for named launch raw 163/224 outside masks 160/160
+0x2a911a0 0x2a91280 foundation box 640-byte task for named launch raw 162/224 outside masks 160/160
+0x15d6310 0x15d63b9 foundation forward task with flag raw 137/169 outside masks 133/133
+0x15d6ef0 0x15d6fc4 foundation optional task name raw 170/212 outside masks 168/168
+0x15d6e00 0x15d6ee1 foundation scheduled observer poll raw 187/225 outside masks 181/181
+0x15d2fb0 0x15d31c7 dependency observer Once callback raw 438/535 outside masks 431/431
+0x15d8690 0x15d86a2 dependency observer Once shim raw 14/18 outside masks 14/14
+0x15d9ca0 0x15d9d27 dependency release observer raw 115/135 outside masks 111/111
+0x15dacd0 0x15dad33 dependency release pinned future raw 89/99 outside masks 87/87
+0x15df2a0 0x15df31e dependency release optional wait raw 102/126 outside masks 102/102
+0x15e00c0 0x15e0132 dependency release timer wait raw 90/114 outside masks 90/90
+0x15ddc80 0x15ddce0 dependency release Sleep raw 76/96 outside masks 72/72
+0x15e7680 0x15e76ab dependency Box release raw 39/43 outside masks 39/39
+Summary {'foundation': Counter({'length': 1726, 'raw': 1309, 'outside_masks': 1282, 'fields': 111, 'windows': 8}), 'dependency': Counter({'length': 1166, 'raw': 963, 'outside_masks': 946, 'fields': 55, 'windows': 8})}
+Checked 12 incoming sites, 7 table layouts and 14 code pointers, 10 resolved GOT entries, 4 source locations, Once state, observer label and 3 literal operands
+Negative controls rejected {'mask shifted one byte': 166, 'redirected displacement': 166, 'body corruption': 16, 'truncated source': 16, 'vtable pointer': 14, 'GOT entry': 10, 'caller target': 12}
+Preserved unmatched extent 0x15d6730 135 vs 1733
+Preserved unmatched extent 0x15d5cb0 953 vs 955
+Preserved unmatched extent 0x15ca9e0 548 vs 586
+Preserved unmatched extent 0x15df190 210 vs 136
+PASS. Static audit of stored source bytes and target only. No fresh Linux build or callee equivalence asserted.

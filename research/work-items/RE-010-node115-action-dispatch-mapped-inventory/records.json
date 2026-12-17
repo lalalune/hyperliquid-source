@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-node115-action-dispatch-mapped-inventory",
+  "component": "action-dispatch",
+  "issue": 3924,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "source_counts": {
+    "closure_skeleton_fdes": 105,
+    "three_router_entry_fdes": 565,
+    "registered_action_dispatch_windows": 439,
+    "unified_distinct_fdes": 722,
+    "unified_total_bytes": 859606,
+    "in_all_three": 102,
+    "only_registered_outside_3router_and_skeleton": 155,
+    "only_3router_uncompared": 283
+  },
+  "category_counts": {
+    "registered_window": 439,
+    "skeleton:core_dispatch_fdes": 5,
+    "skeleton:router_caller_fdes": 3,
+    "skeleton:router_handler_fdes": 92,
+    "skeleton:shared_admission_helper_fdes": 5,
+    "three_router": 565
+  },
+  "rodata_jump_tables": [
+    {
+      "name": "central_router_jtab_head",
+      "va": "0x609f00",
+      "bytes": 32,
+      "hex": "4c095d02050e5d02830d5d02d10d5d02ba0c5d02b40e5d022c0f5d02eb0d5d02"
+    },
+    {
+      "name": "timed_router_jtab_head",
+      "va": "0x927b08",
+      "bytes": 32,
+      "hex": "231fcd046926cd048525cd040f26cd044824cd040628cd04b828cd043c26cd04"
+    },
+    {
+      "name": "tag_selector_jtab_head",
+      "va": "0x60a080",
+      "bytes": 32,
+      "hex": "75155d0275155d0269165d02a3175d029b165d0275155d0275155d02b8175d02"
+    },
+    {
+      "name": "tag_classifier_jtab_head",
+      "va": "0x79afb0",
+      "bytes": 32,
+      "hex": "6581f2026581f2029081f2028d81f2028d81f2026581f2026581f2026581f202"
+    },
+    {
+      "name": "tag_dispatcher_jtab_head",
+      "va": "0x60a360",
+      "bytes": 32,
+      "hex": "cf175d02151f5d02311e5d02bb1e5d02f41c5d02b2205d0264215d02e81e5d02"
+    }
+  ],
+  "dec11_named_checks": {
+    "action_visit_str_0x2ba1af0": true,
+    "central_outer_router_0x2bda7c0": true,
+    "central_inner_router_0x2bdbaa0": true,
+    "timed_outer_router_0x54a3a00": true,
+    "timed_inner_router_0x55f99b0": true,
+    "recording_outer_router_0x54a2f90": true,
+    "recording_inner_router_0x55faa80": true
+  },
+  "call_graph_summary": {
+    "internal_e8_edges": 2882,
+    "outbound_e8_edges_by_registered_component": {
+      "abci": 2,
+      "action-wire": 12,
+      "assets": 16,
+      "bridge": 4,
+      "consensus": 2,
+      "dex-registry": 12,
+      "evm": 4,
+      "exchange": 15,
+      "fees": 17,
+      "foundation": 447,
+      "l1-shared": 6,
+      "node-runtime": 3,
+      "orderbook": 9
+    },
+    "outbound_e8_distinct_uncompared_callees": 364,
+    "note": "Downstream handler callees cross into domain components (staking, bridge, orderbook, risk, exchange, vaults, dex-registry, foundation, vendored-crates); total_function_windows for identity stays null until downstream ownership is closed."
+  },
+  "inventory_tsv_sha256": "6e15471843a945b521860619b55dfa28188424414866c9b25bd83095a67491ba"
+}

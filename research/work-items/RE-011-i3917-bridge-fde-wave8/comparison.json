@@ -1,0 +1,1897 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3917-bridge-fde-wave8",
+  "component": "bridge",
+  "issue": 3917,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "witnesses": {
+    "btree_stride_4c8ee80": {
+      "va": 80277120,
+      "window_id": "node115-btree-stride-4c8ee80"
+    },
+    "btree_stride_4c9cc30": {
+      "va": 80333872,
+      "window_id": "node115-btree-stride-4c9cc30"
+    },
+    "btreemap_drop_5250060": {
+      "va": 86311008,
+      "window_id": "node115-upper-l1map-ops-5250060"
+    },
+    "drop_votes_sig_34a6790": {
+      "va": 55207824,
+      "window_id": "node115-fde-comptwin-34a6790"
+    },
+    "drop_votes_sig_row_34a76d0": {
+      "va": 55211728,
+      "window_id": "node115-i3917-bridge-map-removal-34a76d0"
+    },
+    "drop_votes_unit_34a5c20": {
+      "va": 55204896,
+      "window_id": "node115-alt-l1map-ops-34a5c20"
+    },
+    "drop_votes_unit_row_34a6ad0": {
+      "va": 55208656,
+      "window_id": "node115-i3917-bridge-map-removal-34a6ad0"
+    },
+    "duration_from_seconds_fn": {
+      "va": 22993248,
+      "window_id": "node115-fp-foundation-cadence-15ed960"
+    },
+    "duration_from_seconds_got": {
+      "va": 105779056,
+      "window_id": null
+    },
+    "handle_alloc_error_fn": {
+      "va": 21094993,
+      "window_id": "node115-reserve-failure-141e251"
+    },
+    "handle_alloc_error_got": {
+      "va": 105772176,
+      "window_id": null
+    },
+    "memcpy_got": {
+      "va": 105772296,
+      "window_id": null
+    },
+    "memmove_got": {
+      "va": 105772392,
+      "window_id": null
+    },
+    "naive_date_add_fn": {
+      "va": 23236816,
+      "window_id": "node115-ovf-vendor-16290d0"
+    },
+    "naive_date_add_got": {
+      "va": 105777824,
+      "window_id": null
+    },
+    "naive_datetime_max_rodata": {
+      "va": 4618704,
+      "window_id": null
+    },
+    "naive_time_add_fn": {
+      "va": 23243168,
+      "window_id": "node115-ovf-vendor-162a9a0"
+    },
+    "naive_time_add_got": {
+      "va": 105779064,
+      "window_id": null
+    },
+    "panic_fmt_fn": {
+      "va": 23596672,
+      "window_id": "node115-std-1680e80"
+    },
+    "panic_fmt_got": {
+      "va": 105772728,
+      "window_id": null
+    },
+    "panic_fn": {
+      "va": 23596640,
+      "window_id": "node115-std-1680e60"
+    },
+    "panic_got": {
+      "va": 105772848,
+      "window_id": null
+    },
+    "panic_in_cleanup_fn": {
+      "va": 23596203,
+      "window_id": "node115-std-1680cab"
+    },
+    "panic_in_cleanup_got": {
+      "va": 105772224,
+      "window_id": null
+    },
+    "rjem_malloc_fn": {
+      "va": 104159280,
+      "window_id": "node115-native-w3-tls-0315"
+    },
+    "rjem_malloc_got": {
+      "va": 105772160,
+      "window_id": null
+    },
+    "rjem_sdallocx_fn": {
+      "va": 104193584,
+      "window_id": "node115-native-w3-tls-0320"
+    },
+    "rjem_sdallocx_got": {
+      "va": 105772192,
+      "window_id": null
+    },
+    "self_drop_eth_dv_4c2cf60": {
+      "va": 79875936,
+      "window_id": null
+    },
+    "slice_index_fn": {
+      "va": 23599072,
+      "window_id": "node115-std-16817e0"
+    },
+    "slice_index_got": {
+      "va": 105772400,
+      "window_id": null
+    },
+    "unwind_resume_plt": {
+      "va": 104794704,
+      "window_id": null
+    },
+    "unwrap_failed_fn": {
+      "va": 23596048,
+      "window_id": "node115-std-1680c10"
+    },
+    "unwrap_failed_got": {
+      "va": 105773104,
+      "window_id": null
+    },
+    "vecdeque_drop_585b2c0": {
+      "va": 92648128,
+      "window_id": "node115-deps-wave-copies-585b2c0"
+    }
+  },
+  "summary": {
+    "window_count": 6,
+    "total_bytes": 19749,
+    "total_raw_equal_bytes": 19533,
+    "raw_equal_windows": 2,
+    "relocations_placed": 160,
+    "relocations_remaining": 54,
+    "non_reloc_diffs": 0,
+    "unlinked_bin_sha256": "d1e73db3f07994f94f3c2c11a5d16c61a84edbdb0d45ccf102102dbb416d8f23",
+    "placed_bin_sha256": "055ba97ee9fa96e00c007ef6317fc297caf7aac47dba256aaea12cc9b510a33c"
+  },
+  "records": [
+    {
+      "id": "node115-i3917-bridge-w8-34c8cd0",
+      "start": 55348432,
+      "end": 55354000,
+      "size": 5568,
+      "cgu": 16,
+      "role": "btree::node::Handle::insert_recursing (BTreeMap<EthEventId, DepositVotes72>)",
+      "compiled_symbol": "_ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17h3004a63423d88929E",
+      "target_body_sha256": "39d12e72177eb5684a439260601e04b9f03936afceee2771bc39c4bff3391d51",
+      "unlinked_offset": 0,
+      "unlinked_sha256": "06a7355705d689ca293f452a1728d3e555ab186e78ed410e6a50649da440026b",
+      "source_offset": 0,
+      "source_body_sha256": "729d87ef595202c95d23211b16179931e281a296ade63135b757a864765f7fab",
+      "unlinked_raw_equal_bytes": 5340,
+      "placed_raw_equal_bytes": 5488,
+      "relocations_placed": 37,
+      "relocations_remaining": 20,
+      "placements": [
+        {
+          "offset": 318,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 468,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 687,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 936,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 1218,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2099,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2200,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2317,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2839,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 3088,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 3345,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 3617,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 3710,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 3828,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 4734,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 5081,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 5109,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "slice_index_got",
+          "target_va": 105772400
+        },
+        {
+          "offset": 5137,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "slice_index_got",
+          "target_va": 105772400
+        },
+        {
+          "offset": 5158,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "handle_alloc_error_got",
+          "target_va": 105772176
+        },
+        {
+          "offset": 5188,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 5221,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "slice_index_got",
+          "target_va": 105772400
+        },
+        {
+          "offset": 5239,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "handle_alloc_error_got",
+          "target_va": 105772176
+        },
+        {
+          "offset": 5254,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwrap_failed_got",
+          "target_va": 105773104
+        },
+        {
+          "offset": 5272,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "handle_alloc_error_got",
+          "target_va": 105772176
+        },
+        {
+          "offset": 5287,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwrap_failed_got",
+          "target_va": 105773104
+        },
+        {
+          "offset": 5343,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 5361,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 5387,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5414,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5446,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 5462,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5468,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5494,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5531,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 5552,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwind_resume_plt",
+          "target_va": 104794704
+        },
+        {
+          "offset": 5558,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5564,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 5063,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5070,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5093,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5121,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5170,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5177,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5200,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5248,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5281,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5296,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5308,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5325,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5337,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5376,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5403,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5430,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5454,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5486,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5515,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 5544,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3917-bridge-w8-34e97b0",
+      "start": 55482288,
+      "end": 55487374,
+      "size": 5086,
+      "cgu": 16,
+      "role": "btree::node::Handle::insert_recursing (BTreeMap<WithdrawalKey, VotesUnit>)",
+      "compiled_symbol": "_ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17h8d5e6f16f3699ecbE",
+      "target_body_sha256": "353ca1b2346404763e912253119d9672a8e90969c8a6c333431fe67ca2821879",
+      "unlinked_offset": 5568,
+      "unlinked_sha256": "3a0848dbd3b46464d0b1f234b7ef0b91d8a17ca3ab879640f23b68a2cc87d9b3",
+      "source_offset": 5568,
+      "source_body_sha256": "1255ff3cd6b0bb8f4b91380ea511c422aff8cce21b233074467b5d152343318e",
+      "unlinked_raw_equal_bytes": 4858,
+      "placed_raw_equal_bytes": 5034,
+      "relocations_placed": 44,
+      "relocations_remaining": 13,
+      "placements": [
+        {
+          "offset": 280,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 430,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 640,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 868,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 1113,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 1889,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 1970,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2087,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2615,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 2833,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 3055,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 3294,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 3367,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 3485,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 4297,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 4610,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 4638,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "slice_index_got",
+          "target_va": 105772400
+        },
+        {
+          "offset": 4666,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "slice_index_got",
+          "target_va": 105772400
+        },
+        {
+          "offset": 4687,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "handle_alloc_error_got",
+          "target_va": 105772176
+        },
+        {
+          "offset": 4717,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 4745,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "slice_index_got",
+          "target_va": 105772400
+        },
+        {
+          "offset": 4763,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "handle_alloc_error_got",
+          "target_va": 105772176
+        },
+        {
+          "offset": 4778,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwrap_failed_got",
+          "target_va": 105773104
+        },
+        {
+          "offset": 4796,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "handle_alloc_error_got",
+          "target_va": 105772176
+        },
+        {
+          "offset": 4811,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwrap_failed_got",
+          "target_va": 105773104
+        },
+        {
+          "offset": 4867,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 4885,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 4900,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_unit_34a5c20",
+          "target_va": 55204896
+        },
+        {
+          "offset": 4911,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 4927,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_unit_34a5c20",
+          "target_va": 55204896
+        },
+        {
+          "offset": 4938,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 4951,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_unit_34a5c20",
+          "target_va": 55204896
+        },
+        {
+          "offset": 4967,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 4975,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_unit_34a5c20",
+          "target_va": 55204896
+        },
+        {
+          "offset": 4983,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 4989,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5007,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_unit_34a5c20",
+          "target_va": 55204896
+        },
+        {
+          "offset": 5015,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5033,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_unit_row_34a6ad0",
+          "target_va": 55208656
+        },
+        {
+          "offset": 5049,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 5062,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_unit_34a5c20",
+          "target_va": 55204896
+        },
+        {
+          "offset": 5070,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwind_resume_plt",
+          "target_va": 104794704
+        },
+        {
+          "offset": 5076,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5082,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 4592,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4599,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4622,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4650,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4699,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4706,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4729,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4772,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4805,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4820,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4832,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4841,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4853,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3917-bridge-w8-34f1740",
+      "start": 55514944,
+      "end": 55520005,
+      "size": 5061,
+      "cgu": 16,
+      "role": "btree::node::Handle::insert_recursing (BTreeMap<WithdrawalKey, VotesSig>)",
+      "compiled_symbol": "_ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17h339c3aacdf551b67E",
+      "target_body_sha256": "14445de12069e34265c89975252036265a7dd43a3c7989000df6d00ea8ee0791",
+      "unlinked_offset": 10654,
+      "unlinked_sha256": "750045e076f58173db8c0619303ccb9bcba92911987fd2c2affeb5256c3ff167",
+      "source_offset": 10654,
+      "source_body_sha256": "21191ee2dae38f9c82d304ca3b396753fbd22293da67e21381b3b444b0225e31",
+      "unlinked_raw_equal_bytes": 4833,
+      "placed_raw_equal_bytes": 5009,
+      "relocations_placed": 44,
+      "relocations_remaining": 13,
+      "placements": [
+        {
+          "offset": 282,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 419,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 626,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 865,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 1109,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 1891,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 1972,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2089,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2599,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 2822,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 3044,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 3275,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 3348,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 3466,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 4263,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_malloc_got",
+          "target_va": 105772160
+        },
+        {
+          "offset": 4585,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 4613,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "slice_index_got",
+          "target_va": 105772400
+        },
+        {
+          "offset": 4641,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "slice_index_got",
+          "target_va": 105772400
+        },
+        {
+          "offset": 4662,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "handle_alloc_error_got",
+          "target_va": 105772176
+        },
+        {
+          "offset": 4692,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 4720,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "slice_index_got",
+          "target_va": 105772400
+        },
+        {
+          "offset": 4738,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "handle_alloc_error_got",
+          "target_va": 105772176
+        },
+        {
+          "offset": 4753,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwrap_failed_got",
+          "target_va": 105773104
+        },
+        {
+          "offset": 4771,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "handle_alloc_error_got",
+          "target_va": 105772176
+        },
+        {
+          "offset": 4786,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwrap_failed_got",
+          "target_va": 105773104
+        },
+        {
+          "offset": 4842,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 4860,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 4875,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_sig_34a6790",
+          "target_va": 55207824
+        },
+        {
+          "offset": 4886,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 4902,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_sig_34a6790",
+          "target_va": 55207824
+        },
+        {
+          "offset": 4913,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 4926,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_sig_34a6790",
+          "target_va": 55207824
+        },
+        {
+          "offset": 4942,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 4950,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_sig_34a6790",
+          "target_va": 55207824
+        },
+        {
+          "offset": 4958,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 4964,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 4982,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_sig_34a6790",
+          "target_va": 55207824
+        },
+        {
+          "offset": 4990,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5008,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_sig_row_34a76d0",
+          "target_va": 55211728
+        },
+        {
+          "offset": 5024,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 5037,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "drop_votes_sig_34a6790",
+          "target_va": 55207824
+        },
+        {
+          "offset": 5045,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwind_resume_plt",
+          "target_va": 104794704
+        },
+        {
+          "offset": 5051,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        },
+        {
+          "offset": 5057,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 4567,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4574,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4597,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4625,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4674,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4681,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4704,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4747,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4780,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4795,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4807,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4824,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 4836,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3917-bridge-w8-4d1f5f0",
+      "start": 80868848,
+      "end": 80872233,
+      "size": 3385,
+      "cgu": 16,
+      "role": "btree::remove::Handle::fix_node_through_parent (BTreeMap<EthEventId, DepositVotes72>)",
+      "compiled_symbol": "_ZN5alloc11collections5btree6remove259_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14remove_leaf_kv17h2f38fb590ef4cc27E",
+      "target_body_sha256": "29076dbba5aeddd887f1abd21f5a28d55484bd531c3d42c9f45632c1c3df4765",
+      "unlinked_offset": 15715,
+      "unlinked_sha256": "5bc40fc70ead1026c524ffa43b135c7a8a59fcad678c0497208feff051c09931",
+      "source_offset": 15715,
+      "source_body_sha256": "18bc458d474efe48d2ec2320d42d992ac787efa0966a4976ac2251ca830c5ef2",
+      "unlinked_raw_equal_bytes": 3257,
+      "placed_raw_equal_bytes": 3353,
+      "relocations_placed": 24,
+      "relocations_remaining": 8,
+      "placements": [
+        {
+          "offset": 145,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 622,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 698,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 814,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 981,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 1289,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 1491,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 1697,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "btree_stride_4c8ee80",
+          "target_va": 80277120
+        },
+        {
+          "offset": 1722,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "btree_stride_4c9cc30",
+          "target_va": 80333872
+        },
+        {
+          "offset": 1777,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 1847,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 2301,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2379,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 2494,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2650,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memmove_got",
+          "target_va": 105772392
+        },
+        {
+          "offset": 2947,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "memcpy_got",
+          "target_va": 105772296
+        },
+        {
+          "offset": 3222,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "btree_stride_4c8ee80",
+          "target_va": 80277120
+        },
+        {
+          "offset": 3265,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "btree_stride_4c9cc30",
+          "target_va": 80333872
+        },
+        {
+          "offset": 3295,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 3322,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_fmt_got",
+          "target_va": 105772728
+        },
+        {
+          "offset": 3349,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_got",
+          "target_va": 105772848
+        },
+        {
+          "offset": 3367,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "self_drop_eth_dv_4c2cf60",
+          "target_va": 79875936
+        },
+        {
+          "offset": 3375,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwind_resume_plt",
+          "target_va": 104794704
+        },
+        {
+          "offset": 3381,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "panic_in_cleanup_got",
+          "target_va": 105772224
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 1662,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1674,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3277,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3284,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3304,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3311,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3331,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3343,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3917-bridge-w8-57f2610",
+      "start": 92218896,
+      "end": 92219430,
+      "size": 534,
+      "cgu": 16,
+      "role": "VecDeque<Elem80>::pop_front_if_expired (bridge delayed queue expiration pop)",
+      "compiled_symbol": "_ZN6w8_pop20pop_front_if_expired17hb60f641c43e25c30E",
+      "target_body_sha256": "ed896b006e7280dc1b42d7c1da404ecf13d6905fe9b472339401cfbdd967ca27",
+      "unlinked_offset": 19100,
+      "unlinked_sha256": "3846cfd6a5499bff9282aa9ba53d0c8b7c1dc6c234ae72fdbe6018f556bebddd",
+      "source_offset": 19100,
+      "source_body_sha256": "ed896b006e7280dc1b42d7c1da404ecf13d6905fe9b472339401cfbdd967ca27",
+      "unlinked_raw_equal_bytes": 513,
+      "placed_raw_equal_bytes": 534,
+      "relocations_placed": 6,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 102,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "duration_from_seconds_got",
+          "target_va": 105779056
+        },
+        {
+          "offset": 195,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "naive_time_add_got",
+          "target_va": 105779064
+        },
+        {
+          "offset": 308,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "naive_date_add_got",
+          "target_va": 105777824
+        },
+        {
+          "offset": 359,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "witness": "naive_datetime_max_rodata",
+          "target_va": 4618704
+        },
+        {
+          "offset": 366,
+          "kind": 2,
+          "width": 4,
+          "addend": 4,
+          "witness": "naive_datetime_max_rodata",
+          "target_va": 4618704
+        },
+        {
+          "offset": 373,
+          "kind": 2,
+          "width": 4,
+          "addend": 0,
+          "witness": "naive_datetime_max_rodata",
+          "target_va": 4618704
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-i3917-bridge-w8-4c2cf60",
+      "start": 79875936,
+      "end": 79876051,
+      "size": 115,
+      "cgu": 16,
+      "role": "core::ptr::drop_in_place<(EthEventId, DepositVotes72)>",
+      "compiled_symbol": "_ZN4core3ptr75drop_in_place$LT$$LP$base_bt..EthEventId$C$w8_btree..DepositVotes72$RP$$GT$17he469d3da8154305dE",
+      "target_body_sha256": "02d1589e77a8f0f2c5f37af44f2a96fcae0195bf7efbb2ecd2941200df6185fa",
+      "unlinked_offset": 19634,
+      "unlinked_sha256": "1635f5dabd4b34ae968dc7573652a79c2efa1064989da06fe0adc69c4c335636",
+      "source_offset": 19634,
+      "source_body_sha256": "02d1589e77a8f0f2c5f37af44f2a96fcae0195bf7efbb2ecd2941200df6185fa",
+      "unlinked_raw_equal_bytes": 97,
+      "placed_raw_equal_bytes": 115,
+      "relocations_placed": 5,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 27,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "btreemap_drop_5250060",
+          "target_va": 86311008
+        },
+        {
+          "offset": 39,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "vecdeque_drop_585b2c0",
+          "target_va": 92648128
+        },
+        {
+          "offset": 69,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 103,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "witness": "rjem_sdallocx_got",
+          "target_va": 105772192
+        },
+        {
+          "offset": 111,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "witness": "unwind_resume_plt",
+          "target_va": 104794704
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}

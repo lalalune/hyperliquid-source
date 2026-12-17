@@ -1,0 +1,119 @@
+{
+ "issue": 3924,
+ "component": "action-dispatch",
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "flags": [
+  "--target",
+  "x86_64-unknown-linux-gnu",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "--edition",
+  "2021",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csymbol-mangling-version=v0",
+  "--crate-type=bin",
+  "--crate-name=gbv",
+  "-Awarnings",
+  "-Clink-arg=-Wl,--emit-relocs"
+ ],
+ "source": "main.rs",
+ "source_sha256": "30e24bb78d39398c89cd8b267ea83ad2a7e5a8101af2297cc4d7dce6fc9a4275",
+ "read_ipv4_addr": "0x167ccb0",
+ "copies": [
+  {
+   "start": 42324704,
+   "end": 42325047,
+   "callers": [
+    "0x2bdbcd9",
+    "0x2c16327"
+   ],
+   "target_sha256": "62fa6d9f7d2657c735fa68dd124403593536468349b784d96d9d4533fe389978",
+   "rebuilt_sha256": "9da90365a95a52daf21c18f01b5e957b22444c98d3f3ea32e833ee2221276e37",
+   "raw_equal_bytes": 335,
+   "relocation_bytes": 8,
+   "rebuilt": "rebuilt-a.hex",
+   "relocations": [
+    {
+     "offset": 182,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x167ccb0",
+     "rebuilt_symbol": "_RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr.llvm.5844774155465566772"
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2c32660",
+     "rebuilt_symbol": "_RINvCsdHdZbkOaPAP_3gbv3bidKj0_EB2_"
+    }
+   ]
+  },
+  {
+   "start": 87311152,
+   "end": 87311495,
+   "callers": [
+    "0x5549fe7",
+    "0x55f9bd5"
+   ],
+   "target_sha256": "001a451f810a00dde41d314661abcde3c1cc1711dd6268e1450788f0de7b0774",
+   "rebuilt_sha256": "4ea4057063ce97aff7db9aff8bf43871b74606d6baa6e0d31c064c797e9c858d",
+   "raw_equal_bytes": 335,
+   "relocation_bytes": 8,
+   "rebuilt": "rebuilt-b.hex",
+   "relocations": [
+    {
+     "offset": 182,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x167ccb0",
+     "rebuilt_symbol": "_RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr.llvm.5844774155465566772"
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x5575080",
+     "rebuilt_symbol": "_RINvCsdHdZbkOaPAP_3gbv3bidKj1_EB2_"
+    }
+   ]
+  },
+  {
+   "start": 87311504,
+   "end": 87311847,
+   "callers": [
+    "0x5534f17",
+    "0x55faca5"
+   ],
+   "target_sha256": "0b4036fbf3a882213b7dec82d30abe5f712319b42960173d85ff78e6ec9e288f",
+   "rebuilt_sha256": "945415848e25d97211ad10a4a00c5eb0c5a980e9754d1811a96dddab13b09fd3",
+   "raw_equal_bytes": 335,
+   "relocation_bytes": 8,
+   "rebuilt": "rebuilt-c.hex",
+   "relocations": [
+    {
+     "offset": 182,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x167ccb0",
+     "rebuilt_symbol": "_RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr.llvm.5844774155465566772"
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x5575380",
+     "rebuilt_symbol": "_RINvCsdHdZbkOaPAP_3gbv3bidKj2_EB2_"
+    }
+   ]
+  }
+ ]
+}

@@ -152,6 +152,22 @@ class TestDispatcher(unittest.TestCase):
         self.assertEqual(status.code, K_OK)
         self.assertEqual(outcome, "reset-ok")
         self.assertTrue(holder.cipher.is_null())
+        # Resetting the slot releases the old cipher: its sole
+        # use count drops to zero and the control block is
+        # destroyed, as on the replace path.
+        self.assertEqual(control.use_count, 0)
+        self.assertTrue(control.destroyed)
+
+    def test_reset_releases_control_of_null_ptr_slot(self):
+        control = ControlBlock(use_count=1)
+        holder = Holder(SharedPtr(None, control))
+        status, outcome = registry_dispatcher(
+            "CTR", ConfigOptions(), holder, self._configure())
+        self.assertEqual(status.code, K_OK)
+        self.assertEqual(outcome, "reset-ok")
+        self.assertTrue(holder.cipher.is_null())
+        self.assertEqual(control.use_count, 0)
+        self.assertTrue(control.destroyed)
 
 
 class TestDispatcherTail(unittest.TestCase):

@@ -1,0 +1,30 @@
+RE-002 node #115 TCP anyhow error placement
+First offline replay
+cdca206889ab128d1f7243ef0806cba3fd702316c17d7cfaca583d20aa2d3c59 linked-code.bin
+4e60a43b2a76eff6c3b5125d88d6bd2942dceb62aaff5cb2609d47d3f42dffb2 linked-comparison.json
+Second offline replay
+cdca206889ab128d1f7243ef0806cba3fd702316c17d7cfaca583d20aa2d3c59 linked-code.bin
+4e60a43b2a76eff6c3b5125d88d6bd2942dceb62aaff5cb2609d47d3f42dffb2 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Error TypeId 0x451540 checked vtables 14
+upgrade 0x2a01800 0x2a0180c 8 to 12 fields 1
+upgrade 0x2a01bd0 0x2a01bdb 7 to 11 fields 1
+upgrade 0x2a01c40 0x2a01c61 29 to 33 fields 1
+upgrade 0x2a02200 0x2a02292 122 to 146 fields 6
+upgrade 0x2a026d0 0x2a02734 80 to 100 fields 5
+upgrade 0x4775a10 0x4775a1c 8 to 12 fields 1
+upgrade 0x4775a60 0x4775a6b 7 to 11 fields 1
+upgrade 0x4775a80 0x4775aa1 29 to 33 fields 1
+upgrade 0x4775bf0 0x4775c82 122 to 146 fields 6
+upgrade 0x4775ea0 0x4775f04 81 to 100 fields 5
+upgrade 0x477aa10 0x477aa75 73 to 101 fields 7
+upgrade 0x477ab20 0x477ab68 56 to 72 fields 4
+upgrade 0x4ecdca0 0x4ecdcac 8 to 12 fields 1
+upgrade 0x4ecdf30 0x4ecdf3b 7 to 11 fields 1
+upgrade 0x4ecdfc0 0x4ecdfe1 29 to 33 fields 1
+upgrade 0x4ece680 0x4ece712 122 to 146 fields 6
+upgrade 0x4ece740 0x4ece7a4 80 to 100 fields 5
+upgrade 17 unlinked 868 linked 1079 different 0
+Shifted fields 53 changed bytes 54 alternatives 36 changed bytes 117
+Single-bit failures 1079

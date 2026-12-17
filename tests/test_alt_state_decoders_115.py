@@ -1,0 +1,161 @@
+"""Replay and negative controls for the RE-008-alt-*-decoders packets."""
+import hashlib
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOL = ROOT / 'research/work-items/RE-008-alt-state-decoders'
+
+
+def load(packet):
+    spec = importlib.util.spec_from_file_location('alt_state_decoders_115', TOOL / 'census.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.HERE = packet
+    return mod
+
+
+class Packet:
+    # The repository's pytest wildcard also finds this mixin. Only
+    # concrete suites have a packet path and a census to verify.
+    __test__ = False
+    packet = None
+    unsafe_crates = set()      # harness crates that do not forbid unsafe code
+
+    def __init_subclass__(cls):
+        super().__init_subclass__()
+        cls.__test__ = True
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = load(cls.packet)
+        cls.doc = cls.mod.verify()      # bytes, extents, digests and one flipped byte per window
+
+    def test_manifest_and_safe_source(self):
+        for line in (self.packet / 'MANIFEST.sha256').read_text().splitlines():
+            digest, rel = line.split('  ', 1)
+            self.assertEqual(hashlib.sha256((self.packet / rel).read_bytes()).hexdigest(), digest, rel)
+        roots = [p for n in ('lib.rs', 'main.rs') for p in self.packet.glob(f'harness/*/src/{n}')]
+        self.assertTrue(roots)
+        lax = {p.parent.parent.name for p in roots if '#![forbid(unsafe_code)]' not in p.read_text()}
+        self.assertEqual(lax, self.unsafe_crates)
+
+    def test_first_party_rows_name_their_record(self):
+        plan = json.loads((self.packet / 'plan.json').read_text())
+        own = [w for w in self.doc['windows'] if not w['dependency'] and w['component'] != 'foundation']
+        self.assertTrue(own)
+        target = None
+        for w in own:
+            named = [r for r in plan['records'] if r['type'] in w['symbol'] and r['component'] == w['component']]
+            self.assertTrue(named)
+            # hand-written visitors are named through their vtable, derived ones by constants
+            kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
+            if not w['operands'].get(kind, 0):
+                # no string constant of its own: an error helper it calls must spell the name
+                target = target or self.mod.Target()
+                rows = [(r['offset'], r['type'], None, r['addend']) for r in w['relocations']]
+                texts = self.mod.helper_texts(target, (None, b'', rows), w['start'])
+                self.assertTrue(any(n.encode() in x for r in named for n in r['names'] for x in texts), hex(w['start']))
+
+    def test_attribution_needs_the_record_names(self):
+        plan = {'crate': 'c', 'records': [{'type': 'R', 'component': 'staking', 'names': ['hot_user']}]}
+        symbol = '<rmp_serde::decode::Deserializer<X>>::any_inner::<<c::R as serde_core::de::Deserialize>::deserialize::__Visitor>'
+        self.assertEqual(self.mod.attribution(symbol, plan, [b'hot_user']), ('staking', None))
+        self.assertEqual(self.mod.attribution(symbol, plan, [b'cold_user']), ('foundation', 'vendored-crates'))
+
+    def test_registered_rows_equal_the_packet(self):
+        import byte_progress
+        prefix = json.loads((self.packet / 'plan.json').read_text())['prefix']
+        rows = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w['id'].startswith(prefix)}
+        for w in self.doc['windows']:
+            row = rows.get(w['start'])
+            if row is not None and row['source']['path'].startswith(self.packet.relative_to(ROOT).as_posix()):
+                self.assertEqual((row['end'], row['source']['body_sha256'], row.get('dependency')),
+                                 (w['end'], w['body_sha256'], w['dependency']))
+
+
+class StateDecoders(Packet, unittest.TestCase):
+    packet = TOOL
+
+
+class StakingDecoders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-staking-decoders'
+
+
+class VoteTrackers(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-vote-trackers'
+
+
+class EvmDecoders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-011-alt-evm-decoders'
+    unsafe_crates = {'p'}
+
+
+class EpochRecords(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-epoch-records'
+
+
+class BridgeRecords(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-bridge-records'
+
+
+class GlobalVotes(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-global-votes'
+
+    def test_error_helper_names_the_reader(self):
+        target = self.mod.Target()
+        code = target.read(0x1c4d220, 6823)
+        calls = [(i + 1, 4, None, 0) for i in range(len(code) - 5) if code[i] == 0xe8]
+        texts = self.mod.helper_texts(target, (None, code, calls), 0x1c4d220)
+        self.assertTrue(texts)
+        self.assertTrue(all(x.startswith(b'struct variant VoteGlobalAction::ModifyReferrer') for x in texts))
+        # the same call sites read at another address find no such text
+        self.assertFalse([x for x in self.mod.helper_texts(target, (None, code, calls), 0x1ab2bc0)
+                          if b'ModifyReferrer' in x])
+
+
+class ExchangeBookRecords(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-exchange-book-records'
+
+
+class ExchangeBookRmp(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-exchange-book-rmp'
+
+    def test_first_party_rows_name_their_record(self):
+        # All windows in this follow-up packet are rmp_serde/dependency or foundation instantiations.
+        self.assertTrue(all(w["dependency"] or w["component"] == "foundation" for w in self.doc["windows"]))
+
+    def test_v0_short_disambiguator_stripped(self):
+        out = self.mod.demangle(["_RNvMs6_NtCs47f5390e286b2be_9rmp_serde6decodeNtB4_12Deserializer"])
+        self.assertNotIn("[", out[0])
+
+
+class ExchangeBookMulti(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-exchange-book-multi'
+
+    def test_first_party_rows_name_their_record(self):
+        self.assertTrue(all(w["dependency"] or w["component"] == "foundation" for w in self.doc["windows"]))
+
+
+class TopStateTrackers(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-top-state-trackers'
+
+
+class VaultOracleMeta(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-vault-oracle-meta'
+
+
+class OracleHip3Template(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-oracle-hip3-template'
+
+
+
+class SpotEvmOutcome(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-spot-evm-outcome'
+    unsafe_crates = {'b'}  # b/src/main.rs holds the zero-C _rjem_* GlobalAlloc shim; l and u enforce #![forbid(unsafe_code)]
+
+
+if __name__ == '__main__':
+    unittest.main()

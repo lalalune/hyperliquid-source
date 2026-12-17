@@ -1,0 +1,15 @@
+error[E0599]: no method named `start_non_validator_with_output` found for struct `ParsedCommand` in the current scope
+  --> tests/nonvalidator_output.rs:43:26
+   |
+43 |         let future = cmd.start_non_validator_with_output(
+   |                      ----^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `ParsedCommand`
+
+error[E0599]: no method named `start_non_validator_with_output` found for struct `ParsedCommand` in the current scope
+   --> tests/nonvalidator_output.rs:133:26
+    |
+133 |         let future = cmd.start_non_validator_with_output(
+    |                      ----^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `ParsedCommand`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `hl-node` (test "nonvalidator_output") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

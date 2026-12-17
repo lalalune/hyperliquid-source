@@ -1,0 +1,90 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-011-node115-evm-auth-list-node-176ed40/harness/Cargo.toml
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-node-176ed40/verify.py --rebuild
+authnode rebuilt body equals committed: True
+{
+ "authnode": {
+  "target": {
+   "start": "0x176ed40",
+   "size": 435,
+   "sha256": "7c2fc7838ecb6bd8675714976f1668404ec954cfcbff1075622ea4271c9b6ca1"
+  },
+  "built_size": 435,
+  "byte_match": false,
+  "instructions": {
+   "target": 115,
+   "built": 115
+  },
+  "direct_calls": {
+   "target": 1,
+   "built": 1
+  },
+  "target_call_destinations": [
+   "0x63f0a50"
+  ],
+  "callers": [
+   "0x176dad4"
+  ],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ }
+}
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-node-176ed40/qualify.py --rebuild
+{
+ "authnode": {
+  "target": {
+   "start": "0x176ed40",
+   "size": 435,
+   "sha256": "7c2fc7838ecb6bd8675714976f1668404ec954cfcbff1075622ea4271c9b6ca1"
+  },
+  "built_sha256": "98a2cd6793d69ad59f7471ad04f7ba08a63b64bc3b9fdf75ba253a0ac8823407",
+  "raw_equal_bytes": 415,
+  "masked_bytes": 20,
+  "unmasked_unequal_offsets": [],
+  "relocations": 5,
+  "data_literals_checked": 0,
+  "data_literals_unequal": 0,
+  "data_literals": [],
+  "symbol_to_target": {
+   "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error": [
+    "0x64df498"
+   ],
+   "_Unwind_Resume": [
+    "0x63f0a50"
+   ],
+   "_rjem_malloc": [
+    "0x64df480"
+   ],
+   "_rjem_sdallocx": [
+    "0x64df4a0"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ }
+}
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-node-176ed40/verify.py --control system-alloc
+control=system-alloc authnode built_size=419 shape_diff_lines=53
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-node-176ed40/verify.py --cgu 1
+cgu=1 authnode not emitted as a separate function (inlined into its caller)
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-auth-list-node-176ed40/verify.py --cgu 256
+cgu=256 authnode built_size=435 shape_diff_lines=0
+[exit 0]
+$ python3 -B -m unittest tests.test_evm_auth_list_node_176ed40_115
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 1.117s
+
+OK
+[exit 0]

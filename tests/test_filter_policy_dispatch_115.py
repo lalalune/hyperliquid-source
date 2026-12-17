@@ -202,6 +202,46 @@ class TestDispatch(unittest.TestCase):
                              DEFAULT_INVOKERS)
         self.assertEqual(status, Status(K_OK))
         self.assertIsNot(slot.control, old_control)
+        # The replaced policy's only reference was this slot, so the
+        # assignment releases its control block completely.
+        self.assertEqual((old_control.use_count, old_control.weak_count),
+                         (0, 0))
+        self.assertTrue(old_control.disposed)
+        self.assertTrue(old_control.destroyed)
+
+    def test_store_releases_shared_old_control_once(self):
+        slot = SharedSlot()
+        dispatch(registry_with_policy(), "FilterPolicy", slot,
+                 DEFAULT_INVOKERS)
+        old_control = slot.control
+        old_control.use_count = 2  # another slot shares the policy
+        dispatch(registry_with_policy(), "FilterPolicy", slot,
+                 DEFAULT_INVOKERS)
+        self.assertEqual((old_control.use_count, old_control.weak_count),
+                         (1, 1))
+        self.assertFalse(old_control.disposed)
+
+    def test_release_empties_slot_and_drops_counts(self):
+        slot = SharedSlot()
+        dispatch(registry_with_policy(), "FilterPolicy", slot,
+                 DEFAULT_INVOKERS)
+        control = slot.control
+        self.assertIs(slot.release(), control)
+        self.assertIsNone(slot.object)
+        self.assertIsNone(slot.control)
+        self.assertEqual((control.use_count, control.weak_count), (0, 0))
+        # Releasing an already-empty slot is a no-op.
+        self.assertIsNone(slot.release())
+        self.assertEqual((control.use_count, control.weak_count), (0, 0))
+
+    def test_store_same_control_keeps_counts(self):
+        slot = SharedSlot()
+        dispatch(registry_with_policy(), "FilterPolicy", slot,
+                 DEFAULT_INVOKERS)
+        control = slot.control
+        slot.store(slot.object, control)
+        self.assertEqual((control.use_count, control.weak_count), (1, 1))
+        self.assertFalse(control.disposed)
 
 
 class TestControlBlock(unittest.TestCase):

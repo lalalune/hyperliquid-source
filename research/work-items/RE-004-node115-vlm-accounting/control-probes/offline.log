@@ -1,0 +1,723 @@
+RE-004 #115 fees a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+0x4716c76 e8c5fa7cff call 0x3ee6740
+FDE 0xe6eefc 0x3ee6740 0x3ee687c 9fb55735a6acbcde9cff493b5bb1781d63ea497da9db06815ae4ecc60ad43c2c
+3ee6740 55 push rbp
+3ee6741 4156 push r14
+3ee6743 53 push rbx
+3ee6744 4889f0 mov rax, rsi
+3ee6747 48c1e839 shr rax, 0x39
+3ee674b 488b0f mov rcx, qword ptr [rdi]
+3ee674e 4c8b4708 mov r8, qword ptr [rdi + 8]
+3ee6752 660f6ec0 movd xmm0, eax
+3ee6756 660f60c0 punpcklbw xmm0, xmm0
+3ee675a f20f70c000 pshuflw xmm0, xmm0, 0
+3ee675f 660f70c044 pshufd xmm0, xmm0, 0x44
+3ee6764 488b4210 mov rax, qword ptr [rdx + 0x10]
+3ee6768 4c8b0a mov r9, qword ptr [rdx]
+3ee676b 488b5208 mov rdx, qword ptr [rdx + 8]
+3ee676f 4531d2 xor r10d, r10d
+3ee6772 660f76c9 pcmpeqd xmm1, xmm1
+3ee6776 4c21c6 and rsi, r8
+3ee6779 f30f6f1431 movdqu xmm2, xmmword ptr [rcx + rsi]
+3ee677e 660f6fda movdqa xmm3, xmm2
+3ee6782 660f74d8 pcmpeqb xmm3, xmm0
+3ee6786 660fd7eb pmovmskb ebp, xmm3
+3ee678a 660f1f440000 nop word ptr [rax + rax]
+3ee6790 4189eb mov r11d, ebp
+3ee6793 6685ed test bp, bp
+3ee6796 7478 je 0x3ee6810
+3ee6798 f3410fbcdb tzcnt ebx, r11d
+3ee679d 4801f3 add rbx, rsi
+3ee67a0 0f82ac000000 jb 0x3ee6852
+3ee67a6 4c21c3 and rbx, r8
+3ee67a9 488d3cdd00000000 lea rdi, [rbx*8]
+3ee67b1 4989ce mov r14, rcx
+3ee67b4 4929fe sub r14, rdi
+3ee67b7 498b7ef8 mov rdi, qword ptr [r14 - 8]
+3ee67bb 4839c7 cmp rdi, rax
+3ee67be 0f839b000000 jae 0x3ee685f
+3ee67c4 418d6bff lea ebp, [r11 - 1]
+3ee67c8 4421dd and ebp, r11d
+3ee67cb 4869ff98000000 imul rdi, rdi, 0x98
+3ee67d2 f3410f6f19 movdqu xmm3, xmmword ptr [r9]
+3ee67d7 f30f6fa43a80000000 movdqu xmm4, xmmword ptr [rdx + rdi + 0x80]
+3ee67e0 660f74e3 pcmpeqb xmm4, xmm3
+3ee67e4 66410f6e5910 movd xmm3, dword ptr [r9 + 0x10]
+3ee67ea 660f6eac3a90000000 movd xmm5, dword ptr [rdx + rdi + 0x90]
+3ee67f3 660f74eb pcmpeqb xmm5, xmm3
+3ee67f7 660fdbec pand xmm5, xmm4
+3ee67fb 660fd7fd pmovmskb edi, xmm5
+3ee67ff 81ffffff0000 cmp edi, 0xffff
+3ee6805 7589 jne 0x3ee6790
+3ee6807 eb33 jmp 0x3ee683c
+3ee6809 0f1f8000000000 nop dword ptr [rax]
+3ee6810 660f74d1 pcmpeqb xmm2, xmm1
+3ee6814 660fd7fa pmovmskb edi, xmm2
+3ee6818 85ff test edi, edi
+3ee681a 7520 jne 0x3ee683c
+3ee681c 4983faf0 cmp r10, -0x10
+3ee6820 744d je 0x3ee686f
+3ee6822 4983c210 add r10, 0x10
+3ee6826 4c01d6 add rsi, r10
+3ee6829 0f8347ffffff jae 0x3ee6776
+3ee682f 488d3d22415902 lea rdi, [rip + 0x2594122]
+3ee6836 ff15e48c5f02 call qword ptr [rip + 0x25f8ce4]
+3ee683c 48c1e303 shl rbx, 3
+3ee6840 4829d9 sub rcx, rbx
+3ee6843 31c0 xor eax, eax
+3ee6845 664585db test r11w, r11w
+3ee6849 480f45c1 cmovne rax, rcx
+3ee684d 5b pop rbx
+3ee684e 415e pop r14
+3ee6850 5d pop rbp
+3ee6851 c3 ret
+3ee6852 488d3d17415902 lea rdi, [rip + 0x2594117]
+3ee6859 ff15c18c5f02 call qword ptr [rip + 0x25f8cc1]
+3ee685f 488d15ea3f5902 lea rdx, [rip + 0x2593fea]
+3ee6866 4889c6 mov rsi, rax
+3ee6869 ff15b18d5f02 call qword ptr [rip + 0x25f8db1]
+3ee686f 488d3dca405902 lea rdi, [rip + 0x25940ca]
+3ee6876 ff15a48c5f02 call qword ptr [rip + 0x25f8ca4]
+rejected altered candidate backedge
+0x4716d50 e86bfc7cff call 0x3ee69c0
+FDE 0xe6ef5c 0x3ee69c0 0x3ee6aec dcac672855f5932d46570da45e12f18a53a84c3cbd06ee07915637a61ae5b6d7
+3ee69c0 55 push rbp
+3ee69c1 4156 push r14
+3ee69c3 53 push rbx
+3ee69c4 4889f0 mov rax, rsi
+3ee69c7 48c1e839 shr rax, 0x39
+3ee69cb 488b0f mov rcx, qword ptr [rdi]
+3ee69ce 4c8b4708 mov r8, qword ptr [rdi + 8]
+3ee69d2 660f6ec0 movd xmm0, eax
+3ee69d6 660f60c0 punpcklbw xmm0, xmm0
+3ee69da f20f70c000 pshuflw xmm0, xmm0, 0
+3ee69df 660f70c044 pshufd xmm0, xmm0, 0x44
+3ee69e4 488b4210 mov rax, qword ptr [rdx + 0x10]
+3ee69e8 4c8b0a mov r9, qword ptr [rdx]
+3ee69eb 488b5208 mov rdx, qword ptr [rdx + 8]
+3ee69ef 4531d2 xor r10d, r10d
+3ee69f2 660f76c9 pcmpeqd xmm1, xmm1
+3ee69f6 4c21c6 and rsi, r8
+3ee69f9 f30f6f1431 movdqu xmm2, xmmword ptr [rcx + rsi]
+3ee69fe 660f6fda movdqa xmm3, xmm2
+3ee6a02 660f74d8 pcmpeqb xmm3, xmm0
+3ee6a06 660fd7eb pmovmskb ebp, xmm3
+3ee6a0a 660f1f440000 nop word ptr [rax + rax]
+3ee6a10 4189eb mov r11d, ebp
+3ee6a13 6685ed test bp, bp
+3ee6a16 7468 je 0x3ee6a80
+3ee6a18 f3410fbcdb tzcnt ebx, r11d
+3ee6a1d 4801f3 add rbx, rsi
+3ee6a20 0f829c000000 jb 0x3ee6ac2
+3ee6a26 4c21c3 and rbx, r8
+3ee6a29 488d3cdd00000000 lea rdi, [rbx*8]
+3ee6a31 4989ce mov r14, rcx
+3ee6a34 4929fe sub r14, rdi
+3ee6a37 498b7ef8 mov rdi, qword ptr [r14 - 8]
+3ee6a3b 4839c7 cmp rdi, rax
+3ee6a3e 0f838b000000 jae 0x3ee6acf
+3ee6a44 418d6bff lea ebp, [r11 - 1]
+3ee6a48 4421dd and ebp, r11d
+3ee6a4b 486bff70 imul rdi, rdi, 0x70
+3ee6a4f f3410f6f19 movdqu xmm3, xmmword ptr [r9]
+3ee6a54 f30f6f643a58 movdqu xmm4, xmmword ptr [rdx + rdi + 0x58]
+3ee6a5a 660f74e3 pcmpeqb xmm4, xmm3
+3ee6a5e 66410f6e5910 movd xmm3, dword ptr [r9 + 0x10]
+3ee6a64 660f6e6c3a68 movd xmm5, dword ptr [rdx + rdi + 0x68]
+3ee6a6a 660f74eb pcmpeqb xmm5, xmm3
+3ee6a6e 660fdbec pand xmm5, xmm4
+3ee6a72 660fd7fd pmovmskb edi, xmm5
+3ee6a76 81ffffff0000 cmp edi, 0xffff
+3ee6a7c 7592 jne 0x3ee6a10
+3ee6a7e eb2c jmp 0x3ee6aac
+3ee6a80 660f74d1 pcmpeqb xmm2, xmm1
+3ee6a84 660fd7fa pmovmskb edi, xmm2
+3ee6a88 85ff test edi, edi
+3ee6a8a 7520 jne 0x3ee6aac
+3ee6a8c 4983faf0 cmp r10, -0x10
+3ee6a90 744d je 0x3ee6adf
+3ee6a92 4983c210 add r10, 0x10
+3ee6a96 4c01d6 add rsi, r10
+3ee6a99 0f8357ffffff jae 0x3ee69f6
+3ee6a9f 488d3db23e5902 lea rdi, [rip + 0x2593eb2]
+3ee6aa6 ff15748a5f02 call qword ptr [rip + 0x25f8a74]
+3ee6aac 48c1e303 shl rbx, 3
+3ee6ab0 4829d9 sub rcx, rbx
+3ee6ab3 31c0 xor eax, eax
+3ee6ab5 664585db test r11w, r11w
+3ee6ab9 480f45c1 cmovne rax, rcx
+3ee6abd 5b pop rbx
+3ee6abe 415e pop r14
+3ee6ac0 5d pop rbp
+3ee6ac1 c3 ret
+3ee6ac2 488d3da73e5902 lea rdi, [rip + 0x2593ea7]
+3ee6ac9 ff15518a5f02 call qword ptr [rip + 0x25f8a51]
+3ee6acf 488d157a3d5902 lea rdx, [rip + 0x2593d7a]
+3ee6ad6 4889c6 mov rsi, rax
+3ee6ad9 ff15418b5f02 call qword ptr [rip + 0x25f8b41]
+3ee6adf 488d3d5a3e5902 lea rdi, [rip + 0x2593e5a]
+3ee6ae6 ff15348a5f02 call qword ptr [rip + 0x25f8a34]
+rejected altered candidate backedge
+0x4716910 e80b037dff call 0x3ee6c20
+FDE 0xe6efbc 0x3ee6c20 0x3ee6d4c 0fa67f07e513961e98c4a85d05b33c5919de3bbf943bf917e6df754713a8add5
+3ee6c20 55 push rbp
+3ee6c21 4156 push r14
+3ee6c23 53 push rbx
+3ee6c24 4889f0 mov rax, rsi
+3ee6c27 48c1e839 shr rax, 0x39
+3ee6c2b 488b0f mov rcx, qword ptr [rdi]
+3ee6c2e 4c8b4708 mov r8, qword ptr [rdi + 8]
+3ee6c32 660f6ec0 movd xmm0, eax
+3ee6c36 660f60c0 punpcklbw xmm0, xmm0
+3ee6c3a f20f70c000 pshuflw xmm0, xmm0, 0
+3ee6c3f 660f70c044 pshufd xmm0, xmm0, 0x44
+3ee6c44 488b4210 mov rax, qword ptr [rdx + 0x10]
+3ee6c48 4c8b0a mov r9, qword ptr [rdx]
+3ee6c4b 488b5208 mov rdx, qword ptr [rdx + 8]
+3ee6c4f 4531d2 xor r10d, r10d
+3ee6c52 660f76c9 pcmpeqd xmm1, xmm1
+3ee6c56 4c21c6 and rsi, r8
+3ee6c59 f30f6f1431 movdqu xmm2, xmmword ptr [rcx + rsi]
+3ee6c5e 660f6fda movdqa xmm3, xmm2
+3ee6c62 660f74d8 pcmpeqb xmm3, xmm0
+3ee6c66 660fd7eb pmovmskb ebp, xmm3
+3ee6c6a 660f1f440000 nop word ptr [rax + rax]
+3ee6c70 4189eb mov r11d, ebp
+3ee6c73 6685ed test bp, bp
+3ee6c76 7468 je 0x3ee6ce0
+3ee6c78 f3410fbcdb tzcnt ebx, r11d
+3ee6c7d 4801f3 add rbx, rsi
+3ee6c80 0f829c000000 jb 0x3ee6d22
+3ee6c86 4c21c3 and rbx, r8
+3ee6c89 488d3cdd00000000 lea rdi, [rbx*8]
+3ee6c91 4989ce mov r14, rcx
+3ee6c94 4929fe sub r14, rdi
+3ee6c97 498b7ef8 mov rdi, qword ptr [r14 - 8]
+3ee6c9b 4839c7 cmp rdi, rax
+3ee6c9e 0f838b000000 jae 0x3ee6d2f
+3ee6ca4 418d6bff lea ebp, [r11 - 1]
+3ee6ca8 4421dd and ebp, r11d
+3ee6cab 486bff38 imul rdi, rdi, 0x38
+3ee6caf f3410f6f19 movdqu xmm3, xmmword ptr [r9]
+3ee6cb4 f30f6f643a20 movdqu xmm4, xmmword ptr [rdx + rdi + 0x20]
+3ee6cba 660f74e3 pcmpeqb xmm4, xmm3
+3ee6cbe 66410f6e5910 movd xmm3, dword ptr [r9 + 0x10]
+3ee6cc4 660f6e6c3a30 movd xmm5, dword ptr [rdx + rdi + 0x30]
+3ee6cca 660f74eb pcmpeqb xmm5, xmm3
+3ee6cce 660fdbec pand xmm5, xmm4
+3ee6cd2 660fd7fd pmovmskb edi, xmm5
+3ee6cd6 81ffffff0000 cmp edi, 0xffff
+3ee6cdc 7592 jne 0x3ee6c70
+3ee6cde eb2c jmp 0x3ee6d0c
+3ee6ce0 660f74d1 pcmpeqb xmm2, xmm1
+3ee6ce4 660fd7fa pmovmskb edi, xmm2
+3ee6ce8 85ff test edi, edi
+3ee6cea 7520 jne 0x3ee6d0c
+3ee6cec 4983faf0 cmp r10, -0x10
+3ee6cf0 744d je 0x3ee6d3f
+3ee6cf2 4983c210 add r10, 0x10
+3ee6cf6 4c01d6 add rsi, r10
+3ee6cf9 0f8357ffffff jae 0x3ee6c56
+3ee6cff 488d3d523c5902 lea rdi, [rip + 0x2593c52]
+3ee6d06 ff1514885f02 call qword ptr [rip + 0x25f8814]
+3ee6d0c 48c1e303 shl rbx, 3
+3ee6d10 4829d9 sub rcx, rbx
+3ee6d13 31c0 xor eax, eax
+3ee6d15 664585db test r11w, r11w
+3ee6d19 480f45c1 cmovne rax, rcx
+3ee6d1d 5b pop rbx
+3ee6d1e 415e pop r14
+3ee6d20 5d pop rbp
+3ee6d21 c3 ret
+3ee6d22 488d3d473c5902 lea rdi, [rip + 0x2593c47]
+3ee6d29 ff15f1875f02 call qword ptr [rip + 0x25f87f1]
+3ee6d2f 488d151a3b5902 lea rdx, [rip + 0x2593b1a]
+3ee6d36 4889c6 mov rsi, rax
+3ee6d39 ff15e1885f02 call qword ptr [rip + 0x25f88e1]
+3ee6d3f 488d3dfa3b5902 lea rdi, [rip + 0x2593bfa]
+3ee6d46 ff15d4875f02 call qword ptr [rip + 0x25f87d4]
+rejected altered candidate backedge
+probe 152 0 0 1
+probe 152 0 1 1
+probe 152 0 15 1
+probe 152 0 16 1
+probe 152 0 35 1
+probe 152 0 48 1
+probe 152 0 63 1
+probe 152 0 64 99
+probe 152 1 0 1
+probe 152 1 1 1
+probe 152 1 15 1
+probe 152 1 16 1
+probe 152 1 35 1
+probe 152 1 48 1
+probe 152 1 63 1
+probe 152 1 64 99
+probe 152 2 0 1
+probe 152 2 1 1
+probe 152 2 15 1
+probe 152 2 16 1
+probe 152 2 35 1
+probe 152 2 48 1
+probe 152 2 63 1
+probe 152 2 64 99
+probe 152 3 0 1
+probe 152 3 1 1
+probe 152 3 15 1
+probe 152 3 16 1
+probe 152 3 35 1
+probe 152 3 48 1
+probe 152 3 63 1
+probe 152 3 64 99
+probe 152 4 0 1
+probe 152 4 1 1
+probe 152 4 15 1
+probe 152 4 16 1
+probe 152 4 35 1
+probe 152 4 48 1
+probe 152 4 63 1
+probe 152 4 64 99
+probe 152 5 0 1
+probe 152 5 1 1
+probe 152 5 15 1
+probe 152 5 16 1
+probe 152 5 35 1
+probe 152 5 48 1
+probe 152 5 63 1
+probe 152 5 64 99
+probe 152 6 0 1
+probe 152 6 1 1
+probe 152 6 15 1
+probe 152 6 16 1
+probe 152 6 35 1
+probe 152 6 48 1
+probe 152 6 63 1
+probe 152 6 64 99
+probe 152 7 0 1
+probe 152 7 1 1
+probe 152 7 15 1
+probe 152 7 16 1
+probe 152 7 35 1
+probe 152 7 48 1
+probe 152 7 63 1
+probe 152 7 64 99
+probe 152 8 0 1
+probe 152 8 1 1
+probe 152 8 15 1
+probe 152 8 16 1
+probe 152 8 35 1
+probe 152 8 48 1
+probe 152 8 63 1
+probe 152 8 64 99
+probe 152 9 0 1
+probe 152 9 1 1
+probe 152 9 15 1
+probe 152 9 16 1
+probe 152 9 35 1
+probe 152 9 48 1
+probe 152 9 63 1
+probe 152 9 64 99
+probe 152 10 0 1
+probe 152 10 1 1
+probe 152 10 15 1
+probe 152 10 16 1
+probe 152 10 35 1
+probe 152 10 48 1
+probe 152 10 63 1
+probe 152 10 64 99
+probe 152 11 0 1
+probe 152 11 1 1
+probe 152 11 15 1
+probe 152 11 16 1
+probe 152 11 35 1
+probe 152 11 48 1
+probe 152 11 63 1
+probe 152 11 64 99
+probe 152 12 0 1
+probe 152 12 1 1
+probe 152 12 15 1
+probe 152 12 16 1
+probe 152 12 35 1
+probe 152 12 48 1
+probe 152 12 63 1
+probe 152 12 64 99
+probe 152 13 0 1
+probe 152 13 1 1
+probe 152 13 15 1
+probe 152 13 16 1
+probe 152 13 35 1
+probe 152 13 48 1
+probe 152 13 63 1
+probe 152 13 64 99
+probe 152 14 0 1
+probe 152 14 1 1
+probe 152 14 15 1
+probe 152 14 16 1
+probe 152 14 35 1
+probe 152 14 48 1
+probe 152 14 63 1
+probe 152 14 64 99
+probe 152 15 0 1
+probe 152 15 1 1
+probe 152 15 15 1
+probe 152 15 16 1
+probe 152 15 35 1
+probe 152 15 48 1
+probe 152 15 63 1
+probe 152 15 64 99
+probe 152 16 0 1
+probe 152 16 1 1
+probe 152 16 15 1
+probe 152 16 16 1
+probe 152 16 35 1
+probe 152 16 48 1
+probe 152 16 63 1
+probe 152 16 64 99
+probe 152 17 0 1
+probe 152 17 1 1
+probe 152 17 15 1
+probe 152 17 16 1
+probe 152 17 35 1
+probe 152 17 48 1
+probe 152 17 63 1
+probe 152 17 64 99
+probe 152 18 0 1
+probe 152 18 1 1
+probe 152 18 15 1
+probe 152 18 16 1
+probe 152 18 35 1
+probe 152 18 48 1
+probe 152 18 63 1
+probe 152 18 64 99
+probe 152 19 0 1
+probe 152 19 1 1
+probe 152 19 15 1
+probe 152 19 16 1
+probe 152 19 35 1
+probe 152 19 48 1
+probe 152 19 63 1
+probe 152 19 64 99
+probe 112 0 0 1
+probe 112 0 1 1
+probe 112 0 15 1
+probe 112 0 16 1
+probe 112 0 35 1
+probe 112 0 48 1
+probe 112 0 63 1
+probe 112 0 64 99
+probe 112 1 0 1
+probe 112 1 1 1
+probe 112 1 15 1
+probe 112 1 16 1
+probe 112 1 35 1
+probe 112 1 48 1
+probe 112 1 63 1
+probe 112 1 64 99
+probe 112 2 0 1
+probe 112 2 1 1
+probe 112 2 15 1
+probe 112 2 16 1
+probe 112 2 35 1
+probe 112 2 48 1
+probe 112 2 63 1
+probe 112 2 64 99
+probe 112 3 0 1
+probe 112 3 1 1
+probe 112 3 15 1
+probe 112 3 16 1
+probe 112 3 35 1
+probe 112 3 48 1
+probe 112 3 63 1
+probe 112 3 64 99
+probe 112 4 0 1
+probe 112 4 1 1
+probe 112 4 15 1
+probe 112 4 16 1
+probe 112 4 35 1
+probe 112 4 48 1
+probe 112 4 63 1
+probe 112 4 64 99
+probe 112 5 0 1
+probe 112 5 1 1
+probe 112 5 15 1
+probe 112 5 16 1
+probe 112 5 35 1
+probe 112 5 48 1
+probe 112 5 63 1
+probe 112 5 64 99
+probe 112 6 0 1
+probe 112 6 1 1
+probe 112 6 15 1
+probe 112 6 16 1
+probe 112 6 35 1
+probe 112 6 48 1
+probe 112 6 63 1
+probe 112 6 64 99
+probe 112 7 0 1
+probe 112 7 1 1
+probe 112 7 15 1
+probe 112 7 16 1
+probe 112 7 35 1
+probe 112 7 48 1
+probe 112 7 63 1
+probe 112 7 64 99
+probe 112 8 0 1
+probe 112 8 1 1
+probe 112 8 15 1
+probe 112 8 16 1
+probe 112 8 35 1
+probe 112 8 48 1
+probe 112 8 63 1
+probe 112 8 64 99
+probe 112 9 0 1
+probe 112 9 1 1
+probe 112 9 15 1
+probe 112 9 16 1
+probe 112 9 35 1
+probe 112 9 48 1
+probe 112 9 63 1
+probe 112 9 64 99
+probe 112 10 0 1
+probe 112 10 1 1
+probe 112 10 15 1
+probe 112 10 16 1
+probe 112 10 35 1
+probe 112 10 48 1
+probe 112 10 63 1
+probe 112 10 64 99
+probe 112 11 0 1
+probe 112 11 1 1
+probe 112 11 15 1
+probe 112 11 16 1
+probe 112 11 35 1
+probe 112 11 48 1
+probe 112 11 63 1
+probe 112 11 64 99
+probe 112 12 0 1
+probe 112 12 1 1
+probe 112 12 15 1
+probe 112 12 16 1
+probe 112 12 35 1
+probe 112 12 48 1
+probe 112 12 63 1
+probe 112 12 64 99
+probe 112 13 0 1
+probe 112 13 1 1
+probe 112 13 15 1
+probe 112 13 16 1
+probe 112 13 35 1
+probe 112 13 48 1
+probe 112 13 63 1
+probe 112 13 64 99
+probe 112 14 0 1
+probe 112 14 1 1
+probe 112 14 15 1
+probe 112 14 16 1
+probe 112 14 35 1
+probe 112 14 48 1
+probe 112 14 63 1
+probe 112 14 64 99
+probe 112 15 0 1
+probe 112 15 1 1
+probe 112 15 15 1
+probe 112 15 16 1
+probe 112 15 35 1
+probe 112 15 48 1
+probe 112 15 63 1
+probe 112 15 64 99
+probe 112 16 0 1
+probe 112 16 1 1
+probe 112 16 15 1
+probe 112 16 16 1
+probe 112 16 35 1
+probe 112 16 48 1
+probe 112 16 63 1
+probe 112 16 64 99
+probe 112 17 0 1
+probe 112 17 1 1
+probe 112 17 15 1
+probe 112 17 16 1
+probe 112 17 35 1
+probe 112 17 48 1
+probe 112 17 63 1
+probe 112 17 64 99
+probe 112 18 0 1
+probe 112 18 1 1
+probe 112 18 15 1
+probe 112 18 16 1
+probe 112 18 35 1
+probe 112 18 48 1
+probe 112 18 63 1
+probe 112 18 64 99
+probe 112 19 0 1
+probe 112 19 1 1
+probe 112 19 15 1
+probe 112 19 16 1
+probe 112 19 35 1
+probe 112 19 48 1
+probe 112 19 63 1
+probe 112 19 64 99
+probe 56 0 0 1
+probe 56 0 1 1
+probe 56 0 15 1
+probe 56 0 16 1
+probe 56 0 35 1
+probe 56 0 48 1
+probe 56 0 63 1
+probe 56 0 64 99
+probe 56 1 0 1
+probe 56 1 1 1
+probe 56 1 15 1
+probe 56 1 16 1
+probe 56 1 35 1
+probe 56 1 48 1
+probe 56 1 63 1
+probe 56 1 64 99
+probe 56 2 0 1
+probe 56 2 1 1
+probe 56 2 15 1
+probe 56 2 16 1
+probe 56 2 35 1
+probe 56 2 48 1
+probe 56 2 63 1
+probe 56 2 64 99
+probe 56 3 0 1
+probe 56 3 1 1
+probe 56 3 15 1
+probe 56 3 16 1
+probe 56 3 35 1
+probe 56 3 48 1
+probe 56 3 63 1
+probe 56 3 64 99
+probe 56 4 0 1
+probe 56 4 1 1
+probe 56 4 15 1
+probe 56 4 16 1
+probe 56 4 35 1
+probe 56 4 48 1
+probe 56 4 63 1
+probe 56 4 64 99
+probe 56 5 0 1
+probe 56 5 1 1
+probe 56 5 15 1
+probe 56 5 16 1
+probe 56 5 35 1
+probe 56 5 48 1
+probe 56 5 63 1
+probe 56 5 64 99
+probe 56 6 0 1
+probe 56 6 1 1
+probe 56 6 15 1
+probe 56 6 16 1
+probe 56 6 35 1
+probe 56 6 48 1
+probe 56 6 63 1
+probe 56 6 64 99
+probe 56 7 0 1
+probe 56 7 1 1
+probe 56 7 15 1
+probe 56 7 16 1
+probe 56 7 35 1
+probe 56 7 48 1
+probe 56 7 63 1
+probe 56 7 64 99
+probe 56 8 0 1
+probe 56 8 1 1
+probe 56 8 15 1
+probe 56 8 16 1
+probe 56 8 35 1
+probe 56 8 48 1
+probe 56 8 63 1
+probe 56 8 64 99
+probe 56 9 0 1
+probe 56 9 1 1
+probe 56 9 15 1
+probe 56 9 16 1
+probe 56 9 35 1
+probe 56 9 48 1
+probe 56 9 63 1
+probe 56 9 64 99
+probe 56 10 0 1
+probe 56 10 1 1
+probe 56 10 15 1
+probe 56 10 16 1
+probe 56 10 35 1
+probe 56 10 48 1
+probe 56 10 63 1
+probe 56 10 64 99
+probe 56 11 0 1
+probe 56 11 1 1
+probe 56 11 15 1
+probe 56 11 16 1
+probe 56 11 35 1
+probe 56 11 48 1
+probe 56 11 63 1
+probe 56 11 64 99
+probe 56 12 0 1
+probe 56 12 1 1
+probe 56 12 15 1
+probe 56 12 16 1
+probe 56 12 35 1
+probe 56 12 48 1
+probe 56 12 63 1
+probe 56 12 64 99
+probe 56 13 0 1
+probe 56 13 1 1
+probe 56 13 15 1
+probe 56 13 16 1
+probe 56 13 35 1
+probe 56 13 48 1
+probe 56 13 63 1
+probe 56 13 64 99
+probe 56 14 0 1
+probe 56 14 1 1
+probe 56 14 15 1
+probe 56 14 16 1
+probe 56 14 35 1
+probe 56 14 48 1
+probe 56 14 63 1
+probe 56 14 64 99
+probe 56 15 0 1
+probe 56 15 1 1
+probe 56 15 15 1
+probe 56 15 16 1
+probe 56 15 35 1
+probe 56 15 48 1
+probe 56 15 63 1
+probe 56 15 64 99
+probe 56 16 0 1
+probe 56 16 1 1
+probe 56 16 15 1
+probe 56 16 16 1
+probe 56 16 35 1
+probe 56 16 48 1
+probe 56 16 63 1
+probe 56 16 64 99
+probe 56 17 0 1
+probe 56 17 1 1
+probe 56 17 15 1
+probe 56 17 16 1
+probe 56 17 35 1
+probe 56 17 48 1
+probe 56 17 63 1
+probe 56 17 64 99
+probe 56 18 0 1
+probe 56 18 1 1
+probe 56 18 15 1
+probe 56 18 16 1
+probe 56 18 35 1
+probe 56 18 48 1
+probe 56 18 63 1
+probe 56 18 64 99
+probe 56 19 0 1
+probe 56 19 1 1
+probe 56 19 15 1
+probe 56 19 16 1
+probe 56 19 35 1
+probe 56 19 48 1
+probe 56 19 63 1
+probe 56 19 64 99
+480/480 probe traces

@@ -1,0 +1,20 @@
++ cargo +stable -V
+cargo 1.97.1 (c980f4866 2026-06-30)
++ rustc +stable -V
+rustc 1.97.1 (8bab26f4f 2026-07-14)
++ sha256sum artifacts/node/115/hl-node src/net-utils/Cargo.lock src/net-utils/src/stream_protocols.rs src/net-utils/tests/stream_protocols.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  src/net-utils/Cargo.lock
+16121212d0470affb20e82fee663345b6606e052ef265f5f748d0cb00aa5e3dc  src/net-utils/src/stream_protocols.rs
+f2e46e6f00bb497062e8ea6c8f880c0f1ce1d4667f487e078370015a0d0fb7e8  src/net-utils/tests/stream_protocols.rs
++ CARGO_TARGET_DIR=work/3911/target
++ cargo +stable test --quiet --locked --offline --manifest-path src/net-utils/Cargo.toml --test stream_protocols -- --test-threads=1 --format pretty
+running 6 tests
+test abci_map_counts_use_the_vector_marker_and_cursor_rules ... ok
+test abci_map_frame_keeps_wire_extent_separate_from_row_reservation ... ok
+test abci_map_row_charges_each_four_limb_group_before_reading_it ... ok
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test evm_batch_reserves_32_bytes_per_row_and_refunds_before_decoding_each_pair ... ok
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

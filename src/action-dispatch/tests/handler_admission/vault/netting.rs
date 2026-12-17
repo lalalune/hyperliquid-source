@@ -597,3 +597,6 @@ fn netting_later_child_takes_the_cross_lane_on_either_side() {
         }
     }
 }
+
+#[path = "netting/trial.rs"]
+mod trial;

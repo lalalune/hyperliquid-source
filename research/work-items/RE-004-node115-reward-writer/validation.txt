@@ -1,0 +1,78 @@
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 -V
+Python 3.12.3
++ uname -sm
+Linux x86_64
++ python3 research/work-items/RE-004-node115-referral-volume/verify.py
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 target 512 Rust 512
+{'bytes': 512, 'raw_equal_bytes': 497, 'relocation_bytes': 16, 'non_relocation_bytes': 496, 'equal_non_relocation_bytes': 496, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [25, 26, 27, 388, 389, 390, 391, 442, 443, 444, 445, 448, 449, 450, 451], 'non_relocation_difference_offsets': []}
+Five calculator calls checked. Two identical objects, 512 mutations rejected.
++ python3 research/work-items/RE-004-node115-reward-writer/verify.py
+    Finished `release` profile [optimized] target(s) in 0.01s
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c17fc0..0x3c18252
+{'bytes': 658, 'raw_equal_bytes': 621, 'relocation_bytes': 40, 'non_relocation_bytes': 618, 'equal_non_relocation_bytes': 618, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [33, 34, 35, 308, 309, 310, 346, 347, 348, 349, 369, 370, 371, 437, 438, 439, 440, 480, 481, 482, 483, 486, 487, 488, 489, 596, 597, 598, 599, 646, 647, 648, 649, 654, 655, 656, 657], 'non_relocation_difference_offsets': []}
+Two identical objects, 28 exception bytes equal, 658 single-byte mutations rejected
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --lib -- --test-threads=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (src/node115-fees/target/debug/deps/node115_fees-d3ff50914479084c)
+
+running 23 tests
+test cached_state::tests::absent_and_uninitialized_fall_back_but_cached_no_trial_keeps_scale ... ok
+test cached_state::tests::both_exemptions_override_cached_rates_and_trial ... ok
+test cached_state::tests::tracker_and_return_offsets ... ok
+test owned_scaling::tests::carries_split_allocation_through_each_active_combination ... ok
+test owned_scaling::tests::each_active_word_has_the_same_checked_boundary ... ok
+test owned_scaling::tests::word_offsets_and_drop_stride ... ok
+test referral_volume::tests::both_slices_and_carry_are_observable ... volume overflow 0 at src/referral_volume.rs:115:21
+volume overflow 0 at src/referral_volume.rs:115:21
+ok
+test referral_volume::tests::both_storage_modes_and_empty_users ... ok
+test referral_volume::tests::selector_offsets ... ok
+test reward_claim::tests::a_later_bad_exponent_keeps_prior_writes ... ok
+test reward_claim::tests::exact_floor_dust_carry_and_second_claim ... volume overflow 0 at src/reward_claim.rs:114:29
+volume overflow 0 at src/reward_claim.rs:114:29
+ok
+test reward_claim::tests::non_fitting_floor_and_zero_skip ... ok
+test reward_claim::tests::ring_and_tree_keep_order_through_vector_growth ... ok
+test reward_claim::tests::writer_offsets_and_missing_user ... ok
+test reward_rows::tests::deque_changes_span_without_revisiting_rows ... ok
+test reward_rows::tests::tree_visits_internal_keys_and_leaves_in_order ... ok
+test reward_rows::tests::writer_layout ... ok
+test spot_index::hash::tests::frozen_original_return_words ... ok
+test spot_index::tests::bypass_and_corruption ... ok
+test spot_index::tests::chain ... ok
+test volume_fold::tests::layout ... ok
+test volume_fold::tests::missing_rows_and_independent_carries_in_both_layouts ... volume overflow 0 at src/volume_fold.rs:130:6
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:130:6
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:112:5
+ok
+test volume_fold::tests::seeded_paths_ignore_raw_total_but_preserve_its_carry ... volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:164:5
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:164:5
+ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
++ python3 -m unittest tests.test_re010_claim_rewards_115 tests.test_fee_trial_referral_rewards_115 tests.test_fees_closure_115
+............................................................................
+----------------------------------------------------------------------
+Ran 76 tests in 8.617s
+
+OK

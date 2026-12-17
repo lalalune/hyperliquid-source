@@ -1,0 +1,23 @@
+[package]
+name = "order-promotion"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "tree.rs"
+name = "tree"
+
+[[bin]]
+name = "promote"
+path = "main.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.order-promotion]
+codegen-units = 16

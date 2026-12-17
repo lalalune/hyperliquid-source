@@ -1,0 +1,64 @@
+
+running 12 tests
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test expired_exchange_writes_nothing_and_success_restores_socket_limits ... ok
+test reconnect_shuffles_fixed_roots_again_after_a_successful_handshake ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test live_redial_interrupted_then_invalid_then_accepted ... ok
+test live_redial_expires_during_third_wait_before_discovery ... ok
+test live_greeting_stalled_body_exhausts_connector_budget ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.36s
+
+
+running 12 tests
+test empty_scan_ends_immediately_and_scan_error_sends_no_partial_page ... ok
+test missing_membership_has_same_wire_tag_as_capacity ... ok
+test failed_reply_releases_only_the_latest_claim ... ok
+test snapshots_share_the_greeting_but_own_their_directory ... ok
+test registered_connection_age_and_replica_deadline_are_distinct ... ok
+test evm_handoff_uses_listener_role_even_for_an_empty_directory ... ok
+test evm_pages_and_done_follow_the_greeting_on_the_admitted_stream ... ok
+test replica_live_reply_carries_three_distinct_varints ... ok
+test client_and_server_keep_live_stream_or_report_peer_full ... ok
+test verification_and_duplicate_failures_do_not_write_rejection_frames ... ok
+test quorum_then_state_snapshot_then_rate_limit ... ok
+test missing_state_after_admission_sends_tag_two_and_releases_the_claim ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test discovery_does_not_spend_the_retry_delay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test worker::empty_snapshot_warns_before_the_bounded_exit_without_starting_a_timer ... ok
+test reconnect_requeries_from_last_publication ... ok
+test completed_peer_refusal_and_unrelated_replies_differ_from_corruption ... ok
+test worker::changes_during_search_apply_only_after_session_teardown ... ok
+test replay_gap_resumes_each_row_and_checks_the_actual_receiver ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+
+running 7 tests
+test channel::another_overwrite_during_the_warning_is_reported_before_delivery ... ok
+test session_ceiling_precedes_body_read_and_decompression ... ok
+test channel::live_reader_failure_drains_transactions_and_block_before_reconnect ... ok
+test decoder_tag_and_prefix_boundaries ... ok
+test reconnect_cache_delivery_and_parent_selection ... ok
+test replacement_does_not_refresh_the_hundred_thousand_key_fifo ... ok
+test channel::scheduled_polls_match_reported_losses_and_wake_targets ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.89s
+e090ea8a6bce9193a2632f77e165af84bacfa0d4ee158776bf37b4354b7d81f3  src/node-runtime/src/peer_sync/candidates.rs
+fc6f1ac37a8c4e07d5efeb69cd11fcdb3a531f87d816e1a20e66c14586c62177  src/node-runtime/tests/gossip_candidates.rs
+6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100  src/node-runtime/Cargo.lock

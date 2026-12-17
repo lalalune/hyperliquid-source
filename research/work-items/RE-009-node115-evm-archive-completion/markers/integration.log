@@ -1,0 +1,11 @@
+RE-009 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test evm_archive_markers
+Initial locked dependency check
+error: cannot update the lock file src/node115-abci/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+After offline resolution
+running 1 test
+test completion_errors_are_released_before_marking_every_selected_directory ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

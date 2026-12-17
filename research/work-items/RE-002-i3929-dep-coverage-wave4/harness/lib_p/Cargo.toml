@@ -1,0 +1,7 @@
+[package]
+name = "hl_i3929_dw4_lib"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+revm = { version = "=41.0.0", default-features = false, features = ["std", "optional_eip3607", "optional_block_gas_limit"] }

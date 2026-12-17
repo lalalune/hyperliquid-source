@@ -1,0 +1,153 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "release, lto=thin, codegen-units=1, opt-level 3, overflow-checks; jemalloc ABI stub as shared object",
+  "harness_sha256": {
+    "harness/Cargo.lock": "6a790c6f9a689a409de6a0ba97736841629ae6bd509c59faa9f2db4aca91bcfc",
+    "harness/Cargo.toml": "d8c936b4a46142af869eae9af1c44b3bdf1431ca2279c2205f246333857b6e85",
+    "harness/app/Cargo.toml": "e83799016feceb3736afaf01c203fac11c4bef1c455c527b681194ffacb2f441",
+    "harness/app/build.rs": "8c21cca51110f1a4efd09bd8c7d536559e2cb309b21865493d07d4ac13736d24",
+    "harness/app/fakejem.c": "360891277fc192cc65419f4270fe27cfa5b036df05d4f7327b5647a146565e92",
+    "harness/app/src/main.rs": "29e67b8ed4b7d3aef9620053820e375cea67e5bb03e3ebcf0281f15bd4e0fc69"
+  },
+  "records": [
+    {
+      "name": "Clone for a four-variant enum of (u64, String or Option<String>) (5b5b5f0)",
+      "start": 95794672,
+      "end": 95795156,
+      "source_symbol": "_ZN46_$LT$pair..X$u20$as$u20$core..clone..Clone$GT$5clone",
+      "source_offset": 0,
+      "source_body_sha256": "b23343e0d3b0e9566dad8672f2e39e706a14e14ca6751ac4eb1aa55a10858a8c",
+      "target_body_sha256": "a4a9bf077abd39edc9d0e1a28f2677ffe5e0c13511e64d4f00ae2d2e97fecdda",
+      "source_note": "harness body with the 10 relocation fields zeroed; section-relative addends recorded as 0",
+      "direct_callers": [
+        "0x5b3ead0"
+      ],
+      "destinations": [
+        "+51 lea jump table: #115 0x93e164, 4 entries -> function offsets [64, 226, 134, 152], equal to the harness table",
+        "+94 call [GOT 0x64df480] RELATIVE -> 0x6355830 registered as node115-native-w3-tls-0315 (_rjem_malloc); harness: _rjem_malloc",
+        "+121 call [GOT 0x64df508] GLOB_DAT memcpy, same symbol in the harness",
+        "+186 call [GOT 0x64df480] RELATIVE -> 0x6355830 registered as node115-native-w3-tls-0315 (_rjem_malloc); harness: _rjem_malloc",
+        "+213 call [GOT 0x64df508] GLOB_DAT memcpy, same symbol in the harness",
+        "+266 call [GOT 0x64df480] RELATIVE -> 0x6355830 registered as node115-native-w3-tls-0315 (_rjem_malloc); harness: _rjem_malloc",
+        "+293 call [GOT 0x64df508] GLOB_DAT memcpy, same symbol in the harness",
+        "+317 call [GOT 0x64df480] RELATIVE -> 0x6355830 registered as node115-native-w3-tls-0315 (_rjem_malloc); harness: _rjem_malloc",
+        "+344 call [GOT 0x64df508] GLOB_DAT memcpy, same symbol in the harness",
+        "+480 call [GOT 0x64df498] RELATIVE -> 0x141e264 registered as node115-std-141e264 (_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error); harness: _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+      ],
+      "comparison": {
+        "bytes": 484,
+        "raw_equal_bytes": 453,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 444,
+        "equal_non_relocation_bytes": 444,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          51,
+          52,
+          53,
+          54,
+          94,
+          95,
+          96,
+          121,
+          122,
+          123,
+          186,
+          187,
+          188,
+          213,
+          214,
+          215,
+          266,
+          267,
+          268,
+          293,
+          294,
+          295,
+          317,
+          318,
+          319,
+          344,
+          345,
+          346,
+          480,
+          481,
+          482
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 51,
+          "type": 2,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 94,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 266,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 317,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 480,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

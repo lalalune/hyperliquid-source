@@ -1,0 +1,49 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0425]: cannot find function `arm_timer` in this scope
+   --> tests/schedule.rs:41:36
+    |
+ 41 |                       let returned = arm_timer(&d, t, tick, shutdown, &|| {
+    |                                      ^^^^^^^^^
+    |
+   ::: lib.rs:798:1
+    |
+798 | / pub fn park_timer(
+799 | |     cached_tick: &mut u64,
+800 | |     next: Option<u64>,
+801 | |     limit: Option<Duration>,
+802 | |     mut elapsed: impl FnMut() -> Option<Duration>,
+803 | |     park: impl FnOnce(Option<Duration>) -> Result<(), ParkFailure>,
+804 | | ) -> Result<u64, ParkFailure> {
+    | |_____________________________- similarly named function `park_timer` defined here
+    |
+help: a function with a similar name exists
+    |
+ 41 -                     let returned = arm_timer(&d, t, tick, shutdown, &|| {
+ 41 +                     let returned = park_timer(&d, t, tick, shutdown, &|| {
+    |
+
+error[E0425]: cannot find function `arm_timer` in this scope
+   --> tests/schedule.rs:102:29
+    |
+102 |   ...                   arm_timer(&d, t, due, false, &|| signals.set(signals.get() + 1))
+    |                         ^^^^^^^^^
+    |
+   ::: lib.rs:798:1
+    |
+798 | / pub fn park_timer(
+799 | |     cached_tick: &mut u64,
+800 | |     next: Option<u64>,
+801 | |     limit: Option<Duration>,
+802 | |     mut elapsed: impl FnMut() -> Option<Duration>,
+803 | |     park: impl FnOnce(Option<Duration>) -> Result<(), ParkFailure>,
+804 | | ) -> Result<u64, ParkFailure> {
+    | |_____________________________- similarly named function `park_timer` defined here
+    |
+help: a function with a similar name exists
+    |
+102 -                             arm_timer(&d, t, due, false, &|| signals.set(signals.get() + 1))
+102 +                             park_timer(&d, t, due, false, &|| signals.set(signals.get() + 1))
+    |
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `node115-owned-frame-send` (test "schedule") due to 2 previous errors

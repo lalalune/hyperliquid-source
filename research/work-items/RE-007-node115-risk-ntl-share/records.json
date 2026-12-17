@@ -1,0 +1,189 @@
+{
+ "work_item": "RE-007-node115-risk-ntl-share",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-ntl-share",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": "default"
+  },
+  "locked": {}
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 548,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 496,
+  "relocation_bytes": 56,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-ntl-share-44dcf80",
+   "function": "share",
+   "component": "risk",
+   "role": "clearinghouse notional share: ntl = px*sz with unwrap at clearinghouse.rs:179, scale*|ntl|/total clamped to i64, saturating Ntl subtractions reported at impl_ntl.rs:70",
+   "attribution": "Panic locations l1/src/clearinghouse/clearinghouse.rs:179:98 and l1/src/clearinghouse/oracle/oracle.rs:433:18, the per-asset row index asset % 10000, both decoded from target relocations; Ntl overflow reports at l1/src/qtys/impl_ntl.rs:70:1. Leaf function: no direct calls, only GOT calls to the overflow sink and two core panics.",
+   "dependency": null,
+   "start": 72208256,
+   "end": 72208804,
+   "start_hex": "0x44dcf80",
+   "end_hex": "0x44dd1a4",
+   "target_fde_bytes": 548,
+   "built_bytes": 548,
+   "source_offset": 0,
+   "source_body_sha256": "0705fa4e70cb22f64b88771103f407d5f5255691dd4fec14932e1ef70d753379",
+   "target_body_sha256": "ad8ab2d7a8ea91768150a9e518a7d2a6ccc01e88899656662f15b4469588b0e2",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 143,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI1_0",
+     "resolved": "0x451210"
+    },
+    {
+     "offset": 155,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI1_1",
+     "resolved": "0x450170"
+    },
+    {
+     "offset": 262,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI1_2",
+     "resolved": "0x459808"
+    },
+    {
+     "offset": 276,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI1_3",
+     "resolved": "0x459360"
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI1_3",
+     "resolved": "0x459360"
+    },
+    {
+     "offset": 317,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI1_4",
+     "resolved": "0x458e50"
+    },
+    {
+     "offset": 409,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.dfd9b1e36338aeddd08a9b882022b9ec.2",
+     "resolved": "0x648bb28"
+    },
+    {
+     "offset": 415,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "resolved": "0x64df830"
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.dfd9b1e36338aeddd08a9b882022b9ec.6",
+     "resolved": "0x648ba50"
+    },
+    {
+     "offset": 456,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvCsgwArm26uU3l_12ntl_share_l114quantity_alert",
+     "resolved": "0x64e4ea8"
+    },
+    {
+     "offset": 494,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.dfd9b1e36338aeddd08a9b882022b9ec.6",
+     "resolved": "0x648ba50"
+    },
+    {
+     "offset": 513,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvCsgwArm26uU3l_12ntl_share_l114quantity_alert",
+     "resolved": "0x64e4ea8"
+    },
+    {
+     "offset": 535,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.dfd9b1e36338aeddd08a9b882022b9ec.1",
+     "resolved": "0x648ba20"
+    },
+    {
+     "offset": 544,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 548,
+   "raw_equal_bytes": 496,
+   "relocation_bytes": 56,
+   "non_relocation_bytes": 492,
+   "equal_non_relocation_bytes": 492,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "cargo": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "--offline",
+  "--locked",
+  "--release",
+  "--",
+  "-Clink-arg=-Wl,--emit-relocs"
+ ],
+ "builds": 2,
+ "rejected_mutations": 48,
+ "functions": {
+  "retain_mut": {
+   "fde": {
+    "fde": 19300512,
+    "cie": 17028612,
+    "start": 64582240,
+    "end": 64582606,
+    "lsda": 3187936
+   },
+   "body_offset": 0,
+   "relocations": [
+    {
+     "offset": 55,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "destination": "opaque",
+     "target_va": "0x3da7d60"
+    },
+    {
+     "offset": 94,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "destination": "same",
+     "target_va": "0x3d83c80"
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "destination": "opaque",
+     "target_va": "0x3da7d60"
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "destination": "got",
+     "target_va": "0x64df4a0"
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "destination": "got",
+     "target_va": "0x64df4a0"
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "destination": "import",
+     "target_va": "0x64df568"
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "destination": "plt",
+     "target_va": "0x63f0a50"
+    }
+   ],
+   "comparison": {
+    "bytes": 366,
+    "raw_equal_bytes": 341,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 338,
+    "equal_non_relocation_bytes": 338,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     55,
+     56,
+     57,
+     94,
+     95,
+     96,
+     204,
+     205,
+     206,
+     265,
+     266,
+     267,
+     268,
+     293,
+     294,
+     295,
+     296,
+     347,
+     348,
+     349,
+     350,
+     362,
+     363,
+     364,
+     365
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "target_body_sha256": "aaa64f1acf9b80ccb2539a184de5084d973cbc524d596044884c23d1b69b0b24",
+   "source_body_sha256": "6ab57931a9537aa877e917450dee8a88f1d412c44d15f167e7700ccc7a84b94e"
+  }
+ },
+ "closure_partial": {
+  "target_bytes": 984,
+  "rebuild_bytes": 991,
+  "target_instructions": 256,
+  "rebuild_instructions": 256,
+  "matched_in_order": 182
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

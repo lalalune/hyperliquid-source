@@ -1,0 +1,2071 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-i3917-bridge2-rmp-state-serialize",
+  "issue": 3917,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": "release (opt-level=3, overflow-checks=true, lto=thin)",
+    "crates": {
+      "rmp": "0.8.14",
+      "rmp-serde": "1.3.0",
+      "serde": "1.0.229",
+      "tikv-jemallocator": "0.6.0"
+    }
+  },
+  "summary": {
+    "windows": 20,
+    "total_bytes": 5518,
+    "first_party_windows": 3,
+    "first_party_bytes": 3230,
+    "vendored_windows": 17,
+    "vendored_bytes": 2288,
+    "raw_equal_bytes": 4995,
+    "relocation_bytes": 556,
+    "equal_non_relocation_bytes": 4962,
+    "non_relocation_bytes": 4962,
+    "relocation_count": 139,
+    "bodies_bin_sha256": "5010b4e1bcd74aef0077128274fef2df92b835037f9739929983a9b5ebd2119f"
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3917-bridge2-rmp-291e600",
+      "component": "bridge",
+      "dependency": null,
+      "label": "l1/bridge2 Bridge2::serialize (rmp_serde, CGU copy 1, shared u64 last_pruned) (0x291e600)",
+      "start": 43116032,
+      "end": 43117120,
+      "start_va": "0x291e600",
+      "end_va": "0x291ea40",
+      "size": 1088,
+      "source_offset": 0,
+      "source_body_sha256": "ab3c441fffdad1b9a07d798a3f471b652a5dd14a8b943b8bb26e7264cd23000d",
+      "target_body_sha256": "fade09508613814f04a7a9c5a6d173a060bc60224063cc67bbab78ba63f06345",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN96_$LT$hl_i3917_bridge2_rmp..bridge_mod..Bridge2_291e600$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h5e3c484c244fbf7dE",
+      "rodata_anchors": {
+        "eth_id_to_deposit_votes": "0x5fe820",
+        "finished_deposits_data": "0x5fe837",
+        "dvp": "0x5fe84d",
+        "dvpd": "0x5fe84d",
+        "dvs": "0x5fe850",
+        "bal": "0x5fe8d5",
+        "last_pruned_deposit_block_number": "0x458380",
+        "oaw": "0x5fe8d8"
+      },
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 532,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 557,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 581,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 594,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 621,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 645,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 658,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 686,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 714,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 742,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 770,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 854,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 878,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 894,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 918,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 934,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 954,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 970,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 990,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 1088,
+        "raw_equal_bytes": 980,
+        "relocation_bytes": 120,
+        "non_relocation_bytes": 968,
+        "equal_non_relocation_bytes": 968,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          50,
+          51,
+          52,
+          53,
+          101,
+          102,
+          103,
+          104,
+          125,
+          126,
+          127,
+          128,
+          138,
+          139,
+          140,
+          141,
+          159,
+          160,
+          161,
+          162,
+          179,
+          180,
+          181,
+          182,
+          192,
+          193,
+          194,
+          195,
+          494,
+          495,
+          496,
+          497,
+          519,
+          521,
+          522,
+          532,
+          533,
+          534,
+          535,
+          557,
+          558,
+          559,
+          560,
+          581,
+          582,
+          583,
+          584,
+          594,
+          595,
+          596,
+          597,
+          621,
+          622,
+          623,
+          624,
+          645,
+          646,
+          647,
+          648,
+          658,
+          659,
+          660,
+          661,
+          686,
+          687,
+          688,
+          714,
+          715,
+          716,
+          742,
+          743,
+          744,
+          770,
+          771,
+          772,
+          798,
+          799,
+          800,
+          826,
+          827,
+          828,
+          854,
+          855,
+          856,
+          878,
+          879,
+          880,
+          881,
+          894,
+          895,
+          896,
+          918,
+          919,
+          920,
+          921,
+          934,
+          935,
+          936,
+          954,
+          955,
+          956,
+          957,
+          970,
+          971,
+          972,
+          990,
+          991,
+          992
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fp-i3917-bridge2-rmp-44d2370",
+      "component": "bridge",
+      "dependency": null,
+      "label": "l1/bridge2 Bridge2::serialize (rmp_serde, CGU copy 2, specialized last_pruned + outlined f64) (0x44d2370)",
+      "start": 72164208,
+      "end": 72165274,
+      "start_va": "0x44d2370",
+      "end_va": "0x44d279a",
+      "size": 1066,
+      "source_offset": 1088,
+      "source_body_sha256": "dfc7462b42078dd48429ed33c3d3edcd4a97df0db942460e17c7fd81be3553e4",
+      "target_body_sha256": "de21e3e485d1c12f88113eac2cd7d9f29b384b142a84b5cd30d3bc8541572110",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN96_$LT$hl_i3917_bridge2_rmp..bridge_mod..Bridge2_44d2370$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h006fee50f464dd13E",
+      "rodata_anchors": {
+        "eth_id_to_deposit_votes": "0x7d09dd",
+        "finished_deposits_data": "0x7d09f4",
+        "dvp": "0x7d0a0a",
+        "dvpd": "0x7d0a0a",
+        "dvs": "0x7d0a0d",
+        "bal": "0x7d0a92",
+        "oaw": "0x7d0a95"
+      },
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 532,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 557,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 581,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 594,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 648,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 661,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 689,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 717,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 745,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 773,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 801,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 829,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 857,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 881,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 897,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 925,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 945,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 961,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 981,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 1066,
+        "raw_equal_bytes": 960,
+        "relocation_bytes": 116,
+        "non_relocation_bytes": 950,
+        "equal_non_relocation_bytes": 950,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          50,
+          51,
+          52,
+          53,
+          101,
+          102,
+          103,
+          104,
+          125,
+          126,
+          127,
+          128,
+          138,
+          139,
+          140,
+          141,
+          159,
+          160,
+          161,
+          162,
+          179,
+          180,
+          181,
+          182,
+          192,
+          193,
+          194,
+          195,
+          494,
+          495,
+          496,
+          497,
+          519,
+          520,
+          521,
+          522,
+          532,
+          533,
+          534,
+          535,
+          557,
+          558,
+          559,
+          560,
+          581,
+          582,
+          583,
+          584,
+          594,
+          595,
+          596,
+          597,
+          624,
+          625,
+          626,
+          627,
+          648,
+          649,
+          650,
+          651,
+          661,
+          662,
+          663,
+          664,
+          689,
+          690,
+          691,
+          692,
+          717,
+          718,
+          719,
+          745,
+          746,
+          747,
+          773,
+          774,
+          775,
+          801,
+          802,
+          803,
+          829,
+          830,
+          831,
+          857,
+          858,
+          859,
+          881,
+          882,
+          883,
+          884,
+          897,
+          898,
+          899,
+          925,
+          926,
+          927,
+          945,
+          946,
+          947,
+          948,
+          961,
+          962,
+          963,
+          981,
+          982,
+          983
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fp-i3917-bridge2-rmp-5afb950",
+      "component": "bridge",
+      "dependency": null,
+      "label": "l1/bridge2 Bridge2::serialize (rmp_serde, CGU copy 3, specialized last_pruned + write_f64) (0x5afb950)",
+      "start": 95402320,
+      "end": 95403396,
+      "start_va": "0x5afb950",
+      "end_va": "0x5afbd84",
+      "size": 1076,
+      "source_offset": 2154,
+      "source_body_sha256": "0429f8331e96c49682477ea49825d9dbb853357f4b3118088f136dd2e7006678",
+      "target_body_sha256": "dfd39e342048a438f539fe516936d4c6f6ce2f75a99bae6a4096406e0dd20a02",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN96_$LT$hl_i3917_bridge2_rmp..bridge_mod..Bridge2_5afb950$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h007e86da2fd594d9E",
+      "rodata_anchors": {
+        "eth_id_to_deposit_votes": "0x93e500",
+        "finished_deposits_data": "0x93e517",
+        "dvp": "0x93e52d",
+        "dvpd": "0x93e52d",
+        "dvs": "0x93e530",
+        "bal": "0x93e5b5",
+        "oaw": "0x93e5b8"
+      },
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 532,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 557,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 581,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 594,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 621,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 645,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 658,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 686,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 714,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 742,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 770,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 798,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 854,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 878,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 894,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 922,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 942,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 958,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 978,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 1076,
+        "raw_equal_bytes": 971,
+        "relocation_bytes": 116,
+        "non_relocation_bytes": 960,
+        "equal_non_relocation_bytes": 960,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          50,
+          51,
+          52,
+          53,
+          101,
+          102,
+          103,
+          104,
+          125,
+          126,
+          127,
+          128,
+          138,
+          139,
+          140,
+          141,
+          159,
+          160,
+          161,
+          162,
+          179,
+          180,
+          181,
+          182,
+          192,
+          193,
+          194,
+          195,
+          494,
+          495,
+          496,
+          497,
+          519,
+          520,
+          521,
+          522,
+          532,
+          533,
+          534,
+          535,
+          557,
+          558,
+          559,
+          560,
+          581,
+          582,
+          583,
+          584,
+          594,
+          595,
+          596,
+          597,
+          621,
+          622,
+          623,
+          624,
+          645,
+          646,
+          647,
+          648,
+          658,
+          659,
+          660,
+          661,
+          686,
+          687,
+          688,
+          689,
+          714,
+          715,
+          716,
+          742,
+          743,
+          744,
+          770,
+          771,
+          772,
+          798,
+          799,
+          800,
+          826,
+          827,
+          828,
+          854,
+          855,
+          856,
+          878,
+          879,
+          880,
+          881,
+          894,
+          895,
+          896,
+          922,
+          923,
+          924,
+          942,
+          943,
+          944,
+          945,
+          958,
+          960,
+          978,
+          979,
+          980
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-valset-fin-votes-293d430",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.validator_set_finalized_votes (0x293d430)",
+      "start": 43242544,
+      "end": 43242636,
+      "start_va": "0x293d430",
+      "end_va": "0x293d48c",
+      "size": 92,
+      "source_offset": 3230,
+      "source_body_sha256": "4b6de377431c239fc01f7a68aeb93b4065699bd1274e3db8fb4c742330c95abc",
+      "target_body_sha256": "9a973b8248c84c9218cefca2e9d29a450e43a7e5e5a5334c2f0ec5a4fea9d64b",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h6493d403eaa0cb9aE",
+      "rodata_anchors": {
+        "validator_set_finalized_votes": "0x5fe8b8"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-valset-fin-votes-44f85b0",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.validator_set_finalized_votes (0x44f85b0)",
+      "start": 72320432,
+      "end": 72320524,
+      "start_va": "0x44f85b0",
+      "end_va": "0x44f860c",
+      "size": 92,
+      "source_offset": 3322,
+      "source_body_sha256": "4b6de377431c239fc01f7a68aeb93b4065699bd1274e3db8fb4c742330c95abc",
+      "target_body_sha256": "79c2d05168c2c225f0bbdd4552c2a6819012a06b526cb10c1739f9c68bad4e9a",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h6493d403eaa0cb9aE",
+      "rodata_anchors": {
+        "validator_set_finalized_votes": "0x7d0a75"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-valset-fin-votes-5b69340",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.validator_set_finalized_votes (0x5b69340)",
+      "start": 95851328,
+      "end": 95851420,
+      "start_va": "0x5b69340",
+      "end_va": "0x5b6939c",
+      "size": 92,
+      "source_offset": 3414,
+      "source_body_sha256": "4b6de377431c239fc01f7a68aeb93b4065699bd1274e3db8fb4c742330c95abc",
+      "target_body_sha256": "c13e96968d9a4a3ef8f324259c1ca92e1199eb2a3c90e4cd179bd40f9cd0b47b",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h6493d403eaa0cb9aE",
+      "rodata_anchors": {
+        "validator_set_finalized_votes": "0x93e598"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-valset-sigs-293e600",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.validator_set_signatures (0x293e600)",
+      "start": 43247104,
+      "end": 43247196,
+      "start_va": "0x293e600",
+      "end_va": "0x293e65c",
+      "size": 92,
+      "source_offset": 3506,
+      "source_body_sha256": "368cc3aacd4e841e43d37a02f353dc02b9df03cf43c67c0d46d53400f77cd8e6",
+      "target_body_sha256": "ff735a94c0ba54e2245a4bc8b93eed309d9c7b470e10c9af69467a69a167b8b2",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h35a4ed3d6be6b429E",
+      "rodata_anchors": {
+        "validator_set_signatures": "0x5fe8a0"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-valset-sigs-44f78f0",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.validator_set_signatures (0x44f78f0)",
+      "start": 72317168,
+      "end": 72317260,
+      "start_va": "0x44f78f0",
+      "end_va": "0x44f794c",
+      "size": 92,
+      "source_offset": 3598,
+      "source_body_sha256": "368cc3aacd4e841e43d37a02f353dc02b9df03cf43c67c0d46d53400f77cd8e6",
+      "target_body_sha256": "fd7cd5ba2bc1b28881040033b38116ea47e723f86b8cbc7167ff9b7bce262f49",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h35a4ed3d6be6b429E",
+      "rodata_anchors": {
+        "validator_set_signatures": "0x7d0a5d"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-valset-sigs-5b68ec0",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.validator_set_signatures (0x5b68ec0)",
+      "start": 95850176,
+      "end": 95850268,
+      "start_va": "0x5b68ec0",
+      "end_va": "0x5b68f1c",
+      "size": 92,
+      "source_offset": 3690,
+      "source_body_sha256": "368cc3aacd4e841e43d37a02f353dc02b9df03cf43c67c0d46d53400f77cd8e6",
+      "target_body_sha256": "b61858a965e0ae118c412e1c5be460620fa9e80ab8665f041a75df32626893f5",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h35a4ed3d6be6b429E",
+      "rodata_anchors": {
+        "validator_set_signatures": "0x93e580"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-wd-sigs-293e660",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.withdrawal_signatures (0x293e660)",
+      "start": 43247200,
+      "end": 43247292,
+      "start_va": "0x293e660",
+      "end_va": "0x293e6bc",
+      "size": 92,
+      "source_offset": 3782,
+      "source_body_sha256": "7e2b24cac8c75dc53275d8c576233ae2e3e73d512ad398a84e6dc2190c6e8a51",
+      "target_body_sha256": "e649955bd4f8a4f538b67606c9667680c5cd86bc29fe833dce437c5de6af74b3",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h1a53e1353efe513bE",
+      "rodata_anchors": {
+        "withdrawal_signatures": "0x5fe856"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-wd-sigs-44fb690",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.withdrawal_signatures (0x44fb690)",
+      "start": 72332944,
+      "end": 72333036,
+      "start_va": "0x44fb690",
+      "end_va": "0x44fb6ec",
+      "size": 92,
+      "source_offset": 3874,
+      "source_body_sha256": "7e2b24cac8c75dc53275d8c576233ae2e3e73d512ad398a84e6dc2190c6e8a51",
+      "target_body_sha256": "7165458395c27d72e68ba8dd4382ebc2656a140352ec1479a7184d5922092495",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h1a53e1353efe513bE",
+      "rodata_anchors": {
+        "withdrawal_signatures": "0x7d0a13"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-wd-sigs-5b6b190",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.withdrawal_signatures (0x5b6b190)",
+      "start": 95859088,
+      "end": 95859180,
+      "start_va": "0x5b6b190",
+      "end_va": "0x5b6b1ec",
+      "size": 92,
+      "source_offset": 3966,
+      "source_body_sha256": "7e2b24cac8c75dc53275d8c576233ae2e3e73d512ad398a84e6dc2190c6e8a51",
+      "target_body_sha256": "dbc30ac1bb0ab35adc349716afa89004d3770964a6cac84954063017b440d606",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h1a53e1353efe513bE",
+      "rodata_anchors": {
+        "withdrawal_signatures": "0x93e536"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-wd-fin-votes-2940ff0",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.withdrawal_finalized_votes (0x2940ff0)",
+      "start": 43257840,
+      "end": 43257932,
+      "start_va": "0x2940ff0",
+      "end_va": "0x294104c",
+      "size": 92,
+      "source_offset": 4058,
+      "source_body_sha256": "a6e74a81218d109c263119e66657bd90e0e833ce9c104442c4ef8faa290769da",
+      "target_body_sha256": "0e989095bacababc8c09672af7d0c7781fa30272b234522df3a073c34b6a3e82",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h0fc4b1d45b147d5fE",
+      "rodata_anchors": {
+        "withdrawal_finalized_votes": "0x5fe86b"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-wd-fin-votes-44f7b50",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.withdrawal_finalized_votes (0x44f7b50)",
+      "start": 72317776,
+      "end": 72317868,
+      "start_va": "0x44f7b50",
+      "end_va": "0x44f7bac",
+      "size": 92,
+      "source_offset": 4150,
+      "source_body_sha256": "a6e74a81218d109c263119e66657bd90e0e833ce9c104442c4ef8faa290769da",
+      "target_body_sha256": "e02bce2815f1982b623d1b28e39075bc83ee55939e9224e241483ca98e7641e7",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h0fc4b1d45b147d5fE",
+      "rodata_anchors": {
+        "withdrawal_finalized_votes": "0x7d0a28"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-wd-fin-votes-5b68d80",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.withdrawal_finalized_votes (0x5b68d80)",
+      "start": 95849856,
+      "end": 95849948,
+      "start_va": "0x5b68d80",
+      "end_va": "0x5b68ddc",
+      "size": 92,
+      "source_offset": 4242,
+      "source_body_sha256": "a6e74a81218d109c263119e66657bd90e0e833ce9c104442c4ef8faa290769da",
+      "target_body_sha256": "d26c3ea73ebb34831330831f96a8b7385a6145857deecec2eacef3a8d6a89b95",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h0fc4b1d45b147d5fE",
+      "rodata_anchors": {
+        "withdrawal_finalized_votes": "0x93e54b"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 92,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23,
+          36,
+          37,
+          38,
+          39,
+          61,
+          62,
+          63,
+          64
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-last-pruned-44f6710",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.last_pruned_deposit_block_number (0x44f6710)",
+      "start": 72312592,
+      "end": 72312737,
+      "start_va": "0x44f6710",
+      "end_va": "0x44f67a1",
+      "size": 145,
+      "source_offset": 4334,
+      "source_body_sha256": "00cd269b70421af6159d0a3c498427be3dde328688e017cee1ff902087cd862e",
+      "target_body_sha256": "2203f3b04745fa722277484c16c1b9452271dfaa749b70c3addc64e001b1dff2",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hcdb556120e313297E",
+      "rodata_anchors": {
+        "last_pruned_deposit_block_number": "0x458380"
+      },
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 145,
+        "raw_equal_bytes": 133,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 133,
+        "equal_non_relocation_bytes": 133,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          58,
+          80,
+          81,
+          82,
+          83
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-last-pruned-5b6b0f0",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.last_pruned_deposit_block_number (0x5b6b0f0)",
+      "start": 95858928,
+      "end": 95859073,
+      "start_va": "0x5b6b0f0",
+      "end_va": "0x5b6b181",
+      "size": 145,
+      "source_offset": 4479,
+      "source_body_sha256": "00cd269b70421af6159d0a3c498427be3dde328688e017cee1ff902087cd862e",
+      "target_body_sha256": "785f24dac5bf4e05d5a6e7f0c3357ab8d4565dcc1a37f811d7fff8d82c0c0ef9",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hcdb556120e313297E",
+      "rodata_anchors": {
+        "last_pruned_deposit_block_number": "0x458380"
+      },
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 145,
+        "raw_equal_bytes": 133,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 133,
+        "equal_non_relocation_bytes": 133,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          58,
+          80,
+          81,
+          82,
+          83
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-fin-wd-time-293ece0",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.finished_withdrawal_to_time (L1Map 48B) (0x293ece0)",
+      "start": 43248864,
+      "end": 43249162,
+      "start_va": "0x293ece0",
+      "end_va": "0x293ee0a",
+      "size": 298,
+      "source_offset": 4624,
+      "source_body_sha256": "4a952971d669d9826d080000e0d6fc3696052d5c3545a515d79664661d473225",
+      "target_body_sha256": "492dc9ab2a6750a1830af3398b5cb650cb5c8e0464bc421b295cdc904e0562ec",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4fd24ffbbe0efbd9E",
+      "rodata_anchors": {
+        "finished_withdrawal_to_time": "0x5fe885"
+      },
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 298,
+        "raw_equal_bytes": 286,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 286,
+        "equal_non_relocation_bytes": 286,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          58,
+          282,
+          283,
+          284,
+          285
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-fin-wd-time-44f7d10",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.finished_withdrawal_to_time (L1Map 48B) (0x44f7d10)",
+      "start": 72318224,
+      "end": 72318522,
+      "start_va": "0x44f7d10",
+      "end_va": "0x44f7e3a",
+      "size": 298,
+      "source_offset": 4922,
+      "source_body_sha256": "4a952971d669d9826d080000e0d6fc3696052d5c3545a515d79664661d473225",
+      "target_body_sha256": "ca62210f5e699407ffb38fbe88297966b34e7c0fed726a483b90ba7538ea4dbf",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4fd24ffbbe0efbd9E",
+      "rodata_anchors": {
+        "finished_withdrawal_to_time": "0x7d0a42"
+      },
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 298,
+        "raw_equal_bytes": 286,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 286,
+        "equal_non_relocation_bytes": 286,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          58,
+          282,
+          283,
+          284,
+          285
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-i3917-bridge2-rmp-fw-fin-wd-time-5b684f0",
+      "component": "bridge",
+      "dependency": "vendored-crates",
+      "label": "rmp-serde 1.3.0 Compound::serialize_field specialized for Bridge2.finished_withdrawal_to_time (L1Map 48B) (0x5b684f0)",
+      "start": 95847664,
+      "end": 95847962,
+      "start_va": "0x5b684f0",
+      "end_va": "0x5b6861a",
+      "size": 298,
+      "source_offset": 5220,
+      "source_body_sha256": "4a952971d669d9826d080000e0d6fc3696052d5c3545a515d79664661d473225",
+      "target_body_sha256": "ba6ec89b9e2bd36d08423e2440dbba46c1aa9fb2a4d79b43fc5dd6dd145f0191",
+      "cgu": "hl_i3917_bridge2_rmp-ca77e50c9ee17f2f.hl_i3917_bridge2_rmp.6058df5a6aa5ea59-cgu.05.rcgu.o",
+      "symbol": ".text._ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4fd24ffbbe0efbd9E",
+      "rodata_anchors": {
+        "finished_withdrawal_to_time": "0x93e565"
+      },
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 298,
+        "raw_equal_bytes": 286,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 286,
+        "equal_non_relocation_bytes": 286,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          58,
+          282,
+          283,
+          284,
+          285
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

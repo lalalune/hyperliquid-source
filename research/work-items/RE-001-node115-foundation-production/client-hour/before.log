@@ -1,0 +1,8 @@
+error[E0432]: unresolved import `node115_base::production::client_age_window_open`
+ --> tests/production_client_hour.rs:1:5
+  |
+1 | use node115_base::production::client_age_window_open;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `client_age_window_open` in `production`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node115-base` (test "production_client_hour") due to 1 previous error

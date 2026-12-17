@@ -1,0 +1,1699 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-i3906-foundation-l1map-iter-wave1",
+  "component": "foundation",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=foundation_l1map_iter_wave1",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=16"
+  ],
+  "bodies_sha256": "65d8d67c83531394fd03b7d14691bb1f4a7895aad1bd1c7fcb1130b08153795d",
+  "totals": {
+    "functions": 32,
+    "bytes": 17832,
+    "raw_equal_functions": 30,
+    "raw_equal_bytes": 17824,
+    "non_reloc_diffs": 0,
+    "placed_relocations": 120,
+    "surviving_relocations": 2
+  },
+  "witnesses": {
+    "panic_nounwind_got": {
+      "witness_id": "node115-fees-reward-rows-4506370",
+      "witness_start": "0x4506370",
+      "witness_end": "0x45065c0",
+      "resolved_va": "0x64df830"
+    },
+    "cgu_location_anchors": {
+      "cgu1": {
+        "witness_id": "node115-w4-thinlto-rust-alloc-262d990",
+        "witness_start": "0x262d990",
+        "witness_end": "0x262da6d",
+        "nearest_dr_distance": 14672,
+        "second_nearest_dr_distance": 184208,
+        "loc_560_47_va": "0x64376e8",
+        "loc_173_36_va": "0x6437700"
+      },
+      "cgu2": {
+        "witness_id": "node115-btl-2ecee00",
+        "witness_start": "0x2ecee00",
+        "witness_end": "0x2ecf607",
+        "nearest_dr_distance": 24,
+        "second_nearest_dr_distance": 169272,
+        "loc_560_47_va": "0x6460d28",
+        "loc_173_36_va": "0x6460d40"
+      },
+      "cgu3": {
+        "witness_id": "node115-json-vec-integers-4504e20",
+        "witness_start": "0x4504e20",
+        "witness_end": "0x4504fd2",
+        "nearest_dr_distance": 24,
+        "second_nearest_dr_distance": 59936,
+        "loc_560_47_va": "0x648f338",
+        "loc_173_36_va": "0x648f350"
+      },
+      "cgu4": {
+        "witness_id": "node115-fp-elf-root-list-4e1a740",
+        "witness_start": "0x4e1a740",
+        "witness_end": "0x4e1a953",
+        "nearest_dr_distance": 3528,
+        "second_nearest_dr_distance": 56384,
+        "loc_560_47_va": "0x649dd40",
+        "loc_173_36_va": "0x649dd58"
+      }
+    }
+  },
+  "controls": {
+    "truncation_rejected": 32,
+    "shift_rejected": 32,
+    "bitflip_rejected": 17824,
+    "bitflip_total": 17824,
+    "reloc_perturb_rejected": 120,
+    "reloc_perturb_total": 120,
+    "wrong_digest_rejected": true
+  },
+  "records": [
+    {
+      "id": "node115-fp-foundation-l1map-iter-262dea0",
+      "label": "L1Map::IterMut::next (K=8B, V=128B, CGU 1)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V128",
+      "start": 40033952,
+      "end": 40034556,
+      "start_hex": "0x262dea0",
+      "end_hex": "0x262e0fc",
+      "length": 604,
+      "source_offset": 0,
+      "source_body_sha256": "1cc794505c1f03e624fec21209232f4640e5521df0081b30ddaf845378781363",
+      "target_body_sha256": "1cc794505c1f03e624fec21209232f4640e5521df0081b30ddaf845378781363",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 604,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 577,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64376e8",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 583,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 592,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6437700",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 598,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-262e100",
+      "label": "L1Map::IterMut::next (K=8B, V=72B, CGU 1)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V72",
+      "start": 40034560,
+      "end": 40035135,
+      "start_hex": "0x262e100",
+      "end_hex": "0x262e33f",
+      "length": 575,
+      "source_offset": 604,
+      "source_body_sha256": "3e11ef1bcce44335e89186c741e94dd846a060e4363a90470487eb4cc7cac401",
+      "target_body_sha256": "3e11ef1bcce44335e89186c741e94dd846a060e4363a90470487eb4cc7cac401",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 575,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 548,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64376e8",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 554,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 563,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6437700",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 569,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-262e340",
+      "label": "L1Map::IterMut::next (K=8B, V=160B, CGU 1)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V160",
+      "start": 40035136,
+      "end": 40035744,
+      "start_hex": "0x262e340",
+      "end_hex": "0x262e5a0",
+      "length": 608,
+      "source_offset": 1179,
+      "source_body_sha256": "4cfcd504bc0a7e65cf76896d48d6a7dce111712b73df20e9151ca468539e1ca1",
+      "target_body_sha256": "4cfcd504bc0a7e65cf76896d48d6a7dce111712b73df20e9151ca468539e1ca1",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 608,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 581,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64376e8",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 587,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 596,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6437700",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 602,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-262e5a0",
+      "label": "L1Map::IterMut::next (K=20B, V=88B, CGU 1)",
+      "component": "foundation",
+      "source_symbol": "IterMutK20V88",
+      "start": 40035744,
+      "end": 40036324,
+      "start_hex": "0x262e5a0",
+      "end_hex": "0x262e7e4",
+      "length": 580,
+      "source_offset": 1787,
+      "source_body_sha256": "72f0013414ef8a65e477bb0e621d49349efef5e2179b2ec6293a511add143a2f",
+      "target_body_sha256": "72f0013414ef8a65e477bb0e621d49349efef5e2179b2ec6293a511add143a2f",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 580,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 553,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64376e8",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 559,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 568,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6437700",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 574,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-262e7f0",
+      "label": "L1Map::IterMut::next (K=8B, V=8B, CGU 1)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V8",
+      "start": 40036336,
+      "end": 40036907,
+      "start_hex": "0x262e7f0",
+      "end_hex": "0x262ea2b",
+      "length": 571,
+      "source_offset": 2367,
+      "source_body_sha256": "a1c497d22178e73f54e4ac384ab210dd6c67be5bb5c16b2411fad9b7675832df",
+      "target_body_sha256": "a1c497d22178e73f54e4ac384ab210dd6c67be5bb5c16b2411fad9b7675832df",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 571,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 544,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64376e8",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 550,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 559,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6437700",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 565,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-262ea30",
+      "label": "L1Map::IterMut::next (K=8B, V=32B, CGU 1)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V32",
+      "start": 40036912,
+      "end": 40037500,
+      "start_hex": "0x262ea30",
+      "end_hex": "0x262ec7c",
+      "length": 588,
+      "source_offset": 2938,
+      "source_body_sha256": "4e463bf4e651e4df8b9c40f8e0645b8a50c835ee2a924443e02ff48c4c408fd0",
+      "target_body_sha256": "4e463bf4e651e4df8b9c40f8e0645b8a50c835ee2a924443e02ff48c4c408fd0",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 588,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 561,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64376e8",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 567,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 576,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6437700",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 582,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-262ec80",
+      "label": "L1Map::IterMut::next (K=176B, V=128B, CGU 1)",
+      "component": "foundation",
+      "source_symbol": "IterMutK176V128",
+      "start": 40037504,
+      "end": 40038117,
+      "start_hex": "0x262ec80",
+      "end_hex": "0x262eee5",
+      "length": 613,
+      "source_offset": 3526,
+      "source_body_sha256": "819b498e88a0ef9aaf5a0cee0a9beb168101c24fc74839728f2a56a560ea686b",
+      "target_body_sha256": "819b498e88a0ef9aaf5a0cee0a9beb168101c24fc74839728f2a56a560ea686b",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 613,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 586,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64376e8",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 592,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 601,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6437700",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 607,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-262eef0",
+      "label": "L1Map::IterMut::next (K=20B, V=24B, CGU 1)",
+      "component": "foundation",
+      "source_symbol": "IterMutK20V24",
+      "start": 40038128,
+      "end": 40038709,
+      "start_hex": "0x262eef0",
+      "end_hex": "0x262f135",
+      "length": 581,
+      "source_offset": 4139,
+      "source_body_sha256": "190e83803dd38377cc98636767745421b278aea32f22d037c7d64f389a59ff6b",
+      "target_body_sha256": "190e83803dd38377cc98636767745421b278aea32f22d037c7d64f389a59ff6b",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 581,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 554,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64376e8",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 560,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 569,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6437700",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 575,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-2ecf770",
+      "label": "L1Map::IterMut::next (K=8B, V=128B, CGU 2)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V128",
+      "start": 49084272,
+      "end": 49084876,
+      "start_hex": "0x2ecf770",
+      "end_hex": "0x2ecf9cc",
+      "length": 604,
+      "source_offset": 4720,
+      "source_body_sha256": "4b0e3274252eb8cbd9600ec4565e1da1f86fb46e537689872d12b821f5cef840",
+      "target_body_sha256": "4b0e3274252eb8cbd9600ec4565e1da1f86fb46e537689872d12b821f5cef840",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 604,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 577,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6460d28",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 583,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 592,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x6460d40",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 598,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4504fe0",
+      "label": "L1Map::Iter::next (K=20B, V=8B, outlined next_large)",
+      "component": "foundation",
+      "source_symbol": "IterK20V8",
+      "start": 72372192,
+      "end": 72372262,
+      "start_hex": "0x4504fe0",
+      "end_hex": "0x4505026",
+      "length": 70,
+      "source_offset": 5324,
+      "source_body_sha256": "3c98c5624d99937d537a774478e666926e7add3e49ed2d6b8441f46732b36ac4",
+      "target_body_sha256": "0a7b4d6768370e0728a9a4e224fae0fc0848a10130c4c29a72dddfa67be94a31",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 66,
+      "raw_equal": false,
+      "relocations": [
+        {
+          "offset": 5,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "placed_relocations": []
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4505030",
+      "label": "L1Map::Iter::next (K=1B, V=24B, outlined next_large)",
+      "component": "foundation",
+      "source_symbol": "IterK1V24",
+      "start": 72372272,
+      "end": 72372342,
+      "start_hex": "0x4505030",
+      "end_hex": "0x4505076",
+      "length": 70,
+      "source_offset": 5394,
+      "source_body_sha256": "9a2534992ef558fbda7eabe0b72c796ff75834f5329368abcefc36e8da5636f3",
+      "target_body_sha256": "3ac32c990899ad288054d6118cf80dbbf998885f105b05f1c1977343fd00e527",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 66,
+      "raw_equal": false,
+      "relocations": [
+        {
+          "offset": 5,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "placed_relocations": []
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-45050e0",
+      "label": "L1Map::IterMut::next (K=8B, V=64B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V64",
+      "start": 72372448,
+      "end": 72373036,
+      "start_hex": "0x45050e0",
+      "end_hex": "0x450532c",
+      "length": 588,
+      "source_offset": 5464,
+      "source_body_sha256": "260744aab6de67b0a237a754641a031e62bf649004a9796cf479096d24f3cbe8",
+      "target_body_sha256": "260744aab6de67b0a237a754641a031e62bf649004a9796cf479096d24f3cbe8",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 588,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 561,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 567,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 576,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 582,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4505330",
+      "label": "L1Map::IterMut::next (K=20B, V=48B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK20V48",
+      "start": 72373040,
+      "end": 72373636,
+      "start_hex": "0x4505330",
+      "end_hex": "0x4505584",
+      "length": 596,
+      "source_offset": 6052,
+      "source_body_sha256": "fa2e51c2261f1177c63c4d82d0e53db1246175dfc05fc6c326eb06a99c8ed6f2",
+      "target_body_sha256": "fa2e51c2261f1177c63c4d82d0e53db1246175dfc05fc6c326eb06a99c8ed6f2",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 596,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 569,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 575,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 584,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 590,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4505590",
+      "label": "L1Map::IterMut::next (K=20B, V=8B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK20V8",
+      "start": 72373648,
+      "end": 72374223,
+      "start_hex": "0x4505590",
+      "end_hex": "0x45057cf",
+      "length": 575,
+      "source_offset": 6648,
+      "source_body_sha256": "0a838a8e2c5ff97f7ae5e4b83d9cffe674db9fa31c88553c4a4b0e20ed7b6b19",
+      "target_body_sha256": "0a838a8e2c5ff97f7ae5e4b83d9cffe674db9fa31c88553c4a4b0e20ed7b6b19",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 575,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 548,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 554,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 563,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 569,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-45057d0",
+      "label": "L1Map::IterMut::next (K=8B, V=24B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V24",
+      "start": 72374224,
+      "end": 72374799,
+      "start_hex": "0x45057d0",
+      "end_hex": "0x4505a0f",
+      "length": 575,
+      "source_offset": 7223,
+      "source_body_sha256": "e8e99f5db10e4ee707af5a2d1e11bba4105090cab272f2a4d0f77079f1e7489c",
+      "target_body_sha256": "e8e99f5db10e4ee707af5a2d1e11bba4105090cab272f2a4d0f77079f1e7489c",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 575,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 548,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 554,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 563,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 569,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4505a10",
+      "label": "L1Map::IterMut::next (K=20B, V=24B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK20V24",
+      "start": 72374800,
+      "end": 72375381,
+      "start_hex": "0x4505a10",
+      "end_hex": "0x4505c55",
+      "length": 581,
+      "source_offset": 7798,
+      "source_body_sha256": "12dadab15da302e9c3fada12aab250ea06f41fe3151b04285f5dc6ad2f15cbfa",
+      "target_body_sha256": "12dadab15da302e9c3fada12aab250ea06f41fe3151b04285f5dc6ad2f15cbfa",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 581,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 554,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 560,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 569,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 575,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4505c60",
+      "label": "L1Map::IterMut::next (K=12B align 4, V=24B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK12V24",
+      "start": 72375392,
+      "end": 72375969,
+      "start_hex": "0x4505c60",
+      "end_hex": "0x4505ea1",
+      "length": 577,
+      "source_offset": 8379,
+      "source_body_sha256": "739f71a2d424a878b7955b9a60b475f1a237acfdfde1e5c6f59f5ef295adaaa7",
+      "target_body_sha256": "739f71a2d424a878b7955b9a60b475f1a237acfdfde1e5c6f59f5ef295adaaa7",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 577,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 550,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 556,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 565,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 571,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4505eb0",
+      "label": "L1Map::IterMut::next (K=20B, V=80B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK20V80",
+      "start": 72375984,
+      "end": 72376576,
+      "start_hex": "0x4505eb0",
+      "end_hex": "0x4506100",
+      "length": 592,
+      "source_offset": 8956,
+      "source_body_sha256": "3156d8db44febdde4407c87518ffcc6498ac78e5e023f611d05a24272bd54a23",
+      "target_body_sha256": "3156d8db44febdde4407c87518ffcc6498ac78e5e023f611d05a24272bd54a23",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 592,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 565,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 571,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 580,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 586,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4506100",
+      "label": "L1Map::IterMut::next (K=64B, V=72B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK64V72",
+      "start": 72376576,
+      "end": 72377185,
+      "start_hex": "0x4506100",
+      "end_hex": "0x4506361",
+      "length": 609,
+      "source_offset": 9548,
+      "source_body_sha256": "503e67ee071e7a3ed68268bd8b291e32762d040e0701e21f207b99767e680453",
+      "target_body_sha256": "503e67ee071e7a3ed68268bd8b291e32762d040e0701e21f207b99767e680453",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 609,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 582,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 588,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 597,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 603,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-45065c0",
+      "label": "L1Map::IterMut::next (K=16B, V=56B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK16V56",
+      "start": 72377792,
+      "end": 72378384,
+      "start_hex": "0x45065c0",
+      "end_hex": "0x4506810",
+      "length": 592,
+      "source_offset": 10157,
+      "source_body_sha256": "cedef2eef334d38dab63c1dfec22f8640df46c399f90b0d375a099ed15be5d4c",
+      "target_body_sha256": "cedef2eef334d38dab63c1dfec22f8640df46c399f90b0d375a099ed15be5d4c",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 592,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 565,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 571,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 580,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 586,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4506810",
+      "label": "L1Map::IterMut::next (K=8B, V=176B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V176",
+      "start": 72378384,
+      "end": 72378991,
+      "start_hex": "0x4506810",
+      "end_hex": "0x4506a6f",
+      "length": 607,
+      "source_offset": 10749,
+      "source_body_sha256": "f841f2c56f340887b276dd46853f1b1a91a775bd78189b65f271afc0a6aed08f",
+      "target_body_sha256": "f841f2c56f340887b276dd46853f1b1a91a775bd78189b65f271afc0a6aed08f",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 607,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 580,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 586,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 595,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 601,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4506a70",
+      "label": "L1Map::IterMut::next (K=0B, V=40B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK0V40",
+      "start": 72378992,
+      "end": 72379563,
+      "start_hex": "0x4506a70",
+      "end_hex": "0x4506cab",
+      "length": 571,
+      "source_offset": 11356,
+      "source_body_sha256": "d63ebadb51d1b6a99720d08eec9c4edccd6340fb7e85b201fa14c877c4285801",
+      "target_body_sha256": "d63ebadb51d1b6a99720d08eec9c4edccd6340fb7e85b201fa14c877c4285801",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 571,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 544,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 550,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 559,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 565,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4506cb0",
+      "label": "L1Map::IterMut::next (K=20B, V=16B, CGU 3)",
+      "component": "foundation",
+      "source_symbol": "IterMutK20V16",
+      "start": 72379568,
+      "end": 72380160,
+      "start_hex": "0x4506cb0",
+      "end_hex": "0x4506f00",
+      "length": 592,
+      "source_offset": 11927,
+      "source_body_sha256": "9b2a2e0941f33262a07933a97c9492967074ba98046c2cabed1af66531441539",
+      "target_body_sha256": "9b2a2e0941f33262a07933a97c9492967074ba98046c2cabed1af66531441539",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 592,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 565,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f338",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 571,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 580,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x648f350",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 586,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4e18e60",
+      "label": "L1Map::IterMut::next (K=8B, V=72B, CGU 4)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V72",
+      "start": 81890912,
+      "end": 81891487,
+      "start_hex": "0x4e18e60",
+      "end_hex": "0x4e1909f",
+      "length": 575,
+      "source_offset": 12519,
+      "source_body_sha256": "4a4b649a829089c01230ee305d8cad36e864b5d78e54d3701c59117f30a18c08",
+      "target_body_sha256": "4a4b649a829089c01230ee305d8cad36e864b5d78e54d3701c59117f30a18c08",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 575,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 548,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd40",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 554,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 563,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd58",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 569,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4e190a0",
+      "label": "L1Map::IterMut::next (K=20B, V=88B, CGU 4)",
+      "component": "foundation",
+      "source_symbol": "IterMutK20V88",
+      "start": 81891488,
+      "end": 81892068,
+      "start_hex": "0x4e190a0",
+      "end_hex": "0x4e192e4",
+      "length": 580,
+      "source_offset": 13094,
+      "source_body_sha256": "c67889158321b9c42a2f36d69ab1bf1449eaf92477d1bf1d3f24c90bb157d61b",
+      "target_body_sha256": "c67889158321b9c42a2f36d69ab1bf1449eaf92477d1bf1d3f24c90bb157d61b",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 580,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 553,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd40",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 559,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 568,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd58",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 574,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4e192f0",
+      "label": "L1Map::IterMut::next (K=8B, V=160B, CGU 4)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V160",
+      "start": 81892080,
+      "end": 81892688,
+      "start_hex": "0x4e192f0",
+      "end_hex": "0x4e19550",
+      "length": 608,
+      "source_offset": 13674,
+      "source_body_sha256": "35bfb213cd11ce42bdbd1dc7cfa90cc4df67b87e3fa649c643fadbe853be997f",
+      "target_body_sha256": "35bfb213cd11ce42bdbd1dc7cfa90cc4df67b87e3fa649c643fadbe853be997f",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 608,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 581,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd40",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 587,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 596,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd58",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 602,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4e19550",
+      "label": "L1Map::IterMut::next (K=20B, V=24B, CGU 4)",
+      "component": "foundation",
+      "source_symbol": "IterMutK20V24",
+      "start": 81892688,
+      "end": 81893269,
+      "start_hex": "0x4e19550",
+      "end_hex": "0x4e19795",
+      "length": 581,
+      "source_offset": 14282,
+      "source_body_sha256": "f5cdabe1dd3b68e0ccc5851684ad52a9d2e39670f8e3ee5b152716504801094e",
+      "target_body_sha256": "f5cdabe1dd3b68e0ccc5851684ad52a9d2e39670f8e3ee5b152716504801094e",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 581,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 554,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd40",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 560,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 569,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd58",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 575,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4e197a0",
+      "label": "L1Map::IterMut::next (K=8B, V=32B, CGU 4)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V32",
+      "start": 81893280,
+      "end": 81893868,
+      "start_hex": "0x4e197a0",
+      "end_hex": "0x4e199ec",
+      "length": 588,
+      "source_offset": 14863,
+      "source_body_sha256": "ab9a1c96d4cbc08beefbf63f0674dcac4a3f5beb4b5e73f9fd85a0117261f39a",
+      "target_body_sha256": "ab9a1c96d4cbc08beefbf63f0674dcac4a3f5beb4b5e73f9fd85a0117261f39a",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 588,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 561,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd40",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 567,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 576,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd58",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 582,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4e199f0",
+      "label": "L1Map::IterMut::next (K=8B, V=128B, CGU 4)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V128",
+      "start": 81893872,
+      "end": 81894476,
+      "start_hex": "0x4e199f0",
+      "end_hex": "0x4e19c4c",
+      "length": 604,
+      "source_offset": 15451,
+      "source_body_sha256": "93399961f37fd76ae7f16aaa08d513ae942d7a1b1fc40b4d948f5a2e40f95d28",
+      "target_body_sha256": "93399961f37fd76ae7f16aaa08d513ae942d7a1b1fc40b4d948f5a2e40f95d28",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 604,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 577,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd40",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 583,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 592,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd58",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 598,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4e19c50",
+      "label": "L1Map::IterMut::next (K=8B, V=8B, CGU 4)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V8",
+      "start": 81894480,
+      "end": 81895051,
+      "start_hex": "0x4e19c50",
+      "end_hex": "0x4e19e8b",
+      "length": 571,
+      "source_offset": 16055,
+      "source_body_sha256": "7b3ee58ea974b9a446b95632d7747928c9077900aad0407fc0cb2937c89b08cd",
+      "target_body_sha256": "7b3ee58ea974b9a446b95632d7747928c9077900aad0407fc0cb2937c89b08cd",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 571,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 544,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd40",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 550,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 559,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd58",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 565,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4e19e90",
+      "label": "L1Map::IterMut::next (K=176B, V=128B, CGU 4)",
+      "component": "foundation",
+      "source_symbol": "IterMutK176V128",
+      "start": 81895056,
+      "end": 81895669,
+      "start_hex": "0x4e19e90",
+      "end_hex": "0x4e1a0f5",
+      "length": 613,
+      "source_offset": 16626,
+      "source_body_sha256": "75ae43896fb090fc98e5cadaa5f4b2ef3cd265cf07935a537771dbde1debb6f8",
+      "target_body_sha256": "75ae43896fb090fc98e5cadaa5f4b2ef3cd265cf07935a537771dbde1debb6f8",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 613,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 586,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd40",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 592,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 601,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd58",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 607,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-iter-4e1a100",
+      "label": "L1Map::IterMut::next (K=8B, V=168B, CGU 4)",
+      "component": "foundation",
+      "source_symbol": "IterMutK8V168",
+      "start": 81895680,
+      "end": 81896273,
+      "start_hex": "0x4e1a100",
+      "end_hex": "0x4e1a351",
+      "length": 593,
+      "source_offset": 17239,
+      "source_body_sha256": "90ebdfffc7cc2265e6e5fc161bc07e5690812dba8228bf2da4993e159d20921f",
+      "target_body_sha256": "90ebdfffc7cc2265e6e5fc161bc07e5690812dba8228bf2da4993e159d20921f",
+      "non_reloc_diffs": 0,
+      "raw_equal_bytes": 593,
+      "raw_equal": true,
+      "relocations": [],
+      "placed_relocations": [
+        {
+          "offset": 566,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd40",
+          "role": "navigate.rs:560:47"
+        },
+        {
+          "offset": 572,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        },
+        {
+          "offset": 581,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x649dd58",
+          "role": "navigate.rs:173:36"
+        },
+        {
+          "offset": 587,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "target_va": "0x64df830",
+          "role": "got:core::panicking::panic_nounwind"
+        }
+      ]
+    }
+  ]
+}

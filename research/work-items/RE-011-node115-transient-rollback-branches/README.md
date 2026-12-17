@@ -88,3 +88,13 @@ Hash production, full probe/growth correctness, allocation failure, physical
 map layouts and outer revert/commit ownership remain open. Valid tables and
 successful structural helpers are premises. All gates remain false. New source
 and evidence are independently authored under MIT; no unlicensed inferred code.
+
+## Offline dependencies (#3929 RR-03)
+
+`physical/` resolves hashbrown 0.17.2 and foldhash 0.2.0 from `physical/vendor/`
+([inventory](packages.tsv)); versions are unchanged. Four replays build a copy of the crate in
+a temporary directory, so they now link `vendor` beside the copied manifest: `address-prefix`,
+`inner-insert`, `inner-rehash` and `rehash-callback`. All 28 scripts in this packet pass with an
+empty `CARGO_HOME`. Against a cached-registry run of the previous tree, their outputs differ
+only in compiler symbol hashes, test order, test timings and checkout paths. The committed
+logs predate the change and keep the earlier symbol hashes.

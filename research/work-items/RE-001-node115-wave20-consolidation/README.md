@@ -106,3 +106,55 @@ Only the independently placed callers contribute to the count.
 the unwrap references in 12 additional Wave 20 functions (8,893 bytes).
 The other 54 records in that archive belong to earlier censuses.
 There are now 2,542 placed Wave 20 callers covering 777,836 bytes.
+
+## RE-002 follow-up for node #115
+
+The 22 placement packets in `apply_placements` reproduce 2,546 earlier
+partial ranges (677,887 bytes) with 46,431 newly equal positions relative to 1aa5c00fc4. Main at
+`6a3d52584b` already had 12 exact selections. Preserving those leaves
+2,534 additional complete matches (672,167 bytes) and 30,378 newly
+equal positions. The earlier candidates are retained. Linked equality includes target-selected
+assignments and does not establish the original Rust types, crate revisions
+or independently predicted call targets. All 1,339 retained serde_json
+ranges (309,220 bytes) now match. The original census and the 839 rejected
+duplicates remain unchanged.
+
+After the registry split in `7df1729940`, the original verifier expected
+one contiguous list of Wave 20 rows in the index. This blocked both checking
+these placements and updating the registered candidates. The replay now
+compares rows by ID across shards and checks every ID and target extent
+before writing updated rows in place. The tests cover duplicate IDs and
+changed target identities. Reproduce with `python3 consolidate.py --verify`
+from this directory and the Wave 20 consolidation and collection peer tests
+from the repository root.
+
+The two existing peer replays lost compiler inputs when complete linked
+methods became active. The Serde replay fell from 2,099 registered
+candidates to 1,241 and the sysroot replay from 199 to 68 before the
+upstream peer integration. The historical tests now check linked bodies,
+restore 1,106 peer records and, for sysroot, 62 other compiler inputs in a
+temporary registry, then run the original comparisons including failures.
+The consolidation also checks the 23 selected #3929 records, eight of
+which refined earlier placements. Only the previously unresolved
+four-byte fields can differ when a linked body supersedes a peer result.
+
+The three hashbrown Wave 20 packets replace 82 unattributed-A candidates
+covering 20,970 bytes of node #115. They recover 2,174 previously differing
+positions after placement. A match does not distinguish request types
+whose generated code and layouts agree. The original rows remain available
+as prior candidates.
+
+Replaying the full set on 01575904e0 would also have discarded six #3906
+foundation placements. The replay now validates those candidates against
+the pinned inputs and checks that only the 12 placed operands changed.
+All six rows (1,787 bytes, 37 unresolved operands) remain partial and
+receive no additional credit here.
+
+### Retained #3908 asset placements
+
+At `bd9a4d7970`, replaying the 8,489 Wave 20 windows with `consolidate.py --verify`
+lost three [asset placements](../RE-004-i3908-assets-relocations/README.md).
+For each 270-byte FDE at `0x2c579f0`, `0x55ccf60` and `0x55cd070`, the operand
+at offset 266 reaches the unwind PLT entry at `0x63f0a50`. Restoring this
+operand retains the three existing comparisons and their original compiler
+candidates. Four relocations per body remain open. No window or gate is added.

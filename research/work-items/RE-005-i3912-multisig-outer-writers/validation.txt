@@ -1,0 +1,35 @@
+RE-005 #3912 offline verification on Linux x86-64
+deaa7f8a2770983460710d9e86d25ed9078a5708
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+3.14.8 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 2m 42s
+first collection
+10 tagged wire vectors passed
+00000000000455c0 00000000000002f2 t _ZN14multisig_outer9multi_sig1_93_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$multisig_outer..multi_sig..MultiSigAction$GT$9serialize17h12c3d6047286e53cE
+first sequence
+10 tagged wire vectors passed
+000000000003fb60 00000000000002d8 t _ZN80_$LT$multisig_outer..action..MultiSigAction$u20$as$u20$serde..ser..Serialize$GT$9serialize17h21b25fcf4cd80a2dE
+second collection
+10 tagged wire vectors passed
+00000000000455c0 00000000000002f2 t _ZN14multisig_outer9multi_sig1_93_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$multisig_outer..multi_sig..MultiSigAction$GT$9serialize17h12c3d6047286e53cE
+second sequence
+10 tagged wire vectors passed
+000000000003fb60 00000000000002d8 t _ZN80_$LT$multisig_outer..action..MultiSigAction$u20$as$u20$serde..ser..Serialize$GT$9serialize17h21b25fcf4cd80a2dE
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+collection 0x2d45780 672 -> 754 raw bytes, rejected shifts 24
+sequence 0x4d91dd0 653 -> 728 raw bytes, rejected shifts 23
+test_complete_extents_and_relocations (tests.test_action_wire_multisig_outer_writers_115.OuterWriters.test_complete_extents_and_relocations) ... ok
+test_invalid_source_and_caller (tests.test_action_wire_multisig_outer_writers_115.OuterWriters.test_invalid_source_and_caller) ... ok
+test_wrong_address_helpers (tests.test_action_wire_multisig_outer_writers_115.OuterWriters.test_wrong_address_helpers) ... ok
+test_original_signature_against_both_other_writers (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_original_signature_against_both_other_writers) ... ok
+test_parent_binding_and_conflicting_string_writers (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_parent_binding_and_conflicting_string_writers) ... ok
+test_placements (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_placements) ... ok
+test_three_tagged_routes_and_bare_signing_path (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_three_tagged_routes_and_bare_signing_path) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 14.488s
+
+OK

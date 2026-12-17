@@ -1,0 +1,26 @@
+RE-008 #3926 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+6aab5d76a17fdc39c60c52d4732350a8430a121b
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test timeout_ingress proposal_missing_parent_time --quiet
+
+running 1 test
+proposal_missing_parent_time_preserves_tc_after_watermark --- FAILED
+
+failures:
+
+---- proposal_missing_parent_time_preserves_tc_after_watermark stdout ----
+
+thread 'proposal_missing_parent_time_preserves_tc_after_watermark' (22477) panicked at tests/timeout_ingress.rs:592:5:
+assertion failed: votes.proposal_after_selection(&mut rounds, selected).is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    proposal_missing_parent_time_preserves_tc_after_watermark
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+exit 101

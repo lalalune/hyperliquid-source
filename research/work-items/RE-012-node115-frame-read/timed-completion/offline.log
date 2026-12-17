@@ -1,0 +1,60 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 rustc 1.95.0 (59807616e 2026-04-14)
+0x5ab57a7 429 single-bit changes rejected
+0x2b79aa3 414 single-bit changes rejected
+0x451210 00003043000030450000000000000000
+0x450170 00000000000030430000000000003045
+0x458d50 0000000065cdcd41
+0x459010 000000000000f07f
+historical and live c5c09bc19d365b647df60abe5b7474e646d07be167b4f0bd368c0eca5c665b53 f5ff614d019997c3d8c8a708cc027e45064b4d930b9095dd22a27241020f6afc
+work/g3911a test ELF 89c5903e82a416a2d725f1f7c86f7b5994a87068b650551cb617bdf0355baa9c
+work/g3911b test ELF 55802473b7b593b9127d2aabcaa6186253713a8df7402b52190e7b41aeeff0ee
+two builds .text 23e1e4fc666d0425e2c6fcf40360d8fa38722514c4a60a911c7a3b9da1ca4f0b
+
+running 8 tests
+test charge_before_selection_and_share_by_port ... ok
+test full_chunk_progress_before_failed_decode ... ok
+test no_success_no_charge ... ok
+test port_selector_and_unsigned_duration ... ok
+test prior::no_report_for_partial_or_failed_chunk ... ok
+test prior::original_limit_and_actual_length_are_distinct ... ok
+test prior::plain_flags_and_truncated_blocks ... ok
+test prior::progress_precedes_success_even_on_short_tail ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+incorrect variant rejected wire.len(), decoded.len()
+incorrect variant rejected abs_diff(start)
+incorrect variant rejected elapsed.as_secs() as f64
+work/g3911a test ELF 89c5903e82a416a2d725f1f7c86f7b5994a87068b650551cb617bdf0355baa9c
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (src/node115-owned-tcp-receive/target/debug/deps/node115_owned_tcp_receive-7d4fcd471c65e99c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (src/node115-owned-tcp-receive/target/debug/deps/adversarial-8bb3d3de7cb6fff3)
+
+running 4 tests
+test over_limit_header_rejected_at_construction ... ok
+test oversize_chunk_eof_and_host_error_release_buffer_cleanly ... ok
+test timeout_requires_prior_pending_and_releases_buffer_on_both_paths ... ok
+test zero_length_frame_completes_immediately_then_returns_finished ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receive.rs (src/node115-owned-tcp-receive/target/debug/deps/receive-99a47a998d4b63b7)
+
+running 4 tests
+test eof_error_and_timeout_release_without_partial_payload ... ok
+test admission_empty_and_overlong_host_input_are_explicit ... ok
+test partial_first_chunk_survives_pending_and_timeout_requires_pending ... ok
+test partial_and_pending_keep_the_same_chunk_until_complete ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_owned_tcp_receive
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

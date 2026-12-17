@@ -1,0 +1,19 @@
+[package]
+name = "hash_notice"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+tokio = { path = "../../../../src/net-utils/vendor/tokio-1.53.1", default-features = false, features = ["sync"] }
+
+[patch.crates-io]
+pin-project-lite = { path = "../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]

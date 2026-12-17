@@ -1,0 +1,79 @@
+RE-001 #3906 Linux x86-64 offline excerpts
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+acc486680cb9593755cb612c2280459739d3a7c6142511a56de6425822fdce08  work/3906-open-functions/merged.json
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+capstone 5.0.7
+Baseline registry and source-location check
+all 839 registered 295 other Counter({'foundation': 282, 'transport': 10, 'storage': 3})
+outside 544 1409543
+base/src/wallet.rs 23 5742 0x36aaf10-230,0x43d0cc0-237,0x43d4ed0-237
+Initial field-copy experiment on wide inputs
+fields_104_112 237 1 []
+fields_168_181 243 1 [(37, 150, 81), (38, 168, 16), (39, 0, 102), (40, 0, 184), (41, 0, 96), (42, 102, 0), (43, 184, 72), (44, 96, 59), (45, 0, 150), (46, 72, 168)]
+fields_176_184 243 1 []
+Final caller objects and comparisons
+    Finished `release` profile [optimized] target(s) in 5.17s
+b82f0faab3184058465c9ccbe61d0c73d21a1d72536b8e1217acd9c3e83c7f3b  work/3906-open-functions/build-c/fields.o
+{'bytes': 4752, 'before': 3984, 'after': 4692, 'placed': 180, 'open': 20}
+Counter({'copy_32_60': 4, 'copy_80_88': 3, 'copy_56_84': 2, 'copy_40_48': 2, 'copy_32_40': 1, 'copy_40_68': 1, 'copy_56_65': 1, 'borrow_168_181': 1, 'copy_32_61': 1, 'copy_56_64': 1, 'copy_64_72': 1, 'copy_104_112': 1, 'copy_176_184': 1})
+helper FDEs 21 independent anchor 0x46e2460
+rejected 40 tag/branch changes, 180 shifted fields
+e4e335d7feb26faab8c4a0bdef68919d2b04280abe583ccf0e728d2690f2253e unlinked.bin
+15bbc3aa0f517d8cee3152cbeac3fe05a8a9bee76176b5f7b6a5f2ec503e978a placed.bin
+84e5b147612c0ea72f8f8c302635de157a72ee8f60575634de276e750dfbc1cd comparison.json
+    Finished `release` profile [optimized] target(s) in 4.22s
+b82f0faab3184058465c9ccbe61d0c73d21a1d72536b8e1217acd9c3e83c7f3b  work/3906-open-functions/build-d/fields.o
+{'bytes': 4752, 'before': 3984, 'after': 4692, 'placed': 180, 'open': 20}
+Counter({'copy_32_60': 4, 'copy_80_88': 3, 'copy_56_84': 2, 'copy_40_48': 2, 'copy_32_40': 1, 'copy_40_68': 1, 'copy_56_65': 1, 'borrow_168_181': 1, 'copy_32_61': 1, 'copy_56_64': 1, 'copy_64_72': 1, 'copy_104_112': 1, 'copy_176_184': 1})
+helper FDEs 21 independent anchor 0x46e2460
+rejected 40 tag/branch changes, 180 shifted fields
+e4e335d7feb26faab8c4a0bdef68919d2b04280abe583ccf0e728d2690f2253e unlinked.bin
+15bbc3aa0f517d8cee3152cbeac3fe05a8a9bee76176b5f7b6a5f2ec503e978a placed.bin
+84e5b147612c0ea72f8f8c302635de157a72ee8f60575634de276e750dfbc1cd comparison.json
+Cargo base test suite, excerpts
+     Running tests/wallet_result.rs (work/3906-open-functions/rust-tests/debug/deps/wallet_result-33c5d771cdc9e574)
+
+running 4 tests
+test rejection_cleanup_runs_after_the_zero_store ... ok
+test writer_must_return_before_the_success_store ... ok
+test failed_preparation_drops_the_error_without_publishing ... ok
+test ordered_exits_and_all_flag_patterns ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+base tests passed 154 failed 0 ignored 0
+Initial displacement assertion
+E   AssertionError: 43158 != 168
+1 failed, 2 passed in 4.14s
+Full comparison instruction checks
+...                                                                      [100%]
+3 passed in 3.21s
+Paired caller comparison after the additional cross-references
+90e0963d5bc14d6950d6cc3f4abd5d0ef5c54b24
+28b2349eacc3bb7e6a586f3d73f4754e32847bf55dc3407606ceae54dd29a47f  -
+b82f0faab3184058465c9ccbe61d0c73d21a1d72536b8e1217acd9c3e83c7f3b  work/3906-open-functions/build-e/fields.o
+    Finished `release` profile [optimized] target(s) in 5.53s
+{'bytes': 4752, 'before': 3984, 'partial': 4692, 'after': 4752, 'placed': 200, 'exact': 20}
+Counter({'copy_32_60': 4, 'copy_80_88': 3, 'copy_56_84': 2, 'copy_40_48': 2, 'copy_32_40': 1, 'copy_40_68': 1, 'copy_56_65': 1, 'borrow_168_181': 1, 'copy_32_61': 1, 'copy_56_64': 1, 'copy_64_72': 1, 'copy_104_112': 1, 'copy_176_184': 1})
+helper FDEs 21 independent anchor 0x46e2460
+rejected 40 tag/branch changes, 200 shifted fields, 400 wrong helpers
+e4e335d7feb26faab8c4a0bdef68919d2b04280abe583ccf0e728d2690f2253e unlinked.bin
+785314ee9d262d07778e057f135cdf2473bfb0cd8bc27b14578a7bc868cd8b3f placed.bin
+c09e8701dab7f571ade864c1d135c6b2fea61a49c9e66ea98cc25e73b5d25153 comparison.json
+b82f0faab3184058465c9ccbe61d0c73d21a1d72536b8e1217acd9c3e83c7f3b  work/3906-open-functions/build-f/fields.o
+    Finished `release` profile [optimized] target(s) in 8.18s
+{'bytes': 4752, 'before': 3984, 'partial': 4692, 'after': 4752, 'placed': 200, 'exact': 20}
+Counter({'copy_32_60': 4, 'copy_80_88': 3, 'copy_56_84': 2, 'copy_40_48': 2, 'copy_32_40': 1, 'copy_40_68': 1, 'copy_56_65': 1, 'borrow_168_181': 1, 'copy_32_61': 1, 'copy_56_64': 1, 'copy_64_72': 1, 'copy_104_112': 1, 'copy_176_184': 1})
+helper FDEs 21 independent anchor 0x46e2460
+rejected 40 tag/branch changes, 200 shifted fields, 400 wrong helpers
+e4e335d7feb26faab8c4a0bdef68919d2b04280abe583ccf0e728d2690f2253e unlinked.bin
+785314ee9d262d07778e057f135cdf2473bfb0cd8bc27b14578a7bc868cd8b3f placed.bin
+c09e8701dab7f571ade864c1d135c6b2fea61a49c9e66ea98cc25e73b5d25153 comparison.json
+....                                                                     [100%]
+4 passed in 2.07s

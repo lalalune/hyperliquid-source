@@ -1,0 +1,146 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 15002784,
+    "cie": 13266648,
+    "start": 62819792,
+    "end": 62820336,
+    "lsda": null
+  },
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "profile": "[profile.release]\nopt-level = 3\noverflow-checks = true\nlto = \"thin\"\n[profile.release.package.hl_l1s_maser_l1]\ncodegen-units = 2",
+  "builds": 2,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "relocations": [
+    {
+      "offset": 58,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x3d4f9a0"
+    },
+    {
+      "offset": 100,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x3d50540"
+    },
+    {
+      "offset": 179,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x459f78"
+    },
+    {
+      "offset": 198,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x419a5c0"
+    },
+    {
+      "offset": 317,
+      "width": 4,
+      "type": 41,
+      "addend": -4,
+      "target_va": "0x64e4d08"
+    },
+    {
+      "offset": 328,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x41c6610"
+    },
+    {
+      "offset": 412,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x43bd910"
+    },
+    {
+      "offset": 451,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x43bd910"
+    },
+    {
+      "offset": 488,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x43bd910"
+    },
+    {
+      "offset": 527,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x43bd910"
+    }
+  ],
+  "target_got_targets": [
+    "0x2eabb50"
+  ],
+  "direct_callers": [
+    "0x4149ab8"
+  ],
+  "target_body_sha256": "89d06d53fcf2f3f44c0814e54cdf5ee3a56ae492fb7b80dd8e7fcf69d5a09b58",
+  "source_body_sha256": "8c353f22b96fdfcfd74efa26e39976f503419bf42f7e026342e3b34d791654d9",
+  "comparison": {
+    "bytes": 544,
+    "raw_equal_bytes": 512,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 504,
+    "equal_non_relocation_bytes": 504,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      58,
+      59,
+      60,
+      100,
+      101,
+      102,
+      180,
+      181,
+      182,
+      198,
+      199,
+      200,
+      201,
+      317,
+      318,
+      319,
+      320,
+      328,
+      329,
+      330,
+      412,
+      413,
+      414,
+      451,
+      452,
+      453,
+      488,
+      489,
+      490,
+      527,
+      528,
+      529
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "rejected_mutations": 16
+}

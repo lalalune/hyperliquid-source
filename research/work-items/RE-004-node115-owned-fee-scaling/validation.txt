@@ -1,0 +1,212 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+    Finished `release` profile [optimized] target(s) in 0.02s
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x46a6860..0x46a69cf
+{'bytes': 367, 'raw_equal_bytes': 335, 'relocation_bytes': 32, 'non_relocation_bytes': 335, 'equal_non_relocation_bytes': 335, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [271, 272, 273, 274, 277, 278, 279, 280, 286, 287, 288, 289, 292, 293, 294, 295, 301, 302, 303, 304, 307, 308, 309, 310, 352, 353, 354, 355, 363, 364, 365, 366], 'non_relocation_difference_offsets': []}
+Two identical objects, 28 exception bytes equal, 367 single-byte mutations rejected
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (work/fees/indexbuild/debug/deps/node115_fees-d3ff50914479084c)
+
+running 15 tests
+volume overflow 0 at src/referral_volume.rs:105:21
+volume overflow 0 at src/referral_volume.rs:105:21
+test cached_state::tests::tracker_and_return_offsets ... volume overflow ok0
+ at test cached_state::tests::absent_and_uninitialized_fall_back_but_cached_no_trial_keeps_scale ... src/volume_fold.rsok:
+130test owned_scaling::tests::carries_split_allocation_through_each_active_combination ... :ok6
+
+test cached_state::tests::both_exemptions_override_cached_rates_and_trial ... ok
+volume overflow test owned_scaling::tests::word_offsets_and_drop_stride ... 0ok at
+src/volume_fold.rs:test referral_volume::tests::selector_offsets ... 130ok:
+22test referral_volume::tests::both_storage_modes_and_empty_users ...
+ok
+volume overflow test spot_index::tests::bypass_and_corruption ... 0ok at
+src/volume_fold.rstest spot_index::hash::tests::frozen_original_return_words ... :ok112
+:test referral_volume::tests::both_slices_and_carry_are_observable ... 5ok
+
+volume overflow test volume_fold::tests::layout ... 0ok at
+src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:164:5
+volume overflow 0 at src/volume_fold.rs:130:6
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:112:5
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow test volume_fold::tests::missing_rows_and_independent_carries_in_both_layouts ... 0ok at
+src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:130:22
+volume overflow 0 at src/volume_fold.rs:164:5
+test volume_fold::tests::seeded_paths_ignore_raw_total_but_preserve_its_carry ... ok
+test spot_index::tests::chain ... ok
+test owned_scaling::tests::each_active_word_has_the_same_checked_boundary ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/dex_gate.rs (work/fees/indexbuild/debug/deps/dex_gate-91da408685092bec)
+
+running 2 tests
+test ordered_gate ... ok
+test vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/indexed.rs (work/fees/indexbuild/debug/deps/indexed-1b25643065be2b93)
+
+running 5 tests
+test indexed_and_empty ... ok
+test raw_headroom ... ok
+test singleton_keys ... ok
+test invalid_perp_bucket - should panic ... ok
+test invalid_spot_bucket - should panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/integration.rs (work/fees/indexbuild/debug/deps/integration-8614032c8ad0b1fd)
+
+running 11 tests
+test fee_credit_distribution_matches_node115_worked_examples ... ok
+test fee_credit_borrow_hooks_and_zero_semantics_match_node115 ... ok
+test fee_tiers_staking_referral_spot_and_builder_fees ... ok
+test fee_x100_scaler_and_credit_mode_match_0x46a6860_and_0x3c10000 ... ok
+test fee_tracker_closure_zero_fee_state_referrer_reward_and_code_registration ... ok
+test fee_trial_referral_claim_and_builder_cap_match_node115 ... ok
+test fresh_referrer_code_starts_with_zero_bucket_quota ... ok
+test fill_fee_scaling_and_settlement_pipeline_match_0x44896f0 ... ok
+test protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115 ... ok
+test volume_fold_and_open_order_cap_match_node115 ... ok
+test schedule_monotonicity_and_microcrate_interop ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mapped_gate.rs (work/fees/indexbuild/debug/deps/mapped_gate-adc1aa94900b47d2)
+
+running 3 tests
+test mapped ... ok
+test truncated_storage - should panic ... ok
+test corrupt_bucket - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/middle.rs (work/fees/indexbuild/debug/deps/middle-e2fbab7afc385f16)
+
+running 2 tests
+test middle_gate ... ok
+test truncated_batch - should panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/probe.rs (work/fees/indexbuild/debug/deps/probe-4b9dc5abe431ab97)
+
+running 3 tests
+test probe_layouts ... ok
+test corrupt_candidate - should panic ... ok
+test no_empty_control - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/scaled_batch.rs (work/fees/indexbuild/debug/deps/scaled_batch-819121a2a53d0a33)
+
+running 1 test
+test scaled_batch_return_and_carries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/segments.rs (work/fees/indexbuild/debug/deps/segments-dec86e150ea4c6a2)
+
+running 1 test
+test dispatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shared_maps.rs (work/fees/indexbuild/debug/deps/shared_maps-33e5387fc24454ab)
+
+running 1 test
+test shared ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/spot_base.rs (work/fees/indexbuild/debug/deps/spot_base-4c050eff19129526)
+
+running 3 tests
+test ordered_through_thresholds ... ok
+test vectors ... ok
+test truncated_ring - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/spot_routes.rs (work/fees/indexbuild/debug/deps/spot_routes-db745c4871e77ae5)
+
+running 3 tests
+test through_balance_fold ... ok
+test routes ... ok
+test bounds_follow_the_scan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/spot_valuation.rs (work/fees/indexbuild/debug/deps/spot_valuation-87d4e2380c4a4cf0)
+
+running 2 tests
+test quotient_vectors ... ok
+test invalid_metadata ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/table_fold.rs (work/fees/indexbuild/debug/deps/table_fold-c8113eb5fbf78a53)
+
+running 3 tests
+test table_matrix ... ok
+test initialized_matrix ... ok
+test candidate_at_length - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/table_hash.rs (work/fees/indexbuild/debug/deps/table_hash-21bf6bc3fa7664e1)
+
+running 1 test
+test all_input_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tag_four.rs (work/fees/indexbuild/debug/deps/tag_four-80a7cd52c3af67ba)
+
+running 1 test
+test tag_four_thresholds ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tier_selection.rs (work/fees/indexbuild/debug/deps/tier_selection-1fa84ae8a7ebb883)
+
+running 10 tests
+test accounts_double_spot_then_add_perps_and_sub_accounts ... ok
+test mm_threshold_truncates_rounded_products_and_reaches_the_rebate ... ok
+test lifecycle_reader_returns_the_active_record_as_stored ... ok
+test min_blend_follows_the_native_nan_and_zero_order ... ok
+test stake_discount_scales_positive_rates_only ... ok
+test special_users_use_zero_state_and_zero_rates ... ok
+test standard_quote_edges ... ok
+test trial_states_are_refused_and_nan_always_differs ... ok
+test vip_floor_division_reaches_the_taker_and_maker_debits ... ok
+test window_excludes_today_and_stops_after_day_fourteen ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_fees
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+................
+----------------------------------------------------------------------
+Ran 16 tests in 10.592s
+
+OK

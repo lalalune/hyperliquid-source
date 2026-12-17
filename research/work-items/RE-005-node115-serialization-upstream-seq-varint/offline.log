@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-005-node115-serialization-upstream-seq-varint/rebuild.py --check
+OK 0x2935ae0..0x2935c45 345/345 non-relocation B, 345/357 raw, 3 relocations
+OK 0x5659e00..0x5659f65 345/345 non-relocation B, 347/357 raw, 3 relocations
+OK 0x2935c50..0x2935e2c 456/456 non-relocation B, 456/476 raw, 5 relocations
+OK 0x5826990..0x5826b11 373/373 non-relocation B, 376/385 raw, 3 relocations
+OK 0x5b56d20..0x5b56e0b 227/227 non-relocation B, 228/235 raw, 2 relocations
+CHECK OK: 5 windows, 1810 B relocation-qualified
+$ python3 -B research/work-items/RE-005-node115-serialization-upstream-seq-varint/rebuild.py --rebuild
+REBUILT 0x2935ae0 357 B: +63 jump table -> 0x5fdc8c, +202 call through GOT slot 0x64e6c38 -> 0x58225c0, +244 call through GOT slot 0x64e6c40 -> 0x5822700
+REBUILT 0x5659e00 357 B: +63 jump table -> 0x928918, +202 call through GOT slot 0x64e6c38 -> 0x58225c0, +244 call through GOT slot 0x64e6c40 -> 0x5822700
+REBUILT 0x2935c50 476 B: +231 call -> 0x231e050, +285 call -> 0x231e050, +339 call -> 0x231e050, +397 call -> 0x231e050, +451 call -> 0x231e050
+REBUILT 0x5826990 385 B: +40 call -> 0x5822910, +269 call -> 0x4eca830, +319 call -> 0x5963a10
+REBUILT 0x5b56d20 235 B: +40 call -> 0x5822910, +148 call -> 0x59681d0
+REBUILD OK: 5 windows, 1810 B relocation-qualified
+$ python3 -B research/work-items/RE-005-node115-serialization-upstream-seq-varint/rebuild.py --negatives
+NEGATIVE without extra-error-variant: 0x2935ae0 (357 B) not reproduced; compiled sizes [357], same-size candidates differ in [3] bytes
+NEGATIVE without slice-instance: 0x2935ae0 (357 B) not reproduced; compiled sizes [355]
+NEGATIVE without inline-u64: 0x5826990 (385 B) not reproduced; compiled sizes [338, 392, 425, 466]
+NEGATIVE without inline-array: 0x5826990 (385 B) not reproduced; compiled sizes [340, 357, 421, 457]
+NEGATIVE without inline-pair: 0x5826990 (385 B) not reproduced; compiled sizes [280, 296]
+NEGATIVE without inline-u64: 0x5b56d20 (235 B) not reproduced; compiled sizes [156, 256]
+NEGATIVE without outline-triple: 0x5b56d20 (235 B) not reproduced; compiled sizes [158, 347, 392]
+NEGATIVE corrupted body rejected: FAIL: 0x2935ae0 relocation-qualified

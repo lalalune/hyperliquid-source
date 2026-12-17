@@ -1,0 +1,40 @@
+2ce66195ccfb663793ff60be7943b60e1c84806c
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+d2236457f2280008d6211bed85ae11f298e854434e9c1040ae40d5694a4c737b  research/byte-windows.json
+e58aee1fb284947ea1e55907e0a835e99db503a40e043bfbd45366a6dff62c71  research/byte-windows/fp-foundation.json
+b1191f6382a03f745bed1f11137a562ccf2f6b034abf799d747d9edc1e605498  tools/byte_progress.py
+inline 752 shards 38 inline target rows 0
+Foundation shard hits 7
+0x269ab70 686 node115-fp-nested-blocking-269ab70
+0x269ae20 629 node115-fp-nested-blocking-269ae20
+0x4e35990 629 node115-fp-nested-blocking-4e35990
+0x4e35c10 629 node115-fp-nested-blocking-4e35c10
+0x4e35e90 686 node115-fp-nested-blocking-4e35e90
+0x4e36140 639 node115-fp-nested-blocking-4e36140
+0x4e363c0 686 node115-fp-nested-blocking-4e363c0
+Before
+test_capture_layout_and_call_chain (test_nested_blocking_captures_115.NestedBlocking.test_capture_layout_and_call_chain) ... ok
+test_references_and_layout_controls (test_nested_blocking_captures_115.NestedBlocking.test_references_and_layout_controls) ... FAIL
+
+======================================================================
+FAIL: test_references_and_layout_controls (test_nested_blocking_captures_115.NestedBlocking.test_references_and_layout_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_nested_blocking_captures_115.py", line 95, in test_references_and_layout_controls
+    self.assertEqual(len(windows), 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 7
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.176s
+
+FAILED (failures=1)
+After
+test_capture_layout_and_call_chain (test_nested_blocking_captures_115.NestedBlocking.test_capture_layout_and_call_chain) ... ok
+test_references_and_layout_controls (test_nested_blocking_captures_115.NestedBlocking.test_references_and_layout_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.002s
+
+OK

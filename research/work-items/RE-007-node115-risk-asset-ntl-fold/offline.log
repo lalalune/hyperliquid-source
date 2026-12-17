@@ -1,0 +1,23 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+
+$ python3 research/work-items/RE-007-node115-risk-asset-ntl-fold/verify.py --rebuild --report
+node115-risk-asset-ntl-fold-37c1480 0x37c1480..0x37c16e8 status=unmatched-extent built=675 target=616
+RE-007-node115-risk-asset-ntl-fold: 0/1 complete FDEs relocation-qualified (0 raw-equal), 616 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 1 unmatched, 0 negative controls rejected, rebuild identical
+[exit 0]
+
+$ python3 research/work-items/RE-007-node115-risk-asset-ntl-fold/shape.py
+built=675 target=616 identical_prefix_bytes=38
+instructions built=162 target=147 identical_leading_instructions=14
+[exit 0]
+
+$ python3 -m pytest -q tests/test_risk_asset_ntl_fold_115.py -k not manifest
+....                                                                     [100%]
+4 passed, 1 deselected in 3.73s
+[exit 0]
+

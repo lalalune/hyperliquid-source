@@ -1,0 +1,87 @@
+RE-012 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+c11e06ce6e7d960305f5fbcb99dfb28c61a6df70
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+00000000064e74d0  0000000000000008 R_X86_64_RELATIVE                         5644fd0
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 604308 19034f02 4a1b4f02 3d1b4f02 06044f02  ..O.J.O.=.O...O.
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml --test gossip_startup --test local_status_round -- --skip raw_loopback_status --test-threads=1
+base with new tests
+error[E0599]: no variant or associated item named `resolve_join` found for enum `GossipStartup` in the current scope
+   --> tests/gossip_startup.rs:189:24
+    |
+189 |         GossipStartup::resolve_join(
+    |                        ^^^^^^^^^^^^ variant or associated item not found in `GossipStartup`
+--
+error[E0599]: no variant or associated item named `resolve_join` found for enum `GossipStartup` in the current scope
+   --> tests/gossip_startup.rs:229:33
+    |
+229 |     let result = GossipStartup::resolve_join(
+    |                                 ^^^^^^^^^^^^ variant or associated item not found in `GossipStartup`
+f749e94e9 with new tests
+running 7 tests
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+test join_collects_checkpoint_validators_without_a_status_query ... FAILED
+test join_preserves_stale_peers_and_collects_only_for_local_state ... FAILED
+test non_validator_startup_uses_the_fatal_error_adapter ... ok
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ... ok
+
+failures:
+
+---- join_collects_checkpoint_validators_without_a_status_query stdout ----
+
+thread 'join_collects_checkpoint_validators_without_a_status_query' (39984) panicked at tests/gossip_startup.rs:238:9:
+no-query local state also returns H+1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- join_preserves_stale_peers_and_collects_only_for_local_state stdout ----
+
+thread 'join_preserves_stale_peers_and_collects_only_for_local_state' (39985) panicked at tests/gossip_startup.rs:201:27:
+unexpected validator collection
+
+
+failures:
+    join_collects_checkpoint_validators_without_a_status_query
+    join_preserves_stale_peers_and_collects_only_for_local_state
+
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test gossip_startup`
+corrected
+running 7 tests
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+test join_collects_checkpoint_validators_without_a_status_query ... ok
+test join_preserves_stale_peers_and_collects_only_for_local_state ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ... ok
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/local_status_round.rs (src/node-runtime/target/debug/deps/local_status_round-b6ff005a9e385e4a)
+
+running 9 tests
+test both_unsigned_saturation_edges_and_rejection_order ... ok
+test every_address_is_polled_and_only_successful_duplicates_replace ... ok
+test one_ip_exception_uses_input_length_before_deduplication ... ok
+test past_freeze_is_rejected_before_the_age_check - should panic ... ok
+test remote_hardfork_selects_window_lexicographically_and_consensus_max_is_independent ... ok
+test replacing_a_peer_at_and_above_the_tree_threshold_preserves_other_statuses ... ok
+test root_deadline_uses_rewrite_result_and_accepts_exact_equality ... ok
+test saturated_version_still_rewrites_round_and_empty_roots_do_not_select_validators ... ok
+test validators_ignore_age_and_retry_with_the_same_peers_and_a_fresh_map ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+Corrected retest after fast-forward
+d8ce0b4c751bc673bdaa4c30758d6b829a297967
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s

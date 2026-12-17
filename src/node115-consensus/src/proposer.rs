@@ -8,6 +8,8 @@
 //! replacement, and implements both [`ProposerProvider`] and
 //! [`BlockProposerProvider`] for downstream consensus callers.
 
+pub mod history;
+
 use std::cmp::Ordering;
 
 use crate::block_rules::BlockProposerProvider;
@@ -67,11 +69,7 @@ pub fn history_query(base: u64, rounds: &[u64], round: u64) -> Result<(u64, Opti
     if !strictly_sorted(rounds) {
         return Err(ProposerError::InvalidSnapshot);
     }
-    let query = if round < base.saturating_add(2000) {
-        base
-    } else {
-        base.max(round.wrapping_sub(200))
-    };
+    let query = history::query_round(base, round);
     let index = rounds.partition_point(|&r| r <= query).checked_sub(1);
     Ok((query, index))
 }

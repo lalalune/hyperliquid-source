@@ -269,6 +269,39 @@ def test_native_width_exactness():
         raise AssertionError("bool outer counter not refused")
 
 
+def test_lazy_first_null_qword_spelling():
+    # [inner] is a qword: a plain 0 (or 2**64 wrapping to it) is
+    # the null the binary tests, not only None, so with field20
+    # also zero the callback must not run (flag still set), and
+    # with field20 nonzero it runs exactly as for None.
+    for null_first in (0, 2**64):
+        seen = []
+        arg = {"inner": {"first": null_first, "field20": 0},
+               "cb_arg": "x", "flag": 0}
+        lazy_init(arg, lambda i, a: seen.append((i, a)))
+        assert seen == [] and arg["flag"] == 1
+        inner = {"first": null_first, "field20": 4}
+        arg = {"inner": inner, "cb_arg": "x", "flag": 0}
+        lazy_init(arg, lambda i, a: seen.append((i, a)))
+        assert seen == [(inner, "x")] and arg["flag"] == 1
+
+
+def test_lazy_inner_null_qword_spelling():
+    # [arg] is a qword pointer: a plain 0 (or 2**64 wrapping to
+    # it) is the null inner the binary returns on, not only None,
+    # so the flag is left untouched and no callback runs -- the
+    # same arm test_null_lazy_inner_skips_flag pins for None.
+    for null_inner in (0, 2**64):
+        arg = {"inner": null_inner, "cb_arg": "x", "flag": 0}
+        calls = []
+        lazy_init(arg, lambda *args: calls.append(args))
+        assert calls == [] and arg["flag"] == 0
+        # The null arm returns before the flag byte is read.
+        arg = {"inner": null_inner}
+        lazy_init(arg, lambda *args: calls.append(args))
+        assert calls == [] and arg == {"inner": null_inner}
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

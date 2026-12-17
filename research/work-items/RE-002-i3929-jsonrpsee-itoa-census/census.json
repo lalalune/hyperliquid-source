@@ -1,0 +1,108 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "builds": [
+  {
+   "label": "jritoa",
+   "harness": "research/work-items/RE-002-i3929-jsonrpsee-itoa-census/harness",
+   "workspace_members": [
+    "hl_jritoa_probe"
+   ]
+  }
+ ],
+ "selection": {
+  "min_bytes": 64,
+  "text_mid": 62934656,
+  "min_ratio": 0.9,
+  "rule": "same length; best non-relocation byte agreement; mnemonic sequence equal or ratio >= min_ratio; no first-party Location"
+ },
+ "window_prefix": "node115-i3929-jritoa-",
+ "window_count": 1,
+ "relocation_qualified_windows": 1,
+ "raw_equal_windows": 0,
+ "total_bytes": 184,
+ "raw_equal_bytes": 157,
+ "relocation_qualified_bytes": 184,
+ "stats": {
+  "lower_unregistered": 16050,
+  "same_length": 1922,
+  "rejected_weak_similarity": 1921
+ },
+ "bodies_sha256": "b078c41e3232737477b9af4d1a82df0b69e478ca675050a8b54da38f0c18724f",
+ "records": [
+  {
+   "id": "node115-i3929-jritoa-2d11010",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "jsonrpsee_types",
+   "crate_versions": [
+    "0.26.1"
+   ],
+   "source_build": "jritoa",
+   "harness": "research/work-items/RE-002-i3929-jsonrpsee-itoa-census/harness",
+   "source_kind": "published-crate rebuild",
+   "start": 47255568,
+   "end": 47255752,
+   "bytes": 184,
+   "raw_equal": false,
+   "raw_equal_bytes": 157,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 156,
+   "selection_ratio": 1.0,
+   "mnemonic_sequence_equal": true,
+   "target_body_sha256": "bf1ecb20d5f0e9f4def4d7d9756f616f2924e5bc27f0323e5ca1757cbd7661ff",
+   "source_symbol": "_ZN15jsonrpsee_types6params1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$jsonrpsee_types..params..Id$GT$9serialize17ha99dd8ddf7ff679fE",
+   "source_body_sha256": "b078c41e3232737477b9af4d1a82df0b69e478ca675050a8b54da38f0c18724f",
+   "source_offset": 0,
+   "source_body_len": 184,
+   "relocations": [
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 72,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 92,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 105,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 138,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "locations": []
+  }
+ ]
+}

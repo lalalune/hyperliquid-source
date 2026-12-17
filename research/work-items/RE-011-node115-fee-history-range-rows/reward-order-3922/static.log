@@ -1,0 +1,27 @@
+Linux x86_64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+d00af096a205c4830a06ba3a3dfbcb45eb44d9f40d50a603ac05b4d31ffc24f5  src/evm-rpc/src/handlers.rs
+86b34b52eabf0efcb1798e8fbab2f866d20dbf49c1cca0f35a77cda5ce1fed0b  src/evm-rpc/tests/fee_history_handler.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47
+112 selected native instructions matched in 12 indexed ranges
+both native semantic error tags reach code -32602 and their distinct wire messages
+ 2a0b0ec:	4c 3b b3 e0 00 00 00                            	cmp    r14,QWORD PTR [rbx+0xe0]
+ 2a0b0f3:	75 16                                           	jne    2a0b10b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x333d325>
+ 2a0b0f5:	41 b7 28                                        	mov    r15b,0x28
+ 2a0b12a:	41 b7 09                                        	mov    r15b,0x9
+ 2a205d0:	4d 3b a5 90 00 00 00                            	cmp    r12,QWORD PTR [r13+0x90]
+ 2a205d7:	4c 89 bc 24 80 01 00 00                         	mov    QWORD PTR [rsp+0x180],r15
+ 2a205df:	0f 85 af 00 00 00                               	jne    2a20694 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3327d9c>
+ 2a206ba:	40 b5 09                                        	mov    bpl,0x9
+ 2a20659:	e9 c4 04 00 00                                  	jmp    2a20b22 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x332790e>
+ 2a20e11:	e8 fa 47 93 ff                                  	call   2355610 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39f2e20>
+ 2355795:	48 8b 4c 24 28                                  	mov    rcx,QWORD PTR [rsp+0x28]
+ 235579a:	4d 8b 2f                                        	mov    r13,QWORD PTR [r15]
+ 235579d:	4c 89 6c 24 28                                  	mov    QWORD PTR [rsp+0x28],r13
+ 23557a2:	49 29 cd                                        	sub    r13,rcx
+ 23557a5:	0f 82 f2 00 00 00                               	jb     235589d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x39f2b93>
+ 235589d:	48 8d 3d 74 78 0d 04                            	lea    rdi,[rip+0x40d7874]        # 642d118 <__register_atfork@plt+0x3b588>
+ 23558a4:	ff 15 9e 9f 18 04                               	call   QWORD PTR [rip+0x4189f9e]        # 64df848 <__register_atfork@plt+0xedcb8>
+ 23558aa:	0f 0b                                           	ud2

@@ -1,0 +1,51 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7
+readelf -v
+rustc +1.95.0 -Vv
+GNU readelf (GNU Binutils for Ubuntu) 2.42 rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+readelf -WS artifacts/node/115/hl-node
+['[15]', '.text', 'PROGBITS', '0000000001419300', '1418300', '4fd7700', '00', 'AX', '0', '0', '256']
+readelf -wf artifacts/node/115/hl-node
+pc=00000000044d7210..00000000044d7860
+pc=00000000036ca5b0..00000000036ca93b
+readelf -Wr artifacts/node/115/hl-node
+00000000064e0ad8  0000000000000008 R_X86_64_RELATIVE                         1536a90
+00000000064e6478  0000000000000008 R_X86_64_RELATIVE                         36ca5b0
+0x44d7221 4989cf mov r15, rcx mov r15, rcx
+0x44d7270 48b9cccccccccccccc0c movabs rcx, 0xccccccccccccccc movabs rcx, 0xccccccccccccccc
+0x44d727a 4939cd cmp r13, rcx cmp r13, rcx
+0x44d727d 0f838b000000 jae 0x44d730e jae 0x44d730e
+0x44d730e 66c7035401 mov word ptr [rbx], 0x154 mov word ptr [rbx], 0x154
+0x44d73c1 ff1511970002 call qword ptr [rip + 0x2009711] slot 0x64e0ad8
+0x44d73c7 807c247001 cmp byte ptr [rsp + 0x70], 1 cmp byte ptr [rsp + 0x70], 1
+0x44d73cc 7540 jne 0x44d740e jne 0x44d740e
+0x44d73d3 66c7037e00 mov word ptr [rbx], 0x7e mov word ptr [rbx], 0x7e
+0x44d745c 660f74c8 pcmpeqb xmm1, xmm0 pcmpeqb xmm1, xmm0
+0x44d7469 66410f6e5710 movd xmm2, dword ptr [r15 + 0x10] movd xmm2, dword ptr [r15 + 0x10]
+0x44d746f 660f74d0 pcmpeqb xmm2, xmm0 pcmpeqb xmm2, xmm0
+0x44d7473 660fdbd1 pand xmm2, xmm1 pand xmm2, xmm1
+0x44d7477 660fd7c2 pmovmskb eax, xmm2 pmovmskb eax, xmm2
+0x44d747b 3dffff0000 cmp eax, 0xffff cmp eax, 0xffff
+0x44d7480 740a je 0x44d748c je 0x44d748c
+0x44d7482 66c7032e01 mov word ptr [rbx], 0x12e mov word ptr [rbx], 0x12e
+0x44d7487 e950ffffff jmp 0x44d73dc jmp 0x44d73dc
+0x44d748c 4c89e6 mov rsi, r12 mov rsi, r12
+0x44d748f 498b4c2458 mov rcx, qword ptr [r12 + 0x58] mov rcx, qword ptr [r12 + 0x58]
+0x44d7497 4c89fa mov rdx, r15 mov rdx, r15
+0x44d749a ff15d8ef0002 call qword ptr [rip + 0x200efd8] slot 0x64e6478
+0x44d74be 3da2010000 cmp eax, 0x1a2 cmp eax, 0x1a2
+0x44d74c3 0f8510010000 jne 0x44d75d9 jne 0x44d75d9
+0x36ca925 66c7032b00 mov word ptr [rbx], 0x2b mov word ptr [rbx], 0x2b
+0x44d75ac e89f6e0eff call 0x35be450 call 0x35be450
+0x44d76aa e8d1720eff call 0x35be980 call 0x35be980
+0x44d7765 e866351bff call 0x368acd0 call 0x368acd0
+28 instruction mutations rejected
+0381fcbbda738b06ac051b5f3b6405f4d5ad7f4945404cc8a5cbe3f77707df5b bridge/Cargo.lock
+910b6383182450f7597e85525427b0fb3d5a5698b3c633047233dfa517a81122 bridge/src/machine.rs
+c139feece81671bedec9c5c9d3be1baefee79011461d6a3428888aefb53fd037 bridge/tests/withdrawal_signing.rs

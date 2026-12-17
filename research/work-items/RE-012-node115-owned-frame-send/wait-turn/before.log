@@ -1,0 +1,9 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0432]: unresolved import `node115_owned_frame_send::wait_epoll`
+ --> tests/wait.rs:1:45
+  |
+1 | use node115_owned_frame_send::{WriteDriver, wait_epoll};
+  |                                             ^^^^^^^^^^ no `wait_epoll` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node115-owned-frame-send` (test "wait") due to 1 previous error

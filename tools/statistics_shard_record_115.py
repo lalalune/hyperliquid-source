@@ -272,23 +272,38 @@ class Histogram:
                 or p in (float("inf"), float("-inf")) \
                 or not 0 <= p <= 100:
             raise ValueError("percentile must be a finite 0..100")
-        buckets, _lo, _hi, count, _t, _sq = self._fields()
+        buckets, lo_field, hi_field, count, _t, _sq = self._fields()
         if not count:
             return 0.0
-        # Linear interpolation inside the bucket holding the rank,
-        # matching the renderer's percentile helper (0x606b260).
-        rank = p / 100.0 * count
-        seen = 0
+        if lo_field is None or hi_field is None:
+            raise ValueError("recorded histogram has no min/max")
+        # The renderer's percentile helper (0x606b260) walks every
+        # bucket (empty ones included) until the running total
+        # reaches count * (p / 100), interpolates inside that
+        # bucket -- an empty bucket contributes its lower
+        # boundary -- and clamps the result to [min, max]; running
+        # past the last bucket returns max. Skipping empty buckets
+        # and returning the raw interpolation (or the ceiling past
+        # the end) reported values outside the recorded range: a
+        # single recorded 100 read back below 100 at p0 and above
+        # it at p100.
+        threshold = float(count) * (float(p) / 100.0)
+        cumulative = 0
+        previous = 0
         for i, c in enumerate(buckets):
-            if c == 0:
-                continue
-            if seen + c >= rank:
+            cumulative = (cumulative + c) & MASK64
+            if float(cumulative) >= threshold:
                 lo = 0 if i == 0 else BOUNDARIES[i - 1]
                 hi = BOUNDARIES[i]
-                frac = (rank - seen) / c if c else 0.0
-                return lo + frac * (hi - lo)
-            seen += c
-        return float(BOUNDARIES[-1])
+                if c == 0:
+                    value = float(lo)
+                else:
+                    frac = (threshold - float(previous)) / float(c)
+                    value = float(lo) + frac * float(hi - lo)
+                return min(max(value, float(lo_field)),
+                           float(hi_field))
+            previous = cumulative
+        return float(hi_field)
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-identity-batch-1",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "records": [
+    {
+      "id": "node115-evm-l1-block-number-38e3b40",
+      "label": "HyperEVM read precompile 0x0809 L1 block number (0x38e3b40)",
+      "component": "evm",
+      "start": 59652928,
+      "end": 59653357,
+      "source_offset": 0,
+      "target_body_sha256": "13140101350388de26fa832d001925e1372137936c100c0d31bd66603f84b675",
+      "source_body_sha256": "f7145b7035bb329e2aa421577897db428d0e566c6288ae1f29060dff70c7a58a",
+      "dispatch_row": "0x646e620",
+      "operand_targets": {
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error": "0x64df498",
+        "_Unwind_Resume": "0x63f0a50",
+        "_ZN5bytes5bytes19promotable_odd_drop17hc40cfd68b92ab8e8E": "0x64e1ac8",
+        "_ZN5bytes5bytes20promotable_even_drop17hfca6cbb5855db70fE": "0x64e1ad0",
+        "_ZN5bytes5bytes21PROMOTABLE_ODD_VTABLE17h5a1bbd3b4d34a4e6E": "0x64df8c8",
+        "_ZN5bytes5bytes22PROMOTABLE_EVEN_VTABLE17h596e67c7be43f55fE": "0x64df8c0",
+        "_rjem_malloc": "0x64df480",
+        "_rjem_sdallocx": "0x64df4a0"
+      },
+      "relocations": [
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc"
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5bytes5bytes21PROMOTABLE_ODD_VTABLE17h5a1bbd3b4d34a4e6E"
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5bytes5bytes22PROMOTABLE_EVEN_VTABLE17h596e67c7be43f55fE"
+        },
+        {
+          "offset": 290,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5bytes5bytes20promotable_even_drop17hfca6cbb5855db70fE"
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5bytes5bytes19promotable_odd_drop17hc40cfd68b92ab8e8E"
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 417,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 425,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        }
+      ],
+      "comparison": {
+        "bytes": 429,
+        "raw_equal_bytes": 385,
+        "relocation_bytes": 44,
+        "non_relocation_bytes": 385,
+        "equal_non_relocation_bytes": 385,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          108,
+          109,
+          110,
+          111,
+          131,
+          132,
+          133,
+          134,
+          187,
+          188,
+          189,
+          190,
+          204,
+          205,
+          206,
+          207,
+          212,
+          213,
+          214,
+          215,
+          290,
+          291,
+          292,
+          293,
+          346,
+          347,
+          348,
+          349,
+          380,
+          381,
+          382,
+          383,
+          396,
+          397,
+          398,
+          399,
+          417,
+          418,
+          419,
+          420,
+          425,
+          426,
+          427,
+          428
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

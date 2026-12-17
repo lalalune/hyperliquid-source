@@ -1,0 +1,26 @@
+part	case	before	callback_actions	events	after
+register	waiting_empty	[-,0x0,0]	-	new.clone(new)@[-,0x0,1]	[clone,clone,0]
+register	waiting_replace_old	[old,old,0]	-	new.clone(new)@[old,old,1] ; old.drop(old)@[clone,clone,0]	[clone,clone,0]
+register	waiting_replace_old_wake_during_clone	[old,old,0]	new.clone:set_waking	new.clone(new)@[old,old,1] ; old.wake(old)@[-,clone,0] ; clone.wake(clone)@[-,clone,0]	[-,clone,0]
+register	waiting_empty_wake_during_clone	[-,0x0,0]	new.clone:set_waking	new.clone(new)@[-,0x0,1] ; clone.wake(clone)@[-,clone,0]	[-,clone,0]
+register	waking	[old,old,2]	-	new.wake_by_ref(new)@[old,old,2]	[old,old,2]
+register	registering	[old,old,1]	-	-	[old,old,1]
+register	registering_waking	[old,old,3]	-	-	[old,old,3]
+send	open_waiting_waker	waker[clone,clone,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	-	clone.wake(clone)@[-,clone,0]	al=5 slot[0]=payload waker[-,clone,0] permits=2 meter=1 tail=1 index=0 ready=0x1 strong=1
+send	open_waiting_no_waker	waker[-,0x0,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	-	-	al=5 slot[0]=payload waker[-,0x0,0] permits=2 meter=1 tail=1 index=0 ready=0x1 strong=1
+send	open_registering	waker[clone,clone,1] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	-	-	al=5 slot[0]=payload waker[clone,clone,3] permits=2 meter=1 tail=1 index=0 ready=0x1 strong=1
+send	open_waking	waker[clone,clone,2] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	-	-	al=5 slot[0]=payload waker[clone,clone,2] permits=2 meter=1 tail=1 index=0 ready=0x1 strong=1
+send	open_registering_waking	waker[clone,clone,3] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	-	-	al=5 slot[0]=payload waker[clone,clone,3] permits=2 meter=1 tail=1 index=0 ready=0x1 strong=1
+send	open_position_5	waker[clone,clone,0] permits=10 meter=5 tail=5 index=5 ready=0x0 strong=1	-	clone.wake(clone)@[-,clone,0]	al=5 slot[5]=payload waker[-,clone,0] permits=12 meter=6 tail=6 index=5 ready=0x20 strong=1
+send	closed_last_reference	waker[clone,clone,0] permits=1 meter=0 tail=0 index=0 ready=0x0 strong=1	-	payload.drop_slow	al=0 slot[0]=0x0 waker[clone,clone,0] permits=1 meter=0 tail=0 index=0 ready=0x0 strong=0
+send	closed_shared_reference	waker[clone,clone,0] permits=1 meter=0 tail=0 index=0 ready=0x0 strong=2	-	-	al=0 slot[0]=0x0 waker[clone,clone,0] permits=1 meter=0 tail=0 index=0 ready=0x0 strong=1
+send	permits_at_limit	waker[clone,clone,0] permits=18446744073709551614 meter=0 tail=0 index=0 ready=0x0 strong=1	-	-	panicked: abort slot 0x64e02e8 slot[0]=0x0 waker[clone,clone,0] permits=18446744073709551614 meter=1 tail=0 index=0 ready=0x0 strong=1
+receive	send_in_old_drop	waker[old,old,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	old.drop:send	new.clone(new)@[old,old,1] ; old.drop(old)@[clone,clone,0] ; send{ ; clone.wake(clone)@[-,clone,0] ; }=5	Ready(Some(payload)) bytes(+0x20,+0x28)=1,1 waker[-,clone,0] permits=0 meter=0 tail=1 index=1 ready=0x1 strong=1
+receive	no_send_replace_old	waker[old,old,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	-	new.clone(new)@[old,old,1] ; old.drop(old)@[clone,clone,0]	Pending bytes(+0x20,+0x28)=3,3 waker[clone,clone,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1
+receive	send_in_new_clone	waker[old,old,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	new.clone:send	new.clone(new)@[old,old,1] ; send{ ; }=5 ; old.wake(old)@[-,clone,0] ; clone.wake(clone)@[-,clone,0]	Ready(Some(payload)) bytes(+0x20,+0x28)=1,1 waker[-,clone,0] permits=0 meter=0 tail=1 index=1 ready=0x1 strong=1
+receive	send_in_new_clone_empty_slot	waker[-,0x0,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	new.clone:send	new.clone(new)@[-,0x0,1] ; send{ ; }=5 ; clone.wake(clone)@[-,clone,0]	Ready(Some(payload)) bytes(+0x20,+0x28)=1,1 waker[-,clone,0] permits=0 meter=0 tail=1 index=1 ready=0x1 strong=1
+receive	first_registration_no_send	waker[-,0x0,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	-	new.clone(new)@[-,0x0,1]	Pending bytes(+0x20,+0x28)=3,3 waker[clone,clone,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1
+receive	value_already_queued	waker[old,old,0] permits=2 meter=1 tail=1 index=0 ready=0x1 strong=1	-	-	Ready(Some(payload)) bytes(+0x20,+0x28)=1,1 waker[old,old,0] permits=0 meter=0 tail=1 index=1 ready=0x1 strong=1
+receive	tx_closed_empty	waker[old,old,0] permits=0 meter=0 tail=0 index=0 ready=0x200000000 strong=1	-	-	Ready(None) bytes(+0x20,+0x28)=1,1 waker[old,old,0] permits=0 meter=0 tail=0 index=0 ready=0x200000000 strong=1
+receive	rx_closed_idle	waker[old,old,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1	-	new.clone(new)@[old,old,1] ; old.drop(old)@[clone,clone,0]	Ready(None) bytes(+0x20,+0x28)=1,1 waker[clone,clone,0] permits=0 meter=0 tail=0 index=0 ready=0x0 strong=1
+receive	rx_closed_permit_held	waker[old,old,0] permits=2 meter=0 tail=0 index=0 ready=0x0 strong=1	-	new.clone(new)@[old,old,1] ; old.drop(old)@[clone,clone,0]	Pending bytes(+0x20,+0x28)=3,3 waker[clone,clone,0] permits=2 meter=0 tail=0 index=0 ready=0x0 strong=1

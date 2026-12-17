@@ -1,0 +1,75 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "release, lto=thin, opt-level 3, overflow-checks, default CGUs",
+  "harness_sha256": {
+    "harness/Cargo.lock": "41ddb9b84536852293352bb576c2a1aacba6fc67c52a83cbc991c23377d8dc0c",
+    "harness/Cargo.toml": "21d2bc1b00749aa4cf05ac0164fcc3a0083403dd156743476bed876181ccf371",
+    "harness/app/Cargo.toml": "2ecb739d22877bd9155e31542e4e69b6ef34de119a0e915471a19abf98198024",
+    "harness/app/src/bin/one.rs": "b734b0561763db860766e2aa0234db13b8cd40f4faf77d47df27c37171f2d8f1",
+    "harness/app/src/bin/two.rs": "d88e2c0fe71014c1a2cc2f8db1469ced0f3b6493ef9705594fc83b27841c87af",
+    "harness/cnlib/Cargo.toml": "6e641f92bdbf2df33305e63cc809aac6f28dfaed6578fab1fb96978a660cd1b6",
+    "harness/cnlib/src/lib.rs": "fa17242111e28d2f7d67432c9d5e1b933b8dabe0d17d424d2f9fa39bd7c9169d"
+  },
+  "negative_control": {
+    "bin": "one",
+    "bytes": 47,
+    "body_sha256": "4b90a77776ff3faa58b188bedcacc6776fac904a9eb218ceccf59b366e45688d"
+  },
+  "records": [
+    {
+      "name": "<&ConsensusStage as Debug>::fmt (2d48550)",
+      "start": 47482192,
+      "end": 47482239,
+      "source_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h60a608e3801ec731E",
+      "source_offset": 0,
+      "source_body_sha256": "2b18042e83bd319858778f4e4715072a6de1c82a2d4d18a5355bffab480df3e8",
+      "target_body_sha256": "aeb5b0c3d3d870a046e25e7ae1ac885e045815c17e7279cc90d1e73c41f62587",
+      "prediction_sha256": "aeb5b0c3d3d870a046e25e7ae1ac885e045815c17e7279cc90d1e73c41f62587",
+      "length_table": "0x6180a8",
+      "pointer_table": "0x6453500",
+      "comparison": {
+        "bytes": 47,
+        "raw_equal_bytes": 39,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 39,
+        "equal_non_relocation_bytes": 39,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          12,
+          13,
+          14,
+          15,
+          23,
+          24,
+          25,
+          26
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 12,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 23,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

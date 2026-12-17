@@ -405,6 +405,106 @@ fn withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor() {
 }
 
 #[test]
+fn vault_aggregation_visits_every_stored_key() {
+    let vault = [0xaa; 20];
+    let child = [0xdd; 20];
+    // Synthetic leaves from RE-010-node115-vault-aggregation. The first two have
+    // distinct keys. The last two deliberately violate set uniqueness.
+    for (keys, total, ratio) in [
+        (vec![child], 1_000_000_000, 0.1),
+        (vec![vault, child], 1_600_000_000, 0.0625),
+        (vec![child, child], 1_400_000_000, 100.0 / 1400.0),
+        (vec![vault, child, child], 2_000_000_000, 0.05),
+    ] {
+        check_vault_aggregation(vault, keys, total, ratio);
+    }
+}
+
+fn check_vault_aggregation(vault: [u8; 20], keys: Vec<[u8; 20]>, total: i64, ratio: f64) {
+    let follower = [0xcc; 20];
+    let unlock = GateDateTime {
+        date_days: 739_000,
+        seconds: 100,
+        nanos: 0,
+    };
+    let depositors = BTreeMap::from([(
+        follower,
+        WithdrawDepositor {
+            share_fraction: 0.25,
+            unlock_time: unlock,
+        },
+    )]);
+    let req = WithdrawGateRequest {
+        vault_tag: 2,
+        vault_leader_key: vault,
+        self_leader_key: [0xbb; 20],
+        depositor: follower,
+        child_vaults: keys.clone(),
+        request_time: unlock,
+        mode: 1,
+        requested_amount: 100_000_000,
+        available_amount: 250_000_000,
+        enforce_min_remaining: true,
+        min_remaining_vault: 500_000_000,
+        locked_amount: 50_000_000,
+        kind_flag: false,
+    };
+    let equity = |addr| {
+        if addr == vault {
+            600_000_000
+        } else {
+            400_000_000
+        }
+    };
+    let withdrawal = evaluate_withdraw_gate(&req, &depositors, equity);
+    let leader = [0x11; 20];
+    let mut state = MoveState {
+        global_balance: 500_000_000,
+        entries: BTreeMap::new(),
+    };
+    let req = MoveRequest {
+        depositor: follower,
+        leader,
+        vault,
+        raw_mode: 2,
+        policy_byte: 1,
+        bypass_leader_check: true,
+        amount: 100_000_000,
+        depositor_available: 1_000_000_000,
+        child_vaults: keys,
+        timestamp_aux: [7; 12],
+    };
+    let outcome = vault_move_core(&req, &mut state, equity, |st, dep, _amt, _eq, aux| {
+        st.entries.entry(dep).or_insert(DepositorRecord {
+            weight: 0.2,
+            deposited_u64: 0,
+            net_i64: 0,
+            mid: [0; 12],
+            timestamp_aux: aux,
+        });
+    });
+    assert_eq!(
+        (withdrawal, outcome),
+        (
+            WithdrawGateOutcome::Admitted {
+                kind: 1,
+                shown_ratio: Some(KIND_RATIO_FLOOR),
+                taken: 100_000_000,
+                ratio,
+                vault_equity: total,
+                sum_overflows: 0,
+            },
+            MoveOutcome::Accepted {
+                amount_usd: 100.0,
+                vault,
+                vault_equity_before: total,
+                overflows: vec![],
+            }
+        )
+    );
+}
+
+#[test]
 fn share_split_computes_leader_profit_commission_and_updates_state() {
     let vault = [0x10; 20];
     let leader = [0x20; 20];
@@ -899,4 +999,70 @@ fn vault_lifecycle_0x44ae320_0x44aad40_0x44abfb0_match_node115_constants() {
     assert_eq!(max_withdrawable_for_user(10_000_000_000, 0.10, true), 526_315_790);
     // Small vault ($150 total, 100% leader): leader must keep $100 floor -> $50 withdrawable.
     assert_eq!(max_withdrawable_for_user(150_000_000, 1.0, true), 50_000_000);
+}
+
+#[test]
+fn distribution_basis_rounding_at_binary64_integer_boundary() {
+    use vaults::distribute::{
+        distribute_vault, VaultDistributeOutcome, VaultFollowerDistributeState,
+    };
+
+    // Close at fraction 1.0. At 2^53 the binary64 spacing becomes two units.
+    // #115 0x44aa14e rounds ties to even before 0x44aa3c6 subtracts from
+    // the original integer basis. Only the stored remainder floors at zero.
+    let boundary = 1_i64 << 53;
+    let equity = 2 * boundary;
+    for (offset, rounded, remainder) in [(1, 0, 1), (2, 2, 0), (3, 4, 0), (4, 4, 0)] {
+        let mut followers = [VaultFollowerDistributeState {
+            user: [1; 20],
+            weight_fraction: 0.5,
+            vault_entry_usd: boundary + offset,
+            net_deposit: boundary + offset,
+        }];
+        let VaultDistributeOutcome::Ok { payouts, .. } =
+            distribute_vault(None, equity, 0, equity as u64, 0.1, &mut followers)
+        else {
+            panic!("close rejected at offset {offset}");
+        };
+        assert_eq!(payouts[0].basis_change, boundary + rounded);
+        assert_eq!(followers[0].net_deposit, offset);
+        assert_eq!(followers[0].vault_entry_usd, remainder, "offset {offset}");
+    }
+}
+
+#[test]
+fn distribution_stops_at_high_bit_basis_before_row_writes() {
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    use vaults::distribute::{distribute_vault, VaultFollowerDistributeState};
+
+    let row = |id, weight_fraction, vault_entry_usd| VaultFollowerDistributeState {
+        user: [id; 20],
+        weight_fraction,
+        vault_entry_usd,
+        net_deposit: 8_000_000,
+    };
+    // #115 0x44aa145 branches on the sign bit of row +8, inside the loop.
+    for invalid in [i64::MIN, -1] {
+        let original = [
+            row(1, 0.25, i64::MAX),
+            row(2, 0.25, invalid),
+            row(3, 0.5, 0),
+        ];
+        let mut followers = original;
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            distribute_vault(
+                Some(20_000_000),
+                40_000_000,
+                20_000_000,
+                40_000_000,
+                0.125,
+                &mut followers,
+            )
+        }));
+        assert!(result.is_err(), "expected conversion failure for {invalid}");
+        // MAX rounds to 2^63 before halving. No commission on the loss.
+        assert_eq!(followers[0].net_deposit, 3_000_000);
+        assert_eq!(followers[0].vault_entry_usd, (1_i64 << 62) - 1);
+        assert_eq!(followers[1..], original[1..]);
+    }
 }

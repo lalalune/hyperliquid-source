@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build c
+96 decoded direct calls, eight capacity and error instructions.
+Rejected seven code changes and eight redirects.
+Append {'bytes': 171, 'raw_equal_bytes': 149, 'relocation_bytes': 32, 'non_relocation_bytes': 139, 'equal_non_relocation_bytes': 139, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 346, 'raw_equal_bytes': 300, 'relocation_bytes': 48, 'non_relocation_bytes': 298, 'equal_non_relocation_bytes': 298, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Local helper widths [('0x14c3950', 498, 354), ('0x154ce40', 345, 416), ('0x14c4d00', 173, 209), ('0x1533d60', 693, 277)]
+build d
+96 decoded direct calls, eight capacity and error instructions.
+Rejected seven code changes and eight redirects.
+Append {'bytes': 171, 'raw_equal_bytes': 149, 'relocation_bytes': 32, 'non_relocation_bytes': 139, 'equal_non_relocation_bytes': 139, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 346, 'raw_equal_bytes': 300, 'relocation_bytes': 48, 'non_relocation_bytes': 298, 'equal_non_relocation_bytes': 298, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Local helper widths [('0x14c3950', 498, 354), ('0x154ce40', 345, 416), ('0x14c4d00', 173, 209), ('0x1533d60', 693, 277)]
+tests
+test equal_remaining_space_and_equal_capacity ... ok
+170 passed
+feature
+test equal_remaining_space_and_equal_capacity ... ok
+188 passed
+2d04850a737ba776dba5a412b915e9e3149022cd621ce8ef45d8760007c66285  src/node115-base/src/record_writer.rs
+77848eef53707fb0f59106dada407d3a4f1a4a63247c3e680078509ab0476db9  src/node115-base/src/cadence.rs
+1496530aa04e6164532c8a0e663bc28ccc3b5c01dc4237e8732616d03ac77f9d  src/node115-base/src/liner.rs
+56ca2d8e67c2dcb1bf88ada3d8c091ade650d4c3bb92d84ce2d79ff8a687ba03  src/node115-base/tests/record_capacity.rs

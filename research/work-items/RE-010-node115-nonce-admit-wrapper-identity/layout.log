@@ -1,0 +1,45 @@
+Source e77f837ba677aac0ee213d07c05634f313f5557b
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-nonce-admit-wrapper-identity/verify.py
+Before, exit 1 (last line)
+ValueError: drift in records.json
+After, exit 0
+verified second linked layout b20d54e3d67b504da12b024746d743d03cf3ac7283d5d829e5426cd80b166a60
+[616, 576, 576]
+
+Static comparison and one-bit flips at each byte position
+nonce-admit-wrapper #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-i3914-l1-shared-nonce-admit-4228310 0x4228310 0x4228578 registered body and relocations unchanged
+archived body f9b1c8088f81f560969e8b18e2ca8ab1b9c7006ea5c9440da37d916af33dea7e report 1db859f1362a1ee19359f18ee41e5d5c026ed65cdcbc398c736871c029127b68
+linked body b20d54e3d67b504da12b024746d743d03cf3ac7283d5d829e5426cd80b166a60 report 856e09402de92cfcf2b071d2c9187f9d7c97b8490a304eea14a46ba4d9ee068a
+raw 579 -> 580 of 616 ; qualified 576 / 576
+original controls rejected on each body 15/15
+field-offset type archived-i32 linked-i32 target-i32 target-VA
+0x2a 41 266066 266050 36427690 0x64e5ae8
+0x3e 41 266054 266038 36431662 0x64e6a80
+0x54 2 -60472 -60488 -64821992 0x456880
+0x5c 2 -61360 -61376 -64846176 0x450a10
+0x7d 2 -61089 -61105 -64839345 0x4524e0
+0x85 2 -60473 -60489 -64821113 0x456c20
+0xa6 2 -61354 -61370 -64843738 0x4513e0
+0xae 2 -61218 -61234 -64842354 0x451950
+0xfb 4 -1375 -1375 -911 0x4228080
+0x122 4 -3958 -3958 3290250 0x454b8c0
+archive single-byte mutations rejected 616
+linked single-byte mutations rejected 616
+linked report single-byte mutations rejected 2604
+all other bytes agree with both ELF bodies and #115 576
+
+$ python3 -B -m unittest -v tests.test_l1_shared_tick_size_115 tests.test_l1_shared_nonce_check_identity_115
+test_packet_replays (tests.test_l1_shared_tick_size_115.TickSizeIdentity115Tests.test_packet_replays) ... ok
+test_registry_row (tests.test_l1_shared_tick_size_115.TickSizeIdentity115Tests.test_registry_row) ... ok
+test_packet_replays (tests.test_l1_shared_nonce_check_identity_115.NonceCheckIdentity115Tests.test_packet_replays) ... ok
+test_packet_replays_from_both_link_layouts (tests.test_l1_shared_nonce_check_identity_115.NonceCheckIdentity115Tests.test_packet_replays_from_both_link_layouts) ... ok
+test_registry_rows (tests.test_l1_shared_nonce_check_identity_115.NonceCheckIdentity115Tests.test_registry_rows) ... ok
+test_wrapper_packet_replays (tests.test_l1_shared_nonce_check_identity_115.NonceCheckIdentity115Tests.test_wrapper_packet_replays) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 50.906s
+
+OK

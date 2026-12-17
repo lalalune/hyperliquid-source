@@ -2,12 +2,17 @@
 //! The producer can keep reading while the receiver bootstraps a gap.
 //! A slow receiver loses the oldest unread messages and keeps its session.
 
-use super::{NvInput, NvInputError, NvSession, NvStream, session::read_payload};
+use super::{
+    NvInput, NvInputError, NvSession, NvStream, NvWireMessage,
+    session::{MESSAGE_LIMIT, read_payload},
+};
 use crate::{SharedStreamMsg, gossip_rpc::wire::ReplayPayload};
 use net_utils::{FramedTcpStream, TcpError};
 use std::{
     collections::VecDeque,
     fmt,
+    future::poll_fn,
+    pin::pin,
     sync::{Arc, Mutex},
     task::{Context, Poll, Waker},
     time::Duration,
@@ -29,19 +34,21 @@ pub struct NvSender(Arc<Mutex<Channel>>);
 
 pub struct NvReceiver<'a> {
     channel: Arc<Mutex<Channel>>,
-    session: NvSession<'a>,
+    pub(super) session: NvSession<'a>,
 }
 
 #[derive(Debug)]
-pub enum NvReadError {
-    Frame(TcpError),
+pub enum NvReadError<E = TcpError> {
+    Frame(E),
+    Timeout,
     ReceiverClosed,
 }
 
-impl fmt::Display for NvReadError {
+impl<E: fmt::Display> fmt::Display for NvReadError<E> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Frame(error) => error.fmt(f),
+            Self::Timeout => f.write_str("lu::timeout nv_stream_msg: deadline has elapsed"),
             Self::ReceiverClosed => f.write_str("client block receiver closed"),
         }
     }
@@ -67,6 +74,41 @@ impl NvStream {
 }
 
 impl NvSender {
+    /// 0x5a806f0 gives each live message a fresh deadline. Supply the typed
+    /// transport read with header timing, description, limit and blocking
+    /// decode mode, in that order. Both flags are false for this worker.
+    pub async fn forward_timed<S, E, Timer: Future<Output = ()>>(
+        self,
+        mut peer: S,
+        mut read: impl AsyncFnMut(&mut S, bool, &'static str, u64, bool) -> Result<NvWireMessage, E>,
+        mut sleep: impl FnMut(Duration) -> Timer,
+    ) -> Result<(), NvReadError<E>> {
+        loop {
+            let message = {
+                let mut deadline = pin!(sleep(Duration::from_secs(20)));
+                let mut frame = pin!(read(
+                    &mut peer,
+                    false,
+                    "gossip stream msg",
+                    MESSAGE_LIMIT,
+                    false
+                ));
+                poll_fn(|cx| match frame.as_mut().poll(cx) {
+                    Poll::Ready(result) => Poll::Ready(result.map_err(NvReadError::Frame)),
+                    Poll::Pending => deadline
+                        .as_mut()
+                        .poll(cx)
+                        .map(|()| Err(NvReadError::Timeout)),
+                })
+                .await?
+            };
+            // The timer is gone before publication. Receiver closure is
+            // observed only after a complete read (0x5a80ede..0x5a80eeb).
+            self.send(message.0)
+                .map_err(|_| NvReadError::ReceiverClosed)?;
+        }
+    }
+
     /// Forward completed frames until a read fails or the receiver closes.
     /// The socket owner supplies the read deadline. Dropping the producer
     /// on return wakes a waiting consumer and leaves earlier rows available.
@@ -120,11 +162,20 @@ impl NvReceiver<'_> {
     pub fn poll_input(
         &mut self,
         cx: &mut Context<'_>,
-        mut lagged: impl FnMut(u64),
+        lagged: impl FnMut(u64),
         send_tx: impl FnOnce(SharedStreamMsg) -> bool,
     ) -> Poll<Option<Result<NvInput<'_>, NvInputError>>> {
+        self.poll_payload(cx, lagged)
+            .map(|ready| ready.map(|payload| self.session.accept(payload, send_tx)))
+    }
+
+    pub(super) fn poll_payload(
+        &mut self,
+        cx: &mut Context<'_>,
+        mut lagged: impl FnMut(u64),
+    ) -> Poll<Option<ReplayPayload>> {
         let mut registration = None;
-        let payload = loop {
+        loop {
             let mut state = self.channel.lock().unwrap();
             let lost = std::mem::take(&mut state.dropped);
             if lost != 0 {
@@ -133,7 +184,7 @@ impl NvReceiver<'_> {
                 continue;
             }
             if let Some(message) = state.unread.as_mut().unwrap().pop_front() {
-                break message;
+                return Poll::Ready(Some(message));
             }
             if state.closed {
                 return Poll::Ready(None);
@@ -155,8 +206,7 @@ impl NvReceiver<'_> {
             // same mutex before installing a new pending registration.
             drop(state);
             registration = Some(cx.waker().clone());
-        };
-        Poll::Ready(Some(self.session.accept(payload, send_tx)))
+        }
     }
 }
 

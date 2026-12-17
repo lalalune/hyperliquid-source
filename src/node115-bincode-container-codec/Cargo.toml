@@ -1,0 +1,15 @@
+[package]
+name = "node115-bincode-container-codec"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Independent reconstruction of node #115 bincode-fork container codecs"
+publish = false
+
+[lib]
+name = "bincode_fork"
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true

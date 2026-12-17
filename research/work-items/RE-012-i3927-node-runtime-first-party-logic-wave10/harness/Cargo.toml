@@ -1,0 +1,16 @@
+[package]
+name = "node-runtime-first-party-logic-wave10"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+dep = { path = "dep" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

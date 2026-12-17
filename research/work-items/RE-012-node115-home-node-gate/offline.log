@@ -1,0 +1,38 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ bash research/work-items/RE-012-node115-home-node-gate/build.sh work/nr/gatepkt
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ python3 -B research/work-items/RE-012-node115-home-node-gate/rebuild.py --build work/nr/gatepkt --check
+{"bytes": 665, "raw_equal_bytes": 605, "relocation_bytes": 64, "non_relocation_bytes": 601, "equal_non_relocation_bytes": 601, "relocation_qualified": true}
+[exit 0]
+$ python3 -B research/work-items/RE-012-node115-home-node-gate/rebuild.py --check
+{"bytes": 665, "raw_equal_bytes": 605, "relocation_bytes": 64, "non_relocation_bytes": 601, "equal_non_relocation_bytes": 601, "relocation_qualified": true}
+[exit 0]
+$ python3 -B research/work-items/RE-012-node115-home-node-gate/verify.py --model work/nr/gatepkt/hl --check
+{"target_bytes": 665, "model_bytes": 665, "target_instructions": 139, "model_instructions": 139, "aligned_equal_instructions": 139, "multiset_equal": true, "residual_hunks": 0, "controls_rejected": 4}
+[exit 0]
+$ python3 -B research/work-items/RE-012-node115-home-node-gate/verify.py --check
+{"target_bytes": 665, "model_bytes": 665, "target_instructions": 139, "model_instructions": 139, "aligned_equal_instructions": 139, "multiset_equal": true, "residual_hunks": 0, "controls_rejected": 4}
+[exit 0]
+$ bash research/work-items/RE-012-node115-home-node-gate/build.sh work/nr/gatepkt2
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ python3 -B research/work-items/RE-012-node115-home-node-gate/rebuild.py --build work/nr/gatepkt2 --check
+{"bytes": 665, "raw_equal_bytes": 605, "relocation_bytes": 64, "non_relocation_bytes": 601, "equal_non_relocation_bytes": 601, "relocation_qualified": true}
+[exit 0]
+$ bash research/work-items/RE-012-node115-home-node-gate/experiments.sh work/nr/gateexp
+variant: freeze
+{"target_bytes": 665, "model_bytes": 665, "target_instructions": 139, "model_instructions": 141, "aligned_equal_instructions": 122, "multiset_equal": false, "residual_hunks": 9, "controls_rejected": 4}
+variant: any_copied
+{"target_bytes": 665, "model_bytes": 665, "target_instructions": 139, "model_instructions": 139, "aligned_equal_instructions": 139, "multiset_equal": true, "residual_hunks": 0, "controls_rejected": 4}
+variant: any_deref
+{"target_bytes": 665, "model_bytes": 665, "target_instructions": 139, "model_instructions": 139, "aligned_equal_instructions": 139, "multiset_equal": true, "residual_hunks": 0, "controls_rejected": 4}
+variant: any_ref
+{"target_bytes": 665, "model_bytes": 597, "target_instructions": 139, "model_instructions": 132, "aligned_equal_instructions": 101, "multiset_equal": false, "residual_hunks": 22, "controls_rejected": 4}
+variant: for_deref
+{"target_bytes": 665, "model_bytes": 1089, "target_instructions": 139, "model_instructions": 237, "aligned_equal_instructions": 98, "multiset_equal": false, "residual_hunks": 12, "controls_rejected": 4}
+variant: for_copied
+{"target_bytes": 665, "model_bytes": 1105, "target_instructions": 139, "model_instructions": 239, "aligned_equal_instructions": 89, "multiset_equal": false, "residual_hunks": 15, "controls_rejected": 4}
+[exit 0]

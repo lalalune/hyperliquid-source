@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -16,6 +17,8 @@ PACKET_DIR = (
 )
 BINARY_PATH = REPO_ROOT / "artifacts" / "node" / "115" / "hl-node"
 BYTE_WINDOWS_PATH = REPO_ROOT / "research" / "byte-windows.json"
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+from byte_progress import load_registry  
 SIBLING_PACKETS = [
     REPO_ROOT / "research" / "work-items" / "RE-015-node115-constants-gate-closure" / "records.json",
     REPO_ROOT / "research" / "work-items" / "RE-015-node115-stream-f-byte-matches" / "records.json",
@@ -56,26 +59,43 @@ class ConstantsThinLtoByteMatches115Tests(unittest.TestCase):
         self.assertEqual(s["by_attribution"]["cgu_monomorphized_serde_drop"]["windows"], 17)
         self.assertEqual(s["by_attribution"]["cgu_monomorphized_serde_drop"]["bytes"], 9123)
 
-    def test_windows_disjoint_from_dependencies_and_sibling_packets(self) -> None:
+    def test_registry_matches_compiler_attribution_and_excludes_siblings(self) -> None:
         ours = [(int(w["start"], 16), int(w["end"], 16)) for w in self.records["windows"]]
         ours_sorted = sorted(ours)
         for (s1, e1), (s2, e2) in zip(ours_sorted, ours_sorted[1:]):
             self.assertLessEqual(e1, s2, f"internal overlap: {hex(s1)}..{hex(e1)} vs {hex(s2)}..{hex(e2)}")
 
-        # Wave-4 consolidation-safe: forbid ANY overlap with dependency windows and ANY partial overlap with first-party
-        if BYTE_WINDOWS_PATH.exists():
-            bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
-            for w in bw.get("windows", []):
-                ws = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
-                we = int(w["end"], 16) if isinstance(w["end"], str) else int(w["end"])
-                is_dep = "dependency" in w
-                for os_, oe_ in ours:
-                    if os_ < we and ws < oe_:
-                        if is_dep or (os_, oe_) != (ws, we):
-                            self.fail(
-                                f"overlap with byte-windows.json ({'dep' if is_dep else 'partial fp'}): "
-                                f"{hex(os_)}..{hex(oe_)} vs {hex(ws)}..{hex(we)}"
-                            )
+        # Only the original Wave 4 ID may occupy each compiler extent.
+        bw = load_registry(REPO_ROOT, BYTE_WINDOWS_PATH.relative_to(REPO_ROOT).as_posix())
+        seen = set()
+        archived = {int(r["start"], 16): r for r in self.records["windows"]}
+        for w in bw["windows"]:
+            if w["target"] != "node115":
+                continue
+            ws, we = w["start"], w["end"]
+            for os_, oe_ in ours:
+                if os_ >= we or ws >= oe_:
+                    continue
+                self.assertEqual((os_, oe_), (ws, we))
+                self.assertNotIn(ws, seen)
+                seen.add(ws)
+                self.assertEqual(w["id"], f"node115-fp-w4-{ws:x}")
+                source = archived[ws]
+                self.assertEqual(w["target_body_sha256"], source["target_body_sha256"])
+                # A fully linked reader can follow a partial relocation placement.
+                compiler = w
+                while "prior_candidate" in compiler:
+                    compiler = compiler["prior_candidate"]
+                    for field in ("id", "target", "start", "end", "target_body_sha256"):
+                        self.assertEqual(compiler[field], w[field], (w["id"], field))
+                self.assertEqual(compiler["source"]["body_sha256"], source["compiled_body_sha256"])
+                if source["attribution"] == "first_party_logic":
+                    self.assertNotIn("dependency", w)
+                else:
+                    self.assertEqual(source["attribution"], "cgu_monomorphized_serde_drop")
+                    crate = "rust-core" if source["symbol"].startswith("_ZN4core3ptr") else "vendored-crates"
+                    self.assertEqual(w["dependency"], crate)
+        self.assertEqual(seen, set(archived))
 
         # Strictly disjoint from sibling Stream F packets
         for sib in SIBLING_PACKETS:

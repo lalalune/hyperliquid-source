@@ -1,0 +1,35 @@
+running 5 tests
+test failed_reload_limits_the_whole_report_but_keeps_the_error ... ok
+test metadata_boundaries_preserve_errors_and_discard_subseconds ... ok
+test missing_before_and_after_the_stamp_have_different_error_effects ... ok
+test only_strictly_newer_representable_whole_seconds_advance ... ok
+test polling_retries_a_failed_version_and_keeps_a_usable_value ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 9 tests
+test file_read::tests::line_count_checks_only_the_first_field ... ok
+test file_value::tests::direct_value_bypasses_cache_and_reporter ... ok
+test file_read::tests::line_count_passes_the_whole_path_and_propagates_failure ... ok
+test file_value::tests::tracked_value_survives_repeated_reports ... ok
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test runtime_utils::file_mod_time_tracker::value_tests::cached_read_truncates_at_a_character_boundary ... ok
+test runtime_utils::file_mod_time_tracker::value_tests::report_includes_the_prefix_in_the_limit ... ok
+test file_read::tests::plain_reads_and_document_dispatch ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 0.11s
+
+test_complete_comparisons (tests.test_foundation_file_value_115.FileValueTests.test_complete_comparisons) ... ok
+test_data (tests.test_foundation_file_value_115.FileValueTests.test_data) ... ok
+test_each_code_byte_including_displacements (tests.test_foundation_file_value_115.FileValueTests.test_each_code_byte_including_displacements) ... ok
+test_wrong_kind_addend_and_extent (tests.test_foundation_file_value_115.FileValueTests.test_wrong_kind_addend_and_extent) ... ok
+test_exact_record (tests.test_foundation_file_value_placement_115.FileValuePlacementTests.test_exact_record) ... ok
+test_invalid_source (tests.test_foundation_file_value_placement_115.FileValuePlacementTests.test_invalid_source) ... ok
+test_placement_without_selector_bytes (tests.test_foundation_file_value_placement_115.FileValuePlacementTests.test_placement_without_selector_bytes) ... ok
+test_redirect_peer_operands (tests.test_foundation_file_value_placement_115.FileValuePlacementTests.test_redirect_peer_operands) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.034s
+
+OK

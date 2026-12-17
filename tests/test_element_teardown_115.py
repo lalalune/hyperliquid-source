@@ -182,6 +182,51 @@ def test_unread_arms_and_qword_width():
         pass
 
 
+def expect_raises(fn, label):
+    try:
+        fn()
+    except (TypeError, ValueError):
+        CHECKS[0] += 1
+    else:
+        raise AssertionError("failed check: %s" % label)
+
+
+def test_exact_shapes():
+    Addr = type("Addr", (int,), {})
+    Bag = type("Bag", (dict,), {})
+    expect_raises(lambda: destroy_plain_vector(
+        {"begin": Addr(0x1000), "cap": 0x1000}),
+        "int subclass begin raises")
+    expect_raises(lambda: destroy_plain_vector(
+        Bag(begin=0x1000, end=0x1000, cap=0x1000, elements=[])),
+        "dict subclass plain vector raises")
+    expect_raises(lambda: destroy_string(
+        Bag(ptr=0x2000, cap=5, cap_addr=0x3000)),
+        "dict subclass string raises")
+    expect_raises(lambda: destroy_loop_vector(
+        {"begin": 0x1000, "end": 0x1000, "cap": 0x1000, "elements": ()},
+        0x30, ()),
+        "tuple elements raises")
+    expect_raises(lambda: destroy_loop_vector(
+        Bag(begin=0x1000, end=0x1000, cap=0x1000, elements=[]),
+        0x30, ()),
+        "dict subclass loop vector raises")
+    expect_raises(lambda: destroy_loop_vector(
+        {"begin": 0x1000, "end": 0x1028, "cap": 0x1028,
+         "elements": [Bag(string_0x08=string(0x2000, 1, 0x3000))]},
+        0x28, ("string_0x08",)),
+        "dict subclass loop element raises")
+    expect_raises(lambda: destroy_list(
+        {"head": 0x5000, "nodes": Bag()}), "dict subclass nodes raises")
+    expect_raises(lambda: destroy_list(
+        {"head": 0x5000, "nodes": {0x5000: Bag(next=0, field18=1)}}),
+        "dict subclass node raises")
+    expect_raises(lambda: destroy_list(Bag(head=0, nodes={})),
+                  "dict subclass linked list raises")
+    print("%d checks passed" % CHECKS[0])
+
+
 if __name__ == "__main__":
     main()
     test_unread_arms_and_qword_width()
+    test_exact_shapes()

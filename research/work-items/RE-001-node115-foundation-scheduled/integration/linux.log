@@ -1,0 +1,66 @@
+Thu Dec 17 03:33:10 AM UTC 2026
+d4eaff06311268f20274110301e863e9875ea0c822996edfc54d23aa481629ed  src/node115-base/src/scheduled.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded errno v0.3.15
+  Downloaded tokio-macros v2.7.2
+  Downloaded parking_lot v0.12.5
+  Downloaded signal-hook-registry v1.4.9
+  Downloaded tokio v1.53.1
+
+running 5 tests
+test tests::failed_initializer_drops_the_user_task_and_poisons_the_guard ... ok
+test tests::first_handoff_installs_both_timers_in_order ... ok
+test tests::observer_rearms_only_after_completion ... ok
+test tests::both_zeros_bypass_timer_but_positive_subnanosecond_waits ... ok
+test tests::unnamed_tasks_detach_without_initialization ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling parking_lot_core v0.9.12
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling syn v3.0.10
+   Compiling errno v0.3.15
+   Compiling signal-hook-registry v1.4.9
+   Compiling parking_lot v0.12.5
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling pin-project-lite v0.2.19
+   Compiling bytes v1.12.2
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.53.1
+   Compiling blocking v0.1.0 (<build>/research/work-items/RE-001-node115-foundation-blocking)
+    Finished `release` profile [optimized] target(s) in 19.39s
+   Compiling libc v0.2.191
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling parking_lot_core v0.9.12
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling parking_lot v0.12.3
+   Compiling tikv-jemallocator v0.6.0
+   Compiling registration-probe v0.1.0 (<build>/research/work-items/RE-001-node115-foundation-registration)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+Rejected 16 opcode changes, 14 method changes, 10 GOT changes and 16 data changes. Detected 166 redirects.
+12 caller sites, five payload layouts, two observers.
+Foundation {'bytes': 1726, 'raw_equal_bytes': 1309, 'relocation_bytes': 444, 'non_relocation_bytes': 1282, 'equal_non_relocation_bytes': 1282, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8}
+Dependencies {'bytes': 1166, 'raw_equal_bytes': 963, 'relocation_bytes': 220, 'non_relocation_bytes': 946, 'equal_non_relocation_bytes': 946, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8}
+Unmatched 0x15d6730 135 1733
+Unmatched 0x15d5cb0 953 955
+Unmatched 0x15ca9e0 548 586
+Unmatched 0x15df190 210 136
+scheduled MATCH
+Thu Dec 17 03:34:43 AM UTC 2026
+exit 0

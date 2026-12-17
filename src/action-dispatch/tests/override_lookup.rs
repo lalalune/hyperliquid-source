@@ -2,6 +2,9 @@
 use action_dispatch::{action_wire::Address, aliases::Overrides};
 use std::collections::{BTreeMap, VecDeque};
 
+#[path = "override_lookup/native.rs"]
+mod native;
+
 fn address(id: &str) -> Address {
     let id = id.parse::<u8>().unwrap();
     let mut key = std::array::from_fn(|i| i as u8);
@@ -24,6 +27,34 @@ fn override_lookup_follows_the_first_result_at_most_once() {
             .map(address)
             .collect::<Vec<_>>();
         assert_eq!(inputs.len(), values.len());
+        let rows = inputs.iter().zip(&values).map(|(&key, &target)| {
+            (
+                key,
+                native::Account {
+                    before: std::cell::Cell::new([0; 0xa0]),
+                    target,
+                },
+            )
+        });
+        let map = if layout == "tree" {
+            native::Map::Large(rows.collect())
+        } else {
+            let mut ring = VecDeque::with_capacity(rows.len() + 1);
+            let mut rows = rows;
+            if head != "0" {
+                ring.push_front(rows.next().unwrap());
+            }
+            ring.extend(rows);
+            assert_eq!(
+                ring.as_slices().0.len(),
+                if head == "0" { inputs.len() } else { 1 }
+            );
+            native::Map::Small(ring)
+        };
+        let exchange = native::Exchange {
+            prefix: [0; 0xa18],
+            map,
+        };
         let mut pairs = inputs.into_iter().zip(values);
         let key = address(query);
         let expected = (result != "-").then(|| address(result));
@@ -44,6 +75,7 @@ fn override_lookup_follows_the_first_result_at_most_once() {
             Overrides::Ring(&ring).resolve(&key)
         };
         assert_eq!(actual, expected, "{line}");
+        assert_eq!(native::resolve(&exchange, &key), expected, "{line}");
     }
     assert_eq!(counts[0], 389);
     assert_eq!(counts[1] + counts[2], 737);

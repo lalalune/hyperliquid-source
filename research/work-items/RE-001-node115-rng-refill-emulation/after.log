@@ -1,0 +1,38 @@
+# base 1733d82ac45b69a8231eeb19d0b8f29f264f0a55 + this change; Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+# src/node115-rng-refill/src/lib.rs sha256 436501a8527d08c33b54a0b09cb9754860beba97778f7af9abe16705de7cbe95 (unchanged); src/node115-rng-buffer-selection/src/lib.rs sha256 c12a5971f15cf6a543a464f0ce221a688712e14e0c86dde82838b13833e0e65c
+# python3 -B research/work-items/RE-001-node115-rng-refill-emulation/verify.py
+{"controls": 9, "executed": {"bit15": "173/173", "fallback": "433/433", "mask200": "340/340", "mask400": "324/324", "mask4000": "301/301"}, "runs": 1440, "vectors": 24}
+# cargo +1.95.0 test --offline --locked  --manifest-path src/node115-rng-refill/Cargo.toml
+test consecutive_refills_equal_corresponding_block_positions ... ok
+test corrupted_target_rows_are_rejected ... ok
+test counter_wrap_preserves_key_and_other_tail_words ... ok
+test refill_matches_every_emulated_node115_row ... ok
+test zero_input_first_block_matches_independent_reference ... ok
+# cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-rng-refill/Cargo.toml
+test consecutive_refills_equal_corresponding_block_positions ... ok
+test corrupted_target_rows_are_rejected ... ok
+test counter_wrap_preserves_key_and_other_tail_words ... ok
+test refill_matches_every_emulated_node115_row ... ok
+test zero_input_first_block_matches_independent_reference ... ok
+# cargo +1.95.0 clippy --all-targets --offline --locked --manifest-path src/node115-rng-refill/Cargo.toml -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+# cargo +1.95.0 fmt --check --manifest-path src/node115-rng-refill/Cargo.toml
+fmt clean
+# cargo +1.95.0 test --offline --locked  --manifest-path src/node115-rng-buffer-selection/Cargo.toml
+test composed_fallback_matches_every_emulated_refill_row ... ok
+test corrupted_target_rows_are_rejected ... ok
+test fallback_composition_updates_only_the_refill_state_and_consumes_word_zero ... ok
+test fallback_matches_the_standalone_refill_contract ... ok
+test safe_policy_matches_every_emulated_node115_row ... ok
+# cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-rng-buffer-selection/Cargo.toml
+test composed_fallback_matches_every_emulated_refill_row ... ok
+test corrupted_target_rows_are_rejected ... ok
+test fallback_composition_updates_only_the_refill_state_and_consumes_word_zero ... ok
+test fallback_matches_the_standalone_refill_contract ... ok
+test safe_policy_matches_every_emulated_node115_row ... ok
+# cargo +1.95.0 clippy --all-targets --offline --locked --manifest-path src/node115-rng-buffer-selection/Cargo.toml -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+# cargo +1.95.0 fmt --check --manifest-path src/node115-rng-buffer-selection/Cargo.toml
+fmt clean
+# python3 -B research/work-items/RE-001-node115-rng-refill-rust/verify.py (pinned refill sources unchanged)
+exit 0
