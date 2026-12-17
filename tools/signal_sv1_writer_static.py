@@ -78,8 +78,70 @@ GOT_SLOTS = {
 }
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 class Elf:
     def __init__(self, data):
+        data = _exact_data(data)
         self.data = data
         phoff = struct.unpack_from('<Q', data, 0x20)[0]
         phes, phnum = struct.unpack_from('<HH', data, 0x36)
@@ -103,12 +165,14 @@ class Elf:
         self._fdes = None
 
     def va2off(self, va):
+        _exact_int(va, 'va')
         for sva, soff, sfz in self.segs:
             if sva <= va < sva + sfz:
                 return soff + (va - sva)
         return None
 
     def read(self, va, n):
+        _exact_int(va, 'va'); _exact_int(n, 'n')
         o = self.va2off(va)
         return self.data[o:o + n]
 
@@ -132,6 +196,7 @@ class Elf:
         return out
 
     def body_of(self, va):
+        _exact_int(va, 'va')
         import bisect
         fdes = self.fdes()
         starts = [s for s, _ in fdes]
@@ -167,6 +232,7 @@ class Elf:
         return out
 
     def resolve(self, slot):
+        _exact_int(slot, 'slot')
         rela = self.relas()
         if slot not in rela:
             return {'kind': 'file_value',
@@ -183,6 +249,7 @@ class Elf:
 
 
 def analyze(data):
+    data = _exact_data(data)
     elf = Elf(data)
     rec = {}
     rec['artifact'] = {
@@ -220,6 +287,7 @@ def analyze(data):
         """Disp positions whose disp-final target == target AND whose
         preceding bytes form a RIP-relative ModRM instruction:
         [REX] op (modrm&0xc7)==0x05, or 0f c1 (modrm&0xc7)==0x05."""
+        _exact_int(target, 'target')
         out = []
         for i in np.nonzero(final == target)[0]:
             i = int(i)
@@ -266,6 +334,7 @@ def analyze(data):
 
     # ---- E8 direct-call census (vectorised) ----
     def e8_callers(target):
+        _exact_int(target, 'target')
         idx = np.nonzero(b[:-4] == 0xe8)[0].astype(np.int64)
         tg = tva + idx + 5 + disp[idx + 1].astype(np.int64)
         return sorted(hex(tva + int(i)) for i in idx[tg == target])
