@@ -1,0 +1,25 @@
+python3 -B research/work-items/RE-010-node115-dispatch-low-endpoint-keys/verify.py --write
+Two fresh offline builds agree on the function, fields and callee hashes.
+RE-010-node115-dispatch-low-endpoint-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 399 / 431 non-relocation equal 399 / 399
+Rejected mutations: 17
+CARGO_HOME=$(mktemp -d) CARGO_TARGET_DIR="$PWD/work/spot-build" cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-010-node115-dispatch-low-endpoint-keys/Cargo.toml
+
+running 2 tests
+test tests::endpoints_before_token_checks ... ok
+test tests::sorted_distinct_keys ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B -m unittest -v tests.test_dispatch_low_endpoint_keys_115
+test_guards_and_tags (tests.test_dispatch_low_endpoint_keys_115.EndpointKeys.test_guards_and_tags) ... ok
+test_reject_substitutions (tests.test_dispatch_low_endpoint_keys_115.EndpointKeys.test_reject_substitutions) ... ok
+test_replay (tests.test_dispatch_low_endpoint_keys_115.EndpointKeys.test_replay) ... RE-010-node115-dispatch-low-endpoint-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 399 / 431 non-relocation equal 399 / 399
+Rejected mutations: 17
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.539s
+
+OK
