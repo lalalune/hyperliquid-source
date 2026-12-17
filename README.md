@@ -50,14 +50,14 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 29 of 102 | **28%** |
 | Node code matched | 13.0 of 21.2 MB | **61%** |
-| All code matched, including libraries | 55.0 of 83.7 MB | 66% |
+| All code matched, including libraries | 55.3 of 83.7 MB | 66% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 20.3 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 20.0 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -67,7 +67,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **89%** | 175 of 182 | 70 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **74%** | 550 of 619 | 859 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **73%** | 471 of 573 | 592 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **68%** | 3,120 of 3,782 | 3,438 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **68%** | 3,120 of 3,779 | 3,432 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **67%** | 243 of 283 | 258 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **67%** | 276 of 363 | 707 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **66%** | 562 of 691 | 838 KB |
