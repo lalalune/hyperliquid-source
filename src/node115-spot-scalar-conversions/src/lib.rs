@@ -1,5 +1,6 @@
 //! Two node 115 scalar conversions using the spot metadata decimal difference.
 
+pub mod indexed;
 #[derive(Clone, Copy, Debug)]
 pub struct Decimals {
     /// Bytes +0x48 and +0x49 of the 0x158-byte metadata row.
