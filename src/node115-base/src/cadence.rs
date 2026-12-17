@@ -42,7 +42,7 @@ pub struct FlushGate {
     last: Option<NaiveDateTime>,
 }
 impl FlushGate {
-    pub(crate) fn with_interval(seconds: f64) -> Option<Self> {
+    pub fn with_interval(seconds: f64) -> Option<Self> {
         Some(Self {
             interval: checked_period(seconds)?,
             last: None,

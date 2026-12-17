@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 705,088 | 1,177 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,881 | 84 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,689 | 82 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 29,943 | 99 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 30,844 | 100 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 115,876 | 309 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,935 | 126 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 279,746 | 1,029 |
@@ -59,7 +59,7 @@ Both complete source and target extents are authenticated. These candidates have
 | --- | --- | ---: | ---: | --- |
 | node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,550 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,550 | Unmatched; no aligned-byte comparison |
-| node115: Per-IP lock and acquisition (0x47849c0) | transport | 825 | 1,289 | Unmatched; no aligned-byte comparison |
+| node115: Per-IP lock and acquisition (0x47849c0) | transport | 825 | 818 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 1,602 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
 | node115: TCP traffic reporter poll (0x4781880) | transport | 1,673 | 587 | Unmatched; no aligned-byte comparison |
@@ -69,16 +69,15 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP listener frame poll (0x2b788e0) | transport | 5,454 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP greeting limited decode wrapper (0x2700010) | transport | 1,473 | 563 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener write with inlined body (0x2b7a290) | transport | 4,755 | 3,027 | Unmatched; no aligned-byte comparison |
-| node115: TCP shared greeting encode wrapper (0x2700cc0) | transport | 901 | 689 | Unmatched; no aligned-byte comparison |
 | node115: Sample TCP codec timing after counter increments (0x47855c0) | transport | 1,098 | 837 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
 | node115: id map (IndexMap<u64, u64> at self+0) then row lookup (error 0x04); Ok(Some((id, A|B))) when Row+0x18 or Row+0x38 equals the key, error 0x02 otherwise; Ok(None) for an unknown key (extent mismatch: 341 B built vs 338 B) (0x3c087b0) | risk | 338 | 341 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 32,811,929/83,719,936 bytes (39.19249%). Raw-equal positions: 32,215,189/83,719,936 (38.47971%). Whole ELF reproduced: no.
+Compared .text: 32,812,830/83,719,936 bytes (39.19357%). Raw-equal positions: 32,216,090/83,719,936 (38.48079%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 84,401 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 84,402 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7339,6 +7338,7 @@ Of 135,313 node #115 unwind-index entries, 84,401 start at the address of a comp
 | [TCP RPC decode error conversion (0x5ab25f0)](../research/work-items/RE-012-node115-async-greeting/records.json) | `0x5ab25f0..0x5ab2680` | first-party rebuild | 116/144 (80.56%) |
 | [TCP greeting Decode instance (0x2ce1590)](../research/work-items/RE-012-node115-transport-greeting-decode/records.json) | `0x2ce1590..0x2ce172e` | first-party rebuild | 356/414 (85.99%) |
 | [TCP ABCI greeting send poll (0x2b7a140)](../research/work-items/RE-012-node115-greeting-write/records.json) | `0x2b7a140..0x2b7a28e` | first-party rebuild | 281/334 (84.13%) |
+| [TCP shared greeting encode wrapper (0x2700cc0)](../research/work-items/RE-012-node115-transport-shared-encode/records.json) | `0x2700cc0..0x2701045` | first-party rebuild | 901/901 (100.00%) |
 | [TCP rejection encode wrapper (0x58619b0)](../research/work-items/RE-012-node115-transport-rejection-placement/records.json) | `0x58619b0..0x5861b2f` | first-party rebuild | 383/383 (100.00%) |
 | [TCP shared ABCI greeting two-pass encoding (0x232b860)](../research/work-items/RE-012-node115-greeting-write/records.json) | `0x232b860..0x232b9a9` | first-party rebuild | 299/329 (90.88%) |
 | [TCP inline rejection greeting two-pass encoding (0x58238a0)](../research/work-items/RE-012-node115-greeting-write/records.json) | `0x58238a0..0x58239e2` | first-party rebuild | 296/322 (91.93%) |
