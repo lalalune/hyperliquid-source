@@ -1060,3 +1060,44 @@ impl VolumeLedger for CompactVolumes {
         compact_volume(&mut self.aggregate, key).ok_or(CompactStop::PromoteAggregate(key))
     }
 }
+
+use alloc::collections::BTreeMap;
+use core::num::NonZeroI32;
+
+/// Signed volume index for the two fill paths. Bulk loading at 0x354ed5f
+/// treats a zero key as end of input. Only nonzero keys are modeled here.
+/// Start with at most 64 strictly increasing rows. No removals are modeled.
+pub enum VolumeIndex {
+    Ring(VecDeque<(NonZeroI32, [u64; 2])>),
+    Tree(BTreeMap<NonZeroI32, [u64; 2]>),
+}
+
+impl Default for VolumeIndex {
+    fn default() -> Self {
+        Self::Ring(VecDeque::new())
+    }
+}
+
+impl VolumeIndex {
+    /// A hit at capacity keeps the deque. A miss moves all rows before
+    /// looking up the vacant entry, including when the deque wraps.
+    pub fn entry(&mut self, key: NonZeroI32) -> &mut [u64; 2] {
+        let mut slot = 0;
+        if let Self::Ring(rows) = self {
+            match rows.binary_search_by_key(&key, |row| row.0) {
+                Ok(i) => slot = i,
+                Err(i) if rows.len() < 64 => {
+                    rows.insert(i, (key, [0; 2]));
+                    slot = i;
+                }
+                Err(_) => {
+                    *self = Self::Tree(core::mem::take(rows).into_iter().collect());
+                }
+            }
+        }
+        match self {
+            Self::Ring(rows) => &mut rows[slot].1,
+            Self::Tree(tree) => tree.entry(key).or_default(),
+        }
+    }
+}
