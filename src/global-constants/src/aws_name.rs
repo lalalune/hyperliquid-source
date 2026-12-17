@@ -13,8 +13,8 @@ use std::str::FromStr;
 
 /// Error returned when parsing an unknown `AwsName` spelling.
 ///
-/// Matches the `VariantNotFound` debug formatter at node #115 VA `0x1774e40`
-/// (string literal at `0x481fb5`).
+/// Stands in for `strum::ParseError`: its debug formatter is node #115
+/// `0x1774e40`, placed by the `_ZN54_` symbol order (literal `0x481fb5`).
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub struct VariantNotFound;
 
@@ -26,7 +26,7 @@ impl fmt::Debug for VariantNotFound {
 
 impl fmt::Display for VariantNotFound {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("VariantNotFound")
+        f.write_str("Matching variant not found")
     }
 }
 

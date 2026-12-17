@@ -365,3 +365,54 @@ $ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --app
 }
 [exit 0]
 
+== control E: harness/ with strum 0.26.3, strum_macros 0.26.4
+$ python3 research/work-items/RE-015-node115-constants-cgu-order/verify.py --rebuild --src work/ctl-e --summary-only
+{
+ "identity": {
+  "cgu_fdes_relocation_qualified": "40/40",
+  "code_one_to_one": true,
+  "data_bytes": 3984,
+  "data_mismatches": 0,
+  "location_records_node_path_differs": 0
+ },
+ "cgu_fdes": 40,
+ "cgu_fdes_paired": 40,
+ "segments": [
+  {
+   "start": "0x1772f80",
+   "end": "0x1775dd0",
+   "functions": 13,
+   "descents": 0
+  },
+  {
+   "start": "0x1775dd0",
+   "end": "0x1777fb0",
+   "functions": 14,
+   "descents": 0
+  },
+  {
+   "start": "0x1777fb0",
+   "end": "0x1778ad7",
+   "functions": 13,
+   "descents": 0
+  }
+ ],
+ "segments_sorted": "3/3",
+ "inversions_all": 50,
+ "shared_unplaced": 4,
+ "inversions_excluding_shared": 0,
+ "own_in_node_order": "36/36",
+ "positional": {
+  "our_region": [
+   "0x45a90",
+   "0x4b350"
+  ],
+  "harness_fdes_in_region": 40,
+  "relative_offsets_equal": "40/40",
+  "padding_gaps_equal": "39/39",
+  "padding_bytes": 333,
+  "positional_equal": "40/40",
+  "intra_cgu_refs_consistent": "85/85"
+ }
+}
+[exit 0]
