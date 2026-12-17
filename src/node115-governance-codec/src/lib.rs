@@ -70,6 +70,16 @@ pub fn encode_category(tag: u8) -> Option<Vec<u8>> {
     ProposalCategory::from_tag(tag).map(|category| encode_name(category.name()))
 }
 
+/// Append the proposal category field at #115 VA 0x245a590.
+/// The serializer byte at +0x1b gates the key. Only zero omits it.
+/// The typed input restricts dispatch to the four defined table entries.
+pub fn append_category_field(out: &mut Vec<u8>, mode: u8, category: ProposalCategory) {
+    if mode != 0 {
+        append_name(out, "category");
+    }
+    append_name(out, category.name());
+}
+
 /// Decode exact visitor names after the target's lossy UTF-8 conversion.
 pub fn visit_vote(bytes: &[u8]) -> Option<VoteChoice> {
     match String::from_utf8_lossy(bytes).as_ref() {
@@ -92,12 +102,16 @@ pub fn visit_category(bytes: &[u8]) -> Option<ProposalCategory> {
 }
 
 fn encode_name(name: &str) -> Vec<u8> {
+    let mut result = Vec::with_capacity(name.len() + 1);
+    append_name(&mut result, name);
+    result
+}
+
+fn append_name(result: &mut Vec<u8>, name: &str) {
     let bytes = name.as_bytes();
     debug_assert!(bytes.len() <= 31);
-    let mut result = Vec::with_capacity(bytes.len() + 1);
     result.push(0xa0 | bytes.len() as u8); // MessagePack fixstr
     result.extend_from_slice(bytes);
-    result
 }
 
 #[cfg(test)]
@@ -125,6 +139,32 @@ mod tests {
                 digit(pair[0]) * 16 + digit(pair[1])
             })
             .collect()
+    }
+
+    #[test]
+    fn category_field_matches_target_with_prefix_and_tight_buffers() {
+        let log = include_str!(
+            "../../../research/work-items/RE-005-node115-action-named-wire/governance-category-field/target.log"
+        );
+        let mut checked = 0;
+        for row in log
+            .lines()
+            .filter(|row| row.as_bytes().get(1) == Some(&b' '))
+        {
+            let mut fields = row.split_whitespace();
+            let tag = fields.next().unwrap().parse().unwrap();
+            let mode = fields.next().unwrap().parse().unwrap();
+            let wire = decode_hex(fields.next().unwrap());
+            for room in 0..=25 {
+                let mut out = Vec::with_capacity(3 + room);
+                out.extend_from_slice(b"xyz");
+                append_category_field(&mut out, mode, ProposalCategory::from_tag(tag).unwrap());
+                assert_eq!(&out[..3], b"xyz");
+                assert_eq!(out[3..], wire, "{tag} {mode} {room}");
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 416);
     }
 
     fn expected_tag(cell: &str) -> Option<u8> {
