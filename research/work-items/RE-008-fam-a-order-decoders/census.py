@@ -23,9 +23,14 @@ def wanted():
     return plan, {int(a, 16): (r['type'], r['component']) for r in plan['records'] for a in r['starts']}
 
 
+def names(plan, kind):
+    """Symbol names accepted for a record: its own, and wrappers whose reader inlines it (plan 'also')."""
+    return [kind] + next(r.get('also', []) for r in plan['records'] if r['type'] == kind)
+
+
 def pairs(t, dirs):
     """{start: [(object, function, symbol)]}: equal outside relocated fields, and the symbol names the claimed record."""
-    want = wanted()[1]
+    plan, want = wanted()
     sizes = {t.fde[a] - a for a in want}
     out = collections.defaultdict(list)
     for d in dirs:
@@ -36,7 +41,7 @@ def pairs(t, dirs):
         for (o, f), name in zip(rows, base.demangle([f[0] for _, f in rows])):
             masked = {x + i for x, *_ in f[2] for i in range(4)}
             for a, (kind, _) in want.items():
-                if t.fde[a] - a != len(f[1]) or not re.search(r'\b' + kind + r'\b', name):
+                if t.fde[a] - a != len(f[1]) or not any(re.search(r'\b' + n + r'\b', name) for n in names(plan, kind)):
                     continue
                 b = t.read(a, len(f[1]))
                 if all(x == y or i in masked for i, (x, y) in enumerate(zip(f[1], b))):

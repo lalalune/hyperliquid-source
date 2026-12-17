@@ -8,7 +8,7 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
 
 ## Result
 
-139 complete functions, 557,475 bytes, 520,578 raw-equal, from 43 compiled bodies.
+143 complete functions, 585,039 bytes, 546,570 raw-equal, from 44 compiled bodies.
 
 | Component | Record | Functions | Bytes |
 |---|---|---:|---:|
@@ -23,10 +23,10 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
 | orderbook | TriggerOrder | 16 of 16 | 49,398 |
 | orderbook | TwapSchedule | 15 of 16 | 49,119 |
 | orderbook | OrderWireSerde | 5 of 5 | 42,432 |
+| orderbook | Slab | 12 of 16 | 40,178 |
 | orderbook | TwapWireSerde | 5 of 5 | 32,117 |
 | orderbook | PerpData | 7 of 8 | 23,449 |
 | orderbook | ModifyWire | 4 of 5 | 14,883 |
-| orderbook | Slab | 8 of 16 | 12,614 |
 | orderbook | TwapState | 6 of 16 | 7,104 |
 
 ## What the target shows
@@ -43,6 +43,11 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
 - The market's asset, size and price types are `Copy`. Without that bound the
   compiler treats their locals as possibly droppable, and the JSON and map
   decoders differ from the target in field order and size.
+- The four 0x1aeb readers listed under Slab (0x2f49330, 0x2f74830, 0x47ad9e0,
+  0x47bdd50) are the `BookOrders` newtype reader with the Slab map reader
+  inlined; they equal `deserialize_newtype_struct::<BookOrders>` of this build.
+  `plan.json` accepts that name for them (`also`). The 0x1a78 copies are the
+  Slab reader itself, called twice from each 0x361f Book reader.
 - A duration is accepted in `0.0..infinity` (0x2787b70 and inline in 0x184a3e0).
 
 ## Method and limits
