@@ -327,6 +327,33 @@ def test_pointer_slots_read_at_qword_width():
              lambda o: seen.append("delegate"))
     assert obj["field10"] == 100 and seen == ["delegate"]
 
+
+def test_cb_arg_unread_on_field20_callback_arm():
+    # [inner] null with field20 nonzero reaches the callback only
+    # through the field20 arm, so the callback takes its on_170
+    # path and never reads the amount: a malformed cb_arg must stay
+    # unread, the callback still runs, and flag11 is still set.
+    for bad in (True, "bad", 1.0, None):
+        calls = []
+        holder = make_holder(flag10=1, cb_arg=bad,
+                             inner={"first": None, "field20": 3,
+                                    "field10": "bad"})
+        variant_init(holder, lazy_init_stub(calls),
+                     callback_recorder(calls))
+        assert calls == [("callback", bad), "on_170", "delegate"], calls
+        assert holder["flag11"] == 1
+    # A genuine integer cb_arg still arrives masked to qword width
+    # on that arm.
+    calls = []
+    holder = make_holder(flag10=1, cb_arg=(1 << 64) + 30,
+                         inner={"first": 1 << 64, "field20": 3,
+                                "field10": 100})
+    variant_init(holder, lazy_init_stub(calls),
+                 callback_recorder(calls))
+    assert calls == [("callback", 30), "on_170", "delegate"], calls
+    assert holder["flag11"] == 1
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
