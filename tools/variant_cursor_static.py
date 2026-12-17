@@ -937,25 +937,94 @@ class PacketError(RuntimeError):
     pass
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def require(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise PacketError(message)
 
 
 def sha(data):
+    _exact_bytes(data, 'data')
     return hashlib.sha256(data).hexdigest()
 
 
 def hx(value):
+    _exact_int(value, 'value')
     return f'{value:#x}'
 
 
 def authenticate(data):
+    data = _exact_data(data)
     require(sha(data) == ARTIFACT_SHA256,
             'Node 115 artifact hash mismatch')
 
 
 def section_bytes(data, secs, start, end):
+    data = _exact_data(data)
+    if type(secs) not in (list, tuple):
+        raise ValueError('secs is not an exact list or tuple')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     for section in secs:
         if (section['type'] != 8
                 and section['address'] <= start
@@ -976,6 +1045,10 @@ def decode_body(data, secs, start, end):
     and reproduce its bytes); texts maps each address to objdump's
     AT&T mnemonic text for the textual censuses.
     """
+    data = _exact_data(data)
+    if type(secs) not in (list, tuple):
+        raise ValueError('secs is not an exact list or tuple')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     body = section_bytes(data, secs, start, end)
     with tempfile.NamedTemporaryFile(suffix='.bin', delete=False) as tmp:
         tmp.write(body)
@@ -997,12 +1070,14 @@ def decode_body(data, secs, start, end):
 
 
 def check_pins(name, pins, rows):
+    _exact_str(name, 'name'); _exact_dict(pins, 'pins'); _exact_dict(rows, 'rows')
     for addr, want in pins.items():
         require(rows.get(addr) == bytes.fromhex(want),
                 f'{name} pin bytes changed at {addr:#x}')
 
 
 def check_calls(name, calls, rows):
+    _exact_str(name, 'name'); _exact_dict(calls, 'calls'); _exact_dict(rows, 'rows')
     for addr, target in calls.items():
         raw = rows.get(addr)
         require(raw is not None and len(raw) == 5 and raw[0] == 0xE8,
@@ -1013,6 +1088,7 @@ def check_calls(name, calls, rows):
 
 
 def load_fdes(data):
+    data = _exact_data(data)
     _summary, fdes, _gaps = fde_extents(data)
     require(len(fdes) == EXPECTED_FDE_RECORDS, 'FDE record count changed')
     by_start = {}
@@ -1024,6 +1100,7 @@ def load_fdes(data):
 
 
 def containing_fde(starts, by_start, va):
+    _exact_list(starts, 'starts'); _exact_dict(by_start, 'by_start'); _exact_int(va, 'va')
     import bisect
     index = bisect.bisect_right(starts, va) - 1
     require(index >= 0, f'no FDE contains {va:#x}')
@@ -1034,6 +1111,10 @@ def containing_fde(starts, by_start, va):
 
 def branch_census(data, secs, starts, by_start, opcode, targets):
     """All direct branch sites in .text whose target is in targets."""
+    data = _exact_data(data)
+    if type(secs) not in (list, tuple):
+        raise ValueError('secs is not an exact list or tuple')
+    _exact_list(starts, 'starts'); _exact_dict(by_start, 'by_start'); _exact_int(opcode, 'opcode'); _exact_set(targets, 'targets')
     text = next(s for s in secs if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     found = {target: {} for target in targets}
@@ -1056,6 +1137,7 @@ def slot_reads_for(texts, base):
     cursor-search packet: instructions naming the slot as a source,
     excluding lea (address computation) and pure stores into the slot.
     """
+    _exact_dict(texts, 'texts'); _exact_int(base, 'base')
     result = {}
     for slot in (base, base + 8, base + 0x10, base + 0x18):
         needle = f'{slot:#x}(%rsp)'
@@ -1074,6 +1156,7 @@ def slot_reads_for(texts, base):
 
 
 def rela_census(binary, targets):
+    _exact_path(binary, 'binary'); _exact_set(targets, 'targets')
     output = subprocess.check_output(
         ['readelf', '-rW', str(binary)], text=True)
     hits = []
@@ -1094,6 +1177,8 @@ def analyze(data, binary):
     # No whole-artifact authentication here: generate() authenticates
     # first, so that a mutated byte surfaces as the specific pin, hash
     # or census failure it causes instead of a blanket hash mismatch.
+    data = _exact_data(data)
+    _exact_path(binary, 'binary')
     secs = sections(data)
     by_start = load_fdes(data)
     starts = sorted(by_start)
@@ -1360,6 +1445,7 @@ def analyze(data, binary):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     authenticate(data)
     report = analyze(data, binary)
