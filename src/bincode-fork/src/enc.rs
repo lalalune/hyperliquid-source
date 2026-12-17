@@ -1002,3 +1002,20 @@ impl Encode for crate::de::GossipResponse {
         response.encode(encoder)
     }
 }
+
+/// Replay payload writer at #115 0x4fb5ce0, before transport framing.
+impl Encode for crate::de::ReplayWire {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::Block { block, attachments } => {
+                encoder.write_u32(0)?;
+                block.encode(encoder)?;
+                attachments.encode(encoder)
+            }
+            Self::Tx(bytes) => {
+                encoder.write_u32(1)?;
+                bytes.as_slice().encode(encoder)
+            }
+        }
+    }
+}
