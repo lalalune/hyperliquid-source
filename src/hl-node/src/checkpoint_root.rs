@@ -10,6 +10,7 @@ mod bucket_guards;
 mod clocks;
 mod funding_error;
 mod hil;
+mod hyperliquidity;
 mod initial_balance;
 mod pmi;
 mod ring_maps;
@@ -181,6 +182,7 @@ impl Node115RootReport {
             .chain(ring_maps::rows(image, allocations))
             .chain(signature_trackers::rows(image, allocations))
             .chain(vtg::rows(image, allocations))
+            .chain(hyperliquidity::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
@@ -249,4 +251,52 @@ fn optional(value: Option<ReductionNode>) -> ReductionNode {
         value: ReductionNode::Leaf(blake3_hash(&marker.to_le_bytes())),
     });
     ReductionNode::Nested(rows)
+}
+
+/// The native runners create a destination on its first visit. A child
+/// receiving no visits is omitted. One visit writing zero bytes creates
+/// an actual empty-input leaf.
+struct Stream(Option<node115_abci::abci_hash::Blake3Hasher>);
+
+impl Stream {
+    fn new() -> Self {
+        Self(None)
+    }
+    fn append(&mut self, bytes: &[u8]) {
+        self.0
+            .get_or_insert_with(node115_abci::abci_hash::Blake3Hasher::new)
+            .update(bytes);
+    }
+    fn word(&mut self, value: u64) {
+        self.append(&value.to_le_bytes());
+    }
+    fn finish(self) -> Option<ReductionNode> {
+        self.0.map(|s| ReductionNode::Leaf(s.finalize()))
+    }
+}
+
+fn group(children: impl IntoIterator<Item = Option<ReductionNode>>) -> ReductionNode {
+    ReductionNode::Nested(
+        children
+            .into_iter()
+            .enumerate()
+            .filter_map(|(i, v)| {
+                Some(ReductionRow {
+                    index: i as u64,
+                    value: v?,
+                })
+            })
+            .collect(),
+    )
+}
+
+fn word_leaf(n: u64) -> ReductionNode {
+    ReductionNode::Leaf(blake3_hash(&n.to_le_bytes()))
+}
+
+fn with_unit(value: Option<ReductionNode>) -> Option<ReductionNode> {
+    Some(group([
+        Some(value?),
+        Some(ReductionNode::Leaf(blake3_hash(&[]))),
+    ]))
 }

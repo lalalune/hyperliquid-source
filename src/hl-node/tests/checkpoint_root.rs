@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 19);
+        assert_eq!(report.missing_slots().count(), 18);
         assert_eq!(
             report
                 .slots()
@@ -70,12 +70,12 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30,
-                32, 33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55, 56, 57
+                4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+                30, 32, 33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55, 56, 57
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 19/59 slots"));
+        assert!(text.contains("missing 18/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(text.contains("[35] multi_sig_tracker"));
         assert!(!text.contains("[38] evm_enabled"));
@@ -698,7 +698,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 21);
+    assert_eq!(report.missing_slots().count(), 20);
 }
 
 #[test]
@@ -1652,4 +1652,108 @@ mod vtg_fixture {
                 .is_none()
         );
     }
+}
+
+fn quantity_stream(words: &[u64]) -> ReductionNode {
+    branch([(0, word_stream(words)), (1, digest(&[]))])
+}
+
+#[test]
+fn hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors() {
+    let mut image = compact_image();
+    let base = 0x3fc8;
+    image[base + 32..base + 40].copy_from_slice(&19u64.to_le_bytes());
+    image[base + 40..base + 48].copy_from_slice(&23u64.to_le_bytes());
+    let wrap = |map| {
+        branch([
+            (0, map),
+            (
+                1,
+                branch([(0, word_stream(&[23])), (1, word_stream(&[19]))]),
+            ),
+        ])
+    };
+    let empty = with_buffers(&image, &[]);
+    assert_eq!(
+        captured(&empty, 22),
+        &wrap(branch([(2, reference_word(0))]))
+    );
+    // Logical order is row 2 (two elements), 3 (absent), 0 (empty), 1 (one).
+    let mut ring = [0xeb; 160];
+    for (i, key, len, id, amount) in [
+        (2, 8u64, 2, 6, 11u64),
+        (3, 5, 0, 0, 12),
+        (0, 7, 0, 0, 13),
+        (1, 2, 1, 8, 14),
+    ] {
+        let entry = &mut ring[i * 40..(i + 1) * 40];
+        entry[..8].copy_from_slice(&key.to_le_bytes());
+        if i == 3 {
+            entry[8..16].copy_from_slice(&i64::MIN.to_le_bytes());
+        } else {
+            set_descriptor(entry, 8, len, id, len);
+            entry[32..40].copy_from_slice(&amount.to_le_bytes());
+        }
+    }
+    let mut a = [0xcd; 48];
+    a[..4].copy_from_slice(&1u32.to_le_bytes());
+    a[8..16].copy_from_slice(&77u64.to_le_bytes());
+    a[16..24].copy_from_slice(&55u64.to_le_bytes());
+    a[24..28].fill(0);
+    a[40..48].copy_from_slice(&56u64.to_le_bytes());
+    let mut b = [0xef; 24];
+    b[..4].copy_from_slice(&1u32.to_le_bytes());
+    b[8..16].copy_from_slice(&79u64.to_le_bytes());
+    b[16..].copy_from_slice(&57u64.to_le_bytes());
+    map_descriptor(&mut image, base, 4, 5, 2, 4);
+    let element = branch([
+        (
+            0,
+            branch([(0, word_stream(&[77, 79])), (1, word_stream(&[1, 0, 1]))]),
+        ),
+        (1, quantity_stream(&[55, 56, 57])),
+    ]);
+    let payload = branch([
+        (0, quantity_stream(&[11, 13, 14])),
+        (1, branch([(0, element), (1, word_stream(&[2, 0, 1]))])),
+    ]);
+    let values = branch([(0, payload), (1, word_stream(&[1, 0, 1, 1]))]);
+    let expected = wrap(branch([
+        (0, word_stream(&[8, 5, 7, 2])),
+        (1, values),
+        (2, word_stream(&[4])),
+    ]));
+    let report = with_buffers(&image, &[(5, &ring), (6, &a), (8, &b)]);
+    assert_eq!(captured(&report, 22), &expected);
+    let missing =
+        |report: Node115RootReport| assert!(report.slots().nth(22).unwrap().capture.is_none());
+    missing(with_buffers(&image, &[(5, &ring), (6, &a)]));
+    missing(with_buffers(&image, &[(5, &ring), (6, &a), (8, &b[..23])]));
+    b[3] = 1;
+    missing(with_buffers(&image, &[(5, &ring), (6, &a), (8, &b)]));
+    map_descriptor(&mut image, base, 4, 5, 3, 1);
+    let absent = branch([(1, reference_word(0))]);
+    let expected = wrap(branch([
+        (0, word_stream(&[5])),
+        (1, absent),
+        (2, reference_word(1)),
+    ]));
+    assert_eq!(
+        captured(&with_buffers(&image, &[(5, &ring)]), 22),
+        &expected
+    );
+    map_descriptor(&mut image, base, 4, 5, 0, 1);
+    let empty_vector = branch([
+        (0, quantity_stream(&[13])),
+        (1, branch([(1, reference_word(0))])),
+    ]);
+    let expected = wrap(branch([
+        (0, word_stream(&[7])),
+        (1, branch([(0, empty_vector), (1, reference_word(1))])),
+        (2, reference_word(1)),
+    ]));
+    assert_eq!(
+        captured(&with_buffers(&image, &[(5, &ring)]), 22),
+        &expected
+    );
 }
