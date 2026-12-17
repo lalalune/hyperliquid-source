@@ -1,0 +1,75 @@
+--- a/src/node115-db/archive-block/reader.rs
++++ b/src/node115-db/archive-block/reader.rs
+@@ -7,7 +7,7 @@
+ 
+ #[derive(Clone)]
+ pub struct BlockReader {
+-    prefix: Vec<u8>,
++    prefix: keys::Prefix,
+     db: Arc<OwnedDatabase>,
+     kind: DbKind,
+ }
+@@ -35,7 +35,7 @@
+     pub fn new(hub: &NativeHub) -> Option<Self> {
+         let kind = DbKind::EvmBlocks;
+         Some(Self {
+-            prefix: kind.prefix_bytes().to_vec(),
++            prefix: keys::Prefix(kind.prefix_bytes().to_vec()),
+             db: hub.dbs.get(&RocksDbShard::Rpc)?.clone(),
+             kind,
+         })
+@@ -46,19 +46,9 @@
+     }
+ 
+     #[inline(never)]
+-    fn key_prefix(&self) -> Vec<u8> {
+-        [self.prefix.clone(), Vec::new()].concat()
+-    }
+-
+-    #[inline(never)]
+-    fn key(&self, height: u64) -> Vec<u8> {
+-        [self.key_prefix(), height.to_be_bytes().to_vec()].concat()
+-    }
+-
+-    #[inline(never)]
+     fn point(&self, height: u64) -> Option<CheckedArchiveRow> {
+         let decoded;
+-        let got = self.db.get_pinned(self.key(height));
++        let got = self.db.get_pinned(self.prefix.key(height));
+         let found = match got {
+             Ok(Some(pin)) => {
+                 decoded = decode_stored(&pin);
+@@ -93,9 +83,9 @@
+     pub fn scan(&self, query: Scan) -> Vec<CheckedArchiveRow> {
+         let mut rows = Vec::new();
+         if query.start <= query.end && query.limit != Some(0) {
+-            let low = self.key(query.start);
+-            let high = self.key(query.end);
+-            let prefix = self.key_prefix();
++            let low = self.prefix.key(query.start);
++            let high = self.prefix.key(query.end);
++            let prefix = self.prefix.key_prefix();
+             let mut cursor = self.db.raw_iterator();
+             let far = if query.reverse {
+                 cursor.seek_for_prev(high);
+@@ -157,3 +147,20 @@
+     CheckedArchiveRow::decode(input)
+         .map_err(|err| StoredDecodeError::Message(format!("{err}: {}", crate::stored::encoded_input(input))))
+ }
++
++mod keys {
++    #[derive(Clone)]
++    pub(crate) struct Prefix(pub(crate) Vec<u8>);
++
++    impl Prefix {
++        #[inline(never)]
++        pub(crate) fn key_prefix(&self) -> Vec<u8> {
++            [self.0.clone(), Vec::new()].concat()
++        }
++
++        #[inline(never)]
++        pub(crate) fn key(&self, height: u64) -> Vec<u8> {
++            [self.key_prefix(), height.to_be_bytes().to_vec()].concat()
++        }
++    }
++}
