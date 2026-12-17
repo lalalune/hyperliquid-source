@@ -196,6 +196,16 @@ def main():
             check("virtual throw propagates", True)
         check("virtual throw disposes temp", events[-1] == tail)
 
+    # 10. The sized-delete size is a size_t: capacity + 1 wraps
+    # modulo 2**64 at the maximum capacity.
+    events = []
+    chain_walk(bytearray(16), source_with(chain([3])), SENTINEL,
+               lambda a, s: "v",
+               lambda slot, value: TempString("ptr", (1 << 64) - 1, False),
+               lambda dst, node, temp: None, events)
+    check("heap delete size wraps at capacity max",
+          events[-1] == "delete temp pointer size 0")
+
     print("%d checks pass" % len(CHECKS))
 
 
