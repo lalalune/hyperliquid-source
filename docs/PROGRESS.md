@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 587,993 | 839 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,616 | 73 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,645 | 81 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 23,477 | 86 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 23,860 | 87 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,255 | 123 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 38,845 | 151 |
@@ -74,15 +74,14 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP greeting limited decode wrapper (0x2700010) | transport | 1,473 | 563 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener write with inlined body (0x2b7a290) | transport | 4,755 | 3,027 | Unmatched; no aligned-byte comparison |
 | node115: TCP shared greeting encode wrapper (0x2700cc0) | transport | 901 | 689 | Unmatched; no aligned-byte comparison |
-| node115: TCP rejection encode wrapper (0x58619b0) | transport | 383 | 689 | Unmatched; no aligned-byte comparison |
 | node115: Sample TCP codec timing after counter increments (0x47855c0) | transport | 1,098 | 837 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 30,718,602/83,719,936 bytes (36.69210%). Raw-equal positions: 30,244,188/83,719,936 (36.12543%). Whole ELF reproduced: no.
+Compared .text: 30,718,985/83,719,936 bytes (36.69256%). Raw-equal positions: 30,244,571/83,719,936 (36.12589%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,685 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,686 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5524,6 +5523,7 @@ Of 135,313 node #115 unwind-index entries, 79,685 start at the address of a comp
 | [TCP RPC decode error conversion (0x5ab25f0)](../research/work-items/RE-012-node115-async-greeting/records.json) | `0x5ab25f0..0x5ab2680` | first-party rebuild | 116/144 (80.56%) |
 | [TCP greeting Decode instance (0x2ce1590)](../research/work-items/RE-012-node115-transport-greeting-decode/records.json) | `0x2ce1590..0x2ce172e` | first-party rebuild | 356/414 (85.99%) |
 | [TCP ABCI greeting send poll (0x2b7a140)](../research/work-items/RE-012-node115-greeting-write/records.json) | `0x2b7a140..0x2b7a28e` | first-party rebuild | 281/334 (84.13%) |
+| [TCP rejection encode wrapper (0x58619b0)](../research/work-items/RE-012-node115-transport-rejection-placement/records.json) | `0x58619b0..0x5861b2f` | first-party rebuild | 383/383 (100.00%) |
 | [TCP shared ABCI greeting two-pass encoding (0x232b860)](../research/work-items/RE-012-node115-greeting-write/records.json) | `0x232b860..0x232b9a9` | first-party rebuild | 299/329 (90.88%) |
 | [TCP inline rejection greeting two-pass encoding (0x58238a0)](../research/work-items/RE-012-node115-greeting-write/records.json) | `0x58238a0..0x58239e2` | first-party rebuild | 296/322 (91.93%) |
 | [net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)](../research/work-items/RE-002-node115-hashbrown-rwlock-entry-link/linked-comparison.json) | `0x4771f70..0x47721e9` | Rust read-site counter lookup | 633/633 (100.00%) |
