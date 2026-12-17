@@ -89,6 +89,7 @@ pub enum TryVoteOutcome<PE> {
     NonIncreasingTimestamp,
     IncompleteAncestorChain([u8; 32]),
     BatchInUncommittedAncestor([u8; 32]),
+    BatchExcludedByState([u8; 32]),
     BlockPayloadTooLarge { total_bytes: u64 },
     NotInActiveStakeSet,
     AlreadyTimedOutInRound,
@@ -107,6 +108,8 @@ pub struct HotStuffVoteState {
     pub highest_qc: Option<QcSummary>,
     pub certified_blocks: BTreeMap<u64, [u8; 32]>,
     pub pending_blocks: BTreeMap<[u8; 32], PendingBlockHeader>,
+    /// Logical keys of the state collection at +0xd8, supplied by the caller.
+    pub excluded_batches: BTreeSet<[u8; 32]>,
     pub local_tx_sizes: BTreeMap<[u8; 32], u64>,
 }
 
@@ -246,6 +249,10 @@ impl HotStuffVoteState {
             // 0x2e0821a queries the ancestor set before charging this batch.
             if ancestor_batches.contains(tx_hash) {
                 return TryVoteOutcome::BatchInUncommittedAncestor(*tx_hash);
+            }
+            // Both state representations reject a hit before the charge at 0x2e080db.
+            if self.excluded_batches.contains(tx_hash) {
+                return TryVoteOutcome::BatchExcludedByState(*tx_hash);
             }
             let sz = self.local_tx_sizes.get(tx_hash).copied().unwrap_or(0);
             total_bytes = total_bytes.saturating_add(sz);

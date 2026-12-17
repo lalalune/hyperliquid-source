@@ -120,3 +120,58 @@ fn later_ancestor_hit_precedes_final_size_check_but_follows_availability() {
         TryVoteOutcome::BatchInUncommittedAncestor(BATCH)
     );
 }
+
+#[test]
+fn state_batch_hit_blocks_vote_without_an_ancestor_match() {
+    let mut state = chain();
+    state.excluded_batches.insert(BATCH);
+    let result = vote(&mut state);
+    assert_eq!(
+        (state.last_voted_round, state.min_vote_time_nanos),
+        (2, 3),
+        "{result:?}"
+    );
+}
+
+#[test]
+fn state_lookup_checks_all_bytes_and_preserves_batch_order() {
+    let mut state = chain();
+    for bit in 0..256 {
+        let mut near = BATCH;
+        near[bit / 8] ^= 1 << (bit % 8);
+        state.excluded_batches.insert(near);
+    }
+    assert!(matches!(
+        vote(&mut state.clone()),
+        TryVoteOutcome::VoteEmitted { .. }
+    ));
+
+    let first = [8; 32];
+    state
+        .pending_blocks
+        .get_mut(&[4; 32])
+        .unwrap()
+        .tx_hashes
+        .insert(0, first);
+    state.excluded_batches.insert(BATCH);
+    state.local_tx_sizes.insert(first, u64::MAX);
+    assert_eq!(
+        vote(&mut state),
+        TryVoteOutcome::BatchExcludedByState(BATCH)
+    );
+    state
+        .pending_blocks
+        .get_mut(&[3; 32])
+        .unwrap()
+        .tx_hashes
+        .push(BATCH);
+    assert_eq!(
+        vote(&mut state),
+        TryVoteOutcome::BatchInUncommittedAncestor(BATCH)
+    );
+    state.excluded_batches.insert(first);
+    assert_eq!(
+        vote(&mut state),
+        TryVoteOutcome::BatchExcludedByState(first)
+    );
+}
