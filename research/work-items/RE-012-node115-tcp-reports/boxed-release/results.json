@@ -1,0 +1,127 @@
+{
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "callers": [
+  {
+   "entry": 74975632,
+   "lea": 74975859,
+   "edge": "488d35ae69d1014889dfe84ea2e5fc",
+   "table": 105477160,
+   "raw": "0000000000000000500100000000000008000000000000000000000000000000",
+   "drop": 74976032,
+   "poll": 74979456
+  },
+  {
+   "entry": 74986432,
+   "lea": 74986636,
+   "edge": "488d350542d1014889dfe83578e5fc",
+   "table": 105477784,
+   "raw": "0000000000000000500100000000000008000000000000000000000000000000",
+   "drop": 74987120,
+   "poll": 74993296
+  }
+ ],
+ "bodies": [
+  {
+   "start": 22916304,
+   "end": 22916403,
+   "fde": 17153476,
+   "symbol": "release_task",
+   "source_sha256": "ad618078bca2ff2fca936c4e46f0ed3e0487dba949e7390569b71606a334158f",
+   "raw_equal": 89,
+   "fields": [
+    [
+     67,
+     105772188
+    ],
+    [
+     87,
+     22967932
+    ],
+    [
+     95,
+     104794700
+    ]
+   ],
+   "placed_sha256": "f2bec9916cea0d6777f085c003c668dc9c6bda5537e22b77432fbd4420295aad",
+   "target": "41574156534989f64889fb488b064885c074054889dfffd0498b76084885f67426498b4610f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff258947f0045b415e415fc34989c74889df4c89f6e855c900004c89ffe81d5de104",
+   "trials": 65,
+   "hits": [
+    [
+     "0x15d9a70",
+     0
+    ],
+    [
+     "0x15dacd0",
+     0
+    ]
+   ],
+   "bad_fields_rejected": 3,
+   "bad_bytes_rejected": 99,
+   "offset": 0,
+   "compiler": "41574156534989f64889fb488b064885c074054889dfffd0498b76084885f67426498b4610f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c74889df4c89f6e8000000004c89ffe800000000",
+   "relocations": [
+    [
+     67,
+     9,
+     -4,
+     "_rjem_sdallocx",
+     105772192
+    ],
+    [
+     87,
+     4,
+     -4,
+     ".text._ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1322039b900fc280E",
+     22967936
+    ],
+    [
+     95,
+     4,
+     -4,
+     "_Unwind_Resume",
+     104794704
+    ]
+   ]
+  },
+  {
+   "start": 22967936,
+   "end": 22967979,
+   "fde": 13353636,
+   "symbol": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1322039b900fc280E",
+   "source_sha256": "cf4984cb949b962c0ba8eeecb07670a8568ed5ecaa161399608fb7ad97eed8e3",
+   "raw_equal": 39,
+   "fields": [
+    [
+     38,
+     105772188
+    ]
+   ],
+   "placed_sha256": "d66baeb1aebdffe7c04750031d786038689e2d75118b8f54184d0c449d4184eb",
+   "target": "4889f0488b76084885f6741e488b4010f3480fbcc831d24839f00f47d14883f8110f43d1ff25f67def04c3",
+   "trials": 422,
+   "hits": [
+    [
+     "0x15e7650",
+     0
+    ],
+    [
+     "0x15e7680",
+     0
+    ]
+   ],
+   "bad_fields_rejected": 1,
+   "bad_bytes_rejected": 43,
+   "offset": 99,
+   "compiler": "4889f0488b76084885f6741e488b4010f3480fbcc831d24839f00f47d14883f8110f43d1ff2500000000c3",
+   "relocations": [
+    [
+     38,
+     9,
+     -4,
+     "_rjem_sdallocx",
+     105772192
+    ]
+   ]
+  }
+ ]
+}
