@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-012-node115-node-runtime-mapped-inventory",
+  "component": "node-runtime",
+  "issue": 3927,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "source_counts": {
+    "closure_source_files": 21,
+    "closure_locations": 342,
+    "closure_fdes": 99,
+    "registered_node_runtime_windows": 495,
+    "registered_extent_mismatch_windows": 2,
+    "src_cited_and_scope_fdes": 208,
+    "node_runtime_bracketed_residual_fdes": 144,
+    "unified_distinct_fdes": 858,
+    "unified_total_bytes": 1146287,
+    "non_closure_fdes": 759
+  },
+  "extent_mismatch_windows_at_snapshot": [
+    "0x2a64130",
+    "0x2b905a0"
+  ],
+  "cross_component_closure_fdes": [
+    {
+      "va": "0x564a680",
+      "registered_component": "abci",
+      "source_files": [
+        "node/src/hl_node.rs"
+      ]
+    }
+  ],
+  "dec11_scope_anchor_checks": {
+    "runtime_entry:hl_node_c_main_0x2cef8f0": true,
+    "runtime_entry:lang_start_callback_once_0x292e230": true,
+    "runtime_entry:lang_start_callback_shared_0x292c5c0": true,
+    "runtime_entry:lang_start_callback_direct_0x2c7bb70": true,
+    "cli:hl_node_rs_anchor_0x2ac9c40": true,
+    "startup:startup_rs_anchor_0x2a45950": true,
+    "loop:node_rs_anchor_0x2ae0920": true,
+    "node_port:seven_port_switch_gossip_rpc_0x5a5e290": true,
+    "node_port:listener_bind_poll_a_0x2a64130": true,
+    "node_port:listener_bind_poll_b_0x2b905a0": true,
+    "gossip:GossipConfigInner_debug_fmt_0x5656a20": true,
+    "gossip:GossipStatus_nonpanic_0x5aabd20": true,
+    "gossip:GossipStatus_fmt_copy1_0x2c7c740": true,
+    "gossip:GossipStatus_fmt_copy2_0x5a2e380": true,
+    "connections:connections_rs_anchor_0x2accee0": true,
+    "bootstrap:local_abci_state_rs_anchor_0x2adce40": true,
+    "stream:nv_stream_rs_anchor_0x2af45f0": true,
+    "stream:abci_stream_rs_anchor_0x2b67e50": true,
+    "stream:evm_kvs_rs_anchor_0x2ad7140": true,
+    "stream:stream_msg_rs_anchor_0x4e09ab0": true,
+    "firewall:firewall_ips_rs_anchor_0x4d56d10": true,
+    "visor_handoff:artifact_rs_updater_0x4e4cbb0": true,
+    "visor_handoff:visor_time_lock_rs_0x5961a30": true
+  },
+  "rodata_literals": [
+    {
+      "name": "override_gossip_config",
+      "va": "0x92a85b",
+      "ascii": "override_gossip_config.json"
+    },
+    {
+      "name": "root_node_ips_assert",
+      "va": "0x92a75d",
+      "ascii": "assertion failed: !res.read().root_node_ips.is_empty()"
+    },
+    {
+      "name": "gossip_config_struct",
+      "va": "0x90f9aa",
+      "ascii": "GossipConfigInner"
+    },
+    {
+      "name": "client_blocks_peer_only",
+      "va": "0x93c19f",
+      "ascii": "PeerOnlyRequest"
+    },
+    {
+      "name": "client_blocks_invalid_range",
+      "va": "0x93c1ae",
+      "ascii": "InvalidRange"
+    },
+    {
+      "name": "client_blocks_round_too_small",
+      "va": "0x93c1d2",
+      "ascii": "RoundTooSmall"
+    },
+    {
+      "name": "client_blocks_round_too_large",
+      "va": "0x93c1f1",
+      "ascii": "RoundTooLarge"
+    },
+    {
+      "name": "node_metadata_json",
+      "va": "0x468a6a",
+      "ascii": "node_metadata.json"
+    },
+    {
+      "name": "visor_metadata_json",
+      "va": "0x468a7c",
+      "ascii": "visor_metadata.json"
+    },
+    {
+      "name": "index_did_not_increase",
+      "va": "0x4305c9",
+      "ascii": "index did not increase"
+    },
+    {
+      "name": "applying_hardfork",
+      "va": "0x60592f",
+      "ascii": "applying hardfork"
+    },
+    {
+      "name": "visor_time_lock_dir",
+      "va": "0x435d7c",
+      "ascii": "visor_time_lock"
+    },
+    {
+      "name": "node_port_listen",
+      "va": "0x456b70",
+      "ascii": "NodePort::listen"
+    },
+    {
+      "name": "build_stamp",
+      "va": "0x92a8d9",
+      "ascii": "28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false"
+    },
+    {
+      "name": "cli_about",
+      "va": "0x92ac70",
+      "ascii": "Reference implementation of Hyperliquid protocol"
+    },
+    {
+      "name": "cli_subcmd_run_nv",
+      "va": "0x92aca7",
+      "ascii": "run-non-validator"
+    },
+    {
+      "name": "cli_version",
+      "va": "0x92acb8",
+      "ascii": "0.1.0"
+    },
+    {
+      "name": "cli_subcmd_translate",
+      "va": "0x92acbd",
+      "ascii": "translate-abci-state"
+    },
+    {
+      "name": "cli_subcmd_send",
+      "va": "0x92acde",
+      "ascii": "send-signed-action"
+    },
+    {
+      "name": "cli_subcmd_reachability",
+      "va": "0x92ad18",
+      "ascii": "check-reachability"
+    },
+    {
+      "name": "cli_subcmd_referrers",
+      "va": "0x92ad38",
+      "ascii": "compute-referrer-states"
+    },
+    {
+      "name": "cli_subcmd_l4",
+      "va": "0x92ad4f",
+      "ascii": "compute-l4-snapshots"
+    },
+    {
+      "name": "cli_subcmd_profile",
+      "va": "0x92ad86",
+      "ascii": "change-validator-profile"
+    },
+    {
+      "name": "cli_subcmd_agent",
+      "va": "0x92add7",
+      "ascii": "approve-non-expiring-agent"
+    },
+    {
+      "name": "cli_subcmd_eth_rpc",
+      "va": "0x92adf4",
+      "ascii": "serve-eth-rpc"
+    },
+    {
+      "name": "unreachable_peers_msg",
+      "va": "0x605d88",
+      "ascii": "Unreachable peers were found. Do not run validator with current IP until all peers have added it to their firewalls."
+    }
+  ],
+  "rodata_tables": [
+    {
+      "name": "node_port_7_arm_jump_table",
+      "va": "0x9394e8",
+      "hex": "e8501205034f1205c1531205ca531205b8531205d3531205dc531205"
+    },
+    {
+      "name": "node_port_u16_table_standalone_a",
+      "va": "0x607018",
+      "hex": "a10fa20fa30fa40fa50f9e0f9f0f"
+    },
+    {
+      "name": "node_port_u16_table_standalone_b",
+      "va": "0x60f8f2",
+      "hex": "a10fa20fa30fa40fa50f9e0f9f0f"
+    },
+    {
+      "name": "listener_timer_state_table",
+      "va": "0x938f54",
+      "hex": "1d660f05ba660f05ad660f0543660f05"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "node_port_jump_table_lea",
+      "va": "0x5a5e5c0",
+      "hex": "488d0d21afedfa"
+    },
+    {
+      "name": "node_port_gossip_4001",
+      "va": "0x5a5e5d0",
+      "hex": "66b8a10f"
+    },
+    {
+      "name": "node_port_gossip_rpc_4002",
+      "va": "0x5a5e3eb",
+      "hex": "66b8a20f"
+    },
+    {
+      "name": "node_port_consensus_4003",
+      "va": "0x5a5e8a9",
+      "hex": "66b8a30f"
+    },
+    {
+      "name": "node_port_nv_stream_4004",
+      "va": "0x5a5e8b2",
+      "hex": "66b8a40f"
+    },
+    {
+      "name": "node_port_consensus_aux_4005",
+      "va": "0x5a5e8a0",
+      "hex": "66b8a50f"
+    },
+    {
+      "name": "node_port_evm_kvs_3998",
+      "va": "0x5a5e8bb",
+      "hex": "66b89e0f"
+    },
+    {
+      "name": "node_port_abci_stream_3999",
+      "va": "0x5a5e8c4",
+      "hex": "66b89f0f"
+    },
+    {
+      "name": "gossip_config_debug_entry",
+      "va": "0x5656a20",
+      "hex": "554157415641554154534883"
+    },
+    {
+      "name": "client_blocks_err_debug_entry",
+      "va": "0x5a2d540",
+      "hex": "41574156534883ec20488b07"
+    },
+    {
+      "name": "gossip_rpc_resp_debug_entry",
+      "va": "0x5a2e730",
+      "hex": "55415741564154534883ec40"
+    },
+    {
+      "name": "gossip_rpc_req_decode_entry",
+      "va": "0x5aac6a0",
+      "hex": "41574156534883ec204989f6"
+    },
+    {
+      "name": "gossip_status_decode_entry",
+      "va": "0x5aabd20",
+      "hex": "554157415641554154534883"
+    },
+    {
+      "name": "peer_entry_decode_entry",
+      "va": "0x5aaa460",
+      "hex": "5541574156534883ec384989"
+    }
+  ],
+  "call_graph_summary": {
+    "internal_e8_edges": 414,
+    "outbound_e8_edges_by_registered_component": {
+      "abci": 33,
+      "action-dispatch": 21,
+      "action-wire": 9,
+      "assets": 27,
+      "bridge": 4,
+      "consensus": 197,
+      "constants": 1,
+      "dex-registry": 6,
+      "evm": 24,
+      "evm-rpc": 4,
+      "exchange": 21,
+      "fees": 8,
+      "foundation": 1989,
+      "info-api": 5,
+      "l1-shared": 8,
+      "orderbook": 5,
+      "risk": 4,
+      "serialization": 21,
+      "storage": 50,
+      "transport": 271
+    },
+    "outbound_e8_distinct_uncompared_callees": 1002,
+    "note": "Unifies the 99-FDE non-consensus node/src closure (21/21 files, 342/342 Locations), all registered node-runtime byte-windows, all non-panicking FDEs cited across the 15 node-runtime implementation crates plus authenticated runtime-entry/CLI/startup/loop/gossip/stream/visor-handoff entrypoints, and all strictly node-runtime-bracketed residual FDEs. total_function_windows for identity stays null pending uncompared outbound callee attribution."
+  },
+  "inventory_tsv_sha256": "cd97465b13469488816a43f9aab93f62f274296d3e1640b6042856e7bef2051b"
+}
