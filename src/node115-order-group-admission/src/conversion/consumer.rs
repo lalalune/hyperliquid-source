@@ -83,3 +83,59 @@ impl<'a> Book<'a> {
         Ok(rejected)
     }
 }
+
+/// Progress through 0x5932490 with the original input still live at
+/// either spot continuation. The prepared vector starts at [0, 8, 0].
+#[derive(Debug, PartialEq, Eq)]
+pub enum Stage {
+    Outer(Handoff),
+    /// At 0x59327ae before releasing the input.
+    End,
+    /// Arguments and initialized destination at the first 0x517c040.
+    Convert {
+        row: InputRow,
+        identity: [u8; 20],
+        destination: Image,
+    },
+}
+
+impl<'a> Book<'a> {
+    /// Continue enabled spot groups through priority and the first row
+    /// discriminator. The priority scan sees even rows after a side sentinel.
+    pub fn start_group(
+        &self,
+        input: &[u8; 88],
+        rows: &[InputRow],
+        caller: Caller,
+        snapshot: &mut impl Snapshot<'a>,
+        heap: &mut impl Heap,
+    ) -> Result<Stage, Error> {
+        let mut destination = caller.scratch;
+        match self.route(input, rows, caller, snapshot, heap)? {
+            Handoff::Spot => (),
+            other => return Ok(Stage::Outer(other)),
+        }
+        let config = self.registry.state[0x43c8..0x4408].try_into().unwrap();
+        let bid = if input[80..84] == 3u32.to_le_bytes() {
+            u32::from_le_bytes(input[84..88].try_into().unwrap())
+        } else {
+            0
+        };
+        super::priority::check(&mut destination, config, bid, rows);
+        if destination[..2] != 0x1a2u16.to_le_bytes() {
+            let mut buffers = Buffers::new(Storage::Track(heap));
+            buffers.release_input(input);
+            buffers.reject(input);
+            return reject(heap, destination).map(Stage::Outer);
+        }
+        let row = rows[0]; // route rejects empty slices
+        if row[54] == 2 {
+            return Ok(Stage::End);
+        }
+        Ok(Stage::Convert {
+            row,
+            identity: self.identity,
+            destination,
+        })
+    }
+}
