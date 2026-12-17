@@ -1,0 +1,12 @@
+RE-004 #3908 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bash research/work-items/RE-004-node115-spot-twap-compiled/check.sh i11/first
+rustc 1.95.0 (59807616e 2026-04-14)
+9131a2065d5105afa764cd9a858520f369d8724d0746e1df6eff9eccbce48cae
+bash research/work-items/RE-004-node115-spot-twap-compiled/check.sh i11/second
+rustc 1.95.0 (59807616e 2026-04-14)
+9131a2065d5105afa764cd9a858520f369d8724d0746e1df6eff9eccbce48cae
+Identical reports from both builds. Static replay matched 2078 cases, 20 behavior and 6 structural mutations rejected.
+python3 -B research/work-items/RE-004-node115-spot-twap-view-units/verify.py
+cases 2078 {'running:alloc': 1, 'running:ok': 780, 'running:pair': 146, 'running:sub': 40, 'running:token': 72, 'trigger:alloc': 1, 'trigger:ok': 780, 'trigger:pair': 126, 'trigger:sub': 44, 'trigger:token': 88}
+coverage {'0x2a80cb0': {'instructions': 255, 'reached': 244, 'unreached': ['0x2a810e2', '0x2a8110d', '0x2a8111f', '0x2a81122', '0x2a81127', '0x2a8112a', '0x2a8112c', '0x2a8112f', '0x2a81131', '0x2a81137', '0x2a8113a']}, '0x2a81550': {'instructions': 275, 'reached': 264, 'unreached': ['0x2a81a0b', '0x2a81a36', '0x2a81a48', '0x2a81a4b', '0x2a81a50', '0x2a81a53', '0x2a81a55', '0x2a81a58', '0x2a81a5a', '0x2a81a60', '0x2a81a63']}, '0x63efe40': {'instructions': 24, 'reached': 24, 'unreached': []}}
+controls 20 mutations rejected; vectors 2076
