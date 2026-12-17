@@ -477,7 +477,7 @@ pub enum SetBole {
     Mbs(u64),
     Adl {
         t: Index,
-        w: u64,
+        w: Unvalidated<u64>,
     },
     Ri {
         t: Index,

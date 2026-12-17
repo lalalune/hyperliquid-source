@@ -35,7 +35,7 @@ class VoteOrdering(unittest.TestCase):
         report, code = packet.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=38, windows=264, bytes=141712, relocation_fields=1470))
+        self.assertEqual(report['totals'], dict(functions=39, windows=266, bytes=144418, relocation_fields=1486))
 
     def test_one_changed_byte_is_rejected(self):
         for record in self.report['records'][::20]:
@@ -64,7 +64,7 @@ class VoteOrdering(unittest.TestCase):
                         packet.compare(self.target, record['start'], code, changed, table)
         lengths = sorted(len(r['constant']['switch']) for f in seen for r in self.report['functions'][f]['relocations']
                          if 'switch' in r.get('constant', {}))
-        self.assertEqual(lengths[-4:], [13, 18, 113, 113])
+        self.assertEqual(lengths[-4:], [18, 18, 113, 113])
 
     def test_calls_between_windows_reach_the_named_type(self):
         functions, at = self.report['functions'], {r['start']: r for r in self.report['records']}
@@ -85,7 +85,7 @@ class VoteOrdering(unittest.TestCase):
                 else:
                     self.assertEqual(compared_type(wanted), compared_type(found))
                     twin += 1
-        self.assertEqual((same, twin), (155, 31))
+        self.assertEqual((same, twin), (161, 31))
 
     def test_windows_do_not_overlap(self):
         ends = [(r['start'], r['end']) for r in self.report['records']]
