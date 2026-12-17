@@ -168,8 +168,8 @@ pub fn check_tag_four_volume_gate<'a>(
     leading: crate::UserAddress,
     middle: &[[u8; 64]],
     resolve: impl FnMut(crate::UserAddress) -> (&'a [crate::UserVolumeTotals], crate::UserVolumeTotals),
-    (base, adjustment): (i64, i64),
-    (volume_floor, signed_floor): (ScaledVlm, i64),
+    amounts: (i64, i64),
+    floors: (ScaledVlm, i64),
     sink: &mut impl OverflowSink,
 ) -> Result<(), VolumeGateRejection> {
     use crate::vlm::{VolumeSegments, fold_volume_segments};
@@ -182,6 +182,38 @@ pub fn check_tag_four_volume_gate<'a>(
         last: &[],
     };
     let volume = fold_volume_segments(ScaledVlm::ZERO, &segments, resolve, sink);
+    tag_four_decision(volume, amounts, floors, sink)
+}
+
+/// Resolved #115 tables relative to R12 at 0x560f185 and 0x560f1f5.
+pub struct TagFourTables<'a> {
+    pub batches: crate::vlm::VolumeMap<'a, 56>,
+    pub perps: &'a [crate::vlm::VolumeMap<'a, 152>],
+    pub spot: crate::vlm::VolumeMap<'a, 112>,
+}
+
+impl TagFourTables<'_> {
+    /// Same nonnegative base and continuation contract as check_tag_four_volume_gate.
+    /// Storage maps a selected nonempty batch pointer to its backing records.
+    pub fn check<'a>(
+        &self,
+        leading: &crate::UserAddress,
+        storage: impl FnOnce(u64) -> &'a [[u8; 64]],
+        amounts: (i64, i64),
+        floors: (ScaledVlm, i64),
+        sink: &mut impl OverflowSink,
+    ) -> Result<(), VolumeGateRejection> {
+        let volume = self.batches.tag_four_volume(leading, storage, self.perps, &self.spot, sink);
+        tag_four_decision(volume, amounts, floors, sink)
+    }
+}
+
+fn tag_four_decision(
+    volume: ScaledVlm,
+    (base, adjustment): (i64, i64),
+    (volume_floor, signed_floor): (ScaledVlm, i64),
+    sink: &mut impl OverflowSink,
+) -> Result<(), VolumeGateRejection> {
     let total = base.checked_add(adjustment).unwrap_or_else(|| {
         sink.report(node115_assets::qtys::OverflowKind::SignedAdd);
         base.saturating_add(adjustment)

@@ -1,5 +1,6 @@
 use super::{
-    OverflowSink, ScaledVlm, UserAddress, UserVolumeTotals, VolumeHash, lookup_volume, probe_rows,
+    OverflowSink, ScaledVlm, UserAddress, UserVolumeTotals, VolumeHash, lookup_row, probe_rows,
+    volume_lanes,
 };
 
 /// Resolved #115 map. Rows start at the +8 pointer. For multi-row maps
@@ -17,8 +18,12 @@ fn word(bytes: &[u8], offset: usize) -> usize {
 
 impl<const N: usize> VolumeMap<'_, N> {
     fn totals(&self, key: &UserAddress, scaled: usize) -> Option<UserVolumeTotals> {
+        self.lookup(key).map(|row| volume_lanes(row, scaled))
+    }
+
+    fn lookup(&self, key: &UserAddress) -> Option<&[u8; N]> {
         let rows = &self.rows[..word(self.header, 16)];
-        lookup_volume(rows, key, N - 24, scaled, || {
+        lookup_row(rows, key, N - 24, || {
             let count = word(self.header, 32).checked_add(1).unwrap();
             let (slots, controls) = self.index_storage.split_at(count.checked_mul(8).unwrap());
             let hash = VolumeHash::from_table(self.header).address(key);
@@ -98,4 +103,29 @@ fn fold_maps(
     }
     total.accumulate(spot.totals(key, 64).unwrap_or(spot_default()), sink);
     initial.sat_add(total.scaled, sink)
+}
+
+impl VolumeMap<'_, 56> {
+    /// #115 0x560f185..0x560f1fd. Resolve the batch row before folding
+    /// the leading user. Its storage is read only after that fold returns.
+    pub fn tag_four_volume<'a>(
+        &self,
+        leading: &UserAddress,
+        storage: impl FnOnce(u64) -> &'a [[u8; 64]],
+        perps: &[VolumeMap<'_, 152>],
+        spot: &VolumeMap<'_, 112>,
+        sink: &mut impl OverflowSink,
+    ) -> ScaledVlm {
+        let row = self.lookup(leading);
+        let seed = fold_user_maps(ScaledVlm::ZERO, leading, perps, spot, sink);
+        let remaining = super::VolumeSegments {
+            leading_tag: 0,
+            leading: *leading,
+            range_tag: 1,
+            first: &[],
+            middle: super::batch_storage(row, storage),
+            last: &[],
+        };
+        remaining.fold_maps(seed, perps, spot, sink)
+    }
 }

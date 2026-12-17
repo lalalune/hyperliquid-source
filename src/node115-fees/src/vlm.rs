@@ -317,6 +317,19 @@ pub enum VolumeTable {
     Spot,
 }
 
+fn lookup_row<'a, const N: usize>(
+    rows: &'a [[u8; N]],
+    key: &UserAddress,
+    key_offset: usize,
+    lookup_index: impl FnOnce() -> Option<usize>,
+) -> Option<&'a [u8; N]> {
+    match rows {
+        [] => None,
+        [only] => (&only[key_offset..key_offset + key.len()] == key).then_some(only),
+        _ => lookup_index().map(|index| &rows[index]),
+    }
+}
+
 fn lookup_volume<const N: usize>(
     rows: &[[u8; N]],
     key: &UserAddress,
@@ -324,17 +337,16 @@ fn lookup_volume<const N: usize>(
     scaled_offset: usize,
     lookup_index: impl FnOnce() -> Option<usize>,
 ) -> Option<UserVolumeTotals> {
-    let row = match rows {
-        [] => None,
-        [only] => (&only[key_offset..key_offset + key.len()] == key).then_some(only),
-        _ => lookup_index().map(|index| &rows[index]),
-    };
-    let row = row?;
+    let row = lookup_row(rows, key, key_offset, lookup_index)?;
+    Some(volume_lanes(row, scaled_offset))
+}
+
+fn volume_lanes(row: &[u8], scaled_offset: usize) -> UserVolumeTotals {
     let word = |offset| u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap());
-    Some(UserVolumeTotals {
+    UserVolumeTotals {
         scaled: ScaledVlm(word(scaled_offset)),
         raw: RawVlm(word(scaled_offset + 8)),
-    })
+    }
 }
 
 /// #115 0x561dba0 with resolved table storage and initialized miss values.
@@ -443,21 +455,24 @@ impl VolumeBatches<'_> {
         hash: impl FnOnce(&UserAddress) -> u64,
         storage: impl FnOnce(u64) -> &'a [[u8; 64]],
     ) -> &'a [[u8; 64]] {
-        let row = match self.rows {
-            [] => None,
-            [only] => (&only[32..52] == key).then_some(only),
-            rows => self.index.probe(hash(key), key, rows).map(|i| &rows[i]),
-        };
-        let Some(row) = row else {
-            return &[];
-        };
-        let count = u64::from_le_bytes(row[16..24].try_into().unwrap());
-        if count == 0 {
-            return &[];
-        }
-        let address = u64::from_le_bytes(row[8..16].try_into().unwrap());
-        &storage(address)[..count as usize]
+        let row = lookup_row(self.rows, key, 32, || self.index.probe(hash(key), key, self.rows));
+        batch_storage(row, storage)
     }
+}
+
+fn batch_storage<'a>(
+    row: Option<&[u8; 56]>,
+    storage: impl FnOnce(u64) -> &'a [[u8; 64]],
+) -> &'a [[u8; 64]] {
+    let Some(row) = row else {
+        return &[];
+    };
+    let count = u64::from_le_bytes(row[16..24].try_into().unwrap());
+    if count == 0 {
+        return &[];
+    }
+    let address = u64::from_le_bytes(row[8..16].try_into().unwrap());
+    &storage(address)[..count as usize]
 }
 
 mod table_hash;
