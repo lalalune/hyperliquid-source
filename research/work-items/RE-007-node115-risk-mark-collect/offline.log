@@ -8,13 +8,19 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node
 
 $ python3 research/work-items/RE-007-node115-risk-mark-collect/verify.py --rebuild --report
 node115-risk-mark-collect-fold-24e5d00 0x24e5d00..0x24e5f87 status=unmatched-extent built=636 target=647
-RE-007-node115-risk-mark-collect: 0/1 complete FDEs relocation-qualified (0 raw-equal), 647 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 1 unmatched, 0 negative controls rejected, rebuild identical
+node115-risk-mark-collect-helper-29f9d30 0x29f9d30..0x29fa058 status=unmatched-extent built=565 target=808
+RE-007-node115-risk-mark-collect: 0/2 complete FDEs relocation-qualified (0 raw-equal), 1455 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 2 unmatched, 0 negative controls rejected, rebuild identical
 [exit 0]
 
 $ python3 research/work-items/RE-007-node115-risk-mark-collect/shape.py
+node115-risk-mark-collect-fold-24e5d00
 built=636 target=647 identical_prefix_bytes=13
 instructions built=161 target=165 identical_leading_instructions=6
 direct calls built=2 target=1
+node115-risk-mark-collect-helper-29f9d30
+built=565 target=808 identical_prefix_bytes=17
+instructions built=132 target=192 identical_leading_instructions=7
+direct calls built=5 target=8
 [exit 0]
 
 $ python3 research/work-items/RE-007-node115-risk-mark-collect/calls.py
@@ -39,6 +45,6 @@ lto=thin codegen-units=256: helper 558 B calls ['consume_iter']; consume_iter bo
 
 $ python3 -m pytest -q tests/test_risk_mark_collect_115.py -k not manifest
 ....                                                                     [100%]
-4 passed, 1 deselected in 34.00s
+4 passed, 1 deselected in 14.51s
 [exit 0]
 

@@ -1,8 +1,14 @@
-# RE-012 · Issue #3911 · `net_utils` `maybe_block_in_place` Wave 2 (`+3,485 B`)
+# RE-012 · Issue #3911 · `net_utils` `maybe_block_in_place` Wave 2: 4 FDEs relocation-qualified, 2,956/3,485 B unlinked raw-equal (placement adds 484 B)
 
 - **Component:** `transport` (`net_utils/src/rw_lock.rs` and `net_utils/src/tcp/typed.rs`)
 - **Target:** Linux x86-64 node `#115`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Toolchain:** `rustc 1.95.0 (59807616e 2026-04-14)` / `LLVM 22.1.2`, `--edition=2024`, `-C opt-level=3`, `-C codegen-units=4`, `-C overflow-checks=yes`, `-C lto=thin`, `#![forbid(unsafe_code)]`, `tokio = "=1.53.1"` (`rt-multi-thread`, `sync`, `time`, `net`, `io-util`, `parking_lot`; no `signal-hook-registry`), `parking_lot = "=0.12.3"`.
+
+## Audit correction (2026-12-17)
+
+- The original commit (27a034c5d4) registered no window; its window IDs were only staged by `verify.py` under `work/i3911`. The four windows were registered later by the RE-001 Wave 8 integration (296f48a53a), which is why `verify.py` now reports `already_promoted: 4`.
+- Compiler output (`unlinked.bin`) matches **2,956 / 3,485 B** (84.8%). The 3,440 B figure counts 484 B of relocation fields filled with addresses read from target `.data.rel.ro` / `.rela.dyn` and from the held-out window `0x4e45a30`; those fills include rewriting `48 8b 0d` to `48 c7 c1` to emulate the GOTTPOFF-to-LE linker relaxation. That placed-operand credit is under the swarm policy review and is not claimed here as build-produced bytes.
+- `offline.log` holds the raw output of `verify.py --double-build`, the crate's `cargo test --offline --locked` and the packet unittest behind every number above. The cargo build relies on the local crates.io cache for `tokio 1.53.1` / `parking_lot 0.12.3` (not vendored under `src/`).
 
 ## Scope & Findings
 

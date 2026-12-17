@@ -766,8 +766,13 @@
     "forwarded_to": [
      "0x15b9948 call 0x1603ed0 (rdi): 0x1603ed0 beyond C"
     ],
+    "forwards_derived": [
+     "0x15b9951 call 0x15b95a0 (rdi): argument + 0x30: 0x15b95a0 beyond C",
+     "0x15b9991 call qword ptr [rax + 0x20] (rdi): argument + 0x28: unresolved"
+    ],
     "offsets": [
      "0x0",
+     "0x8",
      "0x10",
      "0x18",
      "0x20",
@@ -789,8 +794,13 @@
     "forwarded_to": [
      "0x172f2b8 call 0x171f2a0 (rdi): 0x171f2a0 beyond C"
     ],
+    "forwards_derived": [
+     "0x172f2c1 call 0x172ed20 (rdi): argument + 0x30: 0x172ed20 beyond C",
+     "0x172f301 call qword ptr [rax + 0x20] (rdi): argument + 0x28: unresolved"
+    ],
     "offsets": [
      "0x0",
+     "0x8",
      "0x10",
      "0x18",
      "0x20",
@@ -814,8 +824,15 @@
      "0x2a9a6c0 call 0x2cc9d60 (rdi): 0x2cc9d60 not read",
      "0x2a9a878 call qword ptr [rip->0x64e06b0] (rdi): 0x5c9f140 not read"
     ],
+    "forwards_derived": [
+     "0x2a9a727 call qword ptr [rax] (rsi): argument + 0x28: unresolved",
+     "0x2a9a7d3 call 0x2ac2e60 (rdi): argument + 0x30: 0x2ac2e60 inside C",
+     "0x2a9a813 call qword ptr [rax + 0x20] (rdi): argument + 0x28: unresolved"
+    ],
     "offsets": [
      "0x0",
+     "0x1",
+     "0x8",
      "0x10",
      "0x18",
      "0x20",
@@ -842,7 +859,12 @@
     "first_dereference": null,
     "first_site": "0x562634e",
     "forwarded_to": [],
+    "forwards_derived": [
+     "0x5628d65 call qword ptr [rip->0x64e76f8] (rdi): argument + 0x460: 0x5a8c0f0 pointer field",
+     "0x5628d79 jmp 0x56324b0 (rdi): argument + 0x8: 0x56324b0 beyond C"
+    ],
     "offsets": [
+     "0x8",
      "0x458",
      "0x460"
     ],
@@ -935,6 +957,10 @@
     "forwarded_to": [
      "0x5bb24d4 call qword ptr [rip->0x64e1558] (rdi): import sched_yield: not an argument",
      "0x5bb2850 call qword ptr [rip->0x64ec158] (rdi): 0x5bb6400 not read"
+    ],
+    "forwards_derived": [
+     "0x5bb2a50 call qword ptr [rip->0x64e1558] (rdi): argument + ?: import sched_yield: not an argument",
+     "0x5bb2b9c call qword ptr [rip->0x64ec158] (rdi): argument + ?: 0x5bb6400 not read"
     ],
     "offsets": [
      "0x0"

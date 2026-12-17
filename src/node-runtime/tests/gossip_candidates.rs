@@ -92,6 +92,36 @@ fn append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap() {
 }
 
 #[test]
+fn reconnect_shuffles_fixed_roots_again_after_a_successful_handshake() {
+    let mut search = NvStreamCandidates::new(&config(vec![A, B]));
+    // A fails. The next attempt must still use [B, C] in this search.
+    let failure = fail(&mut search, &[HALF], vec![row(C, true)]);
+    assert_eq!(failure.ip, A);
+    assert_eq!(failure.discovery.unwrap().unwrap(), 1);
+
+    let mut connect = |word| {
+        let mut draws = 0;
+        let (ip, ()) = search
+            .attempt(
+                || {
+                    draws += 1;
+                    word
+                },
+                |_, _, _| Ok(()),
+                |_| panic!("successful greeting should bypass discovery"),
+            )
+            .unwrap()
+            .unwrap();
+        (ip, draws)
+    };
+    assert_eq!(connect(HALF), (B, 1));
+    // After channel drain, discard discovered C. A fresh [A, B] selects A.
+    assert_eq!(connect(HALF), (A, 1));
+    // Even a leftover root must not bypass the next shuffle.
+    assert_eq!(connect(0), (B, 1));
+}
+
+#[test]
 fn empty_snapshot_and_disabled_discovery_do_not_issue_rpcs() {
     let mut cfg = config(vec![A, A]);
     cfg.try_new_peers = false;

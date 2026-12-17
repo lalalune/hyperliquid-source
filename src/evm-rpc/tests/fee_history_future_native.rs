@@ -184,6 +184,12 @@ fn whole_fee_history_values_equal_the_driven_future() {
                 assert!(response.contains("invalid block range"), "{name}: {response}");
                 errors += 1;
             }
+            "error:0x17" => {
+                // Tag 23 (0x2a20066): -32602 `invalid reward percentiles` (request admission).
+                assert!(response.contains(r#""code":-32602"#), "{name}: {response}");
+                assert!(response.contains("invalid reward percentiles"), "{name}: {response}");
+                errors += 1;
+            }
             outcome if outcome.starts_with("panic:") => {
                 // The native future unwinds; the handler reports an internal error (assumption:
                 // the node's response to that panic is not reconstructed).
@@ -194,5 +200,5 @@ fn whole_fee_history_values_equal_the_driven_future() {
             outcome => panic!("{name}: unexpected native outcome {outcome}"),
         }
     }
-    assert_eq!((returned, errors, panics), (20, 1, 2));
+    assert_eq!((returned, errors, panics), (22, 4, 3));
 }

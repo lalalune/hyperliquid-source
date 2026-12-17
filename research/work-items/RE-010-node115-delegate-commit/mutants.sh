@@ -1,7 +1,8 @@
 #!/bin/bash
 # RE-010 #3919: model mutants for src/node115-staking/tests/delegate_commit.rs; each must fail the test.
 # Each edit is applied inside DelegationState::delegate_core only. Run from the repository root; restores
-# delegation.rs after each mutant. Scratch output goes to work/delegate-commit.
+# delegation.rs after each mutant. The table controls edit one changed column of commit.tsv and must fail too.
+# Scratch output goes to work/delegate-commit.
 set -u
 D=src/node115-staking/src/delegation.rs
 W=work/delegate-commit
@@ -34,5 +35,40 @@ run debit_from_available '*bal = bal.saturating_sub(amount);' '*bal = available.
 run no_lockup_relocks 'if !no_lockup {' 'if true {'
 run epoch_minimum_not_rolled 'rec.epoch_min = rec.current;' 'rec.epoch_min = rec.epoch_min;'
 run new_record_minimum 'epoch_min: 0,' 'epoch_min: amount,'
-git diff --quiet -- "$D" && echo "delegation.rs restored"
+# Review finding on 0751a26fa8: writes the target never makes (no pending, profile, runtime or OTHER-row bytes
+# in any changed column of commit.tsv).
+run debit_clears_pending '*bal = bal.saturating_sub(amount);' \
+  '*bal = bal.saturating_sub(amount); self.pending_withdrawals.remove(&user);'
+run delegate_sets_disable_flag 'let total = self.validator_total_delegated.entry(validator).or_insert(0);' \
+  'if let Some(info) = self.validators.get_mut(&validator) { info.delegations_disabled = true; } let total = self.validator_total_delegated.entry(validator).or_insert(0);'
+run lockup_relocks_all_user_rows 'let total = self.validator_total_delegated.entry(validator).or_insert(0);' \
+  'if !no_lockup { for row in user_map.values_mut() { row.locked_until = add_secs_saturating(now, lockup_secs); } } let total = self.validator_total_delegated.entry(validator).or_insert(0);'
+T=research/work-items/RE-010-node115-delegate-commit/commit.tsv
+table() {
+  name=$1; row=$2; from=$3; to=$4
+  cp "$T" "$W"/commit.tsv.orig
+  python3 - "$T" "$row" "$from" "$to" <<'PY'
+import sys
+path, row, old, new = sys.argv[1:]
+lines = open(path).read().split("\n")
+hits = [i for i, line in enumerate(lines) if line.startswith(row + "\t")]
+assert len(hits) == 1, row
+fields = lines[hits[0]].split("\t")
+assert fields[17].count(old) == 1, old
+fields[17] = fields[17].replace(old, new)
+lines[hits[0]] = "\t".join(fields)
+open(path, "w").write("\n".join(lines))
+PY
+  if cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test delegate_commit >"$W"/mutant.log 2>&1; then
+    echo "table $name: SURVIVED"
+  else
+    echo "table $name: killed ($(grep -m1 -o 'panicked at [^:]*:[0-9]*' "$W"/mutant.log | sed 's/.*tests/tests/'); $(grep -m1 -E 'assertion|changed bytes' "$W"/mutant.log | tr -s ' '))"
+  fi
+  cp "$W"/commit.tsv.orig "$T"
+}
+# The changed column is read: a pending byte, an OTHER-row byte, or a dropped locked-until span each fail.
+table names_pending pending_left 'balance+0x18..0x1a' 'balance+0x18..0x1a,pending+0x18..0x19'
+table names_other_row existing_lockup 'dlg+0x18..0x1a' 'dlg+0x18..0x1a,dlg+0x48..0x49'
+table drops_locked_until existing_lockup 'dlg+0x20..0x22,dlg+0x24..0x26,' ''
+git diff --quiet -- "$D" "$T" && echo "delegation.rs and commit.tsv restored"
 cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test delegate_commit 2>&1 | grep 'test result'

@@ -1,10 +1,11 @@
-RE-008 node 115 consensus: nested async fn future drop glue 0x5a48650 (relocation-qualified, 115 B)
-====================================================================================================
+RE-008 node 115 consensus: nested async fn future drop glues 0x5a48650 and 0x5a44740 (relocation-qualified, 212 B)
+===================================================================================================================
 
-Lane: consensus approach B (issue 3926). One complete .text FDE, 0x5a48650..0x5a486c3, newly
-registered as node115-fp-re008-nested-future-drop-5a48650 in research/byte-windows.json. No
-registered window (inline or in any research/byte-windows/*.json shard) overlapped this extent
-before registration (overlaps.py output in offline.log is empty). No other window is claimed.
+Lane: consensus approach B (issue 3926). Two complete .text FDEs, newly registered in
+research/byte-windows.json: 0x5a48650..0x5a486c3 (node115-fp-re008-nested-future-drop-5a48650,
+first commit of this packet) and 0x5a44740..0x5a447a1 (node115-fp-re008-nested-future-drop-5a44740,
+added in a follow-up commit). No registered window (inline or in any research/byte-windows/*.json
+shard) overlapped either extent before registration (overlaps.py output in offline.log is empty).
 
 Result
 ------
@@ -18,19 +19,33 @@ RE-008-node115-consensus-future-field-drop-bytes) rebuilds the drop glue of the 
         builds OuterG { f: t, inner: Inner }, holds it across one yield_now().await
 
 with T = the async move block future of fut() (the type whose drop glue 0x5a411d0 matched in
-the earlier packet). Comparison of the whole symbol with the target FDE:
+the earlier packet), and the drop glue of the future of
+
+    async fn x2<T>(p: (&u64, u64), t: T)           awaits y2(t, ...) (no saved copy of p)
+    async fn y2<T>(t: T, k1..k5: u64, c: bool)
+        builds OuterG { f: t, inner: Inner }, then a 40-byte local z, holds both across a yield
+
+with T = F, a 0x4d8-byte stand-in whose fields are wrapped in UnsafeCell so that F has no niche
+(the target's x2 future keeps the 16-byte capture at +0 and F at +0x10; with a niche-bearing F
+rustc moves F to offset 0). Comparison of each whole symbol with its target FDE:
 
 | target | extent | bytes | non-relocation equal | relocation bytes |
 |---|---|---|---|---|
 | 0x5a48650 | 0x5a48650..0x5a486c3 | 115 | 99/99 | 16 (4 PLT32) |
+| 0x5a44740 | 0x5a44740..0x5a447a1 | 97 | 81/81 | 16 (4 PLT32) |
 
 Relocation fields: two tail jmps to the inner big() future drop (target 0x5a3a2c0), one call to
 the OuterG<T> drop (target 0x5a411d0; in the rebuild LLVM folds it into the identical Outer2<T>
-drop symbol) and _Unwind_Resume (0x63f0a50). The FDE has an LSDA; the LSDA bytes are not compared.
+drop symbol) and _Unwind_Resume (0x63f0a50). For 0x5a44740: two tail jmps to the F drop
+(0x5a5b3b0), one call to the Outer drop (0x5a41a80, matched in
+RE-008-node115-consensus-nested-arc-enum-drop-bytes) and _Unwind_Resume. Both FDEs have an LSDA;
+the LSDA bytes are not compared.
 
-Controls: codegen-units=4 and 16 each emit several copies of this drop symbol with different
-sizes (115, 244 and 97 B, listed in offline.log), so rebuild.py records them as not present and
-they do not discriminate. The evidence is the codegen-units=1 candidate only.
+Controls: for 0x5a48650, codegen-units=4 and 16 each emit several copies of the x drop symbol
+with different sizes (listed in offline.log), so rebuild.py records them as not present. For
+0x5a44740, codegen-units=4 likewise has no single copy, and codegen-units=16 also reproduces the
+97 bytes relocation-qualified. The controls therefore do not discriminate; the evidence is the
+codegen-units=1 candidate.
 
 Observations (static reads of artifacts/node/115/hl-node only)
 -------------------------------------------------------------
@@ -40,6 +55,10 @@ Observations (static reads of artifacts/node/115/hl-node only)
   3 -> call 0x5a411d0 with base+0x1b68 and clear byte +0x2961 (also on the unwind path).
 * One direct caller, 0x59f9858, in FDE 0x59f73d0, which references consensus/network.rs (206,
   207, 215) and consensus/rpc.rs (244, 263) (RE-008-node115-consensus-closure records.json).
+* 0x5a44740: state byte +0xf70: 0 -> tail-jump 0x5a5b3b0 with base+0x10; 3 -> inner state
+  +0xf6a: 0 -> tail-jump 0x5a5b3b0 with base+0x4f8; 3 -> call 0x5a41a80 with base+0x9f8 and
+  clear +0xf69. One direct caller, 0x5a79013, in FDE 0x5a77350, which references
+  consensus/server.rs (653, 690).
 
 Inferences
 ----------
@@ -56,9 +75,8 @@ Unknowns
 --------
 
 * Real names of x, y and their arguments, and what the await points are in the source.
-* 0x5a44740 (97 B) has the same shape with T = F (drop 0x5a5b3b0) but this generic pair with
-  the padded stand-in F sizes tried so far did not reproduce its inner offsets (work harness only,
-  no packet evidence); it is not claimed.
+* The real type behind F (0x4d8 bytes, drop 0x5a5b3b0) and why it has no niche in the outer
+  future; the UnsafeCell wrapping is only a way to reproduce that property.
 
 Reproduce
 ---------

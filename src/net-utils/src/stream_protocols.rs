@@ -3,6 +3,7 @@
 //! - `AbciStreamGreeting` (`0x5821aa0..0x5821f27`, `0x2ceaf00`, port 3999 uncompressed)
 //! - `GreetingHash` (`0x582b520..0x582bce8`, `0x2ce1dc0`)
 
+use bincode_fork::de::BlockSignature;
 use bincode_fork::{
     AllowedEnumVariants, ByteVec, Decode, DecodeError, DecoderImpl, Encode, EncodeError,
     EncoderImpl, Reader, Writer,
@@ -49,11 +50,9 @@ impl Encode for WireSignature {
 
 impl Decode for WireSignature {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
-        let mut limbs = [0u64; 8];
-        for slot in &mut limbs {
-            *slot = decoder.read_u64()?;
-        }
-        let recovery = decoder.read_u8()?;
+        // #115 list and map callbacks (0x542efe0, 0x542bfd0) both call
+        // 0x5821540 twice, reserving four limbs at a time, then read one u8.
+        let BlockSignature { limbs, recovery } = BlockSignature::decode(decoder)?;
         Ok(Self { limbs, recovery })
     }
 }
@@ -176,8 +175,10 @@ impl Decode for GreetingHash {
             }
             1 => {
                 let first = read_fixed32(decoder)?;
-                let left = decode_sig_map(decoder)?;
-                let right = decode_sig_map(decoder)?;
+                // #115 0x5825bb0 and 0x5826110 use the u64 vector count
+                // reader and reserve 96 bytes per (address, signature) row.
+                let left = Vec::decode(decoder)?;
+                let right = Vec::decode(decoder)?;
                 let last = read_fixed32(decoder)?;
                 Ok(Self::Maps {
                     first,
@@ -206,24 +207,6 @@ fn read_fixed32<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<[u8; 32], Dec
     let mut out = [0u8; 32];
     decoder.reader_mut().read(&mut out)?;
     Ok(out)
-}
-
-fn decode_sig_map<R: Reader>(
-    decoder: &mut DecoderImpl<R>,
-) -> Result<Vec<([u8; 20], WireSignature)>, DecodeError> {
-    let len = decoder.read_usize()?;
-    decoder.claim_container_read::<([u8; 20], WireSignature)>(len)?;
-    let elem_size = core::mem::size_of::<([u8; 20], WireSignature)>();
-    let mut entries = Vec::with_capacity(len.min(1024));
-    for _ in 0..len {
-        decoder.unclaim_bytes_read(elem_size);
-        decoder.claim_bytes_read(20)?;
-        let mut addr = [0u8; 20];
-        decoder.reader_mut().read(&mut addr)?;
-        let sig = WireSignature::decode(decoder)?;
-        entries.push((addr, sig));
-    }
-    Ok(entries)
 }
 
 /// Complete 6-variant `AbciStreamGreeting` wire enum recovered from

@@ -12,6 +12,7 @@ control total_subtracts          0x422250a 0x01 -> 0x29: 14 rows changed
 control epoch_test_inverted      0x4222663 0x85 -> 0x84: 5 rows changed
 control new_record_minimum       0x422259c 0x00 -> 0x01: 9 rows changed
 control success_tag              0x42226d0 0xa2 -> 0x0b: 14 rows changed
+whole-heap control: heap writes outside the compared regions at 0x600017090, 0x600017091, 0x600017092, 0x600017093, 0x600017094, 0x600017095, 0x600017096, 0x600017097
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 FDE extents 36, witnesses 86, call sites 13, Locations 3, 1056 instructions decoded
 after 0x4221f9a: 407 reachable instructions, one ret 0x42226e9, 16-bit instructions 0x42226ce and 0x42226d2 only, 11 direct calls, 11 slot calls through 0x64df770, 0x64e0aa0, 0x64e0f70, 0x64e0f78, 0x64e4ea8
@@ -23,19 +24,25 @@ controls detected 8/8
 commit.tsv matches
 rc=0
 ## cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test delegate_commit
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.59s
      Running tests/delegate_commit.rs (src/node115-staking/target/debug/deps/delegate_commit-9d58411dbb5f3967)
 running 1 test
 test delegations_that_pass_the_balance_test_commit_without_refusal ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 rc=0
 ## bash research/work-items/RE-010-node115-delegate-commit/mutants.sh
-mutant total_refuses_overflow: killed (tests/delegate_commit.rs:150; assertion `left == right` failed: total_saturates: the target returns 0x1a2)
-mutant delegation_refuses_overflow: killed (tests/delegate_commit.rs:150; assertion `left == right` failed: delegation_saturates: the target returns 0x1a2)
-mutant debit_from_available: killed (tests/delegate_commit.rs:151; assertion `left == right` failed: pending_left: balance)
-mutant no_lockup_relocks: killed (tests/delegate_commit.rs:157; assertion `left == right` failed: existing_no_lockup)
-mutant epoch_minimum_not_rolled: killed (tests/delegate_commit.rs:178; assertion `left == right` failed: existing_next_epoch: record)
-mutant new_record_minimum: killed (tests/delegate_commit.rs:178; assertion `left == right` failed: new_lockup: record)
-delegation.rs restored
+mutant total_refuses_overflow: killed (tests/delegate_commit.rs:362; assertion `left == right` failed: total_saturates: the target returns 0x1a2)
+mutant delegation_refuses_overflow: killed (tests/delegate_commit.rs:362; assertion `left == right` failed: delegation_saturates: the target returns 0x1a2)
+mutant debit_from_available: killed (tests/delegate_commit.rs:363; assertion `left == right` failed: pending_left: balance)
+mutant no_lockup_relocks: killed (tests/delegate_commit.rs:364; assertion `left == right` failed: existing_no_lockup: delegations)
+mutant epoch_minimum_not_rolled: killed (tests/delegate_commit.rs:374; assertion `left == right` failed: existing_next_epoch: records)
+mutant new_record_minimum: killed (tests/delegate_commit.rs:374; assertion `left == right` failed: new_lockup: records)
+mutant debit_clears_pending: killed (tests/delegate_commit.rs:384; assertion `left == right` failed: pending_left: pending)
+mutant delegate_sets_disable_flag: killed (tests/delegate_commit.rs:389; assertion `left == right` failed: new_lockup: validator flags)
+mutant lockup_relocks_all_user_rows: killed (tests/delegate_commit.rs:364; assertion `left == right` failed: new_lockup: delegations)
+table names_pending: killed (tests/delegate_commit.rs:320; assertion `left == right` failed: pending_left: the target's changed bytes are not the fields the table updates)
+table names_other_row: killed (tests/delegate_commit.rs:320; assertion `left == right` failed: existing_lockup: the target's changed bytes are not the fields the table updates)
+table drops_locked_until: killed (tests/delegate_commit.rs:320; assertion `left == right` failed: existing_lockup: the target's changed bytes are not the fields the table updates)
+delegation.rs and commit.tsv restored
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 rc=0

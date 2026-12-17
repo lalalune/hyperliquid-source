@@ -366,6 +366,43 @@ impl HotStuffVoteState {
         Ok((result, step))
     }
 
+    /// Continue a ProposalStep selection on the same state after the watermark
+    /// store. A later failure leaves the watermark in place and preserves the TC.
+    /// Projects the unsigned block fields only, assuming valid packed timestamps.
+    pub fn proposal_after_selection(
+        &self,
+        rounds: &mut RoundState<Certificate>,
+        selected: Option<Vec<[u8; 32]>>,
+    ) -> Option<ConsensusBlock> {
+        let tx_hashes = selected?;
+        let qc = self.highest_certificate()?;
+        // 0x2e14c30..0x2e14d54 needs the parent's time. Genesis uses 0x616c04.
+        if qc.hash != GENESIS_HASH && !self.pending_blocks.contains_key(&qc.hash) {
+            return None;
+        }
+
+        // 0x2e14dda prefers a direct QC even when a TC also fits. Both
+        // construction paths clear state+0x838 at 0x2e14eae.
+        let justification = if qc.f30.saturating_add(1) == rounds.round {
+            rounds.last_tc = None;
+            BlockJustification::Qc(qc.clone())
+        } else {
+            let tc = rounds
+                .last_tc
+                .take_if(|tc| tc.round.saturating_add(1) == rounds.round)?;
+            let extra_qc = (qc.f30 > tc.high_qc.f30).then(|| qc.clone());
+            BlockJustification::Tc {
+                tc: tc.into(),
+                extra_qc,
+            }
+        };
+        Some(ConsensusBlock {
+            proposer: rounds.self_address,
+            tx_hashes,
+            justification,
+        })
+    }
+
     /// Proposal entry through membership (0x2e13ea0..0x2e14355).
     /// A QC refresh may itself advance the round and clear the retained TC.
     pub fn proposal_guards<P: ProposerProvider + BlockProposerProvider>(

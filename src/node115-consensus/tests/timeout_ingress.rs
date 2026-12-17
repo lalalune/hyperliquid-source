@@ -435,7 +435,29 @@ fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
         }
         assert_eq!(step, expected);
         assert_eq!(r.round, 501);
-        assert_eq!(r.last_tc.unwrap().high_qc.hash, [0; 32]);
+        let previous = r.last_tc.clone().unwrap();
+        assert_eq!(previous.high_qc.hash, [0; 32]);
+        let block = v.proposal_after_selection(&mut r, result);
+        if matches!(expected, AncestorsReady { .. }) {
+            assert!(
+                r.last_tc.is_none(),
+                "constructed proposal must consume the retained TC"
+            );
+            assert_eq!(
+                block,
+                Some(ConsensusBlock {
+                    proposer: A,
+                    tx_hashes: vec![[11; 32]],
+                    justification: BlockJustification::Tc {
+                        tc: previous.into(),
+                        extra_qc: Some(retained.clone()),
+                    },
+                })
+            );
+        } else {
+            assert_eq!(block, None);
+            assert_eq!(r.last_tc, Some(previous));
+        }
     }
 }
 
@@ -465,4 +487,89 @@ fn proposal_order_uses_unsigned_ties_and_preserves_equal_keys() {
         order_proposal_batches(&mut rows);
         assert_eq!(rows, expected);
     }
+}
+
+#[test]
+fn proposal_justification_uses_saturating_successors_and_strict_extra_qc() {
+    use voting::{ProposalStep, StoredQc};
+    let ready = ProposalStep::<()>::AncestorsReady {
+        excluded: Default::default(),
+    };
+    #[derive(PartialEq)]
+    enum Path {
+        Direct,
+        Recovery,
+        Extra,
+        Stop,
+    }
+    use Path::*;
+    let max = u64::MAX;
+    // (current round, local QC, retained TC, TC's QC, expected justification)
+    for (round, local, timeout, high, expected) in [
+        (501, 500, None, 0, Direct),
+        (501, 500, Some(500), 250, Direct),
+        (501, 400, Some(500), 400, Recovery),
+        (501, 401, Some(500), 400, Extra),
+        (501, 400, Some(499), 250, Stop),
+        (501, 400, Some(501), 250, Stop),
+        (501, 400, None, 0, Stop),
+        (max, max, Some(max), 250, Direct),
+        (max, max - 2, Some(max), 250, Extra),
+    ] {
+        let mut rounds = RoundState::new(A, round);
+        let mut qc = input(A, round).high_qc;
+        qc.f30 = local;
+        let mut votes = HotStuffVoteState::default();
+        votes.highest_qc = Some(StoredQc::Full(qc.clone()));
+        let previous = timeout.and_then(|t| {
+            let mut msg = input(B, t);
+            msg.high_qc.f30 = high;
+            msg.high_qc.f40 = 123;
+            select_highest_qc_timeout(t, &[msg.into()])
+        });
+        rounds.last_tc = previous.clone();
+        let mut mark = round - 1;
+        let selected = ready.select_batches(&votes, vec![], round, &mut mark, 1);
+        let block = votes.proposal_after_selection(&mut rounds, selected);
+        assert_eq!(mark, round);
+        assert_eq!(votes.highest_certificate(), Some(&qc));
+        if expected == Stop {
+            assert_eq!(block, None);
+            assert_eq!(rounds.last_tc, previous);
+            continue;
+        }
+        let block = block.unwrap();
+        assert_eq!(block.block_round(), round);
+        assert!(block.tx_hashes.is_empty() && rounds.last_tc.is_none());
+        let justification = if expected == Direct {
+            BlockJustification::Qc(qc)
+        } else {
+            BlockJustification::Tc {
+                tc: previous.unwrap().into(),
+                extra_qc: (expected == Extra).then_some(qc),
+            }
+        };
+        assert_eq!(block.justification, justification);
+    }
+}
+
+#[test]
+fn proposal_missing_parent_time_preserves_tc_after_watermark() {
+    use voting::{ProposalStep, StoredQc};
+    let mut votes = HotStuffVoteState::default();
+    let mut rounds = RoundState::new(A, 501);
+    rounds.last_tc = select_highest_qc_timeout(500, &[input(B, 500).into()]);
+    let mut qc = input(A, 500).high_qc;
+    qc.f30 = 500;
+    qc.hash[31] = 1;
+    votes.highest_qc = Some(StoredQc::Full(qc));
+    let ready = ProposalStep::<()>::AncestorsReady {
+        excluded: Default::default(),
+    };
+    let previous = rounds.clone();
+    let mut mark = 499;
+    let selected = ready.select_batches(&votes, vec![], rounds.round, &mut mark, 1);
+    assert_eq!(votes.proposal_after_selection(&mut rounds, selected), None);
+    assert_eq!(mark, 501);
+    assert_eq!(rounds, previous);
 }

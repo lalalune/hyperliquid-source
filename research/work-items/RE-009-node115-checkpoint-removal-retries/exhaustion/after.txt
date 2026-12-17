@@ -1,0 +1,23 @@
+     Running unittests src/lib.rs (work/w6/remove/target/debug/deps/node115_db-b25a6ed9c0389219)
+
+running 3 tests
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_large_maintenance.rs (work/w6/remove/target/debug/deps/checkpoint_large_maintenance-07831ba99e891757)
+
+running 1 test
+test keep_one_hundred_splits_aliases_before_retry_and_recheck ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_maintenance.rs (work/w6/remove/target/debug/deps/checkpoint_maintenance-6b36b90c00e9e3b7)
+
+running 2 tests
+test recheck_each_alias_and_continue_after_four_failures ... ok
+test scan_errors_survive_even_when_keep_exceeds_count ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

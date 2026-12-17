@@ -50,3 +50,8 @@ One **new window** `node115-re004-tokidx-assets-5b7c5a0`; the extent was not in 
 
 Toolchain: rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen-units=256 for hl_ti_l1; only external crate
 tikv-jemallocator =0.6.0 (global allocator). Harness l1 source is `forbid(unsafe_code)` clean-room Rust under MIT.
+
+## Commit title correction (audit 2026-12-17)
+
+The landing commit 9e8c24c156 says "byte-for-byte". The evidence is a relocation-qualified match:
+370/398 bytes raw-equal, the 28 differing bytes all inside the 36 relocation-field bytes.

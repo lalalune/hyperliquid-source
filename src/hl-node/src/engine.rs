@@ -834,6 +834,10 @@ impl NodeEngine {
         self.ledgers.agents.owner(agent)
     }
 
+    pub fn named_agents(&self, owner: &[u8; 20]) -> Vec<crate::agents::NamedAgent> {
+        self.ledgers.agents.named(owner)
+    }
+
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
         self.ledgers.settings.names.get(user).map(String::as_str)
     }

@@ -42,6 +42,9 @@ of the agent. The nonces and the usage were both kept for the signer. A comment 
 new last section of `ledgers.bin`. It is left out when empty, so earlier checkpoints are
 read as before.
 
+The reply to `extraAgents` in `/info` has the fields and the order of `0x294a930`, which the
+`info-api` crate had already recovered. Agents that expired are in it until they are swept.
+
 Existing tests signed with keys that have no account. Those keys now get an empty spot
 balance first. What the tests expect is unchanged.
 
@@ -58,7 +61,7 @@ balance first. What the tests expect is unchanged.
 - `approveAgent` refuses the block if the state has no begin-block period, because an agent
   would then never expire. It also does so on the local chain, where #115 panics for a named
   agent.
-- `/info` does not report agents yet.
+- `/info` reports only the agents with a name, as `extraAgents`.
 
 ## Evidence
 

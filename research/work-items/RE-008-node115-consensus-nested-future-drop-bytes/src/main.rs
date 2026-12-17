@@ -1,19 +1,22 @@
-//! Rebuild of node 115 drop glue 0x5a48650: the future of async fn x<T>((&u64, u64), T) awaiting async fn
+//! Rebuild of node 115 drop glues 0x5a48650 and 0x5a44740. 0x5a48650: the future of async fn x<T>((&u64, u64), T) awaiting async fn
 //! y<T>(u64, u64, u64, T, u64, u64, bool), which builds OuterG { f: T, inner: Inner } and holds it across a
 //! yield; T = the async move block future of fut(). The reference in x's argument gives the coroutine a niche,
 //! which keeps rustc from sorting the 0x1bc0-byte y future to offset 0. Types from 0x5a411d0/0x5a41a80 are kept.
+//! 0x5a44740: the future of async fn x2<T>((&u64, u64), T) awaiting y2<T>(T, five u64, bool), which builds
+//! OuterG { f: t, inner } and then a 40-byte local held across the yield; T = F, a 0x4d8-byte stand-in whose fields
+//! sit in UnsafeCell so F has no niche (with a niche rustc moves F to offset 0 of x2's future).
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
 use future_field_up::*;
 #[global_allocator]
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
-pub struct F { pub a: Vec<String>, pub b: HashMap<u64, String>, pub c: BTreeMap<u64, Vec<u8>> }
+pub struct F { pub a: std::cell::UnsafeCell<Vec<String>>, pub b: std::cell::UnsafeCell<HashMap<u64, String>>, pub c: std::cell::UnsafeCell<BTreeMap<u64, Vec<u8>>>, pub pad: [u64; 143] }
 pub struct G { pub s: Vec<String>, pub m: BTreeMap<u64, String>, pub h: HashMap<u64, Vec<u64>> }
 pub enum E { A(Arc<W>), B(Arc<V>) }
 pub struct Inner { pub e: E, pub g: G }
 pub struct Outer { pub f: F, pub inner: Inner }
-#[inline(never)] pub fn mf(n: u64) -> F { F { a: vec![format!("{n}")], b: HashMap::new(), c: BTreeMap::new() } }
+#[inline(never)] pub fn mf(n: u64) -> F { F { a: vec![format!("{n}")].into(), b: HashMap::new().into(), c: BTreeMap::new().into(), pad: [n; 143] } }
 #[inline(never)] pub fn mg(n: u64) -> G { G { s: vec![format!("{n}")], m: BTreeMap::new(), h: HashMap::new() } }
 #[inline(never)] pub fn me(n: u64) -> E { if n % 2 == 0 { E::A(Arc::new(W { f: Box::new(n) })) } else { E::B(Arc::new(V { v: (n as u32).into() })) } }
 #[inline(never)] pub fn eat(s: Outer) -> usize { let r = black_box(&s) as *const Outer as usize; if black_box(r) == 7 { panic!("x") } r }
@@ -49,10 +52,12 @@ pub async fn y<T>(a: u64, a2: u64, a3: u64, t: T, k: u64, q: u64, b: bool) -> us
 pub async fn x<T>(p: (&'static u64, u64), t: T) -> usize { let (a, b) = (*p.0, p.1); y(a, b, a, t, b, a, a == 1).await + p.1 as usize }
 #[inline(never)] pub fn eatx<Q>(q: Q) -> usize { let r = black_box(&q) as *const Q as usize; if black_box(r) == 7 { panic!("x") } r }
 #[inline(never)] pub fn rt_poll<Q: std::future::Future<Output = usize>>(q: Q) -> usize { let rt = tokio::runtime::Builder::new_current_thread().build().unwrap(); rt.block_on(q) }
+pub async fn y2<T>(t: T, k1: u64, k2: u64, k3: u64, k4: u64, k5: u64, c: bool) -> usize { let o = OuterG { f: t, inner: mi(1) }; let z = [k1 ^ 1, k2 ^ 2, k3 ^ 3, k4 ^ 4, k5 ^ 5]; tokio::task::yield_now().await; eatq(o) + c as usize + black_box(z)[4] as usize }
+pub async fn x2<T>(p: (&'static u64, u64), t: T) -> usize { let (a, b) = (*p.0, p.1); y2(t, a, b, a, b, a, a == 1).await }
 static NN: u64 = 5;
 fn main() {
-    let nn = black_box(3u64); black_box(eatx(x((&NN, nn), fut([nn; 11])))); black_box(eatx(x((&NN, nn), mf(nn))));
-    black_box(rt_poll(x((&NN, nn), fut([nn; 11])))); black_box(rt_poll(x((&NN, nn), mf(nn))));
+    let nn = black_box(3u64); black_box(eatx(x((&NN, nn), fut([nn; 11])))); black_box(eatx(x2((&NN, nn), mf(nn))));
+    black_box(rt_poll(x((&NN, nn), fut([nn; 11])))); black_box(rt_poll(x2((&NN, nn), mf(nn))));
     let n = black_box(std::env::args().count() as u64);
     let mk = |k: u64| Outer { f: mf(k), inner: Inner { e: me(k), g: mg(k) } };
     black_box(eat(mk(n))); black_box(eat2(mk(n + 1), mk(n)));
