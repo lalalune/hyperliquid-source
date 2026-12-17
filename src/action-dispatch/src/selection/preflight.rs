@@ -11,8 +11,8 @@ fn modify(bytes: &[u8]) -> ModifyWire {
 }
 
 impl Preflight<'_> {
-    fn config(&self) -> DelayConfig {
-        let word = |at| u64::from_le_bytes(self.settings[at..at + 8].try_into().unwrap());
+    pub(crate) fn config(settings: &[u8; 64]) -> DelayConfig {
+        let word = |at| u64::from_le_bytes(settings[at..at + 8].try_into().unwrap());
         DelayConfig {
             cap_priority: word(0) != 0,
             minimum_delay: f64::from_bits(word(32)),
@@ -71,7 +71,7 @@ impl Preflight<'_> {
             }
             _ => Timing::Plain,
         };
-        self.config()
+        Self::config(&self.settings)
             .seconds(tag, input)
             .ok_or(DispatchError::InvalidTag(tag))
     }
@@ -79,8 +79,10 @@ impl Preflight<'_> {
     /// Product at 0x3becf7a. Supply the multiplier from preflight state +0x70
     /// after the update at 0x3bece4c. Assumes finite nonnegative configuration.
     pub fn scaled_delay(&self, scale: f64) -> Result<f64, DispatchError> {
-        Ok(self
-            .config()
-            .scaled_seconds(self.delay()?, self.settings[56] == 1, scale))
+        Ok(Self::config(&self.settings).scaled_seconds(
+            self.delay()?,
+            self.settings[56] == 1,
+            scale,
+        ))
     }
 }

@@ -20,6 +20,7 @@ Clean-room MIT Rust integration crate for Hyperliquid node #115's `info_server` 
 
 - **Delegator summary response** serializes three supplied amounts with ten decimal places before trimming and writes the pending count as an unsigned JSON number. [Captured serializer and compiler comparison](../../research/work-items/RE-015-node115-delegator-summary-json/README.md).
 - **Vault summaries response** writes the supplied records as one JSON array in the native field order: escaped name, 0x-prefixed lowercase addresses, trimmed ten-place `tvl` text, boolean, tagged `relationship` with ordered child addresses, and unsigned creation time. [Request binding and serializer evidence](../../research/work-items/RE-012-node115-vault-summaries-response/README.md).
+- **Vault summaries cache** returns clones of the cached records whose leader equals the requested address or, without a leader, whose creation time is at least the wall clock less two hours. The cache is rebuilt only when the vault count changes, and each rebuilt record's `tvl` is the vault equity divided by 10^6. [Cache read, builder and emulated vectors](../../research/work-items/RE-012-node115-vault-summaries-cache-read/README.md).
 
 ## Verification
 

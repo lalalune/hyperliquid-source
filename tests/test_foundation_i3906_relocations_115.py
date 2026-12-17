@@ -25,7 +25,7 @@ _SPEC.loader.exec_module(mod)
 class FoundationI3906Relocations115Tests(unittest.TestCase):
     def test_manifest_integrity(self):
         entries = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
-        self.assertGreaterEqual(len(entries), 5)
+        self.assertEqual(len(entries), 6)
         for expected, rel in entries:
             p = PACKET_DIR / rel
             self.assertTrue(p.is_file(), f"Missing manifest file: {rel}")
@@ -44,17 +44,17 @@ class FoundationI3906Relocations115Tests(unittest.TestCase):
 
         s = comparison["summary"]
         self.assertEqual(s["prediction_mismatches"], 0)
-        self.assertEqual(s["eligible_windows"], 52)
-        self.assertEqual(s["upgraded_windows"], 52)
-        self.assertEqual(s["newly_raw_equal_windows"], 3)
-        self.assertEqual(s["newly_raw_equal_bytes"], 187)
-        self.assertEqual(s["placed_relocations"], 197)
+        self.assertEqual(s["eligible_windows"], 51)
+        self.assertEqual(s["upgraded_windows"], 51)
+        self.assertEqual(s["newly_raw_equal_windows"], 2)
+        self.assertEqual(s["newly_raw_equal_bytes"], 98)
+        self.assertEqual(s["placed_relocations"], 192)
         self.assertEqual(s["surviving_relocations"], 375)
-        self.assertEqual(s["raw_equal_gain_bytes"], 779)
+        self.assertEqual(s["raw_equal_gain_bytes"], 759)
         ctrl = s["controls"]
-        self.assertEqual(ctrl["reversibility_ok"], 52)
-        self.assertEqual(ctrl["shift8_rejected"], 197)
-        self.assertEqual(ctrl["bitflip_rejected"], 52)
+        self.assertEqual(ctrl["reversibility_ok"], 51)
+        self.assertEqual(ctrl["shift8_rejected"], 192)
+        self.assertEqual(ctrl["bitflip_rejected"], 51)
 
     def test_newly_raw_equal_windows_match_target_bytes_without_masks(self):
         comp = json.loads((PACKET_DIR / "comparison.json").read_text(encoding="utf-8"))
@@ -66,7 +66,7 @@ class FoundationI3906Relocations115Tests(unittest.TestCase):
         raw_eq = [r for r in comp["records"] if r["raw_equal"]]
         self.assertEqual(
             {r["id"] for r in raw_eq},
-            {"node115-fp-w4-1534270", "node115-fp-w4-1544470", "node115-fp-w4-15472b0"},
+            {"node115-fp-w4-1534270", "node115-fp-w4-1544470"},
         )
         for r in raw_eq:
             self.assertEqual(r["relocations"], [])

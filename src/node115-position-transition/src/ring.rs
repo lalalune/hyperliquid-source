@@ -50,6 +50,23 @@ impl PositionRing {
         }
     }
 
+    /// Consume the residual ring in logical order without copying spare slots.
+    pub(crate) fn into_visits(mut self) -> impl Iterator<Item = Entry> {
+        std::iter::from_fn(move || {
+            if self.len == 0 {
+                return None;
+            }
+            let entry = self.slots[self.head];
+            self.head = (self.head + 1) % self.slots.len();
+            self.len -= 1;
+            if entry.is_end() {
+                self.len = 0;
+                return None;
+            }
+            Some(entry)
+        })
+    }
+
     /// Visit through exhaustion or the first tag 2. Both loops advance
     /// the iterator's own head and length before checking the tag.
     pub fn visits(&self) -> impl Iterator<Item = &Entry> {

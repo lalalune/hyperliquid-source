@@ -11,11 +11,11 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 578,306 | 791 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,253 | 62 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,283 | 75 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,461 | 79 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 101,979 | 278 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,858 | 143 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 226,736 | 671 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 241,615 | 672 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 180,126 | 181 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
@@ -24,9 +24,9 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 46,994 | 141 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 38,693 | 154 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 39,122 | 155 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 124,790 | 417 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 130,052 | 294 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 134,732 | 309 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,816,645/4,858,280 (99.14%) | 7,690/10,644 (72.25%) | 10,644/10,644 (100.00%) |
 | node115 | rust-std | 440,253/452,865 (97.22%) | 553/1,021 (54.16%) | 1,021/1,021 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,846,431/11,087,105 (97.83%) | 34,652/42,467 (81.60%) | 42,467/42,467 (100.00%) |
+| node115 | vendored-crates | 10,846,638/11,087,105 (97.83%) | 34,656/42,467 (81.61%) | 42,467/42,467 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -83,9 +83,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,414,866/83,719,936 bytes (36.32930%). Raw-equal positions: 29,930,062/83,719,936 (35.75022%). Whole ELF reproduced: no.
+Compared .text: 30,435,032/83,719,936 bytes (36.35339%). Raw-equal positions: 29,947,799/83,719,936 (35.77141%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,034 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,055 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -63146,7 +63146,7 @@ Of 135,313 node #115 unwind-index entries, 79,034 start at the address of a comp
 | [Action dispatch inner_set handler at 0x2399970](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2399970..0x2399a03` | first-party rebuild | 144/147 (97.96%) |
 | [Storage is_file (0x1500d20)](../research/work-items/RE-009-node115-checkpoint-home-selection/records.json) | `0x1500d20..0x1500e43` | first-party clean-room rebuild | 243/291 (83.51%) |
 | [TCP greeting BroadcastGroup Debug (0x2b415d0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x2b415d0..0x2b41603` | Rust transport formatter placement | 51/51 (100.00%) |
-| [TCP greeting TcpId Debug (0x2c7bc50)](../research/work-items/RE-012-node115-gossip-tcp-greeting/records.json) | `0x2c7bc50..0x2c7bc69` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [TCP greeting TcpId Debug (0x2c7bc50)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x2c7bc50..0x2c7bc69` | Rust transport formatter placement | 25/25 (100.00%) |
 | [IP rate-bucket reset (0x59db990)](../research/work-items/RE-012-node115-rate-buckets/records.json) | `0x59db990..0x59dbc1d` | first-party rebuild | 622/653 (95.25%) |
 | [Vec collection of IP rate-limit rows (0x5b98500)](../research/work-items/RE-002-node115-hashbrown-rate-collectors-link/linked-comparison.json) | `0x5b98500..0x5b98a86` | Rust rate bucket collection | 1,414/1,414 (100.00%) |
 | [20-byte key rate-bucket reset (0x59db700)](../research/work-items/RE-012-node115-rate-buckets/records.json) | `0x59db700..0x59db98d` | first-party rebuild | 622/653 (95.25%) |
@@ -68543,10 +68543,10 @@ Of 135,313 node #115 unwind-index entries, 79,034 start at the address of a comp
 | [staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x2fc5f90)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x2fc5f90..0x2fc60d7` | first-party clean-room rebuild | 327/327 (100.00%) |
 | [staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x4817290)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x4817290..0x48173d7` | first-party clean-room rebuild | 327/327 (100.00%) |
 | [bridge <Bridge2 as serde::Serialize>::serialize JSON PrettyFormatter copy 2 (0x44d27a0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44d27a0..0x44d2ace` | first-party clean-room rebuild | 701/814 (86.12%) |
-| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tags 1..=3 (String, u64, u64) (0x44e6980)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e6980..0x44e6ae5` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 313/357 (87.68%) |
-| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 7 invalidateWithdrawals (String, Vec<H256>, u64) (0x44e6c40)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e6c40..0x44e6de4` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 360/420 (85.71%) |
-| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 0 modifyRole (String, (Address,), bool, u64) (0x44e82d0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e82d0..0x44e84a8` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 413/472 (87.50%) |
-| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 5 requestWithdrawal (String, Address, Address, u64, u64) (0x44e96a0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e96a0..0x44e9835` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 361/405 (89.14%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tags 1..=3 (String, u64, u64) (0x44e6980)](../research/work-items/RE-011-node115-bridge-identity-batch-9/records.json) | `0x44e6980..0x44e6ae5` | ethers-core 2.0.14 Rust 1.95.0 ThinLTO object with ELF-based placement | 357/357 (100.00%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 7 invalidateWithdrawals (String, Vec<H256>, u64) (0x44e6c40)](../research/work-items/RE-011-node115-bridge-identity-batch-9/records.json) | `0x44e6c40..0x44e6de4` | ethers-core 2.0.14 Rust 1.95.0 ThinLTO object with ELF-based placement | 420/420 (100.00%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 0 modifyRole (String, (Address,), bool, u64) (0x44e82d0)](../research/work-items/RE-011-node115-bridge-identity-batch-9/records.json) | `0x44e82d0..0x44e84a8` | ethers-core 2.0.14 Rust 1.95.0 ThinLTO object with ELF-based placement | 472/472 (100.00%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 5 requestWithdrawal (String, Address, Address, u64, u64) (0x44e96a0)](../research/work-items/RE-011-node115-bridge-identity-batch-9/records.json) | `0x44e96a0..0x44e9835` | ethers-core 2.0.14 Rust 1.95.0 ThinLTO object with ELF-based placement | 405/405 (100.00%) |
 | [ABCI state restore height verify (0x3c12800)](../research/work-items/RE-009-i3923-state-restore-height-verify/compiled.json) | `0x3c12800..0x3c12af5` | first-party clean-room rebuild | 630/757 (83.22%) |
 | [net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)](../research/work-items/RE-002-node115-hashbrown-rwlock-entry-link/linked-comparison.json) | `0x4771f70..0x47721e9` | Rust read-site counter lookup | 633/633 (100.00%) |
 | [core::hash::BuildHasher::hash_one<ReadSite> with rustc-hash 2.1.0 (0x477e2b0)](../research/work-items/RE-012-i3911-rwlock-delay-entry/records.json) | `0x477e2b0..0x477e5b2` | licensed Rust sysroot + rustc-hash 2.1.0 rebuild | 770/770 (100.00%) |
@@ -70544,7 +70544,7 @@ Of 135,313 node #115 unwind-index entries, 79,034 start at the address of a comp
 | [base/lu.rs boxed spawn, 0x1ad0-byte future (0x2a910c0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a910c0..0x2a911a0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 163/224 (72.77%) |
 | [Bridge invalidation message array token conversion](../research/work-items/RE-011-node115-bridge-identity-batch-8/records.json) | `0x3da7c40..0x3da7d5b` | Rust 1.95.0 token conversion and ELF-based placement | 283/283 (100.00%) |
 | [foundation TAR_COMPLETE marker attempt (0x4468b70)](../research/work-items/RE-001-node115-foundation-tar-marker/records.json) | `0x4468b70..0x4468c17` | first-party clean-room rebuild | 128/167 (76.65%) |
-| [foundation direct or tracked value selection (0x565c340)](../research/work-items/RE-001-node115-foundation-file-value/records.json) | `0x565c340..0x565c3ee` | first-party clean-room rebuild | 153/174 (87.93%) |
+| [foundation direct or tracked value selection (0x565c340)](../research/work-items/RE-001-node115-foundation-file-value-placement/records.json) | `0x565c340..0x565c3ee` | Rust file value selector with six references placed from the rate-limit caller | 174/174 (100.00%) |
 | [alloc VecDeque::binary_search_by for custom margin table IDs](../research/work-items/RE-007-node115-margin-search/records.json) | `0x4556c50..0x4556d6b` | sysroot-crate rebuild | 283/283 (100.00%) |
 | [Consensus write_tree (0x51ff790)](../research/work-items/RE-008-node115-consensus-tree-writers/records.json) | `0x51ff790..0x51ffa9d` | independent Rust bincode-fork ordered key and certificate encoders | 756/781 (96.80%) |
 | [Consensus write_set (0x542d2c0)](../research/work-items/RE-008-node115-consensus-tree-writers/records.json) | `0x542d2c0..0x542d591` | independent Rust bincode-fork ordered key and certificate encoders | 699/721 (96.95%) |
@@ -70649,6 +70649,27 @@ Of 135,313 node #115 unwind-index entries, 79,034 start at the address of a comp
 | [ABCI apply depth exit (0x150d9b0)](../research/work-items/RE-009-node115-abci-execution-edges/compiled.json) | `0x150d9b0..0x150d9c8` | first-party clean-room rebuild | 18/24 (75.00%) |
 | [Consensus timeout_count (0x5200810)](../research/work-items/RE-008-node115-consensus-tree-writers/associated.json) | `0x5200810..0x5200b30` | independent Rust bincode-fork ordered key and certificate encoders | 775/800 (96.88%) |
 | [Consensus timeout_write (0x51ffde0)](../research/work-items/RE-008-node115-consensus-timed-map/records.json) | `0x51ffde0..0x520018c` | independent Rust bincode-fork timed vote map writer | 920/940 (97.87%) |
+| [TCP greeting BroadcastGroup Debug (0x2cd48d0)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x2cd48d0..0x2cd4903` | Rust transport formatter placement | 51/51 (100.00%) |
+| [TCP greeting TcpId Debug (0x57d1010)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x57d1010..0x57d1029` | Rust transport formatter placement | 25/25 (100.00%) |
+| [TCP greeting BroadcastGroup Debug (0x581ea50)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x581ea50..0x581ea83` | Rust transport formatter placement | 51/51 (100.00%) |
+| [TCP greeting BroadcastGroup Debug (0x5aa92e0)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x5aa92e0..0x5aa9313` | Rust transport formatter placement | 51/51 (100.00%) |
+| [HIP-3 sub_deployers field writer (0x2ce6f90)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x2ce6f90..0x2ce7055` | Independent Rust HIP-3 field writer projection | 186/197 (94.42%) |
+| [HIP-3 sub_deployers field writer (0x44f8ed0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x44f8ed0..0x44f8f95` | Independent Rust HIP-3 field writer projection | 185/197 (93.91%) |
+| [HIP-3 sub_deployers field writer (0x56746c0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x56746c0..0x5674785` | Independent Rust HIP-3 field writer projection | 187/197 (94.92%) |
+| [HIP-3 max_n_users_with_positions field writer (0x2cea920)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x2cea920..0x2ceaa1c` | Independent Rust HIP-3 field writer projection | 232/252 (92.06%) |
+| [HIP-3 max_n_users_with_positions field writer (0x44fbf10)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x44fbf10..0x44fc00c` | Independent Rust HIP-3 field writer projection | 232/252 (92.06%) |
+| [HIP-3 max_n_users_with_positions field writer (0x2ce96a0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x2ce96a0..0x2ce983f` | Independent Rust HIP-3 field writer projection | 403/415 (97.11%) |
+| [HIP-3 max_n_users_with_positions field writer (0x44f7950)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x44f7950..0x44f7aef` | Independent Rust HIP-3 field writer projection | 403/415 (97.11%) |
+| [HIP-3 max_n_users_with_positions field writer (0x5676d60)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x5676d60..0x5676eff` | Independent Rust HIP-3 field writer projection | 405/415 (97.59%) |
+| [DEX name prefix lookup by symbol (0x446aef0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-3/records.json) | `0x446aef0..0x446af68` | Independent Rust DEX symbol lookup projection | 113/120 (94.17%) |
+| [HIP-3 sub_deployers address tuple stage (0x2299050)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x2299050..0x229916f` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 273/287 (95.12%) |
+| [HIP-3 sub_deployers pair element writer (0x22927f0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x22927f0..0x22929b5` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 428/453 (94.48%) |
+| [HIP-3 sub_deployers address tuple stage (0x41d3d00)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x41d3d00..0x41d3e1f` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 271/287 (94.43%) |
+| [HIP-3 sub_deployers pair element writer (0x41c2c30)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x41c2c30..0x41c2df5` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 425/453 (93.82%) |
+| [HIP-3 sub_deployers address tuple stage (0x53207f0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x53207f0..0x532090f` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 273/287 (95.12%) |
+| [HIP-3 sub_deployers pair element writer (0x5312380)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x5312380..0x5312545` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 427/453 (94.26%) |
+| [action-wire error Display (418 tags)](../research/work-items/RE-010-i3912-error-display-match/records.json) | `0x46ef710..0x46f312f` | first-party clean-room rebuild | 12,499/14,879 (84.00%) |
+| [HyperEVM read precompile 0x0809 L1 block number (0x38e3b40)](../research/work-items/RE-011-node115-evm-identity-batch-1/records.json) | `0x38e3b40..0x38e3ced` | first-party clean-room rebuild | 385/429 (89.74%) |
 | [Foundation L1Map lazy value (0x24226c0)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x24226c0..0x24227d7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |
 | [Foundation L1Map lazy value (0x2422930)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x2422930..0x2422a37` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 242/263 (92.02%) |
 | [Foundation L1Map lazy value (0x4da4790)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x4da4790..0x4da48a7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |

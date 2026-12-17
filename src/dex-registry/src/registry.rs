@@ -9,6 +9,7 @@ pub mod admission;
 pub mod asset;
 pub mod decimal;
 pub mod oracle;
+pub mod tables;
 
 use crate::{
     disabled_state_codec::DisabledState,
@@ -22,6 +23,13 @@ pub const OBSERVED_PERP_DEX_STRIDE: usize = 0x200;
 
 /// Native struct stride observed in `0x2c775a3` (`addq $0x510, %r15` = 1,296 bytes) for `Clearinghouse`.
 pub const OBSERVED_CLEARINGHOUSE_STRIDE: usize = 0x510;
+
+/// #115 0x446aef0 passes the prefix before the first colon to 0x446af70.
+/// A bare symbol uses the empty name for the main DEX.
+#[inline]
+pub fn dex_name_from_symbol(symbol: &str) -> &str {
+    symbol.split_once(':').map_or("", |(name, _)| name)
+}
 
 /// Perp DEX Index (`0` = Main DEX, `1..` = registered HIP-3 DEXes).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -383,6 +391,11 @@ impl<C> DexRegistry<C> {
         self.slots
             .get_mut(pdi.0)
             .ok_or(RegistryError::UnknownPdi { pdi, len })
+    }
+
+    /// Resolve the DEX portion only, without checking that the asset exists.
+    pub fn pdi_by_symbol(&self, symbol: &str) -> Option<Pdi> {
+        self.pdi_by_name(dex_name_from_symbol(symbol))
     }
 
     /// Lookup a HIP-3 DEX index by its short wire name (`schema.name`).

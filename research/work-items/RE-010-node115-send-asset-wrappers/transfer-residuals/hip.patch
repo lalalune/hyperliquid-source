@@ -1,0 +1,85 @@
+--- a/main.rs
++++ b/main.rs
+@@ -117 +117,5 @@
+-    _pad0: [u8; 0xb78 - 0x6c],
++    _pad0: [u8; 0xb8 - 0x6c],
++    token_count: usize,
++    _pad_tokens: [u8; 0x7c0 - 0xc0],
++    venues: boundary::Venue,
++    _pad_dex: [u8; 0xb78 - 0x818],
+@@ -779 +783 @@
+-            let k = *$user;
++            let k = effective;
+@@ -851,0 +856,27 @@
++#[repr(C)]
++pub struct Hip {
++    pub name: String,
++    pub amount: u64,
++    pub deposit: bool,
++}
++#[inline(never)]
++fn sink_hip(act: &Hip, mut caller: User, ex: &mut Exchange) -> Reply {
++    black_box((&mut caller, act, ex));
++    black_box(Ok(Success::Unit))
++}
++#[inline(never)]
++pub fn e2b_hip(ex: &mut Exchange, user: &User, act: &Hip) -> Reply {
++    admit_transfer!(
++        ex,
++        user,
++        (|| {
++            let name = bounded(&act.name)?;
++            let index = boundary::venue(&ex.venues, name)?.index;
++            let mut out = AuxSet::new();
++            insert_key(&mut out, AuxKey::Dex(index));
++            Ok::<_, ActionError>(out)
++        })()?
++    );
++    sink_hip(act, *user, ex)
++}
++
+@@ -856 +887,8 @@
+-        _pad0: [0; 0xb78 - 0x6c],
++        _pad0: [0; 0xb8 - 0x6c],
++        token_count: 2,
++        _pad_tokens: [0; 0x7c0 - 0xc0],
++        venues: boundary::Venue {
++            data: [2; 10],
++            index: 1,
++        },
++        _pad_dex: [0; 0xb78 - 0x818],
+@@ -870,6 +908,9 @@
+-    let asset = Asset {
+-        prefix: [0; 3],
+-        names: std::array::from_fn(|_| String::new()),
+-    };
+-    let _ = black_box(e2b_send_asset(&mut ex, &u, black_box(&asset)));
+-    let _ = black_box(e2b_agent_send_asset(&mut ex, &u, black_box(&asset)));
++    let _ = black_box(e2b_hip(
++        &mut ex,
++        &u,
++        black_box(&Hip {
++            name: String::new(),
++            amount: 1,
++            deposit: true,
++        }),
++    ));
+--- a/boundary.rs
++++ b/boundary.rs
+@@ -5,0 +6,3 @@
++    BadToken = 0xfa,
++    BadDex = 0x156,
++    Zero = 0x172,
+@@ -14,0 +18,5 @@
++#[repr(C)]
++pub struct Venue {
++    pub data: [usize; 10],
++    pub index: usize,
++}
+@@ -100,0 +109,6 @@
++}
++
++#[inline(never)]
++pub fn venue<'a>(state: &'a Venue, name: &str) -> Result<&'a Venue, ActionError> {
++    black_box((state, name));
++    black_box(Ok(state))

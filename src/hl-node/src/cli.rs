@@ -669,3 +669,39 @@ impl NonValidatorStartup {
         })
     }
 }
+
+#[cfg(unix)]
+impl NonValidatorStartup {
+    /// Project each enabled alerter through the record handoff at 0x5a6a45d.
+    /// Inject already converted candidate names and the bytes returned by
+    /// the active-file helper. A failed read of either input leaves the
+    /// other live. The receiver substitutes for native thread creation.
+    pub async fn bind_with_alerter_inputs<L, F, E, I, B>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        mut names: impl FnMut(&std::path::Path) -> Option<I>,
+        mut active: impl FnMut(&std::path::Path) -> Option<B>,
+        mut receive: impl FnMut(node_runtime::firewall::TimeLockInput),
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+        I: IntoIterator,
+        I::Item: AsRef<[u8]>,
+        B: AsRef<[u8]>,
+    {
+        let chain = self.chain;
+        self.bind_with_time_locks(directory, bind, setting, |name| {
+            let path = directory.join(name);
+            let candidates = names(&path).into_iter().flatten();
+            receive(node_runtime::firewall::TimeLockInput::from_candidates(
+                chain,
+                name == node_runtime::PUBLISHER_VISOR_TIME_LOCK_DIR,
+                candidates,
+                || active(&path.join("active")),
+            ));
+        })
+        .await
+    }
+}

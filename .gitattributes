@@ -11,6 +11,8 @@ research/upstream-docs/** -text -whitespace
 # Preserve the byte-verified Cargo package sources and the upstream autocfg heading and lockfile.
 src/node-runtime/vendor/** -text
 src/net-utils/vendor/** -text
+src/node115-risk-spot-hold-release/vendor/** -text
+src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2/Cargo.lock -whitespace
 src/node-runtime/vendor/autocfg-1.5.1/README.md conflict-marker-size=16
 src/node-runtime/vendor/autocfg-1.5.1/Cargo.lock -whitespace
 # Preserve raw native disassembly and the historical inventory parser.

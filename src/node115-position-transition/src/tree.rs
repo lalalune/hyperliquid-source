@@ -705,3 +705,225 @@ fn snapshot_recounts_live_slots_and_skips_empty_roots() {
     image[24] = 0;
     assert_eq!(merge_snapshot(&image).unwrap().len(), 40);
 }
+
+/// Validated position tree for repeated removals at 0x3903700. Detached
+/// allocations remain in the image but cannot be reached from the header.
+#[derive(Debug)]
+pub struct RemovalTree(Vec<u8>);
+
+impl RemovalTree {
+    pub fn new(image: Vec<u8>) -> Result<Self, UpdateError> {
+        let mut previous = None;
+        let mut valid = true;
+        consume_order(&image, |visit| match visit {
+            Visit::Row { key, bytes, .. } => {
+                valid &= previous.is_none_or(|last| last < key) && bytes[..4] != 2u32.to_le_bytes();
+                previous = Some(key);
+            }
+            Visit::Release { node, size } => {
+                let minimum = if word(&image, node + PARENT) == Some(0) {
+                    usize::from(size == INTERNAL)
+                } else {
+                    CAPACITY / 2
+                };
+                valid &= length(&image[node..]).unwrap() >= minimum;
+            }
+        })?;
+        valid
+            .then_some(Self(image))
+            .ok_or(UpdateError::InvalidImage)
+    }
+
+    pub fn image(&self) -> &[u8] {
+        &self.0
+    }
+
+    pub fn len(&self) -> usize {
+        word(&self.0, 24).unwrap() as usize
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    fn count(&self, node: usize) -> usize {
+        length(&self.0[node..]).unwrap()
+    }
+
+    fn child(&self, node: usize, edge: usize) -> usize {
+        word(&self.0, node + CHILDREN + edge * 8).unwrap() as usize
+    }
+
+    fn rows(&mut self, from: (usize, usize), to: (usize, usize), n: usize) {
+        for (base, stride) in [(KEYS, 8), (0, 64)] {
+            let src = from.0 + base + from.1 * stride;
+            self.0
+                .copy_within(src..src + n * stride, to.0 + base + to.1 * stride);
+        }
+    }
+
+    fn edges(&mut self, from: (usize, usize), to: (usize, usize), n: usize) {
+        let src = from.0 + CHILDREN + from.1 * 8;
+        let dst = to.0 + CHILDREN + to.1 * 8;
+        self.0.copy_within(src..src + n * 8, dst);
+        for i in to.1..to.1 + n {
+            let child = self.child(to.0, i);
+            link_child(&mut self.0, to.0, i, child);
+        }
+    }
+
+    pub fn remove(&mut self, key: u64) -> Option<[u8; 64]> {
+        let Entry::Occupied { node, height, slot } = search(&self.0, 8, key)? else {
+            return None;
+        };
+        let old = *self.0[node + slot * 64..].first_chunk().unwrap();
+        let (leaf, index) = if height == 0 {
+            (node, slot)
+        } else {
+            // 0x35b8800 takes the predecessor. Replacing before repair
+            // lets the ordinary separator moves carry it to its final slot.
+            let mut left = self.child(node, slot);
+            for _ in 1..height {
+                left = self.child(left, self.count(left));
+            }
+            let last = self.count(left) - 1;
+            self.rows((left, last), (node, slot), 1);
+            (left, last)
+        };
+        let new = self.count(leaf) - 1;
+        self.rows((leaf, index + 1), (leaf, index), new - index);
+        set_count(&mut self.0, leaf, new);
+        self.repair(leaf);
+        let len = self.len() - 1;
+        self.0[24..32].copy_from_slice(&len.to_le_bytes());
+        Some(old)
+    }
+
+    // 0x359e880 chooses the left sibling whenever available. 0x34af540
+    // repeats that decision on internal nodes after a separator disappears.
+    fn repair(&mut self, mut node: usize) {
+        let mut internal = false;
+        while self.count(node) < CAPACITY / 2 {
+            let parent = word(&self.0, node + PARENT).unwrap() as usize;
+            if parent == 0 {
+                if internal && self.count(node) == 0 {
+                    let root = self.child(node, 0);
+                    let height = word(&self.0, 16).unwrap() - 1;
+                    self.0[8..16].copy_from_slice(&root.to_le_bytes());
+                    self.0[16..24].copy_from_slice(&height.to_le_bytes());
+                    self.0[root + PARENT..root + PARENT + 8].fill(0);
+                }
+                break;
+            }
+            let edge = edge_index(&self.0, node);
+            let pivot = edge.saturating_sub(1);
+            let left = self.child(parent, pivot);
+            let right = self.child(parent, pivot + 1);
+            let (l, r) = (self.count(left), self.count(right));
+            let mid = (parent, pivot);
+            if l + r < CAPACITY {
+                self.rows(mid, (left, l), 1);
+                self.rows((right, 0), (left, l + 1), r);
+                if internal {
+                    self.edges((right, 0), (left, l + 1), r + 1);
+                }
+                set_count(&mut self.0, left, l + r + 1);
+                let n = self.count(parent) - 1;
+                self.rows((parent, pivot + 1), mid, n - pivot);
+                self.edges((parent, pivot + 2), (parent, pivot + 1), n - pivot);
+                set_count(&mut self.0, parent, n);
+                node = parent;
+                internal = true;
+            } else if edge != 0 {
+                self.rows((right, 0), (right, 1), r);
+                self.rows(mid, (right, 0), 1);
+                self.rows((left, l - 1), mid, 1);
+                if internal {
+                    self.edges((right, 0), (right, 1), r + 1);
+                    self.edges((left, l), (right, 0), 1);
+                }
+                set_count(&mut self.0, left, l - 1);
+                set_count(&mut self.0, right, r + 1);
+                break;
+            } else {
+                self.rows(mid, (left, l), 1);
+                self.rows((right, 0), mid, 1);
+                self.rows((right, 1), (right, 0), r - 1);
+                if internal {
+                    self.edges((right, 0), (left, l + 1), 1);
+                    self.edges((right, 1), (right, 0), r);
+                }
+                set_count(&mut self.0, left, l + 1);
+                set_count(&mut self.0, right, r - 1);
+                break;
+            }
+        }
+    }
+}
+
+#[test]
+fn removing_separator_can_shrink_the_root() {
+    let mut image =
+        bulk_from_sorted(&(0..12).map(|k| (k, [0; 64])).collect::<Vec<_>>(), 7).unwrap();
+    let mut tree = RemovalTree::new(image.clone()).unwrap();
+    assert_eq!(tree.remove(12), None);
+    assert_eq!(tree.image(), image);
+    tree.remove(0).unwrap();
+    tree.remove(6).unwrap();
+    assert_eq!(word(tree.image(), 16), Some(0));
+    assert_eq!(tree.len(), 10);
+    assert_eq!(word(tree.image(), 32), Some(7));
+    consume_order(tree.image(), |_| {}).unwrap();
+    set_count(&mut image, 40, 4);
+    image[24] = 10;
+    assert!(RemovalTree::new(image).is_err());
+}
+
+/// Forward traversal of a repaired source. As at 0x390eca0, ascend
+/// exhausted edges to the next separator, then descend its right subtree.
+pub struct SourceCursor {
+    tree: RemovalTree,
+    node: usize,
+    slot: usize,
+    height: usize,
+}
+
+impl RemovalTree {
+    pub fn into_cursor(self) -> SourceCursor {
+        SourceCursor {
+            node: word(&self.0, 8).unwrap() as usize,
+            height: word(&self.0, 16).unwrap() as usize,
+            slot: 0,
+            tree: self,
+        }
+    }
+}
+
+impl Iterator for SourceCursor {
+    type Item = (u64, [u8; 64]);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.node == 0 {
+            return None;
+        }
+        while self.height != 0 {
+            self.node = self.tree.child(self.node, self.slot);
+            self.slot = 0;
+            self.height -= 1;
+        }
+        let image = self.tree.image();
+        while self.slot == self.tree.count(self.node) {
+            let child = self.node;
+            self.node = word(image, child + PARENT).unwrap() as usize;
+            if self.node == 0 {
+                return None;
+            }
+            self.slot = edge_index(image, child);
+            self.height += 1;
+        }
+        let key = word(image, self.node + KEYS + 8 * self.slot).unwrap();
+        let row = *image[self.node + 64 * self.slot..].first_chunk().unwrap();
+        self.slot += 1;
+        Some((key, row))
+    }
+}

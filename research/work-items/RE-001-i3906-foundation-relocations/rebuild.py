@@ -404,14 +404,14 @@ def run_placement(root: Path, registry_path: Path):
     got_panic_cleanup = ext_got_by_sym["_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"]
     plt_unwind_resume = next(va for k, sym, va in ext_bindings["bindings"] if k == 4 and sym == "_Unwind_Resume")
 
-    bw = json.loads(registry_path.read_text(encoding="utf-8"))
-    windows = bw["windows"]
+    inputs_doc = json.loads((PACKET_DIR / "inputs.json").read_text(encoding="utf-8"))
+    held_out_windows = inputs_doc["held_out_windows"]
     rcache: dict[str, object] = {}
     bcache: dict[str, bytes] = {}
 
     # Phase 1: Collect strictly held-out non-foundation witnesses (NEVER touching component=="foundation" .text)
-    wit = collect_held_out_witnesses(root, blob, secs, windows, rcache, bcache)
-    dbg_wit = collect_dbg_tuple_witnesses(root, blob, secs, windows, rcache, bcache)
+    wit = collect_held_out_witnesses(root, blob, secs, held_out_windows, rcache, bcache)
+    dbg_wit = collect_dbg_tuple_witnesses(root, blob, secs, held_out_windows, rcache, bcache)
 
     # Precompute unique .rodata VAs (all verified count == 1 across entire .rodata)
     def req_unique(s: bytes) -> int:
@@ -446,14 +446,7 @@ def run_placement(root: Path, registry_path: Path):
     }
 
     # Select eligible foundation windows
-    eligible_windows = [
-        w
-        for w in windows
-        if w.get("component") == "foundation"
-        and not w.get("dependency")
-        and w.get("relocations")
-        and (w.get("source") or {}).get("path", "").split("/")[2] in ELIGIBLE_CENSUSES
-    ]
+    eligible_windows = list(inputs_doc["eligible_windows"])
     eligible_windows.sort(key=lambda w: w["start"])
 
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)

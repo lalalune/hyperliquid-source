@@ -202,6 +202,8 @@ impl<'a> Image<'a> {
     }
 }
 
+const EMPTY_CONTROL_VA: u64 = 0x450150;
+
 /// Synthetic process values for the initialized shared-seed path.
 /// All addresses are opaque. No host TLS or stack pointer is accessed.
 pub struct RestoreState {
@@ -247,7 +249,7 @@ impl<'a> Image<'a> {
                 // The two vector loads at 0x5be38e8 start four bytes before
                 // the empty header, retaining the low word of the result pointer.
                 row[20..24].copy_from_slice(&state.table_address.to_le_bytes()[..4]);
-                let sentinel = state.load_bias.wrapping_add(0x450150);
+                let sentinel = state.load_bias.wrapping_add(EMPTY_CONTROL_VA);
                 row[24..32].copy_from_slice(&sentinel.to_le_bytes());
                 row[32..56].fill(0);
                 row[56..].copy_from_slice(&inner_seed.to_le_bytes());
@@ -340,6 +342,16 @@ impl Image<'_> {
     ) -> Option<crate::Word> {
         assert_eq!(record.old, [0; 32]);
         let address = self.find_address(&record.address, seeds.hash(&record.address))?;
+        self.erase_at(address, seeds, record, slots)
+    }
+
+    fn erase_at(
+        &mut self,
+        address: usize,
+        seeds: AddressSeeds,
+        record: &crate::Journal,
+        slots: &mut Image<'_>,
+    ) -> Option<crate::Word> {
         let header = &mut self.rows[address][24..];
         assert_eq!(header[..32], slots.slot_header());
         let seed = u64::from_le_bytes(header[32..].try_into().unwrap());
@@ -362,4 +374,114 @@ impl Image<'_> {
         // the allocation and address in place for a subsequent restore.
         Some(slots.rows[index][32..].try_into().unwrap())
     }
+}
+
+/// Live inner allocations keyed by the control pointer at outer row +24.
+/// The map models pointer resolution, not a second native index. The allocator
+/// must return unique, non-sentinel controls while allocations are live.
+pub struct TransientImages<'a> {
+    pub outer: Image<'a>,
+    pub inner: alloc::collections::BTreeMap<usize, Image<'a>>,
+}
+
+impl<'a> TransientImages<'a> {
+    /// Apply one decoded tag-10 entry with a present context. The owner
+    /// discards both helper results. Allocation failures are exposed only
+    /// for simulation, retaining any already committed outer mutation.
+    pub fn apply(
+        &mut self,
+        state: &mut RestoreState,
+        record: &crate::Journal,
+        mut allocate: impl FnMut(usize, usize) -> Option<Image<'a>>,
+        mut release: impl FnMut(SizedRelease),
+    ) -> Result<(), Failure<core::convert::Infallible>> {
+        let sentinel = state.load_bias.wrapping_add(EMPTY_CONTROL_VA) as usize;
+        if record.old == [0; 32] {
+            let Some(i) = self
+                .outer
+                .find_address(&record.address, state.seeds.hash(&record.address))
+            else {
+                return Ok(());
+            };
+            let control = usize::from_le_bytes(self.outer.rows[i][24..32].try_into().unwrap());
+            if control != sentinel {
+                let slots = self.inner.get_mut(&control).expect("live inner table");
+                self.outer.erase_at(i, state.seeds, record, slots);
+            }
+            return Ok(());
+        }
+
+        let write = self
+            .outer
+            .prepare_restore(state, record, &mut allocate, &mut release)?
+            .expect("nonzero old value");
+        let control = usize::from_le_bytes(write.header[..8].try_into().unwrap());
+        let mut slots = if control == sentinel {
+            Image {
+                control,
+                rows: &mut [],
+                guard: Guard {
+                    controls: &mut [],
+                    growth_left: 0,
+                    items: 0,
+                },
+            }
+        } else {
+            self.inner.remove(&control).expect("live inner table")
+        };
+        let result = write.insert(&mut slots, state.seeds.shared, allocate, release);
+        if slots.control != sentinel {
+            assert!(self.inner.insert(slots.control, slots).is_none());
+        }
+        result.map(|_| ())
+    }
+}
+
+/// Journal suffix of #115 0x29710e0 after the independent log cuts.
+/// Records hold the initialized backing store. Length is the logical
+/// journal length at +0x28 and cutoff is checkpoint word one.
+pub struct JournalImage<'r> {
+    pub records: &'r [[u8; 88]],
+    pub length: usize,
+    pub spec: u8,
+}
+
+impl JournalImage<'_> {
+    /// A valid caller supplies the transient context at +0xf0. Dispatch
+    /// other arms through the account callback with the native spec flag.
+    /// On a simulated failure the cut and newer updates remain visible.
+    pub fn revert<'a, E>(
+        &mut self,
+        cutoff: usize,
+        transient: &mut TransientImages<'a>,
+        state: &mut RestoreState,
+        mut allocate: impl FnMut(usize, usize) -> Option<Image<'a>>,
+        mut release: impl FnMut(SizedRelease),
+        mut other: impl FnMut(&[u8; 88], bool) -> Result<(), E>,
+    ) -> Result<(), RevertError<E>> {
+        if cutoff >= self.length {
+            return Ok(());
+        }
+        let removed = &self.records[cutoff..self.length];
+        self.length = cutoff;
+        for raw in removed.iter().rev() {
+            if raw[0] == 12 {
+                break;
+            }
+            if let Some(record) = crate::Journal::decode(raw) {
+                transient
+                    .apply(state, &record, &mut allocate, &mut release)
+                    .map_err(RevertError::Transient)?;
+            } else {
+                other(raw, self.spec >= 3).map_err(RevertError::Other)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum RevertError<E> {
+    Transient(Failure<core::convert::Infallible>),
+    Other(E),
 }

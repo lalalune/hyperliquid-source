@@ -260,3 +260,71 @@ impl super::SideTwoStore {
         })
     }
 }
+
+/// Initial tag-4 entry at 0x2d2e34d. Its signal differs from removal.
+#[derive(Debug, PartialEq)]
+pub struct InitialEntry(super::TerminalEntry);
+
+impl InitialEntry {
+    pub fn asset(&self) -> &str {
+        &self.0.asset
+    }
+
+    pub fn write_fields(&self, dst: &mut [u8; 712]) {
+        self.0.write_with_signal(dst, 1 << 63);
+    }
+}
+
+/// Resolved arguments for 0x2d2e170 after the sequence increment.
+/// The journal uses the original clock, the heap uses the resolved deadline.
+pub struct SideTwoStart {
+    pub sequence: u64,
+    pub clock: [u32; 3],
+    pub deadline: [u8; 12],
+    pub account: [u8; 20],
+}
+
+impl SideTwoStart {
+    /// Append and enqueue before the outer account lookup. Return the
+    /// value staged for insertion, without mutating the account store.
+    pub fn apply(
+        &self,
+        record: &[u8; 64],
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        entries: &mut Vec<InitialEntry>,
+        heap: &mut Vec<[u8; 40]>,
+    ) -> Result<Option<[u8; 104]>, BatchError> {
+        if record[..2] != 418u16.to_le_bytes() || record[16] != 2 {
+            return Ok(None);
+        }
+        let mut value = [0; 104];
+        value[..40].copy_from_slice(&record[24..]);
+        value[40..48].copy_from_slice(&timestamp_ms(self.clock).to_le_bytes());
+        value[64] = 1;
+        value[72..84].copy_from_slice(&self.deadline);
+        value[84..].copy_from_slice(&self.account);
+
+        let pair = u64::from_le_bytes(value[..8].try_into().unwrap());
+        let asset = indexed_pair_key(pair, pairs, links.0, links.1).map_err(BatchError::Lookup)?;
+        let mut clock = [0; 12];
+        for (bytes, word) in clock.chunks_exact_mut(4).zip(self.clock) {
+            bytes.copy_from_slice(&word.to_le_bytes());
+        }
+        entries.push(InitialEntry(super::TerminalEntry::from_value(
+            &value,
+            asset,
+            pairs,
+            decimals,
+            self.sequence,
+            clock,
+            self.account,
+        )?));
+        let mut item = [0; 40];
+        item[..8].copy_from_slice(&self.sequence.to_le_bytes());
+        item[8..].copy_from_slice(&value[72..]);
+        super::enqueue_side_two(heap, &item);
+        Ok(Some(value))
+    }
+}

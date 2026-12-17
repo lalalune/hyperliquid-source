@@ -1,12 +1,21 @@
 //! Perpetual trigger checks and the two notional products at #115
 //! 0x276d0f0 and 0x5b00f70. Account checks precede this projection.
-//! The caller supplies the tier limit including address and order weights.
+//! The low-level gate also accepts a resolved limit for isolated comparisons.
+mod tier;
 use crate::{MetaError, Ntl, PerpAsset, PerpMeta, Px, Side, Sz, perp_grid::GridQuantities};
+pub use tier::{MarginTables, PriceRoute, TierRows};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum NotionalError {
     Metadata(MetaError),
     InvalidTrigger,
+    InvalidLimit,
+    /// Plain selector 4 gives 0x85. Larger bytes are outside the dispatch table.
+    InvalidSelector(u8),
+    /// The caller did not provide the parallel +24 ID column.
+    MissingTableId(PerpAsset),
+    /// Checked representation of the resolver's missing custom ID panic.
+    MissingTable(u32),
     /// 0x6d, before the tier lookup.
     ExcessExposure,
     /// 0x6c, with the returned limit in whole units.
@@ -24,13 +33,20 @@ pub struct NotionalInputs {
 
 impl NotionalInputs {
     pub fn check(self, tier: impl FnOnce() -> Ntl) -> Result<(), NotionalError> {
+        self.try_check(|| Ok(tier()))
+    }
+
+    fn try_check(
+        self,
+        tier: impl FnOnce() -> Result<Ntl, NotionalError>,
+    ) -> Result<(), NotionalError> {
         let exposure = self.worst.checked_mul_sz(self.lots);
         if exposure.is_none_or(|n| n.0 > u64::MAX / 10) {
             return Err(NotionalError::ExcessExposure);
         }
         let order = self.effective.checked_mul_sz(self.lots);
         // The native call is observable even when the second multiply overflowed.
-        let limit = tier();
+        let limit = tier()?;
         if order.is_none_or(|n| n.0 >= i64::MAX as u64 || n > limit) {
             return Err(NotionalError::TierLimit(limit.0 as f64 / 1_000_000.0));
         }

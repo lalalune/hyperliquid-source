@@ -69,12 +69,7 @@ impl<T> TrackedFile<T> {
 
     /// Report the previous failure while retaining the last usable value.
     pub fn value(&self, report: impl FnOnce(fmt::Arguments<'_>)) -> &T {
-        if let Some(error) = &self.error {
-            report(format_args!(
-                "Last load of FileModTimeTracker failed: {error}"
-            ));
-        }
-        &self.value
+        crate::file_value::FileValue::Tracked(self).value(report)
     }
 
     /// A metadata error consumes the check but preserves any earlier load
@@ -132,6 +127,20 @@ impl<'a, T> crate::file_value::FileValue<'a, TrackedFile<T>, T> {
 mod value_tests {
     use super::*;
     use crate::file_value::FileValue;
+
+    #[test]
+    fn cached_read_truncates_at_a_character_boundary() {
+        let mut file = TrackedFile::new("x".into(), 17, 1.0).unwrap();
+        let prefix = "Last load of FileModTimeTracker failed: ";
+        let text = "x".repeat(9_999 - prefix.len());
+        file.error = Some(anyhow::Error::msg(format!("{text}é")));
+        for _ in 0..2 {
+            let mut message = String::new();
+            let value = file.value(|args| message = args.to_string());
+            assert!(std::ptr::eq(value, &file.value));
+            assert_eq!(message, format!("{prefix}{text}[...]"));
+        }
+    }
 
     #[test]
     fn report_includes_the_prefix_in_the_limit() {

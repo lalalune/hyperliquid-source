@@ -240,3 +240,113 @@ fn mode_two_checks_both_directories_only_after_explicit_enable() {
         }
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn alerter_records_use_provider_order_and_independent_fallbacks() {
+    use node_runtime::firewall::TimeLockInput;
+    use std::task::{Context, Poll, Waker};
+    let dir = std::env::temp_dir().join(format!("mode2-records-{}", std::process::id()));
+    assert!(!dir.exists());
+    let mut records = Vec::new();
+    let startup = command("Testnet", "run-non-validator")
+        .prepare_non_validator(|_| Ok(GossipArtifact::default()))
+        .unwrap()
+        .unwrap();
+    let f = startup.bind_with_alerter_inputs(
+        &dir,
+        |_| std::future::ready(()),
+        |_| Ok::<_, ()>(Some(true)),
+        |path| {
+            if path == dir.join("visor_time_lock") {
+                Some(vec![
+                    b"9.json".as_slice(),
+                    b"2.json",
+                    b"9.json",
+                    b"+0001.json",
+                    b"18446744073709551616.json",
+                    b"3.JSON",
+                    b"7.json.json",
+                    b"-2.json",
+                ])
+            } else {
+                assert_eq!(path, dir.join("publisher_visor_time_lock"));
+                None
+            }
+        },
+        |path| {
+            if path == dir.join("visor_time_lock/active") {
+                Some(b"17\n".as_slice())
+            } else {
+                assert_eq!(path, dir.join("publisher_visor_time_lock/active"));
+                Some(b"+18446744073709551615".as_slice())
+            }
+        },
+        |input| records.push(input),
+    );
+    assert!(matches!(
+        std::pin::pin!(f).poll(&mut Context::from_waker(Waker::noop())),
+        Poll::Ready(Ok(_))
+    ));
+    assert_eq!(
+        records,
+        [
+            TimeLockInput {
+                last: 1,
+                active: 0,
+                chain: Chain::Testnet,
+                publisher: false
+            },
+            TimeLockInput {
+                last: 0,
+                active: u64::MAX,
+                chain: Chain::Testnet,
+                publisher: true
+            },
+        ]
+    );
+}
+
+#[test]
+fn decimal_rejections_do_not_replace_an_earlier_index() {
+    use node_runtime::firewall::TimeLockInput;
+    for (raw, expected) in [
+        ("", 0),
+        ("+", 0),
+        ("-1", 0),
+        (" 3", 0),
+        ("0000000000000000000017", 17),
+        ("18446744073709551615", u64::MAX),
+        ("18446744073709551616", 0),
+        ("184467440737095516150", 0),
+        ("3\n", 0),
+        ("++4", 0),
+    ] {
+        let file = format!("{raw}.json");
+        let row = TimeLockInput::from_candidates(
+            Chain::Sandbox,
+            false,
+            [b"7.json".as_slice(), file.as_bytes()],
+            || Some(raw.as_bytes()),
+        );
+        assert_eq!(
+            (row.last, row.active),
+            (if expected == 0 { 7 } else { expected }, expected),
+            "{raw:?}"
+        );
+    }
+    let row = TimeLockInput::from_candidates(
+        Chain::Sandbox,
+        false,
+        [b"7.json".as_slice(), b"0.json"],
+        || None::<&[u8]>,
+    );
+    assert_eq!((row.last, row.active), (0, 0));
+    let row = TimeLockInput::from_candidates(
+        Chain::Sandbox,
+        false,
+        [b"\xff.json".as_slice(), b".json"],
+        || Some(b"4"),
+    );
+    assert_eq!((row.last, row.active), (0, 4));
+}

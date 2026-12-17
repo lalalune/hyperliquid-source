@@ -208,6 +208,10 @@ impl InfoApiServer {
                     ),
                 }
             }
+            InfoRequestKind::MaxMarketOrderNtls => InfoHttpResponse {
+                status: HTTP_STATUS_OK,
+                body: crate::response::max_market_order_ntls_json(),
+            },
             InfoRequestKind::Meta => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
                 body: self.format_perp_meta_json(),
@@ -436,7 +440,6 @@ impl InfoApiServer {
             InfoRequestKind::OutcomeMeta
             | InfoRequestKind::OutcomeDeployerLimits
             | InfoRequestKind::ActiveAssetData
-            | InfoRequestKind::MaxMarketOrderNtls
             | InfoRequestKind::VaultSummaries
             | InfoRequestKind::UserVaultEquities
             | InfoRequestKind::LeadingVaults

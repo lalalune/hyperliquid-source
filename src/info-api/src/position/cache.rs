@@ -100,7 +100,7 @@ fn occupied<'a>(
 }
 
 impl PositionContext {
-    /// Include early zero returns and nonzero-token values on a miss. Resolve the
+    /// Include early zero returns and tag-two values on a miss. Resolve the
     /// initialized user default by ELF VA 0x64fd9b0, including its guard at +64.
     /// The token default at 0x64fd958 has its initialization guard at +80.
     /// Assumes insertion succeeds. Projects one response without mutating storage.
@@ -123,6 +123,7 @@ impl PositionContext {
                     resolve(state).ok_or(ContextSnapshot)?,
                     group,
                     user,
+                    (account_guard, default_account),
                     &resolve,
                 ),
                 result => result,
@@ -137,6 +138,7 @@ fn miss_value<'a>(
     state: &[u8],
     group: u64,
     user: &[u8; 20],
+    fallback: (u32, u64),
     resolve: &impl Fn(u64) -> Option<&'a [u8]>,
 ) -> Result<i64, CallerStop> {
     let selected = match word(state, 0x14e8)? {
@@ -160,7 +162,7 @@ fn miss_value<'a>(
     if tag < 2 || state[flag] & 1 != 0 {
         Ok(0)
     } else if tag == 2 {
-        mode_two(state, group, user, resolve)
+        mode_two(state, group, user, fallback, resolve)
     } else {
         Err(GroupAggregate)
     }
@@ -171,6 +173,7 @@ fn mode_two<'a>(
     state: &[u8],
     group: u64,
     user: &[u8; 20],
+    fallback: (u32, u64),
     resolve: &impl Fn(u64) -> Option<&'a [u8]>,
 ) -> Result<i64, CallerStop> {
     if group == 0 {
@@ -201,7 +204,8 @@ fn mode_two<'a>(
             // "token mismatch" diagnostic followed by zero at 0x2a8886e.
             return Ok(0);
         }
-        return Err(GroupModeTwo);
+        let value = zero_token(read(base)?, user, fallback, resolve)?;
+        return Ok(value.clamp(0, limit));
     }
     let map = &state[0x3f0..];
     let hit = match word(map, 16)? {
@@ -303,4 +307,74 @@ fn token_tree<'a>(
         }
         height -= 1;
     }
+}
+
+// 0x421a520 compares eight 16+4 byte constants before the second lookup.
+const EXEMPT: [[u8; 20]; 8] = [
+    [
+        0x1, 0x4, 0x61, 0xc1, 0x4e, 0x14, 0x6a, 0xc3, 0x5f, 0xe4, 0x22, 0x71, 0xbd, 0xc1, 0x13,
+        0x4e, 0xe3, 0x1c, 0x70, 0x3a,
+    ],
+    [
+        0x31, 0xca, 0x83, 0x95, 0xcf, 0x83, 0x7d, 0xe0, 0x8b, 0x24, 0xda, 0x3f, 0x66, 0xe, 0x77,
+        0x76, 0x1d, 0xfb, 0x97, 0x4b,
+    ],
+    [
+        0x76, 0x84, 0x84, 0xf7, 0xe2, 0xeb, 0xb6, 0x75, 0xc5, 0x78, 0x38, 0x36, 0x6c, 0x2, 0xae,
+        0x99, 0xba, 0x2a, 0x9b, 0x8,
+    ],
+    [
+        0xc6, 0x4c, 0xc0, 0xb, 0x46, 0x10, 0x1b, 0xd4, 0xa, 0xa1, 0xc3, 0x12, 0x11, 0x95, 0xe8,
+        0x5c, 0xb, 0x9, 0x18, 0xd8,
+    ],
+    [
+        0x7, 0xbe, 0xd5, 0xc0, 0x83, 0x6, 0xe0, 0x26, 0x79, 0x7e, 0x5e, 0xa9, 0x3c, 0x29, 0x3a,
+        0xbc, 0x56, 0x73, 0xc2, 0xad,
+    ],
+    [
+        0x93, 0xe2, 0x55, 0x1d, 0x82, 0x1d, 0xda, 0x10, 0x80, 0xa3, 0x72, 0xf0, 0xb0, 0x4b, 0x86,
+        0x46, 0x83, 0x20, 0x33, 0x3d,
+    ],
+    [
+        0xa1, 0x50, 0x99, 0xa3, 0xb, 0xbf, 0x2e, 0x68, 0x94, 0x2d, 0x6f, 0x4c, 0x43, 0xd7, 0xd,
+        0x4, 0xfa, 0xea, 0xb0, 0xa0,
+    ],
+    [
+        0xdf, 0xc2, 0x4b, 0x7, 0x7b, 0xc1, 0x42, 0x5a, 0xd1, 0xde, 0xa7, 0x5b, 0xcb, 0x6f, 0x81,
+        0x58, 0xe1, 0xd, 0xf3, 0x3,
+    ],
+];
+
+// Mode four at 0x447c3b0. Only RAX is consumed by 0x2a8872b.
+fn zero_token<'a>(
+    base: &[u8],
+    user: &[u8; 20],
+    fallback: (u32, u64),
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+) -> Result<i64, CallerStop> {
+    let account = super::account::select(base, user, resolve, fallback.0, fallback.1)?;
+    let cap = *base.get(0x509).ok_or(ContextSnapshot)?;
+    let available = super::cross::available(
+        account,
+        base,
+        super::cross::Requirement::CappedDivisor(cap),
+        resolve,
+    )?;
+    if EXEMPT.contains(user) {
+        return Ok(available);
+    }
+    let map = base.get(0xa8..).ok_or(ContextSnapshot)?;
+    let row = match word(map, 16)? {
+        0 => None,
+        1 => {
+            let ptr = word(map, 8)?;
+            let row = resolve(ptr).filter(|_| ptr != 0).ok_or(ContextSnapshot)?;
+            (row.get(88..108).ok_or(ContextSnapshot)? == user).then_some(row)
+        }
+        _ => super::account::probe::<112, 88>(map, user, resolve)?,
+    };
+    let Some(row) = row else { return Ok(available) };
+    let amount = i64::try_from(word(row, 72)?).map_err(|_| TokenLimit)?;
+    // CVTSI2SD, MULSD, then truncation with a saturated upper bound.
+    Ok(available.saturating_sub((amount as f64 * 1.01) as i64))
 }

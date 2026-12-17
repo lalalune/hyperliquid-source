@@ -1079,9 +1079,15 @@ impl Default for VolumeIndex {
 }
 
 impl VolumeIndex {
+    /// Trees below 32 rows return to signed deque order before the search.
     /// A hit at capacity keeps the deque. A miss moves all rows before
     /// looking up the vacant entry, including when the deque wraps.
     pub fn entry(&mut self, key: NonZeroI32) -> &mut [u64; 2] {
+        if let Self::Tree(tree) = self {
+            if tree.len() < 32 {
+                *self = Self::Ring(core::mem::take(tree).into_iter().collect());
+            }
+        }
         let mut slot = 0;
         if let Self::Ring(rows) = self {
             match rows.binary_search_by_key(&key, |row| row.0) {

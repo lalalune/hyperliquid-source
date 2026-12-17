@@ -1810,3 +1810,71 @@ impl Decode for GossipRpcRequest {
         }
     }
 }
+
+/// ClientBlockWireOrTx at #115 0x4eff5f0. Replay distinguishes an
+/// absent attachment owner from a present vector containing no rows.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ReplayWire {
+    Block {
+        block: Box<BlockWire>,
+        attachments: Option<Vec<node115_attachment_reader::Attachment>>,
+    },
+    Tx(Vec<u8>),
+}
+
+impl ReplayWire {
+    pub fn decode_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Self, DecodeError> {
+        match decoder.read_u32()? {
+            0 => Ok(Self::Block {
+                block: Box::new(BlockWire::decode_with_calendar(decoder, date_from_ce_days)?),
+                attachments: decode_option_with(
+                    decoder,
+                    concat!(
+                        "core::option::Option<alloc::sync::Arc<alloc::vec::Vec<(",
+                        "l1::node_types::abci_block::ConsensusTxHash, node::consensus::tx::Tx)>>>"
+                    ),
+                    Vec::decode,
+                )?,
+            }),
+            1 => decoder.decode_byte_vec().map(Self::Tx),
+            found => Err(DecodeError::UnexpectedVariant {
+                type_name: "ClientBlockWireOrTx",
+                allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+                found,
+            }),
+        }
+    }
+}
+
+impl Decode for BlockHeaderWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for BlockWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for GossipResponseWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for GossipResponse {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+impl Decode for ReplayWire {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}

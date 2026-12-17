@@ -1,0 +1,48 @@
+bb30a8b3591faf95e03ec4189c52256a1c43da075c77244ef351c57ae654898f  src/evm-rpc/src/handlers.rs
+ae00e3b6f972da66367fa182d79482c7b694417e7ad68fc3367eb97446509c84  src/evm-rpc/tests/forward_params.rs
+cargo test --offline --locked  --manifest-path src/evm-rpc/Cargo.toml
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test --offline --locked --release --manifest-path src/evm-rpc/Cargo.toml
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B research/work-items/RE-011-evm-raw-forward-115/named-duplicate-position/check.py
+0x449418 c009206174206c696e6520c00820636f6c756d6e20c000
+0x480201 496e76616c696420706172616d73
+cursor mutation differs 362 of 435
+python3 -B research/work-items/RE-011-evm-raw-forward-115/named-missing-position/check.py
+rustc --edition=2024 -O research/work-items/RE-011-evm-raw-forward-115/named-missing-position/probe.rs --extern evm_rpc=work/rpc-named/release/libevm_rpc.rlib --extern global_constants=work/rpc-named/release/deps/libglobal_constants-51eaba5d41f5ebba.rlib -L dependency=work/rpc-named/release/deps -o work/rpc-named/probe
+{"cases": 123, "mismatches": 0, "input_sha": "35bc373930a3f9da1b723cdc54c95d2e38504ebf940a57d92cf1a7f03c2eec23", "output_sha": "e432ab4c7aff8aee0a6f7a3be6a2305809ef81b69000fb8e3de96afd5d568e14", "first": []}
+corrupt template detected 123
+python3 -B research/work-items/RE-011-evm-raw-forward-115/missing-forward-argument/check.py
+rustc --edition=2024 -O research/work-items/RE-011-evm-raw-forward-115/missing-forward-argument/probe.rs --extern evm_rpc=work/rpc-missing/release/libevm_rpc.rlib --extern global_constants=work/rpc-missing/release/deps/libglobal_constants-51eaba5d41f5ebba.rlib -L dependency=work/rpc-missing/release/deps -o work/rpc-missing/probe
+{"cases": 32, "mismatches": 0, "input_sha": "3ab74145a357b5a3d57fff47539c8df5792e21b2a8334bb26a788a75ed46722d", "output_sha": "bd67f14d1db7e986b6873a648121dd5c7b07e0a4aafc907bf4f5edaf02aeaea8", "first": []}
+corrupt data detected 32
+python3 -B research/work-items/RE-011-evm-raw-forward-115/forward-arguments/check.py
+rustc --edition=2024 -O research/work-items/RE-011-evm-raw-forward-115/forward-arguments/probe.rs --extern evm_rpc=work/rpc-arguments/release/libevm_rpc.rlib --extern global_constants=work/rpc-arguments/release/deps/libglobal_constants-51eaba5d41f5ebba.rlib -L dependency=work/rpc-arguments/release/deps -o work/rpc-arguments/probe
+{"cases": 1603, "mismatches": 0, "input_sha": "6026d754d43424dd783d4987e28a8324e05129394ddb4d9cdcec7822fe4b99ba", "output_sha": "c7b9b321ec708569692482962873334e06554632893add76844ffb6380231325", "first": []}
+mutant exclusive bound 255 detected ['{"id":5,"method":"eth_sendRawTransaction","params":[[255]]}', '{"id":5,"method":"eth_sendRawTransaction","params":{"other": [{}], "bytes": [255]}}']
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+complete

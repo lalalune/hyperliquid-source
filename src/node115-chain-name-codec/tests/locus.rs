@@ -106,3 +106,86 @@ fn unsupported_exit_preserves_entry_state() {
     );
     assert_eq!((at, depth), (0, Some(255)));
 }
+
+#[test]
+fn map_scanner_retains_peek_error_after_closing_brace() {
+    let (mut at, mut first, mut depth) = (1, true, Some(2));
+    let input = b"{ \"chn\":\"Local\",\n }!";
+    assert_eq!(
+        next_map_key(input, &mut at, &mut first, &mut depth),
+        Some(Ok(true))
+    );
+    assert_eq!((at, first, depth), (2, false, Some(2)));
+    at += br#""chn""#.len(); // Resume after the decoded key.
+    read_locus_chain(ChainSite::Map(None), input, &mut at, &mut depth)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        next_map_key(input, &mut at, &mut first, &mut depth),
+        Some(Err(LocusError {
+            diagnostic: Diagnostic::Syntax(21),
+            line: 2,
+            column: 2
+        }))
+    );
+    assert_eq!((&input[at..], depth), (&b"!"[..], Some(3)));
+    let (mut at, mut first, mut depth) = (0, true, Some(255));
+    assert_eq!(next_map_key(b" ?", &mut at, &mut first, &mut depth), None);
+    assert_eq!((at, first, depth), (0, true, Some(255)));
+}
+
+#[test]
+fn map_chain_resumes_at_sibling_and_checks_missing_fields_after_close() {
+    let mut map = MapProgress {
+        first: true,
+        preceding: [true; 5],
+        chain: None,
+        pdl: false,
+    };
+    let (mut at, mut depth) = (1, Some(3));
+    let data = br#"{"c\u0068n":{"Local":null},"pdl":0}"#;
+    assert_eq!(
+        map.resume(data, &mut at, &mut depth),
+        Some(Ok(MapHandoff::Field(6)))
+    );
+    assert_eq!(&data[at..], b":0}");
+    at += 2;
+    map.pdl = true;
+    assert_eq!(
+        map.resume(data, &mut at, &mut depth),
+        Some(Ok(MapHandoff::Prefix(map.chain.unwrap())))
+    );
+    assert_eq!((&data[at..], depth), (&b"}"[..], Some(3)));
+    let mut map = MapProgress {
+        first: true,
+        chain: None,
+        ..map
+    };
+    let mut at = 1;
+    assert_eq!(
+        map.resume(b"{\n }!", &mut at, &mut depth),
+        Some(Err(LocusError {
+            diagnostic: Diagnostic::Message("missing field `chn`"),
+            line: 2,
+            column: 2
+        }))
+    );
+    assert_eq!((at, depth), (4, Some(4)));
+}
+
+#[test]
+fn unsupported_second_key_rolls_back_first_chain() {
+    let initial = MapProgress {
+        first: true,
+        preceding: [false; 5],
+        chain: None,
+        pdl: false,
+    };
+    let mut map = initial;
+    let (mut at, mut depth) = (1, Some(2));
+    assert_eq!(
+        map.resume(b"{\"chn\":\"Local\",\"\xff\"", &mut at, &mut depth),
+        None
+    );
+    assert_eq!((map, at, depth), (initial, 1, Some(2)));
+}

@@ -219,3 +219,63 @@ fn delay_report_keys_format_only_caller_locations() {
     assert_eq!(ReadSite::Named("a//b.rs").report_key(), "a//b.rs");
     assert_eq!(caller("a/b", 1), ReadSite::Named("a:b:1").report_key());
 }
+
+#[test]
+fn delay_report_collisions_follow_small_drain_order() {
+    let caller = ReadSite::Caller(CodeLocation {
+        fln: "a/b",
+        line: 1,
+    });
+    let named = ReadSite::Named("a:b:1");
+    let other = ReadSite::Named("a:b:2");
+    let first = WriterDelay {
+        count: 3,
+        total_seconds: 6.,
+        max_seconds: 4.,
+    };
+    let last = WriterDelay {
+        count: 1,
+        total_seconds: 0.5,
+        max_seconds: 0.5,
+    };
+    for (a, b) in [(caller, named), (named, caller)] {
+        let rows = delay_report([(a, first), (other, first), (b, last)]);
+        assert_eq!(rows, [("a:b:1".into(), last), ("a:b:2".into(), first)]);
+    }
+    assert!(delay_report(Delays::new()).is_empty());
+    let drained = Delays::from([(caller, first)]);
+    assert_eq!(delay_report(drained), [("a:b:1".into(), first)]);
+}
+
+#[test]
+fn delay_report_sorts_distinct_keys_across_the_dispatch_boundary() {
+    for len in [20, 21] {
+        let sites = (0..len).rev().map(|line| {
+            let site = ReadSite::Caller(CodeLocation { fln: "p", line });
+            (site, WriterDelay::default())
+        });
+        let rows = delay_report(sites);
+        assert_eq!(rows.len(), len as usize);
+        assert!(rows.windows(2).all(|pair| pair[0].0 < pair[1].0));
+        assert_eq!(rows[2].0, "p:10");
+    }
+}
+
+#[test]
+fn delay_report_compacts_entire_runs_including_owned_keys() {
+    let mut rows = ["a", "a", "a", "b", "c", "c"]
+        .into_iter()
+        .enumerate()
+        .map(|(i, key)| {
+            let mut delay = WriterDelay::default();
+            delay.add(i as f64);
+            (key.to_owned(), delay)
+        })
+        .collect::<Vec<_>>();
+    let winners = [2, 3, 5].map(|i| (rows[i].0.as_ptr(), rows[i].1));
+    collapse_report_runs(&mut rows);
+    assert_eq!(rows.len(), winners.len());
+    for ((key, delay), winner) in rows.into_iter().zip(winners) {
+        assert_eq!((key.as_ptr(), delay), winner);
+    }
+}

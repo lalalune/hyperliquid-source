@@ -72,10 +72,9 @@ fn compact() {
     image[0x4248..0x4250].fill(255);
     let base = compact_exchange_rows(&image, 0).unwrap();
     println!(
-        "before {:?}",
+        "integrated {:?}",
         base.iter().map(|r| r.index).collect::<Vec<_>>()
     );
-    assert!(!base.iter().any(|r| r.index == 27));
     let row = pvs(&image).unwrap();
     let ReductionNode::Nested(pair) = &row.value else {
         panic!()
@@ -108,11 +107,15 @@ fn compact() {
             );
         }
     }
+    assert_eq!(base.iter().find(|r| r.index == 27), Some(&row));
     assert!(pvs(&image[..0x42c7]).is_none());
     assert!(pvs(&[0; 0x42c9]).is_none());
     for pos in 0x423f..=0x4250 {
         image[pos] ^= 1;
-        let ReductionNode::Nested(changed) = pvs(&image).unwrap().value else {
+        let projected = pvs(&image).unwrap();
+        let integrated = compact_exchange_rows(&image, 0).unwrap();
+        assert_eq!(integrated.iter().find(|r| r.index == 27), Some(&projected));
+        let ReductionNode::Nested(changed) = projected.value else {
             panic!()
         };
         for i in 0..2 {

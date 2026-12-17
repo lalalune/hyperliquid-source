@@ -527,6 +527,49 @@ pub enum QuantityContinuation {
 }
 
 impl SideTwoStore {
+    // Insertion tests the old length, removal tests the new length.
+    // An absent value terminates collection in both callers.
+    fn demote_small_tree(&mut self) -> bool {
+        let Self::Tree(tree) = self else {
+            return false;
+        };
+        if tree.len() >= 32 {
+            return false;
+        }
+        let mut ring = SideTwoRing::with_capacity(tree.len());
+        ring.extend(
+            std::mem::take(tree)
+                .into_iter()
+                .take_while(|(_, v)| v[34] != 2),
+        );
+        let empty = ring.is_empty();
+        *self = Self::Ring(ring);
+        empty
+    }
+
+    /// Commit the staged value to the resolved account (0x2d2e434).
+    /// Assumes unique sorted keys. Only a miss at 64 or more ring rows
+    /// triggers promotion. Reusing a sequence replaces the entire value.
+    pub fn store_quantity(&mut self, sequence: u64, value: [u8; 104]) {
+        self.demote_small_tree();
+        if let Self::Ring(ring) = self {
+            match side_two_position(ring, &sequence) {
+                Ok(i) => {
+                    ring[i].1 = value;
+                    return;
+                }
+                Err(i) if ring.len() < 64 => {
+                    ring.insert(i, (sequence, value));
+                    return;
+                }
+                Err(_) => *self = Self::Tree(std::mem::take(ring).into_iter().collect()),
+            }
+        }
+        if let Self::Tree(tree) = self {
+            tree.insert(sequence, value);
+        }
+    }
+
     /// Remove from a resolved second store. At 0x2d2d417 even a miss
     /// can demote a small tree. Collection ends at the first absent
     /// value (0x237a6b6), before the removed value is checked.
@@ -536,19 +579,7 @@ impl SideTwoStore {
             Self::Ring(ring) => return remove_side_two(ring, key),
         };
         let removed = tree.remove(&key);
-        let cleanup_account = if tree.len() < 32 {
-            let mut ring = SideTwoRing::with_capacity(tree.len());
-            ring.extend(
-                std::mem::take(tree)
-                    .into_iter()
-                    .take_while(|(_, v)| v[34] != 2),
-            );
-            let empty = ring.is_empty();
-            *self = Self::Ring(ring);
-            empty
-        } else {
-            false
-        };
+        let cleanup_account = self.demote_small_tree();
         let value = removed.filter(|v| v[34] != 2).ok_or(212u16)?;
         Ok(RemovedQuantity {
             value,
@@ -603,6 +634,31 @@ impl TerminalEntry {
     /// Project active bytes only. Skip the native string descriptor,
     /// inactive payloads, padding and the unused tail of the union.
     pub fn write_fields(&self, dst: &mut [u8; 712]) {
+        self.write_with_signal(dst, (1 << 63) + 2);
+    }
+
+    fn from_value(
+        v: &[u8; 104],
+        asset: String,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        key: u64,
+        clock: [u8; 12],
+        account: [u8; 20],
+    ) -> Result<Self, Stop> {
+        Ok(Self {
+            asset,
+            scalars: side_two_scalars(v[..64].try_into().unwrap(), pairs, tokens)?,
+            timestamp_ms: u64::from_le_bytes(v[40..48].try_into().unwrap()),
+            context: v[84..].try_into().unwrap(),
+            flags: [v[34], v[32], v[33]],
+            key,
+            clock,
+            account,
+        })
+    }
+
+    fn write_with_signal(&self, dst: &mut [u8; 712], signal: u64) {
         let q = &self.scalars;
         let mut word = |i, v: u64| dst[i..i + 8].copy_from_slice(&v.to_le_bytes());
         word(0, 4);
@@ -615,7 +671,7 @@ impl TerminalEntry {
         word(80, q.fixed_eight.to_bits());
         word(88, q.interval);
         word(96, self.timestamp_ms);
-        word(128, (1 << 63) + 2);
+        word(128, signal);
         word(152, self.key);
         dst[56] = 2;
         dst[104..124].copy_from_slice(&self.context);
@@ -660,16 +716,15 @@ impl SideTwoStore {
             QuantityContinuation::TreeRemoval(Ok(r)) | QuantityContinuation::RingRemoval(Ok(r)) => {
                 let v = &r.value;
                 let pair = u64::from_le_bytes(v[..8].try_into().unwrap());
-                Some(TerminalEntry {
-                    asset: asset(pair)?,
-                    scalars: side_two_scalars(v[..64].try_into().unwrap(), pairs, tokens)?,
-                    timestamp_ms: u64::from_le_bytes(v[40..48].try_into().unwrap()),
-                    context: v[84..].try_into().unwrap(),
-                    flags: [v[34], v[32], v[33]],
+                Some(TerminalEntry::from_value(
+                    v,
+                    asset(pair)?,
+                    pairs,
+                    tokens,
                     key,
                     clock,
                     account,
-                })
+                )?)
             }
             _ => None,
         };

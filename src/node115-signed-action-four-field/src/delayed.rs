@@ -18,6 +18,107 @@ fn write_array_len(out: &mut Vec<u8>, len: u32) {
     }
 }
 
+// The two iterators have eleven key slots, then parent index and length.
+// A null root suppresses both the height and total length loads in this adapter.
+fn write_vault_set(
+    out: &mut Vec<u8>,
+    descriptor: &[u8],
+    width: usize,
+    base: u64,
+    snapshot: &[u8],
+) -> Option<()> {
+    let word = |at: usize| {
+        Some(u64::from_le_bytes(
+            descriptor.get(at..at + 8)?.try_into().ok()?,
+        ))
+    };
+    let root = word(0)?;
+    if root == 0 {
+        write_array_len(out, 0);
+        return Some(());
+    }
+    let count = u32::try_from(word(16)?).ok()?;
+    let height = word(8)?;
+    // Each internal node has at least two children. Bound recursion even
+    // for cyclic snapshots before following any edge.
+    if height > u64::from(count.saturating_add(1).ilog2()) {
+        return None;
+    }
+    write_array_len(out, count);
+    let mut tree = VaultSet {
+        width,
+        base,
+        snapshot,
+        remaining: count,
+    };
+    tree.visit(out, root, height, None)?;
+    (tree.remaining == 0).then_some(())
+}
+
+struct VaultSet<'a> {
+    width: usize,
+    base: u64,
+    snapshot: &'a [u8],
+    remaining: u32,
+}
+
+impl VaultSet<'_> {
+    // 0x2387b20 and 0x23885b0 climb from an exhausted child to
+    // its separator, then descend through the next edge. Emit that
+    // same order recursively and validate the back-links on descent.
+    fn visit(
+        &mut self,
+        out: &mut Vec<u8>,
+        ptr: u64,
+        height: u64,
+        parent: Option<(u64, usize)>,
+    ) -> Option<()> {
+        let head = 12 + 11 * self.width;
+        let offset = usize::try_from(ptr.checked_sub(self.base)?).ok()?;
+        let bytes = self.snapshot.get(offset..)?;
+        let node = bytes.get(..head)?;
+        let count = usize::from(u16::from_le_bytes(node[head - 2..].try_into().ok()?));
+        if count > 11 || (count == 0 && (height != 0 || parent.is_some())) {
+            return None;
+        }
+        let used = if height == 0 {
+            head
+        } else {
+            head + 8 * (count + 1)
+        };
+        ptr.checked_add(used as u64)?;
+        let bytes = bytes.get(..used)?;
+        if let Some((ancestor, index)) = parent {
+            if node[..8] != ancestor.to_le_bytes()
+                || node[head - 4..head - 2] != (index as u16).to_le_bytes()
+            {
+                return None;
+            }
+        }
+        self.remaining = self.remaining.checked_sub(count as u32)?;
+        for i in 0..=count {
+            if height != 0 {
+                let edge = head + 8 * i;
+                let child = u64::from_le_bytes(bytes[edge..edge + 8].try_into().ok()?);
+                if child == 0 {
+                    return None;
+                }
+                self.visit(out, child, height - 1, Some((ptr, i)))?;
+            }
+            if i < count {
+                let start = 8 + self.width * i;
+                let key = &node[start..start + self.width];
+                if self.width == 20 {
+                    write_str(out, &address_hex(key.try_into().ok()?));
+                } else {
+                    write_u64(out, u32::from_le_bytes(key.try_into().ok()?).into());
+                }
+            }
+        }
+        Some(())
+    }
+}
+
 fn cancel_batch(
     prefix: &[u8],
     mode: ContainerMode,
@@ -205,6 +306,19 @@ fn action_with_format(
             }
             return Some(out);
         }
+        0x93 => {
+            let map = mode == ContainerMode::Map;
+            let mut out = prefix.to_vec();
+            out.push(if map { 0x83 } else { 0x93 });
+            field_str(&mut out, mode, "type", b"NetChildVaultPositionsAction");
+            for (at, width, name) in [(8, 20, "childVaultAddresses"), (32, 4, "assets")] {
+                if map {
+                    write_str(&mut out, name.as_bytes());
+                }
+                write_vault_set(&mut out, record.get(at..)?, width, snapshot_base, snapshot)?;
+            }
+            return Some(out);
+        }
         0x98 => b"scheduleCancel",
         0xa9 => {
             // 0x29ab270 emits the trailing asset before the leading TWAP id.
@@ -344,6 +458,58 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn asset_separator_follows_left_leaf_and_precedes_right_leaf() {
+        let mut r = [0u8; 56];
+        r[0] = 147;
+        r[32] = 8;
+        r[40] = 1;
+        r[48] = 11;
+        let mut pool = [0u8; 264];
+        pool[8] = 6;
+        pool[54] = 1;
+        for (index, start) in [152, 208].into_iter().enumerate() {
+            pool[56 + 8 * index] = 8 + start as u8;
+            pool[start] = 8;
+            pool[start + 52] = index as u8;
+            pool[start + 54] = 5;
+            for i in 0..5 {
+                pool[start + 8 + 4 * i] = (1 + 6 * index + i) as u8;
+            }
+        }
+        let encode = |pool: &[u8]| encode_action_record(&[], ContainerMode::Array, &r, 8, pool);
+        assert_eq!(
+            &encode(&pool).unwrap()[31..],
+            &[0x9b, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        );
+        pool[208 + 52] = 0;
+        assert_eq!(encode(&pool), None);
+        pool[208 + 52] = 1;
+        pool[56] = 8;
+        assert_eq!(encode(&pool), None);
+    }
+
+    #[test]
+    fn vault_sets_distinguish_absent_roots_and_initialized_leaves() {
+        let mut r = [0u8; 56];
+        r[0] = 147;
+        let encode =
+            |r: &[u8], pool: &[u8]| encode_action_record(&[], ContainerMode::Array, r, 1, pool);
+        let empty = b"\x93\xbcNetChildVaultPositionsAction\x90\x90";
+        assert_eq!(encode(&r[..40], &[]).unwrap(), empty);
+        r[32] = 1;
+        let mut leaf = [0; 56];
+        assert_eq!(encode(&r, &leaf).unwrap(), empty);
+        leaf[54] = 1;
+        assert_eq!(encode(&r, &leaf), None);
+        r[48] = 1;
+        leaf[8] = 128;
+        assert_eq!(&encode(&r, &leaf).unwrap()[30..], b"\x90\x91\xcc\x80");
+        leaf[54] = 12;
+        r[48] = 12;
+        assert_eq!(encode(&r, &leaf), None);
+    }
 
     #[test]
     fn send_to_evm_data_precedes_nonce_in_tuple() {

@@ -1,0 +1,43 @@
+Independent compatibility control on newer main. Excluded from the baseline comparison.
+ef0b040e7639f345863a3e7af4636e955341c68f and 6c03d5d73da148848aee2acdd7a56440970a0068
+Both reject cargo metadata --manifest-path src/hl-node/Cargo.toml --format-version 1 --offline --locked
+error: cannot update the lock file $ROOT/src/hl-node/Cargo.lock because --locked was passed to prevent this
+error: cannot update the lock file $ROOT/src/hl-node/Cargo.lock because --locked was passed to prevent this
+On a separate 6c03d5d73 archive only, cargo metadata --manifest-path src/hl-node/Cargo.toml --format-version 1 --offline
+The generated lock adds just one node115-owned-frame-send dependency to node115-peer-queue.
+This extra change is excluded from the four edited source/test files.
+4432a04b311bb3074ef6e9b8c9f0ee9ad150b3cf1c10ead5365ff7e85dbbef14 ../recent/src/hl-node/Cargo.lock
+290176f6f7d4556e8de83bc936d0f4781178faadca5aad4b3b56466edb169a9b src/hl-node/Cargo.lock
+4c74db2a0fa5cabb1cde89a8108dd6c0401d357e2a305eb2a35d5cbdf0a88dee ../controltarget/release/hl-node
+ed9e586b2f0f8c94eeb57184cea041a5a7ffe492637ee28fb21abda6490b362d ../controllogs/bodies.tsv
++ cargo metadata --manifest-path src/info-api/Cargo.toml --format-version 1 --offline --locked
++ cargo test --manifest-path src/info-api/Cargo.toml --release --offline --locked
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo metadata --manifest-path src/node115-position-integer/Cargo.toml --format-version 1 --offline --locked
++ cargo test --manifest-path src/node115-position-integer/Cargo.toml --release --offline --locked
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo metadata --manifest-path src/node115-risk-candidate-scan/Cargo.toml --format-version 1 --offline --locked
++ cargo test --manifest-path src/node115-risk-candidate-scan/Cargo.toml --release --offline --locked
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo metadata --manifest-path src/node115-info-request-value/Cargo.toml --format-version 1 --offline --locked
++ cargo test --manifest-path src/node115-info-request-value/Cargo.toml --release --offline --locked
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo metadata --manifest-path src/hl-node/Cargo.toml --format-version 1 --offline --locked
++ cargo rustc --manifest-path src/hl-node/Cargo.toml --offline --locked --bin hl-node --release -- -Clink-arg=-Wl,-Map=$OUT/controllogs/hl-node.map
++ cargo test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --test wired_node115_modules
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --test info_query_link -- --exact query_link_probe --nocapture
+maxMarketOrderNtls integrated=[[25,"30000000.0"],[20,"5000000.0"],[10,"2000000.0"],[1,"500000.0"]] model=[[25,"30000000.0"],[20,"5000000.0"],[10,"2000000.0"],[1,"500000.0"]]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+All 55 response pairs match the earlier candidate after the extra lock correction.

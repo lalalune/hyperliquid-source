@@ -26,14 +26,25 @@ impl Trackers {
     /// Set iteration and filtering already give unique, ascending keys.
     /// The storage threshold counts hits after projection.
     pub fn build_rows(&self, keys: &BTreeSet<Key>) -> Result<Rows, DenominatorNotPositive> {
-        let rows = self.collect_keys(keys)?;
-        Ok(if rows.len() <= 64 {
+        Ok(Rows::from_projected(self.collect_keys(keys)?))
+    }
+}
+
+impl Rows {
+    /// Stable key ordering preserves the last projected value for each key.
+    /// The producer's set input is unique. This stage also models the
+    /// helper on unsorted batches independently of the upstream iterator.
+    #[inline]
+    pub fn from_projected(mut rows: Vec<Row>) -> Self {
+        rows.sort_by_key(|row| row.key);
+        crate::compact_adjacent(&mut rows);
+        if rows.len() <= 64 {
             let mut deque = VecDeque::from(rows);
             deque.shrink_to_fit();
             Rows::Small(deque)
         } else {
             Rows::Large(rows.into_iter().map(|row| (row.key, row.value)).collect())
-        })
+        }
     }
 }
 

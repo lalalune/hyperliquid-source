@@ -93,3 +93,40 @@ fn named_missing_position_is_relative_to_params_and_includes_brace() {
     }
     assert!(rpc.backend.forwarded_raw_txs.is_empty());
 }
+
+#[test]
+fn duplicate_position_stops_before_colon_only_after_a_valid_first_value() {
+    let mut rpc = server();
+    rpc.backend
+        .queue_forward_body(r#"{"error":[-32000,"peer"]}"#)
+        .unwrap();
+    let bad_first = send(&mut rpc, r#"{"bytes":[256],"bytes":[]}"#);
+    assert!(bad_first.contains("-32602"));
+    assert!(!bad_first.contains("duplicate field"));
+    let (_, batch) = rpc.handle_http_body(br#"[
+        {"id":1,"method":"eth_sendRawTransaction","params":{"bytes":[],"byt\u0065s"
+  :null,"bytes":1}},
+        {"id":2,"method":"eth_sendRawTransaction","params":{"other":{"bytes":0,"bytes":1},"bytes":[7]}}
+    ]"#);
+    assert!(batch.contains("duplicate field `bytes` at line 2 column 2"));
+    assert!(batch.contains(r#""id":2,"error":{"code":-32000,"message":"peer"}"#));
+    assert_eq!(rpc.backend.forwarded_raw_txs, [vec![7]]);
+}
+
+#[test]
+fn invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll() {
+    let mut rpc = server();
+    rpc.backend
+        .queue_forward_body(r#"{"error":[-32000,"peer"]}"#)
+        .unwrap();
+    let reply = send(&mut rpc, r#"[ "\u0066"  ,0]"#);
+    assert!(reply.contains(
+        r#"invalid value: string \"f\", expected a valid hex string at line 1 column 9"#
+    ));
+    let reply = send(&mut rpc, "{\"bytes\":\n \"0xgg\",\"bytes\":[]}");
+    assert!(reply.contains(
+        r#"invalid value: string \"0xgg\", expected a valid hex string at line 2 column 7"#
+    ));
+    assert!(rpc.backend.forwarded_raw_txs.is_empty());
+    assert!(send(&mut rpc, r#"["ff"]"#).contains("peer"));
+}

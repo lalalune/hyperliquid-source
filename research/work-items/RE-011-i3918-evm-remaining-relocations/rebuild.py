@@ -743,7 +743,6 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, dict, dict, d
         "target_sha256": TARGET_SHA256,
         "target_size": TARGET_SIZE,
         "tool_versions": {
-            "python": platform.python_version(),
             "capstone": ".".join(str(x) for x in capstone.cs_version()),
         },
         "witness_bindings": {

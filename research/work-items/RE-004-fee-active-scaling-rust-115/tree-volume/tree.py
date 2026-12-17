@@ -22,7 +22,7 @@ def reset(machine):
     mem,r=m.memory,m.regs
     free=x.HEAP_BASE+32768
 
-def run(pc):
+def run(pc, allocation=None, indirect=()):
     global free
     m.push(0)
     for _ in range(30000):
@@ -54,11 +54,13 @@ def run(pc):
                     slot=r[getattr(x,i.op_str.upper())]
                 target=slots[slot]
             edges[pc,slot or target]+=1
-            if slot is None or slot in (0x64e93d0,0x64e90d0):
+            if slot is None or slot in indirect or slot in (0x64e93d0,0x64e90d0):
                 pc=target
                 continue
             dst,src,n=r[x.RDI],r[x.RSI],r[x.RDX]
-            if slot==0x64df480:
+            if allocation is not None and slot not in (0x64df508,0x64df568):
+                dst=allocation(slot,dst,src,n)
+            elif slot==0x64df480:
                 assert dst in (232,328,1536),dst
                 dst,free=free,free+dst+16
             elif slot==0x64df4a0:

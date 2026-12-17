@@ -20,3 +20,8 @@ overflow-checks = true
 
 [workspace]
 members = ["ext"]
+
+[patch.crates-io]
+indexmap = { path = "vendor/indexmap-2.10.0" }
+hashbrown = { path = "vendor/hashbrown-0.15.4" }
+equivalent = { path = "vendor/equivalent-1.0.2" }

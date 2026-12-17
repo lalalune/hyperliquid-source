@@ -42,13 +42,21 @@ pub fn dispatch(
     b: u64,
     mut visit: impl FnMut(&mut State, &Address, u64, &mut u64, u64, u64),
 ) {
-    let mut emit = |state: &mut State, address: &Address, key: u64| {
+    let Ok(()) = try_dispatch(state, wanted, |s, address, key| {
         let mut tag = (1 << 63) + 1;
-        visit(state, address, key, &mut tag, a, b);
-    };
+        visit(s, address, key, &mut tag, a, b);
+        Ok::<_, std::convert::Infallible>(())
+    });
+}
+
+fn try_dispatch<E>(
+    state: &mut State,
+    wanted: u64,
+    mut emit: impl FnMut(&mut State, &Address, u64) -> Result<(), E>,
+) -> Result<(), E> {
     let batch: Vec<_> = Walk::new(Some(&state.filtered), &wanted, None, None).collect();
     for row in &batch {
-        emit(state, &row.address, row.key);
+        emit(state, &row.address, row.key)?;
     }
     drop(batch);
     let mut deferred = Vec::new();
@@ -59,7 +67,7 @@ pub fn dispatch(
             .map(|v| v[0])
             == Some(wanted)
         {
-            emit(state, &entry.address, key);
+            emit(state, &entry.address, key)?;
         } else {
             deferred.push(entry);
         }
@@ -67,6 +75,7 @@ pub fn dispatch(
     for entry in deferred {
         state.pending.push(Reverse(entry));
     }
+    Ok(())
 }
 
 /// Switch a small tree back to sorted logical order. Allocation capacity
@@ -165,4 +174,77 @@ impl State {
         }
         Some(Taken::Live(value))
     }
+}
+
+/// Builder destination. Spot uses the context at +0x90, perpetual uses
+/// the selected 0x510-byte row in the caller's market table.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Book {
+    Spot,
+    Market(u64),
+}
+
+#[derive(Clone, Copy)]
+pub enum Venue {
+    Spot,
+    Perpetual { markets: u64 },
+}
+
+/// Only the established bytes of a dispatch event. The inactive reason
+/// body (+136..152) and everything at +192 onward are omitted.
+pub struct Event {
+    pub tag: u64,
+    pub status: [u8; 120],
+    pub reason: u64,
+    pub key: u64,
+    pub moment: [u8; 12],
+    pub address: Address,
+}
+
+/// A stop describes state at the boundary, without modeling unwind.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Stop<E> {
+    Missing,
+    Market(u64),
+    Append(E),
+}
+
+/// Join the four #115 dispatch/visitor pairs. A queued hit can take
+/// a filtered row with a different selection. Use the removed payload
+/// for the market check, before building any status. Early stops leave
+/// deferred entries out of the heap and do not undo the take.
+pub fn dispatch_events<E>(
+    state: &mut State,
+    wanted: u64,
+    venue: Venue,
+    moment: [u8; 12],
+    mut build: impl FnMut(Book, &Taken) -> [u8; 120],
+    mut append: impl FnMut(Event) -> Result<(), E>,
+) -> Result<(), Stop<E>> {
+    try_dispatch(state, wanted, |state, address, key| {
+        let taken = state.take(address, key).ok_or(Stop::Missing)?;
+        let book = match venue {
+            Venue::Spot => Book::Spot,
+            Venue::Perpetual { markets } => {
+                let selection = match &taken {
+                    Taken::Filtered(row) => row.selection,
+                    Taken::Live(words) => words[0],
+                };
+                let index = selection / 10_000;
+                if index >= markets {
+                    return Err(Stop::Market(index));
+                }
+                Book::Market(index)
+            }
+        };
+        append(Event {
+            tag: 4,
+            status: build(book, &taken),
+            reason: (1 << 63) + 1,
+            key,
+            moment,
+            address: *address,
+        })
+        .map_err(Stop::Append)
+    })
 }
