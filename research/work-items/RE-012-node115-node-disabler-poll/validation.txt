@@ -1,0 +1,7 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-012-node115-node-disabler-poll/build.sh work/nr/pkt
+work/nr/pkt/model.o
+$ python3 -B research/work-items/RE-012-node115-node-disabler-poll/verify.py artifacts/node/115/hl-node --self-test --model work/nr/pkt/model.o
+self-test: 4/4 controls fail closed
+{"body_sha256": "57cf1fbc9ee35c0157bc42a2bb659049cd96d5f7dc1631592457087194495209", "bytes": 389, "calls": 5, "facts": 12, "locations": {"0x64b8ae8": [16, 964, 46], "0x64b8b00": [16, 966, 30]}, "model": {"equal_insns": 79, "hunks": [["insert", [], ["mov    r14,rax", "mov    rdi,r15", "call   T", "jmp    T"]], ["replace", ["lea    rcx,[rip+X]", "mov    QWORD PTR [rsp+0x10],rcx"], ["lea    rcx,[rbx+0x118]", "lea    rdx,[rip+X]", "mov    QWORD PTR [rsp+0x10],rdx"]], ["delete", ["lea    rcx,[rbx+0x118]"], []], ["insert", [], ["mov    al,0x1"]], ["delete", ["jmp    T", "mov    r14,rax", "mov    rdi,r15", "call   T"], []]], "matched": false, "model_insns": 86, "target_insns": 87}, "window": ["0x5a6d200", "0x5a6d385"]}
