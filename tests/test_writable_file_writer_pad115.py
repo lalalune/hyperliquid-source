@@ -216,6 +216,14 @@ class GateTests(unittest.TestCase):
             _pad(state, 100)
 
 
+class AlignedBufferTests(unittest.TestCase):
+    def test_short_initial_data_is_zero_padded_to_capacity(self):
+        buf = m.AlignedBuffer(8, capacity=16, cursize=8, data=b"ab")
+        self.assertEqual(len(buf.data), buf.capacity)
+        self.assertEqual(bytes(buf.data), b"ab" + bytes(14))
+        self.assertEqual(buf.remaining(), 8)
+
+
 class VerificationTests(unittest.TestCase):
     def test_verify_off_leaves_checksum_alone(self):
         entry = 0x12345678
