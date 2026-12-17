@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -77,6 +78,30 @@ class PrivateForksProvenance115Tests(unittest.TestCase):
         bad['forks']['reth-chainspec']['locations'][0]['xref_sites'][0]['site_va'] = '0x5bccf90'
         with self.assertRaisesRegex(ValueError, 'not RIP-relative LEA|does not target'):
             fork_verify.verify_records(bad, self.elf, self.secs)
+
+
+
+class PrivateForksProvenance115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-002-node115-private-forks-provenance', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.verify_records(_D({'target': {'sha256': tool.EXPECTED_SHA256}}), b'', [])
+        with self.assertRaises(ValueError):
+            tool.verify_records({'target': {'sha256': tool.EXPECTED_SHA256}}, _B(b''), [])
+        with self.assertRaisesRegex(ValueError, 'Target digest'):
+            tool.verify_records({'target': {'sha256': 'x'}}, b'', [])
+
 
 
 if __name__ == '__main__':
