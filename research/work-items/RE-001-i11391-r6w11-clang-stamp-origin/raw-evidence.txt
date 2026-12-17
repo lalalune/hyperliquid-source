@@ -52,13 +52,13 @@ Disassembly of section .text:
  63f0960:	48 89 f8             	mov    %rdi,%rax
  63f0963:	48 d1 e8             	shr    $1,%rax
  63f0966:	48 b9 55 55 55 55 55 	movabs $0x5555555555555555,%rcx
- 63f096d:	55 55 55 
+ 63f096d:	55 55 55
  63f0970:	48 21 c1             	and    %rax,%rcx
  63f0973:	48 29 cf             	sub    %rcx,%rdi
  63f0976:	48 89 f8             	mov    %rdi,%rax
  63f0979:	48 c1 e8 02          	shr    $0x2,%rax
  63f097d:	48 b9 33 33 33 33 33 	movabs $0x3333333333333333,%rcx
- 63f0984:	33 33 33 
+ 63f0984:	33 33 33
  63f0987:	48 21 c8             	and    %rcx,%rax
  63f098a:	48 21 f9             	and    %rdi,%rcx
  63f098d:	48 01 c1             	add    %rax,%rcx
@@ -66,7 +66,7 @@ Disassembly of section .text:
  63f0993:	48 c1 e8 04          	shr    $0x4,%rax
  63f0997:	48 01 c8             	add    %rcx,%rax
  63f099a:	48 b9 0f 0f 0f 0f 0f 	movabs $0xf0f0f0f0f0f0f0f,%rcx
- 63f09a1:	0f 0f 0f 
+ 63f09a1:	0f 0f 0f
  63f09a4:	48 21 c1             	and    %rax,%rcx
  63f09a7:	48 89 c8             	mov    %rcx,%rax
  63f09aa:	48 c1 e8 20          	shr    $0x20,%rax

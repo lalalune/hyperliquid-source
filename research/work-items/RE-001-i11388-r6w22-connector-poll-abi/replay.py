@@ -95,7 +95,7 @@ for v,(s,n,fde) in enumerate(specs):
         else: raise AssertionError('mutation accepted: '+label)
     for i in ins.values():
         if i.address < s+655 or (v==0 and 0x15af1ff<=i.address<0x15af256) or (v==1 and (0x16f76af<=i.address<0x16f771e or 0x16f798c<=i.address<0x16f79ae)):
-            raw.append(f'{i.address:#x} {i.bytes.hex():<32} {i.mnemonic} {i.op_str}')
+            raw.append(f'{i.address:#x} {i.bytes.hex():<32} {i.mnemonic} {i.op_str}'.rstrip())
 
 # Full-body mnemonic alignment is descriptive only: it neither masks operands nor proves equivalence.
 a,b=decoded
@@ -114,7 +114,7 @@ for s,n,fde in [(0x15ae1e0,120,0x1056e64),(0x16f3e80,200,0x1076ba4)]:
     _,delta,pc,length,aug,lsda=struct.unpack('<IIiIBi',read(fde,21))
     assert (fde+4-delta,fde+8+pc,length,aug)==(0x103d604,s,n,4)
     raw.append(f'helper {s:#x}, {n} bytes, no source equivalence claim')
-    for i in md.disasm(read(s,n),s): raw.append(f'{i.address:#x} {i.bytes.hex():<32} {i.mnemonic} {i.op_str}')
+    for i in md.disasm(read(s,n),s): raw.append(f'{i.address:#x} {i.bytes.hex():<32} {i.mnemonic} {i.op_str}'.rstrip())
 
 result={'target_sha256':DIGEST,'coordinate_system':'ELF virtual addresses','functions':rows,
         'source_compiled_comparison':{'status':'blocked','reason':'hyper 0.14.16 source absent in assigned repository; no downloads or external cache access authorized','qualified_bytes':0},

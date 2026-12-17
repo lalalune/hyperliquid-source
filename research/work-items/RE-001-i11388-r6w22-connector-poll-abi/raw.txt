@@ -326,7 +326,7 @@ helper 0x15ae1e0, 120 bytes, no source equivalence claim
 0x15ae229 4883c408                         add rsp, 8
 0x15ae22d 5b                               pop rbx
 0x15ae22e 415e                             pop r14
-0x15ae230 c3                               ret 
+0x15ae230 c3                               ret
 0x15ae231 4989c6                           mov r14, rax
 0x15ae234 8b7b18                           mov edi, dword ptr [rbx + 0x18]
 0x15ae237 83ffff                           cmp edi, -1
@@ -373,12 +373,12 @@ helper 0x16f3e80, 200 bytes, no source equivalence claim
 0x16f3ef4 4883c408                         add rsp, 8
 0x16f3ef8 5b                               pop rbx
 0x16f3ef9 415e                             pop r14
-0x16f3efb c3                               ret 
+0x16f3efb c3                               ret
 0x16f3efc 488d3d008b25ff                   lea rdi, [rip - 0xda7500]
 0x16f3f03 488d156e27dd04                   lea rdx, [rip + 0x4dd276e]
 0x16f3f0a be68000000                       mov esi, 0x68
 0x16f3f0f ff155bb8de04                     call qword ptr [rip + 0x4deb85b]
-0x16f3f15 0f0b                             ud2 
+0x16f3f15 0f0b                             ud2
 0x16f3f17 4989c6                           mov r14, rax
 0x16f3f1a 8b7c2404                         mov edi, dword ptr [rsp + 4]
 0x16f3f1e ff1554bfde04                     call qword ptr [rip + 0x4debf54]
