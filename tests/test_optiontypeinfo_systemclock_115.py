@@ -365,6 +365,124 @@ def test_default_init_registers():
           registry[b"SystemClock"].name_70 == b"SystemClock")
 
 
+def test_null_qword_pointers():
+    # Pointer qwords spelled 0 / 2**64 are the same null as None:
+    # Status state, shared_ptr obj/control, std::function member and
+    # manager, destination slot and its control, current/old control
+    # blocks, and the translator error pointer.
+    check("shared ptr null qwords is null",
+          m.SharedPtr(0, 2 ** 64).is_null())
+    check("status null-qword state is empty",
+          m.Status(0, 0, 0).is_empty())
+    src = _record_with_members(0, 1, 0x2000)
+    src["+0x08"] = {"functor": None, "manager": 0, "invoker": m.INVOKER}
+    src["+0x28"] = 2 ** 64
+    out = {}
+    m.copy_record(out, src)
+    check("copy null-qword manager not cloned",
+          out["+0x08"]["manager"] is None)
+    check("copy null-qword member left empty",
+          out["+0x28"]["manager"] is None)
+    slot = m.SharedPtr(obj="old", control=0)
+    out_status = m.Status(code=9, subcode=9, state="x")
+    m.invoker(out_status, None, b"id", b"", [slot], lambda *a: None)
+    check("invoker null-qword control empties status",
+          out_status.is_empty())
+    out_status = m.Status(code=9)
+    check("empty control still clears object", slot.obj is None and slot.control is None)
+    try:
+        m.invoker(out_status, None, b"id", b"", [0], lambda *a: None)
+    except ValueError:
+        check("invalid slot cannot write a success status", out_status.code == 9)
+    else:
+        check("fast reset requires storage", False)
+    current = m.SharedPtr(
+        obj=m.Clock(name_70=b"SystemClock"), control=0)
+    dest = m.SharedPtr(obj="old", control=2 ** 64)
+    out_status = m.Status(code=9)
+    m.create_host(out_status, {"byte_1": False}, b"SystemClock", dest,
+                  current, _noop_translator(), _noop_factory(),
+                  _noop_second())
+    check("adopt null-qword controls installs current",
+          dest.obj is current.obj and out_status.is_empty())
+    current = _make_current(name_70=b"Other")
+    dest = m.SharedPtr(obj="old", control=0)
+    out_status = m.Status(code=9)
+    m.create_host(out_status, {"byte_1": False}, b"Unknown", dest,
+                  current, _noop_translator(error=0), _noop_factory(),
+                  _noop_second())
+    check("null error clears both destination words",
+          dest.obj is None and dest.control is None and out_status.is_empty())
+
+
+def test_host_control_lifetime():
+    for atomic in (True, False):
+        def run(current, dest, name, translator):
+            return m.create_host(m.Status(9), {"byte_1": False}, name, dest,
+                                 current, translator, _noop_factory(),
+                                 _noop_second(), selector_zero=atomic)
+
+        for name in (b"", b"other"):
+            cur = _make_current(predicate=lambda name: True)
+            dest = m.SharedPtr("previous")
+            status = run(cur, dest, name, _noop_translator(m.Status(5)))
+            check("custom predicate accepts without name comparison",
+                  status.is_empty() and dest.obj is cur.obj and dest.control is cur.control)
+            check("adoption owns one extra reference", cur.control.use == 2)
+
+        cur = _make_current()
+        dest = m.SharedPtr("previous", cur.control)
+        cur.control.use = 2
+        run(cur, dest, b"SystemClock", _noop_translator())
+        check("same control preserves count and installs object",
+              cur.control.use == 2 and dest.obj is cur.obj)
+
+        cur = _make_current()
+        observed = []
+        old = m.CountedBase(dispose=lambda cb: observed.append(
+            (dest.obj is cur.obj, dest.control is cb, cur.control.use)))
+        dest = m.SharedPtr("previous", old)
+        run(cur, dest, b"SystemClock", _noop_translator())
+        check("retain before disposal and publish control after disposal",
+              observed == [(True, True, 3)] and old.destroyed and
+              dest.control is cur.control and cur.control.use == 2)
+
+        cur = _make_current(predicate=lambda name: False)
+        seen = []
+
+        def fail(cfg, name):
+            seen.append(cur.control.use)
+            return m.Status(11), b"", None
+
+        dest = m.SharedPtr("kept")
+        status = run(cur, dest, b"SystemClock", fail)
+        check("failed translation balances the captured reference",
+              seen == [2] and status.code == 11 and cur.control.use == 1 and
+              dest.obj == "kept")
+
+        for null in (None, 0, 1 << 64):
+            dest = m.SharedPtr("stale", null)
+            cur = _make_current()
+            status = run(cur, dest, b"", _noop_translator(error=null))
+            check("empty translation resets an unowned object",
+                  status.is_empty() and dest.obj is None and dest.control is None
+                  and cur.control.use == 1)
+
+        cur = _make_current()
+        snapshot = cur.obj, cur.control
+
+        def change_current(name):
+            cur.obj, cur.control = m.Clock(), m.CountedBase()
+            return True
+
+        cur.obj.predicate_80 = change_current
+        dest = m.SharedPtr()
+        run(cur, dest, b"different", _noop_translator())
+        check("adoption uses the captured pair",
+              (dest.obj, dest.control) == snapshot and snapshot[1].use == 2
+              and cur.control.use == 1)
+
+
 def main():
     test_builder_layout()
     test_builder_temp_cleanup_noop()
@@ -385,6 +503,8 @@ def main():
     test_default_predicate()
     test_accessor_slow_path()
     test_default_init_registers()
+    test_null_qword_pointers()
+    test_host_control_lifetime()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
