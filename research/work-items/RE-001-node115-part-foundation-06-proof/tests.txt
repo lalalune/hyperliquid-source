@@ -1,0 +1,32 @@
+   Compiling node115-liquidity-bucket v0.1.0 (/var/tmp/hl115/part-foundation-06/tree/src/node115-liquidity-bucket)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.48s
+     Running unittests lib.rs (work/06cargo/debug/deps/node115_liquidity_bucket-387ee3485789aed0)
+
+running 1 test
+test tests::frozen_native_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (work/06cargo/debug/deps/adversarial-497830c30c1da94e)
+
+running 4 tests
+test zero_divisor_refusal_when_bypass_is_zero_preserves_state ... ok
+test bypass_precedes_zero_divisor_and_leaves_previous_unchanged ... ok
+test negative_signed_raw_word_clamps_to_zero_bucket_without_advancing ... ok
+test timed_bucket_monotonic_advancement_and_equal_regression_guards ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/work_record.rs (work/06cargo/debug/deps/work_record-efcfe982ee2b96b3)
+
+running 2 tests
+test sentinel_uses_presence_instead_of_ranges ... ok
+test empty_exact_end_and_split ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_liquidity_bucket
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
