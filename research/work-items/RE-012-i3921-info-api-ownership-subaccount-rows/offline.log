@@ -1,0 +1,15 @@
+REJECT length bound
+REJECT unsigned branch
+REJECT missing niche
+REJECT input stride
+REJECT output stride
+REJECT empty pointer
+REJECT name pointer offset
+REJECT empty name pointer
+REJECT serializer address offset
+PASS unsigned length boundaries 0,99,100,101,u64::MAX; collection allocation bound
+PASS 9 semantic corruption controls
+PASS target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 4 exact FDE extents, 59 instruction anchors, 8 normal reader CFG paths
+PASS caller xref, request-name table, serializer fields, all direct/indirect calls and relocation records
+Tools Python 3.12.3 Capstone 5.0.7
