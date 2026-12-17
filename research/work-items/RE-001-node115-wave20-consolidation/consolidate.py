@@ -201,6 +201,7 @@ def apply_placements(merged, evidence):
                       '0619d12f145c7c545bb09079084265b62c07fa1f76931ad89d54a2b337359ffb'))
     place_packet(merged, evidence, 'tokio-peer', 53, 17495)
     place_packet(merged, evidence, 'tokio-cell', 25, 20701)
+    place_packet(merged, evidence, 'tokio-runtime-cores', 12, 2048)
     place_packet(merged, evidence, 'json-content', 2, 2478)
     place_packet(merged, evidence, 'tokio-output', 7, 15529)
     place_packet(merged, evidence, 'json-variant-ends', 17, 7031)
@@ -457,6 +458,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-indexmap-hash-calls-link/'
         kind = 'Rust IndexMap hash calls'
         basis = 'Independent SipHash uses identify the hash calls.'
+    if name == 'tokio-runtime-cores':
+        packet = 'research/work-items/RE-002-node115-tokio-runtime-cores-link/'
+        kind = 'Rust Tokio runtime cores'
+        basis = 'Separate runtime references and cleanup calls constrain the core helpers.'
     if name == 'tokio-cell':
         packet = 'research/work-items/RE-002-node115-tokio-cell-link/'
         kind = 'Rust Tokio task cells'
@@ -577,6 +582,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'indexmap-hash-calls':
         assert sha(raw) == '3dfbb7f69c1bb23ee3d1e68a77e4ff5a3ea2d5ba9ab67211a2ca5a8a1c632cc3'
         assert sha(code) == 'a385e719cd70467a4d34b58681405eea6ca45adfd13899642281f7a5bfe73a9d'
+    elif name == 'tokio-runtime-cores':
+        assert sha(raw) == 'eebc700c2b8b0bf2b21c2eaad29cb586a89e15b23f7278b6da8217b46a1d0b71'
+        assert sha(code) == 'bad747298613aa25219464f6efffed374aad9a5547747064de1fc543a407da67'
     elif name == 'tokio-cell':
         assert sha(raw) == '16d4eded0023576c4262585fceef239676b729a48c475c4acde37e626fcc31d7'
         assert sha(code) == '4574458f975a4ebbe06921961fd6317a87140dc2ef984afea935b2d8cd66e0b9'
@@ -760,7 +768,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         elif name == 'tokio-scheduler':
             assert uid in {'node115-w20-vendored-deps-5ce2260', 'node115-w20-unattributed-b-5cf3350',
                            'node115-w20-unattributed-b-5cf79d0', 'node115-w20-unattributed-b-5cf88d0'}
-        elif name in ('tokio-peer', 'tokio-cell'):
+        elif name in ('tokio-peer', 'tokio-cell', 'tokio-runtime-cores'):
             assert uid.startswith(('node115-w20-vendored-deps-', 'node115-w20-unattributed-a-'))
         elif name == 'json-variant-ends':
             assert uid.startswith('node115-w20-serde-json-b-')
@@ -818,6 +826,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert w['start'] == rec['start'] and w['end'] == rec['end']
             assert rec['wrong_binding_mismatches'] > 0 and rec['source_corruptions'] == rec['length']
             original = rec['source_sha256']
+        elif name == 'tokio-runtime-cores':
+            assert w['dependency'] == rec['dependency'] and w['start'] == rec['start']
+            assert rec['status'] == 'upgrade' and rec['prior_sha256'] == w['source']['body_sha256']
+            assert rec['builds'] and all(b['controls'] for b in rec['builds'])
+            original = rec['unlinked_sha256']
         elif name in ('tokio-scheduler', 'tokio-peer', 'tokio-cell', 'tokio-output',
                        'tokio-binding', 'tokio-owned', 'tokio-paired-tasks',
                        'tokio-channel-cleanup', 'tokio-channel-guards'):
@@ -861,7 +874,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert size == w['end'] - w['start'] and 0 <= offset <= len(code) - size
         assert sha(code[offset:offset + size]) == rec['sha256'] == w['target_body_sha256']
         if w['evidence'] == peers + 'comparison.json':
-            assert name in ('tokio-peer', 'tokio-cell', 'json-content', 'tokio-channel-guards')
+            assert name in ('tokio-peer', 'tokio-cell', 'tokio-runtime-cores', 'json-content', 'tokio-channel-guards')
             if name == 'tokio-channel-guards':
                 assert w['source']['body_sha256'] == rec['previous']['sha256']
                 assert w['relocations'] is not None
