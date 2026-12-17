@@ -295,14 +295,21 @@ fn a_deposit_can_be_withdrawn_and_paid_out() {
     assert_eq!((spot(&engine, &saver), engine.staking_user_balance(&saver)), (vec![(1, 0)], 5));
 }
 
-/// An epoch and one validator.
+/// One validator, and the epoch that begins with the next block.
 fn open_validator(engine: &mut NodeEngine) {
+    let round = engine.latest_height() + 1;
+    let mut epochs = engine.epochs_mut();
+    (epochs.period, epochs.n_keep, epochs.history.anchor) = (2, 3, round);
+    drop(epochs);
     let mut state = engine.delegations_mut();
-    state.current_epoch = Some(5);
     let registered_at = JailingTime::new(739_000, 0, 0);
     let info = ValidatorDelegationInfo { profile_disabled: false, delegations_disabled: false, registered_at };
     state.validators.insert(VALIDATOR, info);
     state.active_stakes.insert(VALIDATOR, ActiveValidatorStake { epoch_min_stake: 0, current_stake: 0 });
+    drop(state);
+    let block = NodeBlock { height: round, round, proposer_id: 0, tx_payload: vec![], evm_kvs_writes: vec![] };
+    engine.apply_block(block).unwrap();
+    assert_eq!(engine.epochs().epoch(), Some(round));
 }
 
 #[test]

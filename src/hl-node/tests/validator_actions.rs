@@ -70,7 +70,12 @@ fn a_registered_validator_takes_stake_after_a_restart() {
     assert_eq!(error, "block refused: action 0: CValidatorAction is not implemented");
     assert_eq!(engine.abci_state_root(), root);
 
-    engine.delegations_mut().current_epoch = Some(5);
+    let mut epochs = engine.epochs_mut();
+    (epochs.period, epochs.n_keep, epochs.history.anchor) = (2, 8, 1);
+    drop(epochs);
+    // The epoch begins with a block.
+    let block = NodeBlock { height: 1, round: 1, proposer_id: 0, tx_payload: vec![], evm_kvs_writes: vec![] };
+    engine.apply_block(block).unwrap();
     engine.validators_mut().allowlist.insert(validator);
     assert_eq!(run(&mut engine, &register, NOW).unwrap(), ActionResult::Applied);
     assert_eq!(engine.staking_user_balance(&validator), 40);
