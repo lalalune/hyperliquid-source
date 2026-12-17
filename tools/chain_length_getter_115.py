@@ -66,15 +66,30 @@ def _exact_shape(value, kind, name):
     return value
 
 
-def _masked_map(mapping, name):
-    _exact_shape(mapping, dict, name)
-    out = {}
-    for key, value in mapping.items():
-        masked = _ptr(key, name)
-        if masked in out:
-            raise ValueError("%s keys collide at %r" % (name, masked))
-        out[masked] = value
-    return out
+def _lookup(chain, node):
+    """Resolve one node the walk actually reaches.
+
+    Only the reached node's record is read: records the walk never
+    reaches stay unread, so two unreachable spellings of one address
+    (or a malformed unreachable key) cannot refuse a walk that
+    returns to the head without touching them. Two spellings of the
+    reached node itself still collide, as before.
+    """
+    matches = []
+    for key, value in chain.items():
+        try:
+            masked = _ptr(key, "node address")
+        except ValueError:
+            if key == node:
+                raise
+            continue
+        if masked == node:
+            matches.append(value)
+    if len(matches) > 1:
+        raise ValueError("node address keys collide at %r" % (node,))
+    if not matches:
+        raise KeyError(node)
+    return matches[0]
 
 
 def chain_length(head, chain):
@@ -85,7 +100,7 @@ def chain_length(head, chain):
     without ever returning to head (model-only guard; the binary
     would loop forever), and KeyError for a missing link.
     """
-    chain = _masked_map(chain, "node address")
+    _exact_shape(chain, dict, "node address")
     head = _ptr(head, "head")
     # The counter's first read is [head + 0x1028] with no null
     # check: a null head faults instead of reading a record filed
@@ -93,7 +108,7 @@ def chain_length(head, chain):
     if head is None or head == 0:
         raise KeyError("null head dereferenced at +0x1028")
     count = 0
-    node = _ptr(chain[head], "link")
+    node = _ptr(_lookup(chain, head), "link")
     seen = set()
     while node != head:
         # Likewise each step reads [node + 0x1028] unguarded: a
@@ -104,7 +119,7 @@ def chain_length(head, chain):
         if node in seen:
             raise ValueError("chain never returns to head")
         seen.add(node)
-        node = _ptr(chain[node], "link")
+        node = _ptr(_lookup(chain, node), "link")
         count += 1
     return count
 
