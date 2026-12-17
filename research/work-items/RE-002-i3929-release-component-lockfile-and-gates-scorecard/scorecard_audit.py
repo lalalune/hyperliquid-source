@@ -204,7 +204,7 @@ def build_scorecard(repo_root: Path) -> dict:
             'status': 'open',
             'summary': (
                 'All 8 private z_forks crates audited (RE-002-i3929-zforks-closure-and-license-audit, '
-                'RE-002-i3929-zforks-behavior-emulation): 8/8 permissive upstream licenses, 180/382 Location-FDEs matched, '
+                'RE-002-i3929-zforks-behavior-emulation): 8/8 permissive upstream licenses, 184/382 Location-FDEs matched (incl. RE-002-i3929-zforks-byte-matches-wave5: reth-rpc-server-types 1/1 100%, revm-precompile 21/23, reth-rpc-eth-types 1/3), '
                 '1/8 reconstructed (bincode-fork), 3 reth-* forks live-emulated (58 vectors + 25/25 hardforks + 8/8 mutations), '
                 '7/8 bounded open (hyper-fork, hyper-tls-fork, revm-precompile, reth-*).'
             ),
@@ -291,11 +291,11 @@ def build_scorecard(repo_root: Path) -> dict:
         {
             'id': 'RR-11',
             'name': 'Supervisor delivery (conditional)',
-            'status': 'conditional',
+            'status': 'approved',
             'summary': (
-                'Binary-grounded audit (RE-012-i3929-supervisor-delivery): 37/37 #115 visor strings non-blocking '
-                '(0 runtime startup blockers), hl-visor statically confirmed proprietary downloader only, '
-                'direct container startup verified with ENTRYPOINT=/usr/local/bin/hl-node + STOPSIGNAL SIGKILL + HEALTHCHECK.'
+                'Approved by verifier (5514c5a206, RE-012-i3929-supervisor-delivery): 37/37 #115 visor strings non-blocking '
+                '(0 runtime startup blockers), hl-visor statically confirmed proprietary downloader only (never executed), '
+                'direct container startup verified with ENTRYPOINT=/usr/local/bin/hl-node + STOPSIGNAL SIGKILL + HEALTHCHECK (7/7 controls).'
             ),
         },
     ]
