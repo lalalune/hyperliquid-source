@@ -1,0 +1,17 @@
+PASS: 2 complete poll FDEs and LSDAs; 2 independently compiled 35-byte helpers
+PASS: 31/31 non-relocation bytes per helper; declared tail destinations bound
+PASS: 74/74 byte, relocation and boundary mutations rejected; two identical builds
+PASS: 10/10 LSDA/close redirections rejected; two unwind ranges explain extent delta
+PASS: 6/6 LSDA encoding/truncation controls rejected
+Calls: 53 52
+LSDA rows: 32 31
+No poll identity, helper implementation closure or component gate claimed.
+
+Baseline repository checks (verbose logs retained under ignored work/worker11):
+make doctor verify: exit 0; analysis_ready=true; exact_rebuild_ready=false; Ghidra unavailable.
+Verified 9654 evidence-packet manifests and 70560 entries; one grandfathered missing-file row.
+make reproduce: exit 0; reproduced both retained inventories.
+Initial pull: fatal: fetch-pack: invalid index-pack output. Two fetch retries timed out (124).
+Final git fetch origin main: exit 0; fetched 8c8afa0b93dc9747fbf5c51559119e6772b4530f.
+Inspected incoming paths and bind-packet/registry diff: no overlapping change.
+Repository checks precede this new packet; final full suite/catalogue are coordinator-owned.
