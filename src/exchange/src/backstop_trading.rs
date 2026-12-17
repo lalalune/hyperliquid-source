@@ -27,7 +27,7 @@ pub enum BackstopStop {
 pub trait BackstopAccount {
     /// The spot balance in wei, including any part on hold.
     fn balance(&self, token: u64) -> u64;
-    /// `0x2a890d0`: withdraw as much of the supplied token as possible, or fail with a status.
+    /// [`crate::backstop_withdrawal::withdraw`] without an amount, then the credit to the spot balance.
     fn withdraw(&mut self, token: u64) -> Result<(), u8>;
     /// `0x2c75420`, which is [`crate::backstop_order::backstop_order`].
     fn trade(&mut self, token: u64, sell: bool, amount: u64);

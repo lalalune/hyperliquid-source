@@ -8,14 +8,14 @@ use crate::bole_reserve::{
 use crate::token_scaling::{scale_div_rounded, token_scale, ScalingError, TokenDecimals};
 use node115_base::l1_map::L1Map;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[repr(C)]
 pub struct Leg {
     pub carried: u64,
     pub shares: u64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[repr(C)]
 pub struct Position {
     pub borrow: Leg,
