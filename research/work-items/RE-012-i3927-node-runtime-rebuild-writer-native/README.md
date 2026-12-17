@@ -116,3 +116,51 @@ Pre-commit fetch succeeded at `6452b6f1a5bd12de37923d34680481938e7dae4d`.
 Earlier concurrent fetch retries failed on `.git/shallow.lock`; the lock was
 left untouched. The successful later fetch and focused main-tree diff found
 no changes to this packet or its reused writer comparison. No merge/rebase/push.
+
+## Cross-root replay of the native comparison
+
+Two different source roots produced the same current writer layout, which
+differs from the archived layout. The [link receipt](link-replay.json)
+contains both fresh run digests, the emitted source displacements and
+the unmodified new bodies. The old and new source sizes remain 238 bytes.
+The node FDE remains 254 bytes. No bytes of this unequal pair are masked
+or counted as a match.
+
+| Source binding | Archived | Both fresh roots |
+| --- | ---: | ---: |
+| Deallocator GOT slot | 748200 | 747720 |
+| Deallocator function | 450096 | 450016 |
+| Resume PLT stub | 713808 | 713312 |
+| Panic GOT slot | 748488 | 748008 |
+| Branch FDE | 101620 | 101592 |
+| Branch CIE | 95980 | 95952 |
+
+The Branch FDE and CIE moved together by 28 bytes. The FDE extent,
+CFI instructions, LSDA address and bytes are unchanged. Other movement
+of these two records fails the replay. The live code checks the exact
+ELF relocation symbols, relative GOT entries and the jump-slot import
+at the actual PLT stub. The original checks on target instructions,
+source and target call roles, paths, branches, unwinding and helper
+comparisons are still required.
+
+[The replay](native_links.py) authenticates the published results and
+disassembly by SHA-256. It decodes the archived source bytes and
+independently checks all 13,734 cases using the archived slot bindings
+and landing pads. Each live link is checked against all seven writer,
+eleven Branch and four Entry displacements. All 22 displacement
+mutations and 507 other single-byte mutations must be detected.
+
+The original linked ELF and standalone helper slices were not published.
+The archived parent identifies the old Branch, Entry, deallocator,
+panic and resume operands. Re-encoding **only the fresh source helpers'
+link fields** using those addresses recovers both archived full helper
+hashes and both complete historical comparisons. These reconstructions
+in the receipt are explicitly labelled. No target bytes enter that
+operation. The current helper comparisons use untouched live bytes.
+The old GOT contents cannot be independently reread without that ELF.
+
+For either ordinary or `--record` replay the published files now stay
+immutable. New reports, instruction listings, compiler outputs and
+per-link details go to a fresh ignored `work/re012-nine/replay-*`
+directory. Both metadata variants compile there. The authored source
+layout tests run offline. The captured node is only read as data.

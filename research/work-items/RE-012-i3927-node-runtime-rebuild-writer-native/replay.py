@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild authored Rust; inspect target ELF only. No captured execution."""
-import hashlib, importlib.util, json, os, subprocess, sys
+import hashlib, importlib.util, json, os, subprocess, sys, tempfile
 import capstone
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM
 from pathlib import Path
@@ -9,13 +9,19 @@ ROOT=HERE.parents[2]
 sys.dont_write_bytecode=True
 spec=importlib.util.spec_from_file_location('prior',ROOT/'research/work-items/RE-012-node115-runtime-high-writer-cleanup/verify.py')
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
-WORK=ROOT/'work/re012-nine';WORK.mkdir(exist_ok=True,parents=True)
+work_root=ROOT/'work/re012-nine';work_root.mkdir(exist_ok=True,parents=True)
+WORK=Path(tempfile.mkdtemp(prefix='replay-',dir=work_root))
+print('Fresh source outputs:',WORK.relative_to(ROOT),flush=True)
 env=dict(os.environ,CARGO_BUILD_JOBS='2',CARGO_TARGET_DIR=str(WORK/'cargo'),RUSTFLAGS=f'--remap-path-prefix={ROOT}=/node115')
 def run(args):return subprocess.check_output(args,cwd=ROOT,env=env,stderr=subprocess.STDOUT)
 def sha(b):return hashlib.sha256(b).hexdigest()
 node=m.Image(m.TARGET.read_bytes());assert sha(node.data)==m.SHA
 base=0x5a55220; frame=node.frame(base,254);target=node.read('.text',base,254)
-records=[]
+sys.path.insert(0,str(HERE))
+from native_links import history, replay_link, compare_reports, render, PENDING
+cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);cs.detail=True
+archive,old_body,operands,old_image,old_roles=history(HERE,cs,m,base,target)
+records=[];proofs=[]
 for build in range(2):
     log=run(['cargo','rustc','--offline','--locked','--release','--manifest-path',str(HERE/'model/Cargo.toml'),'--','-C','link-arg=-Wl,--emit-relocs','-C',f'metadata=writer_native_{build}'])
     (WORK/f'build-{build}.log').write_bytes(log)
@@ -41,10 +47,13 @@ for build in range(2):
         rows.append(dict(offset=off,kind=r['r_info_type'],addend=r['r_addend'],width=4,role=role,symbol=s.name))
     record=dict(size=size,sha256=sha(body),body_hex=body.hex(),relocations=rows,frame=image.frame(va,size),addresses=addresses)
     records.append(record)
+    proof=replay_link(m,image,record,archive,old_body,operands,node)
+    proofs.append(proof)
+    (WORK/f'link-{build}.json').write_text(json.dumps(proof,indent=2)+'\n')
 
 from re010_tagged_content_visitor_115 import Image as Static
 from interpreter import interpret, cases
-cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);cs.detail=True
+assert [proofs[0][name]['live_sha256'] for name in proofs[0]]==[proofs[1][name]['live_sha256'] for name in proofs[1]]
 assert records[0]['body_hex']==records[1]['body_hex']
 assert size==238 and size!=len(target)
 roles_target={0x5b1e430:'B',0x5b1f0d0:'E',0x635de30:'F',0x1680cab:'!',0x63f0a50:'R'}
@@ -113,6 +122,14 @@ for name,blob,start,img,roles in [('target',target,base,target_static,roles_targ
         else:raise AssertionError('undetected LSDA mutation')
     body_records.append(dict(name=name,instructions=len(instructions),visited=len(coverage),conditional_edges=len(edges),lsda=sites,mutations=mutations,trace_sha256=sha(('\n'.join(out)+'\n').encode())))
 assert outputs[0]==outputs[1]
+# Replay the archived instruction bytes against their recorded slots and
+# landing pads, independently from the fresh ELF's .rela.dyn and LSDA.
+archived_ops={i.address:i for i in cs.disasm(old_body,PENDING)}
+archived_sites=archive['bodies'][1]['lsda']
+archived_roles={address:role_codes[role] for address,role in old_roles.items()}
+old_trace=[interpret(c,archived_ops,archived_sites,old_image,archived_roles,
+                     PENDING,PENDING+len(old_body),set(),set()) for c in all_cases]
+assert old_trace==outputs[0]
 # Independently revalidate the two owned drop callees against their target FDEs.
 helper_records=[]
 for name in ('Branch','Entry'):
@@ -147,10 +164,9 @@ result=dict(call_displacement_controls=call_controls,standalone_negative_candida
 # Stable report omits incidental linked symbol spellings; addresses/bytes are retained.
 for row in result['source_relocations']:row.pop('symbol')
 serialized=json.dumps(result,indent=2)+'\n'
-if sys.argv[1:]==['--record']:
-    (HERE/'results.json').write_text(serialized)
-    (HERE/'instructions.txt').write_text('\n'.join(f'{name} {i.address:#x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for name,b,s in [('target',target,base),('source',body,va)] for i in cs.disasm(b,s))+'\n')
-else:
-    assert not sys.argv[1:]
-    assert json.loads((HERE/'results.json').read_text())==json.loads(serialized)
+assert sys.argv[1:] in ([],['--record'])
+(WORK/'results.json').write_text(serialized)
+(WORK/'instructions.txt').write_text(render(cs,base,target,va,body))
+compare_reports(result,archive,proofs[-1])
+print('PASS: archive trace, two live links, 22 displaced field and 507 unmasked mutations rejected per link')
 print(f'PASS: {len(all_cases)} source/target static cases; full local instruction/branch coverage; two deterministic builds; native layout tests; negative controls. Native body remains 238 != 254 bytes.')
