@@ -180,3 +180,6 @@ pub use slots::{RingUpdate, SlotProbe, WithdrawalStore};
 
 mod ring;
 pub use ring::{withdrawal_position, WithdrawalRow};
+
+mod quorum;
+pub use quorum::WithdrawalWeights;
