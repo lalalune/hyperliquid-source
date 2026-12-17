@@ -300,8 +300,13 @@ pub fn withdraw_events(outcome: &SplitOutcome) -> Vec<LedgerEvent> {
 /// rejects, `Vault::new` returns Err and no path from that side of the result test reaches the sink
 /// call (static CFG in the packet), so nothing is recorded.
 ///
-/// `creator` is the frame key the body lists first (`[rsp+0x210]`) and `amount` the frame word
-/// converted to `usdc`; that they are the creator and the initial deposit is the packet's inference.
+/// `creator` is the frame key the body lists first (`[rsp+0x210]`, arm `[rsp+0x1e0]`): the body's entry
+/// copy of the 20 bytes behind closure +0x68 (A in `RE-001-node115-vault-create-context`). That A is the
+/// creator is the packet's inference. `amount` is the frame word converted to `usdc` (`[rsp+0xb8]`, arm
+/// `[rsp+0x88]`): the entry copy of the word behind closure +0x78. The outer loads it from action +0x40,
+/// the same word `Vault::new` reads at closure +0x40 and hands the move core as the deposit. This comes from
+/// the packet's `static.slot_provenance`, `static.vault_new_deposit` and `static.outer_word`, under its stated
+/// assumptions.
 pub fn create_events(
     creator: Address,
     vault: Address,
