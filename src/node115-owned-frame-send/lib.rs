@@ -1107,3 +1107,36 @@ impl TimerRecord {
         }
     }
 }
+
+impl TimerRecord {
+    /// Poll an initialized chunk timer after cooperative admission.
+    /// Driver fields are sampled by the caller for this poll. The epoch
+    /// nanosecond sentinel denotes a runtime without time support.
+    pub fn poll_entry(
+        timer: &Mutex<Self>,
+        current: &Waker,
+        epoch_nanos: u32,
+        shutdown: u8,
+    ) -> Task<()> {
+        if epoch_nanos == 1_000_000_000 {
+            panic!("timers disabled");
+        }
+        if shutdown != 0 {
+            panic!("timer driver shutting down");
+        }
+        // Even a completed timer registers first. Releasing the previous
+        // handle can run user code, so read the completion word afterwards.
+        Self::register(timer, current);
+        let (state, result) = {
+            let entry = timer.lock().unwrap();
+            (entry.state, entry.result)
+        };
+        if state != u64::MAX {
+            return Task::Pending;
+        }
+        if result != 0 {
+            panic!("timer failed with status {result}");
+        }
+        Task::Ready(())
+    }
+}
