@@ -8,16 +8,16 @@ original ELF virtual addresses. The captured node was only read, never executed.
 
 The node serializes its `Action` enum through eleven compiled copies: two compact JSON,
 three indented JSON and six MessagePack. One independent Rust description of the payload
-types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 1,283 whole
-`.text` functions (575,138 bytes) outside their relocation fields.
+types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 2,453 whole
+`.text` functions (1,084,764 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a payload type written here | 676 | 353,560 |
-| generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 607 | 221,578 |
+| `Serialize` of a payload type written here | 791 | 453,026 |
+| generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 1,662 | 631,738 |
 
-Raw equality is 522,704 of 575,138 bytes. Other packets already hold some of these
-functions. This packet registers the 759 that no other packet holds, 386,489 bytes.
+Raw equality is 990,348 of 1,084,764 bytes. Other packets already hold some of these
+functions. This packet registers the 1,508 that no other packet holds, 719,312 bytes.
 
 ## What counts as a match
 
@@ -30,11 +30,11 @@ not identify a function. `rebuild.py` also checks what each operand refers to:
   table, or an accepted caller that calls it at that place.
 - A library generic makes no claim about a type and needs 128 or more bytes of code.
 
-3,233 operands are checked this way. The other 11,158 are only recorded: calls, panic
+4,689 operands are checked this way. The other 21,166 are only recorded: calls, panic
 locations and vtables. Some callees do not match yet, for example the address writer.
 
-This rejects 154 functions that equal one of the bodies outside relocations. 0x53af860, for
-example, equals `Cancel {a, o}` but writes other keys. Another 342 are left out
+This rejects 207 functions that equal one of the bodies outside relocations. 0x518f830, for
+example, equals `Cancel {a, o}` but writes other keys. Another 413 are left out
 because nothing identifies them.
 
 ## What the code shows about the source
@@ -48,6 +48,8 @@ These choices were tested by compiling both ways. Only the stated one gives the 
 - Flags that are left out when false use a generic `is_default` from another module.
 - The hexadecimal writers are outside the module of the fixed-size values, as they would
   be in `primitive-types`.
+- The library crate itself writes `Action` as compact JSON. `RawVec::grow_one` is then shared
+  from that crate, and the helpers for buffered content call it through the GOT.
 - The program also writes a displayed value as JSON. This keeps the string writer of
   serde_json a shared function. The harness does the same for that reason only.
 
@@ -67,8 +69,11 @@ No optimization setting other than the build below is needed.
 
 - Type names of actions come from literals in the bodies. Names of nested types and the
   meaning of single-letter keys are mine.
-- `OutcomeDeployOperation` and `Rows` (the `pxs` field) only reproduce a size. Their wire
-  form is not modelled, and no function of theirs is matched.
+- `Rows` (the `pxs` field) only reproduces a size. Its wire form is not modelled, and no
+  function of it is matched.
+- `VoteGlobalAction` (114 variants), `OutcomeDeployOperation` and `OutcomeSettlement` are
+  drafts: the bodies of these three types do not match yet. Many payloads and library
+  functions below them do, and only those are counted.
 - The fourth word of `EvmBytes` stands in for a shared buffer. The leverage type is
   non-zero here because its position needs a niche; the real constraint is unknown.
 - `hex.rs` is an independent stand-in for `primitive-types`, which is not in the offline
@@ -76,7 +81,7 @@ No optimization setting other than the build below is needed.
 - `SetGlobal` differs in every copy. `Liquidate`, `SystemSendAsset`, `NetChildVaultPositions`,
   `UpdateIsolatedMargin` and `EvmRawTx` differ in most. The first compact JSON copy has
   other sizes for payloads that contain a chain.
-- Not modelled: `VoteGlobal`, `ValidatorL1Vote`, `SpotDeploy`, `Hip3Deploy`, `CValidator`,
+- Not modelled: `ValidatorL1Vote`, `SpotDeploy`, `Hip3Deploy`,
   `CSigner`, `UserOutcome`, `SpotUser`, `ActivateOutcomeDeployer`, `FinalizeEvmContract`,
   `AuthorizeAqav2Role`, `ReassessFees`.
 

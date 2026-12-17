@@ -12,6 +12,7 @@
 ```bash
 python3 research/work-items/RE-006-node115-priority-range/probe.py           # static, uses bodies.bin
 python3 research/work-items/RE-006-node115-priority-range/probe.py --build   # cargo +1.95.0, rebuilds crate/
+python3 research/work-items/RE-006-node115-priority-range/probe.py --diff 0x4dce580   # structural diff
 python3 research/work-items/RE-006-node115-priority-range/register.py        # from repo root, idempotent
 python3 -m unittest tests.test_priority_range_115 -v
 (cd research/work-items/RE-006-node115-priority-range && sha256sum -c MANIFEST.sha256)
@@ -20,7 +21,9 @@ python3 -m unittest tests.test_priority_range_115 -v
 `crate/` (MIT) is the cargo setup of `RE-006-node115-level-map-l1map/variant` (rustc 1.95.0,
 `lto = "thin"`, `overflow-checks = true`, tikv-jemallocator 0.6.0, pinned `Cargo.lock`) with two
 changes: `PriorityKey.priority` is `std::cmp::Reverse<u32>` (was `u32`), and `mymap.rs` gets a
-clean-room `L1Map::range((Bound<K>, Bound<K>)) -> Range { Empty, Small(vec_deque::Iter), Large(btree_map::Range) }`
+clean-room `L1Map::range<R: RangeBounds<K>>(&self, R) -> Range { Empty, Small(vec_deque::Iter), Large(btree_map::Range) }`
+(called with `R = (Bound<K>, Bound<K>)`; the reversed-range test matches `(start_bound(), end_bound())`
+with an `(Excluded, Excluded) => s >= e` arm, then one arm listing the three other bounded pairs `=> s > e`)
 and `impl Iterator for Range` (`next` forwards to the inner iterator, `Empty` yields `None`) appended. `probe.py --build` keeps, per target, the post-ThinLTO probe body that is raw-equal or else has
 the fewest structural diff lines, and writes `bodies.bin`, `records.json` and `windows.json`.
 A window is written for a raw-equal body with no object relocations, or for an exact-extent body that
@@ -36,7 +39,7 @@ gate: PC32/PLT32/GOTPCREL kinds only, at least 48 unmasked bytes); its relocatio
 | `0x57f2e20` | 390 | `VecDeque<(PriorityKey, usize)>::partition_point(\|(k, _)\| k <= key)` | 390 | raw-equal, 0 relocations, registered |
 | `0x57f30a0` | 390 | `VecDeque<(PriorityKey, usize)>::partition_point(\|(k, _)\| k < key)` | 390 | raw-equal, 0 relocations, registered |
 | `0x4e188f0` | 431 | `<Range<PriorityKey, usize> as Iterator>::next` | 431 | relocation-qualified, 16 bytes differ only inside 4 relocation fields (2 PC32 panic locations, 2 GOTPCREL panic calls), registered |
-| `0x4dce580` | 554 | `L1Map<PriorityKey, usize>::range` | 529 | 72 structural / 126 exact diff lines, not registered |
+| `0x4dce580` | 554 | `L1Map<PriorityKey, usize>::range` | 582 | 39 structural / 49 exact diff lines, not registered |
 
 - Before this packet none of the three matched extents was in `research/byte-windows.json` (`offline.log` shows the
   overlap query over the index and every shard). `register.py` refuses any overlap.
@@ -54,8 +57,13 @@ gate: PC32/PLT32/GOTPCREL kinds only, at least 48 unmasked bytes); its relocatio
 - `0x4e188f0` returns `None` for tag 0, steps the `vec_deque::Iter` for tag 1 (swapping in the second
   slice when the first is exhausted, returning `(&row.0, &row.1)` = `(row, row + 0x10)`), and steps the
   std btree leaf-edge range for tag 2 (leaf keys 16 B, values at `+0xb8`, edges at `+0x118`).
-- Adding the `Iterator` impl to the probe also changes the `range` body (90 to 72 structural lines;
-  the earlier 90 is in `offline.log` from the first build).
+- Probe history in `offline.log`: `range` was 90 structural lines off with a non-generic
+  `range((Bound<K>, Bound<K>))` matching the tuple fields, 72 after adding the `Iterator` impl, and
+  39 with the generic `RangeBounds` form above. The remaining diff (`probe.py --diff 0x4dce580`):
+  the probe builds the tree-form `btree_map::Range` in a stack temporary and copies six words
+  (frame `0x68` vs `0x38`), where the target writes the empty-tree words and the `range_search`
+  result in place; the reversed-range test has a different block order; and the tag-1 store comes
+  after the iterator words instead of before them.
 
 ## Inferences
 

@@ -1,0 +1,55 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ rm -rf /tmp/sbad && CARGO_TARGET_DIR=/tmp/sbad RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-balance-apply-delta/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 27.17s
+[exit 0]
+$ python3 research/work-items/RE-004-node115-spot-balance-apply-delta/compare.py /tmp/sbad/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN8hl_ad_l12sb2Sc11apply_delta17ha3135ff51457eb13E
+compiled size 761 target size 761
+relocation_qualified False raw_equal_bytes 665 non_relocation_difference_bytes 29
+instructions target 189 compiled 189
+--- target
++++ compiled
+@@ -180,4 +180,2 @@
+ ret
+-lea rdi,[rip+X]
+-call QWORD PTR [rip+X]
+ lea rsi,[rip+X]
+@@ -189 +187,3 @@
+ jmp X
++lea rdi,[rip+X]
++call QWORD PTR [rip+X]
+[exit 0]
+# negative control 1: checked_add operand order old+amount instead of amount+old (credit quantity)
+$ rm -rf /tmp/sbneg1 && cp -r research/work-items/RE-004-node115-spot-balance-apply-delta/harness /tmp/sbneg1 && python3 -c "p='/tmp/sbneg1/l1/src/sb.rs';s=open(p).read();t='Wei(amount.0.checked_add(old.0).unwrap_or(amount.0))';assert t in s;open(p,'w').write(s.replace(t,'Wei(old.0.checked_add(amount.0).unwrap_or(amount.0))'))"
+[exit 0]
+$ CARGO_TARGET_DIR=/tmp/sbneg1t RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path /tmp/sbneg1/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 27.12s
+[exit 0]
+$ python3 research/work-items/RE-004-node115-spot-balance-apply-delta/compare.py /tmp/sbneg1t/x86_64-unknown-linux-gnu/release/deps | head -4; python3 research/work-items/RE-004-node115-spot-balance-apply-delta/compare.py /tmp/sbneg1t/x86_64-unknown-linux-gnu/release/deps | grep -c '^[-+][^-+]'
+symbol _ZN8hl_ad_l12sb2Sc11apply_delta17ha3135ff51457eb13E
+compiled size 763 target size 761
+instructions target 189 compiled 190
+--- target
+63
+[exit 0]
+# negative control 2: Address Hash impl without the inline hint (extra key copy before IndexMap::hash)
+$ rm -rf /tmp/sbneg2 && cp -r research/work-items/RE-004-node115-spot-balance-apply-delta/harness /tmp/sbneg2 && python3 -c "p='/tmp/sbneg2/l1/src/sb.rs';s=open(p).read();t=chr(35)+'[inline]\n    fn hash';assert t in s;open(p,'w').write(s.replace(t,'fn hash'))"
+[exit 0]
+$ CARGO_TARGET_DIR=/tmp/sbneg2t RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path /tmp/sbneg2/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 28.91s
+[exit 0]
+$ python3 research/work-items/RE-004-node115-spot-balance-apply-delta/compare.py /tmp/sbneg2t/x86_64-unknown-linux-gnu/release/deps | head -4; python3 research/work-items/RE-004-node115-spot-balance-apply-delta/compare.py /tmp/sbneg2t/x86_64-unknown-linux-gnu/release/deps | grep -c '^[-+][^-+]'
+symbol _ZN8hl_ad_l12sb2Sc11apply_delta17ha3135ff51457eb13E
+compiled size 793 target size 761
+instructions target 189 compiled 193
+--- target
+10
+[exit 0]
