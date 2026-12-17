@@ -41,3 +41,9 @@ impl<T> IndexedMetadata<T> {
             .register_text(record, text, |key| self.tables.contains(key), exact, binary)
     }
 }
+
+impl<T> std::borrow::Borrow<AssetMetadata> for IndexedMetadata<T> {
+    fn borrow(&self) -> &AssetMetadata {
+        &self.assets
+    }
+}

@@ -40,7 +40,7 @@ impl AdmissionError {
     }
 }
 
-impl Clearinghouse<AssetMetadata> {
+impl<M: std::borrow::Borrow<AssetMetadata>> Clearinghouse<M> {
     /// Return the R8/R9 pair passed to 0x446bf60. The caller's parameter
     /// pointer survives in R15 on the untracked path. Use an opaque token
     /// for it because the second word is ignored when the first is zero.
@@ -53,7 +53,7 @@ impl Clearinghouse<AssetMetadata> {
         params_token: u64,
     ) -> Result<[u64; 2], AdmissionError> {
         use AdmissionError::*;
-        let count = self.metadata.records.len();
+        let count = self.metadata.borrow().records.len();
         if self.tracked.is_none() {
             return if count < 10_000 {
                 Ok([0, params_token])
@@ -92,8 +92,9 @@ impl Clearinghouse<AssetMetadata> {
 
         // 0x421a8b0 checks arithmetic before comparing each row. An empty
         // vector skips multiplication, and an early match skips later rows.
-        for (i, row) in main.metadata.records.iter().enumerate() {
-            let id = (main.metadata.pdi.0 as u64)
+        let assets = main.metadata.borrow();
+        for (i, row) in assets.records.iter().enumerate() {
+            let id = (assets.pdi.0 as u64)
                 .checked_mul(10_000)
                 .and_then(|base| base.checked_add(i as u64))
                 .ok_or(IndexOverflow)?;
@@ -161,6 +162,41 @@ impl<'a> AssetRequest<'a> {
                     &mut binary,
                 )
                 .map_err(RegistrationFailure::Metadata)
+            },
+        }
+    }
+}
+
+use super::tables::IndexedMetadata;
+
+impl<'a> AssetRequest<'a> {
+    /// Main supplies the override ID only. Resolve custom keys against
+    /// the selected clearinghouse, including a pair still being staged.
+    pub fn indexed_step<T: 'a>(
+        self,
+        mut exact: impl FnMut(&str) -> Option<[u8; 16]> + 'a,
+        mut binary: impl FnMut(u64) -> Option<[u8; 16]> + 'a,
+    ) -> impl RegistrationAssetStep<
+        Clearinghouse<IndexedMetadata<T>>,
+        Error = AppendError<RegistrationFailure>,
+    > + 'a {
+        let Self {
+            rules,
+            record,
+            value,
+            stamp,
+        } = self;
+        OracleStep {
+            stamp,
+            check_asset: move |selected: &Clearinghouse<IndexedMetadata<T>>,
+                               main: &Clearinghouse<IndexedMetadata<T>>| {
+                selected
+                    .check_asset(main, rules, &record.name, record.flag, 0)
+                    .map_err(RegistrationFailure::Admission)
+            },
+            register_metadata: move |meta: &mut IndexedMetadata<T>| {
+                meta.register_text(record.clone(), value, &mut exact, &mut binary)
+                    .map_err(RegistrationFailure::Metadata)
             },
         }
     }

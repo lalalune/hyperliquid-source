@@ -449,3 +449,124 @@ fn admission_before_metadata_for_staged_and_existing_pairs() {
         }
     }
 }
+
+#[test]
+fn selected_keys_and_main_names_have_distinct_sources() {
+    use dex_registry::registry::{
+        admission::{Admission, AssetRequest, RegistrationFailure},
+        asset::{AssetFailure, AssetMetadata, AssetRecord},
+        oracle::{AppendError, Clearinghouse},
+        tables::{IndexedMetadata, MarginTables},
+    };
+    let row = |name: &[u8], key| AssetRecord {
+        name: name.to_vec(),
+        key,
+        flag: 1,
+        decimals: 4,
+    };
+    let state = |pdi, records, tables| Clearinghouse {
+        metadata: IndexedMetadata {
+            assets: AssetMetadata { pdi, records },
+            tables,
+        },
+        oracle: vec![],
+        tracked: Some(Default::default()),
+        overrides: Some(Default::default()),
+    };
+    let ts = Timestamp {
+        date: Date::new(2026, 104).unwrap(),
+        time: Time::new(0, 0).unwrap(),
+    };
+    for tree in [false, true] {
+        let tables = |key| {
+            if tree {
+                MarginTables::Tree([(key, ())].into())
+            } else {
+                MarginTables::Flat([(key, ())].into())
+            }
+        };
+        let mut reg = DexRegistry::new();
+        reg.register_main(
+            DexMetadata::Main {
+                asset_to_recent_oi: vec![],
+                override_max_oi_per_second: vec![],
+                reset_recent_oi_bucket_guard: Default::default(),
+                assets_at_open_interest_cap: Default::default(),
+            },
+            state(Pdi::MAIN, vec![row(b"B", 50), row(b"A", 50)], tables(50)),
+        )
+        .unwrap();
+        for (i, name) in ["xyz:A", "xyz:B"].into_iter().enumerate() {
+            let route = reg
+                .route_asset_registration("xyz", if i == 0 { 0 } else { 1 << 63 }, &[17; 20])
+                .unwrap();
+            for key in [50, 51] {
+                let record = row(name.as_bytes(), key);
+                let request = AssetRequest {
+                    rules: Admission {
+                        prefix: "xyz",
+                        kind: 0,
+                        require_flag: true,
+                    },
+                    record: &record,
+                    value: "0.42",
+                    stamp: [7; 12],
+                };
+                let mut step = request.indexed_step(
+                    |_| {
+                        assert_eq!(key, 51);
+                        Some(((42u128 << 64) | (2 << 16)).to_le_bytes())
+                    },
+                    |_| unreachable!(),
+                );
+                let actual = reg.register_after_stake(
+                    &route,
+                    "xyz",
+                    inputs,
+                    |p, _, _| (p, pair(ts, state(p, vec![], tables(51)))),
+                    &mut step,
+                );
+                if key == 50 {
+                    assert_eq!(
+                        actual,
+                        Err(RegistrationError::Asset(AppendError::Rejected(
+                            RegistrationFailure::Metadata(AssetFailure::UnknownKey(50))
+                        )))
+                    );
+                } else {
+                    assert_eq!(actual, Ok(Pdi(1)));
+                }
+                let n = i + usize::from(key == 51);
+                assert_eq!(reg.len(), 1 + usize::from(n > 0));
+                if n > 0 {
+                    let slot = reg.get(Pdi(1)).unwrap();
+                    let c = &slot.clearinghouse;
+                    assert_eq!(
+                        [
+                            slot.asset_entries.len(),
+                            c.metadata.assets.records.len(),
+                            c.oracle.len(),
+                            c.tracked.as_ref().unwrap().len(),
+                            c.overrides.as_ref().unwrap().len()
+                        ],
+                        [n; 5]
+                    );
+                    assert_eq!(
+                        c.overrides.as_ref().unwrap()[&(9999 + n as u64)],
+                        (2 - n) as u64
+                    );
+                }
+                assert_eq!(
+                    reg.get(Pdi::MAIN)
+                        .unwrap()
+                        .clearinghouse
+                        .metadata
+                        .assets
+                        .records
+                        .len(),
+                    2
+                );
+            }
+        }
+    }
+}
