@@ -241,16 +241,7 @@ fn integer_unit_boundaries() {
             format!("invalid type: integer `{token}`, expected unit")
         );
     }
-    for token in [
-        "-0",
-        "-9223372036854775809",
-        "18446744073709551616",
-        "1.2",
-        "1E2",
-    ] {
-        let data = format!("{{\"Mainnet\":{token}");
-        assert!(read(data.as_bytes(), 0, None).is_none());
-    }
+    assert!(read(br#"{"Mainnet":18446744073709551616"#, 0, None).is_none());
 }
 
 #[test]
@@ -278,10 +269,40 @@ fn fraction_peeks_exponent_consumes_and_overflow_stops() {
             })
         );
     }
-    for token in ["1e308", "0e99999999999", "-1e-99999999999", "0.1e309"] {
-        let data = format!("{head}{token}");
-        assert!(
-            node115_chain_name_codec::read_chain_value_detailed(data.as_bytes(), 0, None).is_none()
+}
+
+#[test]
+fn finite_unit_diagnostics() {
+    use node115_chain_name_codec::{read_chain_value_detailed, JsonValueRead};
+    for (token, text) in [
+        ("-0", "-0.0"),
+        ("-9223372036854775809", "-9.223372036854776e+18"),
+        ("1.2", "1.2"),
+        ("1E2", "100.0"),
+        ("1e308", "1e+308"),
+        ("0e99999999999", "0.0"),
+        ("-1e-99999999999", "-0.0"),
+        ("0.1e309", "1e+308"),
+        ("5e-324", "5e-324"),
+        ("1e-5", "0.00001"),
+        ("1e-6", "1e-6"),
+        ("1e16", "1e+16"),
+        ("1e15", "1000000000000000.0"),
+        ("-0.1e-2147483647", "-0.0"),
+    ] {
+        let data = format!("{{\"Local\":\n{token}!");
+        let Some(JsonValueRead::InvalidType { cursor, error }) =
+            read_chain_value_detailed(data.as_bytes(), 0, None)
+        else {
+            panic!("{token}")
+        };
+        assert_eq!(
+            (cursor, error.line, error.column),
+            (data.len() - 1, 2, token.len())
+        );
+        assert_eq!(
+            &*error.message,
+            format!("invalid type: floating point `{text}`, expected unit")
         );
     }
 }
