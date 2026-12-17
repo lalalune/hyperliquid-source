@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7 pyelftools 0.32
+RE-010 #3919 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x1359758 [0x555f0d0,0x5560d51) 7297
+FDE 0x135b08c [0x5591630,0x5591cd3) 1699
+FDE 0xe89934 [0x420bdc0,0x420bfab) 491
+RELATIVE 0x64e5130 -> 0x420bdc0
+RELATIVE 0x64e7b20 -> 0x446b370
+0x555fc0a e8211a0300 call 0x5591630
+326 instructions, local jump targets checked
+bit flip 0x55918d2 rejected: selected disassembly mismatch
+bit flip 0x559175d rejected: selected disassembly mismatch
+routes {'D': 24856, 'W': 24288, 'T': 8}
+PASS 49152 routes, 256 reloaded flags, 36 admission states 4f68568b5021352ce0055c385dc696afe0453b27d0e1943213727f3135321386
+   Compiling node115-modify-window-admission v0.1.0 (/var/tmp/hl115/part-exchange-10/tree/src/node115-modify-window-admission)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests lib.rs (src/node115-modify-window-admission/target/debug/deps/node115_modify_window_admission-0972b221f7df52d8)
+
+running 6 tests
+test admission::tests::class_two_checks_low_descriptor_and_reloads_flag ... ok
+test tests::packed_time_known_epoch_and_leap_boundaries ... ok
+test admission::tests::second_alone_can_admit_and_charge_both_counters ... ok
+test tests::reset_saturation_regression_and_exact_limit ... ok
+test tests::rejected_pair_still_writes_both_windows ... ok
+test tests::packed_time_against_year_by_year_calendar ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_modify_window_admission
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-modify-window-admission v0.1.0 (/var/tmp/hl115/part-exchange-10/tree/src/node115-modify-window-admission)
+    Finished `release` profile [optimized] target(s) in 0.20s
+     Running unittests lib.rs (src/node115-modify-window-admission/target/release/deps/node115_modify_window_admission-25c7581b10da14d9)
+
+running 6 tests
+test tests::packed_time_known_epoch_and_leap_boundaries ... ok
+test tests::packed_time_against_year_by_year_calendar ... ok
+test tests::rejected_pair_still_writes_both_windows ... ok
+test admission::tests::second_alone_can_admit_and_charge_both_counters ... ok
+test admission::tests::class_two_checks_low_descriptor_and_reloads_flag ... ok
+test tests::reset_saturation_regression_and_exact_limit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_modify_window_admission
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-modify-window-admission v0.1.0 (/var/tmp/hl115/part-exchange-10/tree/src/node115-modify-window-admission)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
