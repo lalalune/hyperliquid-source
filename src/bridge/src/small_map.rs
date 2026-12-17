@@ -4,9 +4,13 @@
 //! [`SmallMap::remove`] compiles to `0x3ce4f30` (`0x3ce4f30..0x3ce53cc`) for
 //! the signature tracker and to `0x3ce8580` (`0x3ce8580..0x3ce8a25`) for the
 //! vote tracker. [`SmallMap::entry`] compiles to `0x3ccc690`
-//! (`0x3ccc690..0x3cccb5d`) and `0x3cd0480` (`0x3cd0480..0x3cd094d`).
-//! Evidence: `research/work-items/RE-011-node115-bridge-identity-batch-21/`
-//! and `research/work-items/RE-011-node115-bridge-identity-batch-23/`.
+//! (`0x3ccc690..0x3cccb5d`), `0x3cd0480` (`0x3cd0480..0x3cd094d`), and
+//! `0x3ccbbb0` (`0x3ccbbb0..0x3ccc04d`). [`SmallMap::insert`] compiles to
+//! `0x3ce0ac0` (`0x3ce0ac0..0x3ce1074`).
+//! Evidence: `research/work-items/RE-011-node115-bridge-identity-batch-21/`,
+//! `research/work-items/RE-011-node115-bridge-identity-batch-23/`,
+//! `research/work-items/RE-011-node115-bridge-identity-batch-24/`, and
+//! `research/work-items/RE-011-node115-bridge-identity-batch-25/`.
 
 use std::borrow::BorrowMut;
 use std::collections::{btree_map, vec_deque, BTreeMap, VecDeque};
@@ -26,7 +30,7 @@ pub enum SmallMap<K, V, T = BTreeMap<K, V>> {
 /// Flat maps with this many rows become a tree before a new key is added.
 pub const FLAT_MAX_ROWS: usize = 64;
 
-/// The place of one key. Filling a vacant tree entry is not reconstructed.
+/// The place of one key.
 pub enum Entry<'a, K, V> {
     Vacant(VacantEntry<'a, K, V>),
     Occupied(OccupiedEntry<'a, K, V>),
@@ -41,12 +45,52 @@ pub enum VacantEntry<'a, K, V> {
     Tree(btree_map::VacantEntry<'a, K, V>),
 }
 
+impl<'a, K: Ord, V> VacantEntry<'a, K, V> {
+    /// Inserts `value` and returns the resulting [`OccupiedEntry`].
+    #[inline]
+    pub fn insert_entry(self, value: V) -> OccupiedEntry<'a, K, V> {
+        match self {
+            Self::Flat { rows, index, key } => {
+                rows.insert(index, (key, value));
+                OccupiedEntry::Flat { rows, index }
+            }
+            Self::Tree(entry) => OccupiedEntry::Tree(entry.insert_entry(value)),
+        }
+    }
+
+    /// Inserts `value` at this vacant entry and returns a mutable reference.
+    #[inline]
+    pub fn insert(self, value: V) -> &'a mut V {
+        self.insert_entry(value).into_mut()
+    }
+}
+
 pub enum OccupiedEntry<'a, K, V> {
     Flat {
         rows: &'a mut VecDeque<(K, V)>,
         index: usize,
     },
     Tree(btree_map::OccupiedEntry<'a, K, V>),
+}
+
+impl<'a, K: Ord, V> OccupiedEntry<'a, K, V> {
+    /// Converts the entry into a mutable reference to the value in the map.
+    #[inline]
+    pub fn into_mut(self) -> &'a mut V {
+        match self {
+            Self::Flat { rows, index } => &mut rows[index].1,
+            Self::Tree(entry) => entry.into_mut(),
+        }
+    }
+
+    /// Replaces the existing value with `value` and returns the previous one.
+    #[inline]
+    pub fn insert(&mut self, value: V) -> V {
+        match self {
+            Self::Flat { rows, index } => mem::replace(&mut rows[*index].1, value),
+            Self::Tree(entry) => entry.insert(value),
+        }
+    }
 }
 
 /// Rows of either form.
@@ -85,6 +129,20 @@ impl<K, V> SmallMap<K, V> {
 }
 
 impl<K: Ord, V, T: BorrowMut<BTreeMap<K, V>>> SmallMap<K, V, T> {
+    /// Inserts a key-value pair, returning the previous value if present.
+    pub fn insert(&mut self, key: K, value: V) -> Option<V>
+    where
+        T: From<BTreeMap<K, V>>,
+    {
+        match self.entry(key) {
+            Entry::Vacant(entry) => {
+                entry.insert(value);
+                None
+            }
+            Entry::Occupied(entry) => Some(mem::replace(entry.into_mut(), value)),
+        }
+    }
+
     /// Keeps only the rows for which `keep` returns `true`, then flattens a
     /// small tree. Compiles to `0x3cea1d0` (finished deposits) and `0x3cea540`
     /// (finished withdrawals).
