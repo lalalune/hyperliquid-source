@@ -475,7 +475,7 @@ impl Trading {
 mod tests {
     use super::*;
     use crate::perp_ledger::{self, PerpLedger, PerpMarket};
-    use crate::{leverage, usd};
+    use crate::{isolated_margin, leverage, usd};
     use action_wire::user::orders::{Grouping, Order, OrderType, Quantity, TimeInForce};
     use clearinghouse::margin_user_state::MarginTier;
     use clearinghouse::spot_clearinghouse::SpotClearinghouse;
@@ -793,6 +793,109 @@ mod tests {
         assert_eq!((s.perps.balances[&B], s.held(B)), (9_990_000, (0, 0)));
         s.run(choose(3, true)).unwrap().unwrap();
         assert_eq!(s.perps.leverage(&B, 0).map(|c| (c.is_cross, c.leverage)), Some((true, 3)));
+    }
+
+    #[test]
+    fn margin_moves_into_and_out_of_an_isolated_position() {
+        let mut s = State::new();
+        let choose = |leverage| {
+            move |venue: &mut Venue| {
+                leverage::update(venue, B, leverage::Request { asset: 0, is_cross: false, leverage })
+            }
+        };
+        let add = |s: &mut State, user, ntli| {
+            let request = isolated_margin::Request { asset: 0, ntli };
+            s.run(|venue| isolated_margin::update(venue, user, request)).unwrap()
+        };
+        let balances = |s: &State| {
+            let held = s.perps.trading.as_ref().unwrap().position(&B, 0).unwrap();
+            (s.perps.balances[&B], held.isolated_balance)
+        };
+        s.run(choose(2)).unwrap().unwrap();
+        s.ok(A, order(false, 10_000, 1_000));
+        s.ok(B, order(true, 10_000, 1_000));
+        assert_eq!(balances(&s), (5_000_000, -5_005_000));
+        // Worth 4.995 USD, which is less than half of 10 already.
+        assert_eq!(add(&mut s, B, -1), Err(0x4f));
+        assert_eq!(add(&mut s, B, 5_000_001), Err(0x4e));
+        assert_eq!(balances(&s), (5_000_000, -5_005_000));
+        assert_eq!(add(&mut s, B, 5_000_000), Ok(()));
+        assert_eq!(balances(&s), (0, -5_000));
+        assert_eq!(add(&mut s, B, -4_995_001), Err(0x4f));
+        assert_eq!(add(&mut s, B, -4_995_000), Ok(()));
+        assert_eq!(balances(&s), (4_995_000, -5_000_000));
+        // The terms let out no more than a leverage of 5 does.
+        s.run(choose(10)).unwrap().unwrap();
+        assert_eq!(add(&mut s, B, -3_000_001), Err(0x4f));
+        assert_eq!(add(&mut s, B, -3_000_000), Ok(()));
+        assert_eq!(balances(&s), (7_995_000, -8_000_000));
+        // Adding needs no margin, even if the position is worth nothing.
+        s.perps.markets[0].mark_px = 5_000;
+        assert_eq!(add(&mut s, B, 1), Ok(()));
+        assert_eq!(balances(&s), (7_994_999, -7_999_999));
+        // What an order holds cannot move. 10 USD at 10x hold 1 USD.
+        s.perps.markets[0].mark_px = 10_000;
+        s.ok(B, order(true, 10_000, 1_000));
+        assert_eq!(s.perps.reserved_margin(&B), 1_000_000);
+        assert_eq!(add(&mut s, B, 6_995_000), Err(0x4e));
+        assert_eq!(add(&mut s, B, 6_994_999), Ok(()));
+        assert_eq!((s.held(B), balances(&s)), ((1_000, 10_000_000), (1_000_000, -1_005_000)));
+    }
+
+    #[test]
+    fn moves_of_isolated_margin_are_refused_with_the_tags_of_node_115() {
+        let mut s = State::new();
+        s.ok(A, order(false, 10_000, 1_000));
+        s.run(|venue| leverage::update(venue, B, leverage::Request { asset: 0, is_cross: false, leverage: 2 }))
+            .unwrap()
+            .unwrap();
+        const UNKNOWN: Address = [9; 20];
+        const LIMIT: i64 = 0x0ccc_cccc_cccc_cccc;
+        let add = |s: &mut State, user, asset, ntli| {
+            let request = isolated_margin::Request { asset, ntli };
+            s.run(|venue| isolated_margin::update(venue, user, request)).unwrap()
+        };
+        for (user, asset, ntli, tag) in [
+            (UNKNOWN, 1, LIMIT, 0x64),
+            (UNKNOWN, 0, LIMIT, 0x154),
+            (UNKNOWN, 0, -LIMIT, 0x154),
+            (UNKNOWN, 0, i64::MIN, 0x154),
+            (UNKNOWN, 0, 1 - LIMIT, 0x4b),
+            (UNKNOWN, 0, 0, 0x4b),
+            (B, 0, 0, 0x4c),
+            (B, 0, 10_000_001, 0x4e),
+            // A leverage without a size.
+            (B, 0, 10_000_000, 0x4d),
+            (B, 0, -1, 0x4d),
+        ] {
+            assert_eq!(add(&mut s, user, asset, ntli), Err(tag), "{user:?} {asset} {ntli}");
+        }
+        assert!(!s.perps.balances.contains_key(&UNKNOWN));
+        assert_eq!(s.perps.leverage(&B, 0).map(|c| (c.is_cross, c.leverage)), Some((false, 2)));
+        // This account has no row for the market, and gets the first one.
+        assert_eq!(add(&mut s, C, 0, 10_000_001), Err(0x4e));
+        assert_eq!(s.perps.leverage(&C, 0), None);
+        assert_eq!(add(&mut s, C, 0, 1), Err(0x4d));
+        let first = leverage::Choice { is_cross: true, leverage: 10, margin_table: 50 };
+        assert_eq!(s.perps.leverage(&C, 0), Some(first));
+
+        s.ok(B, order(true, 10_000, 1_000));
+        for ntli in [1, -1] {
+            assert_eq!(add(&mut s, A, 0, ntli), Err(0x50));
+        }
+        // Both sums are tried before the margin.
+        let set = |s: &mut State, cash, isolated| {
+            s.perps.balances.insert(B, cash);
+            let positions = &mut s.perps.trading.as_mut().unwrap().positions;
+            positions.get_mut(&(B, 0)).unwrap().isolated_balance = isolated;
+        };
+        set(&mut s, i64::MAX, i64::MIN);
+        assert_eq!(add(&mut s, B, 0, -1), Err(0xc3));
+        set(&mut s, i64::MAX, 0);
+        assert_eq!(add(&mut s, B, 0, -1), Err(0xc4));
+        set(&mut s, i64::MAX - 1, -1_000_000);
+        assert_eq!(add(&mut s, B, 0, -1), Ok(()));
+        assert_eq!(s.perps.balances[&B], i64::MAX);
     }
 
     #[test]

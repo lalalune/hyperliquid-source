@@ -104,9 +104,9 @@ pub fn evm_keys<'a>(a: &'a Evm, ctx: &Ctx) -> Result<Selection, Error<'a>> {
         if ctx.disabled { return Err(Error::Disabled); }
         ext::token_by_name(name, &ctx.tokens).ok_or_else(|| Error::UnknownToken(name.as_str().to_owned()))
     }
-    check_len(&a.token)?;
+    let Ok(()) = check_len(&a.token) else { return Err(Error::TooLong(&a.token)); };
     let token = token(ctx, &a.token)?;
-    check_len(&a.dex)?;
+    let Ok(()) = check_len(&a.dex) else { return Err(Error::TooLong(&a.dex)); };
     let dex = ext::dex_by_name(&ctx.dexes, &a.dex)?;
     Ok(std::iter::once(AdmissionKey::Token(token)).chain(std::iter::once(dex).chain(None).filter_map(|d| d.map(AdmissionKey::Dex))).collect())
 

@@ -1,5 +1,5 @@
 RE-001 i3917 Bridge2 vote-tracker MessagePack serializers offline log
-date: 2026-12-17T13:22:28Z  head: 7985a47002
+date: 2026-12-17T13:45:22Z  head: a83b4f4d1d
 
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
@@ -15,6 +15,7 @@ probe validator_set_row48_b 0x3685e30..0x3686088: 600 B, 11 RELA fields (44 B), 
 probe validator_set_votes_sig 0x36811f0..0x3681466: 630 B, 12 RELA fields (48 B), 0 non-relocation differences, 5 distinct call targets
 probe validator_set_votes_unit 0x367ee80..0x367f0f6: 630 B, 12 RELA fields (48 B), 0 non-relocation differences, 5 distinct call targets
 probe deposit_row136 0x3685970..0x3685bf5: 645 B, 11 RELA fields (44 B), 0 non-relocation differences, 5 distinct call targets
+probe hsc_policy 0x420ccf0..0x420ce28: 312 B, 8 RELA fields (32 B), 0 non-relocation differences, 4 distinct call targets
 probe withdrawal_votes_h256 0x367e750..0x367e9e8: 664 B, 14 RELA fields (56 B), 0 non-relocation differences, 4 distinct call targets
 probe withdrawal_votes_struct 0x3680740..0x3680a06: 710 B, 13 RELA fields (52 B), 0 non-relocation differences, 5 distinct call targets
 probe withdrawal_vote 0x44d6240..0x44d6372: 306 B, 9 RELA fields (36 B), 0 non-relocation differences, 4 distinct call targets
@@ -49,6 +50,7 @@ control_inlined_writers withdrawal_vote: 615 B, 9 RELA fields, 589 non-relocatio
 control_inlined_writers deposit_row136: 1008 B, 11 RELA fields, 960 non-relocation differences, first at 0x3685987
 control_inlined_writers deposit_votes_struct: 1175 B, 13 RELA fields, 1141 non-relocation differences, first at 0x3682ea0
 control_inlined_writers deposit_vote: 600 B, 9 RELA fields, 581 non-relocation differences, first at 0x44d39a5
+control_inlined_writers hsc_policy: 728 B, 10 RELA fields, 720 non-relocation differences, first at 0x420ccf0
 control_outlined_writers buffered_votes_struct: 640 B, 12 RELA fields, 942 non-relocation differences, first at 0x3681900
 control_outlined_writers buffered_votes_h256: 640 B, 12 RELA fields, 994 non-relocation differences, first at 0x367fc60
 control_outlined_writers buffered_votes_sig: 630 B, 12 RELA fields, 1097 non-relocation differences, first at 0x367f3a0
@@ -135,6 +137,14 @@ control_outlined_writers buffered_vote: 306 B, 9 RELA fields, 518 non-relocation
   deposit_row136 +0x0106 t2 0x79ccae -> rodata-literal-equal:1  .rodata..Lanon.14
   deposit_row136 +0x0113 t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
   deposit_row136 +0x0249 t4 0x4155130 -> fde-start  <&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<c
+  hsc_policy +0x0032 t4 0x3d4f6d0 -> fde-start  rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>
+  hsc_policy +0x0061 t4 0x3d50270 -> fde-start  rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>
+  hsc_policy +0x007e t2 0x7c8a8e -> rodata-literal-equal:1  anon.7.llvm
+  hsc_policy +0x0091 t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
+  hsc_policy +0x00a8 t4 0x4199450 -> fde-start  <&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_f64
+  hsc_policy +0x00c7 t2 0x7c8a8f -> rodata-literal-equal:1  anon.8.llvm
+  hsc_policy +0x00da t4 0x41c6110 -> fde-start  rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>
+  hsc_policy +0x00f1 t4 0x4199450 -> fde-start  <&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_f64
   withdrawal_votes_h256 +0x0030 t4 0x3d4f6d0 -> fde-start  rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>
   withdrawal_votes_h256 +0x005f t4 0x3d50270 -> fde-start  rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>
   withdrawal_votes_h256 +0x0077 t2 0x79d323 -> rodata-literal-equal:3  anon.8.llvm
@@ -346,15 +356,24 @@ $ python3 /home/user/bin/overlaps.py | wc -l
 
 $ python3 -B -m unittest tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_objects_equal_outside_relocations tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_negative_controls_differ tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_registered_windows tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_call_chain tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_h256_hex_writer tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_buffered_controls_differ -v
 test_objects_equal_outside_relocations (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_objects_equal_outside_relocations) ... ok
-test_callees_shared_and_own (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own) ... ok
+test_callees_shared_and_own (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own) ... ERROR
 test_negative_controls_differ (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_negative_controls_differ) ... ok
 test_registered_windows (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_registered_windows) ... ok
 test_call_chain (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_call_chain) ... ok
 test_h256_hex_writer (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_h256_hex_writer) ... ok
 test_buffered_controls_differ (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_buffered_controls_differ) ... ok
 
+======================================================================
+ERROR: test_callees_shared_and_own (tests.test_bridge_i3917_vote_tracker_serializers_115.TestBridgeI3917VoteTrackerSerializers115.test_callees_shared_and_own)
 ----------------------------------------------------------------------
-Ran 7 tests in 3.252s
+Traceback (most recent call last):
+  File "/home/user/hl/tests/test_bridge_i3917_vote_tracker_serializers_115.py", line 95, in test_callees_shared_and_own
+    key = re.search(r"::(write_[a-z_]+|serialize_newtype_variant|serialize_f64|WithdrawalVote)[ :]", r["symbol"]).group(1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'group'
 
-OK
+----------------------------------------------------------------------
+Ran 7 tests in 5.540s
+
+FAILED (errors=1)
 

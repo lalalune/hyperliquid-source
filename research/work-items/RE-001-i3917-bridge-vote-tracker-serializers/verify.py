@@ -288,12 +288,14 @@ FUNCS = dict(
     deposit_vote=(0x44d39a0, 0x44d3ad2, ("^<vt_probe::DepositVote as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
     buffered_deposit_votes_struct=(0x3680340, 0x3680736, ("^<vt_probe::bridge::UniqueKeyState<vt_probe::DepositVote, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<alloc::vec::Vec<u8>>"), None),
     buffered_deposit_vote=(0x44d3ae0, 0x44d3d04, ("^<vt_probe::DepositVote as serde_core::ser::Serialize>::serialize", "Serializer<alloc::vec::Vec<u8>>"), None),
+    hsc_policy=(0x420ccf0, 0x420ce28, ("^<vt_probe::HardQuorumPolicy as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
     buffered_vote=(0x44d5d30, 0x44d5f63, ("^<vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize", "Serializer<alloc::vec::Vec<u8>>"), None),
 )
 # rmp-serde buffers a sequence of unknown length in a Serializer over an owned Vec<u8>
 # (MaybeUnknownLengthCompound); for that writer the target inlines the rmp writers, so these five
 # come from the unpatched build (the one that is the inlined-writers control for the others).
 BUFFERED = ("buffered_votes_struct", "buffered_votes_h256", "buffered_votes_sig", "buffered_votes_unit", "buffered_vote", "buffered_deposit_votes_struct", "buffered_deposit_vote")
+NO_SEQ = tuple(f for f in FUNCS if f.endswith("_vote")) + ("hsc_policy",)
 INLINE_NEVER = (("src/encode/str.rs", "write_str"), ("src/encode/mod.rs", "write_array_len"), ("src/encode/mod.rs", "write_map_len"))
 
 
@@ -313,6 +315,12 @@ def stage(tmp, l1_map, patch_rmp, patch_newtype=None):
             old = "\npub fn " + name + "<"
             assert text.count(old) == 1, name
             f.write_text(text.replace(old, "\n" + chr(35) + "[inline(never)]" + old))
+    if patch_rmp:
+        # The target also calls rmp-serde serialize_f64 out of line (0x4199450, from 0x420ccf0).
+        f = tmp / "rmps/src/encode.rs"
+        text = f.read_text()
+        k = text.index("    fn serialize_f64(")
+        f.write_text(text[:k] + "    " + chr(35) + "[inline(never)]" + chr(10) + text[k:])
     if patch_newtype:
         # The target also calls rmp-serde serialize_newtype_variant out of line (0x41ab1d0).
         f = tmp / "rmps/src/encode.rs"
@@ -356,7 +364,7 @@ def main():
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
             objs = stage(Path(tmp), l1_map, patch, newtype)
             for name, (start, end, pattern, nrel) in FUNCS.items():
-                if key == "control_no_adapter" and name.endswith("_vote"):
+                if key == "control_no_adapter" and name in NO_SEQ:
                     continue  # no L1Map inside: this control does not apply
                 if name in BUFFERED:
                     if key == "control_no_adapter" or key == "probe_inline_newtype":
@@ -388,7 +396,7 @@ def main():
                 own[name] = (r["symbol"], r["destination"])
             else:
                 assert bind.setdefault(r["symbol"], r["destination"]) == r["destination"], r
-    n = len([f for f in FUNCS if not f.endswith("_vote")])  # the vote value serializers have no collect_seq
+    n = len([f for f in FUNCS if f not in NO_SEQ])  # the vote value and policy serializers have no collect_seq
     assert len(own) == n and len(set(s for s, _ in own.values())) == n and len(set(d for _, d in own.values())) == n, own
     # Call chain read from the target: each validator-set tracker collect_seq calls the votes
     # serializer built from the same type parameters (direct E8 call inside its FDE).

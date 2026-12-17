@@ -134,7 +134,7 @@ impl L1Validators {
     }
 
     /// The validators of the selected epoch.
-    fn electorate(&self) -> Result<ValidatorSetSnapshot, u16> {
+    pub(crate) fn electorate(&self) -> Result<ValidatorSetSnapshot, u16> {
         let store = self.store.as_ref().ok_or(TAG_MISSING_EPOCH)?;
         let epoch = store.selected_epoch;
         let snapshot = store.history.get(&epoch).ok_or(TAG_MISSING_EPOCH)?;

@@ -786,6 +786,33 @@ pub mod sweep {
         out.push(line(f, asset, t));
         false
     }
+
+    /// Three pending lists swept in order with phase flags 0, 1 and 2 (0x366ce20): each is
+    /// filtered in place by the sweep step (kept when it returns true); output lines go to the
+    /// shared vector at +0x50, the tag byte at +0x48 is copied once.
+    #[repr(C)]
+    pub struct Lists {
+        pub l0: Vec<(usize, u64)>,
+        pub l1: Vec<(usize, u64)>,
+        pub l2: Vec<(usize, u64)>,
+        pub tag: bool,
+        pub out: Vec<String>,
+    }
+
+    #[inline(never)]
+    pub fn ob_sweep_all_t366ce20(l: &mut Lists, sx: &Sx, books: &Option<&Vec<Bk>>) {
+        let ctx = (sx, books);
+        let tag = l.tag;
+        sweep_list(&mut l.l0, &ctx, 0, &mut l.out, &tag);
+        sweep_list(&mut l.l1, &ctx, 1, &mut l.out, &tag);
+        sweep_list(&mut l.l2, &ctx, 2, &mut l.out, &tag);
+    }
+
+    #[inline]
+    fn sweep_list(list: &mut Vec<(usize, u64)>, ctx: &(&Sx, &Option<&Vec<Bk>>), flag: u8, out: &mut Vec<String>, tag: &bool) {
+        let mut env = Env { ctx, flag: &flag, out, tag };
+        list.retain(|&(a, x)| ob_sweep_t3d987f0(&mut env, a, x));
+    }
 }
 
 /// Near miss, no window: `l1/src/books.rs` order-entry step 0x2415580 (635 B; ExL twin 0x5938ac0 and
@@ -1541,6 +1568,7 @@ pub static KEEP: (
     fn(&pxctx::Cx, usize, &Vec<pxctx::Bk>) -> u64,
     for<'a> fn(&'a [usize], &'a Vec<Book>) -> Vec<(usize, &'a Book)>,
     fn(&mut sweep::Env, usize, u64) -> bool,
+    fn(&mut sweep::Lists, &sweep::Sx, &Option<&Vec<sweep::Bk>>),
     fn(&mut ordnew::Out, ordnew::Args),
     fn(&bbo::Env, bool, &bbo::X),
     fn(&vwap::Bk, &vwap::Req, &SmallMap<core::num::NonZeroI64, vwap::Level>) -> Option<core::num::NonZeroU64>,
@@ -1561,6 +1589,7 @@ pub static KEEP: (
     pxctx::ob_ctx_mid_t3c11290,
     bookrefs::book_refs,
     sweep::ob_sweep_t3d987f0,
+    sweep::ob_sweep_all_t366ce20,
     ordnew::ob_ordnew_t2415580,
     bbo::drive,
     vwap::ob_vwap_t46a6370,

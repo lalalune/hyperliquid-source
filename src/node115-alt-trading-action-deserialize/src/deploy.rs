@@ -284,7 +284,7 @@ pub mod finalize_evm_contract {
     use super::*;
 
     #[derive(Deserialize)]
-    #[serde(rename_all = "camelCase")]
+    #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub enum FinalizeEvmContractInput {
         Create { nonce: Epoch },
         FirstStorageSlot,
@@ -292,8 +292,9 @@ pub mod finalize_evm_contract {
     }
 
     #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
     pub struct FinalizeEvmContractAction {
-        pub token: crate::types::Index,
+        pub token: Unvalidated<Token>,
         pub input: FinalizeEvmContractInput,
     }
 }
@@ -309,8 +310,9 @@ pub mod authorize_aqav2_role {
     }
 
     #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
     pub struct AuthorizeAqav2RoleAction {
-        pub token: crate::types::Index,
+        pub token: Unvalidated<Token>,
         pub role: Aqav2Role,
     }
 }

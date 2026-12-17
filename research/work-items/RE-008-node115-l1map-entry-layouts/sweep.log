@@ -502,3 +502,9 @@ exit status 0
 == [u8; 20] key, 104-byte value with a Vec runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py b104offfar --all ==
 sw_ka20_vv104o [u8; 20] | V104o len 1522 same-len-candidates 10 best (6, '0x3cd5240') hits [] 
 exit status 0
+== 48-byte tuple key, 64-byte nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py t48bare --all ==
+sw_kt48_vm64b ([u8; 32], u64, u64) | (L1Map<u64, [u64; 11]>, [u64; 4]) len 1183 same-len-candidates 5 best (81, '0x2db6ba0') hits [] 
+exit status 0
+== 48-byte tuple key, 64-byte nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py t48far --all ==
+sw_kt48_vm64b ([u8; 32], u64, u64) | (L1Map<u64, [u64; 11]>, [u64; 4]) len 1183 same-len-candidates 5 best (0, '0x2db6ba0') hits ['0x2db6ba0'] 
+exit status 0

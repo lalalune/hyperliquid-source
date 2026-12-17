@@ -82,4 +82,4 @@ cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.
 
 ## Next
 
-Run the votes and signatures of validators on a withdrawal in `hl-node` blocks.
+Done in [RE-011-node115-bridge-withdrawal-votes](../RE-011-node115-bridge-withdrawal-votes/README.md).

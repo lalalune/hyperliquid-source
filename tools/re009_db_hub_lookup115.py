@@ -6,7 +6,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
-import re
 import sys
 from pathlib import Path
 
@@ -55,7 +54,6 @@ CASE_KEYS = {
     "high_bits_low_zero": [0, 255],
     "high_bits_low_ff": [0, 255],
 }
-HEX = re.compile(r"^[0-9a-f]+$")
 
 
 def _sha256(data: bytes) -> str:
@@ -97,15 +95,24 @@ def verify_cases(text: str) -> int:
     if reader.fieldnames != ["case", "height", "query", "result", "value_index"]:
         raise ValueError("wrong case columns")
     rows = 0
+    seen = set()
     for row in reader:
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"malformed case row: {row}")
+        key = (row["case"], row["height"], row["query"])
+        if key in seen:
+            raise ValueError(f"duplicate case row: {key}")
+        seen.add(key)
         case = row["case"]
         if case not in CASE_KEYS:
             raise ValueError(f"unknown case: {case}")
         query = int(row["query"])
         if not 0 <= query <= 0xFFFFFFFF:
             raise ValueError(f"query outside u32: {query}")
-        if not HEX.fullmatch(row["height"]) and not row["height"].isdigit():
-            raise ValueError(f"malformed height: {row['height']}")
+        expected_height = "0" if case.startswith("height_zero_") else "1"
+        if row["height"] != expected_height:
+            raise ValueError(
+                f"wrong height for case {case}: {row['height']}")
         result, value_index = _scan(CASE_KEYS[case], query)
         if (row["result"], row["value_index"]) != (result, value_index):
             raise ValueError(f"case mismatch: {case} / {query}")

@@ -26,7 +26,7 @@ pub struct CValidatorProfile {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub enum CValidatorAction {
     Register {
         profile: Unvalidated<CValidatorProfile>,

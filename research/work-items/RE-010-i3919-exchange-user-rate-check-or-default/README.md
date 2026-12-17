@@ -39,7 +39,9 @@ Unknowns and negative results
 - The owner and name of the caller 0x55788e0 and of the state type.
 - 0x4d572e0 (222 B, callers in unregistered FDE 0x557ac40) has the same shape but differs from
   0x4d57200 at 12 byte offsets (offline.log): the map and counter displacements (operands at 0x2c and
-  0xb2, a third state layout) and its call and GOT operands (other callee copies). It is not claimed here.
+  0xb2, a third state layout) and its call and GOT operands. The call and GOT destinations are the same
+  (0x4ef46d0, 0x582c0a0, slot 0x64e5130); only the rel32 values differ with the call-site address. It is
+  rebuilt separately in RE-010-i3919-exchange-user-rate-check-or-default-9b0.
 
 Reproduce
 ---------
