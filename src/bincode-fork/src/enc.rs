@@ -54,7 +54,7 @@ impl Writer for VecWriter {
     fn write(&mut self, bytes: &[u8]) -> Result<(), EncodeError> {
         self.inner
             .try_reserve(bytes.len())
-            .map_err(|_| EncodeError::AllocationFailed)?;
+            .map_err(|_| EncodeError::Other("allocation failed"))?;
         self.inner.extend_from_slice(bytes);
         Ok(())
     }
@@ -116,7 +116,7 @@ impl Writer for SizeWriter {
         let next = self
             .bytes_written
             .checked_add(bytes.len() as u64)
-            .ok_or(EncodeError::SizeOverflow)?;
+            .ok_or(EncodeError::Other("size overflow"))?;
         self.bytes_written = next;
         Ok(())
     }
@@ -698,8 +698,9 @@ impl Encode for SystemTime {
     fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
         let duration = self
             .duration_since(UNIX_EPOCH)
-            .map_err(|e| EncodeError::InvalidSystemTime {
-                duration: e.duration(),
+            .map_err(|inner| EncodeError::InvalidSystemTime {
+                inner,
+                time: Box::new(*self),
             })?;
         duration.encode(encoder)
     }

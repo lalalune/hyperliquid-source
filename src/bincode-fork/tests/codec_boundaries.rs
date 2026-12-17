@@ -415,7 +415,7 @@ fn containers_primitives_strings_and_corruption_controls() {
     let mut sw = SizeWriter::with_initial(u64::MAX - 2);
     let mut enc = bincode_fork::EncoderImpl::new(&mut sw, standard());
     // 251 takes 1 marker + 2 payload bytes = 3 > remaining 2
-    assert_eq!(enc.write_u64(251), Err(EncodeError::SizeOverflow));
+    assert_eq!(enc.write_u64(251), Err(EncodeError::Other("size overflow")));
     assert_eq!(sw.bytes_written, u64::MAX - 1);
 
     // Fixed-width big-endian round-trip
@@ -565,12 +565,13 @@ fn nonzero_cstring_systemtime_char_result_and_array_boundaries() {
     assert_eq!(ts_used, ts_wire.len());
 
     let pre_epoch = UNIX_EPOCH - Duration::from_secs(5);
-    assert_eq!(
-        encode_to_vec(pre_epoch, standard()),
-        Err(EncodeError::InvalidSystemTime {
-            duration: Duration::from_secs(5),
-        })
-    );
+    let pre_err = encode_to_vec(pre_epoch, standard()).unwrap_err();
+    assert_eq!(pre_err.tag(), 7);
+    assert!(matches!(
+        pre_err,
+        EncodeError::InvalidSystemTime { ref inner, ref time }
+            if inner.duration() == Duration::from_secs(5) && **time == pre_epoch
+    ));
     let huge_ts = encode_to_vec(Duration::new(u64::MAX, 999_999_999), standard()).unwrap();
     let st_err = decode_from_slice::<SystemTime>(&huge_ts, standard()).unwrap_err();
     assert_eq!(st_err.tag(), 13);
