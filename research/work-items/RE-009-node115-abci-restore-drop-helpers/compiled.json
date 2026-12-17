@@ -1,0 +1,170 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "loader_context": {
+    "start": 62990336,
+    "symbol": "_ZN8boundary7restore17hefd5f523d71648adE",
+    "source_body_sha256": "a004f17a13204051647a319d82629a6ebad993d55b4da3423603eda1ce4052a5",
+    "relocation_qualified": true,
+    "note": "consistency build only; the loader window is credited to RE-009-i3923-state-restore-height-verify"
+  },
+  "records": [
+    {
+      "role": "context_drop",
+      "symbol": "_ZN4core3ptr36drop_in_place$LT$bridge..Context$GT$17h28e081f091c51d63E",
+      "start": 64043584,
+      "end": 64043624,
+      "target_body_sha256": "2482187ef792a528a338394648125c165797990fd92efe655798df7bec7d2fb4",
+      "source_offset": 0,
+      "source_length": 40,
+      "source_body_sha256": "2cdfa69fdb2d922cb799cb9c07a60165ef04e44ded2a1be87bdf32fd49ec4c24",
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 23,
+          "instruction": "0x3d13a55",
+          "source_symbol": "_rjem_sdallocx",
+          "effective_va": "0x64df4a0",
+          "destination": "0x635de30"
+        },
+        {
+          "offset": 36,
+          "instruction": "0x3d13a63",
+          "source_symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb67bc7c4a11fafb3E",
+          "effective_va": "0x3932230",
+          "destination": "0x3932230",
+          "native_fde_sha256": "da1726bf75977a698622ecc6282ef20bd77d77b6b37874ee1915dd8296649b97"
+        }
+      ],
+      "comparison": {
+        "bytes": 40,
+        "raw_equal_bytes": 32,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 32,
+        "equal_non_relocation_bytes": 32,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25,
+          26,
+          36,
+          37,
+          38,
+          39
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "credit": "node115-json-pair-cleanups-3d13a40 (RE-002 dependency window, raw-equal linked)",
+      "loader_call_site": "0x3c12ac9"
+    },
+    {
+      "role": "boxed_state_drop",
+      "symbol": "_ZN4core3ptr59drop_in_place$LT$alloc..boxed..Box$LT$bridge..State$GT$$GT$17h1ce8c07ac6f87070E",
+      "start": 64043792,
+      "end": 64043854,
+      "target_body_sha256": "5e0e1e1b5fd0ce6a0fa98d544a91767ab50fde57cb3d329bd3d74f50b362f18f",
+      "source_offset": 40,
+      "source_length": 62,
+      "source_body_sha256": "389a541e2fd7c38e4056fbe4ff8ba605f18c371e01f6dcf5b7574cf4c5069b43",
+      "relocations": [
+        {
+          "offset": 8,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 31,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 8,
+          "instruction": "0x3d13b17",
+          "source_symbol": ".text._ZN4core3ptr34drop_in_place$LT$bridge..State$GT$17h038fcb96868371acE",
+          "effective_va": "0x3d14c80",
+          "destination": "0x3d14c80",
+          "native_fde_sha256": "62c9da85c835c2f6a8a27c60eaab820d6441a85b36d1b63732d71f2bf68cf398"
+        },
+        {
+          "offset": 31,
+          "instruction": "0x3d13b2d",
+          "source_symbol": "_rjem_sdallocx",
+          "effective_va": "0x64df4a0",
+          "destination": "0x635de30"
+        },
+        {
+          "offset": 50,
+          "instruction": "0x3d13b40",
+          "source_symbol": "_rjem_sdallocx",
+          "effective_va": "0x64df4a0",
+          "destination": "0x635de30"
+        },
+        {
+          "offset": 58,
+          "instruction": "0x3d13b49",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50",
+          "destination": "0x63f0a50"
+        }
+      ],
+      "comparison": {
+        "bytes": 62,
+        "raw_equal_bytes": 48,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 46,
+        "equal_non_relocation_bytes": 46,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          8,
+          9,
+          31,
+          32,
+          33,
+          34,
+          50,
+          51,
+          52,
+          53,
+          58,
+          59,
+          60,
+          61
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "credit": "this packet",
+      "loader_call_site": "0x3c12aa0"
+    }
+  ]
+}
