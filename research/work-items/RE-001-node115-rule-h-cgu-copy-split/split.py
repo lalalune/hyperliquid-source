@@ -8,8 +8,10 @@ site and asks whether the two destinations are copies of one another:
   code: both destinations are FDE starts with equal FDE lengths, and the two function bodies are
         byte-equal after masking every rel32 branch immediate and every RIP-relative displacement
         (capstone detail offsets). That is one level deep: the callees of the callees are not compared.
+  jump table: int32 entries decoded as base + entry land at equal offsets inside both windows.
   data: the 64 bytes at both destinations are equal, or every differing 8-byte word holds pointers to
-        code that is a copy under the rule above.
+        code that is a copy under the rule above, or pointers to data with equal content (one level:
+        a fat &str compares its length, any other data pointer 16 bytes).
 
 A data site whose first byte is equal but which differs later is ambiguous: the length of the
 referenced object is unknown (the spot check shows 1-byte literals loaded one by one), so 64 bytes can
@@ -116,13 +118,51 @@ def in_exec(va):
     return any(s['address'] <= va < s['address'] + s['size'] for s in EXEC)
 
 
-def site_kind(a, b):
+def jump_table_equal(a, b, wa, wb):
+    """Jump tables hold int32 offsets relative to the table base, so equal tables at different
+    addresses have different bytes. Decode each entry as base + int32 and compare it as an offset into
+    its own window. Equal when the first entry lands inside both windows at the same offset and every
+    entry up to the first one that leaves either window agrees."""
+    if wa is None or wb is None:
+        return False
+    ra, rb = fbytes(a, 256), fbytes(b, 256)
+    if ra is None or rb is None:
+        return False
+    n = 0
+    for i in range(0, 256, 4):
+        ta = a + struct.unpack_from('<i', ra, i)[0]
+        tb = b + struct.unpack_from('<i', rb, i)[0]
+        ina, inb = wa[0] <= ta < wa[1], wb[0] <= tb < wb[1]
+        if not ina and not inb:
+            break
+        if ina != inb or ta - wa[0] != tb - wb[0]:
+            return False
+        n += 1
+    return n > 0
+
+
+def data_pointer_copy(pa, pb, da, db, i):
+    """One level of pointer following for words that point into non-executable data: a fat &str
+    (pointer followed by an equal length up to 4096) compares exactly that many bytes, any other data
+    pointer compares 16 bytes."""
+    if in_exec(pa) or in_exec(pb) or census.sec_of(pa) is None or census.sec_of(pb) is None:
+        return False
+    n = 16
+    if i + 1 < len(da) and da[i + 1] == db[i + 1] and isinstance(da[i + 1], int) and 0 < da[i + 1] <= 4096:
+        n = da[i + 1]
+    x, y = fbytes(pa, n), fbytes(pb, n)
+    return x is not None and x == y
+
+
+def site_kind(a, b, wa=None, wb=None):
     if a == b:
         return 'equal'
     if in_exec(a) and in_exec(b):
         if a in STARTS and b in STARTS:
             return 'code-copy' if code_copy(a, b) else 'code-different'
         return 'code-not-fde-start'
+    if jump_table_equal(a, b, wa, wb):
+        return 'jump-table-equal'
     da, db = words(a), words(b)
     if da is None or db is None:
         return 'data-unreadable'
@@ -130,6 +170,8 @@ def site_kind(a, b):
         return 'data-equal64'
     for i, (pa, pb) in enumerate(zip(da, db)):
         if pa == pb:
+            continue
+        if isinstance(pa, int) and isinstance(pb, int) and data_pointer_copy(pa, pb, da, db, i):
             continue
         if not (isinstance(pa, int) and isinstance(pb, int) and pa in STARTS and pb in STARTS and code_copy(pa, pb)):
             first = i * 8
@@ -160,6 +202,8 @@ def pairs():
     """Registry-free check: three destination pairs whose verdicts the README cites."""
     for a, b in ((0x231e050, 0x43bd910), (0x25e8750, 0x41c6110), (0x60c982, 0x7d0ea0), (0x5fe7b3, 0x7d07c9)):
         print('%#x %#x %s fde_len %s %s' % (a, b, site_kind(a, b), fde_len(a), fde_len(b)))
+    a, b, wa, wb = 0x5d8c04, 0x92cc70, (0x1fb1f90, 0x1fb1f90 + 0x5fd), (0x568e750, 0x568e750 + 0x5fd)
+    print('%#x %#x %s (jump table of windows 0x1fb1f90 / 0x568e750, bytes differ: %s)' % (a, b, site_kind(a, b, wa, wb), fbytes(a, 4) != fbytes(b, 4)))
 
 
 def main():
@@ -195,11 +239,11 @@ def main():
                     if off not in rd or off not in wd:
                         kinds['offset-missing'] += 1
                         continue
-                    k = site_kind(rd[off], wd[off])
+                    k = site_kind(rd[off], wd[off], (ref['start'], ref['end']), (w['start'], w['end']))
                     if k != 'equal':
                         kinds[k] += 1
                 sites.update(kinds)
-                if set(kinds) <= set(['code-copy', 'data-equal64', 'data-pointer-copy']):
+                if set(kinds) <= set(['code-copy', 'data-equal64', 'data-pointer-copy', 'jump-table-equal']):
                     v = 'copy-equivalent'
                 elif set(kinds) & set(['code-different', 'data-different', 'offset-missing']):
                     v = 'different'

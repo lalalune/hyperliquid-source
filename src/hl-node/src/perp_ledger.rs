@@ -267,6 +267,11 @@ impl PerpLedger {
         self.margin.get(user).map_or(0, |state| state.aggregate)
     }
 
+    #[cfg(test)]
+    pub(crate) fn reserve(&mut self, user: Address, aggregate: u64) {
+        self.margin.insert(user, User { assets: BTreeMap::new(), aggregate });
+    }
+
     fn first_leverage(&self, market: &PerpMarket) -> Option<u8> {
         Some(self.margin_tables.get(&market.margin_table)?.first()?.margin.max_leverage)
     }

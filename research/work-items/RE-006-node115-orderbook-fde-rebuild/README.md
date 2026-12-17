@@ -361,6 +361,25 @@ by its `_t<address>` suffix.
   capacity niche first), 69 lines. Inference, not tested further: the original `o` type carries
   a niche at least as large as a Vec capacity, or the record is not built as one aggregate.
   `variants.py ordnew_variants.json` reruns all 14 spellings. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x2bee760` (1390 B, `l1/src/books.rs:19:47`, Location also
+  `0x648b9a8`; three direct call sites `0x28d2795`, `0x2913f35`, `0x2bf2e5b`). Not a twin of the perp rest-match `0x2c2c5c0`
+  (1397 B): their call sequences differ. Observed (`offline.log`, full objdump): arguments
+  (exchange, asset); dex = asset / 10000 (`mul 0x346dc5d63886594b`, `shr 0xb`), local = asset -
+  10000 * dex. (1) Perp dex row `ex+0x7c8` (0x510 B, len `+0x7d0`); out of range panics through
+  `Result::unwrap` (message length 0x2b, Location `0x648b9a8`); `L1Err` 0x156 is built and dropped
+  (`0x44e0810`). (2) Search of the dex's `BTreeMap<u64, _>` at row `+0x4c8` (keys at node `+0x10`, len
+  u16 `+0x62`, edges `+0x68`): a hit goes straight to the exit; a miss calls `0x26dbd40` with the
+  vacant handle (map, key, leaf, 0, height) and continues. (3) Books row `ex+0x3ac8` (0x200 B, len
+  `+0x3ad0`; error 0x156 dropped through `0x42320d0`), book `local` (0x120 B, bounds panic
+  Location `0x6437540`); empty pending vector `{0, 8, 0}`; `0x23e8000(book, ex, &pending)`, then
+  `0x2d31e50(row+0x188, asset, ex, &pending)`, flush `0x2419810(pending, dex, ex)`. (4) A
+  `LazyLock`-style once at `0x64f01d8` (init through GOT `0x64df9f0`); dex row again; GOT
+  `0x64e7990(out, dex row, asset, ex)` returns a vector of 0x278-B items; an event context is
+  `0x421dc00(ex+8, ex+0x28, byte ex+0xb9a)` when `*ex == 1`, else zeros, tagged 1;
+  `0x276d4d0(dex, items, len, &ctx, 0, 0x30003, &pending2)`, flush `0x2419810`, each item dropped
+  by `0x23007c0`, buffer freed. Inferred (not proven): a first-time insert of the asset into a
+  per-dex set (halt or delist) that then cancels the book's orders and emits per-item events.
+  No model is built; no window is claimed.
 - Unmatched, localized only: `0x469f430` (991 B, two direct callers `0x3c0933b`/`0x3c09355`
   and `0x3c4ab2c`/`0x3c4ab46` pass a four-reference record, flag 0/1 and the two halves of
   one element) reads the best bid and ask of a book: `assets.get(x.asset).unwrap()`, a
@@ -372,8 +391,14 @@ by its `_t<address>` suffix.
   its result pointer; a private function called directly reproduces this (LLVM
   ArgumentPromotion drops sret on internal functions). Still different: the target merges the
   two conversion failures as flags (or, then cmov of the code) with the result pointer spilled at
-  rsp+0x60 (frame 0x68); the model branches (frame 0x58). No window is claimed; tried spellings
-  are in `offline.log`.
+  rsp+0x60 (frame 0x68); the model branches (frame 0x58). Negative: 25 spellings
+  (`variants.py bbo_variants.json`): the condition as `match`/`if let` (290), conversion
+  results via `?` in order bid then ask (239), one joined `Ok((x, y))` store (232 to 248),
+  `and_then` merges (239 to 243), the conversion typed `Result<(u64, NonZeroU64), E>` as in
+  `stubs.rs` (239 to 247) and a `u8`/enum flag for the target's `cmp al, 1` (245 to 247).
+  The 232-line spelling `join_q_rev` returns the ask error first, which the target's cmov
+  (bid failure selects the bid code) contradicts, so it is not a better model. None reproduces
+  the or/cmov merge or the 0x68 frame. No window is claimed; tried spellings are in `offline.log`.
 - Unmatched, localized only: `0x2c3cf30` (936 B, `l1/src/books.rs:19:47`; twins `0x5598040` /
   `0x559cd60` have the same LSDA call-site layout at the same offsets, bodies not compared) is the
   perp book request closure on `ExM`. Observed: depth counter +1 (saturating), perp cursor

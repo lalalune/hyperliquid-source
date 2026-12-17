@@ -2,6 +2,7 @@ $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py
 blocknode rebuilt body equals committed: True
 txnode rebuilt body equals committed: True
 blockdrop rebuilt body equals committed: True
+hashinit rebuilt body equals committed: True
 {
  "blocknode": {
   "target": {
@@ -87,6 +88,28 @@ blockdrop rebuilt body equals committed: True
   "shape_diff_lines": 0,
   "target_only": [],
   "built_only": []
+ },
+ "hashinit": {
+  "target": {
+   "start": "0x176ecf0",
+   "size": 65,
+   "sha256": "28567f62f762da0ea15993f84930124910af0c9891272adfc0f59863832deffb"
+  },
+  "built_size": 65,
+  "byte_match": false,
+  "instructions": {
+   "target": 19,
+   "built": 19
+  },
+  "direct_calls": {
+   "target": 0,
+   "built": 0
+  },
+  "target_call_destinations": [],
+  "callers": [],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
  }
 }
 exit=0
@@ -116,10 +139,10 @@ $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/qualify.p
    "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hbb2c740f63985a47E": [
     "0x176ef00"
    ],
-   "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858": [
+   "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.16081916764744440696": [
     "0x176bde0"
    ],
-   "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$rethp..Header$GT$$GT$17he23c1ba04ad84c7cE.llvm.2194620797394504858": [
+   "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$rethp..Header$GT$$GT$17he23c1ba04ad84c7cE.llvm.16081916764744440696": [
     "0x176c350"
    ],
    "_ZN9once_cell3imp17OnceCell$LT$T$GT$10initialize17h4a7a63e7a30bf084E": [
@@ -199,8 +222,30 @@ $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/qualify.p
    "_Unwind_Resume": [
     "0x63f0a50"
    ],
-   "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.2194620797394504858": [
+   "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17h2f520686092007b7E.llvm.16081916764744440696": [
     "0x176bde0"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ },
+ "hashinit": {
+  "target": {
+   "start": "0x176ecf0",
+   "size": 65,
+   "sha256": "28567f62f762da0ea15993f84930124910af0c9891272adfc0f59863832deffb"
+  },
+  "built_sha256": "cb44f05dedeee2c3223a7ff3aff1e0849b57d666dcced8a9f4b9988730de64cf",
+  "raw_equal_bytes": 61,
+  "masked_bytes": 4,
+  "unmasked_unequal_offsets": [],
+  "relocations": 1,
+  "data_literals_checked": 0,
+  "data_literals_unequal": 0,
+  "data_literals": [],
+  "symbol_to_target": {
+   "_ZN5rethp6Header9hash_slow17hd4d6f33f96dee040E": [
+    "0x64df880"
    ]
   },
   "each_symbol_one_destination": true,
@@ -212,39 +257,47 @@ $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py
 control=inline-reseal blocknode built_size=599 shape_diff_lines=5
 control=inline-reseal txnode built_size=427 shape_diff_lines=0
 control=inline-reseal blockdrop built_size=80 shape_diff_lines=0
+control=inline-reseal hashinit built_size=65 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control no-from-sealed-parts
 control=no-from-sealed-parts blocknode built_size=599 shape_diff_lines=11
 control=no-from-sealed-parts txnode built_size=427 shape_diff_lines=0
 control=no-from-sealed-parts blockdrop built_size=80 shape_diff_lines=0
+control=no-from-sealed-parts hashinit built_size=65 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control nounwind-bytes-drop
 control=nounwind-bytes-drop blocknode built_size=539 shape_diff_lines=101
 control=nounwind-bytes-drop txnode built_size=433 shape_diff_lines=3
 control=nounwind-bytes-drop blockdrop not emitted as a separate function
+control=nounwind-bytes-drop hashinit built_size=65 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control no-repr-c-block
 control=no-repr-c-block blocknode built_size=590 shape_diff_lines=20
 control=no-repr-c-block txnode built_size=427 shape_diff_lines=0
 control=no-repr-c-block blockdrop built_size=78 shape_diff_lines=10
+control=no-repr-c-block hashinit built_size=65 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --control system-alloc
 control=system-alloc blocknode built_size=583 shape_diff_lines=8
 control=system-alloc txnode built_size=253 shape_diff_lines=108
 control=system-alloc blockdrop built_size=80 shape_diff_lines=0
+control=system-alloc hashinit built_size=65 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --cgu 1
 cgu=1 blocknode built_size=1075 shape_diff_lines=247
 cgu=1 txnode not emitted as a separate function (inlined into its caller)
 cgu=1 blockdrop built_size=80 shape_diff_lines=0
+cgu=1 hashinit built_size=65 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --cgu 2
 cgu=2 blocknode built_size=1061 shape_diff_lines=240
 cgu=2 txnode not emitted as a separate function (inlined into its caller)
 cgu=2 blockdrop built_size=80 shape_diff_lines=0
+cgu=2 hashinit built_size=65 shape_diff_lines=0
 exit=0
 $ python3 -B research/work-items/RE-011-node115-evm-block-node-176cc20/verify.py --cgu 8
 cgu=8 blocknode built_size=605 shape_diff_lines=0
 cgu=8 txnode built_size=427 shape_diff_lines=0
 cgu=8 blockdrop built_size=80 shape_diff_lines=0
+cgu=8 hashinit built_size=65 shape_diff_lines=0
 exit=0

@@ -1,34 +1,34 @@
 $ git rev-parse HEAD
-da99cd100beb480eb2f0c502e6c30408da80944d
+3fc0419b402a5b3dccc11a1ac8fd467be7751dda
 exit=0
 
 $ sha256sum research/progress.json research/work-items/RE-001-node115-identity-readiness/readiness.json research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.json research/work-items/RE-001-node115-placed-source-census/census.json
-850f50476729657f30ef449331c3c2b1507eab5501eec7bb0f99d0c542a0bbbb  research/progress.json
+e6828e219ad29b7fac7ddc8f3e611273be85531bfb952ff1c8d6c6c23dc0f89e  research/progress.json
 78e881461f843a521014a08e565b8b5b91a4d47b69e42d0d4beae6d45daccb8d  research/work-items/RE-001-node115-identity-readiness/readiness.json
-441a0b98e0252a4f530a41e5910ecd85d624aa48fcfa385d7cb286892b1902e6  research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.json
+089ddd1c4a3a5ccb16138e494e3d2ee225fef0dd9e1b2db385083e84b7f09a18  research/work-items/RE-001-node115-rule-h-cgu-copy-split/split.json
 af62dc5e7507f31972785c9535503dc61f8278822cb94a5424ca81abe25d44d4  research/work-items/RE-001-node115-placed-source-census/census.json
 exit=0
 
 $ python3 -B research/work-items/RE-001-node115-gate-review-s4/review.py --out research/work-items/RE-001-node115-gate-review-s4/review.json
 | component | identity | total_function_windows | rule (h) different | rule (h) ambiguous | no-fallback placed B | blockers | ready |
 |---|---|---|---:|---:|---:|---:|---|
-| abci | False | None | 88 / 21246 B | 104 / 13175 B | 32358 | 5 | no |
+| abci | False | None | 89 / 21598 B | 104 / 13175 B | 32358 | 5 | no |
 | action-dispatch | False | None | 3 / 546 B | 0 / 0 B | 708 | 5 | no |
-| action-wire | False | None | 346 / 240005 B | 23 / 16341 B | 0 | 4 | no |
-| assets | False | None | 33 / 27141 B | 4 / 1666 B | 0 | 4 | no |
+| action-wire | False | None | 193 / 126385 B | 83 / 49881 B | 0 | 4 | no |
+| assets | False | None | 19 / 21435 B | 15 / 5978 B | 0 | 4 | no |
 | bridge | False | None | 0 / 0 B | 0 / 0 B | 33757 | 4 | no |
 | consensus | False | None | 32 / 8051 B | 2 / 274 B | 0 | 4 | no |
 | constants | False | None | 0 / 0 B | 0 / 0 B | 11304 | 4 | no |
-| dex-registry | False | None | 16 / 78017 B | 6 / 1550 B | 0 | 4 | no |
-| evm | False | None | 3 / 1246 B | 0 / 0 B | 17993 | 5 | no |
+| dex-registry | False | None | 5 / 32815 B | 10 / 27445 B | 0 | 4 | no |
+| evm | False | None | 0 / 0 B | 0 / 0 B | 17993 | 4 | no |
 | evm-rpc | False | None | 0 / 0 B | 0 / 0 B | 2754 | 4 | no |
-| exchange | False | None | 2 / 14918 B | 5 / 1073 B | 6678 | 5 | no |
-| fees | False | None | 8 / 2982 B | 0 / 0 B | 0 | 4 | no |
-| foundation | False | None | 660 / 1143543 B | 246 / 150682 B | 969441 | 5 | no |
+| exchange | False | None | 1 / 7459 B | 6 / 8532 B | 6678 | 5 | no |
+| fees | False | None | 8 / 3051 B | 3 / 723 B | 0 | 4 | no |
+| foundation | False | None | 472 / 719246 B | 342 / 399836 B | 969441 | 5 | no |
 | info-api | False | None | 0 / 0 B | 0 / 0 B | 0 | 3 | no |
 | l1-shared | False | None | 0 / 0 B | 0 / 0 B | 0 | 3 | no |
 | node-runtime | False | None | 0 / 0 B | 0 / 0 B | 67548 | 4 | no |
-| orderbook | False | None | 5 / 2502 B | 10 / 739 B | 5063 | 5 | no |
+| orderbook | False | None | 9 / 5843 B | 11 / 1030 B | 5063 | 5 | no |
 | risk | False | None | 2 / 1694 B | 0 / 0 B | 3085 | 5 | no |
 | serialization | False | None | 0 / 0 B | 0 / 0 B | 13196 | 4 | no |
 | staking | False | None | 0 / 0 B | 0 / 0 B | 804 | 4 | no |
@@ -41,23 +41,23 @@ exit=0
 $ python3 -B research/work-items/RE-001-node115-gate-review-s4/review.py --verify
 | component | identity | total_function_windows | rule (h) different | rule (h) ambiguous | no-fallback placed B | blockers | ready |
 |---|---|---|---:|---:|---:|---:|---|
-| abci | False | None | 88 / 21246 B | 104 / 13175 B | 32358 | 5 | no |
+| abci | False | None | 89 / 21598 B | 104 / 13175 B | 32358 | 5 | no |
 | action-dispatch | False | None | 3 / 546 B | 0 / 0 B | 708 | 5 | no |
-| action-wire | False | None | 346 / 240005 B | 23 / 16341 B | 0 | 4 | no |
-| assets | False | None | 33 / 27141 B | 4 / 1666 B | 0 | 4 | no |
+| action-wire | False | None | 193 / 126385 B | 83 / 49881 B | 0 | 4 | no |
+| assets | False | None | 19 / 21435 B | 15 / 5978 B | 0 | 4 | no |
 | bridge | False | None | 0 / 0 B | 0 / 0 B | 33757 | 4 | no |
 | consensus | False | None | 32 / 8051 B | 2 / 274 B | 0 | 4 | no |
 | constants | False | None | 0 / 0 B | 0 / 0 B | 11304 | 4 | no |
-| dex-registry | False | None | 16 / 78017 B | 6 / 1550 B | 0 | 4 | no |
-| evm | False | None | 3 / 1246 B | 0 / 0 B | 17993 | 5 | no |
+| dex-registry | False | None | 5 / 32815 B | 10 / 27445 B | 0 | 4 | no |
+| evm | False | None | 0 / 0 B | 0 / 0 B | 17993 | 4 | no |
 | evm-rpc | False | None | 0 / 0 B | 0 / 0 B | 2754 | 4 | no |
-| exchange | False | None | 2 / 14918 B | 5 / 1073 B | 6678 | 5 | no |
-| fees | False | None | 8 / 2982 B | 0 / 0 B | 0 | 4 | no |
-| foundation | False | None | 660 / 1143543 B | 246 / 150682 B | 969441 | 5 | no |
+| exchange | False | None | 1 / 7459 B | 6 / 8532 B | 6678 | 5 | no |
+| fees | False | None | 8 / 3051 B | 3 / 723 B | 0 | 4 | no |
+| foundation | False | None | 472 / 719246 B | 342 / 399836 B | 969441 | 5 | no |
 | info-api | False | None | 0 / 0 B | 0 / 0 B | 0 | 3 | no |
 | l1-shared | False | None | 0 / 0 B | 0 / 0 B | 0 | 3 | no |
 | node-runtime | False | None | 0 / 0 B | 0 / 0 B | 67548 | 4 | no |
-| orderbook | False | None | 5 / 2502 B | 10 / 739 B | 5063 | 5 | no |
+| orderbook | False | None | 9 / 5843 B | 11 / 1030 B | 5063 | 5 | no |
 | risk | False | None | 2 / 1694 B | 0 / 0 B | 3085 | 5 | no |
 | serialization | False | None | 0 / 0 B | 0 / 0 B | 13196 | 4 | no |
 | staking | False | None | 0 / 0 B | 0 / 0 B | 804 | 4 | no |
@@ -70,6 +70,6 @@ review.json reproduces from the pinned inputs
 exit=0
 
 $ sha256sum research/work-items/RE-001-node115-gate-review-s4/review.json
-c57f4303938748aae548168babfc3c948ba57fae96e6fa835d7d68c64fb1354c  research/work-items/RE-001-node115-gate-review-s4/review.json
+b2bb77803f9049f53e3185bebdddf4ebc6a9acd8d1be35bfa34077b84e5a7dd2  research/work-items/RE-001-node115-gate-review-s4/review.json
 exit=0
 

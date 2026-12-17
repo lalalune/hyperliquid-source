@@ -1,0 +1,805 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "release, lto=thin, codegen-units=16, opt-level 3 with opt-level 2 for the model crate, overflow-checks; tikv-jemallocator 0.6.0 global allocator; serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.7.1, hashbrown 0.15.2 (inline-more); all crates repo-vendored",
+  "harness_sha256": {
+    "harness/Cargo.lock": "3b4f9523664ea72f2361818f05de5a2c68b376d065ace1891a9886e3889a6020",
+    "harness/Cargo.toml": "6d218a6bf81bff9d0b1afb2ae421636481425fbcd07c7004c0360cc1104ff4c0",
+    "harness/app/Cargo.toml": "5ea3bc35cc6e4bd978ee9b91478b669983c1fa423ee36e92f1fe6c7ca1df46af",
+    "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+    "harness/app/src/main.rs": "3830857f0b9138f7340b9302ea81059a5ec59903e813a5be02c95853faa7cfdd",
+    "harness/cons/Cargo.toml": "2305edf3eb487519380af90c02560872fdaee6051c4b59882c822a1032393f2f",
+    "harness/cons/src/lib.rs": "0df4a158ed9b9a948ccc45f419597faa1381eb8eea1e01d562b2b885b18fd488",
+    "harness/vendor/foldhash-0.2.0/Cargo.toml": "0a76cc29da1c33f4bdb505f5828ecdc20859c4cb9faa402e000f5f10511a27cc",
+    "harness/vendor/foldhash-0.2.0/Cargo.toml.orig": "04350078f390441844a35994ad83f2873b685a023c433ecb14eda200a5cb2f90",
+    "harness/vendor/foldhash-0.2.0/LICENSE": "b1181a40b2a7b25cf66fd01481713bc1005df082c53ef73e851e55071b102744",
+    "harness/vendor/foldhash-0.2.0/README.md": "e96613be984ff637c725f3f9abba366eb2d03a772695bed2d49dc61d330027ac",
+    "harness/vendor/foldhash-0.2.0/src/convenience.rs": "60338e1ca7bfc781724819cd82ef4a9bd61f4f5c17772b3c0f776fb2257c60dc",
+    "harness/vendor/foldhash-0.2.0/src/fast.rs": "807f098a619303f9e4d5cf582e0eb3b25c14451a36fa4e7a4ab440d3c95bf29e",
+    "harness/vendor/foldhash-0.2.0/src/lib.rs": "777319e7f2919bede856e13594169cfc4bdbaf2e541463da58c86e7e832dc45f",
+    "harness/vendor/foldhash-0.2.0/src/quality.rs": "33073e1869642a0c8689cfe3e8a1ecdc0a5c939b4e0a9ba03c111babf5b92849",
+    "harness/vendor/foldhash-0.2.0/src/seed.rs": "d4abbbbd7ca41f1dec07c0da3463b767ebdd953c0140eb94db617a7e3151cbe3"
+  },
+  "records": [
+    {
+      "name": "derive(Serialize) for RoundJail {round, round_to_jailed_validators}",
+      "start": 82608496,
+      "end": 82608965,
+      "source_symbol": "_ZN4cons1_72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..RoundJail$GT$9serialize",
+      "source_offset": 0,
+      "source_body_sha256": "8a9595143fc1d693646eb763d351d1ab8e391596fea3b29b451c39d579ce3ac6",
+      "target_body_sha256": "108da36227f659be0ac74f9d6d6e43985fcd88167cce5bc4efb52c479ff9830f",
+      "destinations": [
+        "+45 GOT #115 0x5c558a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map (expected)",
+        "+173 lea 0x9188f1 = 'round' (5 B), same bytes as the harness string",
+        "+186 call #115 0x5113050 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+198 lea 0x9188f6 = 'round_to_jailed_validators' (26 B), same bytes as the harness string",
+        "+214 call #115 0x5111560 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fiel",
+        "+257 call #115 0x4e50b60 = harness _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ (expected)",
+        "+270 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)",
+        "+306 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+396 GOT #115 0x5c55a00 = harness _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end (expected)",
+        "+432 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+440 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+451 call #115 0x4e51000 = harness _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (expected)",
+        "+459 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+465 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)"
+      ],
+      "comparison": {
+        "bytes": 469,
+        "raw_equal_bytes": 415,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 413,
+        "equal_non_relocation_bytes": 413,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          45,
+          46,
+          47,
+          48,
+          173,
+          174,
+          175,
+          176,
+          186,
+          187,
+          188,
+          198,
+          199,
+          200,
+          201,
+          214,
+          215,
+          216,
+          257,
+          258,
+          259,
+          260,
+          270,
+          271,
+          272,
+          273,
+          306,
+          307,
+          308,
+          309,
+          396,
+          397,
+          398,
+          399,
+          432,
+          433,
+          434,
+          435,
+          440,
+          441,
+          442,
+          443,
+          451,
+          452,
+          453,
+          454,
+          459,
+          460,
+          461,
+          462,
+          465,
+          466,
+          467,
+          468
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 45,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 214,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 306,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 432,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 440,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 451,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "derive(Serialize) for the 9-variant enum OutMsgConcise",
+      "start": 82613520,
+      "end": 82614636,
+      "source_symbol": "_ZN4cons1_76_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..OutMsgConcise$GT$9serialize",
+      "source_offset": 469,
+      "source_body_sha256": "7f6f4bb06e6ce2d5ef92432478e2de2a5a55eeecab6fce20244a26072abb11f5",
+      "target_body_sha256": "67f433e8abbbe3ad1f8914fa74f2ac6f76319a72887d7bd9ac38237fb04aace5",
+      "destinations": [
+        "+51 lea jump table 0x9180f8: 9 entries -> function offsets [64, 460, 159, 358, 108, 511, 562, 409, 820], equal to the harness table",
+        "+71 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string",
+        "+78 lea 0x9189b7 = 'Block' (5 B), same bytes as the harness string",
+        "+99 call #115 0x5105980 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var",
+        "+119 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string",
+        "+126 lea 0x9189c3 = 'Tc' (2 B), same bytes as the harness string",
+        "+150 call #115 0x5104f60 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var",
+        "+166 GOT #115 0x6355830 = harness _rjem_malloc",
+        "+191 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once",
+        "+253 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000",
+        "+265 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000",
+        "+296 lea 0x45a0f8 = 'vote' (4 B), same bytes as the harness string",
+        "+311 call #115 0x4febca0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G",
+        "+331 lea 0x918a34 = 'destination' (11 B), same bytes as the harness string",
+        "+349 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G",
+        "+369 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string",
+        "+376 lea 0x9189bc = 'Timeout' (7 B), same bytes as the harness string",
+        "+400 call #115 0x51049c0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var",
+        "+420 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string",
+        "+427 lea 0x9189b5 = 'Tx' (2 B), same bytes as the harness string",
+        "+451 call #115 0x5104c10 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var",
+        "+471 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string",
+        "+478 lea 0x918a29 = 'ClientBlock' (11 B), same bytes as the harness string",
+        "+502 call #115 0x5104520 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var",
+        "+522 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string",
+        "+529 lea 0x9189c5 = 'Heartbeat' (9 B), same bytes as the harness string",
+        "+553 call #115 0x51062a0 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var",
+        "+569 GOT #115 0x6355830 = harness _rjem_malloc",
+        "+609 call #115 0x5c55420 = harness _ZN4core3ops8function6FnOnce9call_once",
+        "+671 movups load 0x64c2328: +0 relocated pointer to 0x450150 (16 B ffffffffffffffffffffffffffffffff, equal to the harness pointee); +8 bytes 0000000000000000",
+        "+683 movups load 0x64c2338: +0 bytes 0000000000000000; +8 bytes 0000000000000000",
+        "+714 lea 0x918a3f = 'heartbeat_ack' (13 B), same bytes as the harness string",
+        "+729 call #115 0x4febaf0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G",
+        "+745 lea 0x918a34 = 'destination' (11 B), same bytes as the harness string",
+        "+763 call #115 0x4feade0 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G",
+        "+803 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+811 call #115 0x4e4e020 = harness _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT (expected)",
+        "+831 lea 0x918a1c = 'OutMsgConcise' (13 B), same bytes as the harness string",
+        "+838 lea 0x918a4c = 'RpcRequest' (10 B), same bytes as the harness string",
+        "+862 call #115 0x5104770 = harness _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_var",
+        "+953 GOT #115 0x5c55230 = harness _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$G",
+        "+987 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "+1003 GOT #115 0x141e264 = harness _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "+1010 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness",
+        "+1016 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error",
+        "+1025 lea Location 0x64c2540: std/src/thread/local.rs:479:25, same file suffix, line and column as the harness",
+        "+1031 GOT #115 0x5c9d1c0 = harness _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error",
+        "+1046 call #115 0x4e51b80 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$",
+        "+1061 call #115 0x4e51b80 = harness _ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$",
+        "+1069 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)",
+        "+1075 GOT #115 0x1680cab = harness _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup (expected)",
+        "+1104 GOT #115 0x635de30 = harness _rjem_sdallocx (expected)",
+        "+1112 call #115 _Unwind_Resume = harness _Unwind_Resume (expected)"
+      ],
+      "comparison": {
+        "bytes": 1116,
+        "raw_equal_bytes": 917,
+        "relocation_bytes": 212,
+        "non_relocation_bytes": 904,
+        "equal_non_relocation_bytes": 904,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          51,
+          52,
+          53,
+          54,
+          71,
+          72,
+          73,
+          74,
+          78,
+          79,
+          80,
+          81,
+          99,
+          100,
+          101,
+          119,
+          120,
+          121,
+          122,
+          126,
+          127,
+          128,
+          129,
+          150,
+          151,
+          152,
+          166,
+          167,
+          168,
+          169,
+          191,
+          192,
+          193,
+          253,
+          254,
+          255,
+          256,
+          265,
+          266,
+          267,
+          268,
+          296,
+          297,
+          298,
+          299,
+          311,
+          312,
+          313,
+          331,
+          332,
+          333,
+          334,
+          349,
+          350,
+          351,
+          369,
+          370,
+          371,
+          372,
+          376,
+          377,
+          378,
+          379,
+          400,
+          401,
+          402,
+          420,
+          421,
+          422,
+          423,
+          427,
+          428,
+          429,
+          430,
+          451,
+          452,
+          453,
+          471,
+          472,
+          473,
+          474,
+          478,
+          479,
+          480,
+          481,
+          502,
+          503,
+          504,
+          522,
+          523,
+          524,
+          525,
+          529,
+          530,
+          531,
+          532,
+          553,
+          554,
+          555,
+          569,
+          570,
+          571,
+          572,
+          609,
+          610,
+          611,
+          671,
+          672,
+          673,
+          674,
+          683,
+          684,
+          685,
+          686,
+          714,
+          715,
+          716,
+          717,
+          729,
+          730,
+          731,
+          745,
+          746,
+          747,
+          748,
+          763,
+          764,
+          765,
+          803,
+          804,
+          805,
+          806,
+          811,
+          812,
+          813,
+          814,
+          831,
+          832,
+          833,
+          834,
+          838,
+          839,
+          840,
+          841,
+          862,
+          863,
+          864,
+          953,
+          954,
+          955,
+          956,
+          987,
+          988,
+          989,
+          990,
+          1003,
+          1004,
+          1005,
+          1006,
+          1010,
+          1011,
+          1012,
+          1013,
+          1016,
+          1017,
+          1018,
+          1019,
+          1025,
+          1026,
+          1027,
+          1028,
+          1031,
+          1032,
+          1033,
+          1034,
+          1046,
+          1047,
+          1048,
+          1049,
+          1061,
+          1062,
+          1063,
+          1064,
+          1069,
+          1070,
+          1071,
+          1072,
+          1075,
+          1076,
+          1077,
+          1078,
+          1104,
+          1105,
+          1106,
+          1107,
+          1112,
+          1113,
+          1114,
+          1115
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 51,
+          "type": 2,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 71,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 78,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "type": 2,
+          "width": 4,
+          "addend": 12
+        },
+        {
+          "offset": 296,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "type": 2,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 349,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 369,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 420,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 427,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 451,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 478,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 502,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 522,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 529,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 553,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 569,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 671,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 683,
+          "type": 2,
+          "width": 4,
+          "addend": 12
+        },
+        {
+          "offset": 714,
+          "type": 2,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 729,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 745,
+          "type": 2,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 763,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 803,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 811,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 831,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 838,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 862,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 953,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 987,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1003,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1010,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1016,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1025,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1031,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1046,
+          "type": 4,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 1061,
+          "type": 4,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 1069,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1075,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1104,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1112,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

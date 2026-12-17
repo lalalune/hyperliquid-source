@@ -41,6 +41,9 @@ became equal:
 `NonZeroU64` stands for any unsigned 64-bit type whose zero marks the absent value. The serializer source is another
 packet's and is not changed here. Whether its windows also accept these types was not checked.
 
+The wrapped integers in some variants and the separate `base-types` crate come from the
+[clones packet](../RE-001-node115-alt-vote-clones/README.md). The ordering windows are equal with and without them.
+
 The field `w` follows from `SetBole::eq`. A derived `eq` compares primitive fields before wrapped ones. With a plain
 `u64` it would read `w` before `t`, but the node reads `t` first.
 
@@ -72,5 +75,5 @@ python3 -B research/work-items/RE-001-node115-alt-vote-ordering/rebuild.py
 python3 -B -m unittest tests.test_node115_alt_vote_ordering
 ```
 
-The probe has no dependencies. The first command compiles it with Rust 1.95.0 and fails if a stored body changes.
+The probe depends only on its own `base-types` crate. The first command compiles it with Rust 1.95.0 and fails if a stored body changes.
 Nothing is executed.

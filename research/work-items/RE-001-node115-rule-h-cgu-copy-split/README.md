@@ -10,10 +10,11 @@ Groups and classes are those of `census.py` from the census packet, which the sc
 
 For each differing site:
 
-- **code-copy / code-different**: both destinations are `.eh_frame_hdr` starts. They count as copies when their FDE lengths are equal and the bodies are byte-equal after zeroing every rel32 branch immediate and every RIP-relative displacement. This is one level deep: callees of callees are not compared.
-- **data-equal64 / data-pointer-copy**: the 64 bytes at both destinations are equal after applying `.rela.dyn` (the binary is ET_DYN, so pointer words in `.data.rel.ro`/`.got` are filled at load time; RELATIVE gives the address, R_X86_64_64/GLOB_DAT give a symbol). Words may also differ when both hold pointers to code copies.
-- **data-different**: the first byte differs.
-- **data-differs-after-byte0**: the first byte is equal and a later byte differs. The object length is unknown. The spot check shows 1-byte literals (`e`, `x`, `d`) loaded one at a time from different string pools, so a difference after byte 0 can fall outside the object.
+- **code-copy / code-different**: both destinations are `.eh_frame_hdr` starts. They count as copies when their FDE lengths are equal and the bodies are byte-equal after zeroing every rel32 branch immediate and every RIP-relative displacement. This is one level deep.
+- **jump-table-equal**: the destination is a table of int32 offsets relative to its own base. Each entry decodes as base + entry, and the targets fall at the same offsets inside both windows. Equal tables at different addresses hold different bytes, so this test runs before any byte comparison.
+- **data-equal64 / data-pointer-copy**: the 64 bytes at both destinations are equal after applying `.rela.dyn` (the binary is ET_DYN; RELATIVE gives the address, R_X86_64_64/GLOB_DAT give a symbol). Words may also differ when they point to code copies or to data with equal content, followed one level: a fat `&str` (pointer followed by an equal length of at most 4096) compares its length, and any other data pointer compares 16 bytes.
+- **data-different**: the first byte differs after those rules.
+- **data-differs-after-byte0**: the first byte is equal and a later byte differs. The object length is unknown. The spot check shows 1-byte literals loaded one at a time from different string pools.
 
 Window verdicts:
 - **copy-equivalent**: every differing site is a copy.
@@ -22,28 +23,33 @@ Window verdicts:
 
 ## Observations (registry at the commit in `offline.log`)
 
-Windows outside the largest class (the census lower bound at this commit): **10,492 windows / 7,439,937 B**.
+Windows outside the largest class (the census lower bound at this commit): **10,596 windows / 7,752,064 B**.
 
 | verdict | windows | bytes | first-party windows | first-party bytes |
 |---|---:|---:|---:|---:|
-| copy-equivalent | 2,398 | 777,643 | 177 | 76,361 |
-| ambiguous | 1,382 | 692,395 | 403 | 187,984 |
-| different | 6,712 | 5,969,899 | 1,208 | 1,547,942 |
+| copy-equivalent | 3,216 | 1,448,639 | 379 | 354,747 |
+| ambiguous | 2,289 | 3,078,390 | 579 | 509,358 |
+| different | 5,091 | 3,225,035 | 843 | 954,174 |
 
-Sites: 48,223 code-copy, 9,616 code-different, 9,359 data-different, 11,353 data-differs-after-byte0, 6,659 data-equal64, 1,343 data-pointer-copy, 25 unreadable, 1 code site that is not an FDE start. Per-component rows are in `offline.log`, and every window id with its reference and site kinds is in `split.json`.
+Sites: 51,556 code-copy, 9,632 code-different, 3,787 jump-table-equal, 7,390 data-pointer-copy, 6,930 data-equal64, 793 data-different, 11,488 data-differs-after-byte0, 25 unreadable, and 1 code site that is not an FDE start. Per-component rows are in `offline.log`; every window id with its reference and site kinds is in `split.json`.
 
 Spot checks (`split.py --pairs` and `spot.py`, in `offline.log`):
 - 0x231e050 / 0x43bd910: code-copy (FDE length 142 both).
-- 0x25e8750 / 0x41c6110: code-different (FDE length 1184 vs 1270). This site is in fees rmp window 0x44f6ac0 against reference 0x293e850.
+- 0x25e8750 / 0x41c6110: code-different (FDE length 1184 vs 1270), the callee of fees rmp window 0x44f6ac0 against reference 0x293e850.
 - 0x60c982 / 0x7d0ea0: data-differs-after-byte0 (both start with `x`).
+- 0x5d8c04 / 0x92cc70: jump-table-equal for windows 0x1fb1f90 / 0x568e750 (RE-002-node115-deps-wave-requests). Their first bytes differ.
+
+## Revision (audit review finding)
+
+The first version (da99cd100b) compared data bytes literally. It counted 6,712 windows / 5.97 MB as different, and that overstated the total in two ways. First, jump tables hold base-relative entries. Second, `&str` arrays (serde error pieces such as `struct SpotSendAction with 6 elements`) point to equal literals at different addresses. Both are now decoded as described above. All numbers in this README come from the rerun.
 
 ## Inferences
 
-- Even if CGU copies counted as equal callees, at least 6,712 windows / 5.97 MB (first-party 1,208 / 1.55 MB) would still fail rule (h). Their shared source reaches a different function body or a datum with a different first byte.
-- Being lenient about CGU copies would save at most 2,398 + 1,382 windows (1.47 MB). That ceiling assumes every ambiguous window resolves as a copy.
+- Even if CGU copies counted as equal callees, at least 5,091 windows / 3.23 MB (first-party 843 / 0.95 MB) would still fail rule (h). Most of them reach a callee whose body differs (9,632 code-different sites).
+- Being lenient about CGU copies would save at most 3,216 + 2,289 windows (4.53 MB). That ceiling assumes every ambiguous window resolves as a copy.
 
 ## Unknowns
 
-- Copies are checked one level deep. A code-copy whose own callees differ (for example, the same generic over a different type behind a vtable) could still be a different instantiation, so copy-equivalent is an upper bound for real copies.
-- Data object lengths are unknown, which is what the ambiguous bucket holds.
+- Copies are checked one level deep. A code-copy whose own callees differ could still be a different instantiation, so copy-equivalent is an upper bound for real copies.
+- Data object lengths are unknown, which is what the ambiguous bucket holds. Tables with a base other than their own address are not decoded.
 - Absolute (R_X86_64_64) and TLS fields inside windows are not compared, as in the census.

@@ -1,7 +1,8 @@
-# RE-011 node 115: Reth115 wire block -> node EVM block 0x176cc20, its tx collect 0x176ef00 and drop_in_place<EvmBlock> 0x176bf90 (relocation-qualified match)
+# RE-011 node 115: Reth115 wire block -> node EVM block 0x176cc20, its tx collect 0x176ef00, drop_in_place<EvmBlock> 0x176bf90 and the header-hash once_cell closure 0x176ecf0 (relocation-qualified match)
 
-Target: node 115 (sha256 a6e2897c...5301), three complete .eh_frame FDEs:
-0x176cc20..0x176ce7d (605 B), 0x176ef00..0x176f0ab (427 B) and 0x176bf90..0x176bfe0 (80 B). 0x176cc20 is the inverse of
+Target: node 115 (sha256 a6e2897c...5301), four complete .eh_frame FDEs:
+0x176cc20..0x176ce7d (605 B), 0x176ef00..0x176f0ab (427 B), 0x176bf90..0x176bfe0 (80 B) and
+0x176ecf0..0x176ed31 (65 B). 0x176cc20 is the inverse of
 0x176b890 (RE-011-node115-evm-block-wire-176b890): it turns the Reth115 wire block back into the node block.
 0x176ef00 is the `Vec<TransactionSignedWire> -> Vec<TransactionSigned>` collect it calls.
 
@@ -12,7 +13,8 @@ Target: node 115 (sha256 a6e2897c...5301), three complete .eh_frame FDEs:
   complete target FDEs outside the relocation fields:
   - 0x176cc20: 561 raw-equal bytes, 12 relocations (48 masked bytes), 0 unequal non-relocation bytes;
   - 0x176ef00: 385 raw-equal bytes, 11 relocations (44 masked bytes), 0 unequal non-relocation bytes;
-  - 0x176bf90: 64 raw-equal bytes, 4 relocations (16 masked bytes), 0 unequal non-relocation bytes.
+  - 0x176bf90: 64 raw-equal bytes, 4 relocations (16 masked bytes), 0 unequal non-relocation bytes;
+  - 0x176ecf0: 61 raw-equal bytes, 1 relocation (the GOT load of `Header::hash_slow`, slot 0x64df880), 0 unequal.
   Every exact relocation symbol decodes to one target destination and distinct symbols to distinct destinations.
   No data literals are referenced.
 - Reachability: 0x176cc20 has no direct caller; one `R_X86_64_RELATIVE` GOT slot 0x64e22d8 (addend 0x176cc20) is
@@ -25,6 +27,11 @@ Target: node 115 (sha256 a6e2897c...5301), three complete .eh_frame FDEs:
 - 0x176bf90 (drop_in_place<EvmBlock>: header `extra_data` Bytes vtable drop, then a tail jump to
   drop_in_place<BlockBody> 0x176bde0) is the drop glue the same build emits; its one direct caller is 0x176b9fc, inside
   0x176b890.
+- 0x176ecf0 is once_cell `OnceCell::initialize`'s inner closure (take the `FnOnce`, call `Header::hash_slow`
+  through GOT 0x64df880, store `Some(hash)`). The target has one `initialize` (0x176eca0) shared by 0x176b890 and
+  0x176cc20; the build has one as well only when both conversions force the hash through the same
+  `CachedHeader::hash()` method, so this harness writes 0x176b890 with `b.header.hash()` (that
+  body is not re-claimed or re-checked by this packet).
 - Negative controls (same log; blocknode = 0x176cc20, txnode = 0x176ef00, size / diff lines; the log also prints
   blockdrop = 0x176bf90 for each control):
   `inline-reseal` (hash forced in `from_sealed_parts` itself) 599 B / 5 and 427 B / 0;
@@ -32,6 +39,7 @@ Target: node 115 (sha256 a6e2897c...5301), three complete .eh_frame FDEs:
   539 B / 101 and 433 B / 3; `no-repr-c-block` 590 B / 20 and 427 B / 0; `system-alloc` 583 B / 8 and
   253 B / 108. `--cgu 1` and `--cgu 2` give 1075 B / 247 and 1061 B / 240 with txnode inlined into its caller;
   `--cgu 8` reproduces both bodies (0 / 0), like the default 16.
+  No control changes the 0x176ecf0 closure (65 B / 0 everywhere): it fixes only its own body, not the source shape.
 
 ## Inferences
 - Source shape of 0x176cc20: destructure the wire block, build `BlockBody { transactions:
@@ -58,7 +66,10 @@ Target: node 115 (sha256 a6e2897c...5301), three complete .eh_frame FDEs:
   `from_sealed_parts` and `reseal` are model names; `EvmBlock` is pinned with `#[repr(C)]` as in the 0x176b890 packet.
 - 0x176bf90 is compiler drop glue for the model layout; its window is tagged `dependency: rust-core` (component
   foundation), not first-party evm credit.
-- New windows: 0x176bf90 (rust-core) and 0x176cc20 (`node115-evm-block-node-176cc20`). 0x176ef00 is matched but already
+- 0x176ecf0 is once_cell code with the first-party closure inlined; its window is tagged `dependency:
+  vendored-crates` (component foundation) like the other once_cell `initialize` closures. 0x176eca0 is already
+  registered.
+- New windows: 0x176ecf0 (vendored-crates), 0x176bf90 (rust-core) and 0x176cc20 (`node115-evm-block-node-176cc20`). 0x176ef00 is matched but already
   registered. The callees (0x176d6c0, 0x176eca0, 0x176bde0, 0x176c350,
   0x1769c30, 0x176feb0) and the GOT caller 0x41d5d90 are not claimed here.
 - The harness also contains the 0x176b890 forward conversion (same crate layout); it is not re-claimed.

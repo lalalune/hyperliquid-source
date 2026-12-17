@@ -27,7 +27,7 @@ class RuleHCguCopySplit(unittest.TestCase):
             kinds = set(r['sites'])
             self.assertTrue(kinds)
             if r['verdict'] == 'copy-equivalent':
-                self.assertTrue(kinds <= set(['code-copy', 'data-equal64', 'data-pointer-copy']))
+                self.assertTrue(kinds <= set(['code-copy', 'data-equal64', 'data-pointer-copy', 'jump-table-equal']))
             elif r['verdict'] == 'different':
                 self.assertTrue(kinds & set(['code-different', 'data-different', 'offset-missing']))
         self.assertEqual(dict(v), s['verdict'])
