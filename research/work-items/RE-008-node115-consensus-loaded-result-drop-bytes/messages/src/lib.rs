@@ -212,6 +212,8 @@ pub fn map_users() {
         one::<Outbound> as fn(_, _, _),
         one::<Task> as fn(_, _, _),
         one::<Stored> as fn(_, _, _),
+        one::<Result<Vec<Split>, error::NodeError>> as fn(_, _, _),
+        one::<error::NodeError> as fn(_, _, _),
         one::<Status> as fn(_, _, _),
         one::<Stakes> as fn(_, _, _),
         one::<Qc> as fn(_, _, _),
@@ -231,3 +233,11 @@ pub fn map_users() {
 pub enum Ee { V0(u8), V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15(u64, std::io::Error), V16([u64; 3]), V17(String) }
 /// Stand-in error enum: u8 tag, 46 variants; 16 owns two Strings, 19 and 32 one String; the rest own nothing.
 pub enum Eg { V0(u8), V1([u64; 6]), V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16(String, String), V17, V18, V19(String), V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30, V31, V32(String), V33, V34, V35, V36, V37, V38, V39, V40, V41, V42, V43, V44, V45 }
+
+/// Glue pointers as in RE-012-node115-node-error-release probe.rs; they keep drop_in_place::<NodeError> out of line.
+#[no_mangle]
+pub static NODE_ERROR_GLUE: unsafe fn(*mut error::NodeError) = std::ptr::drop_in_place::<error::NodeError>;
+#[no_mangle]
+pub static CONSENSUS_ERROR_GLUE: unsafe fn(*mut error::ConsensusError) = std::ptr::drop_in_place::<error::ConsensusError>;
+#[no_mangle]
+pub static STRING_GLUE: unsafe fn(*mut String) = std::ptr::drop_in_place::<String>;
