@@ -948,3 +948,26 @@ impl<'a> Transfer<'a> {
         )
     }
 }
+
+impl<'a> Transfer<'a> {
+    /// #115 0x44aec00 -> 0x446bdd0. Keep the reserve probe lazy so that
+    /// earlier stops and exempt sources never inspect its buckets.
+    pub fn admit_indexed(
+        self,
+        map: &BTreeMap<[u8; 20], Value>,
+        ledger: &BaseLedger,
+        inputs: &LedgerInputs<'_>,
+        cap: u8,
+        reserves: &amount::ReserveIndex<'_>,
+        report: impl FnMut(LedgerAdmissionEvent),
+    ) -> Result<Admitted<'a>, AdmissionStop<CapacityStop>> {
+        self.admit_ledger(
+            map,
+            ledger,
+            inputs,
+            cap,
+            |key| reserves.lookup(&key),
+            report,
+        )
+    }
+}
