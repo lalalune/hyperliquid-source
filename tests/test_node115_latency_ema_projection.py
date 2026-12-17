@@ -1,3 +1,4 @@
+import os
 import importlib.util
 import unittest
 from pathlib import Path
@@ -66,6 +67,43 @@ class Node115LatencyEmaProjectionTests(unittest.TestCase):
     def test_every_corruption_control_is_rejected(self):
         self.assertEqual(len(self.report["negative_controls"]), 22)
         self.assertFalse(self.report["captured_binary_executed"])
+
+
+
+class Node115LatencyEmaProjectionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-latency-ema-projection', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _L(list):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.require(1, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact list'):
+            tool.section(_L([{'name': '.text'}]), _S('.text'))
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.read(_B(b'abcd'), [{'name': '.text', 'address': 0, 'offset': 0, 'size': 4}], '.text', 0, 2)
+        with self.assertRaisesRegex(ValueError, 'must be an exact integer'):
+            tool.rel32_target(True, b'\xe8\x00\x00\x00\x00')
+        with self.assertRaisesRegex(ValueError, 'must be an exact integer'):
+            tool.native_sanitize(True)
+        with self.assertRaisesRegex(ValueError, 'must be an exact object'):
+            tool.validate_sanitize(1)
+        self.assertIsNone(tool.require(True, 'msg'))
+        self.assertEqual(tool.section([{'name': '.text'}], '.text'), {'name': '.text'})
+        self.assertEqual(tool.rel32_target(0x1000, b'\xe8\x00\x00\x00\x00'), 0x1005)
+        self.assertEqual(tool.native_sanitize(0), 0)
+        self.assertEqual(tool.closed_form_sanitize(0x3FF0000000000000), 0x3FF0000000000000)
+
 
 
 if __name__ == "__main__":
