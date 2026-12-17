@@ -11,7 +11,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x1ddf3b0	0x1ddf7bf	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x1e2e860	0x1e2ebb3	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x1e3c060	0x1e3c722	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x1ed1180	0x1ed3f0e	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x1ed1180	0x1ed3f0e	l1-shared	named-string	AgentTracker JSON struct visitor; struct and field texts	S:struct_AgentTracker S:user_to_main_agent S:address_to_nonce_set
 0x274b760	0x274b889	l1-shared	prior-packet	decimal scaling wrapper around the core 0x421e9d0	T:0x421e9d0
 0x28aa370	0x28ab093	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x2760380 M:0x5373e40
 0x28ab0a0	0x28abdc3	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x2760230 M:0x5373e40
@@ -20,16 +20,16 @@ start_va	end_va	owner	grade	reason	anchors
 0x28aced0	0x28ad90b	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x27604d0 M:0x5376540
 0x2922b10	0x2923c2e	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x2a8ccc0	0x2a8d335	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x2b54560	0x2b548c3	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x2b54bf0	0x2b55154	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x2b55160	0x2b556b7	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x2b556c0	0x2b55a47	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x2b55a50	0x2b55e99	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x2b55ea0	0x2b5624e	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x2b56250	0x2b56728	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x2b56ae0	0x2b56eb5	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x2b54560	0x2b548c3	dependency	library-location	hashbrown 0.15.2 HashMap Deserialize map visitor; only hashbrown and serde Locations, no first-party text; called from a serde_json or rmp-serde deserializer	L:/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169
+0x2b54bf0	0x2b55154	dependency	library-location	hashbrown 0.15.2 HashMap Deserialize map visitor; only hashbrown and serde Locations, no first-party text; called from a serde_json or rmp-serde deserializer	L:/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169
+0x2b55160	0x2b556b7	dependency	library-location	hashbrown 0.15.2 HashMap Deserialize map visitor; only hashbrown and serde Locations, no first-party text; called from a serde_json or rmp-serde deserializer	L:/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169
+0x2b556c0	0x2b55a47	dependency	library-location	hashbrown 0.15.2 HashMap Deserialize map visitor; only hashbrown and serde Locations, no first-party text; called from a serde_json or rmp-serde deserializer	L:/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169
+0x2b55a50	0x2b55e99	dependency	library-location	hashbrown 0.15.2 HashMap Deserialize map visitor; only hashbrown and serde Locations, no first-party text; called from a serde_json or rmp-serde deserializer	L:/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169
+0x2b55ea0	0x2b5624e	dependency	library-location	hashbrown 0.15.2 HashMap Deserialize map visitor; only hashbrown and serde Locations, no first-party text; called from a serde_json or rmp-serde deserializer	L:/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169
+0x2b56250	0x2b56728	dependency	library-location	hashbrown 0.15.2 HashMap Deserialize map visitor; only hashbrown and serde Locations, no first-party text; called from a serde_json or rmp-serde deserializer	L:/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169
+0x2b56ae0	0x2b56eb5	dependency	library-location	hashbrown 0.15.2 HashMap Deserialize map visitor; only hashbrown and serde Locations, no first-party text; called from a serde_json or rmp-serde deserializer	L:/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169
 0x2bb52a0	0x2bb68d6	unresolved	inlined-location	user_state.rs:239 is one line inlined into eight differently sized bodies, so it does not name their owner	L:l1/src/bole/user_state.rs:239
-0x2bb68e0	0x2bb7263	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x2bb68e0	0x2bb7263	assets	own-location	qtys impl_wei.rs source line	L:l1/src/qtys/impl_wei.rs:6
 0x2bb7270	0x2bb9893	unresolved	inlined-location	user_state.rs:239 is one line inlined into eight differently sized bodies, so it does not name their owner	L:l1/src/bole/user_state.rs:239
 0x2bb98a0	0x2bba0f5	unresolved	inlined-location	user_state.rs:239 is one line inlined into eight differently sized bodies, so it does not name their owner	L:l1/src/bole/user_state.rs:239
 0x2bdf210	0x2bdf26e	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
@@ -55,7 +55,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x38bc000	0x38bca91	l1-shared	own-location	liquidity seeding checks with hyperliquidity.rs source line and error texts	L:l1/src/hyperliquidity.rs:360 S:insufficient_usdc_for_seeding_hyperliquidity
 0x38bcaa0	0x38bcb74	l1-shared	sole-caller-in-file	market-cap band used only by the hyperliquidity.rs seeding check	CL:0x38bc000:l1/src/hyperliquidity.rs
 0x38bd690	0x38bd89c	l1-shared	field-names	Hyperliquidity state serializer: spot_to_range, ensure_order_bucket_guard	S:spot_to_range S:ensure_order_bucket_guard C:0x3d33c60
-0x38bdbe0	0x38bddee	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x38bdbe0	0x38bddee	assets	own-location	spot_meta.rs source line	L:l1/src/spot_meta.rs:590
 0x38d3310	0x38d348c	l1-shared	named-string	l1 utils abi_decode: its caller passes the context string utils::abi_decode	SC:0x4345480:utils::abi_decode C:0x4345480 T:0x452a890 T:0x1560a40 T:0x5bb19f0 B:0x38d3100:0x38d7f20:l1/src/utils.rs
 0x38d3490	0x38d3877	l1-shared	file-bracket	decodes one Solidity type and returns None on error or panic; same catch, summary and panic-text calls as the instance that receives the context string utils::abi_decode	C:0x38bf120 T:0x452a890 T:0x1560a40 T:0x5bb19f0 B:0x38d3100:0x38d7f20:l1/src/utils.rs
 0x38d3880	0x38d3987	l1-shared	file-bracket	decodes one Solidity type and returns None on error or panic; same catch, summary and panic-text calls as the instance that receives the context string utils::abi_decode	C:0x38bf120 T:0x452a890 T:0x1560a40 T:0x5bb19f0 B:0x38d3100:0x38d7f20:l1/src/utils.rs
@@ -79,7 +79,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x3be7fc0	0x3be8654	l1-shared	prior-packet	agent tracker write, expiry or maintenance pass described by the module packets; no own Location	N:0x3be79a0:l1/src/agent_tracker.rs:8
 0x3be8660	0x3be8984	l1-shared	prior-packet	agent tracker write, expiry or maintenance pass described by the module packets; no own Location	N:0x3be79a0:l1/src/agent_tracker.rs:8
 0x3be8990	0x3be8dc1	l1-shared	prior-packet	agent tracker write, expiry or maintenance pass described by the module packets; no own Location	N:0x3be79a0:l1/src/agent_tracker.rs:8
-0x3c48b40	0x3c49212	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x3c48b40	0x3c49212	assets	named-string	spot token registration checks; calls the TokenInfo push of RE-004-i3908-token-info-push	S:token_full_name_must_be_between_1_and_50 S:duplicate_token_names_not_currently_allowed
 0x3d517e0	0x3d51a52	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x3d96e50	0x3d97260	l1-shared	prior-packet	named-agent expiry step: reached only from the expiry sweep 0x3be8660	CC:0x3ed2e10:0x3be8660
 0x3d97650	0x3d9788c	unresolved	caller-only	not an agent pass: reached only through 0x44da740 from a function with books.rs and spot_meta.rs Locations	CC:0x44da740:0x2c22790
