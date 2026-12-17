@@ -171,6 +171,24 @@ def test_native_width_exactness():
     assert block.vptr is None
 
 
+def test_freed_block_cannot_be_reset_or_deleted_again():
+    target = Target(use_count=1)
+    out = [None]
+    make_control_block(out, target)
+    block = out[0]
+    check("delete before reuse", delete_control_block(block) == BLOCK_SIZE)
+    check("count after delete", target.use_count == 1)
+    for fn, label in ((reset_control_block, "reset after free refused"),
+                      (delete_control_block, "second delete refused")):
+        try:
+            fn(block)
+        except ValueError:
+            check(label, True)
+        else:
+            check(label, False)
+    check("count untouched by refused reuse", target.use_count == 1)
+
+
 def main():
     test_construct_basic()
     test_construct_constants()
@@ -181,6 +199,7 @@ def main():
     test_call_sites()
     test_guards()
     test_native_width_exactness()
+    test_freed_block_cannot_be_reset_or_deleted_again()
     print("%d checks pass" % len(CHECKS))
 
 
