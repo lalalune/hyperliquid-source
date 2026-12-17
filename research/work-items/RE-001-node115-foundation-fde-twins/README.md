@@ -55,6 +55,22 @@ Normalization mask: only the 4-byte relocation fields listed per record in `wind
 - Component and dependency attribution is inherited from the canonical window. Caller-based ownership of each twin is not established, and a shared generic helper counted here is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
+## Rule (h) audit (open, 2026-12-17)
+
+Rule (h), applied to the upper-twin packets in fe03a5a501 (issue 3929), allows a twin to reuse a sibling's source only when every relocation-masked site resolves to the same destination in both. This packet's acceptance rule 3 only requires the same ELF section. `rule_h_audit.py` recomputes both destinations of every PC-relative field from node 115 bytes. It changes nothing in the registry, and writes `rule-h-audit.json` (the open windows, their current registry source and the files that cite them) and `rule-h-audit.log`:
+
+| Set | Registered | Every field same destination | Some field elsewhere | of which source now raw-equal | Rule (h) open | Open and cited by other packets |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| foundation | 1,323 / 303,271 B | 239 / 29,616 B | 1,084 / 273,655 B | 114 / 32,174 B | 970 / 241,481 B | 367 / 90,391 B (21 files) |
+| dependency | 134 / 20,594 B | 37 / 3,477 B | 97 / 17,117 B | 8 / 1,124 B | 89 / 15,993 B | 0 |
+
+"Source now raw-equal" means the registry entry's current source bytes equal the target, for example after the zero-peeking relocation placement of RE-001-i3906-foundation-relocations-wave3 was integrated. The masked sites of those twins are stated explicitly instead of hidden. The 970 + 89 open twins still credit the canonical's source for a body that calls other functions or reads other data. Under rule (h) they should be retired. That is not done in this commit, for two reasons:
+
+- 367 of the open foundation twins are cited by id in 21 files of other packets. Several of them are verifiers that resolve a callee through the registered twin window. Those packets must first take the callee by VA or by its own window.
+- The integration layer replaced the registry source of many twin windows. So a retirement must remove registry entries by id. A rerun of `rebuild.py --register` would overwrite those integrated sources.
+
+Separately, 19 foundation twins (5,070 B) have a canonical window that is no longer registered. Their canonicals were upper-twin windows retired in fe03a5a501. They are listed under canonical_not_registered in rule-h-audit.json and should be retired with their canonicals. RE-001-i3906-foundation-relocations-wave3 places relocations for some of them, so the retirement has to be coordinated with that packet. Until then the recompare test skips exactly that recorded list and asserts that it matches the registry.
+
 ## Public-library twins owned by other components (`--dependency`)
 
 `python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --register` runs the same search and acceptance rules with a different canonical set: registered offset-aligned windows that carry a public `dependency` tag (rust-core, rust-alloc, rust-std, vendored-crates, ...) but belong to a component other than foundation. Candidates are limited to FDEs below the `.text` midpoint `0x3c04e80`; FDEs at or above it are the `RE-001-node115-upper-twins` packet's scope. Foundation twins are registered first and block overlapping candidates. Records go to `windows-dependency.json`, windows to the shard `research/byte-windows/fde-twins-dependency.json` with ids `node115-fde-deptwin-*`. Each window inherits the canonical's component and dependency tag, as the upper-twin packet does; that is allocation by sibling, not caller-based ownership.
