@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+RE-005 #3907 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+loop 0x5823210 0x58233c9 stride 0x178 calls 0x581d360
+loop 0x5aaa810 0x5aaa9d9 stride 0x10 calls 0x4fb65f0
+Block$ 0x5967060 558 node115-fp-w8-consensus-5967060 via 0x581f384
+BlockHeader$ 0x5966b90 305 node115-fp-w8-consensus-5966b90 via 0x581f420
+SigRef$ 0x59681d0 354 node115-fp-consensus-signing-59681d0 via 0x581f2c3 0x581f365 0x581f3fd 0x581f52d 0x581f5c0
+Qc$ 0x5966a30 339 node115-fp-w8-consensus-5966a30 via 0x581f481
+TcVote$ 0x59676c0 250 node115-fp-w8-consensus-59676c0 via 0x581f2e6
+Status$ 0x5b561e0 311 node115-fp-consensus-signing-5b561e0 via 0x581f550
+PairTail$ 0x5b5b360 175 node115-fp-consensus-signing-5b5b360 via 0x581f5df
+Timeout$ 0x51ffde0 940 node115-fp-re008-timed-map-51ffde0 via 0x581f4ae
+Tc$ 0x58263c0 525 node115-fp-re008-timed-58263c0 via 0x581f61b
+varint_usize 0x5822910 640 node115-fp-w6-serialization-5822910 via 0x581f210 0x581f461
+PairMainSecond$ 0x4fb65f0 317 node115-re005-block-record-4fb65f0 via 0x5aaa9d9
+do_reserve_and_handle 0x5963a10 142 node115-coll-w12-5963a10 via 0x581f67a 0x581f69b 0x581f6bc 0x581f6dd 0x581f6fe 0x581f71f 0x581f740 0x581f761 0x581f786
+memcpy GLOB_DAT 0x64df508
+arm 8 delta xor 1: zero candidate tables
+unique 36-byte table 0x935adc arms 0x581d3a4 0x581d69c 0x581d4ce 0x581d56c 0x581d452 0x581d6ea 0x581d79c 0x581d61e 0x581d862
+S+A-P 37->935adc ac->59681d0 c9->5967060 11e->5822910 13b->5966a30 165->51ffde0 1d0->59681d0 1ee->5966b90 274->59681d0 295->59676c0 2f1->5822910 32c->64df508 367->4fb65f0 3f2->59681d0 413->5b561e0 495->59681d0 4b3->5b5b360 52e->5822910 6cd->58263c0 73b->5963a10 760->5963a10 782->5963a10 7a3->5963a10 7c5->5963a10 7e7->5963a10 809->5963a10 82b->5963a10 84c->5963a10 871->5963a10 895->5963a10 8b7->5963a10
+nine fallthrough tag stores 0..8
+CFG instructions 489 displaced fields 31
+CIE 0xca6ed8 24/24 zR, FDE 0xf9bf64 72/72 LSDA absent
+unplaced 1bd233f86cc085ecd6f796630a4848fdd01f3fe6592644cedeb31a5920eb504c prediction cc7b887ac868c1d4323f43a08b35dea328b1ab48a504545a1a545cb345b7de89
+raw differences 92 exact 2244/2244
+rejected 31 field flips and non-field flip +0x4b2

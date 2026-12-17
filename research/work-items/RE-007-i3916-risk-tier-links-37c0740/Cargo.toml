@@ -1,0 +1,13 @@
+[package]
+name = "risk-tier-links"
+version = "0.1.0"
+license = "MIT"
+publish = false
+edition = "2021"
+
+[profile.release]
+overflow-checks = true
+codegen-units = 16
+lto = "off"
+
+[workspace]

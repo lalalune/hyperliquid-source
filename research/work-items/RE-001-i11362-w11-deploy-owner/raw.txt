@@ -1,0 +1,45 @@
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+006b51f0 000000000000040c 0031eac8 FDE cie=0039672c pc=00000000055aca20..00000000055b271b
+006b5600 000000000000040c 0031eed8 FDE cie=0039672c pc=00000000055b2720..00000000055b841b
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000052564a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xaf1f90>:
+ 52564a0:	eb 21                	jmp    52564c3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xaf1f6d>
+ 52564a2:	4c 8d 6c 24 10       	lea    r13,[rsp+0x10]
+ 52564a7:	4c 89 ef             	mov    rdi,r13
+ 52564aa:	4c 89 e6             	mov    rsi,r12
+ 52564ad:	e8 7e ba fa ff       	call   5201f30 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb46500>
+ 52564b2:	48 89 df             	mov    rdi,rbx
+ 52564b5:	4c 89 fe             	mov    rsi,r15
+ 52564b8:	4c 89 f2             	mov    rdx,r14
+ 52564bb:	4c 89 e9             	mov    rcx,r13
+ 52564be:	e8 5d c2 35 00       	call   55b2720 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x795d10>
+ 52564c3:	48 89 d8             	mov    rax,rbx
+ 52564c6:	48 81 c4 b8 00 00 00 	add    rsp,0xb8
+ 52564cd:	5b                   	pop    rbx
+ 52564ce:	41 5c                	pop    r12
+ 52564d0:	41 5d                	pop    r13
+ 52564d2:	41 5e                	pop    r14
+ 52564d4:	41 5f                	pop    r15
+ 52564d6:	5d                   	pop    rbp
+ 52564d7:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000055b7835 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x790bfb>:
+ 55b7835:	48 8d 3d fc 2d ef 00 	lea    rdi,[rip+0xef2dfc]        # 64aa638 <__register_atfork@plt+0xb8aa8>
+ 55b783c:	4c 8b 64 24 30       	mov    r12,QWORD PTR [rsp+0x30]
+ 55b7841:	ff 15 29 80 f2 00    	call   QWORD PTR [rip+0xf28029]        # 64df870 <__register_atfork@plt+0xedce0>
+ 55b7847:	eb 75                	jmp    55b78be <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x790b72>
+ 55b7849:	48 8d 3d e8 2d ef 00 	lea    rdi,[rip+0xef2de8]        # 64aa638 <__register_atfork@plt+0xb8aa8>
+ 55b7850:	4c 8b 64 24 30       	mov    r12,QWORD PTR [rsp+0x30]
+ 55b7855:	ff 15 c5 7c f2 00    	call   QWORD PTR [rip+0xf27cc5]        # 64df520 <__register_atfork@plt+0xed990>

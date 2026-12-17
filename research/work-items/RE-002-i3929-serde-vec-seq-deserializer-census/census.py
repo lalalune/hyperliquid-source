@@ -186,6 +186,53 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
+# This later packet records already-owned matches as well as new candidates.
+# Only authenticated, byte-identical observations of our registered FDEs may
+# be excluded; its other rows remain occupancy blockers.
+COMPARISON_PACKET = "research/work-items/RE-010-alt-action-deserializers"
+
+
+def comparison_duplicates(document, comparison_bodies, census, registry):
+    assert document["target_sha256"] == TARGET_SHA256
+    expected = build_delta(census["records"], census["bodies_sha256"],
+                           registry["evidence_sha256"][f"{PACKET_REL}/census.json"])
+    registered = {w["id"]: w for w in registry["windows"]}
+    for w in expected["windows"]:
+        assert registered.get(w["id"]) == w, "original census registration changed"
+    own = {(r["start"], r["end"]): r for r in census["records"]}
+    duplicates = set()
+    for row in document["records"]:
+        bounds = row["start"], row["end"]
+        if bounds not in own:
+            continue
+        r = own[bounds]
+        assert set(row) == {"start", "end", "basis", "source"}
+        assert row["basis"] == "code"
+        source = document["sources"][row["source"]]
+        assert source["symbol"] == re.sub(r"17h[0-9a-f]{16}E$", "", r["source_symbol"])
+        assert source["relocations"] == r["relocations"], "duplicate relocation mismatch"
+        assert source["source_body_sha256"] == r["source_body_sha256"]
+        offset = source["source_offset"]
+        assert offset >= 0
+        body = comparison_bodies[offset:offset + r["bytes"]]
+        assert len(body) == r["bytes"] and sha(body) == r["source_body_sha256"], "duplicate body mismatch"
+        duplicates.add(bounds)
+    return duplicates
+
+
+def pinned_comparison_duplicates(path, document, registry):
+    if path != ROOT / COMPARISON_PACKET / "comparison.json":
+        return set()
+    def read_pinned(file):
+        data = file.read_bytes()
+        assert sha(data) == registry["evidence_sha256"].get(str(file.relative_to(ROOT))), "comparison evidence pin mismatch"
+        return data
+    read_pinned(path)
+    bodies = read_pinned(path.with_name("bodies.bin"))
+    census = json.loads(read_pinned(HERE / "census.json"))
+    return comparison_duplicates(document, bodies, census, registry)
+
+
 def load_occupied_intervals():
     intervals = []
     bw = _load_sharded_registry(ROOT)
@@ -212,6 +259,7 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
+        duplicates = pinned_comparison_duplicates(p, d, bw)
         for w in rows:
             if is_target_disassembly(w):
                 continue
@@ -224,6 +272,8 @@ def load_occupied_intervals():
             if isinstance(e, str):
                 e = int(e, 16) if e.startswith("0x") else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
+                if (s, e) in duplicates:
+                    continue
                 digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
                 if (p, w.get("id"), s, e, digest_val) in placements:
                     continue

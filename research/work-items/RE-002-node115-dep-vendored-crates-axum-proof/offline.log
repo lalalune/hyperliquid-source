@@ -1,0 +1,121 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+0x63f79f0 -> 0x445703 src/routing/route.rs 191 62
+0x63f7a70 -> 0x445703 src/routing/route.rs 211 56
+0x63f7b40 -> 0x43ca02 src/routing/url_params.rs 34 13
+0x64411f8 -> 0x438c3a src/extract/connect_info.rs 139 96
+0x6446ff0 -> 0x448133 src/routing/path_router.rs 382 14
+0x6447008 -> 0x448133 src/routing/path_router.rs 346 22
+0x6447020 -> 0x448133 src/routing/path_router.rs 373 18
+0x6447038 -> 0x448133 src/routing/path_router.rs 72 22
+0x6447050 -> 0x43cf23 src/routing/method_routing.rs 717 62
+0x644ae20 -> 0x445703 src/routing/route.rs 167 33
+0x644f6e0 -> 0x430a26 src/extension.rs 83 95
+0x6451350 -> 0x43cf23 src/routing/method_routing.rs 437 25
+0x6452f98 -> 0x44bdbc src/handler/mod.rs 257 1
+0x6453170 -> 0x43bd1d src/json.rs 113 88
+FDE 0x11859a0 0x2b71350 918 f8deb8db948b0d02b845b23bc7fcc14b63ad91e7455a695cbfa2bc6cc41b5ba4 direct jumps 10
+FDE 0x103fa84 0x1463730 460 d84bbea85c1e71c2a766b890aaa485abc6866f3881c4bce5cc2842c4f9c257e6 direct jumps 5
+FDE 0xcab4f0 0x1463900 902 e5098c9893537ebcf1f50c2bd92ce4aafc33c78fbf69a8b5bf64b2deab782cd4 direct jumps 29
+0x2b71439 ff1581e89603 RELATIVE 0x64dfcc0 -> 0x1463730
+0x2b7145f ff1563e89603 RELATIVE 0x64dfcc8 -> 0x1463900
+rejected redirected Allow call ff1589e89603 -> 0x1463900
+0x2b71679 0x644ae20 0x606e8d future polled after completion
+0x146389c 0x63f79f0 0x45b818 invalid `Allow` header
+0x1463b3b 0x63f7a70 0x45b846 called `Result::unwrap()` on an `Err` value
+0x2b71365 756e jne 0x2b713d5
+0x2b71377 0f84f5020000 je 0x2b71672
+0x2b713d3 eb5a jmp 0x2b7142f
+0x2b713db e8d0802d00 call 0x2e494b0
+0x2b713e3 0f847c020000 je 0x2b71665
+0x2b7142f 498db620010000 lea rsi, [r14 + 0x120]
+0x2b71436 4889e7 mov rdi, rsp
+0x2b71449 488dbc24f0000000 lea rdi, [rsp + 0xf0]
+0x2b71451 ff5030 call qword ptr [rax + 0x30]
+0x2b71454 488dbc24f0000000 lea rdi, [rsp + 0xf0]
+0x2b7145c 4889e6 mov rsi, rsp
+0x2b71465 4180be4001000000 cmp byte ptr [r14 + 0x140], 0
+0x146374b 48c70600000000 mov qword ptr [rsi], 0
+0x1463757 4d85f6 test r14, r14
+0x146375a 743c je 0x1463798
+0x146377c e84f3f0000 call 0x14676d0
+0x1463781 84c0 test al, al
+0x1463783 741e je 0x14637a3
+0x1463837 e8c4040000 call 0x1463d00
+0x1463932 e8993d0000 call 0x14676d0
+0x1463937 84c0 test al, al
+0x1463939 740d je 0x1463948
+0x1463948 41833e01 cmp dword ptr [r14], 1
+0x146394c 75ed jne 0x146393b
+0x146394e 498b4e10 mov rcx, qword ptr [r14 + 0x10]
+0x1463952 493b4e08 cmp rcx, qword ptr [r14 + 8]
+0x1463956 75e3 jne 0x146393b
+0x1463958 4885c9 test rcx, rcx
+0x146395b 0f84cc000000 je 0x1463a2d
+0x1463beb e810010000 call 0x1463d00
+message occurrences 4
+field 140 4 00000000 d0802d00
+field 235 9 00000000 81e89603
+field 273 9 00000000 63e89603
+field 461 9 00000000 7fdf9603
+field 580 2 00000000 c0ef8b03
+field 593 2 00000000 fb248efd
+field 805 2 00000000 1458a9fd
+field 812 2 00000000 a0978d03
+field 823 9 00000000 e5e09603
+field 868 9 00000000 e8dd9603
+field 881 4 00000000 3beff3ff
+field 889 9 00000000 f3dd9603
+field 900 4 00000000 7804f3ff
+field 908 4 00000000 70f38703
+field 914 9 00000000 dadd9603
+caller raw then three placements / 918 859 871 field bytes 60
+0.6.19 a6a1de45611fdb535bfde7b7de4fd54f4fd2b17b1737c0a59b69bf9b92074b8c
+191 'expect("invalid' True
+211 'unwrap()' True
+34 'unreachable!' True
+139 '{' True
+382 'expect("Over' True
+346 'expect("no r' True
+373 'expect("path' True
+72 'merge_for_pa' True
+717 'async {' True
+167 'expect("future' True
+83 '{' True
+437 'on(filter, h' True
+257 '    H: Clone,' False
+113 '{' True
+coordinate hits 13 / 14
+0.6.20 3b829e4e32b91e643de6eafe82b1d90675f5874230191a4ffbc1b336dec4d6bf
+191 'expect("invalid' True
+211 'unwrap()' True
+34 'unreachable!' True
+139 '{' True
+382 'expect("Over' True
+346 'expect("no r' True
+373 'expect("path' True
+72 'merge_for_pa' True
+717 'async {' True
+167 'expect("future' True
+83 '{' True
+437 'on(filter, h' True
+257 'all_the_tuples!' True
+113 '{' True
+coordinate hits 14 / 14
+0.8.4 021e862c184ae977658b36c4500f7feac3221ca5da43e3f25bd04ab6c79a29b5
+191 '' False
+211 'se`].' False
+34 'e(UrlParams:' False
+139 '' False
+382 '   req.exten' False
+346 '' False
+373 'r(not(featur' False
+72 '(()))' False
+717 '' False
+167 'es.size_hint()' False
+83 '' False
+437 '' False
+257 '{' False
+113 '' False
+coordinate hits 0 / 14
+rustc 1.95.0 (59807616e 2026-04-14)
+Allow x2 then length x6, absent then present ['-', 'GET', '-', '-', '0', '1', '10000', '18446744073709551615', 'old', 'old', 'old', 'old', 'old', 'old', 'old', 'old']

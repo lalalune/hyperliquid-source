@@ -1,0 +1,34 @@
+python3 -B research/work-items/RE-007-i3916-risk-tier-links-37c0740/verify.py
+RE-007-i3916-risk-tier-links-37c0740 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14) two clean builds cargo +1.95.0 rustc --release --offline --locked --lib -- -Csave-temps -Csymbol-mangling-version=v0
+call 0x3896dfb e890a95100 -> 0x3db1790
+call 0x3db18c1 e87aeea0ff -> 0x37c0740
+0x3896dc2 48c74424080100000048c74424100000000048895c2418488944242048c74424280100000048895c24304889442438
+rejected shifted extent raw instruction difference
+rejected truncated object length
+rejected changed row advance raw instruction difference
+rejected call inside fold call target
+rejected tail transfer direct call
+unlinked 554157415641554154534c8b374c8b4f10488b47184c8b5720488b4f28488b573049b8abaaaaaaaaaaaaaa4d85c974244989c34d29cb49c1eb034d0fafd831db4d29d34c0f42db4983fe024c0f44f34d01deeb0b4531db4983fe024d0f44f34c8b1e488b5e084829ca48c1ea03490fafd04939d6490f42d64885d20f84bc000000488b7f08488b76104c8d349b4a8d34f64883c62048f7da4531f6eb3b0f1f004d8b3f41bc010000004c8b29488b6908440fb641104c896ee04c8966e84c897ef048896ef844880649ffce4883c6284883c1184c39f274624d85c974464d85d275164939c174394d89cf4983c1184531d24d85ff75aaeb3a4989c74d29cf49c1ef0349b8abaaaaaaaaaaaaaa4d0faff84d39fa730b4f8d14524f8d0cd1ebc8904531d24531c94989ff4d85ff0f856effffff4531e4e96fffffff4c29f349891b5b415c415d415e415f5dc3
+target   554157415641554154534c8b374c8b4f10488b47184c8b5720488b4f28488b573049b8abaaaaaaaaaaaaaa4d85c974244989c34d29cb49c1eb034d0fafd831db4d29d34c0f42db4983fe024c0f44f34d01deeb0b4531db4983fe024d0f44f34c8b1e488b5e084829ca48c1ea03490fafd04939d6490f42d64885d20f84bc000000488b7f08488b76104c8d349b4a8d34f64883c62048f7da4531f6eb3b0f1f004d8b3f41bc010000004c8b29488b6908440fb641104c896ee04c8966e84c897ef048896ef844880649ffce4883c6284883c1184c39f274624d85c974464d85d275164939c174394d89cf4983c1184531d24d85ff75aaeb3a4989c74d29cf49c1ef0349b8abaaaaaaaaaaaaaa4d0faff84d39fa730b4f8d14524f8d0cd1ebc8904531d24531c94989ff4d85ff0f856effffff4531e4e96fffffff4c29f349891b5b415c415d415e415f5dc3
+331/331 raw equal, zero relocation fields, rust-core dependency
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-007-i3916-risk-tier-links-37c0740/Cargo.toml
+   Compiling risk-tier-links v0.1.0 (./research/work-items/RE-007-i3916-risk-tier-links-37c0740)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s
+     Running unittests src/lib.rs (work/links/debug/deps/risk_tier_links-87b60cbe0d075560)
+
+running 3 tests
+test tests::terminal_and_empty ... ok
+test tests::strides_and_offsets ... ok
+test tests::input_order_including_zero_and_equal_successors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests risk_tier_links
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 tools/byte_window_overlaps.py
+overlaps: none

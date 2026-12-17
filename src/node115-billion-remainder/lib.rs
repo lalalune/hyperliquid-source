@@ -3,7 +3,7 @@
 //! The bounded unsigned remainder leaf observed at node #115 `0x63bfbc0`.
 //!
 //! This preserves the target's reciprocal-multiply quotient calculation while
-//! exposing only its mathematical input and output, not the native pointer ABI.
+//! projecting the arithmetic used by both wait sites in the caller at 0x6367e60.
 
 const DIVISOR: u64 = 1_000_000_000;
 const RECIPROCAL: u64 = 0x0044_b82f_a09b_5a53;
@@ -17,15 +17,54 @@ const RECIPROCAL: u64 = 0x0044_b82f_a09b_5a53;
 /// `u64` input.
 #[must_use]
 pub fn remainder(value: u64) -> u64 {
+    value - seconds(value) * DIVISOR
+}
+
+fn seconds(value: u64) -> u64 {
     let shifted = u128::from(value >> 9);
     let product = shifted * u128::from(RECIPROCAL);
-    let quotient = (product >> 75) as u64;
-    value - quotient * DIVISOR
+    (product >> 75) as u64
+}
+
+/// Projects the wait choice at #115 0x6368080 and 0x63686c8.
+///
+/// Supply the two raw gettimeofday words and the requested interval in
+/// nanoseconds. Only the original all-ones interval selects an untimed wait
+/// (None). A finite interval has a 100 ms floor. Arithmetic wraps before
+/// splitting the deadline into (seconds, nanoseconds), even if the resulting
+/// word is all ones. This does not perform a wait or update scheduler state.
+#[must_use]
+pub fn wait_deadline(sec: u64, usec: u64, interval_ns: u64) -> Option<(u64, u64)> {
+    if interval_ns == u64::MAX {
+        return None;
+    }
+    let now = sec
+        .wrapping_mul(DIVISOR)
+        .wrapping_add(usec.wrapping_mul(1_000));
+    let end = now.wrapping_add(interval_ns.max(100_000_000));
+    Some((seconds(end), remainder(end)))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::remainder;
+    use super::{remainder, wait_deadline};
+
+    #[test]
+    fn floors_before_splitting_across_a_second() {
+        assert_eq!(wait_deadline(7, 900_000, 99_999_999), Some((8, 0)));
+        assert_eq!(wait_deadline(7, 900_000, 100_000_000), Some((8, 0)));
+        assert_eq!(wait_deadline(7, 900_000, 100_000_001), Some((8, 1)));
+    }
+
+    #[test]
+    fn distinguishes_sentinel_from_deadline_and_wrap() {
+        assert_eq!(wait_deadline(0, 1, u64::MAX), None);
+        assert_eq!(
+            wait_deadline(0, 1, u64::MAX - 1_000),
+            Some((18_446_744_073, 709_551_615))
+        );
+        assert_eq!(wait_deadline(0, 1, u64::MAX - 999), Some((0, 0)));
+    }
 
     #[test]
     fn handles_divisor_boundaries() {

@@ -1,0 +1,87 @@
+RE-007-node115-dex-registry-sweep-dispatch a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33 -C save-temps --remap-path-prefix=src=l1/src/dex_registry
+caller 0x28cd7a0..0x28d8ac4 4989d44989f74c8b364c89f04883e814b94d000000480f43c848897c2408488d054ee8d2fd48630c884801c1ffe1 488b6c240866c74500a2014889e8 488b6c240866c74500540148894508e911f1ffff
+tag 126 -> 0x28cda1d table 0x5fc1ec 498b4708488d0dc4e7d2fd486304814801c8ffe0
+  0 @ 0x28cda31 41c68424710a000001e9c2830000
+  1 @ 0x28d23c3 41c68424710a000000e9303a0000
+call 0x28d2395 -> 0x2bf9660
+  2 @ 0x28d2389 41c68424710a0000004c89e7e8c6723200e9623a0000
+  3 @ 0x28d239f 498b471048b9cccccccccccccc0c4839c80f833149000049898424600a0000e93e3a0000
+tag 124 -> 0x28d071a table 0x5fc1fc 498b4708488d0dd7bad2fd486304814801c8ffe0
+  0 @ 0x28d072e 41c68424fd39000001e9c5560000
+  1 @ 0x28d33fe 41c68424fd39000000e9f5290000
+call 0x28d3393 -> 0x2bf8ae0
+  2 @ 0x28d3387 41c68424fd390000004c89e7e848573200e9642a0000
+  3 @ 0x28d339d 498b471048b9cccccccccccccc0c4839c80f833339000049898424d0390000e9402a0000
+0x2bf9660..0x2bf990c _ZN16dexreg_pdi_sweep12dexreg_sweep17h37cf6663aa420213E fdbe9e11d30e13028d669516514c9c57ab672068280ff0bd1726b754eb9981d4 db39d4ab8598fcb9b107cfb4de30b235cabe210f8f93468fa89beae980999de5 {'bytes': 684, 'raw_equal_bytes': 614, 'relocation_bytes': 72, 'non_relocation_bytes': 612, 'equal_non_relocation_bytes': 612, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [56, 57, 58, 59, 331, 332, 333, 334, 412, 413, 414, 415, 466, 467, 468, 469, 505, 506, 507, 508, 537, 538, 539, 540, 544, 545, 546, 547, 551, 552, 553, 554, 567, 568, 569, 570, 583, 584, 585, 586, 596, 597, 598, 599, 605, 606, 607, 627, 628, 629, 630, 635, 636, 637, 638, 648, 649, 650, 666, 667, 668, 669, 674, 675, 676, 677, 680, 681, 682, 683], 'non_relocation_difference_offsets': []}
+  +0x38 type 9 _rjem_malloc -> 0x64df480 -> 0x6355830
+  +0x14b type 4 .text._ZN4core3ptr37drop_in_place$LT$support..L1Error$GT$17h734420d2c397a24fE -> 0x42320d0
+  +0x19c type 4 .text._ZN16dexreg_pdi_sweep4fill17hd4412afa61a6e008E -> 0x23fd480
+  +0x1d2 type 4 .text._ZN16dexreg_pdi_sweep5apply17hd259a86f5a40f03eE -> 0x2419810
+  +0x1f9 type 9 _rjem_sdallocx -> 0x64df4a0 -> 0x635de30
+  +0x219 type 2 .rodata..Lanon.ecf3ef2ec21c77748f662c1993f9811c.9 -> 0x7c95fa
+  +0x220 type 2 .data.rel.ro..Lanon.ecf3ef2ec21c77748f662c1993f9811c.8 -> 0x6484140
+  +0x227 type 2 .data.rel.ro..Lanon.ecf3ef2ec21c77748f662c1993f9811c.1 -> 0x6483e20
+  +0x237 type 9 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x64df6a0 -> 0x1680c30
+  +0x247 type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498 -> 0x141e264
+  +0x254 type 4 .text._ZN4core3ptr37drop_in_place$LT$support..L1Error$GT$17h734420d2c397a24fE -> 0x42320d0
+  +0x25c type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 -> 0x1680cab
+  +0x273 type 9 _rjem_sdallocx -> 0x64df4a0 -> 0x635de30
+  +0x27b type 4 _Unwind_Resume -> 0x63f0a50
+  +0x288 type 4 .text._ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$dexreg_pdi_sweep..Ev$GT$$GT$17hddf3e831c31400c1E -> 0x2c86c40
+  +0x29a type 9 _rjem_sdallocx -> 0x64df4a0 -> 0x635de30
+  +0x2a2 type 4 _Unwind_Resume -> 0x63f0a50
+  +0x2a8 type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 -> 0x1680cab
+Unique interval. Rejected 18 masked redirects and one opcode change.
+0x2bf8ae0..0x2bf8d64 _ZN21dexreg_pdi_sweep_pool17dexreg_sweep_pool17hab89f2f611bfbbc8E bcc7db5beddbd139ae384a0c27e06e53fe2fe04c3bc4df420ea3fce23d1fb206 1e23d7ebaa18c780932febd757da42ec0a003cfa76726316c73eed41487ab7c7 {'bytes': 644, 'raw_equal_bytes': 573, 'relocation_bytes': 76, 'non_relocation_bytes': 568, 'equal_non_relocation_bytes': 568, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [57, 58, 59, 60, 275, 276, 277, 278, 333, 334, 335, 367, 368, 369, 370, 396, 397, 398, 399, 443, 444, 445, 477, 478, 479, 508, 509, 510, 511, 515, 516, 517, 518, 522, 523, 524, 525, 538, 539, 540, 541, 555, 556, 557, 558, 568, 569, 570, 583, 584, 585, 586, 591, 592, 593, 594, 606, 607, 608, 614, 615, 616, 617, 632, 633, 634, 635, 640, 641, 642, 643], 'non_relocation_difference_offsets': []}
+  +0x39 type 9 _rjem_malloc -> 0x64df480 -> 0x6355830
+  +0x113 type 4 .text._ZN4core3ptr37drop_in_place$LT$support..L1Error$GT$17h8a30fe4dcfa2345bE -> 0x42320d0
+  +0x14d type 4 .text._ZN21dexreg_pdi_sweep_pool8fill_sub17h65a4392d881ae985E -> 0x2d2ec90
+  +0x16f type 4 .text._ZN21dexreg_pdi_sweep_pool5apply17h79af9edd6a14cc0bE -> 0x2419810
+  +0x18c type 9 _rjem_sdallocx -> 0x64df4a0 -> 0x635de30
+  +0x1bb type 4 .text._ZN21dexreg_pdi_sweep_pool9fill_pool17h1a754e44425a3d41E -> 0x2d2e980
+  +0x1dc type 4 .text._ZN21dexreg_pdi_sweep_pool6apply217h326d978a90231a0dE -> 0x241a3c0
+  +0x1fc type 2 .rodata..Lanon.a00703e50d2bae97938a0bb2df25b367.11 -> 0x7c95fa
+  +0x203 type 2 .data.rel.ro..Lanon.a00703e50d2bae97938a0bb2df25b367.10 -> 0x6484140
+  +0x20a type 2 .data.rel.ro..Lanon.a00703e50d2bae97938a0bb2df25b367.1 -> 0x6483e20
+  +0x21a type 9 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x64df6a0 -> 0x1680c30
+  +0x22b type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498 -> 0x141e264
+  +0x238 type 4 .text._ZN4core3ptr70drop_in_place$LT$alloc..vec..Vec$LT$dexreg_pdi_sweep_pool..Ev2$GT$$GT$17h41e6e37c4279bc13E -> 0x2c8a810
+  +0x247 type 4 .text._ZN4core3ptr37drop_in_place$LT$support..L1Error$GT$17h8a30fe4dcfa2345bE -> 0x42320d0
+  +0x24f type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 -> 0x1680cab
+  +0x25e type 4 .text._ZN4core3ptr69drop_in_place$LT$alloc..vec..Vec$LT$dexreg_pdi_sweep_pool..Ev$GT$$GT$17hd6c990c6bcf52239E -> 0x2c86c40
+  +0x266 type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 -> 0x1680cab
+  +0x278 type 9 _rjem_sdallocx -> 0x64df4a0 -> 0x635de30
+  +0x280 type 4 _Unwind_Resume -> 0x63f0a50
+Unique interval. Rejected 19 masked redirects and one opcode change.
+Both clean builds agree.
+test sweep::tests::only_selector_two_runs_and_observes_clear_even_on_repeat ... ok
+test sweep::tests::unsigned_guard_preserves_both_controls_on_error ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 37.026s
+
+OK
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.597s
+
+OK

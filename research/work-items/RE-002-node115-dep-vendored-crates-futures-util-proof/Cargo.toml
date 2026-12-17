@@ -1,0 +1,11 @@
+[package]
+name = "ready_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "probe.rs"
+
+[dependencies]
+futures-util = { version = "=0.3.31", default-features = false }

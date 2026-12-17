@@ -1,0 +1,23 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Source parent 2699bee845519bb7bf76cdcc09bd8aa6682fceec
+c529c74076c941e85e61f6b3c8b3070ea0338e1cd9a7f9205ac7a07dbdb9c42e  src/hl-node/src/checkpoint_root.rs
+b19ad22fa0372bef4ebeb2109081a4800a198bf1d9d67e402bb7dd4c2d3c419b  src/hl-node/src/checkpoint_root/initial_balance.rs
+ae10f1dc63415af752d85e8b86c7f5ece7040262da9f0777c480c7d72a72e3a6  src/hl-node/tests/checkpoint_root.rs
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: three named quantities bound to native option, paired wrappers and empty leaves
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s

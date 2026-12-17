@@ -1,0 +1,51 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x11efff0 [0x36cab90,0x36cb1ac) 1564B 390 instructions
+FDE 0x124fc2c [0x3ceb2f0,0x3ceb599) 681B 160 instructions
+raw instructions 95 output byte indices 0..55 in order
+rejected 0x3ceb402 4c0f47c1 cmova r8, rcx: cmovae r8, rcx
+rejected 0x36cafcc 0f867d000000 jbe 0x36cb04f: jb 0x36cb04f
+rejected 0x3ceb43b 488b440228 mov rax, qword ptr [rdx + rax + 0x28]: row permutation
+805b33ccbd063b68ee9d44a587b3cd1c06aca491c473c4b14cc91db44a5034dc src/node115-validator-snapshot-publication/flat_history.rs
+66629b203df2d7c2471287aafd3cd641c9f57f2806b12b75b7118dcf23ff835a src/node115-validator-snapshot-publication/tests/flat_history.rs
+cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-validator-snapshot-publication/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bootstrap_uses_old_next_not_requested_key ... ok
+test independent_calendar_anchors_and_pre_unix_clamp ... ok
+test bootstrap_requires_zero_selected_and_nonzero_flag_or_exactly_three_members ... ok
+test nanoseconds_and_date_flags_do_not_advance_bucket ... ok
+test next_key_saturates_and_existing_snapshot_is_replaced ... ok
+test ordinary_caller_height_guard_and_old_next_join ... ok
+test same_bucket_and_regressing_time_are_noops ... ok
+test snapshot_owns_old_moment_and_member_copy_but_store_receives_new_moment ... ok
+test selected_membership_never_falls_back_to_newest_or_active ... ok
+test stale_key_rejects_before_bootstrap_or_bucket_change ... ok
+test calendar_day_iteration_is_an_independent_reference ... ok
+test pruning_stops_at_protected_minimum_even_above_one_thousand ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test empty_and_invalid_cursors ... ok
+test wrapped_pruning_respects_both_stops ... ok
+test every_small_ring_cursor_returns_the_original_row ... ok
+test physical_removals_agree_with_owned_publication ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-validator-snapshot-publication/Cargo.toml --release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bootstrap_requires_zero_selected_and_nonzero_flag_or_exactly_three_members ... ok
+test bootstrap_uses_old_next_not_requested_key ... ok
+test independent_calendar_anchors_and_pre_unix_clamp ... ok
+test nanoseconds_and_date_flags_do_not_advance_bucket ... ok
+test next_key_saturates_and_existing_snapshot_is_replaced ... ok
+test ordinary_caller_height_guard_and_old_next_join ... ok
+test same_bucket_and_regressing_time_are_noops ... ok
+test selected_membership_never_falls_back_to_newest_or_active ... ok
+test snapshot_owns_old_moment_and_member_copy_but_store_receives_new_moment ... ok
+test stale_key_rejects_before_bootstrap_or_bucket_change ... ok
+test calendar_day_iteration_is_an_independent_reference ... ok
+test pruning_stops_at_protected_minimum_even_above_one_thousand ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test empty_and_invalid_cursors ... ok
+test every_small_ring_cursor_returns_the_original_row ... ok
+test wrapped_pruning_respects_both_stops ... ok
+test physical_removals_agree_with_owned_publication ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

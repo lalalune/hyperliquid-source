@@ -115,3 +115,17 @@ fn blake3_xof_matches_32_byte_prefix_and_2048_byte_lthash_expansion() {
     // Output blocks 0 and 1 must be distinct (counter incremented!)
     assert_ne!(&streamed[..64], &streamed[64..128]);
 }
+
+#[test]
+fn xof_resumes_at_last_byte_and_keeps_its_snapshot() {
+    let mut h = Blake3Hasher::new();
+    let mut reader = h.finalize_xof();
+    h.update(b"later input");
+    reader.fill(&mut [0; 62]);
+    let mut bytes = [0; 6];
+    reader.fill(&mut bytes[..1]);
+    reader.fill(&mut []);
+    reader.fill(&mut bytes[1..]);
+    // Independent blake3 1.0.12 digest(length=6, seek=62) of empty input.
+    assert_eq!(bytes, [0x24, 0x3a, 0x26, 0xf5, 0x48, 0x77]);
+}

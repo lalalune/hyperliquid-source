@@ -14,6 +14,8 @@ pub struct Entry<'a> {
 pub enum ActionResult<'a> {
     Error(&'a str),
     Default,
+    CreateVault([u8; 20]),
+    CreateSubAccount([u8; 20]),
     Token(u64),
     Spot(u64),
     ValidatorVote(bool),
@@ -66,6 +68,16 @@ pub fn write_entry<W: Write>(out: &mut W, entry: &Entry<'_>) -> io::Result<()> {
     match entry.result {
         ActionResult::Error(text) => write_quoted_text(out, text)?,
         ActionResult::Default => out.write_all(b"{\"type\":\"default\"}")?,
+        ActionResult::CreateVault(address) | ActionResult::CreateSubAccount(address) => {
+            let kind = if matches!(entry.result, ActionResult::CreateVault(_)) {
+                "createVault"
+            } else {
+                "createSubAccount"
+            };
+            write!(out, "{{\"type\":\"{kind}\",\"data\":")?;
+            fixed_hex(out, &address)?;
+            out.write_all(b"}")?;
+        }
         ActionResult::Token(number) => write!(out, "{{\"type\":\"token\",\"data\":{number}}}")?,
         ActionResult::Spot(number) => write!(out, "{{\"type\":\"spot\",\"data\":{number}}}")?,
         ActionResult::ValidatorVote(vote) => {

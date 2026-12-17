@@ -97,3 +97,15 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/withdrawal_votes_emulated.rs (src/bridge/target/debug/deps/withdrawal_votes_emulated-595069e26e7bd849)
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Replay from a second checkout path after the symbol-hash normalisation:
+$ python3 -B research/work-items/RE-011-i3917-bridge-deposit-report/verify.py
+RE-011-i3917-bridge-deposit-report node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Registry check passed after registration
+rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree
+0x3f0e280 233/247 raw 231/231 outside RELA 247 flips, 4 omissions, 4 redirects rejected
+0x35beca0 372/376 raw 372/372 outside RELA 376 flips, 1 omissions, 1 redirects rejected
+0x45541a0 792/812 raw 792/792 outside RELA 812 flips, 5 omissions, 5 redirects rejected
+0x45544d0 299/311 raw 299/299 outside RELA 311 flips, 3 omissions, 3 redirects rejected
+0x35be980 268/272 raw 268/268 outside RELA 272 flips, 1 omissions, 1 redirects rejected
+0x4544f20 432/440 raw 432/432 outside RELA 440 flips, 2 omissions, 2 redirects rejected

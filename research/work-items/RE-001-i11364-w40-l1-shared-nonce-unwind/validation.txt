@@ -1,0 +1,70 @@
+Remote checkout: /home/user/jobs/7; worker 40; static inspection only.
+make doctor > work/w40-doctor.log 2>&1: exit 0 (Ghidra unavailable; unused).
+make verify > work/w40-verify.log 2>&1: exit 0.
+Original harness offline locked build: exit 101; autocfg 1.5.2 registry archive unavailable.
+Packet harness: same dependency versions patched to repository vendors; offline lockfile generated.
+CARGO_BUILD_JOBS=2 cargo +1.95.0 build --offline --locked --release --manifest-path research/work-items/RE-001-i11364-w40-l1-shared-nonce-unwind/harness/Cargo.toml --target-dir <packet>/.build: exit 0.
+python3 research/work-items/RE-001-i11364-w40-l1-shared-nonce-unwind/replay.py --write: exit 0; fresh build.
+python3 research/work-items/RE-001-i11364-w40-l1-shared-nonce-unwind/replay.py: exit 0; second fresh build.
+readelf --debug-dump=frames <each ELF>: exit 0; bounded outputs in readelf.txt.
+.build ELF SHA-256 independently matched the measurement's fresh-built ELF SHA-256 before extracting readelf output.
+No captured executable run. No whole-component gate requested.
+
+Second replay output:
+{
+  "target_start": "0x4228080",
+  "raw_fde": {
+    "sizes": [
+      76,
+      76
+    ],
+    "equal": false,
+    "different_offsets": [
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "normalized_fde": {
+    "sizes": [
+      76,
+      76
+    ],
+    "equal": true,
+    "different_offsets": []
+  },
+  "raw_cie": {
+    "sizes": [
+      24,
+      24
+    ],
+    "equal": true,
+    "different_offsets": []
+  },
+  "raw_cfi_with_padding": {
+    "sizes": [
+      59,
+      59
+    ],
+    "equal": true,
+    "different_offsets": []
+  },
+  "controls": {
+    "range": true,
+    "CFI": true,
+    "record_length": true,
+    "CIE": true,
+    "body_opcode": true,
+    "missing_call_mask": true,
+    "wrong_function_start": true,
+    "wrong_digest": true
+  }
+}
+
+Final make verify > work/w40-final-verify.log 2>&1: exit 0.
+Final git diff --check: exit 0.
+Final packet manifest check: all entries valid.

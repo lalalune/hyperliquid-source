@@ -49,16 +49,11 @@ fn write_observed_loop(writer: &mut impl Write, data: &[u8]) -> io::Result<()> {
             Ok(0) => {
                 return Err(io::Error::new(
                     io::ErrorKind::WriteZero,
-                    "write returned zero with bytes remaining",
+                    "failed to write whole buffer",
                 ));
             }
-            Ok(count) if count <= remaining.len() => remaining = &remaining[count..],
-            Ok(_) => {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "writer reported more bytes than requested",
-                ));
-            }
+            // #115 0x5ca5305: an excessive count enters slice_index_fail.
+            Ok(count) => remaining = &remaining[count..],
             Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
             Err(error) => return Err(error),
         }
@@ -140,6 +135,7 @@ mod tests {
 
     enum Step {
         Count(usize),
+        Overreport,
         Interrupted,
         Zero,
     }
@@ -151,6 +147,7 @@ mod tests {
                     self.bytes.extend_from_slice(&input[..count]);
                     Ok(count)
                 }
+                Step::Overreport => Ok(input.len() + 1),
                 Step::Interrupted => Err(io::Error::from(io::ErrorKind::Interrupted)),
                 Step::Zero => Ok(0),
             }
@@ -187,11 +184,18 @@ mod tests {
             ..ScriptedWriter::default()
         };
 
-        assert_eq!(
-            write_observed_loop(&mut writer, b"nonempty")
-                .unwrap_err()
-                .kind(),
-            io::ErrorKind::WriteZero
-        );
+        let error = write_observed_loop(&mut writer, b"nonempty").unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::WriteZero);
+        assert_eq!(error.to_string(), "failed to write whole buffer");
+    }
+
+    #[test]
+    #[should_panic(expected = "range start index 2 out of range for slice of length 1")]
+    fn overreport_after_progress_fails_at_the_remaining_slice() {
+        let mut writer = ScriptedWriter {
+            steps: [Step::Count(2), Step::Overreport].into(),
+            ..ScriptedWriter::default()
+        };
+        let _ = write_observed_loop(&mut writer, b"abc");
     }
 }

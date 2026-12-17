@@ -1,0 +1,102 @@
+RE-001 #3906 foundation-24 Linux x86_64 3.12.3 5.0.7 0.32
+artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+research/work-items/RE-009-sponge-permutation-115/inputs.txt c4e979ee94b7b04988c0da03241a6bc17103a918e54c9929b06770f1c0564211
+research/work-items/RE-009-sponge-permutation-115/expected.txt 93bc22dc6cf99ded2d2302b917aad4e3fe2a4fd79d499936f478efcfcb6d30b9
+src/node115-sponge-permutation/lib.rs 5235abbcd80cc6eb2d9c51c60016d6a0423a135e233af79db83455788061c094
+src/node115-sponge-permutation/tests/node115.rs 7c7ab9e96a99bca69ea0ed3f60ec07bd73a5da1fc32834e06b927167b50a4359
+src/node115-sponge-permutation/Cargo.toml bc764d3c18298d070f60c20ebd0406c8f80ea265decced72205c14f387acb190
+src/node115-sponge-permutation/Cargo.lock 94747609259f1cef319abd96cb6bd73e7a096f24c2ced4d6a0a0cfb6f9131620
+$ readelf --version
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+$ readelf -wf artifacts/node/115/hl-node
+$ readelf -rW artifacts/node/115/hl-node
+0065b308 0000000000000040 002c4be0 FDE cie=0039672c pc=0000000004e36af0..0000000004e36d11
+0x4e35af0 dc785c2a55cef5ee25ba918f5c540dc0aef80377129e1b12bba63aee7cd1d61f 111 instructions 7 internal branches
+0033e6cc 0000000000000048 0033e6d0 FDE cie=00000000 pc=0000000005cda910..0000000005cdad3a
+0x5cd9910 e24dbc47639c217bb45897e746eb069fe9e323e4098cd53fda92d4b95afb390f 269 instructions 44 internal branches
+0033e680 0000000000000048 0033e684 FDE cie=00000000 pc=0000000005cda380..0000000005cda902
+0x5cd9380 15d45b717ea70b1633e3d7972ca6a4dcc1240cc9e0518cfbfcbff4efc11838e8 354 instructions 1 internal branches
+4e36bf7 ff154b956a01             call qword ptr [rip + 0x16a954b]
+00000000064e0148  0000000000000008 R_X86_64_RELATIVE                         5cda910
+5cda937 ff1533228100             call qword ptr [rip + 0x812233]
+00000000064ecb70  0000000000000008 R_X86_64_RELATIVE                         5cda380
+5cda9d3 ff1597218100             call qword ptr [rip + 0x812197]
+00000000064ecb70  0000000000000008 R_X86_64_RELATIVE                         5cda380
+5cdad34 ff150e4b8000             call qword ptr [rip + 0x804b0e]
+00000000064df848  0000000000000008 R_X86_64_RELATIVE                         1681e40
+4e36bd9 48c78424f000000088000000 mov qword ptr [rsp + 0xf0], 0x88
+4e36be5 66c78424f80000000100     mov word ptr [rsp + 0xf8], 1
+4e36bef 488d7c2420               lea rdi, [rsp + 0x20]
+5cda924 80bfd900000000           cmp byte ptr [rdi + 0xd9], 0
+5cda92b 742d                     je 0x5cda95a
+5cda92d c683d900000000           mov byte ptr [rbx + 0xd9], 0
+5cda93d 48c783c800000000000000   mov qword ptr [rbx + 0xc8], 0
+5cda948 4c8babd0000000           mov r13, qword ptr [rbx + 0xd0]
+5cda953 4d39ec                   cmp r12, r13
+5cda956 722d                     jb 0x5cda985
+5cda95a 488bbbc8000000           mov rdi, qword ptr [rbx + 0xc8]
+5cda961 4c8babd0000000           mov r13, qword ptr [rbx + 0xd0]
+5cda968 4929fd                   sub r13, rdi
+5cda96b 0f82bc030000             jb 0x5cdad2d
+5cda971 4d39ec                   cmp r12, r13
+5cda974 734f                     jae 0x5cda9c5
+5cda9d9 4c01ed                   add rbp, r13
+5cda9dc 4d29ef                   sub r15, r13
+5cda9eb 4d39ef                   cmp r15, r13
+5cda9ee 0f82ef010000             jb 0x5cdabe3
+5cdaa27 4d85ed                   test r13, r13
+5cdaa2a 74a4                     je 0x5cda9d0
+5cdaa6e 0f57d0                   xorps xmm2, xmm0
+5cdab94 46310c07                 xor dword ptr [rdi + r8], r9d
+5cdabc4 40303c02                 xor byte ptr [rdx + rax], dil
+5cdac40 0f57d0                   xorps xmm2, xmm0
+5cdac84 46310c01                 xor dword ptr [rcx + r8], r9d
+5cdaca5 44300402                 xor byte ptr [rdx + rax], r8b
+5cdacb1 4901ff                   add r15, rdi
+5cdacb4 4c89bbc8000000           mov qword ptr [rbx + 0xc8], r15
+5cdacc9 c3                       ret
+5cda821 0f8539fcffff             jne 0x5cda460
+5cda901 c3                       ret
+5cda974 774f                     ja 0x5cda9c5
+rejected corrupt caller: exact-fill edge changed
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ cargo +1.95.0 test --locked --offline -j2 --target-dir work/24build --manifest-path src/node115-sponge-permutation/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests lib.rs (work/24build/debug/deps/node115_sponge_permutation-26c4c4f727b77e19)
+     Running tests/adversarial.rs (work/24build/debug/deps/adversarial-3c3d3f19b4c7c46f)
+     Running tests/node115.rs (work/24build/debug/deps/node115-ee9ab754f8b2ebbd)
+   Doc-tests node115_sponge_permutation
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test determinism_and_all_ones_boundary ... ok
+test zero_state_matches_nist_fips202_keccak_f1600_and_second_application_differs ... ok
+test single_bit_flip_in_every_lane_diffuses_across_state ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test reject_invalid_offset_before_writing ... ok
+test two_blocks_and_a_tail_in_one_call ... ok
+test full_state_matches_frozen_node115_vectors ... ok
+test update_at_every_split_and_after_squeeze ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,25 @@
+python3 -B research/work-items/RE-010-node115-dispatch-low-evm-keys/verify.py --write
+Two fresh offline builds agree on the function, fields and callee hashes.
+RE-010-node115-dispatch-low-evm-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 414 / 438 non-relocation equal 414 / 414
+Rejected mutations: 13
+CARGO_HOME=$(mktemp -d) CARGO_TARGET_DIR="$PWD/work/spot-build" cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-010-node115-dispatch-low-evm-keys/Cargo.toml
+
+running 2 tests
+test tests::layout_and_guard_order ... ok
+test tests::projection_of_optional_venue ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B -m unittest -v tests.test_dispatch_low_evm_keys_115
+test_guards_and_tags (tests.test_dispatch_low_evm_keys_115.EvmKeys.test_guards_and_tags) ... ok
+test_reject_substitutions (tests.test_dispatch_low_evm_keys_115.EvmKeys.test_reject_substitutions) ... ok
+test_replay (tests.test_dispatch_low_evm_keys_115.EvmKeys.test_replay) ... RE-010-node115-dispatch-low-evm-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 414 / 438 non-relocation equal 414 / 414
+Rejected mutations: 13
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.226s
+
+OK

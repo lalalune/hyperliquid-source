@@ -1,0 +1,351 @@
+"""RE-001 #11355: unregistered node #115 functions whose body equals a registered window's body.
+
+  --search          scan every .text FDE against the registry without this packet's own windows
+  --remaining       the same scan against the whole registry: what is still unregistered
+  --register GROUP  write GROUP.json and its registry shard from the last --search ('strict' or 'differing')
+  --withheld        status of the RE-010 rule_h_withheld entries in the last --search
+  --check GROUP     recompute every record of GROUP.json from the ELF and the pinned compiled sources
+
+A candidate is a complete .text FDE that overlaps no aligned registered window and has the size and masked
+bytes (rel32 and RIP-relative disp32 fields zeroed) of a relocation-qualified, complete-FDE window.
+It is 'strict' when every field also reaches an equivalent referent (equiv.py), else 'differing'.
+The compiled source body of the registered window is reused unchanged. Nothing is taken from the candidate.
+"""
+from bisect import bisect_left
+from collections import Counter, defaultdict
+import hashlib
+import json
+from pathlib import Path
+import re
+import struct
+import sys
+
+from equiv import DEPTH, HERE, ROOT, SHA, Compare, Image
+from byte_progress import compare, load_registry
+
+REL = HERE.relative_to(ROOT).as_posix()
+REG = ROOT / 'research/byte-windows.json'
+PREFIX = {'strict': 'node115-xcopy-', 'differing': 'node115-dcopy-'}
+SHARDS = {'strict': 'research/byte-windows/exact-copies.json',
+          'differing': 'research/byte-windows/exact-copies-differing-callees.json'}
+KIND = {'strict': 'compiled body of the source window, reused for an exact copy (equivalent callees and data)',
+        'differing': 'compiled body of the source window, reused for a copy whose callees or data differ'}
+REUSED = re.compile(r'twin|duplicate|\bcop(?:y|ies)\b|reused|xcopy|dcopy', re.I)
+COMPARED = ('offset', 'width', 'kind', 'type', 'addend', 'relaxation', 'tls_offset')
+MIN = 12
+CANDIDATES = ROOT / 'work/exact-copy-candidates.json'
+STATS = ('bytes', 'raw_equal_bytes', 'relocation_bytes', 'non_relocation_bytes', 'equal_non_relocation_bytes',
+         'raw_equal', 'relocation_qualified')
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+class Sources:
+    def __init__(self):
+        self.blobs, self.docs = {}, {}
+
+    def body(self, w):
+        s = w['source']
+        if s['path'] not in self.blobs:
+            b = (ROOT / s['path']).read_bytes()
+            self.blobs[s['path']] = bytes.fromhex(b.decode('ascii')) if s['encoding'] == 'hex' else b
+        o = s.get('offset', 0)
+        b = self.blobs[s['path']][o:o + s.get('length', w['end'] - w['start'])]
+        assert sha(b) == s['body_sha256'], w['id']
+        return b
+
+    def relocations(self, w):
+        ref = w.get('relocations')
+        if not ref:
+            return []
+        if ref['path'] not in self.docs:
+            self.docs[ref['path']] = json.loads((ROOT / ref['path']).read_text())
+        v = self.docs[ref['path']]
+        for k in ref['pointer']:
+            v = v[k]
+        return [v] if isinstance(v, dict) else v
+
+
+def fields(im, start, rows):
+    """Source relocation rows plus the decoded operand fields they do not cover.
+
+    Extra rows are fields the source window's packet had already filled for that window's own address.
+    """
+    # Keep what byte_progress.compare reads; notes such as a resolved address belong to the source window.
+    out = [{k: r[k] for k in COMPARED if k in r} for r in rows]
+    used = set()
+    for r in rows:
+        lo, hi = (r['offset'] - 4, r['offset'] + 12) if 'relaxation' in r else (r['offset'], r['offset'] + 4)
+        used.update(range(lo, hi))
+    n = im.frames[start] - start
+    body = im.read(start, n)
+    for o, kind, dst, _ in im.refs(start)[1]:
+        if used.isdisjoint(range(o, o + 4)):
+            disp = struct.unpack_from('<i', body, o)[0]
+            got = kind == 'd' and (im.section(dst) or {}).get('name') == '.got'
+            out.append({'offset': o, 'kind': 4 if kind == 'c' else 9 if got else 2, 'width': 4,
+                        'addend': start + o + disp - dst, 'filled_in_source': True})
+    return sorted(out, key=lambda r: r['offset'])
+
+
+def qualifies(src, im, start, rows):
+    t = im.read(start, im.frames[start] - start)
+    try:
+        c = compare(src, t, rows)
+    except ValueError as e:
+        return None, str(e)
+    if not c['relocation_qualified']:
+        return None, 'source body differs outside operand fields'
+    return c, None
+
+
+def search(whole):
+    im, so = Image(), Sources()
+    cmp = Compare(im)
+    windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
+               and (whole or not w['id'].startswith(tuple(PREFIX.values())))]
+    # An extent-mismatch window holds no aligned bytes, so a copy of a matched body may replace it.
+    mismatch = {w['start']: w['id'] for w in windows if w.get('comparison_mode') == 'extent-mismatch'}
+    spans = sorted((w['start'], w['end']) for w in windows if w['start'] not in mismatch)
+    starts = [a for a, _ in spans]
+
+    def covered(s, e):
+        i = bisect_left(starts, e)
+        return i > 0 and spans[i - 1][1] > s
+
+    free = defaultdict(list)
+    for s, e in im.frames.items():
+        if e - s >= MIN and not covered(s, e):
+            free[e - s].append(s)
+    peers = defaultdict(list)
+    for w in windows:
+        n = w['end'] - w['start']
+        if n in free and im.frames.get(w['start']) == w['end'] and w.get('comparison_mode', 'offset-aligned') == 'offset-aligned':
+            peers[n].append(w)
+    strict, differing, rejected = [], [], []
+    for n in sorted(free, reverse=True):
+        if not peers[n]:
+            continue
+        by_key = defaultdict(list)
+        for w in peers[n]:
+            r = im.refs(w['start'])
+            by_key[r[0], tuple(x[:2] for x in r[1])].append(w)
+        for s in sorted(free[n]):
+            r = im.refs(s)
+            hits = by_key.get((r[0], tuple(x[:2] for x in r[1])))
+            if not hits:
+                continue
+            ok, why = [], Counter()
+            for w in hits:
+                src, rows = so.body(w), fields(im, w['start'], so.relocations(w))
+                c, err = qualifies(src, im, w['start'], rows)
+                if c is None:
+                    why['registered twin: ' + err] += 1
+                    continue
+                c, err = qualifies(src, im, s, rows)
+                if c is None:
+                    why['copy: ' + err] += 1
+                    continue
+                ok.append((w, cmp.same(w['start'], s), c, rows))
+            if not ok:
+                rejected.append({'start': s, 'end': s + n, 'twins': sorted(w['id'] for w in hits)[:4], 'reasons': sorted(why)})
+                continue
+            # Equivalent referents first, then an original build over a reused one, then the most equal
+            # bytes, then the nearest window.
+            def rank(x):
+                w, diff, c, _ = x
+                return (diff is not None, reused(w), -c['raw_equal_bytes'], abs(w['start'] - s), w['start'])
+            w, diff, c, rows = min(ok, key=rank)
+            row = describe(im, hits, w, s, c, rows)
+            if s in mismatch:
+                row['replaces_mismatch'] = mismatch[s]
+            if diff is None:
+                strict.append(row)
+            else:
+                row['difference'] = diff[2]
+                row['differing_fields'] = differences(im, cmp, w['start'], s)
+                differing.append(row)
+    doc = {'target_sha256': SHA, 'registry_windows': len(windows), 'unregistered_fdes': sum(map(len, free.values())),
+           'strict': strict, 'differing': differing, 'rejected': rejected}
+    (ROOT / 'work').mkdir(exist_ok=True)
+    if not whole:
+        CANDIDATES.write_text(json.dumps(doc) + '\n')
+    for k in ('strict', 'differing', 'rejected'):
+        print(k, len(doc[k]), sum(r['end'] - r['start'] for r in doc[k]))
+    print('registry windows', len(windows), 'unregistered FDEs of at least', MIN, 'bytes', doc['unregistered_fdes'])
+
+
+def reused(w):
+    return any(REUSED.search(str(w.get(k, ''))) is not None for k in ('id', 'label', 'source_kind'))
+
+
+def differences(im, cmp, a, b):
+    """Every field whose referent is not equivalent: [field offset, source referent, copy referent]."""
+    out = []
+    for (o, k, x, size), (_, _, y, _) in zip(im.refs(a)[1], im.refs(b)[1]):
+        if cmp.field(a, b, k, x, y, size):
+            out.append([o, x, y])
+    return out
+
+
+def describe(im, hits, w, s, c, rows):
+    n = w['end'] - w['start']
+    origin = w
+    if reused(w):
+        olds = [h for h in hits if h['source']['body_sha256'] == w['source']['body_sha256'] and not reused(h)]
+        if olds:
+            origin = min(olds, key=lambda h: h['start'])
+    return {'start': s, 'end': s + n, 'twin': w['id'], 'twin_start': w['start'], 'origin': origin['id'],
+            'origin_start': origin['start'], 'origin_reused': reused(origin), 'twin_label': w['label'],
+            'component': w['component'], **{k: w[k] for k in ('dependency', 'dependency_identity') if k in w},
+            'source': {**origin['source'], 'length': n}, 'source_kind': origin.get('source_kind', ''),
+            'source_offset': origin['source'].get('offset', 0), 'source_body_sha256': origin['source']['body_sha256'],
+            'target_body_sha256': sha(im.read(s, n)), **{k: c[k] for k in STATS},
+            'relocations': rows,
+            'referents': [[o, k, x, y] for (o, k, x, _), (_, _, y, _) in zip(im.refs(w['start'])[1], im.refs(s)[1])]}
+
+
+def label(r, group):
+    origin = '' if r['origin'] == r['twin'] else f", compiled body from {r['origin']}"
+    if group == 'strict':
+        return (f"exact copy of {r['twin']} ({r['twin_start']:#x}){origin}; every callee and data referent is "
+                f"equivalent. Source window: {r['twin_label'][:160]}")
+    diff = r['differing_fields']
+    named = ', '.join(f'+{o:#x} {x:#x}->{y:#x}' for o, x, y in diff[:8])
+    more = f' and {len(diff) - 8} more' if len(diff) > 8 else ''
+    return (f"same compiled body as {r['twin']} ({r['twin_start']:#x}){origin}, but {len(diff)} of "
+            f"{len(r['referents'])} callee/data referents differ: {named}{more}. Concrete type not established")
+
+
+def register(group):
+    doc = json.loads(CANDIDATES.read_text())
+    # Other packets register windows all the time: drop what they took since the search.
+    taken = [(w['start'], w['end']) for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
+             and not w['id'].startswith(PREFIX[group]) and w.get('comparison_mode') != 'extent-mismatch']
+    taken.sort()
+    starts = [a for a, _ in taken]
+
+    def free(r):
+        i = bisect_left(starts, r['end'])
+        return i == 0 or taken[i - 1][1] <= r['start']
+
+    rows = [r for r in doc[group] if free(r)]
+    rejected = doc['rejected'] if group == 'strict' else []
+    out = {'schema_version': 1, 'work_item': 'RE-001', 'issue': 11355, 'target_sha256': SHA, 'group': group,
+           'depth': DEPTH, 'registry_windows_at_search': doc['registry_windows'],
+           'registered_elsewhere_since_search': [r['start'] for r in doc[group] if not free(r)],
+           'summary': totals(rows), 'records': rows, 'rejected': rejected}
+    path = HERE / f'{group}.json'
+    path.write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    rel = f'{REL}/{group}.json'
+    windows = []
+    for i, r in enumerate(rows):
+        windows.append({
+            'id': f"{PREFIX[group]}{r['start']:x}", 'label': label(r, group), 'component': r['component'],
+            **{k: r[k] for k in ('dependency', 'dependency_identity') if k in r}, 'target': 'node115',
+            'start': r['start'], 'end': r['end'], 'target_body_sha256': r['target_body_sha256'], 'source': r['source'],
+            'source_kind': KIND[group],
+            'boundary_basis': 'Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified',
+            'evidence': rel, 'relocations': {'path': rel, 'pointer': ['records', i, 'relocations']}})
+    (ROOT / SHARDS[group]).write_text(
+        json.dumps({'schema_version': 1, 'windows': windows}, separators=(',', ':'), ensure_ascii=False) + '\n')
+    reg = json.loads(REG.read_text())
+    gone = {r['replaces_mismatch'] for r in rows if 'replaces_mismatch' in r}
+    assert all(w['id'] not in gone for s in reg['shards'] if s != SHARDS[group]
+               for w in json.loads((ROOT / s).read_text())['windows']), 'a replaced window lives in a shard'
+    reg['windows'] = [w for w in reg['windows'] if w['id'] not in gone]
+    if SHARDS[group] not in reg['shards']:
+        reg['shards'].append(SHARDS[group])
+    reg['evidence_sha256'][rel] = sha(path.read_bytes())
+    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    print(group, out['summary'], 'replaced mismatch windows', sorted(gone))
+
+
+WITHHELD = ('RE-010-i3912-direct-action-serializers', 'RE-010-i3912-direct-action-decoders-wave2',
+            'RE-010-i3912-action-serializers-rmp0814', 'RE-010-i3912-action-traits-clone-debug')
+
+
+def withheld():
+    """Where each rule_h_withheld entry of the four RE-010 packets stands in the last --search."""
+    doc = json.loads(CANDIDATES.read_text())
+    state = {r['start']: k for k in ('strict', 'differing', 'rejected') for r in doc[k]}
+    known = {w['start']: w['end'] for w in load_registry(ROOT)['windows']
+             if w['target'] == 'node115' and not w['id'].startswith(tuple(PREFIX.values()))}
+    seen = {}
+    for name in WITHHELD:
+        rows = json.loads((ROOT / 'research/work-items' / name / 'records.json').read_text())['rule_h_withheld']
+        count = Counter()
+        for r in rows:
+            s, e = int(r['start'], 16), int(r['end'], 16)
+            kind = state.get(s) or ('already registered' if known.get(s) == e else 'no match')
+            count[kind] += 1
+            seen[s] = kind, e - s
+        print(name, len(rows), dict(count))
+    for kind in sorted({k for k, _ in seen.values()}):
+        sizes = [n for k, n in seen.values() if k == kind]
+        print('distinct', kind, len(sizes), sum(sizes))
+
+
+def totals(rows):
+    by = defaultdict(lambda: [0, 0])
+    for r in rows:
+        k = r['component'] + ('/' + r['dependency'] if 'dependency' in r else '')
+        by[k][0] += 1
+        by[k][1] += r['bytes']
+    return {'windows': len(rows), 'bytes': sum(r['bytes'] for r in rows),
+            'raw_equal_bytes': sum(r['raw_equal_bytes'] for r in rows), 'raw_equal_windows': sum(r['raw_equal'] for r in rows),
+            'by_owner': {k: v for k, v in sorted(by.items(), key=lambda x: -x[1][1])}}
+
+
+def check(group):
+    """Returns the number of records and negative controls; raises on the first disagreement."""
+    im, so = Image(), Sources()
+    cmp = Compare(im)
+    doc = json.loads((HERE / f'{group}.json').read_text())
+    controls = 0
+    for r in doc['records']:
+        a, s, n = r['twin_start'], r['start'], r['end'] - r['start']
+        at = hex(s)
+        assert im.frames[s] == r['end'] and im.frames[a] - a == n, at
+        ra, rs = im.refs(a), im.refs(s)
+        assert ra[0] == rs[0], at
+        assert r['referents'] == [[o, k, x, y] for (o, k, x, _), (_, _, y, _) in zip(ra[1], rs[1])], at
+        assert (cmp.same(a, s) is None) == (group == 'strict'), at
+        if group == 'differing':
+            assert r['differing_fields'] == differences(im, cmp, a, s) != [], at
+        body, target = so.body({**r, 'id': at}), im.read(s, n)
+        assert sha(target) == r['target_body_sha256'], at
+        c = compare(body, target, r['relocations'])
+        assert c['relocation_qualified'] and all(c[k] == r[k] for k in STATS), at
+        assert compare(body, im.read(a, n), r['relocations'])['relocation_qualified'], at
+        # Controls: a changed instruction byte is rejected, and so is a field sent four bytes away.
+        masked = {o + k for o, _, _, _ in r['referents'] for k in range(4)}
+        masked |= {o + k for x in r['relocations'] for o in [x['offset']] for k in range(-4 if 'relaxation' in x else 0, 12 if 'relaxation' in x else 4)}
+        probe = next(i for i in range(n) if i not in masked)
+        bad = bytearray(target)
+        bad[probe] ^= 0xff
+        assert not compare(body, bytes(bad), r['relocations'])['relocation_qualified'], at
+        controls += 1
+        calls = [(x, y) for _, k, x, y in r['referents'] if k == 'c' and y in im.frames]
+        if calls:
+            assert cmp.code(calls[0][0], calls[0][1] + 4, DEPTH), at
+            controls += 1
+    assert totals(doc['records']) == doc['summary']
+    print(group, 'records', len(doc['records']), 'bytes', doc['summary']['bytes'], 'raw-equal bytes',
+          doc['summary']['raw_equal_bytes'], 'controls rejected', controls)
+    return len(doc['records']), controls
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] in (['--search'], ['--remaining']):
+        search(sys.argv[1] == '--remaining')
+    elif len(sys.argv) == 3 and sys.argv[1] == '--register':
+        register(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == '--check':
+        check(sys.argv[2])
+    elif sys.argv[1:] == ['--withheld']:
+        withheld()
+    else:
+        sys.exit(__doc__)

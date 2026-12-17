@@ -1,0 +1,52 @@
+RE-007 #3916 part-risk-54 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+FDE 0x1242204 [0x3beb390,0x3beb700) 880
+FDE 0x12a07b0 [0x442db80,0x442dc10) 144
+442dbc0 e8cbd77bff call 0x3beb390
+FDE 0x12a5080 [0x4473d10,0x44770e5) 13269
+4473dc4 e8c77577ff call 0x3beb390
+FDE 0x12254ec [0x3914420,0x3914673) 595
+3914520 e86b6e2d00 call 0x3beb390
+3914453 4885d2 test rdx, rdx
+3914456 0f849c010000 je 0x39145f8
+391445f 4869ea98000000 imul rbp, rdx, 0x98
+3914494 4981c698000000 add r14, 0x98
+39144b6 0f843c010000 je 0x39145f8
+39144e1 418b8e90000000 mov ecx, dword ptr [r14 + 0x90]
+39144ec 410f108680000000 movups xmm0, xmmword ptr [r14 + 0x80]
+39144e8 894c2460 mov dword ptr [rsp + 0x60], ecx
+39144f4 0f29442450 movaps xmmword ptr [rsp + 0x50], xmm0
+3914509 440fb64101 movzx r8d, byte ptr [rcx + 1]
+391450e 0fb609 movzx ecx, byte ptr [rcx]
+391446a 4c8d6c2410 lea r13, [rsp + 0x10]
+3914515 4c89ef mov rdi, r13
+3914518 4c89f6 mov rsi, r14
+391451b 488d542450 lea rdx, [rsp + 0x50]
+3914520 e86b6e2d00 call 0x3beb390
+3914525 4c8b642420 mov r12, qword ptr [rsp + 0x20]
+391452a 4d85e4 test r12, r12
+3914533 4c8b7c2410 mov r15, qword ptr [rsp + 0x10]
+391453e 0f803cffffff jo 0x3914480
+3914544 488b442418 mov rax, qword ptr [rsp + 0x18]
+3914574 498d8680000000 lea rax, [r14 + 0x80]
+3914580 4a8d146d00000000 lea rdx, [r13*2]
+3914588 4c01ea add rdx, r13
+391458b 48c1e204 shl rdx, 4
+3914592 89741110 mov dword ptr [rcx + rdx + 0x10], esi
+3914599 0f110411 movups xmmword ptr [rcx + rdx], xmm0
+391459d 4c897c1118 mov qword ptr [rcx + rdx + 0x18], r15
+39145a7 4889441120 mov qword ptr [rcx + rdx + 0x20], rax
+39145ac 4c89641128 mov qword ptr [rcx + rdx + 0x28], r12
+39145b1 49ffc5 inc r13
+39145c8 e9c7feffff jmp 0x3914494
+39145d8 0f84a2feffff je 0x3914480
+39145f3 e988feffff jmp 0x3914480
+391452d 0f849d000000 je 0x39145d0
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-risk-deficit-consume/Cargo.toml --test grouped_fold -- --nocapture --test-threads=1
+test grouped::tests::grouped_fold ... retained 1 1
+retained 3 2
+retained 1 1
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+static fold vs Rust [(1, 1), (3, 2), (1, 1)]
+rejected inverted length branch [(2, 0), (4, 0)]
+RE-007-node115-risk-deficit-consume: 1/1 complete FDEs relocation-qualified (0 raw-equal), 144 target bytes, 128 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
