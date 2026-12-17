@@ -789,3 +789,33 @@ pub fn park_io<'events, 'driver>(
     }
     Ok(())
 }
+
+/// One timer-backed I/O park on an initialized driver (0x5cfdd00).
+/// The caller supplies the next absolute wheel tick under exclusive access.
+/// A missing elapsed duration means the clock precedes the driver epoch.
+/// Run park_io and any post-I/O hook inside the park callback. The returned
+/// tick is the argument for timer processing at 0x5ceaa20.
+pub fn park_timer(
+    cached_tick: &mut u64,
+    next: Option<u64>,
+    limit: Option<Duration>,
+    mut elapsed: impl FnMut() -> Option<Duration>,
+    park: impl FnOnce(Option<Duration>) -> Result<(), ParkFailure>,
+) -> Result<u64, ParkFailure> {
+    let mut now = || {
+        elapsed()
+            .unwrap_or_default()
+            .as_millis()
+            .min(u128::from(u64::MAX - 2)) as u64
+    };
+    *cached_tick = next.map_or(0, |tick| tick.max(1));
+    let timeout = match next {
+        None => limit,
+        Some(tick) => {
+            let left = Duration::from_millis(tick.saturating_sub(now()));
+            Some(limit.map_or(left, |cap| left.min(cap)))
+        }
+    };
+    park(timeout)?;
+    Ok(now())
+}
