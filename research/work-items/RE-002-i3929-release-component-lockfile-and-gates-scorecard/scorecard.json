@@ -41,7 +41,7 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 11,
+        "evidence_count": 20,
         "total_function_windows": null
       },
       "storage": {
@@ -173,7 +173,7 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 15,
+        "evidence_count": 16,
         "total_function_windows": null
       },
       "vaults": {
@@ -239,7 +239,7 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 4,
+        "evidence_count": 7,
         "total_function_windows": null
       },
       "info-api": {
@@ -286,7 +286,7 @@
       {
         "crate": "src/hl-node",
         "has_lock": true,
-        "packages": 332,
+        "packages": 353,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -391,7 +391,7 @@
       {
         "crate": "src/action-dispatch",
         "has_lock": true,
-        "packages": 116,
+        "packages": 117,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -405,7 +405,7 @@
       {
         "crate": "src/exchange",
         "has_lock": true,
-        "packages": 202,
+        "packages": 204,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -475,9 +475,9 @@
     ]
   },
   "all_top_level_src_locks": {
-    "top_level_cargo_crates": 316,
-    "with_lockfile": 316,
-    "zero_external_sources": 315,
+    "top_level_cargo_crates": 329,
+    "with_lockfile": 329,
+    "zero_external_sources": 328,
     "without_lockfile_count": 0,
     "without_lockfile": [],
     "with_external_sources_count": 1,
@@ -515,6 +515,9 @@
     "node115-action-msgpack-identifier",
     "node115-adjacent-last",
     "node115-agent-erase-state",
+    "node115-alt-chain-fields",
+    "node115-alt-chain-visitors",
+    "node115-alt-trading-first-party",
     "node115-asset-metadata-encoder",
     "node115-assets",
     "node115-attachment-reader",
@@ -602,6 +605,7 @@
     "node115-fee-trial",
     "node115-fee-window-scan",
     "node115-fees",
+    "node115-fees/indexed-credit",
     "node115-field1-5-varint-reader",
     "node115-file-write-lifecycle",
     "node115-finite-ratio-clamp",
@@ -749,11 +753,23 @@
     "node115-reverse-path-components",
     "node115-reverse-word256",
     "node115-ring-span",
+    "node115-risk-book-chain",
+    "node115-risk-book-counter",
+    "node115-risk-book-lookups",
+    "node115-risk-book-status",
     "node115-risk-candidate-scan",
+    "node115-risk-indexmap-get-or-err",
+    "node115-risk-indexmap-lookups",
     "node115-risk-spot-balance-guards",
     "node115-risk-spot-balance-guards/opaque",
     "node115-risk-spot-hold-release",
     "node115-risk-spot-hold-release/ext",
+    "node115-risk-spot-hold-reserve",
+    "node115-risk-spot-keyed-refresh",
+    "node115-risk-spot-try-hold",
+    "node115-risk-spot-try-hold/ext",
+    "node115-risk-spot-value",
+    "node115-risk-spot-value/ext",
     "node115-rlp-flag-pair",
     "node115-rmp-ring-slices",
     "node115-rng-buffer-selection",
@@ -871,6 +887,9 @@
     "node115-action-msgpack-identifier",
     "node115-adjacent-last",
     "node115-agent-erase-state",
+    "node115-alt-chain-fields",
+    "node115-alt-chain-visitors",
+    "node115-alt-trading-first-party",
     "node115-asset-metadata-encoder",
     "node115-assets",
     "node115-attachment-reader",
@@ -889,6 +908,7 @@
     "node115-bounded-offset",
     "node115-bridge-event-name-decoder",
     "node115-bridge-preimage",
+    "node115-bridge-preimage/permutation-adapter",
     "node115-bridge-request-abi",
     "node115-bridge-request-mutation",
     "node115-bridge-word-flatten",
@@ -953,6 +973,7 @@
     "node115-fee-trial",
     "node115-fee-window-scan",
     "node115-fees",
+    "node115-fees/indexed-credit",
     "node115-field1-5-varint-reader",
     "node115-file-write-lifecycle",
     "node115-finite-ratio-clamp",
@@ -1098,10 +1119,20 @@
     "node115-reverse-path-components",
     "node115-reverse-word256",
     "node115-ring-span",
+    "node115-risk-book-chain",
+    "node115-risk-book-counter",
+    "node115-risk-book-lookups",
+    "node115-risk-book-status",
     "node115-risk-candidate-scan",
+    "node115-risk-indexmap-get-or-err",
+    "node115-risk-indexmap-lookups",
     "node115-risk-spot-balance-guards",
     "node115-risk-spot-balance-guards/opaque",
     "node115-risk-spot-hold-release",
+    "node115-risk-spot-hold-reserve",
+    "node115-risk-spot-keyed-refresh",
+    "node115-risk-spot-try-hold",
+    "node115-risk-spot-value",
     "node115-rlp-flag-pair",
     "node115-rmp-ring-slices",
     "node115-rng-buffer-selection",
@@ -1192,12 +1223,12 @@
     "vaults"
   ],
   "nested_src_locks": {
-    "lockfiles": 33,
+    "lockfiles": 35,
     "with_external_sources": [
       [
         "node115-db/archive-block",
-        308,
-        365
+        309,
+        368
       ],
       [
         "node115-db/checkpoint-hash",
@@ -1222,7 +1253,7 @@
       "id": "RR-01",
       "name": "First-party implementation",
       "status": "open",
-      "summary": "69/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 0/23 identity); 316/316 src/ dirs owned in research/components.json."
+      "summary": "69/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 0/23 identity); 329/329 src/ dirs owned in research/components.json."
     },
     {
       "id": "RR-02",
@@ -1234,7 +1265,7 @@
       "id": "RR-03",
       "name": "Public dependencies and system libraries",
       "status": "open",
-      "summary": "src/hl-node/Cargo.lock has 0 external sources (57 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: node115-db/archive-block, node115-db/checkpoint-hash, node115-db/rocksdb-checkpoint, node115-transient-rollback-branches/physical; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) and 104/131 target z_vendor crates remain outside hl-node."
+      "summary": "src/hl-node/Cargo.lock has 0 external sources (67 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: node115-db/archive-block, node115-db/checkpoint-hash, node115-db/rocksdb-checkpoint, node115-transient-rollback-branches/physical; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) and 104/131 target z_vendor crates remain outside hl-node."
     },
     {
       "id": "RR-04",
@@ -1246,7 +1277,7 @@
       "id": "RR-05",
       "name": "Source and license closure",
       "status": "partial",
-      "summary": "SBOM verified (RE-002-i3929-release-source-license-bom): every vendored crate carries permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; 354/354 first-party Cargo.toml manifests declare a license. Unlinked crates and private forks still block closure."
+      "summary": "SBOM verified (RE-002-i3929-release-source-license-bom): every vendored crate carries permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; 370/370 first-party Cargo.toml manifests declare a license. Unlinked crates and private forks still block closure."
     },
     {
       "id": "RR-06",

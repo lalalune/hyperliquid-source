@@ -251,13 +251,7 @@ impl PriorityLevelQueue {
             timestamp,
         });
 
-        // Exact `#115` `0x25da2cb..0x25da395`: subtract old_sz then add new_sz with overflow sink.
-        *book_total = book_total.sat_sub(old_sz, sink).sat_add(new_sz, sink);
-        self.level.total_sz = self
-            .level
-            .total_sz
-            .sat_sub(old_sz, sink)
-            .sat_add(new_sz, sink);
+        self.level.replace_size(book_total, old_sz, new_sz, sink);
         Ok(true)
     }
 

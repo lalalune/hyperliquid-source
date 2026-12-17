@@ -1,0 +1,18 @@
+test_manifest_sha256 (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_manifest_sha256) ... ok
+test_rebuild_self_test (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_rebuild_self_test) ... ok
+test_staged_byte_coverage_and_post_merge_idempotency (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_staged_byte_coverage_and_post_merge_idempotency) ... ok
+test_disjoint_from_byte_windows_and_other_stream_packets (tests.test_consensus_staking_byte_matches_115.TestConsensusStakingByteMatches115.test_disjoint_from_byte_windows_and_other_stream_packets) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 28.379s
+
+OK
+research/byte-windows/fp-consensus.json node115-fp-w4-24207a0
+Traceback (most recent call last):
+  File "work/re008-3926/control.py", line 16, in <module>
+    Case().test_disjoint_from_byte_windows_and_other_stream_packets()
+  File "tests/test_consensus_staking_byte_matches_115.py", line 63, in test_disjoint_from_byte_windows_and_other_stream_packets
+    self.fail(f"{lbl} overlaps research/byte-windows.json entry {rid}")
+  File "/usr/lib/python3.12/unittest/case.py", line 715, in fail
+    raise self.failureException(msg)
+AssertionError: consensus ColdHardVoter expecting (0x24207a0) overlaps research/byte-windows.json entry node115-fp-w4-24207a0

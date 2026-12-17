@@ -919,3 +919,46 @@ fn twap_advances_when_plan_yields_no_slice() {
     assert!(exec3.finished);
     assert!(twap.tracker.users.get(&user(4)).is_none());
 }
+
+#[test]
+fn partial_fill_after_saturation_replaces_the_old_size() {
+    use node115_assets::qtys::OverflowKind::UnsignedSub;
+    use node115_orderbook::matching::MAX_ORDER_CAP as CAP;
+
+    // Saturate both totals at one price, then only the book across two prices.
+    for (other_px, reports, level_remainder) in [(100, 2, CAP - 1), (101, 1, CAP + 6)] {
+        let mut book = Book::new();
+        let mut risk = UnboundedRiskOracle::default();
+        let mut setup = NoopOverflowSink;
+        let count = u64::MAX / CAP;
+        let owner = |oid: u64| {
+            let mut address = user(1);
+            address[12..].copy_from_slice(&oid.to_be_bytes());
+            address
+        };
+        for oid in 1..=count + 1 {
+            let px = if oid == 1 { 100 } else { other_px };
+            let req = order_req(oid, owner(oid), Side::Ask, px, CAP, Tif::Gtc, false);
+            book.insert_order(req, &mut risk, &mut setup).unwrap();
+        }
+        assert_eq!(book.total_sz(), Sz(u64::MAX));
+        for oid in 2..=count + 1 {
+            book.cancel_order(&owner(oid), oid, &mut setup).unwrap();
+        }
+        assert_eq!(book.total_sz(), Sz(u64::MAX % CAP));
+
+        // A second order survives in the level total only if that level never saturated.
+        let ask = order_req(count + 2, user(1), Side::Ask, 100, 7, Tif::Gtc, false);
+        book.insert_order(ask, &mut risk, &mut setup).unwrap();
+
+        // #115 0x25da4ae and 0x25da4ed subtract CAP, even for a one-unit fill.
+        let mut sink = RecordingOverflowSink::default();
+        let bid = order_req(count + 3, user(2), Side::Bid, 100, 1, Tif::Ioc, false);
+        book.insert_order(bid, &mut risk, &mut sink).unwrap();
+        let remaining = Sz(CAP - 1);
+        assert_eq!(book.get_order(1).unwrap().sz, remaining);
+        assert_eq!(book.total_sz(), remaining);
+        assert_eq!(book.l2_levels(Side::Ask, 1)[0].sz, Sz(level_remainder));
+        assert_eq!(sink.events, vec![UnsignedSub; reports]);
+    }
+}

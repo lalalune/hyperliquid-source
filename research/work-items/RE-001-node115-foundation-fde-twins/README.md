@@ -1,6 +1,6 @@
 # RE-001: Foundation FDE twins in node #115
 
-- Component ID: foundation (window attribution inherited from each canonical window; 1,112 of 1,181 carry the canonical's public `dependency` tag)
+- Component ID: foundation (window attribution inherited from each canonical window; 1,115 of 1,184 carry the canonical's public `dependency` tag)
 - Target release and full SHA-256: Linux x86-64 hl-node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Claim status: observation (byte comparison) plus explicit unresolved relocation identity
 - Registry: windows are written to the shard `research/byte-windows/fde-twins-foundation.json`, listed in `research/byte-windows.json`.
@@ -32,32 +32,51 @@ A candidate is accepted only if all of the following hold:
 
 | Metric | Value |
 | --- | ---: |
-| Accepted twins | 1,181 |
-| Bytes compared | 283,260 |
-| Raw-equal bytes | 259,232 |
+| Accepted twins | 1,184 |
+| Bytes compared | 283,959 |
+| Raw-equal bytes | 259,897 |
 | Raw-equal whole windows | 13 |
-| Canonical windows reused | 220 |
-| Relocation fields | 6,345 |
-| Fields resolving to the canonical's own destination | 3,946 |
+| Canonical windows reused | 221 |
+| Relocation fields | 6,354 |
+| Fields resolving to the canonical's own destination | 3,949 |
 | Twins whose every destination equals the canonical (includes the 13 without relocations) | 195 |
 | Rejected trials: non-relocation byte difference | 12,076 |
 | Length range (bytes) | 25 to 2,427 |
+
+Raw log: `offline.log` holds the register summary and destcheck output behind these numbers.
 
 Normalization mask: only the 4-byte relocation fields listed per record in `windows.json`. The test re-reads every target body, rechecks its SHA-256, recompares it and flips one unmasked byte per twin, which must fail.
 
 ## Limitations
 
-- 2,399 relocation fields reach a different destination than the canonical. These twins are distinct monomorphizations that share machine code. Their callee/data identity is **unverified**, and each registry label says so. They count as relocation-qualified bytes, not as recovered source for the different callee.
+- 2,405 relocation fields reach a different destination than the canonical. These twins are distinct monomorphizations that share machine code. Their callee/data identity is **unverified**, and each registry label says so. They count as relocation-qualified bytes, not as recovered source for the different callee.
 - Component and dependency attribution is inherited from the canonical window. Caller-based ownership of each twin is not established, and a shared generic helper counted here is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
+## Public-library twins owned by other components (`--dependency`)
+
+`python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --dependency --register` runs the same search and acceptance rules with a different canonical set: registered offset-aligned windows that carry a public `dependency` tag (rust-core, rust-alloc, rust-std, vendored-crates, ...) but belong to a component other than foundation. Candidates are limited to FDEs below the `.text` midpoint `0x3c04e80`; FDEs at or above it are the `RE-001-node115-upper-twins` packet's scope. Foundation twins are registered first and block overlapping candidates. Records go to `windows-dependency.json`, windows to the shard `research/byte-windows/fde-twins-dependency.json` with ids `node115-fde-deptwin-*`. Each window inherits the canonical's component and dependency tag, as the upper-twin packet does; that is allocation by sibling, not caller-based ownership.
+
+| Metric | Value |
+| --- | ---: |
+| Accepted twins | 116 |
+| Bytes compared | 17,077 |
+| Raw-equal bytes | 15,075 |
+| Raw-equal whole windows | 0 |
+| Canonical windows reused | 46 |
+| Relocation fields | 528 |
+| Fields resolving to the canonical's own destination | 321 |
+| Rejected trials: non-relocation byte difference | 257 |
+
+The same limitation applies: fields with a different destination are unverified callee/data identity.
+
 ## Destination check (negative result)
 
-`python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py` classifies every relocation field whose destination differs from the canonical's. Result at 1,181 twins (986 with a differing destination):
+`python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py` classifies every relocation field whose destination differs from the canonical's. Result at 1,184 twins (989 with a differing destination):
 
 | Differing destination | Fields |
 | --- | ---: |
-| `.text`, both destinations registered, different source bodies | 938 |
+| `.text`, both destinations registered, different source bodies | 944 |
 | `.text`, neither destination registered | 589 |
 | non-`.text` (data, rodata, GOT) | 499 |
 | `.text`, twin destination unregistered | 233 |
@@ -68,4 +87,4 @@ Only 28 twins have every differing `.text` destination in a window with the same
 
 ## Next question
 
-Open: the 822 unregistered `.text` destinations above are candidate windows. For the 986 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.
+Open: the 822 unregistered `.text` destinations above are candidate windows. For the 989 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.

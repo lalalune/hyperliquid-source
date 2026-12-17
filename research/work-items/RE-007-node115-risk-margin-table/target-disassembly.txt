@@ -1,0 +1,150 @@
+0000000004550ee0 <0x4550ee0, FDE extent 228 B>:
+ 4550ee0:	mov    rdx, qword ptr [rdi + 0x18]
+ 4550ee4:	test   rdx, rdx
+ 4550ee7:	je     0x4550f23
+ 4550ee9:	mov    rcx, qword ptr [rdi]
+ 4550eec:	mov    r8, qword ptr [rdi + 0x10]
+ 4550ef0:	xor    eax, eax
+ 4550ef2:	cmp    r8, rcx
+ 4550ef5:	cmovae rax, rcx
+ 4550ef9:	sub    r8, rax
+ 4550efc:	sub    rcx, r8
+ 4550eff:	mov    rax, rdx
+ 4550f02:	sub    rax, rcx
+ 4550f05:	jbe    0x4550f2a
+ 4550f07:	mov    rdx, qword ptr [rdi + 8]
+ 4550f0b:	mov    rdi, qword ptr [rsi]
+ 4550f0e:	cmp    qword ptr [rdx], rdi
+ 4550f11:	jbe    0x4550f7e
+ 4550f13:	lea    rax, [r8 + r8*4]
+ 4550f17:	lea    rdx, [rdx + rax*8]
+ 4550f1b:	test   rcx, rcx
+ 4550f1e:	jne    0x4550f44
+ 4550f20:	xor    eax, eax
+ 4550f22:	ret
+ 4550f23:	xor    ecx, ecx
+ 4550f25:	xor    r8d, r8d
+ 4550f28:	jmp    0x4550f30
+ 4550f2a:	add    rdx, r8
+ 4550f2d:	mov    rcx, rdx
+ 4550f30:	lea    rdx, [r8 + r8*4]
+ 4550f34:	shl    rdx, 3
+ 4550f38:	add    rdx, qword ptr [rdi + 8]
+ 4550f3c:	sub    rcx, r8
+ 4550f3f:	test   rcx, rcx
+ 4550f42:	je     0x4550f20
+ 4550f44:	mov    rsi, qword ptr [rsi]
+ 4550f47:	xor    eax, eax
+ 4550f49:	cmp    rcx, 1
+ 4550f4d:	je     0x4550f71
+ 4550f4f:	nop
+ 4550f50:	mov    rdi, rax
+ 4550f53:	mov    r8, rcx
+ 4550f56:	shr    r8, 1
+ 4550f59:	add    rax, r8
+ 4550f5c:	lea    r9, [rax + rax*4]
+ 4550f60:	cmp    qword ptr [rdx + r9*8], rsi
+ 4550f64:	cmova  rax, rdi
+ 4550f68:	sub    rcx, r8
+ 4550f6b:	cmp    rcx, 1
+ 4550f6f:	ja     0x4550f50
+ 4550f71:	lea    rcx, [rax + rax*4]
+ 4550f75:	cmp    rsi, qword ptr [rdx + rcx*8]
+ 4550f79:	sbb    rax, -1
+ 4550f7d:	ret
+ 4550f7e:	cmp    rax, 2
+ 4550f82:	jae    0x4550f88
+ 4550f84:	add    rax, rcx
+ 4550f87:	ret
+ 4550f88:	xor    esi, esi
+ 4550f8a:	nop    word ptr [rax + rax]
+ 4550f90:	mov    r8, rsi
+ 4550f93:	mov    r9, rax
+ 4550f96:	shr    r9, 1
+ 4550f99:	add    rsi, r9
+ 4550f9c:	lea    r10, [rsi + rsi*4]
+ 4550fa0:	cmp    qword ptr [rdx + r10*8], rdi
+ 4550fa4:	cmova  rsi, r8
+ 4550fa8:	sub    rax, r9
+ 4550fab:	cmp    rax, 1
+ 4550faf:	ja     0x4550f90
+ 4550fb1:	lea    rax, [rsi + rsi*4]
+ 4550fb5:	cmp    rdi, qword ptr [rdx + rax*8]
+ 4550fb9:	sbb    rsi, -1
+ 4550fbd:	mov    rax, rsi
+ 4550fc0:	add    rax, rcx
+ 4550fc3:	ret
+00000000045510d0 <0x45510d0, FDE extent 226 B>:
+ 45510d0:	mov    rdx, qword ptr [rdi + 0x18]
+ 45510d4:	test   rdx, rdx
+ 45510d7:	je     0x455110d
+ 45510d9:	mov    rcx, qword ptr [rdi]
+ 45510dc:	mov    r8, qword ptr [rdi + 0x10]
+ 45510e0:	xor    eax, eax
+ 45510e2:	cmp    r8, rcx
+ 45510e5:	cmovae rax, rcx
+ 45510e9:	sub    r8, rax
+ 45510ec:	sub    rcx, r8
+ 45510ef:	mov    rax, rdx
+ 45510f2:	sub    rax, rcx
+ 45510f5:	jbe    0x4551114
+ 45510f7:	mov    rdx, qword ptr [rdi + 8]
+ 45510fb:	mov    rdi, qword ptr [rsi]
+ 45510fe:	cmp    qword ptr [rdx], rdi
+ 4551101:	jae    0x455116c
+ 4551103:	cmp    rax, 2
+ 4551107:	jae    0x455117c
+ 4551109:	add    rax, rcx
+ 455110c:	ret
+ 455110d:	xor    ecx, ecx
+ 455110f:	xor    r8d, r8d
+ 4551112:	jmp    0x455111a
+ 4551114:	add    rdx, r8
+ 4551117:	mov    rcx, rdx
+ 455111a:	lea    rdx, [r8 + r8*4]
+ 455111e:	shl    rdx, 3
+ 4551122:	add    rdx, qword ptr [rdi + 8]
+ 4551126:	sub    rcx, r8
+ 4551129:	test   rcx, rcx
+ 455112c:	je     0x4551179
+ 455112e:	mov    rsi, qword ptr [rsi]
+ 4551131:	xor    eax, eax
+ 4551133:	cmp    rcx, 1
+ 4551137:	je     0x455115f
+ 4551139:	nop    dword ptr [rax]
+ 4551140:	mov    rdi, rcx
+ 4551143:	shr    rdi, 1
+ 4551146:	lea    r8, [rdi + rax]
+ 455114a:	lea    r9, [r8 + r8*4]
+ 455114e:	cmp    qword ptr [rdx + r9*8], rsi
+ 4551152:	cmovb  rax, r8
+ 4551156:	sub    rcx, rdi
+ 4551159:	cmp    rcx, 1
+ 455115d:	ja     0x4551140
+ 455115f:	lea    rcx, [rax + rax*4]
+ 4551163:	cmp    qword ptr [rdx + rcx*8], rsi
+ 4551167:	adc    rax, 0
+ 455116b:	ret
+ 455116c:	lea    rax, [r8 + r8*4]
+ 4551170:	lea    rdx, [rdx + rax*8]
+ 4551174:	test   rcx, rcx
+ 4551177:	jne    0x455112e
+ 4551179:	xor    eax, eax
+ 455117b:	ret
+ 455117c:	xor    esi, esi
+ 455117e:	nop
+ 4551180:	mov    r8, rax
+ 4551183:	shr    r8, 1
+ 4551186:	lea    r9, [r8 + rsi]
+ 455118a:	lea    r10, [r9 + r9*4]
+ 455118e:	cmp    qword ptr [rdx + r10*8], rdi
+ 4551192:	cmovb  rsi, r9
+ 4551196:	sub    rax, r8
+ 4551199:	cmp    rax, 1
+ 455119d:	ja     0x4551180
+ 455119f:	lea    rax, [rsi + rsi*4]
+ 45511a3:	cmp    qword ptr [rdx + rax*8], rdi
+ 45511a7:	adc    rsi, 0
+ 45511ab:	mov    rax, rsi
+ 45511ae:	add    rax, rcx
+ 45511b1:	ret

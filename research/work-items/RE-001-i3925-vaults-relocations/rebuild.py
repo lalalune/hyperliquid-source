@@ -51,6 +51,12 @@ LATER_PACKET_RELS = (
     "research/work-items/RE-001-i3925-sub-account-lookup-relocations/",
     "research/work-items/RE-001-i3925-vaults-debug-literals/",
 )
+# Packets that register NEW vaults windows after this placement; their windows are outside its population.
+NEW_WINDOW_PACKET_RELS = (
+    "research/work-items/RE-008-i3925-vaults-field-visitors/",
+    "research/work-items/RE-008-i3925-alt-vaults-field-placement/",
+    "research/work-items/RE-007-node115-vaults-identity-batch-",
+)
 
 # Schema field/variant lists for the 13 `RE-001-node115-first-party-byte-census` vaults
 # FieldVisitor/VariantVisitor windows (which share the same structs as serde-thinlto/wave2/wave3).
@@ -378,7 +384,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
                 serde_err_map[(u_fmt, kind, reg)] = next(iter(vas))
 
     # Phase 2: Freeze ALL predictions for `vaults` windows BEFORE reading target `.text` displacements
-    raw_vault_windows = [load_original_vaults_window(w) for w in wins if w["component"] == "vaults"]
+    raw_vault_windows = [load_original_vaults_window(w) for w in wins if w["component"] == "vaults"
+                         and not w["evidence"].startswith(NEW_WINDOW_PACKET_RELS)]
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 
     for w in raw_vault_windows:

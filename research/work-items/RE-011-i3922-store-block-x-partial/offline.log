@@ -1,0 +1,28 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=<fresh tmp> cargo +1.95.0 rustc -p mybin --release --bin mybin -- -C save-temps  (from harness/)
+$ extract mybin::block_x::{{closure}} from the rcgu objects; slice hl-node .text 0x2a0c920..0x2a0ced9
+_ZN5mybin7block_x28_$u7b$$u7b$closure$u7d$$u7d$17he1462a412b329eacE 1244 1465
+$ sha256sum candidate target
+9cf8c88a8e0b41ff7092e9cf35afc1006044217d64ec4d96ae9ceed4cc1644bf  cand.bin
+a16f5fdd564f000ae23b4b4928782f7124f3d2359ed5f884e0bafb53568913ac  tgt.bin
+$ instruction counts (objdump -D -b binary -mi386:x86-64 -M intel --no-show-raw-insn)
+cand_insns 244 tgt_insns 295
+$ diff of instruction streams with all hex immediates/displacements replaced by N; count of differing lines
+117
+$ python3 verify.py
+target 1465 candidate 1244
+PARTIAL: lengths differ; no byte window claimed
+
+$ variant builds run in the same session (same build and normalized-diff commands as above; starting point = harness/ as committed)
+variant                                                                      cand_lines diff_lines
+committed harness (explicit 3-arm match, conv returns Result<Option<X>,E>)   244        117
+RpcErr 0x38 B (no extra field)                                               249        122
+Ok(b) => b.map_or(Ok(None), |b| conv(b.into_header(), arg))                  259        146
+Ok(b) => match b.map(Block::into_header) { Some(h) => conv(h,arg), None => Ok(None) }  268  161
+let b = ...await.map_err(conv_err)?; match b {..}                            218        171
+let Some(b) = ...await.map_err(conv_err)? else { return Ok(None) }; conv(..) 218        171
+into_header with explicit field drops                                        274        291
+From<Block> for Header + .into()                                             148        205
+earlier state: conv returns X, Ok(b.map(|b| b.header).map(|h| conv(h, arg))), RpcErr 0x40 B, cgu 16   295   190
+same earlier state with codegen-units = 1                                    235        158

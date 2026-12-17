@@ -43,8 +43,8 @@ addend −4 are masked. No instruction relaxation is applied.
 
 ## Reproduction and limits
 
-Run from the root with a Cargo cache containing the locked MIT/Apache-2.0
-indexmap 2.10.0, hashbrown 0.15.4 and equivalent 1.0.2 releases.
+Run from the root. The MIT/Apache-2.0 indexmap 2.10.0, hashbrown 0.15.4 and
+equivalent 1.0.2 releases come from trees in the repository, so no Cargo cache is needed.
 The [version evidence](../RE-002-node115-indexmap-version-link/README.md)
 supports this indexmap choice. The manifest uses edition 2021, Cargo
 release opt-level 3 and overflow checks. The verifier uses two fresh
@@ -80,3 +80,13 @@ anonymous section numbers and first-occurrence identities within each
 path, allowing only the 16-hex Rust and 32-hex LLVM hash strings to vary.
 Two fresh builds still have to produce identical objects. This metadata
 comparison adds no mask to the code.
+
+## Offline rebuild (RR-03, #3929)
+
+The crate patches its five crates.io packages to trees in the repository, at the versions already locked. With an empty `CARGO_HOME` the verifier used to stop
+at `no matching package named num-traits`. Both function bodies, their comparisons and the callee sizes are
+unchanged. [records.json](records.json) was rewritten because it stores the lock digest.
+
+That rewrite also records one section as 2,911 bytes instead of 2,906: the local `ensure` helper behind
+`0x3f14f20`. The old lock with registry packages gives 2,911 too, so the saved record was already out of date
+and the verifier already failed before this change. The helper is not one of the compared bodies.

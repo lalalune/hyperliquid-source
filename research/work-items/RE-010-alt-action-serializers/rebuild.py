@@ -1,0 +1,289 @@
+"""Match the compiled `Action` serializers with #115 and check what each one refers to.
+
+Without arguments: replay bodies.bin and comparison.json against the target.
+--build DIR compiles the harness and searches all target functions again.
+--write stores the result and registers the windows nobody else has registered.
+"""
+import argparse
+import collections
+import json
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+REL = HERE.relative_to(ROOT).as_posix()
+sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import compare, digest, load_registry, require  # noqa: E402
+from elf_index import sections  # noqa: E402
+from fde_extents import eh_frame_records  # noqa: E402
+
+NODE = ROOT / 'artifacts/node/115/hl-node'
+SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+SHARD = ROOT / 'research/byte-windows/fp-action-wire.json'
+CRATE = 'node115_alt_trading'
+PC32, PLT32 = 2, 4
+BASIS = {'literals': 'its string literals and jump tables agree', 'code': 'library generic, identified by code alone'}
+
+
+class Image:
+    def __init__(self, data):
+        require(digest(data) == SHA, 'wrong target')
+        self.data = data
+        self.sections = [s for s in sections(data) if s['address'] and s['type'] != 8]
+        self.ends = {r['start']: r['end'] for r in eh_frame_records(data)[1]}
+
+    def at(self, address, size):
+        for s in self.sections:
+            if s['address'] <= address and address + size <= s['address'] + s['size']:
+                start = s['offset'] + address - s['address']
+                return self.data[start:start + size]
+        return b''
+
+    def body(self, start):
+        return self.at(start, self.ends[start] - start)
+
+    def operand(self, start, offset):
+        return start + offset + 4 + struct.unpack('<i', self.at(start + offset, 4))[0]
+
+
+def rows(data):
+    return struct.iter_unpack('<QQq', data)
+
+
+def read_object(path):
+    """Functions and data symbols of one ELF object, relocations resolved to their referents."""
+    data = path.read_bytes()
+    table = sections(data)
+    part = lambda s: b'' if s['type'] == 8 else data[s['offset']:s['offset'] + s['size']]
+    by_name = {s['name']: s for s in table}
+    strings, symbols = part(by_name['.strtab']), []
+    for name, info, _, shndx, value, size in struct.iter_unpack('<IBBHQQ', part(by_name['.symtab'])):
+        symbols.append((strings[name:strings.index(b'\0', name)].decode(), info & 15, shndx, value, size))
+    relocations = {}
+    for s in table:
+        if s['name'].startswith('.rela'):
+            relocations[s['name'][5:]] = list(rows(part(s)))
+
+    def referent(index, addend):
+        """('bytes', hex) | ('table', function offsets) | ('data', None) | ('symbol', name)"""
+        name, kind, shndx, value, size = symbols[index]
+        if not 0 < shndx < len(table) or kind == 2:
+            return 'symbol', name
+        if table[shndx]['name'].startswith('.text.'):
+            return 'symbol', name or table[shndx]['name'][len('.text.'):]
+        section, start = table[shndx], value + addend + 4
+        size = size if size and addend == -4 else section['size'] - start
+        inner = [r for r in relocations.get(section['name'], []) if start <= r[0] < start + size]
+        if not inner:
+            return 'bytes', part(section)[start:start + size].hex()
+        if all(info & 0xffffffff == PC32 for _, info, _ in inner) and len(inner) * 4 == size:
+            return 'table', [a + symbols[info >> 32][3] - (at - start) for at, info, a in sorted(inner)]
+        return 'data', None
+
+    functions, shared = [], {}
+    for index, (name, kind, shndx, value, size) in enumerate(symbols):
+        if not name or not 0 < shndx < len(table):
+            continue
+        if kind == 1:
+            shared[name] = referent(index, -4)
+        if kind == 2:
+            section, fields = table[shndx], []
+            for at, info, addend in relocations.get(section['name'], []):
+                if value <= at < value + size:
+                    what = referent(info >> 32, addend)
+                    if what[0] == 'table':
+                        what = 'table', [entry - value for entry in what[1]]
+                    fields.append((dict(offset=at - value, width=4, kind=info & 0xffffffff, addend=addend), what))
+            functions.append((name, part(section)[value:value + size], sorted(fields, key=lambda f: f[0]['offset'])))
+    return functions, shared
+
+
+def build(target):
+    environment = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_TARGET_DIR=str(target))
+    subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--manifest-path',
+                    str(HERE / 'harness/Cargo.toml')], check=True, env=environment)
+    functions, shared = {}, {}
+    for path in sorted(target.glob('release/deps/*.o')):
+        if path.read_bytes()[:4] == b'\x7fELF':
+            found, data = read_object(path)
+            shared.update(data)
+            for name, body, fields in found:
+                if 'erialize' in name and ('serde' in name or CRATE in name):
+                    functions.setdefault((name, body), (name, body, fields))
+    return [(name, body, [(f, shared.get(w[1], w) if w[0] == 'symbol' and f['kind'] == PC32 else w)
+                          for f, w in fields]) for name, body, fields in functions.values()]
+
+
+def short(symbol):
+    return re.sub(r'17h[0-9a-f]{16}E?(\.llvm\.\d+)?$', '', symbol)
+
+
+def refers(image, start, offset, what):
+    """Whether the target operand has the referent the source has; None if only recorded."""
+    kind, value = what
+    address = image.operand(start, offset)
+    if kind == 'bytes':
+        return image.at(address, len(value) // 2).hex() == value
+    if kind == 'table':
+        raw = image.at(address, 4 * len(value))
+        return [address + entry - start for entry, in struct.iter_unpack('<i', raw)] == value
+    return None
+
+
+def own(symbol):
+    return CRATE in symbol
+
+
+def evidence(symbol, size, fields):
+    """Why a body that agrees everywhere is this function and not another of the same shape.
+
+    'literals': its keys and names have two characters or more, or it has a jump table.
+    'code': a library generic, which makes no claim about a type, with 128 bytes or more.
+    Otherwise None: it needs an accepted caller.
+    """
+    letters = {w[1] for _, w in fields if w[0] == 'bytes' and re.fullmatch(rb'[A-Za-z_][A-Za-z0-9_]*', bytes.fromhex(w[1]))}
+    if sum(len(text) // 2 for text in letters) >= 2 or any(w[0] == 'table' for _, w in fields):
+        return 'literals'
+    if not own(symbol) and size - 4 * len(fields) >= 128:
+        return 'code'
+    return None
+
+
+def search(image, functions):
+    by_size = collections.defaultdict(list)
+    for start, end in image.ends.items():
+        by_size[end - start].append(start)
+    matches = collections.defaultdict(list)
+    for name, body, fields in functions:
+        plain = [f for f, _ in fields]
+        if len(body) - 4 * len(plain) < 20 or any(f['kind'] not in (2, 4, 9) or f['addend'] != -4 for f in plain):
+            continue
+        masked = {f['offset'] + i for f in plain for i in range(4)}
+        fixed = [i for i in range(len(body)) if i not in masked]
+        head = fixed[:12]
+        for start in by_size[len(body)]:
+            target = image.body(start)
+            if (len(target) == len(body) and all(target[i] == body[i] for i in head)
+                    and all(target[i] == body[i] for i in fixed)
+                    and all(refers(image, start, f['offset'], w) is not False for f, w in fields)):
+                matches[start].append((name, body, fields))
+    accepted = {}
+    for start, found in matches.items():
+        for basis in ('literals', 'code'):
+            first = next((f for f in found if evidence(f[0], len(f[1]), f[2]) == basis), None)
+            if first and start not in accepted:
+                accepted[start] = first, basis
+    # The rest needs an accepted caller whose source calls exactly this function there.
+    queue = collections.deque(sorted(accepted))
+    while queue:
+        caller = queue.popleft()
+        for field, what in accepted[caller][0][2]:
+            if what[0] == 'symbol' and field['kind'] == PLT32:
+                callee = image.operand(caller, field['offset'])
+                for found in matches.get(callee, []):
+                    if found[0] == what[1] and callee not in accepted:
+                        accepted[callee] = found, caller
+                        queue.append(callee)
+    return accepted
+
+
+def records(image, accepted):
+    result, data, offsets = [], b'', {}
+    for start, ((name, body, fields), basis) in sorted(accepted.items()):
+        if body not in offsets:
+            offsets[body] = len(data)
+            data += body
+        linked = [[w[0], short(w[1]) if w[0] == 'symbol' else w[1]] for _, w in fields]
+        result.append(dict(start=start, end=start + len(body), symbol=short(name), basis=basis,
+                           source_offset=offsets[body], source_body_sha256=digest(body),
+                           relocations=[f for f, _ in fields], refers=linked))
+    return result, data
+
+
+def measure(image, stored, data):
+    """Recheck stored records from the bodies and the target; return the totals."""
+    starts = {r['start']: r for r in stored}
+    total = collections.Counter()
+    for r in stored:
+        start, size = r['start'], r['end'] - r['start']
+        require(image.ends.get(start) == r['end'], f'{start:#x} is not a whole function')
+        body, target = data[r['source_offset']:r['source_offset'] + size], image.body(start)
+        require(digest(body) == r['source_body_sha256'], 'source body')
+        require(compare(body, target, r['relocations'])['relocation_qualified'], f'{start:#x} differs')
+        require(len(r['relocations']) == len(r['refers']), 'referents')
+        for field, what in zip(r['relocations'], r['refers']):
+            checked = refers(image, start, field['offset'], what)
+            require(checked is not False, f'{start:#x} refers to something else')
+            total['checked_operands' if checked else 'recorded_operands'] += 1
+        if isinstance(r['basis'], str):
+            require(evidence(r['symbol'], size, list(zip(r['relocations'], r['refers']))) == r['basis'],
+                    f'{start:#x} lacks evidence')
+        else:
+            caller = starts[r['basis']]
+            require(any(f['kind'] == PLT32 and image.operand(caller['start'], f['offset']) == start
+                        and w == ['symbol', r['symbol']] for f, w in zip(caller['relocations'], caller['refers'])),
+                    f'{start:#x} has no accepted caller')
+        total['by_' + (r['basis'] if isinstance(r['basis'], str) else 'caller')] += 1
+        total['functions'] += 1
+        total['bytes'] += size
+        total['raw_equal'] += sum(a == b for a, b in zip(body, target))
+    return dict(total)
+
+
+def window(index, record, image):
+    start, evidence = record['start'], f'{REL}/comparison.json'
+    name = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', record['symbol']) if own(record['symbol']) else []
+    what = f'Serialize for {name[-1]}' if name else 'Serializer generic instantiated for an Action payload'
+    return dict(id=f'node115-alt-action-serialize-{start:x}', label=what, component='action-wire', target='node115',
+                start=start, end=record['end'], target_body_sha256=digest(image.body(start)),
+                source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=record['source_offset'],
+                            body_sha256=record['source_body_sha256']),
+                source_kind='first-party clean-room rebuild' if own(record['symbol']) else 'published-crate rebuild',
+                boundary_basis='Complete #115 .text FDE; ' + BASIS.get(record['basis'], 'called from a matched caller'),
+                evidence=evidence, relocations=dict(path=evidence, pointer=['records', index, 'relocations']))
+
+
+def register(image, stored):
+    shard = json.loads(SHARD.read_text())
+    shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
+    taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
+                   if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
+    import bisect
+    added = []
+    for index, record in enumerate(stored):
+        at = bisect.bisect_left(taken, (record['end'],))
+        if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
+            added.append(window(index, record, image))
+    shard['windows'] += added
+    SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
+    return len(added), sum(w['end'] - w['start'] for w in added)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--build', type=Path, metavar='DIR')
+    parser.add_argument('--write', action='store_true')
+    args = parser.parse_args()
+    image = Image(NODE.read_bytes())
+    document, bodies = HERE / 'comparison.json', HERE / 'bodies.bin'
+    if args.build:
+        found, data = records(image, search(image, build(args.build)))
+        text = json.dumps(dict(target_sha256=SHA, records=found), separators=(',', ':')) + '\n'
+        if args.write:
+            document.write_text(text)
+            bodies.write_bytes(data)
+        else:
+            require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
+    stored = json.loads(document.read_text())['records']
+    print(json.dumps(measure(image, stored, bodies.read_bytes())))
+    if args.write:
+        print('registered functions, bytes:', *register(image, stored))
+
+
+if __name__ == '__main__':
+    main()

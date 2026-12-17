@@ -26,6 +26,17 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "tools"))
@@ -484,7 +495,7 @@ def run_negative_controls(records: list[dict], bodies: bytes, data: bytes, sec_m
             raise ValueError(f"Negative control failed: truncated body passed on {rec['id']}")
 
     # 3. Synthetic overlapping interval rejected by byte_progress.load_coverage
-    bw = json.loads((REPO / "research/byte-windows.json").read_text())
+    bw = _load_sharded_registry(REPO)
     comps = json.loads((REPO / "research/components.json").read_text())["components"]
     rec0 = records[0]
     w0 = {
@@ -541,7 +552,7 @@ def run_negative_controls(records: list[dict], bodies: bytes, data: bytes, sec_m
 
 
 def validate_staged_delta(delta: dict) -> dict:
-    bw = json.loads((REPO / "research/byte-windows.json").read_text())
+    bw = _load_sharded_registry(REPO)
     comps = json.loads((REPO / "research/components.json").read_text())["components"]
     existing_ids = {w["id"] for w in bw["windows"]}
     merged_ev = dict(bw["evidence_sha256"])

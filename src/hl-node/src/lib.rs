@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Unified node #115 workspace library exports and CLI frontend.
 
+pub mod block_actions;
 mod bridge_ledger;
 mod checkpoint_dir;
 pub mod cli;
@@ -12,6 +13,7 @@ pub mod loopback_sync;
 #[cfg(unix)]
 pub mod offline;
 pub mod peer_loopback;
+pub mod perp_ledger;
 pub mod wiring;
 
 pub use action_dispatch;

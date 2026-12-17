@@ -9,6 +9,17 @@ import sys
 import unittest
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = (
     REPO_ROOT
@@ -43,9 +54,7 @@ class TestFeesSerdeDebugRefs115(unittest.TestCase):
 
         tmp_reg = REPO_ROOT / "work" / "i3913" / "test-batch2-base.json"
         tmp_reg.parent.mkdir(parents=True, exist_ok=True)
-        cur_reg = json.loads(
-            (REPO_ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8")
-        )
+        cur_reg = _load_sharded_registry(REPO_ROOT)
         by_id = {w["id"]: i for i, w in enumerate(cur_reg["windows"])}
         for old_w in prev_windows:
             cur_reg["windows"][by_id[old_w["id"]]] = old_w

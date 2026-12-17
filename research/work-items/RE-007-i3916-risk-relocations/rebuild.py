@@ -36,6 +36,17 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -315,7 +326,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     str_entries = build_dr_str_index(blob, rodata, dr, rela)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    registry = _load_sharded_registry(REPO_ROOT, registry_path)
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
 
@@ -444,9 +455,12 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     for w in wins:
         if w["component"] != "risk":
             continue
-        cur = w
-        while "prior_candidate" in cur and cur.get("evidence", "").startswith(PACKET_REL):
-            cur = cur["prior_candidate"]
+        cur = dict(w)
+        while isinstance(cur.get("prior_candidate"), dict) and "source" in cur["prior_candidate"]:
+            prior = cur["prior_candidate"]
+            merged = {k: v for k, v in cur.items() if k != "prior_candidate"}
+            merged.update(prior)
+            cur = merged
         ev_name = cur.get("evidence", "").split("/")[-2]
         if ev_name in ELIGIBLE_CENSUS_NAMES:
             raw_risk_windows.append(cur)

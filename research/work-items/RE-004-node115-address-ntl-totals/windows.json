@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-address-ntl-totals",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_nt115_l1] codegen-units=256; deps indexmap =2.10.0, chrono =0.4.38 (no default features), tikv-jemallocator =0.6.0 (global allocator); RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 2,
+    "unique_bodies": 2,
+    "bytes": 738,
+    "raw_equal_bytes": 693,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 682,
+    "bodies_bin_sha256": "11eb2288fbb27f2a454997aa2e47aad9c53acaf5dfe797a40cd79d32d8e8c85b"
+  },
+  "windows": [
+    {
+      "id": "node115-re004-ntltot-assets-54e5aa0",
+      "label": "address totals: IndexMap<Address,_>::entry(user).or_default(), amount/10_000 added to +0x10 and (unless flag) +0x18 with qtys overflow alert (RE-004 reconstruction; lead l1/src/qtys/impl_ntl.rs:683:1; map at state +0x14d8)",
+      "component": "assets",
+      "target": "node115",
+      "start": 89021088,
+      "end": 89021457,
+      "target_body_sha256": "9ffe4f91f94e8f1907983c4d99b3dce5cc1852c1d19b949c87d0b85eba39980e",
+      "source": {
+        "path": "research/work-items/RE-004-node115-address-ntl-totals/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bbc70aed816970b73704647ad9c17942db781cdbd87b8b4bf4e631e5435ac03a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-address-ntl-totals)",
+      "evidence": "research/work-items/RE-004-node115-address-ntl-totals/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-address-ntl-totals/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-re004-ntltot-assets-54e5c20",
+      "label": "address totals: same shape as 0x54e5aa0 with the map at state +0x968 (RE-004 reconstruction; lead l1/src/qtys/impl_ntl.rs:683:1)",
+      "component": "assets",
+      "target": "node115",
+      "start": 89021472,
+      "end": 89021841,
+      "target_body_sha256": "7f2387b63232dd85f973e5fce75805e2d3013cde37ced24471cfae036ee7a80e",
+      "source": {
+        "path": "research/work-items/RE-004-node115-address-ntl-totals/bodies.bin",
+        "encoding": "binary",
+        "offset": 369,
+        "body_sha256": "38acc5a27ce8da76c9269379bd1e2db1ae81aa033d33496f99f3ea6fb67398c6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-address-ntl-totals)",
+      "evidence": "research/work-items/RE-004-node115-address-ntl-totals/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-address-ntl-totals/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 51,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 115,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 182,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 298,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 313,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 348,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 360,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 51,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 115,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 182,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 298,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 313,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 348,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 360,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-re004-ntltot-assets-54e5aa0",
+      "start_hex": "0x54e5aa0",
+      "end_hex": "0x54e5c11",
+      "lead": "l1/src/qtys/impl_ntl.rs",
+      "compiled_symbol": "_ZN11hl_nt115_l12St9add_ntl_a17h8423d0cde9a751aaE",
+      "bytes": 369,
+      "raw_equal_bytes": 347,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 341,
+      "relocation_count": 7,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        51,
+        52,
+        53,
+        54,
+        115,
+        116,
+        117,
+        118,
+        182,
+        183,
+        184,
+        298,
+        299,
+        300,
+        313,
+        314,
+        315,
+        349,
+        350,
+        360,
+        361,
+        362
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-re004-ntltot-assets-54e5c20",
+      "start_hex": "0x54e5c20",
+      "end_hex": "0x54e5d91",
+      "lead": "l1/src/qtys/impl_ntl.rs",
+      "compiled_symbol": "_ZN11hl_nt115_l13St29add_ntl_b17h158de7f4e3daa762E",
+      "bytes": 369,
+      "raw_equal_bytes": 346,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 341,
+      "relocation_count": 7,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        51,
+        52,
+        53,
+        54,
+        115,
+        116,
+        117,
+        118,
+        182,
+        183,
+        184,
+        298,
+        299,
+        300,
+        313,
+        314,
+        315,
+        348,
+        349,
+        350,
+        360,
+        361,
+        362
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

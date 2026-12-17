@@ -30,3 +30,55 @@ NEGATIVE RESULTS while fitting the perp op (scratch builds, census comparator, a
 - counter inc/dec inline in the op body (result copied after the decrement): built 584 B, 204 diffs
 - with_depth helper but args destructured outside the closure: built 589 B, 140 diffs
 - result type holding a stub-crate Drop field (drop reached through the GOT, slot +0xb0): built 589 B, 50 diffs
+
+=== 2026-12-17: pool jem, 0x55c7b00 / 0x55c7e10 (orderbook-b) ===
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 11 windows / 5401 B (4842 raw-equal), 9 unique bodies, 0 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 11/11 complete-FDE windows relocation-qualified, 5401 B (4842/5401 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 11 windows / 5401 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ windows.json summary
+0x25da200 471 book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)
+0x25da3e0 471 book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)
+0x2c3f390 585 perp_op::m_2c3f390::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x2c68a80 291 cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x46deb90 285 pair::pair_values (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
+0x5593ec0 585 perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x559cb10 585 perp_op::l_559cb10::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55c7b00 773 ExL::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55c7e10 773 ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55e9dd0 291 cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x55e9f00 291 cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+
+NEGATIVE RESULTS while fitting 0x55c7b00 (scratch builds with the jem-pool pipeline, compared with
+the census comparator; "diffs" = non-relocation byte differences against 0x55c7b00, target 773 B):
+- Vec clone(), user [u8; 20] by value, indexing books[i]: built 626 B, 517 diffs
+- non-Copy element (derive(Clone) newtype, element loop instead of memcpy), &user: built 757 B, 654 diffs
+- read-only callee placeholders (no per-call user copy): clone/collect/cloned/map 618 B, 512 diffs; to_vec 724 B, 609 diffs
+- writing callee placeholders, no interior mutability in the exchange (book vector hoisted): clone 697 B, 588 diffs; to_vec 761 B, 622 diffs
+- with Cell counter, index panics via [] (panic_bounds_check, two args): built 787 B, 607 diffs
+- get().unwrap() lookups, event drop that cannot unwind (no panic_in_cleanup pad): built 767 B, 35 diffs
+- may-unwind event drop, side-callee constant as bool/u8/u32: built 773 B, 35 diffs (u64: 20 diffs)
+- loop over ids.iter() / &ids: 457 diffs; index loop: 547 diffs; into_iter / for_each: 20 diffs
+- early return "if !all { return Ok(()) }": 20 diffs; inner #[inline] helper: 615 diffs; clone() in final shape: 543 diffs
+- final shape "if all { .. } Ok(())": 0 diffs (both 0x55c7b00 and, with ExM offsets, 0x55c7e10)
+
+=== 2026-12-17: 0x2c55040 (third copy, clone form) (orderbook-b) ===
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 12 windows / 6081 B (5460 raw-equal), 10 unique bodies, 0 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 12/12 complete-FDE windows relocation-qualified, 6081 B (5460/6081 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 12 windows / 6081 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+NEGATIVE RESULT: 0x2c55040 with the to_vec form of 0x55c7b00 (scratch, census comparator): built 773 B vs 680 B target (overflow-checked allocation, no empty-vector exit)
+$ (scratch) cmp.py t55c7e10 2c55040
+_ZN6ob_jem3ExM29ob_cancel_user_books_t55c7e10 0x2c55040 built 773 target 680 diffs 567 (compared over the common prefix)
+$ candidates without any registered window (byte-windows.json index + all shards) at origin/main b8ad8ef8e
+128 727976

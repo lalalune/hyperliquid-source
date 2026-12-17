@@ -1,0 +1,695 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-b5-prices-at-precision",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_i3908_b5_l1] codegen-units=256 (0 external crates); RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 5,
+    "unique_bodies": 3,
+    "bytes": 2017,
+    "raw_equal_bytes": 1851,
+    "relocation_bytes": 188,
+    "non_relocation_bytes": 1829,
+    "bodies_bin_sha256": "a463f250853caec0369105bbe3243cc718b10ebc2d8a065b0912c51d9fd9d4d8"
+  },
+  "windows": [
+    {
+      "id": "node115-fp-i3908-b5-assets-2891af0",
+      "label": "parse::spot_px (RE-004 i3908-b5 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 42539760,
+      "end": 42540196,
+      "target_body_sha256": "8a1f9ef69db6afb7e30114a7db07702d9ad8ffb0a514d80637de06508c2228cc",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "3ade241fa5ff44701e1f17112d6e9c1b2c6b29d52e8d6d99c15d38d45b1e1478"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b5-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b5-prices-at-precision/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b5-assets-3be28a0",
+      "label": "parse::perp_px (RE-004 i3908-b5 reconstruction; lead l1/src/perp_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 62793888,
+      "end": 62794311,
+      "target_body_sha256": "d71f12e1b70890eb6f0841c8c9abd913c1b85c760909acdc01f3ccee798e96db",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/bodies.bin",
+        "encoding": "binary",
+        "offset": 436,
+        "body_sha256": "59ce067bcbaef5e6a0825418d4488ceb368b5ab53162682bb3443ef8271742e0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b5-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b5-prices-at-precision/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b5-assets-5a00b00",
+      "label": "parse::spot_px (second instance) (RE-004 i3908-b5 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94374656,
+      "end": 94375092,
+      "target_body_sha256": "492711fbe3b69438051cf63475e8914e43523ccd5f6f1b2cb11caee75ce8b3ab",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "3ade241fa5ff44701e1f17112d6e9c1b2c6b29d52e8d6d99c15d38d45b1e1478"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b5-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b5-prices-at-precision/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/windows.json",
+        "pointer": [
+          "relocations",
+          2
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b5-assets-5a00cc0",
+      "label": "parse::perp_px (second instance) (RE-004 i3908-b5 reconstruction; lead l1/src/perp_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94375104,
+      "end": 94375527,
+      "target_body_sha256": "42af9eacdf741a5dd80e58133ea7949ee068fcab2dde069ee2dfe60a6083f090",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/bodies.bin",
+        "encoding": "binary",
+        "offset": 436,
+        "body_sha256": "59ce067bcbaef5e6a0825418d4488ceb368b5ab53162682bb3443ef8271742e0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b5-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b5-prices-at-precision/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/windows.json",
+        "pointer": [
+          "relocations",
+          3
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b5-assets-5a22ef0",
+      "label": "text::trigger_text (RE-004 i3908-b5 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 94514928,
+      "end": 94515227,
+      "target_body_sha256": "9dcb7b2d1e7ab39dc53c455c18e01a7e3a6c2adeffbfa19c33891c34d3f75f34",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/bodies.bin",
+        "encoding": "binary",
+        "offset": 859,
+        "body_sha256": "2098805441ebdfbe6c975a6076a4bc9ef222fce22636f17b3e03423a7fb70f21"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b5-prices-at-precision)",
+      "evidence": "research/work-items/RE-004-i3908-b5-prices-at-precision/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b5-prices-at-precision/windows.json",
+        "pointer": [
+          "relocations",
+          4
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 114,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 162,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 271,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 391,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 397,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 404,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 419,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 426,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 432,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 113,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 161,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 270,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 400,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 406,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 413,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 419,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 114,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 162,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 271,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 391,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 397,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 404,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 419,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 426,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 432,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 113,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 161,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 270,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 400,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 406,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 413,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 419,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 11,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 18,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 135,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 143,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 165,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 193,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 215,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 227,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 241,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 257,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 263,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 270,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 282,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 289,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 295,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-fp-i3908-b5-assets-2891af0",
+      "start_hex": "0x2891af0",
+      "end_hex": "0x2891ca4",
+      "lead": "l1/src/spot_meta.rs:590:25, 119:33, 1055:9",
+      "compiled_symbol": "_ZN14hl_i3908_b5_l15parse15spot_px_2891af017h8f680e425df1b4cdE",
+      "bytes": 436,
+      "raw_equal_bytes": 400,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 400,
+      "relocation_count": 9,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        114,
+        115,
+        116,
+        117,
+        162,
+        163,
+        164,
+        165,
+        271,
+        272,
+        273,
+        274,
+        391,
+        392,
+        393,
+        394,
+        397,
+        398,
+        399,
+        400,
+        404,
+        405,
+        406,
+        407,
+        419,
+        420,
+        421,
+        422,
+        426,
+        427,
+        428,
+        429,
+        432,
+        433,
+        434,
+        435
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b5-assets-3be28a0",
+      "start_hex": "0x3be28a0",
+      "end_hex": "0x3be2a47",
+      "lead": "l1/src/perp_meta.rs:163:38, 287:28",
+      "compiled_symbol": "_ZN14hl_i3908_b5_l15parse15perp_px_3be28a017h0d2cb1343ca4248bE",
+      "bytes": 423,
+      "raw_equal_bytes": 397,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 395,
+      "relocation_count": 7,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        113,
+        114,
+        115,
+        116,
+        161,
+        162,
+        163,
+        270,
+        271,
+        272,
+        400,
+        401,
+        402,
+        403,
+        406,
+        407,
+        408,
+        409,
+        413,
+        414,
+        415,
+        416,
+        419,
+        420,
+        421,
+        422
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b5-assets-5a00b00",
+      "start_hex": "0x5a00b00",
+      "end_hex": "0x5a00cb4",
+      "lead": "l1/src/spot_meta.rs:590:25, 119:33, 1055:9",
+      "compiled_symbol": "_ZN14hl_i3908_b5_l15parse15spot_px_2891af017h8f680e425df1b4cdE",
+      "bytes": 436,
+      "raw_equal_bytes": 407,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 400,
+      "relocation_count": 9,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        114,
+        115,
+        116,
+        162,
+        163,
+        164,
+        165,
+        271,
+        272,
+        273,
+        274,
+        391,
+        392,
+        393,
+        397,
+        398,
+        399,
+        404,
+        405,
+        406,
+        419,
+        420,
+        421,
+        426,
+        427,
+        428,
+        432,
+        433,
+        434
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b5-assets-5a00cc0",
+      "start_hex": "0x5a00cc0",
+      "end_hex": "0x5a00e67",
+      "lead": "l1/src/perp_meta.rs:163:38, 287:28",
+      "compiled_symbol": "_ZN14hl_i3908_b5_l15parse15perp_px_3be28a017h0d2cb1343ca4248bE",
+      "bytes": 423,
+      "raw_equal_bytes": 400,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 395,
+      "relocation_count": 7,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        113,
+        114,
+        115,
+        161,
+        162,
+        163,
+        164,
+        270,
+        271,
+        272,
+        273,
+        400,
+        401,
+        402,
+        406,
+        407,
+        408,
+        413,
+        414,
+        415,
+        419,
+        420,
+        421
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b5-assets-5a22ef0",
+      "start_hex": "0x5a22ef0",
+      "end_hex": "0x5a2301b",
+      "lead": "l1/src/spot_meta.rs:590:25, 119:33, 1055:9",
+      "compiled_symbol": "_ZN14hl_i3908_b5_l14text20trigger_text_5a22ef017hf3cd84122af6b08bE",
+      "bytes": 299,
+      "raw_equal_bytes": 247,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 239,
+      "relocation_count": 15,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        11,
+        12,
+        13,
+        14,
+        18,
+        19,
+        20,
+        21,
+        135,
+        136,
+        137,
+        138,
+        143,
+        144,
+        145,
+        146,
+        165,
+        166,
+        167,
+        168,
+        193,
+        194,
+        195,
+        196,
+        215,
+        216,
+        217,
+        227,
+        228,
+        229,
+        230,
+        241,
+        242,
+        243,
+        257,
+        258,
+        259,
+        263,
+        264,
+        265,
+        270,
+        271,
+        272,
+        282,
+        283,
+        284,
+        289,
+        290,
+        291,
+        295,
+        296,
+        297
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

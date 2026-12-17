@@ -10,6 +10,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = REPO_ROOT / "research" / "work-items" / "RE-011-i3918-evm-remaining-relocations"
 
@@ -59,7 +70,7 @@ class TestEvmRemainingRelocations115(unittest.TestCase):
 
     def test_staged_byte_progress_and_post_merge_idempotency(self) -> None:
         registry_path = REPO_ROOT / "research" / "byte-windows.json"
-        base_reg = json.loads(registry_path.read_text(encoding="utf-8"))
+        base_reg = _load_sharded_registry(REPO_ROOT, registry_path)
         _placed_bin, _comparison, _previous_doc, delta = rebuild.run_placement(
             REPO_ROOT, registry_path
         )

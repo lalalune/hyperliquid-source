@@ -1,0 +1,28 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ CARGO_TARGET_DIR=/tmp/ntt RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-address-ntl-totals/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 26.75s
+[exit 0]
+$ python3 research/work-items/RE-004-node115-address-ntl-totals/census.py --generate /tmp/ntt/x86_64-unknown-linux-gnu/release/deps
+Generated 2 windows (738 B, raw_equal=693 B, unique_bodies=2, bodies.bin=738 B)
+[exit 0]
+$ python3 research/work-items/RE-004-node115-address-ntl-totals/census.py --verify --rebuild 2>&1 | grep -v Compiling | tail -2
+    Finished `release` profile [optimized] target(s) in 36.67s
+Verified 2 complete first-party assets FDE(s) (738 B, raw_equal=693 B / 93.90%)
+[exit 0]
+# negative control: same harness, Ctx without repr(C) (rustc puts the flag at bit 32)
+$ python3 -c "p='/tmp/negn/l1/src/lib.rs';s=open(p).read();t='\x23[repr(C)]\npub struct Ctx';assert t in s;open(p,'w').write(s.replace(t,'pub struct Ctx'))"
+[exit 0]
+$ CARGO_TARGET_DIR=/tmp/negnt RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path /tmp/negn/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 26.51s
+[exit 0]
+$ python3 -c "import importlib.util,pathlib;s=importlib.util.spec_from_file_location('c','research/work-items/RE-004-node115-address-ntl-totals/census.py');c=importlib.util.module_from_spec(s);s.loader.exec_module(c);fs=[f for f in c.load_compiled_funcs(pathlib.Path('/tmp/negnt/x86_64-unknown-linux-gnu/release/deps')) if 'add_ntl_' in f['symbol']];print(sorted((f['symbol'][-30:],f['size']) for f in fs), 'targets 369, 369')"
+[('9add_ntl_a17hd01adb5147fcef84E', 371), ('9add_ntl_b17he2a0280e78a517d3E', 371)] targets 369, 369
+[exit 0]

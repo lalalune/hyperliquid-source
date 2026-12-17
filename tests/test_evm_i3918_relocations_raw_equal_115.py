@@ -10,6 +10,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = REPO_ROOT / "research/work-items/RE-011-i3918-evm-relocations-raw-equal"
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -59,7 +70,7 @@ class TestEvmRelocationsRawEqual115(unittest.TestCase):
         comp_sha = hashlib.sha256((PACKET_DIR / "comparison.json").read_bytes()).hexdigest()
         packet_rel = "research/work-items/RE-011-i3918-evm-relocations-raw-equal"
 
-        base_reg = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        base_reg = _load_sharded_registry(REPO_ROOT)
         comps = json.loads((REPO_ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
         base_reg["evidence_sha256"][f"{packet_rel}/placed.bin"] = placed_sha

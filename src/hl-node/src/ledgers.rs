@@ -1,7 +1,7 @@
 //! Account state that blocks and gossip do not carry: staking balances and
 //! withdrawals, spot balances, builder fee approvals, nonces, the block
-//! lane, trigger orders, order books, running TWAPs, the bridge and the EVM
-//! adapter.
+//! lane, trigger orders, order books, running TWAPs, the bridge, the EVM
+//! adapter, the replay checks of signed actions and the perpetual markets.
 //!
 //! The encoding is local to this engine. It is canonical, so one state has one
 //! digest, and `decode` refuses any other spelling of that state.
@@ -31,7 +31,9 @@ use node115_staking::withdrawal_queue::{
     PendingWithdrawalSummary, QueuedWithdrawal, WithdrawalQueueState,
 };
 
+use crate::block_actions::ReplayLedger;
 use crate::bridge_ledger;
+use crate::perp_ledger::PerpLedger;
 
 type Address = [u8; 20];
 type Time = (i32, (u32, u32));
@@ -66,6 +68,8 @@ pub(crate) struct Ledgers {
     pub bridge: Bridge2State,
     /// Its `lt_hashes` is not maintained by the adapter and is not stored.
     pub evm: EvmStateAdapter,
+    pub replay: ReplayLedger,
+    pub perps: PerpLedger,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -301,6 +305,8 @@ impl Ledgers {
             bole_orders: 0,
             bridge: bridge_ledger::empty(chain),
             evm: new_evm(),
+            replay: ReplayLedger::default(),
+            perps: PerpLedger::default(),
         }
     }
 
@@ -383,8 +389,14 @@ impl Ledgers {
         put(&mut markets, self.books.iter().map(book_row).collect::<Vec<_>>());
         put_twaps(&mut markets, &self.twaps);
         put(&mut markets, self.bole_orders);
-        let mut sections =
-            vec![out, markets, bridge_ledger::encode(&self.bridge), encode_evm(&self.evm)];
+        let mut sections = vec![
+            out,
+            markets,
+            bridge_ledger::encode(&self.bridge),
+            encode_evm(&self.evm),
+            self.replay.encode(),
+            self.perps.encode(),
+        ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
         }
@@ -471,6 +483,12 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.evm = take_evm(input)?;
+        }
+        if !input.is_empty() {
+            out.replay = ReplayLedger::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps = PerpLedger::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -593,6 +611,8 @@ mod tests {
         l.evm.insert_code([73; 32], vec![74]);
         l.evm.sstore([69; 20], [75; 32], [76; 32]);
         l.evm.end_transaction();
+        l.replay = ReplayLedger::sample();
+        l.perps = PerpLedger::sample();
         l
     }
 
@@ -632,9 +652,19 @@ mod tests {
         b
     }
 
+    /// The state before perpetual markets were stored.
+    fn without_perps() -> Ledgers {
+        Ledgers { perps: PerpLedger::default(), ..full() }
+    }
+
+    /// The state before signed actions were executed.
+    fn without_replay() -> Ledgers {
+        Ledgers { replay: ReplayLedger::default(), ..without_perps() }
+    }
+
     /// The state before the EVM adapter was stored.
     fn without_evm() -> Ledgers {
-        Ledgers { evm: new_evm(), ..full() }
+        Ledgers { evm: new_evm(), ..without_replay() }
     }
 
     /// The state before the bridge was stored.
@@ -677,6 +707,8 @@ mod tests {
         let b = &after.bridge;
         assert_eq!(*b, before.bridge);
         assert_eq!(after.evm, before.evm);
+        assert_eq!(after.replay, before.replay);
+        assert_eq!(after.perps, before.perps);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -694,8 +726,14 @@ mod tests {
         assert!(decode(&[0; 13]).is_err());
         let bytes = full().encode();
         // Files from before a section existed are prefixes of this one.
-        let earlier =
-            [without_markets().encode(), without_bridge().encode(), without_evm().encode()];
+        let earlier = [
+            without_markets(),
+            without_bridge(),
+            without_evm(),
+            without_replay(),
+            without_perps(),
+        ]
+        .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
         for file in &earlier {
             assert!(bytes.starts_with(file));

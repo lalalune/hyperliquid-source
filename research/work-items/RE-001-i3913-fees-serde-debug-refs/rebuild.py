@@ -415,6 +415,10 @@ def load_source_bytes(w: dict, bin_cache: dict[str, bytes], json_cache: dict[str
         off = src_spec.get("offset", 0)
         ln = src_spec.get("length", w["end"] - w["start"])
         raw = bin_cache[path][off : off + ln]
+    elif enc == "hex" and "pointer" not in src_spec:
+        off = src_spec.get("offset", 0)
+        ln = src_spec.get("length", w["end"] - w["start"])
+        raw = bytes.fromhex("".join((REPO_ROOT / path).read_text(encoding="utf-8").split()))[off : off + ln]
     else:
         if path not in json_cache:
             json_cache[path] = json.loads((REPO_ROOT / path).read_text(encoding="utf-8"))
@@ -819,7 +823,7 @@ def derive_and_build(
     delta_out: Path | None = None,
 ) -> dict:
     elf = ElfView(BINARY_PATH)
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    registry = byte_progress.load_registry(REPO_ROOT, registry_path)
     rt = derive_runtime_bindings(elf, registry)
     vts = derive_unique_vtable_bindings(elf, registry)
     fmt_lits = derive_core_fmt_delimiters(elf)
@@ -841,7 +845,7 @@ def derive_and_build(
             continue
         # Later identity packets carry their own complete relocation records and are
         # outside this batch (nothing to place); keep the batch at its 73 windows.
-        if w.get("evidence", "").startswith("research/work-items/RE-004-node115-fee-credit-identity/"):
+        if w.get("evidence", "").startswith("research/work-items/RE-004-node115-"):
             continue
         if w.get("evidence") == own_evidence and isinstance(w.get("prior_candidate"), dict):
             target_windows.append(w["prior_candidate"])
@@ -1107,7 +1111,7 @@ def run_negative_controls(result: dict, elf: ElfView) -> dict:
 
 def run_stage_check(delta_path: Path) -> dict:
     """Stage-merge delta JSON into a copy of byte-windows.json and validate with byte_progress."""
-    bw = json.loads(BYTE_WINDOWS_JSON.read_text(encoding="utf-8"))
+    bw = byte_progress.load_registry(REPO_ROOT, BYTE_WINDOWS_JSON)
     delta = json.loads(delta_path.read_text(encoding="utf-8"))
     by_id = {w["id"]: i for i, w in enumerate(bw["windows"])}
     for w in delta["windows"]:

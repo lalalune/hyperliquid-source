@@ -1,0 +1,27 @@
+$ python3 -B research/work-items/RE-010-node115-wrapped-action-caller/verify.py --rebuild
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --crate-type bin --edition 2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin --crate-name probe main.rs
+Two independent rustc builds agree
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c69220..0x2c69793 1340/1395 raw, 1339 equal outside 14 relocations
+All placed text, 4 GOT slots, map.rs:762:26, CFI and 52 LSDA bytes checked
+
+$ python3 -B -m unittest -v tests.test_action_dispatch_wrapped_caller_115
+test_complete_comparison (tests.test_action_dispatch_wrapped_caller_115.WrappedCaller.test_complete_comparison) ... ok
+test_every_other_byte (tests.test_action_dispatch_wrapped_caller_115.WrappedCaller.test_every_other_byte) ... ok
+test_fields_and_bindings (tests.test_action_dispatch_wrapped_caller_115.WrappedCaller.test_fields_and_bindings) ... ok
+test_unwind_and_location (tests.test_action_dispatch_wrapped_caller_115.WrappedCaller.test_unwind_and_location) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.264s
+
+OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c69220..0x2c69793 1340/1395 raw, 1339 equal outside 14 relocations
+All placed text, 4 GOT slots, map.rs:762:26, CFI and 52 LSDA bytes checked

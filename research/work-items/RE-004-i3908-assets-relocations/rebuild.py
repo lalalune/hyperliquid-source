@@ -41,6 +41,17 @@ import struct
 import sys
 from pathlib import Path
 
+def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _root = _Path(root_path).resolve()
+    _tools = str(_root / "tools")
+    if _tools not in _sys.path:
+        _sys.path.insert(0, _tools)
+    import byte_progress as _bp
+    return _bp.load_registry(_root, reg_path)
+
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -297,7 +308,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     str_entries = build_dr_str_index(blob, rodata, dr, rela)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    registry = _load_sharded_registry(REPO_ROOT, registry_path)
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
 
@@ -489,7 +500,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if w.get("component") == "assets"
         and "dependency" not in w
         and w.get("comparison_mode", "offset-aligned") == "offset-aligned"
-        and not w["id"].startswith("node115-i3908-")
+        and "i3908-" not in w["id"]
+        and not w["id"].startswith("node115-re004-wireqty-")
     ]
 
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}

@@ -1,0 +1,32 @@
+++ for d in work/visitors-{a,b}
+++ rm -rf work/visitors-a
+++ mkdir -p work/visitors-a
+++ rustc +1.95.0 --edition=2024 --crate-type=lib -Copt-level=3 -Coverflow-checks=true -Ccodegen-units=1 --emit=obj --out-dir work/visitors-a research/work-items/RE-002-node115-elf-root-visitors/visitors.rs
+++ for d in work/visitors-{a,b}
+++ rm -rf work/visitors-b
+++ mkdir -p work/visitors-b
+++ rustc +1.95.0 --edition=2024 --crate-type=lib -Copt-level=3 -Coverflow-checks=true -Ccodegen-units=1 --emit=obj --out-dir work/visitors-b research/work-items/RE-002-node115-elf-root-visitors/visitors.rs
+++ rustc +1.95.0 --edition=2024 --test -Copt-level=3 -Coverflow-checks=true research/work-items/RE-002-node115-elf-root-visitors/visitors.rs -o work/visitors-test
+++ work/visitors-test
+
+running 1 test
+test tests::visits_every_field_once ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+++ python3 -B research/work-items/RE-002-node115-elf-root-visitors/replay.py work/visitors-a/visitors.o work/visitors-b/visitors.o
+RE-002-node115-elf-root-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+visitors 878 models 212 trials 9516
+matches 330 bytes 56454 relocation 5424 raw equal 51268
+leaf edges 1026 leaf descriptors 597 group functions 22
+slots [(2, 125), (3, 85), (4, 34), (5, 36), (6, 25), (7, 10), (8, 6), (9, 9)]
+++ python3 -B -m unittest -v tests/test_elf_root_visitors_115.py
+test_population (tests.test_elf_root_visitors_115.VisitorTests.test_population) ... ok
+test_reject_merged_or_split_leaf_types (tests.test_elf_root_visitors_115.VisitorTests.test_reject_merged_or_split_leaf_types) ... ok
+test_reject_unmasked_change_and_bad_edges (tests.test_elf_root_visitors_115.VisitorTests.test_reject_unmasked_change_and_bad_edges) ... ok
+test_reject_wrong_layouts (tests.test_elf_root_visitors_115.VisitorTests.test_reject_wrong_layouts) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 26.324s
+
+OK

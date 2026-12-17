@@ -1,0 +1,11 @@
+[package]
+name = "node"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "../base" }
+chrono = { path = "../chrono", default-features = false, features = ["now"] }
+serde = { version = "=1.0.229", features = ["derive"] }

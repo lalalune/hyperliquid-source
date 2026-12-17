@@ -45,13 +45,13 @@ Per-file Location counts agree with `RE-002-i3929-release-panic-location-census`
 
 Exact-extent first-party windows already in `research/byte-windows.json` (`matched_window_overlap` in records.json; 0 partial overlaps):
 
-- runtime/mixed: **10/99** anchored FDEs are compared windows: `0x2a64130`, `0x2b905a0` (`listen-bind`), `0x2ac9c40`, `0x2ac9cb0`, `0x2cac980`, `0x2cac9f0` (`runtime-result` expect shims for `hl_node.rs:322` "invalid generated wallet key" and `hl_node.rs:214` "could not parse action"), `0x2af6530` (`gossip-startup-error`), `0x4e09ab0` (`replica-stream`), `0x564a680` (`abci-restore-unwrap`), `0x5655de0` (`w8-node-runtime`).
+- runtime/mixed: **10/99** anchored FDEs are compared windows (9 registered under component `node-runtime`, 1 under `abci`): `0x2a64130`, `0x2b905a0` (`listen-bind`), `0x2ac9c40`, `0x2ac9cb0`, `0x2cac980`, `0x2cac9f0` (`runtime-result` expect shims for `hl_node.rs:322` "invalid generated wallet key" and `hl_node.rs:214` "could not parse action"), `0x2af6530` (`gossip-startup-error`), `0x4e09ab0` (`replica-stream`), `0x564a680` (`abci-restore-unwrap`; registry component `abci`, although its Location is `hl_node.rs:346` in the node crate, so it is not node-runtime credit), `0x5655de0` (`w8-node-runtime`).
 - consensus-only: 2/52 (`0x4d3e1a0`, `0x5a71e20`).
 - **89/99 runtime/mixed anchored FDEs have no compared window.** The 40 node-runtime windows in `RE-012-node115-stream-c-byte-matches` and `RE-001-node115-first-party-byte-census` are panic-free `fmt`/`Visitor::expecting` leaves outside this set.
 
 `census.py` rejects a run in which a recorded match has disappeared from `byte-windows.json` or a partial overlap appears; windows added later are reported, not rejected. This census does not set `total_function_windows` (it is a lower bound).
 
-Independent re-check (this run, not committed as a new window): a dependency-free rustc 1.95.0 leaf `fn(out: &mut MaybeUninit<T>, r: Result<T, E>) { out.write(r.expect(msg)) }` with a 226-variant u32-tagged 240-byte `T` and boxed `E` reproduces `0x2ac9cb0`/`0x2cac9f0` (72/72 non-relocation bytes), and a 152-byte `T` with a thin vtable-dropped `E` reproduces `0x2ac9c40`/`0x2cac980` (77/77), confirming those existing windows.
+Correction: an earlier revision of this README (commit 4c1f34105) stated 0/99 compared windows and a 139-FDE lower bound; both figures were wrong (census.py then checked only two packets, not `byte-windows.json`) and must not be cited. A later revision also described an uncommitted rustc re-check of the `runtime-result` expect shims; it was removed because no source or log for it is in this packet. Those windows stand on their own registering packet.
 
 ## Controls
 

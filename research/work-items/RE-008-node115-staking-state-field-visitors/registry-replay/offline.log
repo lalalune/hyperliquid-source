@@ -1,0 +1,31 @@
+RE-008 #3928 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+before: python3 -m unittest -v tests/test_node115_staking_field_visitors.py
+test_live_rebuild_reproduces_the_packet_and_rejects_controls (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_live_rebuild_reproduces_the_packet_and_rejects_controls) ... ok
+test_manifest_matches_packet_files (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_manifest_matches_packet_files) ... ok
+test_recorded_windows_are_complete_and_disjoint (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_recorded_windows_are_complete_and_disjoint) ... ok
+test_registered_windows_match_the_packet (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_registered_windows_match_the_packet) ... skipped 'packet windows are not registered in this checkout'
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.246s
+
+OK (skipped=1)
+after: python3 -m unittest -v tests/test_node115_staking_field_visitors.py
+test_live_rebuild_reproduces_the_packet_and_rejects_controls (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_live_rebuild_reproduces_the_packet_and_rejects_controls) ... ok
+test_manifest_matches_packet_files (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_manifest_matches_packet_files) ... ok
+test_recorded_windows_are_complete_and_disjoint (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_recorded_windows_are_complete_and_disjoint) ... ok
+test_registered_windows_match_the_packet (tests.test_node115_staking_field_visitors.TestNode115StakingFieldVisitors.test_registered_windows_match_the_packet) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.888s
+
+OK
+python3 research/work-items/RE-008-node115-staking-state-field-visitors/verify.py --self-test
+PASS: 60/60 relocation-qualified, 37422 B, 36671 raw-equal bytes, 189/189 data references equal
+6/6 negative controls rejected
+Registration and ELF check (README.md)
+inline 0 alternate 0
+loaded 60 alternate 36
+0x2ba7e90 0x2ba8384 4889f84883c2fd48 raw False prior True
+0x1808c50 0x1808d29 4883fa0a0f848900 raw True prior False
+60 FDE and target hash matches, raw 24

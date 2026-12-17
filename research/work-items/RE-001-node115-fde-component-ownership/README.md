@@ -75,7 +75,8 @@ several components' Locations, the registered one among them. No rule reaches 11
   component happens to use. 2,660 of the 9,830 functions in the first census, and 2,658 of the 9,943 in the
   second, were added by this rule. Those per-component totals are therefore not lower bounds.
 - The dependency rules are usually right, but they mislabel 2,220 reviewed first-party functions, so
-  "dependency" totals built on them contain first-party code.
+  "dependency" totals built on them contain first-party code. A [later check](../RE-001-node115-neighbour-attribution-test/README.md)
+  shows the library-Location rule fails most often near first-party code.
 - If a function is already known to be first-party, its single calling component is usually the owner (168 of
   243). An earlier version of this packet reported 89 of 248 from Location seeds alone and concluded that
   callers do not identify owners. That was too strong for this case.

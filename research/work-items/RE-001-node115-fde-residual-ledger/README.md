@@ -2,7 +2,7 @@
 
 - **Task:** RE-001 (#115 function map), audit issue #3929. Cross-component; no component allocation.
 - **Target:** Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and never executed.
-- **Registry input:** `research/byte-windows.json` at commit `6c795740431fd2af1748431bfb2860a3ea14dc79` (SHA-256 `4f76612e3c9d926525ebd841c49bef9d49ca93f119dfeb4296944db3cc9f48c3`). The verifier reads that exact blob from Git, so later registry changes do not invalidate this record.
+- **Registry input:** `research/byte-windows.json` at commit `6c795740431fd2af1748431bfb2860a3ea14dc79` (SHA-256 `4f76612e3c9d926525ebd841c49bef9d49ca93f119dfeb4296944db3cc9f48c3`). The fields classify() reads from those windows (extent, owner, source.length; ids are dropped because classify() uses them only as a sort tie-break) are committed as registry-projection.tsv (plain text, start deltas in hex; not gzip, because *.gz is routed to Git LFS), so the verifier and tests run on a shallow clone. When the pinned commit is present, ledger.py and the test also check that the blob hashes to the recorded SHA-256 and that the projection is byte-identical to one rebuilt from it; on a shallow clone that cross-check is skipped and says so.
 - **Bounded question:** which `.text` FDE extents have no aligned registered comparison, and how large is that residual?
 - **Claim status:** the counts below are observations derived from the pinned bytes and the pinned registry. The neighbour attribution column is an inference for work selection only. No gate, ownership or denominator is changed.
 
@@ -14,7 +14,7 @@ python3 -B research/work-items/RE-001-node115-fde-residual-ledger/ledger.py --wr
 python3 -B -m pytest -q tests/test_fde_residual_ledger_115.py
 ```
 
-`ledger.py` checks the artifact digest. It parses `.eh_frame` and `.eh_frame_hdr` with `tools/fde_extents.py` and classifies every `.text` FDE extent once. The registry blob comes from `git show <commit>:research/byte-windows.json`. Python 3.12 standard library only. Runtime is about 3 s.
+`ledger.py` checks the artifact digest. It parses `.eh_frame` and `.eh_frame_hdr` with `tools/fde_extents.py` and classifies every `.text` FDE extent once. In --write mode the registry blob comes from git show COMMIT:research/byte-windows.json and the projection is rewritten; verify mode reads only the committed projection. Write mode reads the top-level file only; since registry sharding a new run would need byte_progress.load_registry. Python 3.12 standard library only. Runtime is about 3 s.
 
 ## Observations
 
@@ -43,7 +43,7 @@ python3 -B -m pytest -q tests/test_fde_residual_ledger_115.py
 | both first-party (same component) | 2,045 | 1,769,932 |
 | mixed owners or no neighbour | 18,272 | 14,499,716 |
 
-Linker placement follows codegen units, so this is a lead, not ownership. Inlining, monomorphisation and ThinLTO can place first-party code between dependency bodies and the reverse.
+Linker placement follows codegen units, so this is a lead, not ownership. A [later check](../RE-001-node115-neighbour-attribution-test/README.md) found the named component right in 78 of 195 functions reviewed since, and 645 of 2,367 "dependency" functions to be first-party. Inlining, monomorphisation and ThinLTO can place first-party code between dependency bodies and the reverse.
 
 ## Consequences for the audit
 
