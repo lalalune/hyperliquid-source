@@ -38,25 +38,85 @@ fn write_vault_set(
         return Some(());
     }
     let count = u32::try_from(word(16)?).ok()?;
-    if word(8)? != 0 || count > 11 {
-        return None;
-    }
-    let size = 12 + 11 * width;
-    root.checked_add(size as u64)?;
-    let offset = usize::try_from(root.checked_sub(base)?).ok()?;
-    let node = snapshot.get(offset..)?.get(..size)?;
-    if u32::from(u16::from_le_bytes(node[size - 2..].try_into().ok()?)) != count {
+    let height = word(8)?;
+    // Each internal node has at least two children. Bound recursion even
+    // for cyclic snapshots before following any edge.
+    if height > u64::from(count.saturating_add(1).ilog2()) {
         return None;
     }
     write_array_len(out, count);
-    for key in node[8..].chunks_exact(width).take(count as usize) {
-        if width == 20 {
-            write_str(out, &address_hex(key.try_into().ok()?));
-        } else {
-            write_u64(out, u32::from_le_bytes(key.try_into().ok()?).into());
+    let mut tree = VaultSet {
+        width,
+        base,
+        snapshot,
+        remaining: count,
+    };
+    tree.visit(out, root, height, None)?;
+    (tree.remaining == 0).then_some(())
+}
+
+struct VaultSet<'a> {
+    width: usize,
+    base: u64,
+    snapshot: &'a [u8],
+    remaining: u32,
+}
+
+impl VaultSet<'_> {
+    // 0x2387b20 and 0x23885b0 climb from an exhausted child to
+    // its separator, then descend through the next edge. Emit that
+    // same order recursively and validate the back-links on descent.
+    fn visit(
+        &mut self,
+        out: &mut Vec<u8>,
+        ptr: u64,
+        height: u64,
+        parent: Option<(u64, usize)>,
+    ) -> Option<()> {
+        let head = 12 + 11 * self.width;
+        let offset = usize::try_from(ptr.checked_sub(self.base)?).ok()?;
+        let bytes = self.snapshot.get(offset..)?;
+        let node = bytes.get(..head)?;
+        let count = usize::from(u16::from_le_bytes(node[head - 2..].try_into().ok()?));
+        if count > 11 || (count == 0 && (height != 0 || parent.is_some())) {
+            return None;
         }
+        let used = if height == 0 {
+            head
+        } else {
+            head + 8 * (count + 1)
+        };
+        ptr.checked_add(used as u64)?;
+        let bytes = bytes.get(..used)?;
+        if let Some((ancestor, index)) = parent {
+            if node[..8] != ancestor.to_le_bytes()
+                || node[head - 4..head - 2] != (index as u16).to_le_bytes()
+            {
+                return None;
+            }
+        }
+        self.remaining = self.remaining.checked_sub(count as u32)?;
+        for i in 0..=count {
+            if height != 0 {
+                let edge = head + 8 * i;
+                let child = u64::from_le_bytes(bytes[edge..edge + 8].try_into().ok()?);
+                if child == 0 {
+                    return None;
+                }
+                self.visit(out, child, height - 1, Some((ptr, i)))?;
+            }
+            if i < count {
+                let start = 8 + self.width * i;
+                let key = &node[start..start + self.width];
+                if self.width == 20 {
+                    write_str(out, &address_hex(key.try_into().ok()?));
+                } else {
+                    write_u64(out, u32::from_le_bytes(key.try_into().ok()?).into());
+                }
+            }
+        }
+        Some(())
     }
-    Some(())
 }
 
 fn cancel_batch(
@@ -398,6 +458,37 @@ pub fn encode_delayed_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn asset_separator_follows_left_leaf_and_precedes_right_leaf() {
+        let mut r = [0u8; 56];
+        r[0] = 147;
+        r[32] = 8;
+        r[40] = 1;
+        r[48] = 11;
+        let mut pool = [0u8; 264];
+        pool[8] = 6;
+        pool[54] = 1;
+        for (index, start) in [152, 208].into_iter().enumerate() {
+            pool[56 + 8 * index] = 8 + start as u8;
+            pool[start] = 8;
+            pool[start + 52] = index as u8;
+            pool[start + 54] = 5;
+            for i in 0..5 {
+                pool[start + 8 + 4 * i] = (1 + 6 * index + i) as u8;
+            }
+        }
+        let encode = |pool: &[u8]| encode_action_record(&[], ContainerMode::Array, &r, 8, pool);
+        assert_eq!(
+            &encode(&pool).unwrap()[31..],
+            &[0x9b, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        );
+        pool[208 + 52] = 0;
+        assert_eq!(encode(&pool), None);
+        pool[208 + 52] = 1;
+        pool[56] = 8;
+        assert_eq!(encode(&pool), None);
+    }
 
     #[test]
     fn vault_sets_distinguish_absent_roots_and_initialized_leaves() {
