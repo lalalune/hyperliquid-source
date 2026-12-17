@@ -14,6 +14,7 @@ pub mod perp_categories;
 pub mod perp_grid;
 pub mod perp_notional;
 pub mod qtys;
+mod scaled_product;
 pub mod wire_qty;
 
 /// Verified node #115 target binary SHA-256.

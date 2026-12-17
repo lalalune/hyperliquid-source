@@ -66,3 +66,34 @@ mod tests {
         }
     }
 }
+
+/// Project the two lanes after the initial clock read in #115 at 0x51c9a9f.
+/// Each tuple holds the raw date, seconds and fractional words in memory order.
+/// The first observer runs before the second difference is requested. The
+/// returned projection supplies the second observer and its pre-cap saved slot.
+/// None means no anchor. Provider errors stop at the corresponding call site.
+pub fn project_sample<E>(
+    anchor: [u32; 3],
+    incoming: [u32; 3],
+    finish: [u32; 3],
+    flags: u32,
+    mut difference: impl FnMut([u32; 3], [u32; 3]) -> Result<(i64, i32), E>,
+    observe_first: impl FnOnce(f64),
+) -> Result<Option<PairProjection>, E> {
+    if anchor[0] == 0 {
+        return Ok(None);
+    }
+    if flags as u8 != 0 {
+        // The caller compares even the low date bits ignored by the provider.
+        let key = |[date, seconds, nanos]: [u32; 3]| (date as i32, seconds, nanos);
+        let delay = if key(anchor) < key(incoming) {
+            0.0
+        } else {
+            let (wide, narrow) = difference(anchor, incoming)?;
+            uncapped_pair(wide, narrow)
+        };
+        observe_first(delay);
+    }
+    let (wide, narrow) = difference(finish, anchor)?;
+    Ok(Some(capped_pair(wide, narrow)))
+}

@@ -1,6 +1,9 @@
 //! Target-grounded boundary and adversarial tests for node #115
 //! fresh Unix reverse path components (`RE-012-reverse-path-components-115`, `#3906`).
 
+#[path = "../src/body.rs"]
+mod body;
+
 use node115_reverse_path_components::{Component, Reverse};
 
 fn collect_back(path: &[u8]) -> Vec<Component<'_>> {
@@ -64,4 +67,29 @@ fn remaining_view_strips_trailing_slashes_and_dots_without_mutating_state() {
     assert_eq!(iter.remaining(), b"/");
     assert_eq!(iter.next_back(), Some(Component::Root));
     assert_eq!(iter.remaining(), b"");
+}
+
+#[test]
+fn body_view_keeps_interior_syntax_and_does_not_recreate_prefixes() {
+    let raw = b"//./../.x//./a/./";
+    let mut iter = body::Body::new(raw);
+    assert_eq!(iter.remaining(), b"../.x//./a");
+    assert_eq!(iter.remaining().as_ptr(), raw[4..].as_ptr());
+    assert_eq!(iter.next_back(), Some(Component::Normal(b"a")));
+    assert_eq!(iter.remaining(), b"../.x");
+    assert_eq!(iter.next_back(), Some(Component::Normal(b".x")));
+    assert_eq!(iter.next_back(), Some(Component::Parent));
+    assert_eq!(iter.next_back(), None);
+    assert_eq!(iter.next_back(), None);
+}
+
+#[test]
+fn skipped_body_view_retains_end_pointer_until_consumed() {
+    for raw in [b"".as_slice(), b"/", b".", b"./", b"//./."] {
+        let mut iter = body::Body::new(raw);
+        assert!(iter.remaining().is_empty());
+        assert_eq!(iter.remaining().as_ptr(), raw[raw.len()..].as_ptr());
+        assert_eq!(iter.next_back(), None);
+        assert_eq!(iter.remaining().as_ptr(), raw.as_ptr());
+    }
 }

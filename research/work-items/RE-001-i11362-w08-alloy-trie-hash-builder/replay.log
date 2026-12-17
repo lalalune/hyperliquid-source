@@ -1,0 +1,48 @@
+{
+  "result": "PASS",
+  "mode": "compare + corruption rejection",
+  "fde": {
+    "fde": "0x129950c",
+    "cie": "0x103d604",
+    "start": "0x430d990",
+    "end": "0x4313ee6",
+    "lsda": "0x333b6c"
+  },
+  "paths": 44,
+  "calls": {
+    "rip-relative": 119,
+    "direct": 66,
+    "dynamic": 1
+  },
+  "callers": [
+    {
+      "va": "0x430d86b",
+      "bytes": "e820010000",
+      "asm": "call 0x430d990",
+      "fde": {
+        "fde": "0xe98da4",
+        "cie": "0xca6ed8",
+        "start": "0x430d830",
+        "end": "0x430d986",
+        "lsda": null
+      },
+      "destination_or_slot": "0x430d990",
+      "target": "0x430d990"
+    },
+    {
+      "va": "0x4314042",
+      "bytes": "e84999ffff",
+      "asm": "call 0x430d990",
+      "fde": {
+        "fde": "0xe98dd8",
+        "cie": "0xca6ed8",
+        "start": "0x4313ef0",
+        "end": "0x43140ec",
+        "lsda": null
+      },
+      "destination_or_slot": "0x430d990",
+      "target": "0x430d990"
+    }
+  ],
+  "pointers": []
+}

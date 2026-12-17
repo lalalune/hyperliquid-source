@@ -1,0 +1,21 @@
+{
+  "head": "a7a5c41a8b9faad5c32ae9d2bf95edf597380c3b",
+  "origin_main": "2f595b75da23335a110a9ba310425353710f28f2",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+  "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+  "dependencies": {
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "options": {
+    "capstone": "CS_ARCH_X86, CS_MODE_64, detail=True, skipdata=False",
+    "relocations": "ELF .rela.dyn R_X86_64_RELATIVE only",
+    "caller_search": "E8/E9 rel32 across SHF_EXECINSTR sections, validated from containing FDE start",
+    "target_execution": false,
+    "build_jobs": 0
+  }
+}

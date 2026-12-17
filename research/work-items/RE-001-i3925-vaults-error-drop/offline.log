@@ -1,0 +1,58 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B tools/vaults_registry_i3925.py --overlaps (before)
+node115 window overlaps: 0
+$ python3 -B research/work-items/RE-001-i3925-vaults-error-drop/verify.py
+RE-001-i3925-vaults-error-drop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+clean build cargo +1.95.0 build --release --offline --locked
+clean build cargo +1.95.0 build --release --offline --locked
+clean build cargo +1.95.0 build --release --offline --locked --features control
+0x44acb25 calls 0x42320d0 with tag 176, sdallocx GOT and unwind PLT verified
+0x42320d0 size 842 raw 788 rejected 842 CIE/CFI/LSDA equal ['0x7c7828', '0x7c7a98', '0x64df4a0', '0x64df4a0', '0x4232440', '0x64df4a0', '0x7c7b90', '0x4232440', '0x7c7b00', '0x4232440', '0x4233f10', '0x64df4a0', '0x64df4a0', '0x4233f10', '0x64df4a0', '0x63f0a50']
+0x4232440 size 209 raw 189 rejected 209 CIE/CFI/LSDA equal ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+0x4233f10 size 226 raw 210 rejected 226 CIE/CFI/LSDA equal ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+225 jump labels equal. Control without io_drop rejected at [300, 301, 381, 382, 449]
+two clean builds and negative build verified
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3925-vaults-error-drop/Cargo.toml (test output)
+
+running 1 test
+test observed_result_layout ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-error-drop/closure.py (before)
+Upper RE-007 vaults a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+scope 13 28737 bytes, absent 6 20505 bytes
+0x44a97b0 5520
+0x44ab4a0 2831
+0x44ad030 2468
+0x44ad9e0 2367
+0x44ae810 2769
+0x44af2f0 4550
+direct upper .text FDE destinations 32 17898 bytes, absent 3 4227 bytes
+0x42320d0 842 ['0x44acb25']
+0x4472ea0 1018 ['0x44aa43c', '0x44aa4c7', '0x44aa90c', '0x44aeddd', '0x44afeef', '0x44aff6a']
+0x44ad9e0 2367 ['0x44aee4c', '0x44afcdd']
+$ python3 -B research/work-items/RE-001-i3925-vaults-error-drop/closure.py (after)
+Upper RE-007 vaults a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+scope 13 28737 bytes, absent 6 20505 bytes
+0x44a97b0 5520
+0x44ab4a0 2831
+0x44ad030 2468
+0x44ad9e0 2367
+0x44ae810 2769
+0x44af2f0 4550
+direct upper .text FDE destinations 32 17898 bytes, absent 2 3385 bytes
+0x4472ea0 1018 ['0x44aa43c', '0x44aa4c7', '0x44aa90c', '0x44aeddd', '0x44afeef', '0x44aff6a']
+0x44ad9e0 2367 ['0x44aee4c', '0x44afcdd']
+$ python3 -B tools/vaults_registry_i3925.py --overlaps (after)
+node115 window overlaps: 0
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

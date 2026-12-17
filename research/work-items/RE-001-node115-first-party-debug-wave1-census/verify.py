@@ -7565,6 +7565,45 @@ def _collect_json_intervals(obj: object, out: list[tuple[int, int]]) -> None:
             _collect_json_intervals(v, out)
 
 
+UNWIND_REFERENCE_PACKET = "RE-007-node115-dex-registry-cgu-unwind-identity"
+
+
+def validate_unwind_references(document: dict, windows: list[dict]) -> dict:
+    """Separate authenticated references to our windows from new code claims.
+
+    Only this known unwind record schema is accepted. This validates reference
+    identity, not the sibling packet's CIE/program/LSDA equivalence claims.
+    All other records remain subject to the original overlap scan.
+    """
+    if (document.get("schema_version") != 1
+            or document.get("work_item") != UNWIND_REFERENCE_PACKET
+            or document.get("target", {}).get("sha256") != EXPECTED_BINARY_SHA256
+            or document.get("target", {}).get("size") != EXPECTED_BINARY_SIZE):
+        raise RuntimeError("unwind reference document identity mismatch")
+    by_id = {w["id"]: w for w in windows}
+    remaining = []
+    seen = set()
+    for row in document["rows"]:
+        wid = row.get("window_id", "")
+        if not wid.startswith("node115-fp-dbg-w1-"):
+            remaining.append(row)
+            continue
+        if wid not in by_id or wid in seen:
+            raise RuntimeError(f"unknown or duplicate unwind reference: {wid}")
+        seen.add(wid)
+        window = by_id[wid]
+        for key in ("start", "end", "size", "target_body_sha256"):
+            if row.get(key) != window[key]:
+                raise RuntimeError(f"unwind reference {key} mismatch: {wid}")
+        if (document.get("component") != window["component"]
+                or row.get("fde_range") != window["size"]):
+            raise RuntimeError(f"unwind reference component/FDE mismatch: {wid}")
+        # Retain any additional nested interval claims for the original scan.
+        remaining.append({k: v for k, v in row.items()
+                          if k not in ("start", "end", "size", "fde_range")})
+    return {**document, "rows": remaining}
+
+
 def verify_non_overlap(records_windows: list[dict]) -> None:
     intervals = sorted((int(w["start"], 16), int(w["end"], 16)) for w in records_windows)
     for (s1, e1), (s2, e2) in zip(intervals, intervals[1:]):
@@ -7601,7 +7640,10 @@ def verify_non_overlap(records_windows: list[dict]) -> None:
         if pkt == own_name or not any(tag in pkt for tag in SIBLING_PACKET_TAGS):
             continue
         sib_intervals: list[tuple[int, int]] = []
-        _collect_json_intervals(json.loads(jpath.read_text(encoding="utf-8")), sib_intervals)
+        document = json.loads(jpath.read_text(encoding="utf-8"))
+        if pkt == UNWIND_REFERENCE_PACKET and jpath.name == "records.json":
+            document = validate_unwind_references(document, records_windows)
+        _collect_json_intervals(document, sib_intervals)
         allow_cons = pkt.startswith("RE-001-node115-first-party-wave") and pkt.endswith("-consolidation")
         for bs, be in sib_intervals:
             _check_against(bs, be, f"sibling packet {pkt}", allow_exact=allow_cons)

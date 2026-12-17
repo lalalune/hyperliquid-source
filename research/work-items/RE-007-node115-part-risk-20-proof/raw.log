@@ -1,0 +1,83 @@
+RE-007 #3916 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 python 3.12.3 capstone 5.0.7 pyelftools 0.32
+FDE 0x118d6ac [0x2c64870,0x2c6597a) 4362 329dab1fd2ec234b39ab7fd55495231baeb0bb6168dfb986e02cfc2b1431e936
+FDE 0x1271f50 [0x3f10c10,0x3f10ecf) 703 b6eb012954e864b512c25403d9819babd66d07293501781cb359027210d83c22
+FDE 0x124dd30 [0x3cd0da0,0x3cd1183) 995 a405358e55df2c506e2866b78946952efb53166a55530516cb305bb03deea4c6
+FDE 0x124ebec [0x3cde300,0x3cde73d) 1085 06904b5f0c9096c7a0d46c3b1e6a02ccedbd45f129a1bfa83e3ca57a71b58e94
+FDE 0xed01f0 [0x45547e0,0x4554901) 289 efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541
+FDE 0xe72dac [0x3f14f20,0x3f14fee) 206 00e2d62726d0d6da71cf96f72ba4e72ce8b5328beacc57845c7960021e489289
+0x2c64e40 call [0x64e7e68] -> 0x3f10c10
+0x3f10e13 call [0x64e4ea8] -> 0x4524e40
+0x3f10c45 neg rcx|mov qword ptr [rsp + 8], rsi|mov qword ptr [rsp + 0x58], rdi|jno 0x3f10c76
+0x3f10c98 sub rcx, r9|ja 0x3f10cad
+0x3f10d0e mov r15d, 0x64
+0x3f10d51 call 0x3cde300
+0x3f10d5b cmp rdi, 2|jne 0x3f10db0
+0x3f10d6b cmp rax, rcx|jne 0x3f10d92|lea rdx, [rsp + 0x18]|movups xmm0, xmmword ptr [rdx + 0x10]|movups xmmword ptr [rdx], xmm0
+0x3f10d92 lea rcx, [rax + 0x10]|mov qword ptr [rsp + 0x18], rcx|lea rdx, [rax + 8]|jmp 0x3f10db8
+0x3f10db3 call 0x37c3750|test rax, rax|je 0x3f10e2c|mov rsi, qword ptr [rdx]|test rsi, rsi|je 0x3f10d56|mov rcx, qword ptr [rax]|js 0x3f10d30|mov rax, rsi|mul r15|jo 0x3f10d56
+0x3f10de3 call 0x3cd0da0|mov rdi, r13|call 0x3f14f20|mov rbx, rax|mov r12, qword ptr [rax]|mov rax, r12|add rax, r14|jb 0x3f10e0a|mov qword ptr [rbx], rax|jmp 0x3f10d56
+0x3f10e0a xor edi, edi|lea rsi, [rip + 0x257664d]
+0x3f10e19 add r12, r14|mov rax, 0xffffffffffffffff|cmovb r12, rax|mov rax, r12|jmp 0x3f10dfe
+0x3cd0dc2 mov rax, qword ptr [rsi + 0x18]|mov rcx, rbp|neg rcx|seto cl|cmp rax, 0x20|setb dl|and dl, cl|cmp dl, 1|jne 0x3cd0ee0
+0x3cd0e69 call 0x3dab3e0
+0x3cd0ecf mov qword ptr [r15 + 0x10], 0
+0x3cd0efe call 0x45547e0|test rax, rax|je 0x3cd0fa3
+0x45548db cmp qword ptr [rcx + rdx], rsi|jne 0x45548e5|xor eax, eax
+0x3cd0f4f call 0x388bc80
+0x3cd1036 mov qword ptr [r15], rbp
+0x3cde331 cmp rax, 0x20|setb dl|and dl, cl|cmp dl, 1|jne 0x3cde46b
+0x3cde3c8 call 0x3db9c40
+0x3cde486 call 0x45547e0|test rax, rax|setne cl|mov rsi, qword ptr [rbx + 0x18]|cmp rsi, 0x40|setae dil|test cl, dil|je 0x3cde529
+0x3cde4db call 0x387dc00
+0x3cde5d6 mov qword ptr [rbx], rbp
+0x3cd0f0c cmp qword ptr [r15 + 0x18], 0x3f|jbe 0x3cd0fa3
+corrupt threshold rejected: 0x3cd0f0c expected cmp qword ptr [r15 + 0x18], 0x3f|jbe 0x3cd0fa3, got cmp qword ptr [r15 + 0x18], 0x40|jbe 0x3cd0fa3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test -j2 --locked --offline --manifest-path src/node115-portfolio-split-entries/Cargo.toml -- --test-threads=1
+running 5 tests
+test tests::empty_negative_output_and_empty_seed ... ok
+test tests::occupied_policies_differ ... ok
+test tests::overflow_skip_precedes_entry_creation_or_mutation ... ok
+test tests::source_owned_composition_retains_seed_and_separates_signs ... ok
+test tests::wide_arithmetic_oracle_for_seed_addition ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test -j2 --locked --offline --manifest-path src/node115-portfolio-split-entries/Cargo.toml --all-features -- --test-threads=1
+running 8 tests
+test hybrid::tests::both_ring_spans_report_only_addition_carry ... ok
+test hybrid::tests::lookup_changes_storage_even_on_hit_but_refused_product_skips_it ... ok
+test hybrid::tests::promotion_requires_miss_at_capacity ... ok
+test tests::empty_negative_output_and_empty_seed ... ok
+test tests::occupied_policies_differ ... ok
+test tests::overflow_skip_precedes_entry_creation_or_mutation ... ok
+test tests::source_owned_composition_retains_seed_and_separates_signs ... ok
+test tests::wide_arithmetic_oracle_for_seed_addition ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test -j2 --locked --offline --manifest-path src/node115-portfolio-split-entries/Cargo.toml --all-features --release -- --test-threads=1
+running 8 tests
+test hybrid::tests::both_ring_spans_report_only_addition_carry ... ok
+test hybrid::tests::lookup_changes_storage_even_on_hit_but_refused_product_skips_it ... ok
+test hybrid::tests::promotion_requires_miss_at_capacity ... ok
+test tests::empty_negative_output_and_empty_seed ... ok
+test tests::occupied_policies_differ ... ok
+test tests::overflow_skip_precedes_entry_creation_or_mutation ... ok
+test tests::source_owned_composition_retains_seed_and_separates_signs ... ok
+test tests::wide_arithmetic_oracle_for_seed_addition ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

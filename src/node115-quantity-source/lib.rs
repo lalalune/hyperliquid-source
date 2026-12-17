@@ -1,7 +1,7 @@
 //! Selected valid logical state path through 0x446bdd0 and 0x3beb980.
 //! Prior #4170 supplies mode-4 dispatch/magnitude/division; #4403 supplies the
-//! credited special-address dependency. Diagnostic, unwind and storage lifetime
-//! are explicit boundaries, not arbitrary callback returns.
+//! credited special-address dependency. The default APIs stop at diagnostics.
+//! quantity_with_diagnostics models their normal return, excluding unwind and storage lifetime.
 #[allow(unused_attributes)] // Unchanged prior module carries a crate-root no_std attribute.
 #[path = "../node115-margin-range/position-modes/src/lib.rs"]
 pub mod position_modes;
@@ -91,6 +91,14 @@ pub struct Summary {
 /// Input positions are in native visitation order and address maps have exact
 /// twenty-byte keys. Native indexing/hash/storage validity are premises.
 pub fn mode_four(context: &Context, address: [u8; 20]) -> Result<Summary, Stop> {
+    fold(context, address, &mut Err)
+}
+
+fn fold(
+    context: &Context,
+    address: [u8; 20],
+    report: &mut impl FnMut(Stop) -> Result<(), Stop>,
+) -> Result<Summary, Stop> {
     let empty = Account::default();
     let account = context.accounts.get(&address).unwrap_or(&empty);
     let mut net = account.base;
@@ -123,13 +131,29 @@ pub fn mode_four(context: &Context, address: [u8; 20]) -> Result<Summary, Stop> 
         };
         let cost =
             position_modes::quotient(magnitude, divisor).map_err(|_| stop(Stage::ZeroDivisor))?;
-        net = net.checked_add(product).ok_or(stop(Stage::NetOverflow))?;
-        requirement = requirement
-            .checked_add(cost)
-            .ok_or(stop(Stage::RequirementOverflow))?;
-        magnitude_sum = magnitude_sum
-            .checked_add(magnitude)
-            .ok_or(stop(Stage::MagnitudeOverflow))?;
+        // The three reporter paths rejoin within this same row. Even a
+        // saturated unsigned accumulator can report again on a later row.
+        net = match net.checked_add(product) {
+            Some(value) => value,
+            None => {
+                report(stop(Stage::NetOverflow))?;
+                net.saturating_add(product)
+            }
+        };
+        requirement = match requirement.checked_add(cost) {
+            Some(value) => value,
+            None => {
+                report(stop(Stage::RequirementOverflow))?;
+                u64::MAX
+            }
+        };
+        magnitude_sum = match magnitude_sum.checked_add(magnitude) {
+            Some(value) => value,
+            None => {
+                report(stop(Stage::MagnitudeOverflow))?;
+                u64::MAX
+            }
+        };
     }
     let required = i64::try_from(requirement).map_err(|_| Stop {
         row: None,
@@ -142,11 +166,40 @@ pub fn mode_four(context: &Context, address: [u8; 20]) -> Result<Summary, Stop> 
 }
 
 pub fn quantity(context: &Context, address: [u8; 20]) -> Result<u64, Stop> {
-    let summary = mode_four(context, address)?;
-    let difference = summary.value.checked_sub(summary.required).ok_or(Stop {
-        row: None,
-        stage: Stage::DifferenceOverflow,
-    })?;
+    compute(context, address, Err)
+}
+
+/// Evaluate 0x446bdd0 assuming each overflow reporter returns normally.
+/// Emits diagnostics in order, including those preceding a terminal error.
+/// The observer supplies no arithmetic results or control decisions.
+pub fn quantity_with_diagnostics(
+    context: &Context,
+    address: [u8; 20],
+    mut observe: impl FnMut(Stop),
+) -> Result<u64, Stop> {
+    compute(context, address, |event| {
+        observe(event);
+        Ok(())
+    })
+}
+
+fn compute(
+    context: &Context,
+    address: [u8; 20],
+    mut report: impl FnMut(Stop) -> Result<(), Stop>,
+) -> Result<u64, Stop> {
+    let summary = fold(context, address, &mut report)?;
+    let difference = match summary.value.checked_sub(summary.required) {
+        Some(value) => value,
+        None => {
+            report(Stop {
+                row: None,
+                stage: Stage::DifferenceOverflow,
+            })?;
+            // The signed-range check ensures required is nonnegative.
+            i64::MIN
+        }
+    };
     let reserve = if SPECIAL.contains(&address) {
         0
     } else {
@@ -176,6 +229,27 @@ mod tests {
             cap: 4,
         }
     }
+    #[test]
+    fn signed_overflow_saturates_before_next_row() {
+        let mut c = ctx(i64::MAX, 1);
+        let rows = &mut c.accounts.get_mut(&[0; 20]).unwrap().positions;
+        rows.push(Position {
+            size: -1,
+            ..rows[0]
+        });
+        let mut events = Vec::new();
+        let got = quantity_with_diagnostics(&c, [0; 20], |event| events.push(event));
+        // +5 clamps, then -5 moves off the clamp. Both rows cost floor(5/4).
+        assert_eq!(got, Ok(i64::MAX as u64 - 7));
+        assert_eq!(
+            events,
+            [Stop {
+                row: Some(0),
+                stage: Stage::NetOverflow
+            }]
+        );
+    }
+
     #[test]
     fn actual_rows_to_difference_and_reserve() {
         let mut c = ctx(100, 6);

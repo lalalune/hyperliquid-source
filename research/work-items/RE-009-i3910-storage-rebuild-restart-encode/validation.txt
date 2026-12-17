@@ -1,0 +1,83 @@
+PASS: 5 indexed FDEs / 1716 bytes, complete disassembly, internal CFG boundaries, 14 anchor corruption controls, 10 direct xrefs
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7
+
+running 7 tests
+test delta_header_and_restart_golden ... ok
+test optional_first_keys_and_zero_prefix ... ok
+test prefix_boundary_empty_keys_and_flags ... ok
+test ordinary_lengths_and_restart_boundaries ... ok
+test prior_public_reference_fixtures ... ok
+test shared_prefix_varint_boundaries ... ok
+test composed_index_corpus_and_corruption_controls ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test delta_header_and_restart_golden ... ok
+test optional_first_keys_and_zero_prefix ... ok
+test prefix_boundary_empty_keys_and_flags ... ok
+test ordinary_lengths_and_restart_boundaries ... ok
+test prior_public_reference_fixtures ... ok
+test shared_prefix_varint_boundaries ... ok
+test composed_index_corpus_and_corruption_controls ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-db v0.1.0 (/home/user/jobs/1/src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.83s
+     Running unittests src/lib.rs (work/worker06/db-target/debug/deps/node115_db-1dbc482c3780eafd)
+
+running 13 tests
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test db_home::restore::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test db_home::restore::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test db_home::restore::sidecar_recheck_reports_the_source_before_creating_the_destination ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+test rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit ... ok
+test rocks_db::current::tests::manifest_read_error_after_progress_is_terminal ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sst_index_value.rs (work/worker06/db-target/debug/deps/sst_index_value-109fa8891d4c1819)
+
+running 3 tests
+test distinguishes_missing_absolute_delta_and_key_inputs ... ok
+test preserves_reference_varint32_first_key_width ... ok
+test reads_published_absolute_and_delta_rows_with_and_without_first_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_restart_block.rs (work/worker06/db-target/debug/deps/sst_restart_block-57a5213402d255a1)
+
+running 3 tests
+test reconstructs_rows_before_table_key_order_validation ... ok
+test decodes_native_builder_rows_at_three_restart_intervals_and_empty ... ok
+test rejects_nonboundary_restarts_and_an_impossible_shared_prefix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+REJECTED: restart-late
+REJECTED: restart-offset
+REJECTED: third-header
+REJECTED: absolute-only
+REJECTED: delta-zero-prefix
+REJECTED: no-prefix-state
+REJECTED: no-initial-restart
+REJECTED: footer-endian
+PASS: all 8 independently compiled semantic mutants rejected
+
+Final make verify after preserving the pinned block_reader.rs:
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9656 evidence-packet manifests and 70577 entries (1 grandfathered rows reference no committed file).
