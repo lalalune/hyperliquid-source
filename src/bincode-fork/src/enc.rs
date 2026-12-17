@@ -772,3 +772,18 @@ fn greeting_encoder_state_matches_both_passes() {
         }
     }
 }
+
+// #115 0x58241f0 uses the same request for the size and vector passes.
+impl Encode for crate::de::GossipRpcRequest {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::ClientBlocks { first, second } => {
+                encoder.write_u32(0)?;
+                encoder.write_u64(*first)?;
+                encoder.write_u64(*second)
+            }
+            Self::Peers => encoder.write_u32(1),
+            Self::Status => encoder.write_u32(2),
+        }
+    }
+}
