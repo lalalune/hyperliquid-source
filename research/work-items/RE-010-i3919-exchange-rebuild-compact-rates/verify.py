@@ -158,7 +158,7 @@ def main():
     rows=[]
     for label,group in [('target_helper',trows),('compiled_helper',srows),('caller_binding',[r for r in decode(caller,CALLER) if 0x42055b0<=r.address<0x420561d or 0x4205ce7<=r.address<0x4205d34])]:
         rows.append(label)
-        rows.extend(f'{r.address:x}\t{r.bytes.hex()}\t{r.mnemonic} {r.op_str}' for r in group)
+        rows.extend(f'{r.address:x}\t{r.bytes.hex()}\t{r.mnemonic} {r.op_str}'.rstrip() for r in group)
     (args.out/'observations.tsv').write_text('\n'.join(rows)+'\n')
     print(json.dumps({k:result[k] for k in ['task','target','source','comparison','first_differing_offset','two_build_body_equal','static_semantic_controls_rejected']},indent=2))
 if __name__=='__main__':main()

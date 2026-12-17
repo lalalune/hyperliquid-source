@@ -48,7 +48,7 @@ target_helper
 4551dfa	4939fa	cmp r10, rdi
 4551dfd	0f95c0	setne al
 4551e00	4801ca	add rdx, rcx
-4551e03	c3	ret 
+4551e03	c3	ret
 4551e04	31d2	xor edx, edx
 4551e06	31c9	xor ecx, ecx
 4551e08	eb06	jmp 0x4551e10
@@ -83,14 +83,14 @@ target_helper
 4551e63	eb04	jmp 0x4551e69
 4551e65	4883d700	adc rdi, 0
 4551e69	4889fa	mov rdx, rdi
-4551e6c	c3	ret 
+4551e6c	c3	ret
 4551e6d	48c1e104	shl rcx, 4
 4551e71	4c01c1	add rcx, r8
 4551e74	b801000000	mov eax, 1
 4551e79	4885d2	test rdx, rdx
 4551e7c	75a7	jne 0x4551e25
 4551e7e	31d2	xor edx, edx
-4551e80	c3	ret 
+4551e80	c3	ret
 compiled_helper
 0	488b4718	mov rax, qword ptr [rdi + 0x18]
 4	4885c0	test rax, rax
@@ -141,7 +141,7 @@ d	488b17	mov rdx, qword ptr [rdi]
 9a	4939fa	cmp r10, rdi
 9d	0f95c0	setne al
 a0	4801ca	add rdx, rcx
-a3	c3	ret 
+a3	c3	ret
 a4	31d2	xor edx, edx
 a6	31c9	xor ecx, ecx
 a8	eb06	jmp 0xb0
@@ -174,17 +174,17 @@ fb	48393411	cmp qword ptr [rcx + rdx], rsi
 ff	7506	jne 0x107
 101	31c0	xor eax, eax
 103	4889fa	mov rdx, rdi
-106	c3	ret 
+106	c3	ret
 107	4883d700	adc rdi, 0
 10b	4889fa	mov rdx, rdi
-10e	c3	ret 
+10e	c3	ret
 10f	48c1e104	shl rcx, 4
 113	4c01c1	add rcx, r8
 116	b801000000	mov eax, 1
 11b	4885d2	test rdx, rdx
 11e	75a5	jne 0xc5
 120	31d2	xor edx, edx
-122	c3	ret 
+122	c3	ret
 caller_binding
 42055b0	488bbc2420010000	mov rdi, qword ptr [rsp + 0x120]
 42055b8	488d742438	lea rsi, [rsp + 0x38]
