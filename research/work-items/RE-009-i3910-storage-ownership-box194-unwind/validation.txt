@@ -1,0 +1,13 @@
+Target: Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Source HEAD: 8bfffc55d8e6c2b9216c985a75d80ef98a4add8c
+Tools: Python 3.12.3; Capstone 5.0.7; GNU objdump 2.42; repository ELF/FDE readers.
+make doctor verify: PASS (exit 0); log work/worker05-doctor-verify.log SHA256 444b3dfa557b560f00398481e01f8d61758680e2925e21b372bbc52e863c1970
+make -j2 reproduce: PASS (exit 0); log work/worker05-box194-reproduce-independent.log SHA256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Focused replay: PASS, see offline.log.
+git diff --check: PASS.
+Full suite and catalogue integration: coordinator-owned, not run here.
+No captured target code executed. No Rust comparison or full identity claim.
+Final git fetch origin main: PASS; reviewed c3576bc3a5b18dbfaf4e0a6be3b0f2046541f7d3
+Latest-main README search for 23082e4, boxed tag 194, and 2308fda: no matches. New packet path absent from latest main.
+Final make -j2 verify: PASS (exit 0); log work/worker05-box194-final-verify.log SHA256 5ae86394336cf37ecb1b5e689ef68d4cc4571734ffc77db365ee7c8b8affe59b
+Final staged whitespace check initially rejected trailing space on the exported ret instruction. Exporter now strips trailing whitespace; regenerated and exact replay passed. No semantic evidence changed.
