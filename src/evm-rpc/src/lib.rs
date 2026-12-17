@@ -12,6 +12,7 @@ pub mod gas_price;
 pub mod handlers;
 pub mod limiter;
 pub mod method_router;
+pub mod permit_pools;
 pub mod store;
 pub mod transaction;
 
