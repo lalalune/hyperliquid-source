@@ -29,7 +29,18 @@ PLAN = [('cap_const,ss_main', 8, {
 })]
 
 
-def callers(t):
+def pin(out):
+    """Later packets may register more callers: a replay needs every recorded caller still present, and reports only those."""
+    path = HERE / 'records.json'
+    if '--write' in sys.argv or not path.is_file(): return out
+    for r in json.loads(path.read_text())['records']:
+        want = {int(x, 16) for x in r.get('dex_registry_callers', [])}
+        bp.require(want <= out.get(r['start'], set()), f"{r['start']:#x} lost a recorded caller")
+        out[r['start']] = want
+    return out
+
+
+def callers(t, pinned=True):
     """Direct callers among registered first-party dex-registry windows, from captured call/jump fields."""
     out = {}
     for w in bp.load_registry(b4.ROOT)['windows']:
@@ -43,7 +54,7 @@ def callers(t):
             off = r['offset']
             if b[off - 1] in (0xe8, 0xe9):
                 out.setdefault(w['start'] + off + 4 + struct.unpack_from('<i', b, off)[0], set()).add(w['start'])
-    return out
+    return pin(out) if pinned else out
 
 
 cache = {}
