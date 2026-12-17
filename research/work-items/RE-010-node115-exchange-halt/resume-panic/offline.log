@@ -1,0 +1,205 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14) GNU objdump (GNU Binutils for Ubuntu) 2.42
+rustc +1.95.0 --edition=2021 -O -Crelocation-model=pie
+resume_panic.rs 7e0cb2e55877d4332b2d06ba6536847b0892a2721e5d61dc4ba59bb8156f6987
+resume_debug.rs 54c707a6651351686573a16652263491223930e816953390455e973f596c5d11
+resume_error.rs fbc9a052e86dab1b4b792e6c43ade55f0d8f40a53e7b1f7e41aad8979c723855
+resume.rs b888c2a1b205008833e8faad36934fe8d19b61200c83dd6542eee480f1923838
+frame pointers yes
+
+coll_lib-panic.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.unlikely._ZN12resume_panic4fail17h84faddcb8e3a88f0E:
+
+0000000000000000 <_ZN12resume_panic4fail17h84faddcb8e3a88f0E>:
+   0:	55                   	push   %rbp
+   1:	48 89 e5             	mov    %rsp,%rbp
+   4:	48 83 ec 40          	sub    $0x40,%rsp
+   8:	48 89 7d f0          	mov    %rdi,-0x10(%rbp)
+   c:	48 89 75 f8          	mov    %rsi,-0x8(%rbp)
+  10:	48 89 55 e0          	mov    %rdx,-0x20(%rbp)
+  14:	48 89 4d e8          	mov    %rcx,-0x18(%rbp)
+  18:	48 8d 45 f0          	lea    -0x10(%rbp),%rax
+  1c:	48 89 45 c0          	mov    %rax,-0x40(%rbp)
+  20:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 27 <_ZN12resume_panic4fail17h84faddcb8e3a88f0E+0x27>
+			23: R_X86_64_PC32	.text._ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E-0x4
+  27:	48 89 45 c8          	mov    %rax,-0x38(%rbp)
+  2b:	48 8d 45 e0          	lea    -0x20(%rbp),%rax
+  2f:	48 89 45 d0          	mov    %rax,-0x30(%rbp)
+  33:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 3a <_ZN12resume_panic4fail17h84faddcb8e3a88f0E+0x3a>
+			36: R_X86_64_PC32	.text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc203c81ed44a8c2eE-0x4
+  3a:	48 89 45 d8          	mov    %rax,-0x28(%rbp)
+  3e:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 45 <_ZN12resume_panic4fail17h84faddcb8e3a88f0E+0x45>
+			41: R_X86_64_PC32	.Lanon.8c28906e10cccf266244e8ed80136383.0-0x4
+  45:	48 8d 75 c0          	lea    -0x40(%rbp),%rsi
+  49:	4c 89 c2             	mov    %r8,%rdx
+  4c:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 52 <_ZN12resume_panic4fail17h84faddcb8e3a88f0E+0x52>
+			4e: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4
+
+Disassembly of section .text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc203c81ed44a8c2eE:
+
+0000000000000000 <_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc203c81ed44a8c2eE>:
+   0:	55                   	push   %rbp
+   1:	48 89 e5             	mov    %rsp,%rbp
+   4:	48 8b 07             	mov    (%rdi),%rax
+   7:	48 8b 4f 08          	mov    0x8(%rdi),%rcx
+   b:	48 8b 49 18          	mov    0x18(%rcx),%rcx
+   f:	48 89 c7             	mov    %rax,%rdi
+  12:	5d                   	pop    %rbp
+  13:	ff e1                	jmp    *%rcx
+
+Disassembly of section .text._ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E:
+
+0000000000000000 <_ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E>:
+   0:	55                   	push   %rbp
+   1:	48 89 e5             	mov    %rsp,%rbp
+   4:	48 89 f0             	mov    %rsi,%rax
+   7:	48 8b 37             	mov    (%rdi),%rsi
+   a:	48 8b 57 08          	mov    0x8(%rdi),%rdx
+   e:	48 89 c7             	mov    %rax,%rdi
+  11:	5d                   	pop    %rbp
+  12:	ff 25 00 00 00 00    	jmp    *0x0(%rip)        # 18 <_ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E+0x18>
+			14: R_X86_64_GOTPCREL	_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad-0x4
+
+extents 82 24 21
+FDE 0x1680c30 0x1680c82 2d00fd36dc6102ab0738e08907482bb818bca6e76e32a5b941eabf431f20767a
+unlikely._ZN12resume_panic4fail17h84faddcb8e3a88f0E raw 3c2d222f2a52bc51b1fac8326c150bd28bf385acd019b6257bb33550251bb953 554889e54883ec4048897df0488975f8488955e048894de8488d45f0488945c0488d0500000000488945c8488d45e0488945d0488d0500000000488945d8488d3d00000000488d75c04c89c2ff1500000000
+0x1680c50 488d0539690000 lea rax, [rip + 0x6939] R_X86_64_PC32 .text._ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E 0x1687590
+0x1680c63 488d05f6650000 lea rax, [rip + 0x65f6] R_X86_64_PC32 .text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc203c81ed44a8c2eE 0x1687260
+0x1680c6e 488d3d30f8dafe lea rdi, [rip - 0x12507d0] R_X86_64_PC32 .Lanon.8c28906e10cccf266244e8ed80136383.0 0x4304a5
+0x1680c7c ff1536eae504 call qword ptr [rip + 0x4e5ea36] R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt 0x64df6b8
+before 70 after 82 rejected 4 placed 554889e54883ec4048897df0488975f8488955e048894de8488d45f0488945c0488d0539690000488945c8488d45e0488945d0488d05f6650000488945d8488d3d30f8dafe488d75c04c89c2ff1536eae504
+template c0023a20c000
+frame pointers no
+
+coll_lib-panic.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.unlikely._ZN12resume_panic4fail17h84faddcb8e3a88f0E:
+
+0000000000000000 <_ZN12resume_panic4fail17h84faddcb8e3a88f0E>:
+   0:	48 83 ec 48          	sub    $0x48,%rsp
+   4:	48 89 7c 24 08       	mov    %rdi,0x8(%rsp)
+   9:	48 89 74 24 10       	mov    %rsi,0x10(%rsp)
+   e:	48 89 54 24 18       	mov    %rdx,0x18(%rsp)
+  13:	48 89 4c 24 20       	mov    %rcx,0x20(%rsp)
+  18:	48 8d 44 24 08       	lea    0x8(%rsp),%rax
+  1d:	48 89 44 24 28       	mov    %rax,0x28(%rsp)
+  22:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 29 <_ZN12resume_panic4fail17h84faddcb8e3a88f0E+0x29>
+			25: R_X86_64_PC32	.text._ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E-0x4
+  29:	48 89 44 24 30       	mov    %rax,0x30(%rsp)
+  2e:	48 8d 44 24 18       	lea    0x18(%rsp),%rax
+  33:	48 89 44 24 38       	mov    %rax,0x38(%rsp)
+  38:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 3f <_ZN12resume_panic4fail17h84faddcb8e3a88f0E+0x3f>
+			3b: R_X86_64_PC32	.text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc203c81ed44a8c2eE-0x4
+  3f:	48 89 44 24 40       	mov    %rax,0x40(%rsp)
+  44:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 4b <_ZN12resume_panic4fail17h84faddcb8e3a88f0E+0x4b>
+			47: R_X86_64_PC32	.Lanon.8c28906e10cccf266244e8ed80136383.0-0x4
+  4b:	48 8d 74 24 28       	lea    0x28(%rsp),%rsi
+  50:	4c 89 c2             	mov    %r8,%rdx
+  53:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 59 <_ZN12resume_panic4fail17h84faddcb8e3a88f0E+0x59>
+			55: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4
+
+Disassembly of section .text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc203c81ed44a8c2eE:
+
+0000000000000000 <_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc203c81ed44a8c2eE>:
+   0:	48 8b 07             	mov    (%rdi),%rax
+   3:	48 8b 4f 08          	mov    0x8(%rdi),%rcx
+   7:	48 8b 49 18          	mov    0x18(%rcx),%rcx
+   b:	48 89 c7             	mov    %rax,%rdi
+   e:	ff e1                	jmp    *%rcx
+
+Disassembly of section .text._ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E:
+
+0000000000000000 <_ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E>:
+   0:	48 89 f0             	mov    %rsi,%rax
+   3:	48 8b 37             	mov    (%rdi),%rsi
+   6:	48 8b 57 08          	mov    0x8(%rdi),%rdx
+   a:	48 89 c7             	mov    %rax,%rdi
+   d:	ff 25 00 00 00 00    	jmp    *0x0(%rip)        # 13 <_ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E+0x13>
+			f: R_X86_64_GOTPCREL	_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad-0x4
+
+extents 89 19 16
+FDE 0x1687590 0x16875a3 a787ddffe7b8a5b8fee9b747ab817d7d900e59e2148ab84a9055d174060b80d6
+_ZN59_$LT$resume_panic..Prefix$u20$as$u20$core..fmt..Display$GT$3fmt17hb9602bbcbe7a3ef0E raw 5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c 4889f0488b37488b57084889c7ff2500000000
+0x168759d ff257d81e504 jmp qword ptr [rip + 0x4e5817d] R_X86_64_GOTPCREL _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad 0x64df720
+before 15 after 19 rejected 1 placed 4889f0488b37488b57084889c7ff257d81e504
+FDE 0x1687260 0x1687270 73a266c7c8ee86fa2addcc6aa746ed789ec1220b78c9de8360c56c6bd74aabbe
+_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc203c81ed44a8c2eE raw 73a266c7c8ee86fa2addcc6aa746ed789ec1220b78c9de8360c56c6bd74aabbe 488b07488b4f08488b49184889c7ffe1
+before 16 after 16 rejected 0 placed 488b07488b4f08488b49184889c7ffe1
+FDE 0x1687260 0x1687270 73a266c7c8ee86fa2addcc6aa746ed789ec1220b78c9de8360c56c6bd74aabbe
+wrong vtable offset rejected
+00000000064df6a0  0000000000000008 R_X86_64_RELATIVE                         1680c30
+00000000064df720  0000000000000008 R_X86_64_RELATIVE                         167fa70
+00000000064df6b8  0000000000000008 R_X86_64_RELATIVE                         1680e80
+000000000648c610  0000000000000008 R_X86_64_RELATIVE                         46ef6d0
+000000000648b9a8  0000000000000008 R_X86_64_RELATIVE                         434c18
+000000000000000025000000000000001100000021000000 b'l1/src/dex_registry/clearinghouses.rs' 17 33
+FDE 0x2bee530 0x2bee664 d2e087153eafbad4221f01873bb7e8c5a15c7931a02f6f86a0683b21417f0166
+0x2bee61b 66c74424105601 mov word ptr [rsp + 0x10], 0x156
+0x2bee622 488d3de94bbefd lea rdi, [rip - 0x241b417]
+0x2bee629 488d0dc8df8903 lea rcx, [rip + 0x389dfc8]
+0x2bee630 4c8d0571d38903 lea r8, [rip + 0x389d371]
+0x2bee637 488d542410 lea rdx, [rsp + 0x10]
+0x2bee63c be2b000000 mov esi, 0x2b
+0x2bee641 ff1559108f03 call qword ptr [rip + 0x38f1059]
+FDE 0x54c9810 0x54c9944 3d9d3f2700d1e04656de799f9c062b7fa78270b4d2cc189b5400b058bde7e756
+0x54c98fb 66c74424105601 mov word ptr [rsp + 0x10], 0x156
+0x54c9902 488d3d099930fb lea rdi, [rip - 0x4cf66f7]
+0x54c9909 488d0de82cfc00 lea rcx, [rip + 0xfc2ce8]
+0x54c9910 4c8d059120fc00 lea r8, [rip + 0xfc2091]
+0x54c9917 488d542410 lea rdx, [rsp + 0x10]
+0x54c991c be2b000000 mov esi, 0x2b
+0x54c9921 ff15795d0101 call qword ptr [rip + 0x1015d79]
+FDE 0x54c9950 0x54c9a84 b5c5e04e2ecf9dde18f1048e9a1f313afa0a181f82de2bf96e7d646521b8efa6
+0x54c9a3b 66c74424105601 mov word ptr [rsp + 0x10], 0x156
+0x54c9a42 488d3dc99730fb lea rdi, [rip - 0x4cf6837]
+0x54c9a49 488d0da82bfc00 lea rcx, [rip + 0xfc2ba8]
+0x54c9a50 4c8d05511ffc00 lea r8, [rip + 0xfc1f51]
+0x54c9a57 488d542410 lea rdx, [rsp + 0x10]
+0x54c9a5c be2b000000 mov esi, 0x2b
+0x54c9a61 ff15395c0101 call qword ptr [rip + 0x1015c39]
+lookup 226b280a586a90f5ade8e34bbdf8221d56c3de05698db88212c634e620995abc
+running 2 tests
+test missing_dex ... panic=called `Result::unwrap()` on an `Err` value: Invalid perp DEX
+ok
+test tests::resume ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+prior called `Result::unwrap()` on an `Err` value: UnknownPdi
+FDE 0x44e0810 0x44e0b5a e8c136eb7b8f24923666832f0e90775dc8a2d1b34ed125cf971b2042f8664646
+0x156 0x44e0810 4157 push r15
+0x156 0x44e0812 4156 push r14
+0x156 0x44e0814 53 push rbx
+0x156 0x44e0815 0fb707 movzx eax, word ptr [rdi]
+0x156 0x44e0818 3def000000 cmp eax, 0xef
+0x156 0x44e081d 7f2c jg 0x44e084b
+0x156 0x44e084b 3d5f010000 cmp eax, 0x15f
+0x156 0x44e0850 7f53 jg 0x44e08a5
+0x156 0x44e0852 0510ffffff add eax, 0xffffff10
+0x156 0x44e0857 83f819 cmp eax, 0x19
+0x156 0x44e085a 0f876a010000 ja 0x44e09ca
+0x156 0x44e09ca 5b pop rbx
+0x156 0x44e09cb 415e pop r14
+0x156 0x44e09cd 415f pop r15
+0x156 0x44e09cf c3 ret
+0x178 0x44e0810 4157 push r15
+0x178 0x44e0812 4156 push r14
+0x178 0x44e0814 53 push rbx
+0x178 0x44e0815 0fb707 movzx eax, word ptr [rdi]
+0x178 0x44e0818 3def000000 cmp eax, 0xef
+0x178 0x44e081d 7f2c jg 0x44e084b
+0x178 0x44e084b 3d5f010000 cmp eax, 0x15f
+0x178 0x44e0850 7f53 jg 0x44e08a5
+0x178 0x44e08a5 3d7c010000 cmp eax, 0x17c
+0x178 0x44e08aa 7f17 jg 0x44e08c3
+0x178 0x44e08ac 3d60010000 cmp eax, 0x160
+0x178 0x44e08b1 0f84f5000000 je 0x44e09ac
+0x178 0x44e08b7 3d6f010000 cmp eax, 0x16f
+0x178 0x44e08bc 742b je 0x44e08e9
+0x178 0x44e08be e907010000 jmp 0x44e09ca
+0x178 0x44e09ca 5b pop rbx
+0x178 0x44e09cb 415e pop r14
+0x178 0x44e09cd 415f pop r15
+0x178 0x44e09cf c3 ret
