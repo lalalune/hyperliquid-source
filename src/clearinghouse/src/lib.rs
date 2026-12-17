@@ -7,6 +7,7 @@
 
 pub mod liquidation;
 pub mod margin_resolver;
+pub mod margin_table_registration;
 pub mod margin_tiers;
 pub mod margin_user_state;
 pub mod netting_margin;
