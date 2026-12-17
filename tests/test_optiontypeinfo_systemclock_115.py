@@ -365,6 +365,52 @@ def test_default_init_registers():
           registry[b"SystemClock"].name_70 == b"SystemClock")
 
 
+def test_null_qword_pointers():
+    # Pointer qwords spelled 0 / 2**64 are the same null as None:
+    # Status state, shared_ptr obj/control, std::function member and
+    # manager, destination slot and its control, current/old control
+    # blocks, and the translator error pointer.
+    check("shared ptr null qwords is null",
+          m.SharedPtr(0, 2 ** 64).is_null())
+    check("status null-qword state is empty",
+          m.Status(0, 0, 0).is_empty())
+    src = _record_with_members(0, 1, 0x2000)
+    src["+0x08"] = {"functor": None, "manager": 0, "invoker": m.INVOKER}
+    src["+0x28"] = 2 ** 64
+    out = {}
+    m.copy_record(out, src)
+    check("copy null-qword manager not cloned",
+          out["+0x08"]["manager"] is None)
+    check("copy null-qword member left empty",
+          out["+0x28"]["manager"] is None)
+    slot = m.SharedPtr(obj="old", control=0)
+    out_status = m.Status(code=9, subcode=9, state="x")
+    m.invoker(out_status, None, b"id", b"", [slot], lambda *a: None)
+    check("invoker null-qword control empties status",
+          out_status.is_empty())
+    out_status = m.Status(code=9)
+    m.invoker(out_status, None, b"id", b"", [0], lambda *a: None)
+    check("invoker null-qword slot empties status",
+          out_status.is_empty())
+    current = m.SharedPtr(
+        obj=m.Clock(name_70=b"SystemClock"), control=0)
+    dest = m.SharedPtr(obj="old", control=2 ** 64)
+    out_status = m.Status(code=9)
+    m.create_host(out_status, {"byte_1": False}, b"SystemClock", dest,
+                  current, _noop_translator(), _noop_factory(),
+                  _noop_second())
+    check("adopt null-qword controls installs current",
+          dest.obj is current.obj and out_status.is_empty())
+    current = _make_current(name_70=b"Other")
+    dest = m.SharedPtr(obj="old", control=0)
+    out_status = m.Status(code=9)
+    m.create_host(out_status, {"byte_1": False}, b"Unknown", dest,
+                  current, _noop_translator(error=0), _noop_factory(),
+                  _noop_second())
+    check("null-qword error empties status like None error",
+          dest.control == 0 and out_status.is_empty())
+
+
 def main():
     test_builder_layout()
     test_builder_temp_cleanup_noop()
@@ -385,6 +431,7 @@ def main():
     test_default_predicate()
     test_accessor_slow_path()
     test_default_init_registers()
+    test_null_qword_pointers()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
