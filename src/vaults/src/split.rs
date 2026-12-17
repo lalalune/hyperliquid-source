@@ -98,17 +98,35 @@ pub fn execute_vault_split<E, A>(
     req: &SplitRequest,
     state: &mut SplitState,
     equity_of: E,
-    mut apply_reweight: A,
+    apply_reweight: A,
 ) -> SplitOutcome
 where
     E: FnMut(Address) -> i64,
     A: FnMut(&mut SplitState, Address, i64, i64),
 {
+    execute_split_with_ledger(
+        req,
+        state,
+        equity_of,
+        apply_reweight,
+        &mut req.fixed_balances(),
+    )
+}
+
+/// Split with caller-supplied amount and reweight helpers. The ledger
+/// receives arithmetic diagnostics in order, including on early returns.
+pub fn execute_split_with_ledger(
+    req: &SplitRequest,
+    state: &mut SplitState,
+    equity_of: impl FnMut(Address) -> i64,
+    mut apply_reweight: impl FnMut(&mut SplitState, Address, i64, i64),
+    ledger: &mut impl SplitLedger,
+) -> SplitOutcome {
     split_with_equity(
         req,
         state,
         equity_of,
-        &mut req.fixed_balances(),
+        ledger,
         |lookup, key| Ok::<_, Infallible>(lookup(key)),
         |state, key, delta, total, _| {
             apply_reweight(state, key, delta, total);
@@ -212,6 +230,25 @@ pub trait SplitLedger {
     fn balance(&mut self, vault: Address) -> i64;
     fn apply(&mut self, movement: Movement, counter: &mut i64);
     fn overflow(&mut self, site: CounterOverflow);
+    fn arithmetic(&mut self, _site: SplitArithmetic) {}
+}
+
+/// Returning arithmetic diagnostics outside the movement helpers and
+/// aggregate counter. Each corresponds to a distinct call via 0x64e4ea8.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SplitArithmetic {
+    ChildSum,
+    Cut,
+    Remainder,
+    BalanceGap,
+    RepeatedGap,
+    AdjustedRemainder,
+    Basis,
+    Profit,
+    Keep,
+    Net,
+    Limit,
+    ClosingGap,
 }
 
 /// Returning diagnostics at 0x44b02cd, 0x44b0468 and 0x44b0369.
@@ -226,6 +263,7 @@ pub enum CounterOverflow {
 /// checks the aggregate at +0x4a8, even when the row saturated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SplitOverflow {
+    Arithmetic(SplitArithmetic),
     Row(Movement),
     Counter(CounterOverflow),
 }
@@ -250,6 +288,10 @@ impl<B: FnMut(Address) -> i64, R: FnMut(SplitOverflow)> SplitLedger for SplitBas
 
     fn overflow(&mut self, site: CounterOverflow) {
         (self.report)(SplitOverflow::Counter(site));
+    }
+
+    fn arithmetic(&mut self, site: SplitArithmetic) {
+        (self.report)(SplitOverflow::Arithmetic(site));
     }
 }
 
@@ -327,14 +369,23 @@ fn split_with_equity<C, E>(
     let mut total = equity_of(&mut context, req.vault)?;
     if req.vault_tag as u32 == 2 && !req.child_vaults.is_empty() {
         for &child in &req.child_vaults {
-            let (sum, _) = sat_add_i64(total, equity_of(&mut context, child)?);
+            let (sum, overflow) = sat_add_i64(total, equity_of(&mut context, child)?);
+            if overflow {
+                ledger.arithmetic(SplitArithmetic::ChildSum);
+            }
             total = sum;
         }
     }
 
     let cut = split_cast(req.ratio * (total as f64));
-    let (rest, _) = sat_sub_i64(total, cut);
-    let (base, _) = sat_sub_i64(total, rest);
+    let (rest, overflow) = sat_sub_i64(total, cut);
+    if overflow {
+        ledger.arithmetic(SplitArithmetic::Cut);
+    }
+    let (base, overflow) = sat_sub_i64(total, rest);
+    if overflow {
+        ledger.arithmetic(SplitArithmetic::Remainder);
+    }
 
     let Some(&entry_before) = state.entries.get(&req.depositor) else {
         return Ok(SplitOutcome::None);
@@ -344,7 +395,10 @@ fn split_with_equity<C, E>(
 
     let balance = ledger.balance(req.vault);
     let exact = (base as i128) - (balance as i128);
-    let (diff, _) = sat_sub_i64(base, balance);
+    let (diff, overflow) = sat_sub_i64(base, balance);
+    if overflow {
+        ledger.arithmetic(SplitArithmetic::BalanceGap);
+    }
     let gap = diff.max(0);
 
     let (held, g) = if exact <= 0 {
@@ -359,6 +413,15 @@ fn split_with_equity<C, E>(
             return Ok(SplitOutcome::None);
         }
         let quotient = high / low;
+        // 0x44b01c2 rejoins with the wrapped difference. The
+        // following add at 0x44b01e9 checks overflow even though its
+        // result does not participate in the floating point ratio.
+        if overflow {
+            ledger.arithmetic(SplitArithmetic::RepeatedGap);
+        }
+        if rest.checked_add(base.wrapping_sub(balance)).is_none() {
+            ledger.arithmetic(SplitArithmetic::AdjustedRemainder);
+        }
         let scaled = req.ratio * quotient;
         if scaled > v {
             return Ok(SplitOutcome::None);
@@ -405,12 +468,16 @@ fn split_with_equity<C, E>(
     let now_u64 = entry_now.basis_units as u64;
     let units_u64 = units as u64;
     entry_now.basis_units = if now_u64 < units_u64 {
+        ledger.arithmetic(SplitArithmetic::Basis);
         0
     } else {
         (now_u64 - units_u64) as i64
     };
 
-    let (left, _) = sat_sub_i64(held, units);
+    let (left, overflow) = sat_sub_i64(held, units);
+    if overflow {
+        ledger.arithmetic(SplitArithmetic::Profit);
+    }
     let raw_commission = split_cast((left as f64) * req.commission_rate);
     let leader_payout = raw_commission.max(0);
     if raw_commission > 0 {
@@ -425,7 +492,10 @@ fn split_with_equity<C, E>(
         state.counter = c2;
     }
 
-    let (keep, _) = sat_sub_i64(held, leader_payout);
+    let (keep, overflow) = sat_sub_i64(held, leader_payout);
+    if overflow {
+        ledger.arithmetic(SplitArithmetic::Keep);
+    }
     let paid = keep.max(0);
     ledger.apply(
         Movement::Credit(req.depositor, paid as u64),
@@ -437,11 +507,20 @@ fn split_with_equity<C, E>(
     }
     state.counter = c3;
 
-    let (slot3, _) = sat_sub_i64(entry_now.net_slot, keep);
+    let (slot3, overflow) = sat_sub_i64(entry_now.net_slot, keep);
+    if overflow {
+        ledger.arithmetic(SplitArithmetic::Net);
+    }
     entry_now.net_slot = slot3;
 
-    let (gap_a, _) = sat_sub_i64(req.limit, held);
-    let (gap_b, _) = sat_sub_i64(gap_a, gap);
+    let (gap_a, overflow) = sat_sub_i64(req.limit, held);
+    if overflow {
+        ledger.arithmetic(SplitArithmetic::Limit);
+    }
+    let (gap_b, overflow) = sat_sub_i64(gap_a, gap);
+    if overflow {
+        ledger.arithmetic(SplitArithmetic::ClosingGap);
+    }
 
     Ok(SplitOutcome::Settled(SplitReceipt {
         limit_usd: (req.limit as f64) / USD_SCALE,
