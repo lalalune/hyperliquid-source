@@ -23,6 +23,11 @@ class TokenKeys(unittest.TestCase):
         self.assertFalse(record["control_without_memcpyopt_first"]["placed_equal"])
         self.assertEqual(record["main_rs_sha256"], verify.d.digest((HERE / "main.rs").read_bytes()))
 
+    def test_twin(self):
+        twin = bytes.fromhex((HERE / "rebuilt-283cbf0.hex").read_text())
+        self.assertEqual(twin, verify.target(0x283cbf0))
+        self.assertNotEqual(twin, verify.target())
+
     def test_placement_is_checked(self):
         record = json.loads((HERE / "records.json").read_text())
         body = bytes.fromhex((HERE / "rebuilt.hex").read_text())

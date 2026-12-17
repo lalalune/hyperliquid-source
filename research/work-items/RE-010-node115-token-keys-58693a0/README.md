@@ -9,7 +9,9 @@ Addresses are linked VAs. Static analysis only; no captured program ran.
 Result: the complete FDE 0x58693a0..0x58693f3 (83 B) **matches** a
 rustc 1.95.0 rebuild once its single PLT32 call field is placed at
 0x451e890. 79/83 bytes agree unplaced; the other 4 are that call field.
-One new window is registered; nothing else is credited.
+The FDE 0x283cbf0..0x283cc43 is a byte twin: the same rebuilt body placed
+at 0x283cbf0 equals its 83 bytes too. Two new windows (166 B) are
+registered; nothing else is credited.
 
 Observations (target)
 ---------------------
@@ -21,6 +23,7 @@ Observations (target)
   address) and `rsp` is passed with result +8 to 0x451e890. The result
   word is then 0x1a2.
 * Callers: 0x4e0fdd1 and 0x4e10141 (the second passes enum payload +8).
+* 0x283cbf0 has the same instructions; only its call displacement differs.
 * 0x451e890 is the `BTreeSet<AdmissionKey>::from_iter` collector matched
   by [transfer-handlers](../RE-010-node115-transfer-handlers/README.md).
 
@@ -53,7 +56,8 @@ without the pass flags has the same size but 8 of 20 instructions differ
 (register choice and the result +8 `lea` after the stores), so it does
 not match.
 
-Unknowns: callee bodies beyond the cited window, unwind/CFI bytes, the
+Unknowns: why two copies exist (separate instantiations or crates),
+callee bodies beyond the cited window, unwind/CFI bytes, the
 callers 0x4e0fdd1/0x4e10141, source names and whole-module identity.
 No gate change.
 
@@ -66,7 +70,8 @@ python3 -m unittest -v tests.test_action_dispatch_token_keys_115
 (cd research/work-items/RE-010-node115-token-keys-58693a0 && sha256sum -c MANIFEST.sha256)
 ```
 
-`--write` regenerates `records.json` and `rebuilt.hex`.
+`--write` regenerates `records.json`, `rebuilt.hex` and
+`rebuilt-283cbf0.hex` (the same body placed at the twin).
 [offline.log](offline.log) records the commands and outputs.
 
 Change types: non-ui
