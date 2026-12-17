@@ -1,0 +1,994 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-005-i3929-serialization-vec-decode",
+  "component": "serialization",
+  "target": {
+    "release": "115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": "edition=2021 opt-level=3 overflow-checks=yes lto=thin tikv-jemallocator=0.6.0"
+  },
+  "bodies_file": "bodies.bin",
+  "bodies_sha256": "5ea4c4e2aa3d34a31db439f3227be90bb0f078c5de645af31c54435eaea4de43",
+  "summary": {
+    "matched_fdes": 13,
+    "matched_bytes": 8214,
+    "raw_equal_bytes": 7783,
+    "relocation_count": 118,
+    "non_relocation_diffs": 0
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-96a8-232be90",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 1 #1, 0x232be90)",
+      "template": "decode_vec_with_96a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17hc76faf22ee4ce8ceE",
+      "start": 36880016,
+      "end": 36880703,
+      "start_hex": "0x232be90",
+      "end_hex": "0x232c13f",
+      "length": 687,
+      "source_offset": 0,
+      "target_body_sha256": "dfce92bfc02b8bfc8d725435a6e9ddb25d9bcc869b09c9c40fbbd87322010c82",
+      "source_body_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+      "raw_equal_bytes": 652,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 35,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 195,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 469,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 589,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 617,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 623,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 639,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 675,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 683,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-32a1-232c3c0",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=32, align=1, !Drop, CGU 1, 0x232c3c0)",
+      "template": "decode_vec_with_32a1",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17h19c40955c4b7ad85E",
+      "start": 36881344,
+      "end": 36881899,
+      "start_hex": "0x232c3c0",
+      "end_hex": "0x232c5eb",
+      "length": 555,
+      "source_offset": 687,
+      "target_body_sha256": "5ae5625fbd35abcbe801ddcbb06507112f295bc7428343b18bfe32f8497c85f7",
+      "source_body_sha256": "c51b930a663573c1adef629f502920f9150d69e9b1ed963411c7eba2a1ef47d4",
+      "raw_equal_bytes": 520,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 29,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 173,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 350,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 465,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 490,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 496,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 512,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 543,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 551,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-96a8-232c5f0",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 1 #2, 0x232c5f0)",
+      "template": "decode_vec_with_96a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17hc76faf22ee4ce8ceE",
+      "start": 36881904,
+      "end": 36882591,
+      "start_hex": "0x232c5f0",
+      "end_hex": "0x232c89f",
+      "length": 687,
+      "source_offset": 1242,
+      "target_body_sha256": "df3c1717bd7f478ccaab3e835c7c9a0bee1e5ca9369c1e590a37e0db05ae546c",
+      "source_body_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+      "raw_equal_bytes": 652,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 35,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 195,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 469,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 589,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 617,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 623,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 639,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 675,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 683,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-104a8-232c8a0",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=104, align=8, !Drop, CGU 1, 0x232c8a0)",
+      "template": "decode_vec_with_104a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17h7c615d1d80a62a33E",
+      "start": 36882592,
+      "end": 36883285,
+      "start_hex": "0x232c8a0",
+      "end_hex": "0x232cb55",
+      "length": 693,
+      "source_offset": 1929,
+      "target_body_sha256": "1310bd21b6552e01382db0db6cd075e21e7c1eab8577ff9382faf5a798f8e8c4",
+      "source_body_sha256": "c13a09c6bc0149ddd649cfe4022a37110a0041a45003a70ebc06cd718e1d3c50",
+      "raw_equal_bytes": 658,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 35,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 190,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 483,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 599,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 627,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 633,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 649,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 681,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 689,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-32a8-232cb60",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=32, align=8, !Drop, CGU 1 #1, 0x232cb60)",
+      "template": "decode_vec_with_32a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17h6d4712365a2f8b24E",
+      "start": 36883296,
+      "end": 36883843,
+      "start_hex": "0x232cb60",
+      "end_hex": "0x232cd83",
+      "length": 547,
+      "source_offset": 2622,
+      "target_body_sha256": "835f6959bff375f7809ef14f1917f2257585b6f72a52da0dff999f7446dafc1e",
+      "source_body_sha256": "58d6edddc247257253c825128ef5648d4a66f725871ce691c81c7aaa2de71e30",
+      "raw_equal_bytes": 512,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 29,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 173,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 352,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 457,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 482,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 488,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 504,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 535,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 543,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-24a8-232cd90",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=24, align=8, !Drop, CGU 1, 0x232cd90)",
+      "template": "decode_vec_with_24a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17h2b3cedf4810ee8faE",
+      "start": 36883856,
+      "end": 36884434,
+      "start_hex": "0x232cd90",
+      "end_hex": "0x232cfd2",
+      "length": 578,
+      "source_offset": 3169,
+      "target_body_sha256": "4e7fa3b1af1e78b478b3f30191fa1aabb2f0a79610903797425e6f08d83606a0",
+      "source_body_sha256": "b74cccfadb8d97ad495d84814d389818cd73e6d91e6cc33658ea4262eca075b2",
+      "raw_equal_bytes": 543,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 29,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 345,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 484,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 509,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 531,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 566,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 574,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-72a8-232cfe0",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=72, align=8, !Drop, CGU 1, 0x232cfe0)",
+      "template": "decode_vec_with_72a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17h980511aea5ada46fE",
+      "start": 36884448,
+      "end": 36885090,
+      "start_hex": "0x232cfe0",
+      "end_hex": "0x232d262",
+      "length": 642,
+      "source_offset": 3747,
+      "target_body_sha256": "e6d0ac692e0fcc6f1a8c17d8cf26ded6a9c65952001720f2b6a47270d661279a",
+      "source_body_sha256": "cc6794d638eb1de9b2e97ecfdc3f3158c71bef46e949e2fe324d614ae9ccfe56",
+      "raw_equal_bytes": 607,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 32,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 176,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 424,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 544,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 572,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 578,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 594,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 630,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 638,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-96a8-232d270",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 1 #3, 0x232d270)",
+      "template": "decode_vec_with_96a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17hc76faf22ee4ce8ceE",
+      "start": 36885104,
+      "end": 36885791,
+      "start_hex": "0x232d270",
+      "end_hex": "0x232d51f",
+      "length": 687,
+      "source_offset": 4389,
+      "target_body_sha256": "33a844f42602fc824b1f7451d7487bcdbf6c948ae85338b7b61ccaeb6643d287",
+      "source_body_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+      "raw_equal_bytes": 652,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 35,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 195,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 469,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 589,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 617,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 623,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 639,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 675,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 683,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-32a8-232d520",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=32, align=8, !Drop, CGU 1 #2, 0x232d520)",
+      "template": "decode_vec_with_32a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17h6d4712365a2f8b24E",
+      "start": 36885792,
+      "end": 36886339,
+      "start_hex": "0x232d520",
+      "end_hex": "0x232d743",
+      "length": 547,
+      "source_offset": 5076,
+      "target_body_sha256": "2b6f9a229e98e751fa7e3c61018fae79c61e7f7098524943d7dbad95caa9cea7",
+      "source_body_sha256": "58d6edddc247257253c825128ef5648d4a66f725871ce691c81c7aaa2de71e30",
+      "raw_equal_bytes": 512,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 29,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 173,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 352,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 457,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 482,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 488,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 504,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 535,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 543,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-24a8-58251a0",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=24, align=8, !Drop, CGU 2, 0x58251a0)",
+      "template": "decode_vec_with_24a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17h2b3cedf4810ee8faE",
+      "start": 92426656,
+      "end": 92427234,
+      "start_hex": "0x58251a0",
+      "end_hex": "0x58253e2",
+      "length": 578,
+      "source_offset": 5623,
+      "target_body_sha256": "f8e5d7170bcb8c8519bb4e6cb13469ef6b0891adb646e13fffc0e2a0e8f588f2",
+      "source_body_sha256": "b74cccfadb8d97ad495d84814d389818cd73e6d91e6cc33658ea4262eca075b2",
+      "raw_equal_bytes": 550,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 29,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 345,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 484,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 509,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 531,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 566,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 574,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-72a8-dir-58253f0",
+      "label": "serialization bincode_fork <Vec<T> as Decode>::decode (size=72, align=8, !Drop, CGU 2 direct, 0x58253f0)",
+      "template": "vec_decode_72a8_direct",
+      "symbol": "_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Decode$GT$6decode17h1786c25060ccdb16E",
+      "start": 92427248,
+      "end": 92427887,
+      "start_hex": "0x58253f0",
+      "end_hex": "0x582566f",
+      "length": 639,
+      "source_offset": 6201,
+      "target_body_sha256": "9c59b664d8a302fae94ab9804cd7bcd41a4ea3f9f27d8297367ef9aceb614941",
+      "source_body_sha256": "e2b7e371775cedf9a145a04bbcd450a4d840223c8f534e9775770eabb28bc023",
+      "raw_equal_bytes": 607,
+      "relocation_count": 10,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 29,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 175,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 341,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 424,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 544,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 569,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 575,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 591,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 627,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 635,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-96a8-5825bb0",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 2 #1, 0x5825bb0)",
+      "template": "decode_vec_with_96a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17hc76faf22ee4ce8ceE",
+      "start": 92429232,
+      "end": 92429919,
+      "start_hex": "0x5825bb0",
+      "end_hex": "0x5825e5f",
+      "length": 687,
+      "source_offset": 6840,
+      "target_body_sha256": "f26876ce953cd2a47d37254521bac07c2150d9650b221c843d47e177fe78805f",
+      "source_body_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+      "raw_equal_bytes": 659,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 35,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 195,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 469,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 589,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 617,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 623,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 639,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 675,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 683,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3929-serialization-vec-dec-96a8-5826110",
+      "label": "serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 2 #3, 0x5826110)",
+      "template": "decode_vec_with_96a8",
+      "symbol": "_ZN12bincode_fork15decode_vec_with17hc76faf22ee4ce8ceE",
+      "start": 92430608,
+      "end": 92431295,
+      "start_hex": "0x5826110",
+      "end_hex": "0x58263bf",
+      "length": 687,
+      "source_offset": 7527,
+      "target_body_sha256": "4ef8cb3080eef925589b00e6bc942372e7114174600015f0cf4faf46eaa50faf",
+      "source_body_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+      "raw_equal_bytes": 659,
+      "relocation_count": 9,
+      "relocation_qualified": true,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 35,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 195,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 469,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 589,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 617,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 623,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 639,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 675,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 683,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    }
+  ]
+}
