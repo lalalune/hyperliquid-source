@@ -1,0 +1,276 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "function": {
+  "start": "0x1563fc0",
+  "end": "0x1564116",
+  "size": 342,
+  "node_sha256": "5193f1e3da627b3552b3786341928a2148a5fe078ce66e783cf591add851f6a5",
+  "ours_symbol": "_ZN5store7cleanup17h67365fc83ec2513eE",
+  "ours_sha256": "002694c376a54ea9d1e237671159939a17b34c378b2c94b5ab743ce15f53cc7d",
+  "relocation_fields": 16,
+  "raw_equal_bytes": 281,
+  "relocation_qualified": true,
+  "internal_branches": 2
+ },
+ "relocations": [
+  {
+   "offset": 18,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_ZN2gc13STATIC_CONFIG17hddaa1d106f37313dE"
+  },
+  {
+   "offset": 74,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx"
+  },
+  {
+   "offset": 113,
+   "width": 4,
+   "kind": 2,
+   "addend": 8052,
+   "symbol": ""
+  },
+  {
+   "offset": 120,
+   "width": 4,
+   "kind": 2,
+   "addend": 8028,
+   "symbol": ""
+  },
+  {
+   "offset": 136,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+  },
+  {
+   "offset": 172,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_ZN4util6is_dir17h69c3fdba75f5d930E"
+  },
+  {
+   "offset": 193,
+   "width": 4,
+   "kind": 2,
+   "addend": 29060,
+   "symbol": ""
+  },
+  {
+   "offset": 210,
+   "width": 4,
+   "kind": 4,
+   "addend": 264860,
+   "symbol": ""
+  },
+  {
+   "offset": 229,
+   "width": 4,
+   "kind": 2,
+   "addend": 2604,
+   "symbol": ""
+  },
+  {
+   "offset": 247,
+   "width": 4,
+   "kind": 2,
+   "addend": 2580,
+   "symbol": ""
+  },
+  {
+   "offset": 269,
+   "width": 4,
+   "kind": 2,
+   "addend": 2604,
+   "symbol": ""
+  },
+  {
+   "offset": 276,
+   "width": 4,
+   "kind": 2,
+   "addend": 7988,
+   "symbol": ""
+  },
+  {
+   "offset": 283,
+   "width": 4,
+   "kind": 2,
+   "addend": 8028,
+   "symbol": ""
+  },
+  {
+   "offset": 299,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+  },
+  {
+   "offset": 330,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx"
+  },
+  {
+   "offset": 338,
+   "width": 4,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume"
+  }
+ ],
+ "operands": [
+  {
+   "field": 18,
+   "mnem": "mov",
+   "node_target": "0x64e0918",
+   "section": ".got",
+   "got_destination": "0x64f06c0",
+   "check": "STATIC_CONFIG LazyLock cell"
+  },
+  {
+   "field": 74,
+   "mnem": "call",
+   "node_target": "0x64df4a0",
+   "section": ".got",
+   "got_destination": "0x635de30",
+   "check": "registered window node115-native-w3-tls-0320 (foundation)"
+  },
+  {
+   "field": 113,
+   "mnem": "lea",
+   "node_target": "0x6411220",
+   "section": ".data.rel.ro",
+   "check": "STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances"
+  },
+  {
+   "field": 120,
+   "mnem": "lea",
+   "node_target": "0x6411248",
+   "section": ".data.rel.ro",
+   "check": "STATIC_CONFIG force vtable/Location listed in RE-015 static-config-force-instances"
+  },
+  {
+   "field": 136,
+   "mnem": "call",
+   "node_target": "0x64df9f0",
+   "section": ".got",
+   "got_destination": "0x5c87d50",
+   "check": "registered window node115-std-5c87d50 (foundation)"
+  },
+  {
+   "field": 172,
+   "mnem": "call",
+   "node_target": "0x64e0928",
+   "section": ".got",
+   "got_destination": "0x1500a60",
+   "check": "registered window node115-fp-storage-hub-1500a60 (storage)"
+  },
+  {
+   "field": 193,
+   "mnem": "lea",
+   "node_target": "0x4659e8",
+   "section": ".rodata",
+   "check": "rodata 10 B equal to the harness: remove_dir"
+  },
+  {
+   "field": 210,
+   "mnem": "call",
+   "node_target": "0x1561530",
+   "section": ".text",
+   "check": "direct call to the retry helper; registered window node115-fp-storage-retries-1561530 (storage)"
+  },
+  {
+   "field": 229,
+   "mnem": "mov",
+   "node_target": "0x64f01d8",
+   "section": ".data",
+   "check": "second LazyLock static (.data section, Once at +0x18), local rip-relative"
+  },
+  {
+   "field": 247,
+   "mnem": "lea",
+   "node_target": "0x64f01c0",
+   "section": ".data",
+   "check": "second LazyLock static (.data section, Once at +0x18), local rip-relative"
+  },
+  {
+   "field": 269,
+   "mnem": "lea",
+   "node_target": "0x64f01d8",
+   "section": ".data",
+   "check": "second LazyLock static (.data section, Once at +0x18), local rip-relative"
+  },
+  {
+   "field": 276,
+   "mnem": "lea",
+   "node_target": "0x63fe250",
+   "section": ".data.rel.ro",
+   "check": "second LazyLock force vtable/Location, RELATIVE slots ['0x1568980', '0x155fd80']"
+  },
+  {
+   "field": 283,
+   "mnem": "lea",
+   "node_target": "0x63fe278",
+   "section": ".data.rel.ro",
+   "check": "second LazyLock force vtable/Location, RELATIVE slots ['0x44e31f']"
+  },
+  {
+   "field": 299,
+   "mnem": "call",
+   "node_target": "0x64df9f0",
+   "section": ".got",
+   "got_destination": "0x5c87d50",
+   "check": "registered window node115-std-5c87d50 (foundation)"
+  },
+  {
+   "field": 330,
+   "mnem": "call",
+   "node_target": "0x64df4a0",
+   "section": ".got",
+   "got_destination": "0x635de30",
+   "check": "registered window node115-native-w3-tls-0320 (foundation)"
+  },
+  {
+   "field": 338,
+   "mnem": "call",
+   "node_target": "0x63f0a50",
+   "section": ".plt",
+   "check": "PLT stub"
+  }
+ ],
+ "masked_equal_twins": [],
+ "panic_locations": [
+  {
+   "address": "0x6411248",
+   "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+   "line": 219,
+   "col": 20
+  },
+  {
+   "address": "0x63fe278",
+   "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+   "line": 219,
+   "col": 20
+  }
+ ],
+ "aws_set_mask": {
+  "node": "0x2000800a1",
+  "ours": "0x2000800a1",
+  "variants": [
+   "Ec",
+   "NodeTestnet",
+   "NodeTestnet3",
+   "SoloTestnet",
+   "NvTestnet"
+  ]
+ }
+}

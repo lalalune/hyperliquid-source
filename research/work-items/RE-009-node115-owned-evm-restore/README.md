@@ -56,7 +56,11 @@ sidecar copy includes the retry loop (1,149 against 431). These scopes
 differ. (Regeneration on 2026-12-17: after ed5f566c9 the sidecar copy candidate is
 1,292 bytes against 431. Restore stays at 2,578 against 2,434 and preflight at 939
 against 657, as 49acd2431 regenerated them; the figures before are from 043140db1. No
-raw-equal or relocation-qualified result changed.) The String formatting helper at 0x37be6f0 agrees on 16 raw bytes
+raw-equal or relocation-qualified result changed.) (Review regeneration, 2026-12-17: at
+7e74bd62a the candidates are preflight 951, restore 2,287 and sidecar copy 1,509 bytes.
+Merge ec8efcfac9 changed restore.rs and restore-copy, which moved restore from 2,467 and
+sidecar copy from 1,292; 439de00070 changed the removal retry, which moved preflight from
+939. All three remain different scopes; see validation.txt.) The String formatting helper at 0x37be6f0 agrees on 16 raw bytes
 and all 20 after masking one GOTPCREL operand at offset 16, addend −4.
 The slot at 0x64df720 resolves to 0x167fa70 (Formatter::pad). This
 helper already has coverage elsewhere. No new byte windows are claimed.

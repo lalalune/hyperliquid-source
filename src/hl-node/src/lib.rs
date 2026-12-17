@@ -8,6 +8,7 @@ mod checkpoint_dir;
 pub mod cli;
 mod delegation;
 pub mod engine;
+pub mod epochs;
 pub mod gossip;
 pub mod http_server;
 pub mod info_request;
@@ -24,6 +25,7 @@ pub mod perp_ledger;
 mod spot_send;
 pub mod spot_state;
 mod usd;
+mod validators;
 pub mod wiring;
 
 pub use action_dispatch;

@@ -1,4 +1,4 @@
-# RE-001 · #3917 · Arbitrum contract-address registry 0x154d390, its two conversion folds and the row collect (relocation-qualified)
+# RE-001 · #3917 · Arbitrum contract-address registry 0x154d390, its two conversion folds and both collects (relocation-qualified)
 
 Linux x86-64 hl-node #115 SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -43,14 +43,21 @@ This packet rebuilds that function body and the two conversion folds it reaches 
   `if let Some(old) = res.insert(..)` without first binding `old`. It compiles to 5,612 B with 91
   fields and 118 non-relocation differences starting at 0x154e88c (one more landing pad that drops
   the parsed map).
-- Row collect 0x1533a00..0x1533d31 (817 B, one FDE): the [lto/](lto/) crate builds the same
-  [probe/probe.rs](probe/probe.rs) as an rlib linked into a small bin with cross-crate thin LTO at
-  4 codegen units. Its post-LTO object holds `BTreeMap<Cid, H160> as FromIterator>::from_iter`
-  at 817 B with 17 RELA fields and 0 non-relocation differences. All 17 destinations pass the checks
-  above. Its stable sort call is a GOTPCREL call through slot 0x64e0e78, whose RELATIVE entry is
-  0x152d9b0 (`driftsort_main`). The row fold it calls is 0x155cd10, the window rebuilt above. The
-  cdylib build of the same source (the `probe` build) does not reproduce it: there the body is 466 B
-  with 717 non-relocation differences (`control.from_iter` in records.json).
+- Collects 0x1533700..0x15339f8 (760 B, per chain) and 0x1533a00..0x1533d31 (817 B, per row), one
+  FDE each: the [lto/](lto/) crate is [lto/lib.rs](lto/lib.rs), which includes the same
+  [probe/probe.rs](probe/probe.rs) and adds 40 `fill_N` functions to the root module. It is built as
+  an rlib linked into a small bin with cross-crate thin LTO at 4 codegen units. Its post-LTO objects hold
+  `BTreeMap<EvmChain, BTreeMap<Cid, H160>> as FromIterator>::from_iter` at 760 B (20 RELA fields) and
+  `BTreeMap<Cid, H160> as FromIterator>::from_iter` at 817 B (17 RELA fields), each with 0
+  non-relocation differences. All destinations pass the checks above. Each calls its stable sort as
+  a GOTPCREL call: slot 0x64e0e90 holds RELATIVE 0x152dd30 and slot 0x64e0e78 holds 0x152d9b0
+  (`driftsort_main` for each element type). They call the folds rebuilt above (0x155c8d0 and 0x155cd10).
+  The cdylib build of the same source (the `probe` build) does not reproduce them: there the bodies
+  are 478 B with 642 and 466 B with 717 non-relocation differences (`control` in records.json).
+- Attribution: the two collect windows are alloc `BTreeMap` `FromIterator` instances (collect, sort and
+  bulk build, with no first-party logic beyond the call to the fold), so they are registered with
+  `dependency: rust-alloc` and count in node #115 totals, not as first-party bridge code. The
+  registry function and the two folds (which inline the first-party closures) stay first-party.
 - [offline.log](offline.log) has the commands and outputs.
 
 ## Inferences
@@ -77,10 +84,11 @@ This packet rebuilds that function body and the two conversion folds it reaches 
 - Likely cause of the GOT call (not tested beyond these builds): in an rlib the sort instance keeps
   external linkage, so the call goes through the GOT. That the registry code sits in an rlib (a workspace
   crate) linked into hl-node with thin LTO is an inference from this GOT call, not established.
-  The three earlier windows come from the cdylib build at 16 codegen units, and the row collect
-  comes from the rlib build at 4. So each build shows only that some partition gives that body.
-- The outer `from_iter` 0x1533700 (760 B) is not matched: neither committed build emits a
-  760 B body for it, and its source shape (a `Vec` collect followed by a fold) is not established. The read_json monomorph and the
+  The registry function and its folds come from the cdylib build at 16 codegen units, and the two
+  collects come from the rlib build at 4. So each build shows only that some partition gives that body.
+- The `fill_N` functions are not node code. They only change how codegen units merge (likely: with them, the
+  alloc btree-map and vec-collect instances share a unit apart from the registry function). Which
+  real neighbours produce that split in hl-node is not known. The read_json monomorph and the
   other callees are not rebuilt here. The exact source
   spelling, the outer error type and what the 0x64f01c0 lazy holds are not established.
 - The LSDA is not compared byte for byte, though the probe was tuned until its landing pads matched.

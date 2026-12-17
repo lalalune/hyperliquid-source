@@ -1,0 +1,86 @@
+--- research/work-items/RE-006-node115-priority-level-and-books/modify-builder/static.log
++++ static-slice.log
+@@ -1,6 +1,6 @@
+ RE-006 #3915 static
+ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+-GNU objdump (GNU Binutils for Ubuntu) 2.42
++GNU objdump (GNU Binutils) 2.47
+   [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+   [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+ 00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+--- research/work-items/RE-010-node115-exchange-perp-match-entry/maker-builder-3919/static.log
++++ maker-builder-3919.log
+@@ -1,5 +1,5 @@
+ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+-3.12.3 GNU objdump (GNU Binutils for Ubuntu) 2.42 GNU readelf (GNU Binutils for Ubuntu) 2.42
++3.14.10 GNU objdump (GNU Binutils) 2.47 GNU readelf (GNU Binutils) 2.47
+   [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+   [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+ 00000000064e5b18  0000000000000008 R_X86_64_RELATIVE                         4487fa0
+--- research/work-items/RE-010-node115-exchange-perp-match-entry/maker-lifetime-3919/static.log
++++ maker-lifetime-3919.log
+@@ -1,5 +1,5 @@
+ RE-010 #3919 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+-3.12.3 GNU objdump (GNU Binutils for Ubuntu) 2.42 GNU readelf (GNU Binutils for Ubuntu) 2.42
++3.14.10 GNU objdump (GNU Binutils) 2.47 GNU readelf (GNU Binutils) 2.47
+   [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+   [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+ 00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+--- research/work-items/RE-010-node115-exchange-perp-match-entry/limit-inputs-3919/static.log
++++ limit-inputs-3919.log
+@@ -1,6 +1,6 @@
+ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+ 3a18af32d488a875831ae0b7f31fbebfb5c91556a8e9027bc838b84608137920 research/work-items/RE-010-node115-netting-fees/quotes.tsv
+-3.12.3 GNU objdump (GNU Binutils for Ubuntu) 2.42 GNU readelf (GNU Binutils for Ubuntu) 2.42
++3.14.10 GNU objdump (GNU Binutils) 2.47 GNU readelf (GNU Binutils) 2.47
+   [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+   [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+ 00000000064e4e80  0000000000000008 R_X86_64_RELATIVE                         44895f0
+0e4e771a597f1f18cc7ef5bbbf3220294b6d29b64841501fe21197fa81617e95  static-slice.log
+bb12d332650f0605f8c01cc1dd18f89eb18d3c9b4055606ee603ed8948aa6cc6  maker-builder-3919.log
+d08c93d481b42752372daf91ff2df5b67a60d629a330ba3b3b4338b4a8887af3  maker-lifetime-3919.log
+780a2235f8f98a258f340c0e2401cea608b464907d80ea7c36f7a531c77934ce  limit-inputs-3919.log
+ 2c27564: e8776e7aff call   23ce3e0
+ 2c275b1: 48b80000000000000080 movabs rax,0x8000000000000000
+ 2c275bb: 837c242802 cmp    DWORD PTR [rsp+0x28],0x2
+ 2c275c0: 740a je     2c275cc
+ 2c275c2: 48398424b0040000 cmp    QWORD PTR [rsp+0x4b0],rax
+ 2c275ca: 7569 jne    2c27635
+ 2c275cc: 4889842490030000 mov    QWORD PTR [rsp+0x390],rax
+ 2c27630: e9d00f0000 jmp    2c28605
+ 2c27635: 488db424b0040000 lea    rsi,[rsp+0x4b0]
+ 2c2763d: 488b8424c8040000 mov    rax,QWORD PTR [rsp+0x4c8]
+ 2c27645: 4889442418 mov    QWORD PTR [rsp+0x18],rax
+ 2c2764a: 4531f6 xor    r14d,r14d
+ 2c2764d: 488dbc2490030000 lea    rdi,[rsp+0x390]
+ 2c27655: e8d6b26fff call   2322930
+ 2c2765a: 488d8424d0040000 lea    rax,[rsp+0x4d0]
+ 2c27662: 488b4c2418 mov    rcx,QWORD PTR [rsp+0x18]
+ 2c27667: 48898c24a8030000 mov    QWORD PTR [rsp+0x3a8],rcx
+ 2c2766f: 0f1000 movups xmm0,XMMWORD PTR [rax]
+ 2c27672: 0f118424b0030000 movups XMMWORD PTR [rsp+0x3b0],xmm0
+ 2c2767a: 8b4010 mov    eax,DWORD PTR [rax+0x10]
+ 2c2767d: 898424c0030000 mov    DWORD PTR [rsp+0x3c0],eax
+ 2c27684: 488d842450050000 lea    rax,[rsp+0x550]
+ 2c2768c: 488b8c24c0030000 mov    rcx,QWORD PTR [rsp+0x3c0]
+ 2c27694: 48898c24c0000000 mov    QWORD PTR [rsp+0xc0],rcx
+ 2c2769c: 488b8c2490030000 mov    rcx,QWORD PTR [rsp+0x390]
+ 2c276a4: 488b942498030000 mov    rdx,QWORD PTR [rsp+0x398]
+ 2c276ac: 488bb424a0030000 mov    rsi,QWORD PTR [rsp+0x3a0]
+ 2c276b4: 488bbc24a8030000 mov    rdi,QWORD PTR [rsp+0x3a8]
+ 2c276bc: 0f108424b0030000 movups xmm0,XMMWORD PTR [rsp+0x3b0]
+ 2c276c4: 0f298424b0000000 movaps XMMWORD PTR [rsp+0xb0],xmm0
+ 2c276cc: 4889b424a0000000 mov    QWORD PTR [rsp+0xa0],rsi
+ 2c276d4: 4889bc24a8000000 mov    QWORD PTR [rsp+0xa8],rdi
+ 2c276dc: 48898c2490000000 mov    QWORD PTR [rsp+0x90],rcx
+ 2c276e4: 4889942498000000 mov    QWORD PTR [rsp+0x98],rdx
+ 2c276ec: 0f28842420050000 movaps xmm0,XMMWORD PTR [rsp+0x520]
+ 2c277b1: c78424c800000000000000 mov    DWORD PTR [rsp+0xc8],0x0
+ 2c2780f: e8fc270100 call   2c3a010
+ 23e78ea: 488d7b08 lea    rdi,[rbx+0x8]
+ 23e78ee: e82dd80600 call   2455120
+ 24551ca: 31c0 xor    eax,eax
+ 24551cc: 493b4658 cmp    rax,QWORD PTR [r14+0x58]
+ 24551d0: 710f jno    24551e1
+ 24551d2: 49bf0000000000000080 movabs r15,0x8000000000000000
+ 24552f2: 4c897b58 mov    QWORD PTR [rbx+0x58],r15

@@ -677,3 +677,27 @@ against the committed files:
 Against 810efb73c the 0x44681e0 candidate changed from 2,578 to 2,467 bytes (comparison
 still different scopes). The compiled inputs changed since then are restore-copy's lib.rs
 (89e29ee82) and the nested crates' manifests and locks (d828ebc27).
+
+2026-12-17 review rerun (review findings 1 and 2: on origin/main 7a2bc146e5 check.sh exited 1 with ValueError: records.json)
+Box b3, rustc 1.95.0 (59807616e 2026-04-14), offline, prebuilt RocksDB/Snappy archives, fresh targets.
+Before: the unmodified check.sh on a clean 7e74bd62a5 exited 1 with ValueError: records.json, reproducing the finding:
+0x38b3830 657 951 different scopes
+0x44681e0 2434 2287 different scopes
+0x1505de0 431 1509 different scopes
+0x37be6f0 20 20 16
+Attribution, unmodified check.sh in a detached worktree of each commit, fresh target:
+  79921836b6 (has merge ec8efcfac9, parent of 439de00070): 939 / 2287 / 1509 bytes, exit 1
+  439de00070 (removal retry formats its last error):        951 / 2287 / 1509 bytes, exit 1
+  4b57a642b8 (previous rerun above, and the reviewer):      939 / 2467 / 1292 bytes, exit 0
+Merge ec8efcfac9 (#11149) changed src/node115-db/src/db_home/restore.rs and
+src/node115-owned-db-open/restore-copy/src/lib.rs: restore 2,467 -> 2,287 and sidecar copy 1,292 -> 1,509.
+439de00070 changed src/node115-db/rocksdb-checkpoint/retry.rs: preflight 939 -> 951.
+records.json was regenerated with --write at 7e74bd62a5. Against the committed file only records[0..2]
+source_hex, source_body_sha256 and relocations changed. Symbols, target bytes, inventory, observed facts
+and windows are unchanged; all three comparisons remain different scopes. No window is claimed.
+After: the unmodified check.sh on 7e74bd62a5 plus this change, fresh target: exit 0
+(88 test result lines ok, 280 tests passed across node115-db and rocksdb-checkpoint, debug and release)
+0x38b3830 657 951 different scopes
+0x44681e0 2434 2287 different scopes
+0x1505de0 431 1509 different scopes
+0x37be6f0 20 20 16

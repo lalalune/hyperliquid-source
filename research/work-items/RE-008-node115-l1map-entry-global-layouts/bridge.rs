@@ -24,3 +24,5 @@ pub fn up5(v: VecDeque<(std::num::NonZeroI32, u64)>) -> BTreeMap<std::num::NonZe
 pub struct SS17(pub String, pub String, pub [u64; 17]);
 #[derive(Clone)]
 pub struct SS16(pub String, pub String, pub [u64; 16]);
+#[derive(Clone)]
+pub struct SSOV2(pub String, pub String, pub Option<String>, pub Vec<String>, pub [u64; 2]);

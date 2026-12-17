@@ -17,8 +17,9 @@ FUNCS = dict(
     outer_fold=(0x155c8d0, 0x155ca52, 6, "node115-i3917-bridge-cid-registry-chain-fold-155c8d0"),
     inner_fold=(0x155cd10, 0x155cec7, 12, "node115-i3917-bridge-cid-registry-row-fold-155cd10"),
     from_iter=(0x1533a00, 0x1533d31, 17, "node115-i3917-bridge-cid-registry-row-collect-1533a00"),
+    outer_collect=(0x1533700, 0x15339f8, 20, "node115-i3917-bridge-cid-registry-chain-collect-1533700"),
 )
-BUILD = dict(from_iter="lto")
+BUILD = dict(from_iter="lto", outer_collect="lto")
 
 
 def target_body(start, end):
@@ -64,6 +65,7 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
         self.assertGreater(control["non_relocation_differences"], 0)
         self.assertNotEqual(control["bytes"], 0x154e96a - 0x154d390)
         self.assertGreater(self.records["control"]["from_iter"]["non_relocation_differences"], 0)
+        self.assertGreater(self.records["control"]["outer_collect"]["non_relocation_differences"], 0)
 
     def test_lto_sort_call_through_got(self):
         rows = self.records["lto"]["from_iter"]["relocations"]
@@ -72,6 +74,11 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
                          [(9, "0x64e0e78", "got-relative-fde:0x152d9b0")])
         calls = dict((r["destination"], r["check"]) for r in rows if r["type"] == 4)
         self.assertIn("0x155cd10", calls)
+        rows = self.records["lto"]["outer_collect"]["relocations"]
+        sort = [r for r in rows if "driftsort_main" in r["symbol"]]
+        self.assertEqual([(r["type"], r["destination"], r["check"]) for r in sort],
+                         [(9, "0x64e0e90", "got-relative-fde:0x152dd30")])
+        self.assertIn("0x155c8d0", [r["destination"] for r in rows if r["type"] == 4])
 
     def test_registry_windows(self):
         windows = load_registry(ROOT)["windows"]
@@ -79,6 +86,7 @@ class TestBridgeI3917ArbitrumContractRegistry115(unittest.TestCase):
             hits = [w for w in windows if w["start"] < end and start < w["end"]]
             self.assertEqual([w["id"] for w in hits], [wid])
             self.assertEqual(hits[0]["component"], "bridge")
+            self.assertEqual(hits[0].get("dependency"), "rust-alloc" if name in BUILD else None, name)
 
 
 if __name__ == "__main__":

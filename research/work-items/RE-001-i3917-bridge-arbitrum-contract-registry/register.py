@@ -9,7 +9,7 @@ REL = HERE.relative_to(ROOT).as_posix()
 TEXT_VA, TEXT_OFF = 0x1419300, 0x1418300
 BASIS = "Complete .eh_frame FDE; every RELA field destination read from the target is checked against an FDE start, a .got RELATIVE or GLOB_DAT entry, an equal .rodata literal, an equal std Location or a base/src/cid.rs Location, or an equal vtable shape"
 KIND = "Rust 1.95.0 probe model of the base/src/cid.rs contract registry with opaque file_exists, read_json, key, parse and Display boundaries, thin LTO, unlinked object"
-KIND_LTO = "Rust 1.95.0 probe model of the base/src/cid.rs contract registry built as an rlib linked into a bin with cross-crate thin LTO (codegen-units 4), post-LTO unlinked object"
+KIND_LTO = "Rust 1.95.0 probe model of the base/src/cid.rs contract registry built as an rlib (with root-module filler functions) linked into a bin with cross-crate thin LTO (codegen-units 4), post-LTO unlinked object"
 WINDOWS = [
     ("contract_addresses", "node115-i3917-bridge-arbitrum-contract-registry-154d390",
      "Arbitrum Bridge2 and Usdc2 contract-address registry with the per-chain contract_addresses json overlay, 0x154d390"),
@@ -17,10 +17,13 @@ WINDOWS = [
      "Contract registry per-chain conversion fold over the EvmChain map IntoIter, 0x155c8d0"),
     ("inner_fold", "node115-i3917-bridge-cid-registry-row-fold-155cd10",
      "Contract registry row fold, short-string key and 20-byte address parse per entry, 0x155cd10"),
+    ("outer_collect", "node115-i3917-bridge-cid-registry-chain-collect-1533700",
+     "Contract registry per-chain collect, BTreeMap<EvmChain, BTreeMap<Cid, H160>> FromIterator with stable sort via GOT, 0x1533700"),
     ("from_iter", "node115-i3917-bridge-cid-registry-row-collect-1533a00",
      "Contract registry row collect, BTreeMap<Cid, H160> FromIterator with stable sort via GOT, 0x1533a00"),
 ]
-BUILD = dict(from_iter="lto")
+BUILD = dict(from_iter="lto", outer_collect="lto")
+DEPENDENCY = ("from_iter", "outer_collect")  # alloc BTreeMap FromIterator instances: rust-alloc code, not first-party credit
 
 
 def sha(data):
@@ -37,7 +40,8 @@ def window(image, records, name, wid, label):
     relocations = dict(path=REL + "/records.json", pointer=[build, name, "relocations"])
     return dict(id=wid, label=label, component="bridge", target="node115", start=start, end=end,
                 target_body_sha256=sha(target), source=source, source_kind=KIND_LTO if build == "lto" else KIND, boundary_basis=BASIS,
-                evidence=REL + "/records.json", relocations=relocations)
+                evidence=REL + "/records.json", relocations=relocations,
+                **(dict(dependency="rust-alloc") if name in DEPENDENCY else dict()))
 
 
 def main():

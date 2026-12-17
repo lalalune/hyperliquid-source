@@ -187,6 +187,9 @@ fn rejection_tags_select_exact_diagnostics() {
         ),
     ] {
         assert_eq!(reason as u8, index);
+        assert_eq!(reason.to_string(), text);
+        assert_eq!(format!("{reason:>34}"), format!("{text:>34}"));
+        assert_eq!(format!("{reason:.4}"), &text[..4]);
         assert_eq!(ConnectionRejectReason::PeerLimit(reason).to_string(), text);
     }
 }

@@ -80,6 +80,15 @@ pub(crate) fn periodic<W: Future<Output = ()>>(
     }
 }
 
+/// On the monitor path through 0x156661c, use the fresh UTC sample
+/// (whole seconds since midnight). At 0x1566866 minute zero skips the
+/// client table entirely, before any elapsed-time or file-age checks
+/// for its entries.
+#[must_use]
+pub fn client_age_window_open(utc_seconds_since_midnight: u32) -> bool {
+    utc_seconds_since_midnight % 3_600 >= 60
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

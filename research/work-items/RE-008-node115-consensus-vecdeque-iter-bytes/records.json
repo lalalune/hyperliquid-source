@@ -1,0 +1,89 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units=16, tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "VecDeque<T>::iter for a 0x198-byte T, outlined (returns the two slice iterators of as_slices)",
+   "start": 38591184,
+   "end": 38591295,
+   "target_body_sha256": "3b3f546c00ba1a4b6c071c172de25d7e15f722131d4301739bd098f62702c905",
+   "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17he8fff28e9a2d0818E",
+   "source_va": 403184,
+   "source_offset": 0,
+   "source_length": 111,
+   "source_body_sha256": "3b3f546c00ba1a4b6c071c172de25d7e15f722131d4301739bd098f62702c905",
+   "relocations": [],
+   "source_relocation_symbols": [],
+   "relocation_kinds": [],
+   "target_relocation_destinations": [],
+   "comparison": {
+    "bytes": 111,
+    "raw_equal_bytes": 111,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 111,
+    "equal_non_relocation_bytes": 111,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E",
+     "source_length": 108,
+     "same_length": false,
+     "source_body_sha256": "9b7f6aba4c48f9a6c6a4033ef49d6bd83f01a7478785eefc0093b0a05d0817ce",
+     "name": "codegen-units=1"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h4180f2f697745f2bE",
+     "source_length": 111,
+     "same_length": true,
+     "source_body_sha256": "3b3f546c00ba1a4b6c071c172de25d7e15f722131d4301739bd098f62702c905",
+     "comparison": {
+      "bytes": 111,
+      "raw_equal_bytes": 111,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 111,
+      "equal_non_relocation_bytes": 111,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=4"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 48294980,
+     "opcode": 232
+    },
+    {
+     "pc": 48320750,
+     "opcode": 232
+    },
+    {
+     "pc": 48333475,
+     "opcode": 232
+    },
+    {
+     "pc": 48362308,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 38591184,
+     "end": 38591295,
+     "lsda": null,
+     "section": ".text"
+    }
+   ]
+  }
+ ]
+}

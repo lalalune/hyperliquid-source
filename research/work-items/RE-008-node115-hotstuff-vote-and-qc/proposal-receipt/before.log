@@ -1,0 +1,46 @@
+RE-008 #3926 Linux x86-64 #115
+690da77c3aa046c06628dbb7d4bdd1320c3243dd
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+b7f13711a22ac1b14f2746beab671dfc35f3a06f161c382bec47c2c08a758751  src/node115-consensus/src/voting.rs
+6d7fb8103e5a981ae8ee55095f3d6b9cafc1d60464cdff9b329f0e6fa34e1b42  src/node115-consensus/tests/vote_certificate.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test vote_certificate proposal_receipt
+error[E0599]: no method named `process_admitted_proposal` found for struct `HotStuffVoteState` in the current scope
+   --> tests/vote_certificate.rs:135:14
+    |
+134 |           let outcome = state
+    |  _______________________-
+135 | |             .process_admitted_proposal(&mut rounds, &Leader, &proposal, |state, received| {
+    | |             -^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+    | |_____________|
+    |
+
+error[E0599]: no method named `process_admitted_proposal` found for struct `HotStuffVoteState` in the current scope
+   --> tests/vote_certificate.rs:157:24
+    |
+157 |     let result = state.process_admitted_proposal(&mut rounds, &Leader, &proposal, |_, _| Err(1));
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+
+error[E0599]: no method named `process_admitted_proposal` found for struct `HotStuffVoteState` in the current scope
+   --> tests/vote_certificate.rs:165:10
+    |
+164 | /     state
+165 | |         .process_admitted_proposal(&mut rounds, &Leader, &proposal, |_, _| Ok::<_, ()>(()))
+    | |         -^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+    | |_________|
+    |
+
+error[E0599]: no method named `process_admitted_proposal` found for struct `HotStuffVoteState` in the current scope
+   --> tests/vote_certificate.rs:178:10
+    |
+177 |       let outcome = state
+    |  ___________________-
+178 | |         .process_admitted_proposal(&mut rounds, &Leader, &proposal, |_, _| Ok::<_, ()>(()))
+    | |         -^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+    | |_________|
+    |
+
+For more information about this error, try `rustc --explain E0599`.
+exit 101

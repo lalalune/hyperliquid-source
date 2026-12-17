@@ -1,0 +1,19 @@
+[package]
+name = "hl_node115_vaults_btreeset_seq"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+rmp-serde = "=1.3.0"
+primitive-types = { version = "=0.12.2", default-features = false, features = ["impl-serde"] }
+chrono = { version = "=0.4.38", default-features = false, features = ["serde", "alloc"] }
+
+sets = { path = "sets" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

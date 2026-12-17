@@ -1,8 +1,9 @@
 //! `tokenDelegate`: stake given to a validator, and taken back.
 //!
 //! The rules are those of `node115_staking::delegation`. The validators, the
-//! epoch and the stake that a validator needs are part of the state. Nothing
-//! here changes them, so a state without an epoch cannot run the action.
+//! stake that a validator needs are part of the state, and nothing here changes
+//! them. The epoch comes from [`EpochTracker`], and a state without one cannot
+//! run the action.
 //!
 //! The free stake of users and their withdrawals stay in the withdrawal queue.
 //! [`DelegationState`] has a place for both, which is empty between actions.
@@ -16,9 +17,10 @@ use node115_staking::delegation::{
 use node115_staking::jailing::JailingTime;
 use node115_staking::withdrawal_queue::WithdrawalQueueState;
 
+use crate::epochs::EpochTracker;
 use crate::ledgers::{put, take};
 
-type Time = (i32, (u32, u32));
+pub(crate) type Time = (i32, (u32, u32));
 type ValidatorRow = (Address, ((bool, bool), Time));
 type UserRow = ((Address, Address), (u64, Time));
 type EpochRow = ((Address, Address), (u64, (u64, u64)));
@@ -36,6 +38,7 @@ pub(crate) struct Request {
 pub(crate) fn run(
     state: &mut DelegationState,
     queue: &mut WithdrawalQueueState,
+    epochs: &EpochTracker,
     chain: StakingChain,
     now: JailingTime,
     user: Address,
@@ -49,25 +52,40 @@ pub(crate) fn run(
             state.permanent_self_delegation_validators.insert(validator);
         }
     }
-    state.native_token_exists = true;
-    state.user_balances = std::mem::take(&mut queue.user_balances);
-    state.pending_withdrawals = [(user, queue.pending_wei(&user))].into();
-    let result = state.handle_token_delegate(chain, now, user, validator, wei, is_undelegate.into());
-    queue.user_balances = std::mem::take(&mut state.user_balances);
-    state.pending_withdrawals.clear();
+    let result = lend(state, queue, true, user, |state| {
+        let history = Some((&epochs.history, epochs.current_round));
+        state.handle_token_delegate_at(chain, now, user, validator, wei, is_undelegate.into(), history)
+    });
     state.permanent_self_delegation_validators.clear();
-    state.native_token_exists = false;
     if state.add_overflow_alerts != 0 {
         return Err("the stake of a validator overflows".into());
     }
     Ok(result.map_err(|error| error.native_tag()))
 }
 
-fn from_time(time: &JailingTime) -> Time {
+/// Run `work` with the free stake, and what `user` withdraws, in `state`.
+pub(crate) fn lend<T>(
+    state: &mut DelegationState,
+    queue: &mut WithdrawalQueueState,
+    native_token: bool,
+    user: Address,
+    work: impl FnOnce(&mut DelegationState) -> T,
+) -> T {
+    state.native_token_exists = native_token;
+    state.user_balances = std::mem::take(&mut queue.user_balances);
+    state.pending_withdrawals = [(user, queue.pending_wei(&user))].into();
+    let result = work(state);
+    queue.user_balances = std::mem::take(&mut state.user_balances);
+    state.pending_withdrawals.clear();
+    state.native_token_exists = false;
+    result
+}
+
+pub(crate) fn from_time(time: &JailingTime) -> Time {
     (time.major, (time.seconds, time.nanos))
 }
 
-fn to_time((major, (seconds, nanos)): Time) -> JailingTime {
+pub(crate) fn to_time((major, (seconds, nanos)): Time) -> JailingTime {
     JailingTime { major, seconds, nanos }
 }
 
@@ -163,6 +181,7 @@ mod tests {
     struct State {
         stakes: DelegationState,
         queue: WithdrawalQueueState,
+        epochs: EpochTracker,
         chain: StakingChain,
     }
 
@@ -175,7 +194,6 @@ mod tests {
                 registered_at: time(0, 0),
             };
             let stakes = DelegationState {
-                current_epoch: Some(5),
                 self_delegation_requirement: 50,
                 min_self_delegation_for_delegations: 40,
                 active_stakes: [(validator, ActiveValidatorStake { epoch_min_stake: 7, current_stake: 7 })].into(),
@@ -186,12 +204,12 @@ mod tests {
                 user_balances: [(USER, 100), (validator, 100)].into(),
                 ..Default::default()
             };
-            Self { stakes, queue, chain: StakingChain::Testnet }
+            Self { stakes, queue, epochs: EpochTracker::in_epoch(5), chain: StakingChain::Testnet }
         }
 
         fn run(&mut self, now: JailingTime, user: Address, validator: Address, wei: i64) -> Result<(), u16> {
             let request = Request { validator, wei: wei.unsigned_abs(), is_undelegate: wei < 0 };
-            run(&mut self.stakes, &mut self.queue, self.chain, now, user, request).unwrap()
+            run(&mut self.stakes, &mut self.queue, &self.epochs, self.chain, now, user, request).unwrap()
         }
     }
 
@@ -205,6 +223,10 @@ mod tests {
         assert_eq!((state.queue.user_balances[&USER], state.queue.pending_wei(&USER)), (30, 30));
         assert_eq!(state.stakes.user_total_delegated(&USER), 70);
         assert_eq!(state.stakes.active_stakes[&VALIDATOR].current_stake, 77);
+        assert_eq!(state.stakes.validator_delegators[&VALIDATOR][&USER].last_epoch, 5);
+        let epochs = std::mem::take(&mut state.epochs);
+        assert_eq!(state.run(time(0, 120), USER, VALIDATOR, -20), Err(0x9b));
+        state.epochs = epochs;
 
         assert_eq!(state.run(time(0, 119), USER, VALIDATOR, -1), Err(0x10e));
         assert_eq!(state.run(time(0, 120), USER, VALIDATOR, -71), Err(0x10d));
@@ -226,7 +248,12 @@ mod tests {
         let close: [fn(&mut ValidatorDelegationInfo); 2] =
             [|info| info.profile_disabled = true, |info| info.delegations_disabled = true];
         for close in close {
-            let mut state = State { stakes: state.stakes.clone(), queue: state.queue.clone(), ..state };
+            let mut state = State {
+                stakes: state.stakes.clone(),
+                queue: state.queue.clone(),
+                epochs: EpochTracker::in_epoch(5),
+                ..state
+            };
             close(state.stakes.validators.get_mut(&VALIDATOR).unwrap());
             assert_eq!(state.run(time(1, 0), USER, VALIDATOR, 1), Err(0x10c));
             assert_eq!(state.run(time(1, 0), USER, VALIDATOR, -10), Ok(()));
@@ -258,7 +285,7 @@ mod tests {
         assert_eq!(state.run(time(0, 0), VALIDATOR, VALIDATOR, 60), Ok(()));
         let request = Request { validator: VALIDATOR, wei: 1, is_undelegate: true };
         let now = time(8, 0);
-        let State { stakes, queue, chain } = &mut state;
-        assert!(run(stakes, queue, *chain, now, VALIDATOR, request).is_err());
+        let State { stakes, queue, epochs, chain } = &mut state;
+        assert!(run(stakes, queue, epochs, *chain, now, VALIDATOR, request).is_err());
     }
 }

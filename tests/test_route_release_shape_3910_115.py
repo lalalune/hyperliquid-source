@@ -37,9 +37,10 @@ class RouteReleaseShape(unittest.TestCase):
         self.assertIn('-call qword ptr [rip + <got>]', diff)
 
     def test_harness_safe(self):
-        src = (PACKET / 'harness/src/main.rs').read_text()
-        self.assertTrue(src.startswith(chr(35) + '![forbid(unsafe_code)]'))
-        self.assertNotIn('unsafe ', src)
+        for name in ('main.rs', 'lib.rs'):
+            src = (PACKET / 'harness/src' / name).read_text()
+            self.assertTrue(src.startswith(chr(35) + '![forbid(unsafe_code)]'), name)
+            self.assertNotIn('unsafe ', src)
 
 
 if __name__ == '__main__':

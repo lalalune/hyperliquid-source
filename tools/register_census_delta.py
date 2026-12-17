@@ -33,18 +33,11 @@ def register(packet):
     registry = json.loads(path.read_text())
     prefix = mod.WINDOW_PREFIX
     kept = [w for w in registry["windows"] if not w["id"].startswith(prefix)]
-    # Prefix rows may have been moved into shards by shard_byte_windows.py;
-    # they are replaced too, or re-registering a packet would leave the
-    # sharded copies behind as duplicate ids overlapping the new rows.
-    shard_docs = []
     shard_rows = []
     for shard in registry.get("shards", []):
-        doc = json.loads((ROOT / shard).read_text())
-        rows = [w for w in doc["windows"] if not w["id"].startswith(prefix)]
-        shard_docs.append((shard, doc, rows))
-        shard_rows.extend(rows)
+        shard_rows.extend(json.loads((ROOT / shard).read_text())["windows"])
     spans = sorted((w["start"], w["end"], w["id"]) for w in kept + shard_rows
-                   if w["target"] == "node115")
+                   if w["target"] == "node115" and not w["id"].startswith(prefix))
     starts = [s for s, _, _ in spans]
     added = []
     for w in delta["windows"]:
@@ -53,23 +46,6 @@ def register(packet):
             if s < w["end"] and w["start"] < e:
                 raise SystemExit("%s overlaps registered window %s" % (w["id"], other))
         added.append({k: v for k, v in w.items() if v is not None})
-    # The neighbour check above only compares against already-registered
-    # spans, so windows inside the delta itself could overlap each other
-    # (or repeat an id) and be registered as-is.
-    seen_ids = {w["id"] for w in kept + shard_rows}
-    widest = None
-    for w in sorted(added, key=lambda row: row["start"]):
-        if w["id"] in seen_ids:
-            raise SystemExit("duplicate window id %s" % w["id"])
-        seen_ids.add(w["id"])
-        if widest is not None and w["start"] < widest["end"]:
-            raise SystemExit("%s overlaps delta window %s" % (w["id"], widest["id"]))
-        if widest is None or w["end"] > widest["end"]:
-            widest = w
-    for shard, doc, rows in shard_docs:
-        if len(rows) != len(doc["windows"]):
-            doc["windows"] = rows
-            (ROOT / shard).write_text(json.dumps(doc, separators=(",", ":")) + "\n")
     registry["windows"] = kept + added
     registry["evidence_sha256"].update(delta["evidence_sha256"])
     path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")

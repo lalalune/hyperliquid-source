@@ -7,7 +7,10 @@
 //! and `0x4225a30` adds it to the active stake unless the sum carries, when
 //! it builds the error `0xc3`, drops it (`0x42320d0`) and stores nothing.
 //! Absent `+0xf0`/`+0x110` outer rows are created empty; the lockup takes
-//! the date maximum `0x4679d0` when the date addition fails.
+//! the date maximum `0x4679d0` when the date addition fails. An existing
+//! row's lockup restarts at `now` plus the lockup (`0x4222349`/`0x4222352`
+//! read `now` at block+0x58), also when its lock runs past `now` or past
+//! `now` plus the lockup; without lockup the row keeps its own time.
 //!
 //! The table's `changed` column lists every heap byte the target writes. The
 //! test maps those bytes to model fields and requires the whole model state
@@ -257,12 +260,13 @@ fn state(row: &Row) -> DelegationState {
                 locked_until: OLD,
             },
         )]);
-        if let Some((amount, "old")) = row.get("delegation").split_once('@') {
+        // `amount@old`, or `amount@now+Ns` for a lock that runs past `now`.
+        if let Some((amount, when)) = row.get("delegation").split_once('@') {
             delegations.insert(
                 VALIDATOR,
                 UserDelegation {
                     amount: number(amount),
-                    locked_until: OLD,
+                    locked_until: time(when, row.now()),
                 },
             );
         }
@@ -476,5 +480,5 @@ fn delegations_that_pass_the_balance_test_commit_without_refusal() {
         assert_eq!(s, target, "{name}: a field the target leaves unchanged");
         replayed += 1;
     }
-    assert_eq!((replayed, contract), (22, 1));
+    assert_eq!((replayed, contract), (25, 1));
 }
