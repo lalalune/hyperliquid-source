@@ -16,11 +16,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 63,454 | 320 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 619,630 | 1,749 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,229,435 | 2,481 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 205,453 | 249 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 212,713 | 261 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,569 | 399 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,029 | 464 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 150,703 | 586 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 119,043 | 373 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 130,824 | 395 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 55,192 | 179 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 104,879 | 236 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,584,008/83,719,936 bytes (47.28146%). Raw-equal positions: 38,606,234/83,719,936 (46.11355%). Whole ELF reproduced: no.
+Compared .text: 39,603,049/83,719,936 bytes (47.30420%). Raw-equal positions: 38,624,160/83,719,936 (46.13496%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 95,771 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 95,805 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2041,6 +2041,18 @@ Of 135,313 node #115 unwind-index entries, 95,771 start at the address of a comp
 | [Action dispatch link pair handler at 0x58c06e0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-link-pair-58c06e0/records.json) | `0x58c06e0..0x58c07c8` | first-party rebuild | 232/232 (100.00%) |
 | [Action dispatch spec clone handler at 0x58c39e0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-spec-clone-58c39e0/records.json) | `0x58c39e0..0x58c3aca` | first-party rebuild | 234/234 (100.00%) |
 | [Action dispatch user class gate handler at 0x52562e0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-class-gate-52562e0/records.json) | `0x52562e0..0x52563d8` | first-party rebuild | 248/248 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-28d9220 (0x28d9220)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x28d9220..0x28d947d` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-28d9480 (0x28d9480)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x28d9480..0x28d96dd` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-28d96e0 (0x28d96e0)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x28d96e0..0x28d993d` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-28d9940 (0x28d9940)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x28d9940..0x28d9b9d` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-53a2eb0 (0x53a2eb0)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x53a2eb0..0x53a310d` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-53a3110 (0x53a3110)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x53a3110..0x53a336d` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-53a3580 (0x53a3580)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x53a3580..0x53a37dd` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-53a37e0 (0x53a37e0)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x53a37e0..0x53a3a3d` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-53a3a40 (0x53a3a40)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x53a3a40..0x53a3c9d` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-53a3ca0 (0x53a3ca0)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x53a3ca0..0x53a3efd` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-53a3f00 (0x53a3f00)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x53a3f00..0x53a415d` | first-party clean-room rebuild | 605/605 (100.00%) |
+| [action-dispatch node115-i3924-perp-dex-limit-53a4160 (0x53a4160)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x53a4160..0x53a43bd` | first-party clean-room rebuild | 605/605 (100.00%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
@@ -4606,6 +4618,28 @@ Of 135,313 node #115 unwind-index entries, 95,771 start at the address of a comp
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::small::GasAuction as serde_core::de::Deserialize>::deserialize::__Visitor> (0x19cf7e0)](../research/work-items/RE-008-alt-epoch-records/census.json) | `0x19cf7e0..0x19d1227` | first-party clean-room rebuild | 6,261/6,727 (93.07%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::small::GasAuction as serde_core::de::Deserialize>::deserialize::__Visitor> (0x3083660)](../research/work-items/RE-008-alt-epoch-records/census.json) | `0x3083660..0x30850a7` | first-party clean-room rebuild | 6,263/6,727 (93.10%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::small::GasAuction as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4bda270)](../research/work-items/RE-008-alt-epoch-records/census.json) | `0x4bda270..0x4bdbcb7` | first-party clean-room rebuild | 6,272/6,727 (93.24%) |
+| [l1::spot_meta::SpotGenesis rmp_serde Serialize (named, CGU 1)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x2758bb0..0x2758ea8` | first-party clean-room rebuild | 716/760 (94.21%) |
+| [l1::funding::PerpFundingConfig rmp_serde Serialize (CGU 1)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x276b430..0x276b80b` | first-party clean-room rebuild | 891/987 (90.27%) |
+| [l1::margin_table::MarginTier rmp_serde Serialize (CGU 1)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x28979c0..0x2897afc` | first-party clean-room rebuild | 280/316 (88.61%) |
+| [l1::perp_meta::PerpMeta rmp_serde Serialize (named, CGU 1)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x2923f90..0x292426e` | first-party clean-room rebuild | 666/734 (90.74%) |
+| [l1::spot_meta::SpotInfo rmp_serde Serialize (CGU 1)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x2925e40..0x2925f85` | first-party clean-room rebuild | 285/325 (87.69%) |
+| [l1::spot_meta::TokenSpec rmp_serde Serialize (CGU 1)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x2927600..0x2927754` | first-party clean-room rebuild | 297/340 (87.35%) |
+| [l1::perp_meta::PerpAssetInfo rmp_serde Serialize (CGU 1)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x2d3b6c0..0x2d3b88b` | first-party clean-room rebuild | 403/459 (87.80%) |
+| [l1::spot_meta::SpotGenesis rmp_serde Serialize (cmp0, CGU 2)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x3bfdf80..0x3bfe278` | first-party clean-room rebuild | 725/760 (95.39%) |
+| [l1::perp_meta::PerpMeta rmp_serde Serialize (cmp0, CGU 2)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x3c405f0..0x3c408ce` | first-party clean-room rebuild | 678/734 (92.37%) |
+| [l1::spot_meta::SpotInfo rmp_serde Serialize (CGU 2)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x3c43780..0x3c438c5` | first-party clean-room rebuild | 292/325 (89.85%) |
+| [l1::spot_meta::TokenSpec rmp_serde Serialize (CGU 2)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x3c453f0..0x3c45544` | first-party clean-room rebuild | 304/340 (89.41%) |
+| [l1::perp_meta::PerpAssetInfo rmp_serde Serialize (CGU 2)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x44a5da0..0x44a5f6b` | first-party clean-room rebuild | 403/459 (87.80%) |
+| [l1::margin_table::MarginTierSerde rmp_serde Serialize](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x469c700..0x469c815` | first-party clean-room rebuild | 245/277 (88.45%) |
+| [l1::perp_meta::PerpAssetInfoWithOraclePx rmp_serde Serialize (CGU 1)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x46af5c0..0x46af7ca` | first-party clean-room rebuild | 455/522 (87.16%) |
+| [l1::spot_meta::SpotGenesis rmp_serde Serialize (cmp0, CGU 3)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x4d77b00..0x4d77df8` | first-party clean-room rebuild | 724/760 (95.26%) |
+| [l1::margin_table::MarginTier rmp_serde Serialize (CGU 2)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x535fbc0..0x535fcfc` | first-party clean-room rebuild | 285/316 (90.19%) |
+| [l1::perp_meta::PerpAssetInfo rmp_serde Serialize (CGU 3)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x537f8a0..0x537fa6b` | first-party clean-room rebuild | 413/459 (89.98%) |
+| [l1::perp_meta::PerpAssetInfoWithOraclePx rmp_serde Serialize (CGU 2)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x53a7140..0x53a734a` | first-party clean-room rebuild | 466/522 (89.27%) |
+| [l1::perp_meta::PerpMeta rmp_serde Serialize (named, CGU 3)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x5a268c0..0x5a26b9e` | first-party clean-room rebuild | 666/734 (90.74%) |
+| [l1::spot_meta::SpotInfo rmp_serde Serialize (CGU 3)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x5a27f30..0x5a28075` | first-party clean-room rebuild | 285/325 (87.69%) |
+| [l1::spot_meta::TokenSpec rmp_serde Serialize (CGU 3)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x5a297f0..0x5a29944` | first-party clean-room rebuild | 296/340 (87.06%) |
+| [l1::funding::PerpFundingConfig rmp_serde Serialize (CGU 2)](../research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json) | `0x5b00700..0x5b00adb` | first-party clean-room rebuild | 891/987 (90.27%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x2864d00)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x2864d00..0x2864e56` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x4446560)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x4446560..0x44466b6` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x5ae4620)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x5ae4620..0x5ae4776` | first-party clean-room rebuild | 342/342 (100.00%) |
