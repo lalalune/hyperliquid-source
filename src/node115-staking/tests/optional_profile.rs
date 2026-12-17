@@ -81,7 +81,7 @@ fn all_field_masks_preserve_omissions_and_gate_both_timestamp_writes() {
             let at = JailingTime::new(719_164, 15, 0);
             s.patch_profile(at, OWNER, patch).unwrap();
             row.last_signer_or_ip_change = at;
-            expected.last_global_signer_or_ip_change = Some(at);
+            expected.last_global_signer_or_ip_change = at;
         }
         assert_eq!(s, expected, "mask {mask}");
     }

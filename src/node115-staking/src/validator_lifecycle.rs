@@ -234,7 +234,9 @@ pub struct ValidatorLifecycleState {
     /// Nanosecond remainders set by set_profile_cooldowns.
     pub per_validator_change_cooldown_nanos: u32,
     pub global_change_cooldown_nanos: u32,
-    pub last_global_signer_or_ip_change: Option<JailingTime>,
+    /// State +0x350 (key `lsc`). Starts at the epoch: #115 deserializes an absent key as
+    /// 1970-01-01T00:00:00 and 0x3c3d480 reads it without a presence test.
+    pub last_global_signer_or_ip_change: JailingTime,
     pub validators: BTreeMap<Address, RegisteredValidator>,
     /// Active profiles whose imported +0x288 row is absent. Both inline
     /// timestamps are ignored for these keys until registration restores the row.
@@ -657,16 +659,15 @@ impl ValidatorLifecycleState {
             if val_unlock > now {
                 return Err(ValidatorLifecycleError::ValidatorSignerOrIpChangedRecently);
             }
-            if let Some(last_global) = self.last_global_signer_or_ip_change {
-                let global_unlock = last_global.cooldown_deadline(
-                    self.global_change_cooldown_secs,
-                    self.global_change_cooldown_nanos,
-                );
-                if global_unlock > now {
-                    return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
-                }
+            // 0x3c3ebb9/0x3c3ebc3 load +0x350..+0x35c unconditionally.
+            let global_unlock = self.last_global_signer_or_ip_change.cooldown_deadline(
+                self.global_change_cooldown_secs,
+                self.global_change_cooldown_nanos,
+            );
+            if global_unlock > now {
+                return Err(ValidatorLifecycleError::OtherValidatorSignerOrIpChangedRecently);
             }
-            self.last_global_signer_or_ip_change = Some(now);
+            self.last_global_signer_or_ip_change = now;
         }
 
         if let Some(entry) = self.validators.get_mut(&validator) {
