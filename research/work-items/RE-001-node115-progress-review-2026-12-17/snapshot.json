@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "timestamp_utc": "2026-12-17T17:13:27Z",
+  "timestamp_utc": "2026-12-17T18:13:03Z",
   "target": {
     "release": 115,
     "path": "artifacts/node/115/hl-node",
@@ -9,24 +9,24 @@
     "file_bytes": 105896032
   },
   "git": {
-    "head": "fa39e34bba25a796d6ced75bb0820770407c62ff",
-    "head_short": "fa39e34bb",
+    "head": "8c68eca75ee3f0f2d79c5262a36ab81461b2bc70",
+    "head_short": "8c68eca75",
     "swarm_baseline": "c3d6659cd",
-    "commits_since_baseline": 4782,
-    "commits_last_hour": 73,
+    "commits_since_baseline": 4918,
+    "commits_last_hour": 131,
     "recent_commits": [
-      "fa39e34bba Merge remote-tracking branch 'origin/main'",
-      "42065e928e RE-006(orderbook): match 36 Book::serialize + field serializer FDEs (+16,383 B) on #115 (wave 3)",
-      "983d0370a6 Merge remote-tracking branch 'origin/main'",
-      "6978e08f7d RE-002(i3929): add binary-grounded RR-03 131-crate z_vendor and 7-lib DT_NEEDED/VERNEED closure audit",
-      "59fb330439 Merge remote-tracking branch 'origin/main'",
-      "7a3cb8b933 transport(#3911): land 4 vendored #115 decode-wrapper packets (+10 FDEs / +3,010 B new, +5,563 B raw-equal upgrade, 0 crates.io)",
-      "f33705c232 Merge remote-tracking branch 'origin/main'",
-      "395e8fd755 i3929: RR-02 live #115 emulation of hyper-fork +31-line URL-override patch (36 vectors, 9/9 controls)",
-      "e77f837ba6 Merge remote-tracking branch 'origin/main'",
-      "ccdca5807f RE-010 #3914: match 3 l1-shared wrapper/initializer FDEs (+1,471 B net-new across 2 disjoint windows, 0x46f40b0 deduped against fp-staking)",
-      "b0ca04a4bb Merge remote-tracking branch 'origin/main' into HEAD",
-      "3aedfa6757 Merge remote-tracking branch 'origin/main'"
+      "8c68eca75e Merge pull request #11321 from kholid749/fix-range-tombstone-cache-null-qword",
+      "b54225f3b2 Merge pull request #11319 from sSenkuuu/fix/shared-handle-null-qword-0045",
+      "fb6498f463 RE-005: blinded zero-peeking relocation placement for 72 serialization windows (+28,961 B raw-equal, Wave 2) (#3907)",
+      "fd2ada23af Merge pull request #11317 from manuelinee/fix/batch-lookup-run-batch-shapes-r0036",
+      "e78688281e Merge remote-tracking branch 'origin/main' into HEAD",
+      "5ec582bc5c rescue(#3920/#3926/#3922/#3913): dex-registry 257w unwind + consensus b32 (+6w/3.5KB) + evm-rpc b11 (+1w/3.4KB) + fees w4 (+2w/1.3KB)",
+      "7bf0884888 RE-010: add alt-trading-state-json-trackers-and-value Wave 2 (+198 #115 FDEs, +155,181 B)",
+      "e9420b4714 RE-008 #3928: carry the #115 exact-key reference into the staged staking reward rate",
+      "ed53df9ee6 RE-008 #3928: carry the #115 exact-key reference into the staged staking reward rate",
+      "13feca129e fix(range-tombstone-cache): read null tree, cleanable, buffer, control-block, slice and slot-cache pointers as null qwords, not only None",
+      "a7a0a9b813 Merge pull request #11313 from 0xQueenQ/re001/drop-objects-115",
+      "84f865af05 fix(shared-handle-copy): read the selector and copied control pointers as null qwords, not only None, in the 0x5d50400 model"
     ]
   },
   "milestones": {
@@ -50,179 +50,195 @@
     "whole_elf_reproduced": false
   },
   "coverage": {
-    "text_compared_bytes": 52659211,
-    "text_compared_pct": 62.89925,
-    "text_raw_equal_bytes": 50811273,
-    "text_raw_equal_pct": 60.69196,
-    "whole_elf_compared_pct": 49.72727,
-    "whole_elf_raw_equal_pct": 47.98223,
-    "first_party_compared_bytes": 11938079,
-    "first_party_compared_pct": 14.25954,
-    "first_party_raw_equal_bytes": 11286504,
-    "first_party_raw_equal_pct": 13.48126,
-    "total_windows": 108423,
-    "raw_equal_windows": 68453,
-    "relocation_qualified_windows": 107536,
-    "first_party_windows": 15917,
-    "first_party_raw_equal_windows": 4149,
-    "unwind_starts_matched": 108410,
+    "text_compared_bytes": 54554288,
+    "text_compared_pct": 65.16284,
+    "text_raw_equal_bytes": 52562822,
+    "text_raw_equal_pct": 62.78412,
+    "whole_elf_compared_pct": 51.51684,
+    "whole_elf_raw_equal_pct": 49.63625,
+    "first_party_compared_bytes": 12721167,
+    "first_party_compared_pct": 15.19491,
+    "first_party_raw_equal_bytes": 12025352,
+    "first_party_raw_equal_pct": 14.36379,
+    "total_windows": 110885,
+    "raw_equal_windows": 68553,
+    "relocation_qualified_windows": 110120,
+    "first_party_windows": 16720,
+    "first_party_raw_equal_windows": 4211,
+    "unwind_starts_matched": 110872,
     "unwind_starts_total": 135313,
-    "unwind_starts_pct": 80.11795,
-    "extent_mismatches": 16,
+    "unwind_starts_pct": 81.93743,
+    "extent_mismatches": 15,
     "progress_raw_equal_bodies": 3120,
     "progress_normalized_only_bodies": 7064
   },
   "deltas_vs_swarm_baseline": {
     "baseline_commit": "c3d6659cd",
-    "text_compared_bytes": 22456745,
-    "text_raw_equal_bytes": 21074640,
-    "first_party_compared_bytes": 10080470,
-    "first_party_raw_equal_bytes": 9540070,
-    "total_windows": 29951,
-    "raw_equal_windows": 9247,
-    "first_party_windows": 10590,
-    "first_party_raw_equal_windows": 3461,
-    "unwind_starts_matched": 29951,
-    "extent_mismatches": -16,
+    "text_compared_bytes": 24351822,
+    "text_raw_equal_bytes": 22826189,
+    "first_party_compared_bytes": 10863558,
+    "first_party_raw_equal_bytes": 10278918,
+    "total_windows": 32413,
+    "raw_equal_windows": 9347,
+    "first_party_windows": 11393,
+    "first_party_raw_equal_windows": 3523,
+    "unwind_starts_matched": 32413,
+    "extent_mismatches": -17,
     "progress_raw_equal_bodies": 3108,
-    "open_prs": -57
+    "open_prs": -55
   },
   "github": {
-    "fetched_at": "2026-12-17T17:12:14Z",
+    "fetched_at": "2026-12-17T18:12:15Z",
     "repo": "lalalune/hyperliquid-source",
-    "open_issues": 23,
-    "open_prs": 0,
-    "merged_last_hour": 14,
+    "open_issues": 22,
+    "open_prs": 2,
+    "merged_last_hour": 15,
     "merged_last_hour_prs": [
       {
-        "mergedAt": "2026-12-17T17:03:05Z",
-        "number": 11303,
-        "title": "fix(chunked-teardown-triplet): read the inner pointer as a null qword, not only None, in the 0x5d5a200 model"
+        "mergedAt": "2026-12-17T18:11:56Z",
+        "number": 11321,
+        "title": "fix(range-tombstone-cache): read null tree, cleanable, buffer, control-block, slice and slot-cache pointers as null qwords, not only None"
       },
       {
-        "mergedAt": "2026-12-17T17:00:38Z",
-        "number": 11302,
-        "title": "fix(sibling-driver): read the lazy inner pointer as a null qword, not only None, in the 0x5f140c0 model"
+        "mergedAt": "2026-12-17T18:10:56Z",
+        "number": 11319,
+        "title": "fix(shared-handle-copy): read the selector and copied control pointers as null qwords, not only None, in the 0x5d50400 model"
       },
       {
-        "mergedAt": "2026-12-17T16:50:54Z",
-        "number": 11301,
-        "title": "fix(record-write): refuse a non-callable dispatch before lookup or bucket lock"
+        "mergedAt": "2026-12-17T18:09:10Z",
+        "number": 11317,
+        "title": "fix(batch-lookup): refuse malformed run_batch shapes instead of silently skipping or miscounting"
       },
       {
-        "mergedAt": "2026-12-17T16:45:29Z",
-        "number": 11300,
-        "title": "RE-002 #3929: verify 39 direct node #115 Rust matches and correct boxed-error credit"
+        "mergedAt": "2026-12-17T17:48:02Z",
+        "number": 11315,
+        "title": "fix(stats-snapshot-insert): read null slot, source, old-node, header and message pointers as null qwords, not only None"
       },
       {
-        "mergedAt": "2026-12-17T16:49:50Z",
-        "number": 11299,
-        "title": "fix(chain-walk): refuse short dest, non-list events and non-callable callees before any mutation"
+        "mergedAt": "2026-12-17T17:57:11Z",
+        "number": 11314,
+        "title": "RE-002 #3929: verify node #115 slice equality, collection drops and MessagePack dispatch"
       },
       {
-        "mergedAt": "2026-12-17T16:49:45Z",
-        "number": 11298,
-        "title": "fix(buffer-inner): refuse int-subclass pointers instead of skipping or resizing the buffer free"
+        "mergedAt": "2026-12-17T18:02:21Z",
+        "number": 11313,
+        "title": "RE-001: register 16 node115 drop wrappers with compiler-linked tree witnesses"
       },
       {
-        "mergedAt": "2026-12-17T16:31:51Z",
-        "number": 11292,
-        "title": "fix(take-record): read the +0x650 slot and record +0x08 pointer as null qwords, not only None, in the 0x5d4e420 model"
+        "mergedAt": "2026-12-17T17:39:25Z",
+        "number": 11312,
+        "title": "RE-008: trace ring-backed staking call input"
       },
       {
-        "mergedAt": "2026-12-17T16:31:47Z",
-        "number": 11291,
-        "title": "fix(map-at-lookup): read the temp qword as a null pointer, not only None, in the 0x5d520d0 model"
+        "mergedAt": "2026-12-17T17:54:22Z",
+        "number": 11311,
+        "title": "RE-001 #3906: distinguish the two node #115 L1Map replacements and their child calls"
       },
       {
-        "mergedAt": "2026-12-17T16:28:52Z",
-        "number": 11290,
-        "title": "RE-001: trace 16 node115 L1Map drop tails across compiler block orders"
+        "mergedAt": "2026-12-17T17:26:31Z",
+        "number": 11310,
+        "title": "fix(lazy-init-callback): read the inner pointer as a null qword, not only None, in the 0x605e860 model"
       },
       {
-        "mergedAt": "2026-12-17T16:31:43Z",
-        "number": 11288,
-        "title": "fix(stats-emit): read the +0x548 pointer as a null qword, not only None, in the 0x5d52020 model"
+        "mergedAt": "2026-12-17T17:39:25Z",
+        "number": 11309,
+        "title": "RE-008: connect staking call output to a cleanup operand"
       },
       {
-        "mergedAt": "2026-12-17T16:33:05Z",
-        "number": 11287,
-        "title": "fix(chain-length): fault on a null head/link instead of reading null-address records in the 0x5f70180 model"
+        "mergedAt": "2026-12-17T17:22:24Z",
+        "number": 11308,
+        "title": "fix(refresh-50a70): read null destination, source and old/produce pointers as null qwords, not only None"
       },
       {
-        "mergedAt": "2026-12-17T16:48:36Z",
-        "number": 11286,
-        "title": "fix(evidence-exports): a manifest entry cannot be duplicated or malformed"
+        "mergedAt": "2026-12-17T17:36:40Z",
+        "number": 11307,
+        "title": "Refuse subclass key/chunk inputs in record_pushback_115"
       },
       {
-        "mergedAt": "2026-12-17T16:49:32Z",
-        "number": 11285,
-        "title": "fix(arena-grow): refuse a malformed size before mmap or any arena state lands"
+        "mergedAt": "2026-12-17T17:36:36Z",
+        "number": 11306,
+        "title": "Refuse subclass inputs that bypass bound in delimited_key_parse_eb60_115"
       },
       {
-        "mergedAt": "2026-12-17T16:33:50Z",
-        "number": 11284,
-        "title": "RE-001: verify both destinations for ten retired node #115 L1Map drop copies"
+        "mergedAt": "2026-12-17T17:36:32Z",
+        "number": 11305,
+        "title": "Refuse non-exact hw before mutating in shared_table_resize_115"
+      },
+      {
+        "mergedAt": "2026-12-17T17:27:12Z",
+        "number": 11304,
+        "title": "RE-001: bind ABCI caller to L1Map cleanup tails"
       }
     ],
     "recent_merged_prs": [
       {
-        "mergedAt": "2026-12-17T17:03:05Z",
-        "number": 11303,
-        "title": "fix(chunked-teardown-triplet): read the inner pointer as a null qword, not only None, in the 0x5d5a200 model"
+        "mergedAt": "2026-12-17T18:11:56Z",
+        "number": 11321,
+        "title": "fix(range-tombstone-cache): read null tree, cleanable, buffer, control-block, slice and slot-cache pointers as null qwords, not only None"
       },
       {
-        "mergedAt": "2026-12-17T17:00:38Z",
-        "number": 11302,
-        "title": "fix(sibling-driver): read the lazy inner pointer as a null qword, not only None, in the 0x5f140c0 model"
+        "mergedAt": "2026-12-17T18:10:56Z",
+        "number": 11319,
+        "title": "fix(shared-handle-copy): read the selector and copied control pointers as null qwords, not only None, in the 0x5d50400 model"
       },
       {
-        "mergedAt": "2026-12-17T16:50:54Z",
-        "number": 11301,
-        "title": "fix(record-write): refuse a non-callable dispatch before lookup or bucket lock"
+        "mergedAt": "2026-12-17T18:09:10Z",
+        "number": 11317,
+        "title": "fix(batch-lookup): refuse malformed run_batch shapes instead of silently skipping or miscounting"
       },
       {
-        "mergedAt": "2026-12-17T16:45:29Z",
-        "number": 11300,
-        "title": "RE-002 #3929: verify 39 direct node #115 Rust matches and correct boxed-error credit"
+        "mergedAt": "2026-12-17T17:48:02Z",
+        "number": 11315,
+        "title": "fix(stats-snapshot-insert): read null slot, source, old-node, header and message pointers as null qwords, not only None"
       },
       {
-        "mergedAt": "2026-12-17T16:49:50Z",
-        "number": 11299,
-        "title": "fix(chain-walk): refuse short dest, non-list events and non-callable callees before any mutation"
+        "mergedAt": "2026-12-17T17:57:11Z",
+        "number": 11314,
+        "title": "RE-002 #3929: verify node #115 slice equality, collection drops and MessagePack dispatch"
       },
       {
-        "mergedAt": "2026-12-17T16:49:45Z",
-        "number": 11298,
-        "title": "fix(buffer-inner): refuse int-subclass pointers instead of skipping or resizing the buffer free"
+        "mergedAt": "2026-12-17T18:02:21Z",
+        "number": 11313,
+        "title": "RE-001: register 16 node115 drop wrappers with compiler-linked tree witnesses"
       },
       {
-        "mergedAt": "2026-12-17T16:31:51Z",
-        "number": 11292,
-        "title": "fix(take-record): read the +0x650 slot and record +0x08 pointer as null qwords, not only None, in the 0x5d4e420 model"
+        "mergedAt": "2026-12-17T17:39:25Z",
+        "number": 11312,
+        "title": "RE-008: trace ring-backed staking call input"
       },
       {
-        "mergedAt": "2026-12-17T16:31:47Z",
-        "number": 11291,
-        "title": "fix(map-at-lookup): read the temp qword as a null pointer, not only None, in the 0x5d520d0 model"
+        "mergedAt": "2026-12-17T17:54:22Z",
+        "number": 11311,
+        "title": "RE-001 #3906: distinguish the two node #115 L1Map replacements and their child calls"
       },
       {
-        "mergedAt": "2026-12-17T16:28:52Z",
-        "number": 11290,
-        "title": "RE-001: trace 16 node115 L1Map drop tails across compiler block orders"
+        "mergedAt": "2026-12-17T17:26:31Z",
+        "number": 11310,
+        "title": "fix(lazy-init-callback): read the inner pointer as a null qword, not only None, in the 0x605e860 model"
       },
       {
-        "mergedAt": "2026-12-17T16:31:43Z",
-        "number": 11288,
-        "title": "fix(stats-emit): read the +0x548 pointer as a null qword, not only None, in the 0x5d52020 model"
+        "mergedAt": "2026-12-17T17:39:25Z",
+        "number": 11309,
+        "title": "RE-008: connect staking call output to a cleanup operand"
       }
     ],
-    "open_pr_list": []
+    "open_pr_list": [
+      {
+        "isDraft": false,
+        "number": 11320,
+        "title": "RE-001: reproduce 11 node115 tree drop schedules and resolve three Rust Locations"
+      },
+      {
+        "isDraft": false,
+        "number": 11316,
+        "title": "fix(keyed-lookup): read the node +0x68 key pointer as a null qword, not only None, in the 0x606c680 model"
+      }
+    ]
   },
   "fleet": {
-    "active_workers": 31,
-    "boxes_32gb": 16,
-    "summary": "31/31 Antigravity-Native Boat-Compute workers LIVE across 16x32GB Boat boxes on 98% refreshed Gemini quota (35 total swarm agents; TTLs to 2026-12-18T12:18Z); 0 open PRs (14 merged/1h); 75/102 (73.53%) honest milestones (23/23 mapped+built+behavior, constants 4/4 live 70/92, 5/9+RR-11 delivery); Hour 15 waves driving serialization->4/4 (20 FDEs left) & multi-MB .text surge"
+    "active_workers": 6,
+    "boxes_32gb": 0,
+    "summary": "Boat hit usage_depleted (-$62.64) at 17:51Z (all 17 snapshots preserved & being rescued via Snapshot Read API; 6-worker Mac-safe Linux x86-64 cross-compile fallback active; hourly Boat auto-resume watcher armed); 22 open issues (-1), 2 open PRs (15 merged/1h); 75/102 (73.53%) honest milestones; serialization S3 landed (+72 windows / 81.5% raw-equal toward 2nd 4/4)"
   },
   "modules": [
     {
@@ -236,10 +252,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 4843654,
-      "fp_raw_bytes": 4567902,
-      "fp_raw_pct": 94.31,
-      "fp_windows": 4594,
+      "fp_compared_bytes": 4949630,
+      "fp_raw_bytes": 4666569,
+      "fp_raw_pct": 94.28,
+      "fp_windows": 4761,
       "fp_raw_windows": 276,
       "raw_equal_bodies": 172,
       "normalized_only_bodies": 1353,
@@ -256,11 +272,11 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 54584,
-      "fp_raw_bytes": 53067,
-      "fp_raw_pct": 97.22,
-      "fp_windows": 165,
-      "fp_raw_windows": 91,
+      "fp_compared_bytes": 56539,
+      "fp_raw_bytes": 55440,
+      "fp_raw_pct": 98.06,
+      "fp_windows": 168,
+      "fp_raw_windows": 133,
       "raw_equal_bodies": 82,
       "normalized_only_bodies": 48,
       "extent_mismatches": 0
@@ -276,10 +292,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 54031,
-      "fp_raw_bytes": 51027,
-      "fp_raw_pct": 94.44,
-      "fp_windows": 123,
+      "fp_compared_bytes": 61504,
+      "fp_raw_bytes": 58110,
+      "fp_raw_pct": 94.48,
+      "fp_windows": 126,
       "fp_raw_windows": 64,
       "raw_equal_bodies": 54,
       "normalized_only_bodies": 37,
@@ -316,10 +332,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 230048,
-      "fp_raw_bytes": 218225,
-      "fp_raw_pct": 94.86,
-      "fp_windows": 644,
+      "fp_compared_bytes": 287783,
+      "fp_raw_bytes": 273106,
+      "fp_raw_pct": 94.9,
+      "fp_windows": 718,
       "fp_raw_windows": 186,
       "raw_equal_bodies": 116,
       "normalized_only_bodies": 235,
@@ -356,10 +372,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 639158,
-      "fp_raw_bytes": 609191,
-      "fp_raw_pct": 95.31,
-      "fp_windows": 1756,
+      "fp_compared_bytes": 647172,
+      "fp_raw_bytes": 616741,
+      "fp_raw_pct": 95.3,
+      "fp_windows": 1787,
       "fp_raw_windows": 499,
       "raw_equal_bodies": 470,
       "normalized_only_bodies": 1146,
@@ -376,11 +392,11 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 2139410,
-      "fp_raw_bytes": 1976525,
-      "fp_raw_pct": 92.39,
-      "fp_windows": 2767,
-      "fp_raw_windows": 537,
+      "fp_compared_bytes": 2329256,
+      "fp_raw_bytes": 2153513,
+      "fp_raw_pct": 92.45,
+      "fp_windows": 3093,
+      "fp_raw_windows": 557,
       "raw_equal_bodies": 448,
       "normalized_only_bodies": 1781,
       "extent_mismatches": 0
@@ -396,10 +412,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 393060,
-      "fp_raw_bytes": 383968,
-      "fp_raw_pct": 97.69,
-      "fp_windows": 478,
+      "fp_compared_bytes": 539062,
+      "fp_raw_bytes": 526138,
+      "fp_raw_pct": 97.6,
+      "fp_windows": 546,
       "fp_raw_windows": 48,
       "raw_equal_bodies": 17,
       "normalized_only_bodies": 227,
@@ -416,10 +432,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 299723,
-      "fp_raw_bytes": 283015,
-      "fp_raw_pct": 94.43,
-      "fp_windows": 417,
+      "fp_compared_bytes": 360217,
+      "fp_raw_bytes": 340219,
+      "fp_raw_pct": 94.45,
+      "fp_windows": 429,
       "fp_raw_windows": 212,
       "raw_equal_bodies": 133,
       "normalized_only_bodies": 187,
@@ -436,10 +452,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 269646,
-      "fp_raw_bytes": 253369,
-      "fp_raw_pct": 93.96,
-      "fp_windows": 589,
+      "fp_compared_bytes": 276838,
+      "fp_raw_bytes": 260077,
+      "fp_raw_pct": 93.95,
+      "fp_windows": 613,
       "fp_raw_windows": 226,
       "raw_equal_bodies": 166,
       "normalized_only_bodies": 298,
@@ -456,14 +472,14 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 203437,
-      "fp_raw_bytes": 195478,
-      "fp_raw_pct": 96.09,
-      "fp_windows": 631,
+      "fp_compared_bytes": 208987,
+      "fp_raw_bytes": 200854,
+      "fp_raw_pct": 96.11,
+      "fp_windows": 638,
       "fp_raw_windows": 363,
       "raw_equal_bodies": 360,
       "normalized_only_bodies": 210,
-      "extent_mismatches": 7
+      "extent_mismatches": 6
     },
     {
       "component": "assets",
@@ -476,10 +492,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 224632,
-      "fp_raw_bytes": 209899,
-      "fp_raw_pct": 93.44,
-      "fp_windows": 435,
+      "fp_compared_bytes": 351539,
+      "fp_raw_bytes": 328670,
+      "fp_raw_pct": 93.49,
+      "fp_windows": 464,
       "fp_raw_windows": 111,
       "raw_equal_bodies": 3,
       "normalized_only_bodies": 338,
@@ -496,10 +512,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 169901,
-      "fp_raw_bytes": 158682,
+      "fp_compared_bytes": 172681,
+      "fp_raw_bytes": 161284,
       "fp_raw_pct": 93.4,
-      "fp_windows": 239,
+      "fp_windows": 243,
       "fp_raw_windows": 80,
       "raw_equal_bodies": 76,
       "normalized_only_bodies": 89,
@@ -516,10 +532,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 90131,
-      "fp_raw_bytes": 86040,
-      "fp_raw_pct": 95.46,
-      "fp_windows": 200,
+      "fp_compared_bytes": 132932,
+      "fp_raw_bytes": 125457,
+      "fp_raw_pct": 94.38,
+      "fp_windows": 224,
       "fp_raw_windows": 126,
       "raw_equal_bodies": 126,
       "normalized_only_bodies": 26,
@@ -536,10 +552,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 189202,
-      "fp_raw_bytes": 184254,
-      "fp_raw_pct": 97.38,
-      "fp_windows": 273,
+      "fp_compared_bytes": 194061,
+      "fp_raw_bytes": 188946,
+      "fp_raw_pct": 97.36,
+      "fp_windows": 284,
       "fp_raw_windows": 164,
       "raw_equal_bodies": 150,
       "normalized_only_bodies": 10,
@@ -576,10 +592,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 636509,
-      "fp_raw_bytes": 622299,
-      "fp_raw_pct": 97.77,
-      "fp_windows": 541,
+      "fp_compared_bytes": 639920,
+      "fp_raw_bytes": 625441,
+      "fp_raw_pct": 97.74,
+      "fp_windows": 550,
       "fp_raw_windows": 386,
       "raw_equal_bodies": 372,
       "normalized_only_bodies": 113,
@@ -596,10 +612,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 482158,
-      "fp_raw_bytes": 456667,
-      "fp_raw_pct": 94.71,
-      "fp_windows": 472,
+      "fp_compared_bytes": 484274,
+      "fp_raw_bytes": 458586,
+      "fp_raw_pct": 94.7,
+      "fp_windows": 476,
       "fp_raw_windows": 190,
       "raw_equal_bodies": 10,
       "normalized_only_bodies": 365,
@@ -616,10 +632,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 74003,
-      "fp_raw_bytes": 70358,
+      "fp_compared_bytes": 78213,
+      "fp_raw_bytes": 74356,
       "fp_raw_pct": 95.07,
-      "fp_windows": 140,
+      "fp_windows": 145,
       "fp_raw_windows": 50,
       "raw_equal_bodies": 5,
       "normalized_only_bodies": 99,
@@ -656,10 +672,10 @@
       "built": true,
       "behavior": true,
       "identity": false,
-      "fp_compared_bytes": 61576,
-      "fp_raw_bytes": 56975,
-      "fp_raw_pct": 92.53,
-      "fp_windows": 72,
+      "fp_compared_bytes": 67343,
+      "fp_raw_bytes": 62282,
+      "fp_raw_pct": 92.48,
+      "fp_windows": 74,
       "fp_raw_windows": 19,
       "raw_equal_bodies": 6,
       "normalized_only_bodies": 41,

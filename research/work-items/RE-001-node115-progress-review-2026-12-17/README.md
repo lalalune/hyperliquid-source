@@ -4,10 +4,10 @@ Hourly binary-backed audit of Linux x86-64 node #115 reconstruction progress.
 Sole target: `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-- **Snapshot timestamp:** `2026-12-17T17:13:27Z`
-- **Audited `origin/main` revision:** [`fa39e34bb`](https://github.com/lalalune/hyperliquid-source/commit/fa39e34bba25a796d6ced75bb0820770407c62ff)
-- **Swarm baseline revision:** [`c3d6659cd`](https://github.com/lalalune/hyperliquid-source/commit/c3d6659cd) (+4,782 commits since baseline; 73 commits in the last hour)
-- **Active worker fleet:** 31/31 Antigravity-Native Boat-Compute workers LIVE across 16x32GB Boat boxes on 98% refreshed Gemini quota (35 total swarm agents; TTLs to 2026-12-18T12:18Z); 0 open PRs (14 merged/1h); 75/102 (73.53%) honest milestones (23/23 mapped+built+behavior, constants 4/4 live 70/92, 5/9+RR-11 delivery); Hour 15 waves driving serialization->4/4 (20 FDEs left) & multi-MB .text surge
+- **Snapshot timestamp:** `2026-12-17T18:13:03Z`
+- **Audited `origin/main` revision:** [`8c68eca75`](https://github.com/lalalune/hyperliquid-source/commit/8c68eca75ee3f0f2d79c5262a36ab81461b2bc70)
+- **Swarm baseline revision:** [`c3d6659cd`](https://github.com/lalalune/hyperliquid-source/commit/c3d6659cd) (+4,918 commits since baseline; 131 commits in the last hour)
+- **Active worker fleet:** Boat hit usage_depleted (-$62.64) at 17:51Z (all 17 snapshots preserved & being rescued via Snapshot Read API; 6-worker Mac-safe Linux x86-64 cross-compile fallback active; hourly Boat auto-resume watcher armed); 22 open issues (-1), 2 open PRs (15 merged/1h); 75/102 (73.53%) honest milestones; serialization S3 landed (+72 windows / 81.5% raw-equal toward 2nd 4/4)
 
 ## Overall milestones (honest vs registry)
 
@@ -15,14 +15,14 @@ Sole target: `artifacts/node/115/hl-node`, SHA-256
 | --- | ---: | ---: | --- |
 | Honest project milestone estimate | **75/102 (73.53%, ≈74%)** | +65 | 23 build + 23 mapping + 23 behavior + 1 identity gates + 5/9 delivery (RR-05, RR-06, RR-07, RR-09, RR-10; +RR-11 conditional) supported by independent review (Dec 11/13 + Dec 17 verifier audits); 0/1 whole-ELF |
 | Component gate registry (`progress.json`) | **70/92 (76.09%)** | +1 | 23/23 mapped, 23/23 built, 23/23 behavior, 1/23 identity; 1/23 complete components |
-| Target `.text` bytes compared | **52,659,211 / 83,719,936 (62.89925%)** | +22,456,745 B | 108,423 relocation-qualified windows (+29,951) |
-| Target `.text` bytes raw-equal | **50,811,273 / 83,719,936 (60.69196%)** | +21,074,640 B | 68,453/108,423 raw-equal windows (+9,247) |
-| Whole-ELF bytes compared / raw-equal | **49.72727% / 47.98223%** | +22,456,745 B | Out of 105,896,032 whole-ELF bytes |
-| First-party `.text` bytes compared | **11,938,079 / 83,719,936 (14.25954%)** | +10,080,470 B | 15,917 windows (+10,590); 4,149 raw-equal (+3,461) |
-| First-party `.text` bytes raw-equal | **11,286,504 / 83,719,936 (13.48126%)** | +9,540,070 B | `progress.json` bodies: 3120 raw-equal (+3,108) / 7064 normalized-only |
-| Indexed unwind starts matched | **108,410 / 135,313 (80.11795%)** | +29,951 | Unwind start addresses with a compared window |
-| Unmatched extent-mismatch candidates | **16** | -16 | Receive zero byte-equality credit |
-| GitHub open issues / open PRs | **23 / 0** | PRs -57 | 14 PRs merged in the last hour |
+| Target `.text` bytes compared | **54,554,288 / 83,719,936 (65.16284%)** | +24,351,822 B | 110,885 relocation-qualified windows (+32,413) |
+| Target `.text` bytes raw-equal | **52,562,822 / 83,719,936 (62.78412%)** | +22,826,189 B | 68,553/110,885 raw-equal windows (+9,347) |
+| Whole-ELF bytes compared / raw-equal | **51.51684% / 49.63625%** | +24,351,822 B | Out of 105,896,032 whole-ELF bytes |
+| First-party `.text` bytes compared | **12,721,167 / 83,719,936 (15.19491%)** | +10,863,558 B | 16,720 windows (+11,393); 4,211 raw-equal (+3,523) |
+| First-party `.text` bytes raw-equal | **12,025,352 / 83,719,936 (14.36379%)** | +10,278,918 B | `progress.json` bodies: 3120 raw-equal (+3,108) / 7064 normalized-only |
+| Indexed unwind starts matched | **110,872 / 135,313 (81.93743%)** | +32,413 | Unwind start addresses with a compared window |
+| Unmatched extent-mismatch candidates | **15** | -17 | Receive zero byte-equality credit |
+| GitHub open issues / open PRs | **22 / 2** | PRs -55 | 15 PRs merged in the last hour |
 
 ## Per-module breakdown (all 23 components)
 
@@ -30,57 +30,57 @@ Full-component byte and function denominators remain unmeasured; registered wind
 
 | Component | Supported gates | Registered gates | FP compared B | FP raw-equal B | FP raw/total wins | `progress.json` raw/norm bodies | Extent mismatches |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `foundation` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 4,843,654 | 4,567,902 (94.31%) | 276/4594 | 172/1353 | 0 |
-| `serialization` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 54,584 | 53,067 (97.22%) | 91/165 | 82/48 | 0 |
-| `storage` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 54,031 | 51,027 (94.44%) | 64/123 | 54/37 | 0 |
+| `foundation` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 4,949,630 | 4,666,569 (94.28%) | 276/4761 | 172/1353 | 0 |
+| `serialization` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 56,539 | 55,440 (98.06%) | 133/168 | 82/48 | 0 |
+| `storage` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 61,504 | 58,110 (94.48%) | 64/126 | 54/37 | 0 |
 | `transport` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 77,037 | 73,934 (95.97%) | 90/176 | 77/29 | 7 |
-| `consensus` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 230,048 | 218,225 (94.86%) | 186/644 | 116/235 | 0 |
+| `consensus` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 287,783 | 273,106 (94.90%) | 186/718 | 116/235 | 0 |
 | `node-runtime` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 132,148 | 125,861 (95.24%) | 162/466 | 34/120 | 2 |
-| `abci` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 639,158 | 609,191 (95.31%) | 499/1756 | 470/1146 | 0 |
-| `action-wire` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 2,139,410 | 1,976,525 (92.39%) | 537/2767 | 448/1781 | 0 |
-| `action-dispatch` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 393,060 | 383,968 (97.69%) | 48/478 | 17/227 | 0 |
-| `exchange` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 299,723 | 283,015 (94.43%) | 212/417 | 133/187 | 0 |
-| `orderbook` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 269,646 | 253,369 (93.96%) | 226/589 | 166/298 | 0 |
-| `risk` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 203,437 | 195,478 (96.09%) | 363/631 | 360/210 | 7 |
-| `assets` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 224,632 | 209,899 (93.44%) | 111/435 | 3/338 | 0 |
-| `fees` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 169,901 | 158,682 (93.40%) | 80/239 | 76/89 | 0 |
-| `vaults` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 90,131 | 86,040 (95.46%) | 126/200 | 126/26 | 0 |
-| `bridge` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 189,202 | 184,254 (97.38%) | 164/273 | 150/10 | 0 |
+| `abci` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 647,172 | 616,741 (95.30%) | 499/1787 | 470/1146 | 0 |
+| `action-wire` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 2,329,256 | 2,153,513 (92.45%) | 557/3093 | 448/1781 | 0 |
+| `action-dispatch` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 539,062 | 526,138 (97.60%) | 48/546 | 17/227 | 0 |
+| `exchange` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 360,217 | 340,219 (94.45%) | 212/429 | 133/187 | 0 |
+| `orderbook` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 276,838 | 260,077 (93.95%) | 226/613 | 166/298 | 0 |
+| `risk` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 208,987 | 200,854 (96.11%) | 363/638 | 360/210 | 6 |
+| `assets` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 351,539 | 328,670 (93.49%) | 111/464 | 3/338 | 0 |
+| `fees` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 172,681 | 161,284 (93.40%) | 80/243 | 76/89 | 0 |
+| `vaults` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 132,932 | 125,457 (94.38%) | 126/224 | 126/26 | 0 |
+| `bridge` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 194,061 | 188,946 (97.36%) | 164/284 | 150/10 | 0 |
 | `evm` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 465,133 | 447,221 (96.15%) | 148/275 | 144/58 | 0 |
-| `staking` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 636,509 | 622,299 (97.77%) | 386/541 | 372/113 | 0 |
-| `dex-registry` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 482,158 | 456,667 (94.71%) | 190/472 | 10/365 | 0 |
-| `l1-shared` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 74,003 | 70,358 (95.07%) | 50/140 | 5/99 | 0 |
+| `staking` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 639,920 | 625,441 (97.74%) | 386/550 | 372/113 | 0 |
+| `dex-registry` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 484,274 | 458,586 (94.70%) | 190/476 | 10/365 | 0 |
+| `l1-shared` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 78,213 | 74,356 (95.07%) | 50/145 | 5/99 | 0 |
 | `info-api` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 172,526 | 166,433 (96.47%) | 78/417 | 56/250 | 0 |
-| `evm-rpc` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 61,576 | 56,975 (92.53%) | 19/72 | 6/41 | 0 |
+| `evm-rpc` | 3/4 (75%) | 3/4 (75%, `MBB.`) | 67,343 | 62,282 (92.48%) | 19/74 | 6/41 | 0 |
 | `constants` | 4/4 (100%) | 4/4 (100%, `MBBI`) | 36,372 | 36,114 (99.29%) | 43/47 | 43/4 | 0 |
 
-## GitHub PRs merged in the last hour (14)
+## GitHub PRs merged in the last hour (15)
 
-- `#11303` (2026-12-17T17:03:05Z): fix(chunked-teardown-triplet): read the inner pointer as a null qword, not only None, in the 0x5d5a200 model
-- `#11302` (2026-12-17T17:00:38Z): fix(sibling-driver): read the lazy inner pointer as a null qword, not only None, in the 0x5f140c0 model
-- `#11301` (2026-12-17T16:50:54Z): fix(record-write): refuse a non-callable dispatch before lookup or bucket lock
-- `#11300` (2026-12-17T16:45:29Z): RE-002 #3929: verify 39 direct node #115 Rust matches and correct boxed-error credit
-- `#11299` (2026-12-17T16:49:50Z): fix(chain-walk): refuse short dest, non-list events and non-callable callees before any mutation
-- `#11298` (2026-12-17T16:49:45Z): fix(buffer-inner): refuse int-subclass pointers instead of skipping or resizing the buffer free
-- `#11292` (2026-12-17T16:31:51Z): fix(take-record): read the +0x650 slot and record +0x08 pointer as null qwords, not only None, in the 0x5d4e420 model
-- `#11291` (2026-12-17T16:31:47Z): fix(map-at-lookup): read the temp qword as a null pointer, not only None, in the 0x5d520d0 model
-- `#11290` (2026-12-17T16:28:52Z): RE-001: trace 16 node115 L1Map drop tails across compiler block orders
-- `#11288` (2026-12-17T16:31:43Z): fix(stats-emit): read the +0x548 pointer as a null qword, not only None, in the 0x5d52020 model
+- `#11321` (2026-12-17T18:11:56Z): fix(range-tombstone-cache): read null tree, cleanable, buffer, control-block, slice and slot-cache pointers as null qwords, not only None
+- `#11319` (2026-12-17T18:10:56Z): fix(shared-handle-copy): read the selector and copied control pointers as null qwords, not only None, in the 0x5d50400 model
+- `#11317` (2026-12-17T18:09:10Z): fix(batch-lookup): refuse malformed run_batch shapes instead of silently skipping or miscounting
+- `#11315` (2026-12-17T17:48:02Z): fix(stats-snapshot-insert): read null slot, source, old-node, header and message pointers as null qwords, not only None
+- `#11314` (2026-12-17T17:57:11Z): RE-002 #3929: verify node #115 slice equality, collection drops and MessagePack dispatch
+- `#11313` (2026-12-17T18:02:21Z): RE-001: register 16 node115 drop wrappers with compiler-linked tree witnesses
+- `#11312` (2026-12-17T17:39:25Z): RE-008: trace ring-backed staking call input
+- `#11311` (2026-12-17T17:54:22Z): RE-001 #3906: distinguish the two node #115 L1Map replacements and their child calls
+- `#11310` (2026-12-17T17:26:31Z): fix(lazy-init-callback): read the inner pointer as a null qword, not only None, in the 0x605e860 model
+- `#11309` (2026-12-17T17:39:25Z): RE-008: connect staking call output to a cleanup operand
 
 ## Recent commits on `origin/main`
 
-- `fa39e34bba Merge remote-tracking branch 'origin/main'`
-- `42065e928e RE-006(orderbook): match 36 Book::serialize + field serializer FDEs (+16,383 B) on #115 (wave 3)`
-- `983d0370a6 Merge remote-tracking branch 'origin/main'`
-- `6978e08f7d RE-002(i3929): add binary-grounded RR-03 131-crate z_vendor and 7-lib DT_NEEDED/VERNEED closure audit`
-- `59fb330439 Merge remote-tracking branch 'origin/main'`
-- `7a3cb8b933 transport(#3911): land 4 vendored #115 decode-wrapper packets (+10 FDEs / +3,010 B new, +5,563 B raw-equal upgrade, 0 crates.io)`
-- `f33705c232 Merge remote-tracking branch 'origin/main'`
-- `395e8fd755 i3929: RR-02 live #115 emulation of hyper-fork +31-line URL-override patch (36 vectors, 9/9 controls)`
+- `8c68eca75e Merge pull request #11321 from kholid749/fix-range-tombstone-cache-null-qword`
+- `b54225f3b2 Merge pull request #11319 from sSenkuuu/fix/shared-handle-null-qword-0045`
+- `fb6498f463 RE-005: blinded zero-peeking relocation placement for 72 serialization windows (+28,961 B raw-equal, Wave 2) (#3907)`
+- `fd2ada23af Merge pull request #11317 from manuelinee/fix/batch-lookup-run-batch-shapes-r0036`
+- `e78688281e Merge remote-tracking branch 'origin/main' into HEAD`
+- `5ec582bc5c rescue(#3920/#3926/#3922/#3913): dex-registry 257w unwind + consensus b32 (+6w/3.5KB) + evm-rpc b11 (+1w/3.4KB) + fees w4 (+2w/1.3KB)`
+- `7bf0884888 RE-010: add alt-trading-state-json-trackers-and-value Wave 2 (+198 #115 FDEs, +155,181 B)`
+- `e9420b4714 RE-008 #3928: carry the #115 exact-key reference into the staged staking reward rate`
 
 ## Packet files and verification
 
-- `snapshot.json` — machine-readable snapshot for `fa39e34bb`
+- `snapshot.json` — machine-readable snapshot for `8c68eca75`
 - `modules.tsv` — 23-component breakdown
 - `history.tsv` — hourly progression log since swarm baseline `c3d6659cd`
 - `MANIFEST.sha256` — SHA-256 digests verified by `make verify` (`tools/verify_packets.py`)
