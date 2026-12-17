@@ -1,0 +1,86 @@
+Offline log for RE-012-node115-visor-state-save-thread (static analysis and compilation only; the captured node is never executed).
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+
+$ bash research/work-items/RE-012-node115-visor-state-save-thread/build.sh work/vst-a
+
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `release` profile [optimized] target(s) in 16.87s
+[exit 0]
+
+$ python3 research/work-items/RE-012-node115-visor-state-save-thread/rebuild.py --objects work/vst-a --check
+{"windows": 2, "bytes": 540, "compared_code_bytes": 436, "raw_equal_bytes": 454, "operands": 26, "first_party_windows": 1, "first_party_bytes": 524, "node_runtime_first_party_bytes": 524, "changed_code_bytes_rejected": 436}
+[exit 0]
+
+$ bash research/work-items/RE-012-node115-visor-state-save-thread/build.sh work/vst-b
+
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `release` profile [optimized] target(s) in 16.03s
+[exit 0]
+
+$ python3 research/work-items/RE-012-node115-visor-state-save-thread/rebuild.py --objects work/vst-b --check
+{"windows": 2, "bytes": 540, "compared_code_bytes": 436, "raw_equal_bytes": 454, "operands": 26, "first_party_windows": 1, "first_party_bytes": 524, "node_runtime_first_party_bytes": 524, "changed_code_bytes_rejected": 436}
+[exit 0]
+
+$ python3 research/work-items/RE-012-node115-visor-state-save-thread/controls.py work/vst-c
+baseline: {"worker": {"bytes": 524, "equal": true}, "drop": {"bytes": 16, "equal": true}}
+public generic wrapper: {"worker": {"bytes": 524, "equal": false}, "drop": {"bytes": 16, "equal": true}}
+shared state drop cannot unwind: {"worker": {"bytes": 524, "equal": false}, "drop": {"bytes": 16, "equal": true}}
+liner drop has one caller: {"worker": {"bytes": 788, "equal": false}, "drop": {"bytes": 16, "equal": true}}
+liner is 0xb8 bytes: {"worker": {"bytes": 524, "equal": false}, "drop": {"bytes": 16, "equal": true}}
+{"variants": 5}
+[exit 0]
+
+$ python3 -m unittest -v tests/test_node_runtime_visor_state_save_thread_115.py
+test_changed_sleep_is_rejected (tests.test_node_runtime_visor_state_save_thread_115.NodeVisorStateSaveThread.test_changed_sleep_is_rejected) ... ok
+test_changed_thread_shape_is_rejected (tests.test_node_runtime_visor_state_save_thread_115.NodeVisorStateSaveThread.test_changed_thread_shape_is_rejected) ... ok
+test_manifest (tests.test_node_runtime_visor_state_save_thread_115.NodeVisorStateSaveThread.test_manifest) ... ok
+test_rebuild_reproduces_committed_evidence (tests.test_node_runtime_visor_state_save_thread_115.NodeVisorStateSaveThread.test_rebuild_reproduces_committed_evidence) ... ok
+test_redirected_operands_are_rejected (tests.test_node_runtime_visor_state_save_thread_115.NodeVisorStateSaveThread.test_redirected_operands_are_rejected) ... ok
+test_unchanged_operands_pass (tests.test_node_runtime_visor_state_save_thread_115.NodeVisorStateSaveThread.test_unchanged_operands_pass) ... ok
+test_worker_is_one_complete_fde (tests.test_node_runtime_visor_state_save_thread_115.NodeVisorStateSaveThread.test_worker_is_one_complete_fde) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.446s
+
+OK
+[exit 0]
+
+--- after rebasing onto main: 0x5a5a230 was registered meanwhile as node115-upper-twin-5a5a230; register() now skips it ---
+
+$ python3 research/work-items/RE-012-node115-visor-state-save-thread/rebuild.py --objects work/vst-a --check
+{"windows": 2, "bytes": 540, "compared_code_bytes": 436, "raw_equal_bytes": 454, "operands": 26, "first_party_windows": 1, "first_party_bytes": 524, "node_runtime_first_party_bytes": 524, "changed_code_bytes_rejected": 436}
+[exit 0]
+
+$ python3 research/work-items/RE-012-node115-visor-state-save-thread/rebuild.py --register
+{"windows": 2, "bytes": 540, "compared_code_bytes": 436, "raw_equal_bytes": 454, "operands": 26, "first_party_windows": 1, "first_party_bytes": 524, "node_runtime_first_party_bytes": 524, "changed_code_bytes_rejected": 436}
+[exit 0]
+

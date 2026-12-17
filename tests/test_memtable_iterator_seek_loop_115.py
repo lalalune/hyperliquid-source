@@ -108,6 +108,18 @@ def test_length_prefix():
         raise AssertionError("varint overrun must raise")
     except ValueError:
         print("ok: prefix varint overrun raises")
+    # Fifth-byte bits above bit 31 wrap out of the dword result.
+    check("prefix varint dword wrap",
+          parse_length_prefix(bytes([0xFF, 0xFF, 0xFF, 0xFF, 0x7F]))
+          == (0xFFFFFFFF, 5))
+    check("prefix varint dword wrap high bits only",
+          parse_length_prefix(bytes([0x80, 0x80, 0x80, 0x80, 0x10]))
+          == (0, 5))
+    try:
+        parse_length_prefix(b"")
+        raise AssertionError("empty prefix must raise")
+    except ValueError:
+        print("ok: empty prefix raises ValueError")
 
 
 def test_stop_on_greater_entry():

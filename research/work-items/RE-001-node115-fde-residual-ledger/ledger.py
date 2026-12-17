@@ -20,10 +20,61 @@ SIZE_BUCKETS = [16, 64, 256, 1024, 4096, 16384, 65536, 1 << 62]
 BAND = 1 << 20
 
 
+PROJECTION = HERE / "registry-projection.tsv"
+PROJECTION_FORMAT = "node115-window-projection v1: start_delta_hex end_minus_start_hex owner_index source_length"
+
+
 def load_registry(commit):
     blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:research/byte-windows.json"],
                           check=True, capture_output=True).stdout
     return blob, json.loads(blob)
+
+
+def commit_available(commit):
+    return subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{commit}:research/byte-windows.json"],
+                          capture_output=True).returncode == 0
+
+
+def _rows(registry):
+    return sorted((w["start"], w["end"], *owner(w), w["source"].get("length", -1))
+                  for w in registry["windows"] if w["target"] == "node115")
+
+
+def project(registry):
+    """The node #115 window fields classify() reads (extent, owner, source.length) as compact TSV bytes.
+
+    Window ids are dropped: classify() uses them only as a sort tie-break and its
+    outputs depend on extents, owners and source lengths alone."""
+    rows = _rows(registry)
+    owners = sorted({(k, n) for _, _, k, n, _ in rows})
+    index = {o: i for i, o in enumerate(owners)}
+    out = [PROJECTION_FORMAT, "owners\t" + "\t".join(f"{k}:{n}" for k, n in owners)]
+    prev = 0
+    for start, end, kind, name, length in rows:
+        out.append(f"{start - prev:x}\t{end - start:x}\t{index[(kind, name)]}\t{'' if length < 0 else length}")
+        prev = start
+    return ("\n".join(out) + "\n").encode()
+
+
+def load_projection(raw=None):
+    """Rebuild a registry-shaped dict from the committed projection (no git history needed)."""
+    lines = (raw if raw is not None else PROJECTION.read_bytes()).decode().splitlines()
+    if lines[0] != PROJECTION_FORMAT or not lines[1].startswith("owners\t"):
+        raise ValueError("projection header mismatch")
+    owners = [o.split(":", 1) for o in lines[1].split("\t")[1:]]
+    windows, prev = [], 0
+    for n, line in enumerate(lines[2:]):
+        delta, size, oi, length = line.split("\t")
+        start = prev + int(delta, 16)
+        prev = start
+        kind, name = owners[int(oi)]
+        w = {"id": f"projection-{n}", "target": "node115", "start": start,
+             "end": start + int(size, 16), "source": {}}
+        w["dependency" if kind == "dependency" else "component"] = name
+        if length:
+            w["source"]["length"] = int(length)
+        windows.append(w)
+    return {"windows": windows}
 
 
 def owner(w):
@@ -155,12 +206,23 @@ def main():
     if a.write:
         commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", a.registry_commit or "HEAD"],
                                 check=True, capture_output=True, text=True).stdout.strip()
+        blob, registry = load_registry(commit)
+        blob_sha = hashlib.sha256(blob).hexdigest()
+        PROJECTION.write_bytes(project(registry))
     else:
-        commit = json.loads((HERE / "summary.json").read_text())["registry"]["commit"]
-    blob, registry = load_registry(commit)
+        pinned = json.loads((HERE / "summary.json").read_text())["registry"]
+        commit, blob_sha = pinned["commit"], pinned["sha256"]
+        if commit_available(commit):
+            blob, full = load_registry(commit)
+            if hashlib.sha256(blob).hexdigest() != blob_sha or project(full) != PROJECTION.read_bytes():
+                sys.exit("projection does not match the pinned registry revision")
+            print("projection: matches", commit[:12], "byte-windows.json sha256", blob_sha[:12])
+        else:
+            print("projection: pinned commit not in this clone; using committed projection")
+        registry = load_projection()
     result, tsv = classify(data, registry)
     result = {"registry": {"path": "research/byte-windows.json", "commit": commit,
-                           "sha256": hashlib.sha256(blob).hexdigest()}, **result}
+                           "sha256": blob_sha}, **result}
     summary = (json.dumps(result, indent=1) + "\n").encode()
     if a.write:
         (HERE / "summary.json").write_bytes(summary)
