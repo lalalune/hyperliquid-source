@@ -14,14 +14,14 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 80,690 | 192 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 299,766 | 757 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 183,304 | 589 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 653,690 | 1,809 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 652,290 | 1,804 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,356,030 | 3,195 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 552,779 | 569 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 387,576 | 447 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 280,452 | 623 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 222,470 | 670 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 224,204 | 676 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 434,881 | 474 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 180,623 | 255 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 180,178 | 253 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 133,285 | 225 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 204,645 | 299 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 472,208 | 276 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8923 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8924 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -53,11 +53,11 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes relocation-qualified | 55,263,229/83,719,936 | 66.00964% |
 | Whole-ELF bytes compared | 55,471,673/105,896,032 | 52.38315% |
 | Whole-ELF bytes raw-equal | 53,422,904/105,896,032 | 50.44845% |
-| First-party .text bytes compared | 13,164,228/83,719,936 | 15.72413% |
+| First-party .text bytes compared | 13,164,117/83,719,936 | 15.72399% |
 | Indexed unwind starts with a comparison window at the same address | 112,706/135,313 | 83.29281% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,808/8,923 | 98.71% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,809/8,924 | 98.71% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -80,7 +80,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,751,909/5,857,149 (98.20%) | 5,521/9,265 (59.59%) | 9,186/9,265 (99.15%) |
-| node115 | rust-core | 6,021,655/6,156,001 (97.82%) | 9,574/16,588 (57.72%) | 16,370/16,588 (98.69%) |
+| node115 | rust-core | 6,021,766/6,156,112 (97.82%) | 9,575/16,589 (57.72%) | 16,371/16,589 (98.69%) |
 | node115 | rust-std | 482,924/501,245 (96.34%) | 596/1,440 (41.39%) | 1,431/1,440 (99.38%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 21,578,364/22,654,621 (95.25%) | 36,365/55,588 (65.42%) | 55,210/55,588 (99.32%) |
@@ -89396,7 +89396,6 @@ Of 135,313 node #115 unwind-index entries, 112,706 start at the address of a com
 | [abci tracker 3-field serializer (name, hsc=ref, i: L1Map stride 0x88, copy 1)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x28a9370..0x28a95f5` | first-party clean-room rebuild | 625/645 (96.90%) |
 | [abci 1-field serializer (risk_free_rate, copy 1)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x28b53c0..0x28b549e` | first-party clean-room rebuild | 215/222 (96.85%) |
 | [abci struct serialize AbciDigestHash (0x28b5780)](../research/work-items/RE-009-i3923-abci-relocations/comparison.json) | `0x28b5780..0x28b58c3` | first-party clean-room rebuild | 291/323 (90.09%) |
-| [abci Locus Sub10 rmp_serde SerializeStruct (0x28b7cf0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x28b7cf0..0x28b7f97` | first-party clean-room rebuild | 623/679 (91.75%) |
 | [abci SpotMeta rmp_serde SerializeStruct (CGU-1, 0x2926290)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x2926290..0x29266ec` | first-party clean-room rebuild | 1,049/1,116 (94.00%) |
 | [serde Visitor::expecting (enum QuorumStatus) (0x292c9d0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x292c9d0..0x292c9e9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (tuple struct AbciDigest) (0x292d2b0)](../research/work-items/RE-009-node115-abci-visitor-placement/records.json) | `0x292d2b0..0x292d2c9` | Rust ABCI expected-type diagnostic with PC32 placement | 25/25 (100.00%) |
@@ -89408,12 +89407,10 @@ Of 135,313 node #115 unwind-index entries, 112,706 start at the address of a com
 | [abci rmp_serde serialize_field field 'dtl' (field_96_ser_first, 0x293c4c0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293c4c0..0x293c520` | first-party clean-room rebuild | 84/96 (87.50%) |
 | [abci rmp_serde L1Map field serializer 'token_to_approx_usdc_pxs' (stride 16 B) (0x293c520)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293c520..0x293c638` | first-party clean-room rebuild | 272/280 (97.14%) |
 | [abci rmp_serde L1Map field serializer 'token_name_to_canonical_deployer' (stride 48 B) (0x293c6a0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293c6a0..0x293c7ca` | first-party clean-room rebuild | 290/298 (97.32%) |
-| [abci u64 field serializer (key 'total_fees_collected', len 20)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293d7c0..0x293d851` | first-party clean-room rebuild | 141/145 (97.24%) |
 | [abci Compound::serialize_field<RField> key='r' (copy 1) (0x293dae0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json) | `0x293dae0..0x293dc77` | first-party clean-room rebuild | 347/407 (85.26%) |
 | [abci rmp_serde serialize_field dynamic field (field_86_ser_first, 0x293dc80)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293dc80..0x293dcd6` | first-party clean-room rebuild | 82/86 (95.35%) |
 | [abci rmp_serde L1Map field serializer 'quote_token_to_status' (stride 16 B) (0x293e190)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293e190..0x293e2a8` | first-party clean-room rebuild | 272/280 (97.14%) |
 | [abci rmp_serde serialize_field field 'outr' (field_92_val_first, 0x293ee10)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293ee10..0x293ee6c` | first-party clean-room rebuild | 84/92 (91.30%) |
-| [abci rmp_serde L1Map field serializer 'collected_builder_fees' (stride 56 B) (0x293f620)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293f620..0x293f73e` | first-party clean-room rebuild | 278/286 (97.20%) |
 | [abci rmp_serde L1Map field serializer 'token_to_first_time_enabled_as_quote' (stride 24 B) (0x29401a0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x29401a0..0x29402c1` | first-party clean-room rebuild | 281/289 (97.23%) |
 | [abci Compound::serialize_field<Option<Time>> key='lfd' (copy 1) (0x2940b60)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave8/records.json) | `0x2940b60..0x2940cb3` | first-party clean-room rebuild | 315/339 (92.92%) |
 | [abci rmp_serde L1Map field serializer 'ta2' (stride 168 B) (0x2940cc0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x2940cc0..0x2940de7` | first-party clean-room rebuild | 287/295 (97.29%) |
@@ -91062,8 +91059,6 @@ Of 135,313 node #115 unwind-index entries, 112,706 start at the address of a com
 | [abci Compound::serialize_field::<L1Map> (stride 56, const key len 17, CGU2 abci caller) (0x5676020)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x5676020..0x567613e` | clean-room rust reconstruction | 275/286 (96.15%) |
 | [abci Compound::serialize_field::<L1Map> (stride 32, const key len 3, Msc7 uts) (0x3d33220)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d33220..0x3d33338` | clean-room rust reconstruction | 270/280 (96.43%) |
 | [abci Compound::serialize_field::<U64Wrap> (const key len 25) (0x3d33060)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d33060..0x3d330f1` | clean-room rust reconstruction | 135/145 (93.10%) |
-| [abci Compound::serialize_field::<U64Wrap> (const key len 20) (0x3d33bc0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d33bc0..0x3d33c51` | clean-room rust reconstruction | 135/145 (93.10%) |
-| [abci Compound::serialize_field::<U64Wrap> (const key len 3) (0x3d34830)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d34830..0x3d348c1` | clean-room rust reconstruction | 135/145 (93.10%) |
 | [abci Compound::serialize_field::<U64K22> (fixed key len 22) (0x3d2ed00)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d2ed00..0x3d2ed8a` | clean-room rust reconstruction | 132/138 (95.65%) |
 | [abci Compound::serialize_field::<Ref> (const key len 3, copy 1) (0x3d2efd0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d2efd0..0x3d2f02c` | clean-room rust reconstruction | 82/92 (89.13%) |
 | [abci Compound::serialize_field::<Ref> (const key len 3, copy 2) (0x3d316f0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d316f0..0x3d3174c` | clean-room rust reconstruction | 81/92 (88.04%) |
@@ -99653,12 +99648,6 @@ Of 135,313 node #115 unwind-index entries, 112,706 start at the address of a com
 | [BuySell (b, s u64; skip zero) rmp-serde Serialize into an owned Vec<u8> at 0x548e970](../research/work-items/RE-004-node115-fee-owned-vec-rmp-2/records.json) | `0x548e970..0x548eb4d` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (owned Vec writer mono) | 453/477 (94.97%) |
 | [Flags (r, b Flag(bool); skip false) rmp-serde Serialize at 0x549fb90](../research/work-items/RE-004-node115-fee-owned-vec-rmp-2/records.json) | `0x549fb90..0x549fe10` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (borrowed Vec writer mono) | 596/640 (93.12%) |
 | [Flags (r, b Flag(bool); skip false) rmp-serde Serialize into an owned Vec<u8> at 0x54a00e0](../research/work-items/RE-004-node115-fee-owned-vec-rmp-2/records.json) | `0x54a00e0..0x54a0316` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (owned Vec writer mono) | 536/566 (94.70%) |
-| [FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU1, Vec writer, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x282e080..0x282e1a1` | first-party clean-room rebuild | 277/289 (95.85%) |
-| [FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU2, Vec writer, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x44f5e80..0x44f5fa1` | first-party clean-room rebuild | 277/289 (95.85%) |
-| [FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU3, Vec writer, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x5b6ad90..0x5b6aeb1` | first-party clean-room rebuild | 277/289 (95.85%) |
-| [FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU1, BufWriter, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x282ec90..0x282edb1` | first-party clean-room rebuild | 277/289 (95.85%) |
-| [FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU2, BufWriter, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x44f8850..0x44f8971` | first-party clean-room rebuild | 277/289 (95.85%) |
-| [FeeTracker::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU3, BufWriter, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x5b68f20..0x5b69041` | first-party clean-room rebuild | 277/289 (95.85%) |
 | [FeeTracker::collected_builder_fees L1Map serializer (CGU2, 286 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x3d35c40..0x3d35d5e` | first-party clean-room rebuild | 276/286 (96.50%) |
 | [FeeTracker::collected_builder_fees L1Map serializer (CGU3, 286 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x56744b0..0x56745ce` | first-party clean-room rebuild | 275/286 (96.15%) |
 | [DayRates (b, n FeeRateMap skip zero; e NaiveDate) rmp-serde Serialize into an owned Vec<u8> at 0x5497ae0](../research/work-items/RE-004-node115-fee-day-parent-owned-rmp/records.json) | `0x5497ae0..0x5497ea9` | Rust 1.95.0 ThinLTO first-party fee rmp-serde serializer (owned Vec writer mono, tracker crate) | 925/969 (95.46%) |
@@ -99695,6 +99684,11 @@ Of 135,313 node #115 unwind-index entries, 112,706 start at the address of a com
 | [SpotUserState::rolling_vlm_window (0x5b015a0)](../research/work-items/RE-004-node115-rolling-window-twins/records.json) | `0x5b015a0..0x5b01891` | first-party clean-room rebuild | 718/753 (95.35%) |
 | [Exchange<AuxLive>::daily_fee_sweep (0x54c6a10)](../research/work-items/RE-004-node115-daily-fee-sweep-twins/records.json) | `0x54c6a10..0x54c6c8d` | first-party clean-room rebuild | 583/637 (91.52%) |
 | [Exchange<AuxNoop>::daily_fee_sweep (0x54c6c90)](../research/work-items/RE-004-node115-daily-fee-sweep-twins/records.json) | `0x54c6c90..0x54c6f0d` | first-party clean-room rebuild | 583/637 (91.52%) |
+| [FeeTracker rmp_serde SerializeStruct (0x28b7cf0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x28b7cf0..0x28b7f97` | first-party clean-room rebuild | 623/679 (91.75%) |
+| [FeeTracker u64 field serializer (key 'total_fees_collected', len 20) (0x293d7c0)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293d7c0..0x293d851` | first-party clean-room rebuild | 141/145 (97.24%) |
+| [FeeTracker::collected_builder_fees L1Map serializer (CGU1, 286 B) (0x293f620)](../research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json) | `0x293f620..0x293f73e` | first-party clean-room rebuild | 278/286 (97.20%) |
+| [FeeTracker u64 field serializer (key 'total_fees_collected', len 20) (0x3d33bc0)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d33bc0..0x3d33c51` | clean-room rust reconstruction | 135/145 (93.10%) |
+| [FeeTracker u64 field serializer (key 'total_spot_fees_collected', len 25) (0x3d34830)](../research/work-items/RE-009-i3923-abci-rmp-serde-wave12/README.md) | `0x3d34830..0x3d348c1` | clean-room rust reconstruction | 135/145 (93.10%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-i3906-foundation-relocations/comparison.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 201/221 (90.95%) |
@@ -105875,6 +105869,12 @@ Of 135,313 node #115 unwind-index entries, 112,706 start at the address of a com
 | [MarginTierSerde::serialize (rmp-serde &mut W, copy 3)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x4d72350..0x4d724aa` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 311/346 (89.88%) |
 | [MarginTierSerde::serialize (rmp-serde Vec<u8>, copy 3)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x4d724b0..0x4d72762` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 656/690 (95.07%) |
 | [MarginTable snapshot MessagePack reader (0x38b6670)](../research/work-items/RE-007-i3916-risk-margin-reader/records.json) | `0x38b6670..0x38b66c5` | first-party clean-room rebuild | 77/85 (90.59%) |
+| [Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU1, Vec writer, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x282e080..0x282e1a1` | first-party clean-room rebuild | 277/289 (95.85%) |
+| [Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU2, Vec writer, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x44f5e80..0x44f5fa1` | first-party clean-room rebuild | 277/289 (95.85%) |
+| [Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU3, Vec writer, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x5b6ad90..0x5b6aeb1` | first-party clean-room rebuild | 277/289 (95.85%) |
+| [Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU1, BufWriter, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x282ec90..0x282edb1` | first-party clean-room rebuild | 277/289 (95.85%) |
+| [Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU2, BufWriter, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x44f8850..0x44f8971` | first-party clean-room rebuild | 277/289 (95.85%) |
+| [Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU3, BufWriter, 289 B)](../research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json) | `0x5b68f20..0x5b69041` | first-party clean-room rebuild | 277/289 (95.85%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize/u64>::fmt (vtable 0x6403300)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607c70..0x1607e03` | first-party clean-room rebuild | 403/403 (100.00%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize>::fmt (vtable 0x6403160/0x64032c0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607e10..0x1607fb5` | first-party clean-room rebuild | 421/421 (100.00%) |
 | [bincode_fork CGU <&u64 as Debug>::fmt (vtable 0x64031e0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607fc0..0x1608165` | first-party clean-room rebuild | 421/421 (100.00%) |
