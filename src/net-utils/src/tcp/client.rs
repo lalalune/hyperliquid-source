@@ -136,7 +136,21 @@ impl Client {
         seconds: f64,
         decode: impl FnMut(&[u8], u64, bool, &str) -> Result<T>,
     ) -> Result<T> {
-        let result = self.read_inner(limit, seconds, true, decode).await;
+        self.read_response_with_alert(limit, seconds, super::asynchronous::ignore_alert, decode)
+            .await
+    }
+
+    /// The RPC reader calls the critical-message handler at 0x5ab4cec
+    /// before building the separate, description-free error. The handler
+    /// owns any filtering and delivery. A rejected frame skips decoding.
+    pub async fn read_response_with_alert<T>(
+        &mut self,
+        limit: u64,
+        seconds: f64,
+        alert: impl FnMut(std::fmt::Arguments<'_>),
+        decode: impl FnMut(&[u8], u64, bool, &str) -> Result<T>,
+    ) -> Result<T> {
+        let result = self.read_inner(limit, seconds, true, alert, decode).await;
         if result.is_err() {
             self.stream = None;
         }
@@ -148,13 +162,14 @@ impl Client {
         limit: u64,
         seconds: f64,
         mode: bool,
+        alert: impl FnMut(std::fmt::Arguments<'_>),
         mut decode: impl FnMut(&[u8], u64, bool, &str) -> Result<T>,
     ) -> Result<T> {
         let Some(stream) = &mut self.stream else {
             return Err(self.disconnected());
         };
         let bytes = deadline::transfer(
-            stream.read_bytes(false, &self.description, limit, |_| {}),
+            stream.read_bytes(false, &self.description, limit, alert),
             seconds,
             &format!("TcpClient read {}", self.description),
         )
