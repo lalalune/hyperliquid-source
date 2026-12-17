@@ -1,0 +1,18 @@
+"[]" optional [Ok(None), Ok(None)]
+"[null,2]" optional [Ok(None), Ok(Some(2))]
+"[true,2]" optional [Err(-32602), Ok(None)]
+"[1,2]" optional [Ok(Some(1)), Ok(Some(2))]
+"[1, 2]" ok 1
+"[1, 2]" ok 2
+"[1,\u{2003}2]" ok 1
+"[1,\u{2003}2]" -32602 Some("\"expected value at line 1 column 1\"")
+"[true,2]" -32602 Some("\"invalid type: boolean `true`, expected u64 at line 1 column 4\"")
+"[true,2]" -32602 Some("\"No more params\"")
+"[1 2]" ok 1
+"[1 2]" -32602 Some("\"Invalid params. Expected one of '[', ']' or ',' but found \\\"2]\\\"\"")
+"[" -32602 Some("\"No more params\"")
+"[" -32602 Some("\"No more params\"")
+"x" -32602 Some("\"Invalid params. Expected one of '[', ']' or ',' but found \\\"x\\\"\"")
+"x" -32602 Some("\"Invalid params. Expected one of '[', ']' or ',' but found \\\"x\\\"\"")
+"[1,]" ok 1
+"[1,]" -32602 Some("\"expected value at line 1 column 1\"")
