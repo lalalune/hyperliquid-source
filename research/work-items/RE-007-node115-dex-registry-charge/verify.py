@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 
+import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
@@ -72,8 +73,49 @@ def check_fields(body):
         require(destination(body, START, off) == target, f"wrong destination at +{off:#x}")
 
 
+def check_arm(dispatch, switch, table, entry, arm, code, call, handler):
+    # Both switches subtract 0x86, select a fallback on borrow, then jump
+    # through a signed i32 offset relative to the table base.
+    require(dispatch[:18] == bytes.fromhex("482d86000000 b914000000 480f43c8 488d05")
+            and destination(dispatch, switch, 18) == table
+            and dispatch[22:] == bytes.fromhex("48630c88 4801c1 ffe1"), "dispatch")
+    require(table + struct.unpack("<i", entry)[0] == arm, "arm 66 landing")
+    insns = list(capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64).disasm(code, arm))
+    require(insns and all(i.mnemonic in ("add", "mov", "movups", "movaps", "lea")
+                          for i in insns[:-1]), "nonlinear arm")
+    require(insns[-1].address == call and insns[-1].mnemonic == "call"
+            and code[-5] == 0xE8 and destination(code, arm, call - arm + 1) == handler,
+            "handler call")
+
+
+def check_routes(node, fdes):
+    for router, switch, table, arm, site, handler in [
+        (0x2BDA7C0, 0x2BDA82D, 0x609F00, 0x2BDA949, 0x2BDA959, 0x2C0B5A0),
+        (0x2BDBAA0, 0x2BDBB10, 0x60A360, 0x2BDBC89, 0x2BDBCAC, 0x285E2D0),
+    ]:
+        require(router <= switch < arm < site and site + 5 <= fdes[router]
+                and handler in fdes, "router bounds")
+        fields = [read(node, switch, 31, ".text"), switch, table,
+                  read(node, table + 4 * 66, 4, ".rodata"), arm,
+                  read(node, arm, site + 5 - arm, ".text"), site, handler]
+        check_arm(*fields)
+        print(f"router {router:#x} table {table:#x}[66] {fields[3].hex()} -> {arm:#x}"
+              f" call {site:#x} -> {handler:#x}")
+        for index, offset in [(0, 18), (3, 0), (5, -4)]:
+            bad = fields.copy()
+            bad[index] = bytearray(fields[index])
+            bad[index][offset] ^= 1
+            try:
+                check_arm(*bad)
+            except ValueError:
+                continue
+            raise ValueError("redirected arm accepted")
+    print("Rejected six router changes (table base, signed entry, handler call)")
+
+
 def target_checks(node, fdes):
     require(fdes[START] == END, "wrong FDE")
+    check_routes(node, fdes)
     for caller, site in [(0x285E2D0, 0x285E2FA), (0x2C0B5A0, 0x2C0B8DD)]:
         call = read(node, site, 5, ".text")
         require(caller <= site < fdes[caller] - 4 and call[0] == 0xE8
@@ -197,7 +239,7 @@ def main():
     require(compiler.startswith("rustc 1.95.0 "), compiler)
     data = BINARY_PATH.read_bytes()
     require(digest(data) == EXPECTED_BINARY_SHA256, "target digest")
-    print(HERE.name, digest(data), compiler, "pyelftools", elftools.__version__)
+    print(HERE.name, digest(data), compiler, "pyelftools", elftools.__version__, "capstone", capstone.__version__)
     node = ELFFile(io.BytesIO(data))
     target = target_checks(node, load_fde_map())
     (ROOT / "work").mkdir(exist_ok=True)

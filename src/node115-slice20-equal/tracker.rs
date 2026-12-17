@@ -268,6 +268,7 @@ pub enum Identifier {
 /// the three additional predicate arguments and separate backing stores.
 pub trait IdentifierOps {
     /// 0x5373ab0
+    /// Use [crate::identifier_check::check] to project both collection inputs.
     fn check(&mut self, pair: &[u8; 64]) -> bool;
     /// 0x4dd7410
     fn short(&mut self, header: &mut [u8; 32], key: [u8; 20]);
