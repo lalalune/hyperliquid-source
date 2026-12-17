@@ -1,0 +1,44 @@
+RE-012 #11361 · Offline node #115 agent-role validation
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+Previous packet checks
+RE-010-node115-agent-tracker-restore-link
+verified: 11 hops x 45 words, 8 caller sets, 21 slot references, 35 unwind-only rbx writers, 10 patch controls detected
+RE-010-node115-agent-tracker-sequence-form
+verified: 4 paths x 45 words, 9 labelled arms, 5 decoder call pairs, 14 patch controls detected
+RE-001-node115-role-cache-freshness
+PASS: 1 complete FDEs / 1341 bytes
+PASS: 29 deep corruption controls
+RE-012-node115-vault-summaries-response
+controls: 20/20 rejected
+
+Before on 378e41ce56901282ac4acb68a75a9282160eef51 with the new userRole assertion
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
+assertion `left == right` failed: {"error":"userRole requires state that is not loaded"}
+  left: 500
+ right: 200
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+After on bb18b2a30197d9cf3952a165fff02ca5e6c6c3b0 with this change
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test agents --test info_request --test info_state --test delegations --test margin_table --lib
+running 128 tests
+test result: ok. 128 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s
+running 1 test
+test an_agent_cancels_the_order_of_its_owner_after_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+Tracker and integration test at validation
+cc779896c504b1b81b4d66f1f406f5c57ee93cedd350da89545db8789c319441  src/hl-node/src/agents.rs
+a000208518e1fc845f4314c43a5940d6962e4048141f3310b02e1cbe4fa388e5  src/hl-node/tests/agents.rs
