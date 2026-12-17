@@ -7,3 +7,19 @@ hub fold call ['0x38b3be9'] EVM open 0x4524660 at 0x37bf00c
 marker or path-shape references after the restore: 0 ; control scan of the restore 0x44681e0 finds ['0x1696b90', '0x64e0928', '0x64e0950', '0x64e09e0']
 records.json matches
 exit=0
+
+2026-12-17, box b3, rustc 1.95.0 (59807616e 2026-04-14), origin/main 5f4d2375f5, offline
+$ cd src/node115-db/checkpoint-hash && cargo +1.95.0 test --offline --test cache
+running 7 tests
+test byte_string_counts_decoded_bytes_without_hex_conversion ... ok
+test native_indentation_decimal_bytes_and_no_final_newline ... ok
+test directory_at_lt_hashes_json_is_rebuilt ... ok
+test duplicate_missing_and_unknown_fields ... ok
+test record_width_integer_ranges_and_container_boundaries ... ok
+test named_and_positional_forms_and_all_tail_bytes ... ok
+test select_then_save_and_preserve_failure_order ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ (control) the new test hands load_or_rebuild Ok(valid sidecar bytes) instead of the failed read
+test directory_at_lt_hashes_json_is_rebuilt ... FAILED: assertion left (0, ..) != right (1, ..), no rebuild
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out
+The test file was restored byte for byte (cmp) and the rerun above passed.
