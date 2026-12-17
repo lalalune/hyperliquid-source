@@ -45,6 +45,32 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if matches!(action, 0xc1 | 0xd8) {
+        // 0x2918c90 places the DEX string before the same (u64, bool)
+        // pair that 0x2410a50 reads directly after the action word.
+        let (name, direction, at, fields) = if action == 0xd8 {
+            ("hip3LiquidatorTransfer", "isDeposit", 32, 4)
+        } else {
+            ("SystemUsdClassTransferAction", "toPerp", 8, 3)
+        };
+        let flag = *record.get(at + 8)?;
+        if flag > 1 {
+            return None;
+        }
+        let map = mode == ContainerMode::Map;
+        let mut out = prefix.to_vec();
+        out.push(if map { 0x80 } else { 0x90 } | fields);
+        field_str(&mut out, mode, "type", name.as_bytes());
+        if action == 0xd8 {
+            field_str(&mut out, mode, "dex", span(8)?);
+        }
+        field_u64(&mut out, mode, "ntl", word(at)?);
+        if map {
+            write_str(&mut out, direction.as_bytes());
+        }
+        out.push(0xc2 | flag);
+        return Some(out);
+    }
     if action == 0xaa {
         // 0x28bd1a0 uses two adjacent String niches for nested options.
         const NONE: u64 = 1 << 63;
@@ -570,6 +596,30 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn transfer_direction_follows_the_full_unsigned_amount() {
+        // Tuple records 59 and 82 in delayed-action-wire/records.tsv.
+        for (tag, len, expected) in [
+            (0xc1, 17, &b"\x93\xbcSystemUsdClassTransferAction\0\xc2"[..]),
+            (0xd8, 41, &b"\x94\xb6hip3LiquidatorTransfer\xa0\0\xc2"[..]),
+        ] {
+            let mut r = vec![0; len];
+            r[0] = tag;
+            let encode =
+                |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+            assert_eq!(encode(&r).as_deref(), Some(expected));
+            for end in 0..len {
+                assert_eq!(encode(&r[..end]), None);
+            }
+            r[len - 9..].fill(0xff);
+            assert_eq!(encode(&r), None);
+            r[len - 1] = 1;
+            assert!(encode(&r)
+                .unwrap()
+                .ends_with(&[0xcf, 255, 255, 255, 255, 255, 255, 255, 255, 0xc3]));
+        }
+    }
     #[test]
     fn margin_records_require_distinct_initialized_extents() {
         for (tag, len) in [(0xab, 21), (0xac, 36), (0xad, 17)] {

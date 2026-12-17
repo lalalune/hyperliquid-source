@@ -73,10 +73,34 @@ impl CallerState {
         request: WrappedAction<'a>,
         settings: [u8; 64],
         gate: &mut Admission<'_>,
+        context: HandlerContext,
+        update: impl FnOnce(action_wire::Address, BlockClock) -> f64,
+        lookup: impl FnOnce(u64, &[u8]) -> Result<usize, DispatchError>,
+        continuation: impl FnOnce(HandlerCall<'a>) -> R,
+    ) -> Result<WrappedResult<'a, R>, DispatchError> {
+        self.wrapped_with_entry(
+            request,
+            settings,
+            gate,
+            context,
+            update,
+            lookup,
+            continuation,
+            |_| {},
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn wrapped_with_entry<'a, R>(
+        &mut self,
+        request: WrappedAction<'a>,
+        settings: [u8; 64],
+        gate: &mut Admission<'_>,
         mut context: HandlerContext,
         update: impl FnOnce(action_wire::Address, BlockClock) -> f64,
         lookup: impl FnOnce(u64, &[u8]) -> Result<usize, DispatchError>,
         continuation: impl FnOnce(HandlerCall<'a>) -> R,
+        entry: impl FnOnce(action_wire::Address),
     ) -> Result<WrappedResult<'a, R>, DispatchError> {
         let aliases = AliasTable { ..gate.aliases };
         self.wrapped(
@@ -85,7 +109,12 @@ impl CallerState {
             settings,
             |caller, input| {
                 let scale = update(input.effective, caller.clock);
-                match input.timing(caller.clock, scale)? {
+                let decision = input.timing(caller.clock, scale)?;
+                // 0x3bed01c precedes the deadline check, even on expiry.
+                if decision != TimingDecision::Direct {
+                    entry(input.request.user);
+                }
+                match decision {
                     TimingDecision::Direct => Ok(None),
                     TimingDecision::Expired(_) => {
                         Err(DispatchError::Rejected(TAG_ACTION_ALREADY_EXPIRED))

@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import unittest
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,6 +104,14 @@ class Node115FactoryTests(unittest.TestCase):
             factory.derive_functions(changed, self.secs, self.spec)
         with self.assertRaisesRegex(ValueError, 'target identity'):
             factory.collect(changed, self.spec)
+
+    def test_packet_verifier_closed_inventory(self):
+        # Nested follow-up directories must carry MANIFEST.json rows; the packet
+        # verifier rejects any unlisted file under the packet.
+        result = subprocess.run([sys.executable, '-B', str(factory.PACKET / 'verify.py')],
+                                cwd=ROOT, capture_output=True, text=True, timeout=600)
+        self.assertEqual(result.returncode, 0, result.stderr[-2000:])
+        self.assertIn('Verified closed inventory', result.stdout)
 
 if __name__ == '__main__':
     unittest.main()

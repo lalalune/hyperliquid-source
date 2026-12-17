@@ -189,3 +189,37 @@ fn unsupported_second_key_rolls_back_first_chain() {
     );
     assert_eq!((map, at, depth), (initial, 1, Some(2)));
 }
+
+#[test]
+fn map_tail_checks_wait_for_end_and_restore_depth_once() {
+    let input = br#"{"chn":"Local","msc":0}"#;
+    let mut state = MapProgress {
+        first: true,
+        preceding: [true; 5],
+        chain: None,
+        pdl: true,
+    };
+    let (mut at, mut depth) = (1, Some(8));
+    assert_eq!(
+        state.resume_checked([false; 7], input, &mut at, &mut depth),
+        Some(Ok(MapStep::Field(15)))
+    );
+    assert_eq!((&input[at..], depth), (&b":0}"[..], Some(8)));
+    at += 2;
+    let end = at;
+    let mut overflow = Some(255);
+    assert_eq!(
+        state.resume_checked([true; 7], input, &mut at, &mut overflow),
+        None
+    );
+    assert_eq!((at, overflow), (end, Some(255)));
+    assert_eq!(
+        state
+            .resume_checked([false; 7], input, &mut at, &mut depth)
+            .unwrap()
+            .unwrap_err()
+            .diagnostic,
+        Diagnostic::Message("missing field `blp`")
+    );
+    assert_eq!((at, depth), (input.len(), Some(9)));
+}

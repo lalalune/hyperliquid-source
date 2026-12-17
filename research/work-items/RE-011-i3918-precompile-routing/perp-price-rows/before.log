@@ -1,0 +1,20 @@
+32a486b82364db18fc8b225f1b8c1c7b7487e5f9f1f8ce53910b171554032a8b  src/evm/src/precompiles.rs
+6a6a1d3a2d739f034fc99dcc89abd5f2ce510f0b65bfffcd59d8fe55a0420cf6  src/evm/src/system.rs
+41753a7cc6ae5df78655e7a68d50d9324fbf30bd0fb3d6494abeaeab95a584d5  src/evm/Cargo.lock
+0x7d7d24 3669f003 0x46de4ca
+0x7d8dac 7e9cf103 0x46f289a
+b'Asset ' b' is out of range.'
+0000000000000000000000000000000000000806 0xd1b71759 45 1296 10000 32
+0000000000000000000000000000000000000807 0xd1b71759 45 1296 10000 0
+9006f581ec09980ca6453245eeac6980fcf18a32777d046878cd4025d8f74994  -
+debug
+case 1 Output(Error("external")) expected Output(Ok { gas_used: 3112, bytes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 199, 198, 197, 196, 195, 194, 193, 192] })
+case 2 Output(Error("external")) expected Output(OutOfGas)
+case 3 Output(Error("external")) expected Output(OutOfGas)
+comparisons=207118 mismatches=207118
+
+thread 'main' (153632) panicked at research/work-items/RE-011-i3918-precompile-routing/perp-price-rows/probe.rs:119:5:
+assertion `left == right` failed
+  left: 207118
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

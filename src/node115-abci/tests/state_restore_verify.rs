@@ -1058,7 +1058,8 @@ fn seek_exchange_preserves_dispatch_position_and_scalar_eof() {
             Ok(MapExchange { remaining: 0 }),
             b"!",
         ),
-        (b"\x81\x80", Ok(DeferredKey { pairs: 1 }), &[0x80]),
+        (b"\x81\xc0", Ok(DeferredKey { pairs: 1 }), &[0xc0]),
+        (b"\x81\xc1!", Err(DecoderError::Rmp([0xc102, 0, 0, 0])), b"!"),
         (b"\x81\x00!", Ok(MapExchange { remaining: 0 }), b"!"),
         (
             b"\x83\x01\xc0\xcd\x00\x00!",
@@ -1116,5 +1117,47 @@ fn ignored_child_failure_keeps_only_open_depth_charges() {
                 Ok(())
             })
             .unwrap();
+    }
+}
+
+#[test]
+fn container_keys_fail_before_children_and_keep_the_depth_charge() {
+    for (key, kind) in [(&[0x81][..], "map"), (&[0xdc, 0, 1][..], "sequence")] {
+        for depth in [2, 3] {
+            let bytes = [&[0x82, 1, 0xc0][..], key, &[0xc1]].concat();
+            CheckpointFormat::Rmp
+                .decode_loaded(Ok::<_, ()>(bytes), |mut input| {
+                    let DecoderInput::Rmp { word_22, .. } = &mut input else {
+                        unreachable!()
+                    };
+                    *word_22 = depth;
+                    let mut message = None;
+                    let error = input
+                        .seek_exchange(|text| {
+                            message = Some(text);
+                            41
+                        })
+                        .unwrap_err();
+                    if depth == 2 {
+                        assert_eq!(error, DecoderError::Rmp([8, 0, 0, 0]));
+                        assert!(message.is_none());
+                    } else {
+                        assert!(matches!(error, DecoderError::Rmp([6, _, 41, _])));
+                        assert_eq!(
+                            message.unwrap(),
+                            format!("invalid type: {kind}, expected field identifier")
+                        );
+                    }
+                    let DecoderInput::Rmp {
+                        span_10, word_22, ..
+                    } = input
+                    else {
+                        unreachable!()
+                    };
+                    assert_eq!((span_10, word_22), (&[0xc1][..], depth - 2));
+                    Ok(())
+                })
+                .unwrap();
+        }
     }
 }

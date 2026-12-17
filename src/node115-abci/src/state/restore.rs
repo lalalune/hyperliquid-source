@@ -204,6 +204,28 @@ impl<'a> DecoderInput<'a> {
             match self.read_root_key()? {
                 RootKey::Exchange => return Ok(MapExchange { remaining }),
                 RootKey::Deferred => {
+                    // Container keys require the caller's diagnostic store.
+                    // Both visitors reject before reading any children.
+                    if matches!(
+                        self,
+                        Self::Rmp {
+                            byte_20: 1,
+                            argument: 0,
+                            span_10: [0x80..=0x9f | 0xdc..=0xdf, ..],
+                            ..
+                        }
+                    ) {
+                        let kind = match self.read_prefix()? {
+                            CheckpointPrefix::Map(_) => "map",
+                            CheckpointPrefix::Array(_) => "sequence",
+                            _ => unreachable!(),
+                        };
+                        self.enter_container()?;
+                        return Err(DecoderError::owned_rmp(
+                            format!("invalid type: {kind}, expected field identifier"),
+                            store,
+                        ));
+                    }
                     return Ok(DeferredKey {
                         pairs: remaining + 1,
                     });
@@ -326,8 +348,10 @@ impl<'a> DecoderInput<'a> {
         else {
             return Ok(RootKey::Deferred);
         };
-        if !matches!(span_10.first(), None | Some(0x00..=0x7f | 0xa0..=0xbf | 0xc4..=0xc6 | 0xcc..=0xcf | 0xd9..=0xdb))
-        {
+        if !matches!(
+            span_10.first(),
+            None | Some(0x00..=0x7f | 0xa0..=0xbf | 0xc1 | 0xc4..=0xc6 | 0xcc..=0xcf | 0xd9..=0xdb)
+        ) {
             return Ok(RootKey::Deferred);
         }
         // Invalid UTF-8 takes the byte comparison at 0x3266a49. Valid
