@@ -1,0 +1,89 @@
+{"extent_mutations_rejected": 4, "masked_operand_mutations_rejected": 56, "shifted_entries_rejected": 2, "unmasked_byte_mutations_rejected": 1495}
+PASS: complete parent + actual iterator; baseline still rejected
+{"extent_mutations_rejected": 4, "masked_operand_mutations_rejected": 56, "shifted_entries_rejected": 2, "unmasked_byte_mutations_rejected": 1495}
+PASS: complete parent + actual iterator; baseline still rejected
+{"extent_mutations_rejected": 4, "masked_operand_mutations_rejected": 56, "shifted_entries_rejected": 2, "unmasked_byte_mutations_rejected": 1495}
+PASS: complete parent + actual iterator; baseline still rejected
+drop-10 parent 613 613 match 594 0
+drop-10 iterator 938 938 match 906 0
+drop-10 tree 308 308 match 280 0
+drop-10 search 289 289 match 289 0
+drop-10 collect 641 641 match 593 0
+drop-10 wrap 627 627 match 600 0
+drop-8 parent 613 613 match 594 0
+drop-8 iterator 938 938 instruction-mismatch 145 766
+drop-8 tree 308 308 match 280 0
+drop-8 search 289 289 match 289 0
+drop-8 collect 641 641 match 593 0
+drop-8 wrap 627 627 match 600 0
+Two repeated compiler exports, including ET_REL object SHA-256s: identical.
+work/worker2-removal-build.log
+running 6 tests
+test just_above_and_below_the_tree_cutoff ... ok
+test peer_preserves_all_value_bits ... ok
+test preserve_unsigned_order_and_distinguish_zero_from_absent ... ok
+test round_trip_through_both_representations ... ok
+test tree_miss_still_rechecks_the_count ... ok
+test wrapped_hits_on_either_side_and_miss ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+work/worker2-removal-baseline-verify.log
+0x4ddda90 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6remove17h74e186578bc8f9a2E CGU sizes [889, 613, 750]
+Destinations ['0x51d6f00', '0x57f47c0', '0x5ba66c0', '0x51db960', '0x580cf10', '0x63f0a50']
+Helpers (address, bytes, raw equal, differing outside fields)
+0x51d6f00 308 280 0
+0x57f47c0 289 289 0
+0x5ba66c0 641 593 0
+0x51db960 938 145 766
+0x580cf10 627 600 0
+FDE, CIE, LSDA [('0x12fa77c', 84), ('0x103d604', 32), ('0x379568', 24)]
+Removal roots {'bytes': 1226, 'raw_equal_bytes': 1188, 'relocation_bytes': 48, 'non_relocation_bytes': 1178, 'equal_non_relocation_bytes': 1178, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+
+Resumed validation; origin/main 51380396669285a5593aaed6525116922d3c9dec; provenance inputs unchanged.
+
+work/worker2-resumed-check.log
+{"extent_mutations_rejected": 4, "masked_operand_mutations_rejected": 56, "shifted_entries_rejected": 2, "unmasked_byte_mutations_rejected": 1495}
+PASS: complete parent + actual iterator; baseline still rejected
+
+work/worker2-resumed-baseline.log
+Search section alias .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h383180287f62aa86E compared as _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h765785a0cdd9c9faE
+Checkout-dependent local identifiers {'12827177297795154094': '8784799626560974953', '13261074783782231319': '1603191173599955410', '17549320030162968221': '13621225250682364998', '1936205444270812483': '5479489030428368286', '5d19c367f9eeccd7': '3ba3712dc4ae51d1', '6171970505784264857': '16604388297638097464', '6bbe9aa035b5c3fc': '2f65bdeb03a1e411', '74e186578bc8f9a2': '1cf2471e3326767a', '8497179183743805212': '8570587934970881112', '8e0445fd1411a0fd': 'b455c33ae89c4809', '8ef7b42adb529de6': '765785a0cdd9c9fa'}
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Equal-length .text FDEs 35
+0x4ddd300 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6remove17h6bbe9aa035b5c3fcE CGU sizes [889, 613, 750]
+Destinations ['0x51d6730', '0x57f47c0', '0x5b86cf0', '0x51db960', '0x580cf10', '0x63f0a50']
+Helpers (address, bytes, raw equal, differing outside fields)
+0x51d6730 308 280 0
+0x57f47c0 289 289 0
+0x5b86cf0 641 593 0
+0x51db960 938 145 766
+0x580cf10 627 600 0
+FDE, CIE, LSDA [('0x12fa680', 84), ('0x103d604', 32), ('0x379500', 24)]
+0x4ddda90 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$6remove17h74e186578bc8f9a2E CGU sizes [889, 613, 750]
+Destinations ['0x51d6f00', '0x57f47c0', '0x5ba66c0', '0x51db960', '0x580cf10', '0x63f0a50']
+Helpers (address, bytes, raw equal, differing outside fields)
+0x51d6f00 308 280 0
+0x57f47c0 289 289 0
+0x5ba66c0 641 593 0
+0x51db960 938 145 766
+0x580cf10 627 600 0
+FDE, CIE, LSDA [('0x12fa77c', 84), ('0x103d604', 32), ('0x379568', 24)]
+Removal roots {'bytes': 1226, 'raw_equal_bytes': 1188, 'relocation_bytes': 48, 'non_relocation_bytes': 1178, 'equal_non_relocation_bytes': 1178, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+
+work/worker2-resumed-behavior.log
+
+running 6 tests
+test just_above_and_below_the_tree_cutoff ... ok
+test peer_preserves_all_value_bits ... ok
+test preserve_unsigned_order_and_distinguish_zero_from_absent ... ok
+test round_trip_through_both_representations ... ok
+test tree_miss_still_rechecks_the_count ... ok
+test wrapped_hits_on_either_side_and_miss ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+make doctor verify: passed; analysis_ready=true, exact_rebuild_ready=false.
+Optional Rust 1.94.1 and Ghidra unavailable; Rust 1.95.0 available.
+make reproduce: passed; hl-node-115 and hl-visor inventories reproduced.
