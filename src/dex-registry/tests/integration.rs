@@ -256,6 +256,44 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         Err(RegistryError::UnauthorizedDeployer)
     );
 
+    // Raw 16 dispatches on state before consulting permission 21.
+    let migrate = Hip3DeployAction::MigrateDexQuoteToken;
+    let migration_sub = [0x44; 20];
+    let mut migration = reg.clone();
+    for initial in [
+        DisabledState::UserDisabled,
+        DisabledState::Na,
+        DisabledState::ValidatorDisabled,
+        DisabledState::M,
+    ] {
+        let DexMetadata::Hip3 { schema, state, .. } =
+            &mut migration.get_mut(pdi1).unwrap().metadata
+        else {
+            unreachable!()
+        };
+        state.disabled_state = initial;
+        schema.sub_deployers.grant(migrate, migration_sub);
+        for caller in [deployer, migration_sub, oracle_sub, stranger] {
+            let result = migration.authorize_hip3_action(pdi1, migrate, &caller);
+            let expected = match initial {
+                DisabledState::UserDisabled if caller == deployer || caller == migration_sub => None,
+                DisabledState::UserDisabled => Some(RegistryError::UnauthorizedDeployer),
+                DisabledState::Na => Some(RegistryError::DexNotDisabled),
+                DisabledState::ValidatorDisabled => Some(RegistryError::DexDisabled(initial)),
+                DisabledState::M => Some(RegistryError::DexAlreadyMigrated),
+            };
+            assert_eq!(result.err(), expected, "{initial:?}, {caller:?}");
+        }
+    }
+    assert_eq!(
+        migration.authorize_hip3_action(Pdi::MAIN, migrate, &deployer),
+        Err(RegistryError::MainDexMigration)
+    );
+    assert!(matches!(
+        migration.authorize_hip3_action(Pdi(2), migrate, &deployer),
+        Err(RegistryError::UnknownPdi { .. })
+    ));
+
     // Cross-DEX scan finds clearinghouse 200.
     assert!(reg.any_slot(|s| s.clearinghouse == 200));
     assert!(!reg.any_slot(|s| s.clearinghouse == 999));
