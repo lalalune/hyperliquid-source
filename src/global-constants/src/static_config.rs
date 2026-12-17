@@ -43,20 +43,26 @@ pub struct StaticConfig {
 
 impl StaticConfig {
     /// Initialize from the process environment's home directory (`0x17785f0`).
+    #[inline(never)]
     pub fn load() -> Self {
-        Self::load_from_home(home_dir())
+        Self::initialize(home_dir, |code, _| read_process_aws_name(code))
     }
 
-    /// Initialize from an explicit `home_dir` without touching the caller's
-    /// real `$HOME` (exact control flow of `0x17785f0`).
+    /// Initialize from an explicit home directory, keeping the fallback local to it.
     pub fn load_from_home(home_dir: impl Into<String>) -> Self {
-        let home_dir = home_dir.into();
+        Self::initialize(|| home_dir.into(), read_aws_name)
+    }
+
+    #[inline]
+    fn initialize(home: impl FnOnce() -> String, read: impl FnOnce(&str, &str) -> AwsName) -> Self {
+        let home_dir = home();
         let cham_dir = resolve_cham_dir(&home_dir);
-        if !Path::new(&cham_dir).is_dir() {
-            panic!("cham_dir does not exist: {cham_dir}");
-        }
-        let code_dir = code_dir_for_cham_dir(&cham_dir);
-        let aws_name = read_aws_name(&code_dir, &cham_dir);
+        assert!(
+            fs::metadata(&cham_dir).map(|m| m.is_dir()).unwrap_or(false),
+            "cham_dir does not exist: {cham_dir}"
+        );
+        let code_dir = format!("{cham_dir}/code");
+        let aws_name = read(&code_dir, &cham_dir);
         Self {
             home_dir,
             cham_dir,
@@ -72,6 +78,7 @@ impl StaticConfig {
 /// Calls `std::env::home_dir()`, which checks `HOME` and on Unix falls back to
 /// `sysconf(_SC_GETPW_R_SIZE_MAX)` + `getpwuid_r` when `HOME` is unset or empty,
 /// returning `String::new()` if absent or non-UTF-8 (exact behavior of `0x17782e0`).
+#[inline(never)]
 pub fn home_dir() -> String {
     fn inner() -> Option<String> {
         #[allow(deprecated)]
@@ -83,18 +90,20 @@ pub fn home_dir() -> String {
 
 /// Select `{home_dir}/cham` if it is a directory, otherwise `{home_dir}/hl`,
 /// creating `{home_dir}/hl` recursively if needed (`0x17780c0` + `0x1778270`).
+#[inline(never)]
 pub fn resolve_cham_dir(home_dir: &str) -> String {
     let cham = format!("{home_dir}/cham");
-    if Path::new(&cham).is_dir() {
-        return cham;
-    }
-    let hl = format!("{home_dir}/hl");
-    if !Path::new(&hl).is_dir() {
-        if let Err(err) = fs::create_dir_all(&hl) {
-            panic!("could not create {hl}: {err}");
+    if fs::metadata(&cham).map(|m| m.is_dir()).unwrap_or(false) {
+        cham
+    } else {
+        let hl = format!("{home_dir}/hl");
+        if !fs::metadata(&hl).map(|m| m.is_dir()).unwrap_or(false) {
+            fs::create_dir_all(&hl).unwrap_or_else(|err| {
+                panic!("could not create {hl}: {err}");
+            });
         }
+        hl
     }
-    hl
 }
 
 /// Format `{cham_dir}/code` (suffix template `0x43de2f` in `0x17785f0`).
@@ -121,16 +130,24 @@ pub fn static_config_file_path(code_dir: &str) -> String {
 ///   consults `{cham_dir}/aws_name` via [`AwsName::read_from_file`] (`0x1773fd0`),
 ///   which panics if that fallback file is missing or contains an unknown name.
 pub fn read_aws_name(code_dir: &str, cham_dir: &str) -> AwsName {
+    read_config(code_dir, || {
+        AwsName::read_from_file(Path::new(&aws_name_path_for_cham_dir(cham_dir)))
+    })
+}
+
+/// Read the configuration at the supplied code directory (call at 0x1778698).
+/// A missing field reaches 0x1772fa0 and resolves the process home again.
+#[inline(never)]
+pub fn read_process_aws_name(code_dir: &str) -> AwsName {
+    read_config(code_dir, crate::aws_name::read_aws_name_fallback)
+}
+
+fn read_config(code_dir: &str, fallback: impl FnOnce() -> AwsName) -> AwsName {
     let path = static_config_file_path(code_dir);
-    let Ok(contents) = fs::read_to_string(&path) else {
+    let Ok(contents) = fs::read_to_string(path) else {
         return AwsName::DEFAULT_FALLBACK;
     };
-    let fallback_path = aws_name_path_for_cham_dir(cham_dir);
-    match parse_static_config_json(&contents, || AwsName::read_from_file(Path::new(&fallback_path)))
-    {
-        Ok(name) => name,
-        Err(_) => AwsName::DEFAULT_FALLBACK,
-    }
+    parse_static_config_json(&contents, fallback).unwrap_or(AwsName::DEFAULT_FALLBACK)
 }
 
 /// Error classes produced by the `StaticConfig` JSON parser (`0x1775dd0`/`0x17771b0`).

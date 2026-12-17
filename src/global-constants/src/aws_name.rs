@@ -541,3 +541,21 @@ impl FromStr for AwsName {
         }
     }
 }
+
+/// Resolve the process path for a missing configuration field (node #115 0x1772fa0).
+#[inline(never)]
+pub fn aws_name_path() -> String {
+    let home = crate::static_config::home_dir();
+    let dir = crate::static_config::resolve_cham_dir(&home);
+    format!("{dir}/aws_name")
+}
+
+/// Read and parse the required default name (node #115 0x1773fd0).
+#[inline(never)]
+pub fn read_aws_name_fallback() -> AwsName {
+    fs::read_to_string(aws_name_path())
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap()
+}

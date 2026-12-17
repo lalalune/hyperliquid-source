@@ -290,6 +290,53 @@ fn resolve_cham_dir_panics_when_hl_blocked_by_regular_file() {
 }
 
 #[test]
+fn process_default_resolves_home_again() {
+    use global_constants::static_config::read_process_aws_name;
+
+    // Run this test in isolation so HOME never changes for other tests.
+    const CHILD: &str = "GLOBAL_CONSTANTS_TEST_HOME";
+    let Some(root) = std::env::var_os(CHILD) else {
+        let home = fresh_temp_dir("process-default");
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "process_default_resolves_home_again"])
+            .env(CHILD, &home)
+            .env("HOME", &home)
+            .status()
+            .unwrap();
+        fs::remove_dir_all(home).unwrap();
+        assert!(status.success());
+        return;
+    };
+
+    let root = PathBuf::from(root);
+    let code = root.join("alternate/code");
+    fs::create_dir_all(&code).unwrap();
+    let config = code.join("static_config");
+    let read = || read_process_aws_name(code.to_str().unwrap());
+    assert_eq!(read(), AwsName::NvTestnet);
+    fs::write(&config, "{").unwrap();
+    assert_eq!(read(), AwsName::NvTestnet);
+    fs::write(&config, r#"{"aws_name":"Ea"}"#).unwrap();
+    assert_eq!(read(), AwsName::Ea);
+    assert!(!root.join("hl").exists());
+
+    fs::write(&config, "{}").unwrap();
+    fs::write(root.join("alternate/aws_name"), "Ea2").unwrap();
+    assert!(std::panic::catch_unwind(read).is_err());
+    assert!(root.join("hl").is_dir());
+    fs::write(root.join("hl/aws_name"), " NvMainnet3\n").unwrap();
+    assert_eq!(read(), AwsName::NvMainnet3);
+    fs::create_dir(root.join("cham")).unwrap();
+    fs::write(root.join("cham/aws_name"), "DummyNv").unwrap();
+    fs::write(&config, "[]").unwrap();
+    assert_eq!(read(), AwsName::DummyNv);
+    assert_eq!(
+        read_aws_name(code.to_str().unwrap(), root.join("alternate").to_str().unwrap()),
+        AwsName::Ea2
+    );
+}
+
+#[test]
 fn lazy_lock_concurrency_and_poisoning_and_home_dir_resolution() {
     use std::sync::atomic::AtomicUsize;
     use std::sync::{Arc, LazyLock};
