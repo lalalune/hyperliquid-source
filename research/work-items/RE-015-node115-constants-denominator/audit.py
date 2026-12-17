@@ -15,6 +15,7 @@ Inputs
 import bisect
 import collections
 import hashlib
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -40,7 +41,16 @@ DISPOSED = {
     0x2C7EE90: "STATIC_CONFIG consumer: node_config.json watcher constructor",
     0x2C7F100: "STATIC_CONFIG consumer: file_mod_time_tracker firewall_ips watcher constructor",
     0x5A6DD30: "consumer: loads AwsName::fmt from a GOT slot as a Display pointer",
+    # base/* functions (foundation); owner evidence in RE-001-node115-constants-window-owners
+    0x15474D0: "base crate (foundation): f64 factor selected by the configured AwsName, emitted among base/src functions",
+    0x154AA00: "base crate (foundation): api_secrets replica-bucket lookup, called from node/src/aux.rs",
+    0x1568D80: "base crate (foundation): LazyLock initializer between base/src/api_secrets.rs and base/src/build_mode.rs",
 }
+OWNERS = ROOT / "research/work-items/RE-001-node115-constants-window-owners/owners.py"
+# Text that only a reader of a constants type can reference. "variant index 0 <= i < 79" is the
+# out-of-range text of the derived integer reader of the 79-variant AwsName.
+ANCHOR_TEXTS = ("variant index 0 <= i < 79", "enum Chain", "struct StaticConfig")
+CHAIN_NAMES = ["Local", "Sandbox", "Testnet", "Mainnet"]
 FORCE = (0x6411220, 0x6411250)  # Once closure vtable + Location of the inlined LazyLock force
 RANGES = {  # constants-private data and code (incoming-reference census)
     "rodata_cgu": (0x481928, 0x482150),
@@ -128,6 +138,39 @@ def mask_fields(img, s, e):
     return fs
 
 
+def pointee_is(n, cell, name):
+    p = n.rel.get(cell)
+    o = n.off(p) if p else None
+    return o is not None and n.d[o:o + len(name)] == name.encode()
+
+
+def text_anchor_rows(img):
+    """Binary-derived: every FDE that references an anchor text (directly or through a relocated
+    pointer cell) or a relocated name pool or name-pointer array of Chain or AwsName."""
+    spec = importlib.util.spec_from_file_location("re001_constants_window_owners", OWNERS)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    n = mod.Node()
+    aws = [n.string(RANGES["aws_table_a"][0] + 16 * i) for i in range(79)]
+    rows = []
+    for text in ANCHOR_TEXTS:
+        raw, at = text.encode(), -1
+        while (at := n.d.find(raw, at + 1)) >= 0:
+            va = next((x["address"] + at - x["offset"] for x in n.secs
+                       if x["name"] not in (".bss", ".tbss") and x["offset"] <= at < x["offset"] + x["size"]), None)
+            if va is not None:
+                rows.append({"text": text, "va": hex(va), "referenced_by": [hex(a) for a in n.referrers(va)]})
+    for slot in sorted(n.rel):
+        first = n.string(slot)
+        for label, names in (("Chain", CHAIN_NAMES), ("AwsName", aws)):
+            if first == names[0] and [n.string(slot + 16 * i) for i in range(len(names))] == names:
+                rows.append({"pool": label, "va": hex(slot), "referenced_by": [hex(a) for a in n.referrers(slot)]})
+        for label, names in (("Chain", CHAIN_NAMES), ("AwsName", aws)):
+            if all(pointee_is(n, slot + 8 * i, x) for i, x in enumerate(names)):
+                rows.append({"pointer_array": label, "va": hex(slot), "referenced_by": [hex(a) for a in n.referrers(slot)]})
+    return rows
+
+
 def registry_windows():
     sys.path.insert(0, str(ROOT / "tools"))
     import byte_progress
@@ -176,7 +219,7 @@ def coverage_index():
     return _COV
 
 
-def compute(img, pins, comps):
+def compute(img, pins, comps, text_rows=None):
     D = [(w["start"], w["end"]) for w in pins]
     dset = set(D)
     out = {"target": {"path": TARGET, "sha256": SHA256}}
@@ -229,6 +272,19 @@ def compute(img, pins, comps):
         "in_window_set": len(own_ext & dset),
         "disposed": sorted(hex(s) for s, e in own_ext - dset),
         "unaccounted": sorted(hex(s) for s, e in own_ext - dset if s not in DISPOSED),
+    }
+    # 3b. text and name-pool anchors, recomputed from the binary.
+    text_rows = text_anchor_rows(img) if text_rows is None else text_rows
+    starts = {s for s, e in dset}
+    hit = {int(a, 16) for r in text_rows for a in r["referenced_by"]}
+    elsewhere = collections.defaultdict(list)
+    for a in sorted(hit - starts - set(DISPOSED)):
+        for c in comps.get(hex(a)) or []:
+            elsewhere[c].append(hex(a))
+    out["text_anchor_census"] = {
+        "anchors": text_rows, "fdes": len(hit), "in_window_set": len(hit & starts),
+        "registered_consumers": elsewhere,
+        "unaccounted": sorted(hex(a) for a in hit - starts if a not in DISPOSED and not comps.get(hex(a))),
     }
     # 4. dispositions: constants references inside each excluded extent, by capstone.
     disp = []
@@ -306,7 +362,7 @@ def main():
         (HERE / "records.json").write_bytes(blob)
     elif (HERE / "records.json").read_bytes() != blob:
         sys.exit("records.json mismatch")
-    print(json.dumps({k: out[k] for k in ("window_set", "cgu", "own_anchor_census", "masked_twins")}))
+    print(json.dumps({k: out[k] for k in ("window_set", "cgu", "own_anchor_census", "text_anchor_census", "masked_twins")}))
 
 
 if __name__ == "__main__":
