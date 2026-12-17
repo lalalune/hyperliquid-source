@@ -20,6 +20,9 @@ fn dump(rows: &Entries<'_>) {
         bytes(k);
         print!("=");
         match v {
+            Content::Signed(_) | Content::Unsigned(_) | Content::FloatBits(_) => {
+                panic!("outside fixtures")
+            }
             Content::Array(_) => panic!("outside object fixtures"),
             Content::Object(inner) => {
                 print!("21");

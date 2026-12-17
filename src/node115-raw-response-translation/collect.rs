@@ -8,14 +8,26 @@ pub type Entries<'a> = Vec<(Cow<'a, [u8]>, Content<'a>)>;
 #[derive(Debug, PartialEq, Eq)]
 pub enum Content<'a> {
     Scalar(Value<'a>),
+    Unsigned(u64),
+    Signed(i64),
+    /// Binary64 payload, preserving negative zero.
+    FloatBits(u64),
     Array(Vec<Content<'a>>),
     Object(Entries<'a>),
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Halt {
-    BeforeTypeError { cursor: usize },
+    BeforeTypeError {
+        cursor: usize,
+    },
     Value(Stop),
+    /// Before the first overflowing digit, decimal point or exponent marker.
+    BeforeFloat {
+        negative: bool,
+        magnitude: u64,
+        cursor: usize,
+    },
 }
 
 /// Return ordered entries and the cursor *on* the outer closing brace.
@@ -61,8 +73,56 @@ fn item(input: &[u8], cursor: usize, remaining: u8) -> Result<(Content<'_>, usiz
             // 0x1700a10 consumes the inner close before returning tag 21.
             (Content::Object(members), close + 1)
         }
+        Err(Stop::BeforeNumber { negative, cursor }) => return integer(input, cursor, negative),
         Err(stop) => return Err(Halt::Value(stop)),
     })
+}
+
+// 0x1700040 enters with the sign consumed. The first byte is read even
+// on failure, but the second digit of a leading zero is only peeked.
+fn integer(input: &[u8], mut cursor: usize, negative: bool) -> Result<(Content<'_>, usize), Halt> {
+    let syntax = |code, cursor| Halt::Value(Stop::Syntax { code, cursor });
+    let Some(&first) = input.get(cursor) else {
+        return Err(syntax(5, cursor));
+    };
+    cursor += 1;
+    if !first.is_ascii_digit()
+        || (first == b'0' && input.get(cursor).is_some_and(u8::is_ascii_digit))
+    {
+        return Err(syntax(13, cursor));
+    }
+    let mut magnitude = u64::from(first - b'0');
+    while let Some(&digit @ b'0'..=b'9') = input.get(cursor) {
+        let Some(next) = magnitude
+            .checked_mul(10)
+            .and_then(|v| v.checked_add(u64::from(digit - b'0')))
+        else {
+            return Err(Halt::BeforeFloat {
+                negative,
+                magnitude,
+                cursor,
+            });
+        };
+        magnitude = next;
+        cursor += 1;
+    }
+    if matches!(input.get(cursor), Some(b'.' | b'e' | b'E')) {
+        return Err(Halt::BeforeFloat {
+            negative,
+            magnitude,
+            cursor,
+        });
+    }
+
+    // 0x16ffd69 tests the sign flag of the negated word, including MIN.
+    let value = if !negative {
+        Content::Unsigned(magnitude)
+    } else if (1..=1u64 << 63).contains(&magnitude) {
+        Content::Signed(magnitude.wrapping_neg() as i64)
+    } else {
+        Content::FloatBits((-(magnitude as f64)).to_bits())
+    };
+    Ok((value, cursor))
 }
 
 // 0x1705620 checks the terminator before requiring a comma. Once a comma
@@ -128,10 +188,10 @@ mod tests {
     fn stop_at_first_unhandled_value_or_syntax_error() {
         for (input, stop) in [
             (
-                &br#"{"x":-5}"#[..],
-                Stop::BeforeNumber {
-                    negative: true,
-                    cursor: 6,
+                &br#"{"x":-01}"#[..],
+                Stop::Syntax {
+                    code: 13,
+                    cursor: 7,
                 },
             ),
             (
@@ -171,6 +231,37 @@ mod tests {
                     code,
                     cursor: 5 + at
                 }))
+            );
+        }
+    }
+
+    #[test]
+    fn integer_boundaries_in_array() {
+        let (rows, _) = before_selection(
+            br#"{"id":[-0,0,-9223372036854775808,-9223372036854775809,18446744073709551615]}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            rows[0].1,
+            Content::Array(vec![
+                Content::FloatBits(1 << 63),
+                Content::Unsigned(0),
+                Content::Signed(i64::MIN),
+                Content::FloatBits(0xc3e0000000000000),
+                Content::Unsigned(u64::MAX)
+            ])
+        );
+        for suffix in ["6", "9", ".0", "e9", "E-1"] {
+            let mut input = br#"{"id":-1844674407370955161"#.to_vec();
+            let cursor = input.len();
+            input.extend_from_slice(suffix.as_bytes());
+            assert_eq!(
+                before_selection(&input),
+                Err(Halt::BeforeFloat {
+                    negative: true,
+                    magnitude: 1844674407370955161,
+                    cursor
+                })
             );
         }
     }

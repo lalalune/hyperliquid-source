@@ -27,6 +27,9 @@ fn dump(rows: &Entries<'_>) {
 
 fn content(v: &Content<'_>) {
     match v {
+        Content::Signed(_) | Content::Unsigned(_) | Content::FloatBits(_) => {
+            panic!("outside fixtures")
+        }
         Content::Array(items) => {
             print!("20[");
             for item in items {
