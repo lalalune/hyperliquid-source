@@ -72,6 +72,19 @@ class CatchupInitialStateTests(unittest.TestCase):
         disp = int.from_bytes(packet.read_va(self.data, 0x2b3ac57 + 3, 4), 'little', signed=True) + 8
         self._rejects(self._patch(0x2b3ac57 + 3, disp.to_bytes(4, 'little', signed=True)))
 
+    def test_pinned_tables_image_and_census_are_exact(self):
+        # The pinned tables cannot be rewritten in place, and a mutable
+        # image is refused instead of changing under the checks.
+        for table in (packet.FIXED, packet.STRINGS, packet.RELOCS):
+            with self.assertRaises(TypeError):
+                table[0] = '00'
+        self._rejects(bytearray(self.data))
+        # The reported drop/step call censuses are pinned: clearing the
+        # drop glue's second caller (0x2b1f02f) or the step's other caller
+        # (0x2d24ed9) is refused, not silently reported as a smaller census.
+        self._rejects(self._patch(0x2b1f02f, b'\x90'))
+        self._rejects(self._patch(0x2d24ed9, b'\x90'))
+
     def test_drop_map_offset_rejected(self):
         # mov rax, [rbx+0x400] -> [rbx+0x408]
         self._rejects(self._patch(0x2df77cd + 3, b'\x08'))
