@@ -4996,8 +4996,8 @@
     "research/work-items/RE-009-node115-abci-history-insert-frame/matched.bin": "61a652fc1deec44338fb16ea3b5dd98128e9678c9094236081b234b9bf6b6d49",
     "research/work-items/RE-011-i3922-jsonrpsee-server-glue/bodies.bin": "654b421eaaae91ace37ecd55fdc1ecacbcd07d0f3d5b7414d0bf043e2d239877",
     "research/work-items/RE-011-i3922-jsonrpsee-server-glue/records.json": "8eb9c3beaacd628e23cf994660fe4576c8174a30e4ec31ada429c8a390a1db33",
-    "research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json": "0bb1826406b8af35f33d083c595e4d769470096e0779fea9905031909046c514",
-    "research/work-items/RE-002-i3929-p01-hyper-fork-client/bodies.bin": "b00fd3ef527a5ca72fc0cbe4b65d28f30adf01c3847d87a3f44b3ff70a515c8b",
+    "research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json": "f200dfee15829ffafb5d509839a57887bd6c5f081566243792d367b79faecf26",
+    "research/work-items/RE-002-i3929-p01-hyper-fork-client/bodies.bin": "63392794a18eed6d3550603865484280582441d2eb35d81c08d1bdf2b15f8547",
     "research/work-items/RE-009-node115-db-prefix-key/match.json": "3ee4a239a1cee3661ef2f7f01dded8e43506d9db5ba6a44f139312dba6f87e2b",
     "research/work-items/RE-009-node115-db-prefix-key/rebuilt.bin": "d0f9e346c89eb4006ee532bbc29a56c1c04b1db2b0a69ef95212b97882a608b6",
     "research/work-items/RE-012-node115-node-runtime-drop-glue-wave16/records.json": "544273aa2d5d5878298c0cec764f4dd27dfd802676b1eb9cdac4b72dd4d72ede",
@@ -166769,7 +166769,7 @@
       "source": {
         "path": "research/work-items/RE-002-i3929-p01-hyper-fork-client/bodies.bin",
         "encoding": "binary",
-        "offset": 5848,
+        "offset": 6703,
         "length": 2129,
         "body_sha256": "a04f4bea634dd8f418dadd04db54975012bd8501eb1789d4c2ededf76dc4c967"
       },
@@ -166780,7 +166780,7 @@
         "path": "research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json",
         "pointer": [
           "records",
-          4,
+          5,
           "relocations"
         ]
       }
@@ -169635,7 +169635,7 @@
       "source": {
         "path": "research/work-items/RE-002-i3929-p01-hyper-fork-client/bodies.bin",
         "encoding": "binary",
-        "offset": 4889,
+        "offset": 5744,
         "length": 959,
         "body_sha256": "452b9edc4a324f404f47bcc132380008316bc08d8aef8835073d3e7e6e92f340"
       },
@@ -169646,7 +169646,7 @@
         "path": "research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json",
         "pointer": [
           "records",
-          3,
+          4,
           "relocations"
         ]
       }
@@ -169674,7 +169674,7 @@
         "path": "research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json",
         "pointer": [
           "records",
-          5,
+          6,
           "relocations"
         ]
       }
@@ -169702,7 +169702,35 @@
         "path": "research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json",
         "pointer": [
           "records",
-          6,
+          7,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-p01hfork-15c9140",
+      "label": "tokio 1.53.1 _ZN5tokio4task5spawn5spawn17h5fff8f11f9fbe3bfE",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 22843712,
+      "end": 22844567,
+      "target_body_sha256": "4b8c021e64645dc62c7f672102d96ab9f9401ad629334a37496f1bc70504db91",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-p01-hyper-fork-client/bodies.bin",
+        "encoding": "binary",
+        "offset": 4889,
+        "length": 855,
+        "body_sha256": "6db7baaa79638d4c36f84dfe5c736bef638ad02977bb747c93b4c7ca0acb6e57"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE equal to one rustc 1.95.0 ThinLTO section outside relocation fields; compiler-private data compared at the decoded addresses",
+      "evidence": "research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json",
+        "pointer": [
+          "records",
+          3,
           "relocations"
         ]
       }
