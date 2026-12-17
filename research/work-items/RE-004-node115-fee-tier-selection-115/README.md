@@ -1,0 +1,197 @@
+# RE-004: How does node #115 pick a user's fee rates from 14-day volume, and how do they become a fill debit or rebate?
+
+- Component ID: `fees` (RE-004), issue [#3913](https://github.com/lalalune/hyperliquid-source/issues/3913).
+- Target release and full SHA-256: Linux x86-64 node #115, 105,896,032 bytes,
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Source commit / reference commit: main `4da700dd6a40da3f22a689e80e232894c0550eb8` at packet start.
+- Claim status: **observation** for every instruction, data, relocation, extent, cross-reference
+  and instantiation fact checked by `verify.py`; **inference** for the names VIP, MM, stake
+  discount, cross = taker and add = maker; **unresolved** items are listed under Results.
+- Scope included: the daily selection driver `0x54c7b10`, the 14-day window `0x3674670`, the
+  per-user selection `0x54c2af0` (and its instantiation `0x54c4510`) on the path without an
+  active trial, the current-state reader `0x3c18260`, the standard perp path of the quote
+  `0x3c15ba0` (no DEX multiplier, no reduced factor, no trial, no builder), and the debit/rebate
+  read by the fill caller at `0x4485d51..0x4485dd4`.
+- Scope excluded: the active-trial branch and its settlement, the staked-amount derivation, the
+  internals of the exchange-wide window helpers, the referral discount and reward functions
+  (RE-010 packets), multiplier/builder/distribution paths, and the account write after the
+  charge (RE-010-node115-netting-settlement).
+
+Coordinates are ELF virtual addresses. FDE ranges are unwind extents, not source boundaries.
+
+## Reproduce
+
+From the repository root, with Python 3 and Capstone 5.0.7 (enforced by the script):
+
+```sh
+python3 research/work-items/RE-004-node115-fee-tier-selection-115/verify.py
+cargo test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test tier_selection
+(cd research/work-items/RE-004-node115-fee-tier-selection-115 && sha256sum -c MANIFEST.sha256)
+```
+
+`verify.py` reads the pinned ELF only. It authenticates the digest, parses sections, RELA and
+FDEs with `tools/elf_index.py` and `tools/fde_extents.py`, decodes 55 windows from their FDE
+starts (1,379 instructions, 6,598 bytes), checks 231 facts, rescans all of `.text` for direct
+`E8`/`E9` references to seven functions, compares `0x54c4510` with `0x54c2af0` operand by
+operand, recomputes the boundary values used by the Rust tests from constants read out of the
+binary, and requires 33 corruption controls to be rejected. Runtime is about two seconds. No
+target code is executed or emulated. Rust checks used toolchain 1.95.0 from
+`rust-toolchain.toml`.
+
+## Evidence
+
+### Observations
+
+**Daily driver `0x54c7b10..0x54c870b`.** Five direct callers: `0x538edd1` and `0x5392b3b`
+(FDE `0x538cd30..0x5397b4d`), `0x54ba941`, `0x5529620`, `0x55f9fde`. Unless byte
+`exchange+0xb9a` is 2, it skips the update (jump to `0x54c85e8`) when dword `[rsi]` is not
+below dword `exchange+0x60` (`0x54c7cc2..0x54c7cc8`), and uses `exchange+0x60` as today. Mode 2
+instead compares values derived with `/3600` and `/60` arithmetic from `[rsi+4]` and
+`exchange+0x64`. The exchange
+lane is `0x5b012a0(exchange+0x80, today, 14)`, doubled with saturation when byte
+`exchange+0x884` is set, plus `0x5b015a0(dex, today, 14)` for each perp DEX (array
+`exchange+0x7c8`, count `+0x7d0`, stride `0x510`). Carries report through slot `0x64e4ea8`
+with Location `l1/src/qtys/impl_ntl.rs:682:1`. The total is stored at `[rsp+0x98]`. The
+driver puts pointers to the exchange, today, that lane and the supply option in a closure
+(`0x54c7e0c..0x54c7e39`) and calls `0x5b33d50` at `0x54c7e6c`. That function calls `0x5b359e0`
+at `0x5b33e02`. Then `0x5b359e0` loads `rsi`, `ecx`, `r8`, `r9` and a stack word from four
+closure pointers (`0x5b35b16..0x5b35b32`) and calls the selection at `0x5b35b43`. The parallel
+splitting between these frames was not traced. Each returned 0x98-byte record except tag 3
+(`0x54c8046`) is applied to the index map at `exchange+0x888`, which is fee tracker `+0xb0`.
+Entries are 0x100 bytes with the 20-byte user at `+0xe8`. An absent user gets a new entry
+(`0x54c83dc`). Both paths write qword 1 to entry `+0` and copy record `+0x08..+0x80` to entry
+`+0x08..+0x80` (`0x54c8213..0x54c827f`). Tag 2 continues with the next record.
+
+**Window `0x3674670..0x3674a39`** (six direct callers, listed in `records.json`). Zero days
+returns `(0, 0)`. For `k = 1..=days` it subtracts `k` days from today through slot
+`0x64e0aa0 -> 0x16290d0`. A failure panics with "`NaiveDate - TimeDelta` overflowed" at
+`chrono/src/naive/date/mod.rs:2061:38`. Today itself is never read. A first word of
+`i64::MIN` selects a B-tree with i32 date keys at node `+0xbc` and 16-byte values; otherwise a
+deque of 24-byte rows (date, lane 0, lane 1) is searched with `0x4551c20`. For each day found,
+lane 0 is added first, then lane 1, each saturating to `u64::MAX` with one report per carry.
+
+**Selection `0x54c2af0..0x54c4508`** (6,680 bytes; only caller `0x5b35b43`). The tracker is
+`exchange+0x7d8` (`0x54c2bf0`). The current state comes from slot `0x64e6a50 -> 0x3c18260`.
+Today for every window is read again from dword `exchange+0x60` (`0x54c2c3c`).
+- Volume: the user, then each sub-account row (64-byte rows from `0x4716880` on
+  `exchange+0x3c58`, address at `+0x18`; iterator `0x54c2cc0..0x54c2d3d`). Per account, the
+  spot row `+0x20` gives a 14-day window. Each lane is doubled when tracker `+0xac` is set; a
+  lane with bit 63 set becomes `u64::MAX` and reports. Each included perp DEX row `+0x28`
+  window is then added. Account lanes are added to the totals.
+- VIP (`0x54c31c1..0x54c33d6`): base rates are tracker `+0x68..+0x88`, and rows are the 48-byte
+  entries at tracker `+0x08`/`+0x10`. The total is `lane1 + lane0`, saturating. The scan starts
+  at the last row and takes the first row whose `cutoff / 10000` does not exceed the total. The
+  divisor is `mul 0x346dc5d63886594b; shr rdx, 0xb`, and `verify.py` proves it is exact for
+  all u64 cutoffs (error 432 <= 2^11). Each lane, dispatched through table `0x926a1c`, becomes
+  the tier rate when the base is NaN or the tier rate is smaller (`minsd`, `cmpunordsd`). The
+  factor is row `+0x28`, or 1.0 when no row is selected. On a carry, the scan reports before
+  each row it tests. `u64::MAX` selects the last row, so there is exactly one report.
+- MM (`0x54c33d6..0x54c3534`): rows are 16-byte (cutoff, add) entries at tracker
+  `+0x20`/`+0x28`. The threshold is the cutoff times the exchange lane as f64. A nonfinite
+  product gives zero; otherwise the product is clamped to `[0, 2^64]` and converted with
+  truncation, and values above `2^64 - 2048` become `u64::MAX`. The scan starts at the last row
+  and takes the first row whose threshold lane 0 reaches. Lanes 1 and 3 then take the same
+  NaN-aware minimum with `add`.
+- Level: `(f64 staked / f64 supply) * 10000.0` (`0x54c3ab9..0x54c3b07`). Every other path to
+  `0x54c3c5c` keeps 0.0, including an absent supply option (`0x54c3769..0x54c377c`), zero
+  supply, and a borrow at `0x54c3a9d`.
+- Stake discount (`0x54c3c5c..0x54c3d3f`): rows are 16 bytes at tracker `+0x38`/`+0x40`. The
+  discount comes from the row before the first threshold strictly above the level; an
+  unordered compare never stops the scan. It is zero when the first row exceeds the level. Each
+  rate `r` becomes `r * (1 - d)` only when `0 < r`.
+- With no old trial (`0x54c3d45..0x54c3d62`), the record has tag 2 and dword 0. Each
+  sub-account and then the user is compared with its own current state. The comparison uses
+  ordered f64 equality on the factor, the four rates and the level, plus the trial part. A
+  record is pushed only when they differ. The record holds tag `+0`, rates `+0x08..+0x28`,
+  level `+0x28`, trial values `+0x30..+0x70`, trial date `+0x70`, factor `+0x78` and the
+  address at `+0x80`.
+- `0x54c4510..0x54c5f28` (only caller `0x5b3cf53`) has the same 1,339 instructions. The only
+  differences are 163 branch targets moved by `0x1a20`, 42 field displacements of `+0xb70`, 6
+  references to table `0x926a30` instead of `0x926a1c`, and the callee `0x5b9c890` in place of
+  `0x5b7a610`.
+
+**Current state `0x3c18260..0x3c18389`.** Users `[0xff; 20]` and `[0xfe; 20]` get zero rates,
+level, trial date and factor. An absent or inactive entry gives the tracker `+0x68..+0x88`
+rates, level 0, trial date 0 and factor bits `0x3ff0000000000000`.
+
+**Quote `0x3c15ba0..0x3c16675`** (callers `0x4485d69`, `0x4488080`). The special users use rate
+0 (`0x3c15c13`). An active entry (`byte [entry] != 0`) supplies `+0x08`/`+0x10`. With trial
+date 0 it joins the default path at `0x3c15ce9`, which otherwise reads tracker `+0x68`/`+0x70`.
+Input `+0x3c` set keeps lane 0 (cross), otherwise lane 1 (add). The legs are `(m, max(m, 1))`
+for a rate that is not below zero and `(p, 1 - p)` with `p = min(m / (1 + m), 0.5)` for a
+negative rate; with no multiplier `m = 0`, so both give `(0, 1)`. The discount from `0x3c17390`
+scales both legs only when neither leg is negative. A notional with bit 63 set branches at
+`0x3c15de5` to an `unwrap` panic at `0x3c1660d`. The fee is `(b + a) * f64(notional)`:
+nonfinite gives 0, and finite values are clamped to `±2^63`, then truncated, with `i64::MAX`
+above `2^63 - 1024`. The debit `max(fee, 0)` plus trial amount 0 goes to `+0x60`. The rebate,
+`-fee` when `fee <= 0`, goes to `+0x68`. Between `0x3c15f81` and `0x3c1648b` the fee and debit
+registers pass through the referral and distribution code. That flow is taken from
+RE-010-node115-netting-fees, which interpreted it; it is not re-derived here.
+
+**Fill caller.** `0x4485d6e..0x4485dd1` reads `+0x60` and `+0x68` of the output at `[rsp+0x2a0]`.
+It stops at `0x44866df` when either value has bit 63 set, and computes `debit - rebate`.
+
+### Inferences
+
+- Field names come from schema strings checked as literals: `struct VipFees with 3 elements`
+  (`0x5c8f72`), `ntl_cutoff`, `staking_keep_frac_for_referrer`, `struct MmFees with 2
+  elements` (`0x5c8dd4`), `maker_fraction_cutoff`, `bps_of_max_supply_staked` and
+  `weigh_spot_volume_double`. The mapping of names to offsets is inferred from use; the
+  deserializers were not traced.
+- Rate lane 0 is cross (taker) and lane 1 is add (maker). This follows from the names, from
+  RE-010's cross flag set when the side index equals fill `+0x274`, and from MM rows changing
+  only lanes 1 and 3.
+
+### Point classification is not enough
+
+The same fill gets a different charge depending only on selection. Cutoff
+`5,000,000,009,999` floors to `500,000,000`, so a total of exactly that selects the tier even
+though `500,000,000 * 10,000 < cutoff`. On notional `1,234,567,891`, this turns a base taker
+debit of 555,555 (rate 0.00045) into 493,827 (rate 0.0004). The MM threshold for cutoff 0.005
+and an exchange lane of `1,000,000,001` truncates `5,000,000.005` to `5,000,000`. A user whose
+lane-0 share is below 0.005 therefore still gets the `-0.00001` add rate. As a maker on the same
+notional, the user receives a 12,345 rebate (charge `-12,345`) instead of a 185,185 debit.
+
+## Implementation and comparison
+
+`src/node115-fees/src/selection.rs` is new independently authored MIT code, exported from
+`lib.rs`. It contains `rolling_window`, `account_volume`, `aggregate_accounts`,
+`exchange_volume`, `vip_index`, `mm_threshold`, `mm_index`, `stake_discount`, `stake_level_bps`,
+`native_min`, `select_state` (which refuses an old active trial), `FeeState::differs_from`,
+`FeeStateMap::{current, update, apply_user, perp_rate}` with the special users,
+`quote_standard_perp` and `PerpQuote::net_charge`. Dates are abstracted as i32 day numbers.
+The native key is a packed chrono date, and window underflow returns `DateOverflow` instead of
+panicking. Cargo manifests and lockfiles are unchanged.
+
+`src/node115-fees/tests/tier_selection.rs` has nine tests. They cover the window edges and
+carries, spot doubling and DEX/sub-account sums, the exchange lane, the VIP floor boundary
+through the taker/maker debit, the MM truncation and conversion boundaries through rebate and
+charge, stake scan order and NaN rows, positive-only discount, min-blend NaN and signed zero,
+special users, trial refusal, NaN change detection, and quote clamp, sign and panic edges.
+`verify.py` recomputes the 28 boundary values used there (4 VIP, 9 MM, 13 quote, 2 level). It
+uses the 1.0, 0.5, 10000.0, `±2^63`, `2^63-1024`, `2^64-2048`, `2^64` and u64-conversion
+constants and the divisor read from the target. This is not a binary-equivalence claim.
+
+## Results and limitations
+
+- verify.py: 55 windows, 1,379 instructions, 6,598 bytes; 231 facts; complete direct-call
+  sets (`0x3674670` 6, `0x3c15ba0` 2, `0x54c2af0` 1, `0x54c4510` 1, `0x54c7b10` 5,
+  `0x5b33d50` 1, `0x5b359e0` 5); twin counts 1,127 identical, 163/42/6/1 explained;
+  33/33 controls rejected. Rust: 9/9 new tests in debug and release; the crate's other 28
+  tests, strict Clippy and rustfmt also pass.
+- No progress gate is requested. The packet covers the no-trial standard perp path only.
+- Unresolved: the meaning of volume lanes 0 and 1 (maker or taker); the trial branch
+  `0x54c3d64..0x54c3ee5` and settlement `0x3cd7aa0`/`0x3f14bc0`; the staked amount
+  (`0x54c3535..0x54c3a9d`) and supply source; the sums inside `0x5b012a0`/`0x5b015a0`; mode 2
+  semantics and its DEX set (`dex+0x50` in {0, 18, 44, 53, 55, 58, 59, 60} or 108..109); the
+  role of `0x2beafb0`, which also calls the window and `0x3c18260`.
+- Contradicted earlier inferences, left unmodified here:
+  `src/node115-fees/src/tiers.rs::FeeSchedule::user_fee_rates` (labelled inference in
+  RE-004-node115-fee-tiers-discounts) uses forward replacement, `weighted >= ntl_cutoff`, an
+  f64 maker-fraction compare, a keep-last stake scan and referral discount folded into stored
+  rates. All five differ from the observations above. The role labels
+  `rate_limit_budget_scaled_vlm_fold_cgu_b/c` for `0x54c2af0`/`0x54c4510` in
+  RE-004-node115-fees-closure are contradicted by the same evidence.
+- Next question: which lane does the fill path's volume writer credit to the maker? Trace the
+  writer of the `+0x20`/`+0x28` daily rows from `0x44859a0`. Then replace `user_fee_rates` with
+  this selection.
