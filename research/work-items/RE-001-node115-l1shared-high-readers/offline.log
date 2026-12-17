@@ -1,0 +1,26 @@
++ python3 -B research/work-items/RE-001-node115-l1shared-high-readers/verify.py
+RE-001-node115-l1shared-high-readers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+cd probe && cargo +1.95.0 rustc --bin nonce --release --offline --locked -- -Csave-temps -Clink-arg=-Wl,--emit-relocs
+build 1 6eedf7a6577af7c9b2e6bb602553ed7bc44b573080fadb29aca8e3032efc26c5
+build 2 6eedf7a6577af7c9b2e6bb602553ed7bc44b573080fadb29aca8e3032efc26c5
+0x469a280 {'bytes': 58, 'raw_equal_bytes': 50, 'relocation_bytes': 8, 'non_relocation_bytes': 50, 'equal_non_relocation_bytes': 50, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [35, 36, 37, 38, 49, 50, 51, 52], 'non_relocation_difference_offsets': []} {'literal': 8233938, 'table': 105458808, 'error': 49806848}
+0x50ba930 {'bytes': 58, 'raw_equal_bytes': 50, 'relocation_bytes': 8, 'non_relocation_bytes': 50, 'equal_non_relocation_bytes': 50, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [35, 36, 37, 38, 49, 50, 51, 52], 'non_relocation_difference_offsets': []} {'literal': 9549537, 'table': 105517488, 'error': 75312272}
+0x57c3c90 {'bytes': 234, 'raw_equal_bytes': 215, 'relocation_bytes': 20, 'non_relocation_bytes': 214, 'equal_non_relocation_bytes': 214, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [20, 21, 22, 23, 124, 125, 126, 127, 132, 133, 134, 135, 192, 193, 194, 214, 215, 216, 217], 'non_relocation_difference_offsets': []} {'jump': 9654616, 'suffix': 4549264, 'prefix': 4530976, 'variants': 105580984, 'error': 82836032, 'dispatch': [161, 188, 188, 188, 188, 188, 188, 33, 70, 188, 188, 188, 188, 188, 188, 188, 188, 188, 188, 188, 188, 111]}
+0x469a190 {'bytes': 188, 'raw_equal_bytes': 164, 'relocation_bytes': 24, 'non_relocation_bytes': 164, 'equal_non_relocation_bytes': 164, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [64, 65, 66, 67, 81, 82, 83, 84, 100, 101, 102, 103, 142, 143, 144, 145, 176, 177, 178, 179, 184, 185, 186, 187], 'non_relocation_difference_offsets': []} {'lossy': 21088768, 'literal': 8233938, 'table': 105458808, 'error': 49806848, 'free': 104193584, 'resume_slot': 105832824, 'resume': 104794704}
+0x50ba870 {'bytes': 188, 'raw_equal_bytes': 164, 'relocation_bytes': 24, 'non_relocation_bytes': 164, 'equal_non_relocation_bytes': 164, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [64, 65, 66, 67, 81, 82, 83, 84, 100, 101, 102, 103, 142, 143, 144, 145, 176, 177, 178, 179, 184, 185, 186, 187], 'non_relocation_difference_offsets': []} {'lossy': 21088768, 'literal': 9549537, 'table': 105517488, 'error': 75312272, 'free': 104193584, 'resume_slot': 105832824, 'resume': 104794704}
+0x469a0e0 {'bytes': 162, 'raw_equal_bytes': 138, 'relocation_bytes': 24, 'non_relocation_bytes': 138, 'equal_non_relocation_bytes': 138, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [63, 64, 65, 66, 80, 81, 82, 83, 93, 94, 95, 96, 116, 117, 118, 119, 150, 151, 152, 153, 158, 159, 160, 161], 'non_relocation_difference_offsets': []} {'lossy': 21088768, 'literal': 8233938, 'table': 105458808, 'error': 73043696, 'free': 104193584, 'resume_slot': 105832824, 'resume': 104794704}
+rejected mutations 82
++ python3 -B -O -m unittest -v tests/test_l1_shared_high_readers_115.py
+test_cleanup_endpoints (tests.test_l1_shared_high_readers_115.StringVisitors.test_cleanup_endpoints) ... ok
+test_rejects_misdirection (tests.test_l1_shared_high_readers_115.StringVisitors.test_rejects_misdirection) ... ok
+test_tables_and_errors (tests.test_l1_shared_high_readers_115.StringVisitors.test_tables_and_errors) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.552s
+
+OK
+cd probe && cargo +1.95.0 test --offline --locked (empty CARGO_HOME)
+running 2 tests
+test variant_tags ... ok
+test tests::exact_key ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
