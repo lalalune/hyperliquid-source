@@ -33,6 +33,17 @@ pub struct SpotRegistry<'a> {
 }
 
 impl SpotRegistry<'_> {
+    /// #115 0x3c07600. The set takes precedence over a live outcome.
+    pub(super) fn token_class(&self, token: u64) -> u8 {
+        if self.excluded.contains(&token) {
+            return 1;
+        }
+        match self.token_outcomes.get(&token) {
+            None => 0,
+            Some(id) => 1 + u8::from(self.outcomes.contains_key(id)),
+        }
+    }
+
     /// 0x3c087b0 returns a side below two only for matching pairs.
     /// Other tags leave the market index as the comparison key.
     fn reverse(&self, market: u64, token: u64) -> u64 {
@@ -59,7 +70,7 @@ impl Lookup for &SpotRegistry<'_> {
             };
             // 0x46aa5b9 accepts only zero from 0x3c07600. Even a
             // dangling token-to-outcome association returns nonzero.
-            if self.excluded.contains(&token) || self.token_outcomes.contains_key(&token) {
+            if self.token_class(token) != 0 {
                 return Ok(None);
             }
             return Ok(Some(key));

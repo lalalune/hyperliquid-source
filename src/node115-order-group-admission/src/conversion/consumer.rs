@@ -358,17 +358,34 @@ pub enum SpotChecked {
     },
 }
 
+/// Additional checks on the registry used by Book::scale_first.
+pub struct SpotPolicy<'a> {
+    pub registry: &'a super::spot::SpotRegistry<'a>,
+    /// Spot state +0x228. Only byte one restricts live outcomes.
+    pub restriction: u8,
+}
+
+#[derive(Default)]
+struct Tables<'a> {
+    markets: Option<&'a market_flags::MarketFlags>,
+    limits: Option<&'a spot_limits::SpotLimits<'a>>,
+    policy: Option<&'a SpotPolicy<'a>>,
+}
+
 impl SpotOrder {
     fn before_capacity(
         &self,
         token: u64,
         checks: &impl SpotChecks,
-        blocked: impl FnOnce(u64) -> bool,
+        tables: &Tables<'_>,
     ) -> Option<u16> {
         if self.lots == 0 {
             return Some(0x62);
         }
-        if blocked(self.market) {
+        if match tables.markets {
+            Some(markets) => markets.flag(self.market as usize) != 0,
+            None => checks.blocked_market(self.market),
+        } {
             return Some(0x75);
         }
         if self.row[54] != 0 {
@@ -377,10 +394,19 @@ impl SpotOrder {
         if checks.blocked_user(&self.identity) {
             return Some(0x1d);
         }
-        match checks.token_class(token) {
+        let class = match tables.policy {
+            Some(policy) => policy.registry.token_class(token),
+            None => checks.token_class(token),
+        };
+        match class {
             0 => (),
             1 => return Some(0x195),
-            _ if checks.restrict_other_classes() => return Some(0x193),
+            _ if tables
+                .policy
+                .map_or_else(|| checks.restrict_other_classes(), |p| p.restriction == 1) =>
+            {
+                return Some(0x193)
+            }
             _ => (),
         }
         if checks.blocked_token(token) {
@@ -392,21 +418,20 @@ impl SpotOrder {
     fn check_size(
         &self,
         checks: &impl SpotChecks,
-        blocked: impl FnOnce(u64) -> bool,
-        limits: Option<&spot_limits::SpotLimits<'_>>,
+        tables: &Tables<'_>,
     ) -> Result<Option<u16>, Error> {
         let token = self.base_token;
-        if let Some(status) = self.before_capacity(token, checks, blocked) {
+        if let Some(status) = self.before_capacity(token, checks, tables) {
             return Ok(Some(status));
         }
-        let capacity = match limits {
+        let capacity = match tables.limits {
             Some(state) => state.capacities.get(token).copied(),
             None => checks.capacity(token),
         };
         let Some(capacity) = capacity else {
             return Ok(Some(0x6a));
         };
-        let amount = match limits {
+        let amount = match tables.limits {
             Some(state) => state
                 .metadata
                 .checked_amount(token, self.lots)
@@ -431,9 +456,7 @@ impl Scaled {
         heap: &mut impl Heap,
         checks: &impl SpotChecks,
     ) -> Result<SpotChecked, Error> {
-        self.check_with(input, heap, checks, None, |market| {
-            checks.blocked_market(market)
-        })
+        self.check_with(input, heap, checks, &Tables::default())
     }
 
     /// Resolve the quote flag directly from the market snapshot. Other
@@ -445,9 +468,15 @@ impl Scaled {
         checks: &impl SpotChecks,
         markets: &market_flags::MarketFlags,
     ) -> Result<SpotChecked, Error> {
-        self.check_with(input, heap, checks, None, |market| {
-            markets.flag(market as usize) != 0
-        })
+        self.check_with(
+            input,
+            heap,
+            checks,
+            &Tables {
+                markets: Some(markets),
+                ..Default::default()
+            },
+        )
     }
 
     /// Use one frozen snapshot for scaling, quote flags and capacity.
@@ -460,9 +489,40 @@ impl Scaled {
         markets: &market_flags::MarketFlags,
         limits: &spot_limits::SpotLimits<'_>,
     ) -> Result<SpotChecked, Error> {
-        self.check_with(input, heap, checks, Some(limits), |market| {
-            markets.flag(market as usize) != 0
-        })
+        self.check_with(
+            input,
+            heap,
+            checks,
+            &Tables {
+                markets: Some(markets),
+                limits: Some(limits),
+                policy: None,
+            },
+        )
+    }
+
+    /// Resolve both the ordinary market filter and the later outcome
+    /// classification against the same immutable registry. Only user
+    /// and token blocking still use the injected checks.
+    pub fn check_classified(
+        self,
+        input: &[u8; 88],
+        heap: &mut impl Heap,
+        checks: &impl SpotChecks,
+        markets: &market_flags::MarketFlags,
+        limits: &spot_limits::SpotLimits<'_>,
+        policy: &SpotPolicy<'_>,
+    ) -> Result<SpotChecked, Error> {
+        self.check_with(
+            input,
+            heap,
+            checks,
+            &Tables {
+                markets: Some(markets),
+                limits: Some(limits),
+                policy: Some(policy),
+            },
+        )
     }
 
     fn check_with(
@@ -470,8 +530,7 @@ impl Scaled {
         input: &[u8; 88],
         heap: &mut impl Heap,
         checks: &impl SpotChecks,
-        limits: Option<&spot_limits::SpotLimits<'_>>,
-        blocked: impl FnOnce(u64) -> bool,
+        tables: &Tables<'_>,
     ) -> Result<SpotChecked, Error> {
         let mut order = match self {
             Self::End => return Ok(SpotChecked::End),
@@ -491,7 +550,7 @@ impl Scaled {
             order.slot[8..16].copy_from_slice(&trigger.to_le_bytes());
             order.slot[..9].copy_from_slice(&variant);
         }
-        let failure = order.check_size(checks, blocked, limits)?;
+        let failure = order.check_size(checks, tables)?;
         order.slot[..2].copy_from_slice(&failure.unwrap_or(0x1a2).to_le_bytes());
         if failure == Some(0x193) {
             order.slot[2] = 7;
