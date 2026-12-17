@@ -1,5 +1,5 @@
 //! Selected node #115 staking projection: reduction of yielded 32-byte rows.
-//! Iterator traversal and append/allocation are caller-supplied boundaries.
+//! Tree traversal and append/allocation are caller-supplied boundaries.
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -60,6 +60,38 @@ pub fn project(
         first,
         second,
     }
+}
+
+/// Project the non-tree case at #115 VA 0x36c7e00. Each slot is a native row.
+/// The caller ignores the head for an empty ring and subtracts capacity
+/// at most once otherwise. Reject unsupported extents before indexing.
+pub fn project_ring(
+    slots: &[[u8; 32]],
+    head: usize,
+    len: usize,
+    first: [u8; 20],
+    second: [u8; 20],
+) -> Option<ProjectedRow> {
+    let capacity = slots.len();
+    if len > capacity {
+        return None;
+    }
+    let start = if len == 0 {
+        0
+    } else {
+        head.checked_sub(capacity).unwrap_or(head)
+    };
+    if len != 0 && start >= capacity {
+        return None;
+    }
+    let (prefix, suffix) = slots.split_at(start);
+    let count = len.min(suffix.len());
+    let rows = suffix[..count]
+        .iter()
+        .chain(&prefix[..len - count])
+        .copied()
+        .map(NestedRow::from_bytes);
+    Some(project(rows, first, second))
 }
 
 #[cfg(test)]
