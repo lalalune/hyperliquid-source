@@ -14,6 +14,9 @@ use alloc::vec::Vec;
 /// Initial share index, 1.0 scaled by `10^14` (`0x36a1a45`).
 pub const INDEX_SCALE: u64 = 100_000_000_000_000;
 
+/// The callers refuse a supplied cap at or above this value (`0x28d789c`).
+pub const CAP_LIMIT: u64 = u64::MAX / 20;
+
 /// One side of the pool: `borrow_state` at `+0x40` or `supply_state` at `+0x60`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ShareState {
@@ -174,6 +177,21 @@ impl Reserve {
 }
 
 impl ReservePatch {
+    /// The test made by all three `vote_global.rs` handlers (`0x28cd7a0`, `0x538cd30`,
+    /// `0x5397b50`) before they call [`upsert_reserve`], which does not repeat it. They
+    /// report a failure as tag `0x154`, and [`Rejected`] as tag `0xf1` with subtype `0x0c`.
+    pub fn caps_in_range(&self) -> bool {
+        [
+            self.borrow_mint_cap,
+            self.supply_mint_cap,
+            self.borrow_user_mint_cap,
+            self.supply_user_mint_cap,
+        ]
+        .into_iter()
+        .flatten()
+        .all(|cap| cap < CAP_LIMIT)
+    }
+
     /// The value for a new token (`0x36a19f2..0x36a1ac1`). Every field must be present.
     /// An LTV also requires an explicitly cleared lower bound: `Set(0)` is refused
     /// (`0x36a1469`), although the same bound is accepted when patching.

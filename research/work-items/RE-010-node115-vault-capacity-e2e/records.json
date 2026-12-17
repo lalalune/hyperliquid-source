@@ -1,0 +1,274 @@
+{
+ "byte_patches_changed_cases": {
+  "cap_cmovae": 133,
+  "cap_offset_0x508": 110,
+  "flag_1": 95,
+  "mode_1": 109,
+  "no_zero_clamp": 31,
+  "requirement_word_2": 52,
+  "reserve_map_0xb0": 154,
+  "withheld_0x40": 27
+ },
+ "cases": 640,
+ "exemption_predicate": {
+  "false on single-bit neighbours": 1280,
+  "true on constants": 8
+ },
+ "features": {
+  "base rows 0": 52,
+  "base rows 1": 118,
+  "base rows 2+": 470,
+  "base table 128 buckets, bounds": 6,
+  "base table 128 buckets, decoy": 20,
+  "base table 128 buckets, deep": 17,
+  "base table 128 buckets, deeper": 25,
+  "base table 128 buckets, late": 6,
+  "base table 128 buckets, plain": 15,
+  "base table 16 buckets, bounds": 14,
+  "base table 16 buckets, decoy": 46,
+  "base table 16 buckets, late": 14,
+  "base table 16 buckets, plain": 52,
+  "base table 256 buckets, bounds": 5,
+  "base table 256 buckets, decoy": 20,
+  "base table 256 buckets, deep": 21,
+  "base table 256 buckets, deeper": 13,
+  "base table 256 buckets, plain": 28,
+  "base table 32 buckets, bounds": 10,
+  "base table 32 buckets, decoy": 36,
+  "base table 32 buckets, late": 8,
+  "base table 32 buckets, plain": 42,
+  "base table 64 buckets, bounds": 2,
+  "base table 64 buckets, decoy": 6,
+  "base table 64 buckets, deep": 27,
+  "base table 64 buckets, deeper": 20,
+  "base table 64 buckets, late": 1,
+  "base table 64 buckets, plain": 16,
+  "cap 0": 32,
+  "cap 1-254": 534,
+  "cap 255": 74,
+  "diagnostics D": 3,
+  "diagnostics M": 5,
+  "diagnostics MM": 2,
+  "diagnostics MMD": 1,
+  "diagnostics MMMSMSMMMSM": 1,
+  "diagnostics S": 14,
+  "diagnostics SD": 7,
+  "diagnostics SM": 1,
+  "diagnostics SMD": 1,
+  "diagnostics SMM": 3,
+  "diagnostics SMMD": 1,
+  "diagnostics SMMM": 1,
+  "diagnostics SMMMD": 1,
+  "diagnostics SMMMMMD": 1,
+  "diagnostics SMSMMM": 1,
+  "diagnostics SS": 5,
+  "diagnostics SSD": 2,
+  "diagnostics SSM": 2,
+  "diagnostics SSMD": 1,
+  "diagnostics SSMMSMSMM": 1,
+  "diagnostics SSS": 2,
+  "diagnostics SSSD": 1,
+  "diagnostics SSSM": 1,
+  "diagnostics SSSMMSMSMSMMMSM": 1,
+  "diagnostics SSSMSMMSMSM": 1,
+  "diagnostics SSSS": 3,
+  "diagnostics SSSSD": 1,
+  "diagnostics SSSSMMMMD": 1,
+  "diagnostics SSSSS": 1,
+  "diagnostics SSSSSS": 1,
+  "diagnostics SSSSSSSS": 2,
+  "diagnostics SSSSSSSSS": 1,
+  "diagnostics SSSSSSSSSSSSSS": 1,
+  "exempt 0": 352,
+  "exempt 1": 45,
+  "ready 0": 319,
+  "ready 1": 321,
+  "reserve hit": 266,
+  "reserve miss": 86,
+  "reserve rows 0": 35,
+  "reserve rows 1": 103,
+  "reserve rows 2+": 502,
+  "reserve skipped": 45,
+  "reserve table 128 buckets, bounds": 5,
+  "reserve table 128 buckets, decoy": 17,
+  "reserve table 128 buckets, deep": 29,
+  "reserve table 128 buckets, deeper": 22,
+  "reserve table 128 buckets, late": 5,
+  "reserve table 128 buckets, plain": 27,
+  "reserve table 16 buckets, bounds": 10,
+  "reserve table 16 buckets, decoy": 43,
+  "reserve table 16 buckets, late": 8,
+  "reserve table 16 buckets, plain": 66,
+  "reserve table 256 buckets, bounds": 6,
+  "reserve table 256 buckets, decoy": 11,
+  "reserve table 256 buckets, deep": 27,
+  "reserve table 256 buckets, deeper": 23,
+  "reserve table 256 buckets, late": 4,
+  "reserve table 256 buckets, plain": 21,
+  "reserve table 32 buckets, bounds": 8,
+  "reserve table 32 buckets, decoy": 28,
+  "reserve table 32 buckets, late": 9,
+  "reserve table 32 buckets, plain": 41,
+  "reserve table 64 buckets, bounds": 3,
+  "reserve table 64 buckets, decoy": 16,
+  "reserve table 64 buckets, deep": 24,
+  "reserve table 64 buckets, deeper": 28,
+  "reserve table 64 buckets, late": 2,
+  "reserve table 64 buckets, plain": 19,
+  "selected base store ring, empty": 9,
+  "selected base store ring, nonempty": 201,
+  "selected base store tree height 0, empty": 9,
+  "selected base store tree height 0, nonempty": 97,
+  "selected base store tree height 1, nonempty": 71,
+  "selected base store tree height 2, nonempty": 22,
+  "selected base store tree height 3, nonempty": 42,
+  "selected base store tree height None, empty": 7,
+  "selected store with skipped (nonzero tag) rows": 299
+ },
+ "outcomes": {
+  "loop-bounds": 34,
+  "map1-bounds": 42,
+  "map3-bounds": 28,
+  "product-N": 23,
+  "product-V": 16,
+  "requirement": 64,
+  "ret": 397,
+  "zero-divisor": 36
+ },
+ "patch_cases": 240,
+ "probe_exhaustion": [
+  {
+   "buckets": 32,
+   "distinct_group_starts": 2,
+   "full_passes_over_the_table": 549,
+   "group_loads_in_20000_steps": 1099,
+   "rows": 3,
+   "rust_model": "panics after 2 group(s)"
+  },
+  {
+   "buckets": 32,
+   "distinct_group_starts": 2,
+   "full_passes_over_the_table": 549,
+   "group_loads_in_20000_steps": 1099,
+   "rows": 9,
+   "rust_model": "panics after 2 group(s)"
+  },
+  {
+   "buckets": 128,
+   "distinct_group_starts": 8,
+   "full_passes_over_the_table": 137,
+   "group_loads_in_20000_steps": 1099,
+   "rows": 20,
+   "rust_model": "panics after 8 group(s)"
+  }
+ ],
+ "reached_instructions": {
+  "0x37c5ba0": "88/126",
+  "0x3beb980": "223/239 unreached 3beba8e,3bebaee,3bebaf3,3bebbbf,3bebbc7,3bebbc9,3bebcd3,3bebcd7,3bebce1,3bebce4,3bebce7,3bebceb,3bebcf0,3bebcf2,3bebcf9,3bebcff",
+  "0x3ee6740": "70/77",
+  "0x3ee6af0": "70/76 unreached 3ee6bcf,3ee6bd6,3ee6bf2,3ee6bf9,3ee6c0f,3ee6c16",
+  "0x421a520": "66/66 unreached ",
+  "0x446bdd0": "95/95 unreached ",
+  "0x448b800": "55/102 unreached 448b847,448b84c,448b84f,448b853,448b890,448b895,448b898,448b89b,448b89e,448b8a4,448b8a7,448b8aa,448b8b0,448b8b5,448b8b7,448b8bc,448b8bf,448b8c2,448b8c4,448b8c7,448b8cb,448b8cf,448b8d1,448b8d4,448b8d8,448b8dd,448b8df,448b8e4,448b8e7,448b8ea,448b8ed,448b8f3,448b8f6,448b8f9,448b8ff,448b904,448b935,448b939,448b943,448b946,448b949,448b950,448b954,448b956,448b959,448b95f,448b962",
+  "0x44db370": "30/33",
+  "0x44e9f40": "14/14",
+  "0x45927a0": "57/141",
+  "0x4716be0": "55/59",
+  "0x47171f0": "55/59 unreached 47172aa,47172b1,47172b4,47172b7",
+  "0x4717440": "91/91"
+ },
+ "static_facts": [
+  [
+   "sha256",
+   "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  ],
+  [
+   "sibling harness sha256",
+   "7fc96d8b0cc4eadae1b3c4742b08bf0121aec562b66d8be35d326827e84d4202"
+  ],
+  [
+   "FDE extents checked",
+   13
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64e5ae8",
+   "0x421a520 (run from bytes)"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64e6d20",
+   "0x3beb980 (run from bytes)"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64e95d8",
+   "0x448b800 (run from bytes)"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64df520",
+   "0x1681da0 (hooked: panic)"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64df620",
+   "0x1680cbf (hooked: bounds)"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64df6a0",
+   "0x1680c30 (hooked: unwrap)"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64df830",
+   "0x1680c10 (hooked: panic)"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64df9f0",
+   "0x5c87d50 (hooked: once)"
+  ],
+  [
+   "R_X86_64_GLOB_DAT 0x64dfb50",
+   "symbol 12 (hooked: memcmp)"
+  ],
+  [
+   "R_X86_64_RELATIVE 0x64e4ea8",
+   "0x4524e40 (hooked: event)"
+  ],
+  [
+   "unwrap message 0x7bc44d",
+   "called `Result::unwrap()` on an `Err` value"
+  ],
+  [
+   "location 0x6476588",
+   "l1/src/qtys/mod.rs:847:1"
+  ],
+  [
+   "location 0x64765a0",
+   "l1/src/qtys/impl_ntl.rs:70:1"
+  ],
+  [
+   "location 0x64765b8",
+   "l1/src/qtys/mod.rs:834:1"
+  ],
+  [
+   "location 0x64765d0",
+   "l1/src/qtys/mod.rs:833:1"
+  ],
+  [
+   "witnesses",
+   27
+  ],
+  [
+   "0x421a520 constants",
+   [
+    "010461c14e146ac35fe42271bdc1134ee31c703a",
+    "31ca8395cf837de08b24da3f660e77761dfb974b",
+    "768484f7e2ebb675c57838366c02ae99ba2a9b08",
+    "c64cc00b46101bd40aa1c3121195e85c0b0918d8",
+    "07bed5c08306e026797e5ea93c293abc5673c2ad",
+    "93e2551d821dda1080a372f0b04b86468320333d",
+    "a15099a30bbf2e68942d6f4c43d70d04faeab0a0",
+    "dfc24b077bc1425ad1dea75bcb6f8158e10df303"
+   ]
+  ]
+ ],
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_bytes": 1321346,
+ "vectors_sha256": "e2f0539d05030c28236d483612cf46ce1f254fc85d1fc24621c8bcd01cb318fd"
+}

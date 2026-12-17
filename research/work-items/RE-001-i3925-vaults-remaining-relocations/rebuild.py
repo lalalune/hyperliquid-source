@@ -608,7 +608,7 @@ def run_placement(root: Path, reg_path: Path):
     blob, secs, rela_rel, glob_dat = parse_target_elf(root)
     text = secs[".text"]
     tva, toff = text["address"], text["offset"]
-    reg = load_json_retry(reg_path)
+    reg = bp.load_registry(root, str(reg_path.relative_to(root)))
 
     # Check if already integrated; if so, pull prior_candidate from previous.json or registry
     prev_path = PACKET_DIR / "previous.json"
@@ -829,7 +829,7 @@ def main() -> None:
 
     if args.apply:
         reg_path = REPO_ROOT / "research/byte-windows.json"
-        reg = load_json_retry(reg_path)
+        reg = bp.load_registry(root, str(reg_path.relative_to(root)))
         by_id = {w["id"]: i for i, w in enumerate(reg["windows"])}
         applied = 0
         for w in delta["windows"]:

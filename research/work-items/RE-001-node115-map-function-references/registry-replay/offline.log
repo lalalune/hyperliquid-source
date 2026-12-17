@@ -1,0 +1,50 @@
+3b009ed8c99dc52001b1c3e5f0d43c965e2daa83
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2f802198c9be46e33a2eb31b8304a6423196f6cb9118ebe3c141f99c40405283  research/byte-windows.json
+e58aee1fb284947ea1e55907e0a835e99db503a40e043bfbd45366a6dff62c71  research/byte-windows/fp-foundation.json
+546 38 True 796
+function 205 in inline 0 in shard 205
+bytes 135800 raw equal 132648 rejected 3
+removal 38 in inline 0 in shard 38
+bytes 25060 raw equal 24786 rejected 1
+Checking patch tests/test_map_function_references_115.py...
+Checking patch tests/test_map_removal_references_115.py...
+test_compiler_bytes_masks_and_failed_trials (test_map_function_references_115.MapReferences.test_compiler_bytes_masks_and_failed_trials) ... ERROR
+test_distinct_region_witnesses (test_map_function_references_115.MapReferences.test_distinct_region_witnesses) ... ok
+test_compiler_bytes_masks_and_failed_trials (test_map_removal_references_115.MapRemovalReferences.test_compiler_bytes_masks_and_failed_trials) ... ERROR
+test_error_witnesses (test_map_removal_references_115.MapRemovalReferences.test_error_witnesses) ... ok
+test_helpers_and_peer_joins (test_map_removal_references_115.MapRemovalReferences.test_helpers_and_peer_joins) ... ok
+
+======================================================================
+ERROR: test_compiler_bytes_masks_and_failed_trials (test_map_function_references_115.MapReferences.test_compiler_bytes_masks_and_failed_trials)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "probe/tests/test_map_function_references_115.py", line 83, in test_compiler_bytes_masks_and_failed_trials
+    a, w = r["start"], live[r["id"]]
+                       ~~~~^^^^^^^^^
+KeyError: 'node115-fp-foundation-map-lookup-2db0380'
+
+======================================================================
+ERROR: test_compiler_bytes_masks_and_failed_trials (test_map_removal_references_115.MapRemovalReferences.test_compiler_bytes_masks_and_failed_trials)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "probe/tests/test_map_removal_references_115.py", line 159, in test_compiler_bytes_masks_and_failed_trials
+    a, w = r["start"], live[r["id"]]
+                       ~~~~^^^^^^^^^
+KeyError: 'node115-fp-foundation-map-demotion-2dca5d0'
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.624s
+
+FAILED (errors=2)
+test_compiler_bytes_masks_and_failed_trials (test_map_function_references_115.MapReferences.test_compiler_bytes_masks_and_failed_trials) ... ok
+test_distinct_region_witnesses (test_map_function_references_115.MapReferences.test_distinct_region_witnesses) ... ok
+test_compiler_bytes_masks_and_failed_trials (test_map_removal_references_115.MapRemovalReferences.test_compiler_bytes_masks_and_failed_trials) ... ok
+test_error_witnesses (test_map_removal_references_115.MapRemovalReferences.test_error_witnesses) ... ok
+test_helpers_and_peer_joins (test_map_removal_references_115.MapRemovalReferences.test_helpers_and_peer_joins) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 14.075s
+
+OK

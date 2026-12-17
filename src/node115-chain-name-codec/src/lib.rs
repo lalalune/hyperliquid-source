@@ -9,6 +9,7 @@
 extern crate alloc;
 
 pub mod locus;
+pub mod msgpack;
 
 /// Chain-name enum in the observed tag order.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

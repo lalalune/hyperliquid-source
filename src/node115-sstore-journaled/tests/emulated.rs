@@ -472,3 +472,142 @@ fn sload_handlers_match_executed_0x2993ff0_and_0x2993bd0() {
         }
     }
 }
+
+/// Database behind the full model: records every read and answers with the
+/// value the target's scripted loader returned for a cold miss.
+struct ScriptedDb {
+    value: Option<Word>,
+    reads: Vec<(Address, Word)>,
+}
+
+impl StorageDatabase for ScriptedDb {
+    fn storage(&mut self, address: &Address, key: &Word) -> Word {
+        self.reads.push((*address, *key));
+        self.value.unwrap_or_default()
+    }
+}
+
+/// The same executed cases through the full model `sload`, which performs the
+/// account lookup itself over a host whose account map holds exactly the
+/// members the target's map at `+0x338` held. Cases without a loader call (the
+/// target found no account, or the stack was empty) need no scripting: the host
+/// and database must stay untouched. For a loader call the host is given the
+/// state that makes the loader model return the scripted byte: a warm resident
+/// slot for 0, a cold miss with skip clear (one database read) for 1 and a cold
+/// miss with skip set for 2. The 100 scripted results the native loaders cannot
+/// return (byte 2 without skip, byte 1 with skip) are counted, not replayed.
+#[test]
+fn sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0() {
+    let (p, lines) = Pools::parse(include_str!("emulated-sload.txt"));
+    let mut tally: BTreeMap<&str, usize> = BTreeMap::new();
+    for line in lines {
+        let (x, e) = line.split_once(" | ").unwrap();
+        let x: Vec<&str> = x.split(' ').collect();
+        let e: Vec<&str> = e.split(' ').collect();
+        let label = format!("full SLOAD case {} table {}", x[0], x[1]);
+        let address = p.address(x[6]);
+        let transaction_id: u32 = x[5].parse().unwrap();
+        let mut host = Host {
+            transaction_id,
+            ..Host::default()
+        };
+        if x[7] != "-" {
+            for s in x[7].split(',') {
+                host.accounts.insert(p.address(s), Account::default());
+            }
+        }
+        let depth: usize = x[8].parse().unwrap();
+        let mut stack = vec![[0xa5a5_a5a5_a5a5_a5a5; 4]; depth.saturating_sub(1)];
+        let key = (depth > 0).then(|| p.key(x[9]));
+        stack.extend(key);
+        let mut db = ScriptedDb {
+            value: None,
+            reads: vec![],
+        };
+        let mut expected = host.clone();
+        let class = if x[10] == "-" {
+            if depth == 0 {
+                "empty stack, no loader call"
+            } else {
+                assert!(!host.accounts.contains_key(&address), "{label} member");
+                "account absent, no loader call"
+            }
+        } else {
+            let f: Vec<&str> = x[10].split(':').collect();
+            let (skip, value) = (f[0] == "1", p.word(f[2]));
+            let key = key.expect("a loader call has a key");
+            let account = host
+                .accounts
+                .get_mut(&address)
+                .expect("the target called its loader for a member");
+            match (f[1], skip) {
+                ("0", _) => {
+                    let slot = Slot {
+                        original: value.map(|limb| !limb),
+                        present: value,
+                        transaction_id,
+                        cold: 0,
+                    };
+                    account.storage.insert(key, slot);
+                    expected = host.clone();
+                    "warm slot"
+                }
+                ("1", false) => {
+                    db.value = Some(value);
+                    let slot = Slot {
+                        original: value,
+                        present: value,
+                        transaction_id,
+                        cold: 0,
+                    };
+                    let after = expected.accounts.get_mut(&address).unwrap();
+                    after.storage.insert(key, slot);
+                    expected.journal.push(Entry::StorageWarmed { address, key });
+                    "cold miss"
+                }
+                ("2", true) => "skipped cold miss",
+                _ => {
+                    *tally
+                        .entry("outside the native loader contract")
+                        .or_insert(0) += 1;
+                    continue;
+                }
+            }
+        };
+        let mut i = Interpreter {
+            address,
+            stack,
+            is_static: false,
+            spec: x[2].parse().unwrap(),
+            gas_remaining: x[3].parse().unwrap(),
+            reserve: 0,
+            host_spent: 0,
+            refund: 0,
+        };
+        let want_reads: Vec<(Address, Word)> = db
+            .value
+            .map(|_| (address, key.unwrap()))
+            .into_iter()
+            .collect();
+        let status = sload(
+            &mut i,
+            &mut host,
+            &mut db,
+            &gate_table(x[4].parse().unwrap()),
+        );
+        assert_eq!(format!("{:02x}", status as u8), e[0], "{label} status");
+        assert_eq!(i.gas_remaining.to_string(), e[1], "{label} gas");
+        assert_eq!(i.stack.len(), depth, "{label} depth");
+        if depth > 0 {
+            assert_eq!(i.stack[depth - 1], stack_word(&p, e[2]), "{label} top");
+        }
+        assert_eq!(db.reads, want_reads, "{label} database reads");
+        assert_eq!(host, expected, "{label} host after the load");
+        *tally.entry(class).or_insert(0) += 1;
+    }
+    let count = |class: &str| tally.get(class).copied().unwrap_or(0);
+    assert_eq!(count("account absent, no loader call"), 852);
+    assert_eq!(count("empty stack, no loader call"), 391);
+    assert_eq!(count("outside the native loader contract"), 100);
+    assert_eq!(tally.values().sum::<usize>(), 3000);
+}

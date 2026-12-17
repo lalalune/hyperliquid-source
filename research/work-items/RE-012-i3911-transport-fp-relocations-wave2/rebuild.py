@@ -22,6 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
+import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -1024,7 +1025,7 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    registry = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+    registry = bp.load_registry(REPO_ROOT)
     placed_bin, prev_entries, records, summary, delta_windows = build_all(registry)
 
     comp_doc = {

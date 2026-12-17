@@ -1,0 +1,90 @@
+{
+ "replay": {
+  "cases": 2048,
+  "controls": {
+   "patch: date setl/setg -> setb/seta": [
+    516,
+    0
+   ],
+   "patch: key seta -> setb": [
+    54,
+    0
+   ],
+   "patch: memcmp length 20 -> 19": [
+    36,
+    0
+   ],
+   "patch: minimum capacity 4 -> 5": [
+    271,
+    0
+   ],
+   "patch: nanoseconds seta -> setb": [
+    236,
+    0
+   ],
+   "patch: seconds seta -> setb": [
+    481,
+    0
+   ],
+   "spec: key_first": 121,
+   "spec: max_heap": 1790,
+   "spec: no_account": 168,
+   "spec: parent_half": 799,
+   "spec: unsigned_date": 516
+  },
+  "interpreted": {
+   "bytes": [
+    508,
+    546
+   ],
+   "instructions": [
+    145,
+    151
+   ],
+   "uninterpreted": [
+    [
+     "0x24b97f4",
+     "0x24b9800"
+    ],
+    [
+     "0x24b9806",
+     "0x24b9810"
+    ],
+    [
+     "0x43bbcb4",
+     "0x43bbcc4"
+    ]
+   ]
+  },
+  "stats": {
+   "grown": 1039,
+   "key_cases": 230,
+   "memcmp_cases": 510,
+   "moved": 958,
+   "to_root": 343,
+   "unordered": 512
+  },
+  "vectors_sha256": "6c6878ac2351e4b4a1ff4f8726ceaff81c5985f5b8163d60181223a5b7d45758"
+ },
+ "seed": 3908,
+ "static": {
+  "anchors": 30,
+  "fde": {
+   "0x24b96e0": [
+    "0x24b989e",
+    446,
+    "5dd3d7fe4db8fd5177fbb245f86055642e0cb3aa9da5dd1856f02c4c5ea83336"
+   ],
+   "0x43bbc60": [
+    "0x43bbcc4",
+    100,
+    "41bdc9dbc8f7f04f580610438ad1ce78305b7f7c15811f887ec64d6765c71d25"
+   ]
+  },
+  "slots": {
+   "0x64dfb50": "R_X86_64_GLOB_DAT memcmp",
+   "0x64e5c18": "0x43bbc60"
+  }
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

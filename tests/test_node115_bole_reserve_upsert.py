@@ -23,6 +23,8 @@ WRONG = (  # (original, replacement, failing test)
      "        self.oracle_px = patch.oracle_px;\n        if let Some(curve) = patch.rate_curve {", "upserts"),
     ("        if let Some(curve) = patch.rate_curve {",
      "        self.last_accrual = patch.now;\n        if let Some(curve) = patch.rate_curve {", "upserts"),
+    ("cap < CAP_LIMIT", "cap <= CAP_LIMIT", "cap_limits"),
+    ("            self.supply_user_mint_cap,\n        ]", "        ]", "cap_limits"),
 )
 
 

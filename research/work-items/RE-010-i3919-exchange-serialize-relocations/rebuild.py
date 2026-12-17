@@ -210,7 +210,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     excluded_doc = json.loads((root / EXCLUDED_PACKET_REL / "comparison.json").read_text(encoding="utf-8"))
     excluded_ids = {r.get("id") or r.get("window_id") for r in excluded_doc.get("records", [])}
 
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    registry = bp.load_registry(root, registry_path.resolve().relative_to(root.resolve()).as_posix())
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
 

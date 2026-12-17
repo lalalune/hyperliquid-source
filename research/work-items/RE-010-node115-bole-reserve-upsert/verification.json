@@ -157,6 +157,26 @@
    "sha256": "f36989b91b79cad18c4ca2b8b7cec90673178ac3b4dfa5ee941e905ff79d9390"
   }
  },
+ "callers": [
+  {
+   "function": "0x28cd7a0",
+   "fde_end": "0x28d8ac4",
+   "start": "0x28d789c",
+   "instructions": 118
+  },
+  {
+   "function": "0x538cd30",
+   "fde_end": "0x5397b4d",
+   "start": "0x539693e",
+   "instructions": 119
+  },
+  {
+   "function": "0x5397b50",
+   "fde_end": "0x53a296d",
+   "start": "0x53a175e",
+   "instructions": 119
+  }
+ ],
  "controls": [
   {
    "va": "0x369f995",
@@ -241,6 +261,27 @@
    "to": 246,
    "rows_changed": 0,
    "stopped": true
+  },
+  {
+   "va": "0x28d789e",
+   "from": 204,
+   "to": 205,
+   "rows_changed": 0,
+   "stopped": true
+  },
+  {
+   "va": "0x539697a",
+   "from": 151,
+   "to": 147,
+   "rows_changed": 0,
+   "stopped": true
+  },
+  {
+   "va": "0x53a1bd3",
+   "from": 17,
+   "to": 4,
+   "rows_changed": 0,
+   "stopped": true
   }
  ],
  "rows": {
@@ -251,6 +292,10 @@
   "src/node115-priority-three/element-builder/tests/upserts.tsv": {
    "count": 702,
    "sha256": "e7b0e6d34be87d76cdb94d11d9f175e33aaaf9b9945ff265cc9c0a5137c2d13d"
+  },
+  "src/node115-priority-three/element-builder/tests/caps.tsv": {
+   "count": 625,
+   "sha256": "24e664e0d223c7cee7b9a7162359fe474fb1a769050646ccdfb64cda92b6d083"
   }
  }
 }

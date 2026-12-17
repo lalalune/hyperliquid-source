@@ -23,6 +23,12 @@ assert _SPEC.loader is not None
 _SPEC.loader.exec_module(mod)
 
 
+def _load_registry(root):
+    sys.path.insert(0, str(root / "tools"))
+    import byte_progress as _bp
+    return _bp.load_registry(root)
+
+
 class DexRegistryI3920SerializeRelocations115Tests(unittest.TestCase):
     def test_manifest_integrity(self):
         entries = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
@@ -57,7 +63,7 @@ class DexRegistryI3920SerializeRelocations115Tests(unittest.TestCase):
         delta["evidence_sha256"][f"{PACKET_REL}/comparison.json"] = hashlib.sha256(comp_bytes).hexdigest()
         delta["evidence_sha256"][f"{PACKET_REL}/placed.bin"] = hashlib.sha256(placed_raw).hexdigest()
 
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        bw = _load_registry(ROOT)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
         by_id = {w["id"]: w for w in delta["windows"]}

@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-book-chain",
+ "windows": [
+  {
+   "id": "node115-risk-book-chain-linked-3c09af0",
+   "function": "linked",
+   "start": "0x3c09af0",
+   "role": "bool: ids[key] -> a, ids2[a] -> b, assets[b] exists and its u64 at +0x30 equals a",
+   "attribution": "Walks the IndexMap<u64,u64> maps at self+0 and self+0x48 (the 0x3c048f0 shape) and the self+0xd8 map of the registered 0x3c06b50 (core get_index_of 0x3ed2b10, bucket 0x78); placement next to the risk spot functions is the only risk attribution."
+  }
+ ]
+}

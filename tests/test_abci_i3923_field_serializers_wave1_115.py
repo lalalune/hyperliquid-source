@@ -59,7 +59,8 @@ class AbciFieldSerializersWave1Test(unittest.TestCase):
         self.assertEqual(doc["summary"]["relocation_qualified_windows"], 103)
         self.assertEqual(doc["summary"]["non_relocation_diffs"], 0)
 
-        bw = json.loads((ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8"))
+        bw = byte_progress.load_registry(ROOT)
+        bw.pop("shards", None)
         existing_ranges = [(w["start"], w["end"]) for w in bw["windows"] if w.get("target") == "node115"]
         existing_ids = {w["id"] for w in bw["windows"]}
         components = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]

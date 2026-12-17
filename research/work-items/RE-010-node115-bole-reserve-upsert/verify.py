@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-010: interpret node #115's borrow-lend reserve insert-or-patch and its configuration checks.
+"""RE-010: interpret node #115's borrow-lend reserve insert-or-patch, its checks and its three callers.
 
 Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 The captured node is never executed. tools/x86_115.py interprets the authenticated FDEs listed in BODIES, including
@@ -24,10 +24,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 import x86_115 as x  # noqa: E402
 
 TESTS = ROOT / "src/node115-priority-three/element-builder/tests"
-CHECK_ROWS, UPSERT_ROWS = TESTS / "violations.tsv", TESTS / "upserts.tsv"
+CHECK_ROWS, UPSERT_ROWS, CAP_ROWS = TESTS / "violations.tsv", TESTS / "upserts.tsv", TESTS / "caps.tsv"
 RESULT = PACKET / "verification.json"
 HEADERS = {CHECK_ROWS: "token\tquote_tokens\treserve\tviolations",
-           UPSERT_ROWS: "token\tquote_tokens\tpatch\tbefore\tresult\tafter"}
+           UPSERT_ROWS: "token\tquote_tokens\tpatch\tbefore\tresult\tafter",
+           CAP_ROWS: "borrow\tsupply\tuser_borrow\tuser_supply\tresult"}
 
 UPSERT, CHECK = 0x36A1330, 0x369F950
 BODIES = {UPSERT: 0x36A1C1B, CHECK: 0x369FF0E}
@@ -44,6 +45,21 @@ NICHE = 1 << 63
 # B-tree node offsets: parent, keys, values, value size, parent index (length follows), edges
 QUOTE_NODE, RESERVE_NODE = (0, 8, 0x64, 1, 0x60, 0x70), (0x790, 0x798, 0, 0xB0, 0x7F0, 0x7F8)
 REJECTED, ACCEPTED = 0x04, 0x11
+BOUND, PRICE = 0x46C7F50, 0x3C48800  # price-bound conversion and price lookup, hooks for the callers
+CALLER_SLOTS = {0x64E6BF8: BOUND, 0x64E6C00: PRICE, 0x64E6C08: UPSERT}
+OUT_OF_RANGE, REFUSED = 0x154, 0xF1  # result tags written by the callers; 0x1a2 is success
+FRAME, STATE = x.STACK_TOP - 0x4000, x.HEAP_BASE + 0x400
+# The stretch of each vote_global.rs handler from the cap guard to the operation's result. Values are stack slots,
+# or registers where given as ("r", n): curve tag, curve, caps in patch order, LTV, token.
+SECOND = {"curve": (0x3C0, 0x880), "caps": ((("r", x.RBP), ("r", x.R12)), (0x18, ("r", x.R13)), (0x2E8, 0x3D0),
+                                            (0x210, 0x238)), "ltv": (0x3C8, 0x400), "token": 0x398}
+CALLERS = (  # function, start, then the stops: out of range, accepted, refused
+    (0x28CD7A0, 0x28D789C, 0x28D7994, 0x28D5E01, 0x28D7E47, {
+        "curve": (0x3D8, 0x8A0), "caps": ((("r", x.R14), ("r", x.R12)), (0x18, ("r", x.R13)), (0x398, 0x3A8),
+                                          (0x228, 0x238)), "ltv": (("r", x.RBP), 0x3F8), "token": 0x3A0}),
+    (0x538CD30, 0x539693E, 0x5396A36, 0x5394E95, 0x5396EE2, SECOND),
+    (0x5397B50, 0x53A175E, 0x53A1856, 0x539FCB5, 0x53A1D02, SECOND),
+)
 TEMPLATES = {  # address: (name, title, compiled format string)
     0x44E81D: ("config", b"invalid config", (
         b"token", b"is_quote_token", b"has_ltv", b"borrows_allowed", b"user_borrows_allowed", b"has_min_oracle_px",
@@ -238,6 +254,76 @@ class Rig(x.Machine):
         return result, after.get(token) if result == ACCEPTED else None
 
 
+class Caller(Rig):
+    """Runs one stretch of a handler. The frame holds the values its earlier code decoded."""
+
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        self.real = frozenset()
+        self.slots = {BOUND: self.bound, PRICE: self.price, UPSERT: self.receive}
+
+    def bound(self, m):
+        tag, value = self.bounds.pop(0)
+        m.memory.write(m.regs[x.RDI], 2, 0x1A2)
+        m.memory.put_bytes(m.regs[x.RDI] + 8, words(tag, value))
+
+    def price(self, m):
+        if (m.regs[x.RDI], m.regs[x.RSI]) != (STATE + 0x90, self.token):
+            raise x.Halt("unexpected price lookup")
+        m.regs[x.RAX] = self.oracle
+
+    def receive(self, m):
+        if [m.regs[r] for r in (x.RDI, x.RSI, x.RDX)] != [STATE + 0x6C8, self.token, STATE + 0x90]:
+            raise x.Halt("unexpected operation arguments")
+        self.received = m.memory.bytes_at(m.regs[x.RCX], 0xB0)
+        m.regs[x.RAX] = self.answer
+
+    def call(self, caller, token, patch, answer):
+        _, start, outside, accepted, refused, places = caller
+        curve, caps, changes, self.oracle, clock = patch
+        self.begin()
+        memory, self.regs, self.received = self.memory, [x.POISON] * 16, None
+        self.regs[x.RSP], self.token, self.answer = FRAME, token, answer
+        packed = patch_bytes(*patch)
+        field = lambda at: int.from_bytes(packed[at:at + 8], "little")  # noqa: E731
+        self.bounds = [(field(0x78), field(0x80)), (field(0x88), field(0x90))]
+
+        def place(where, value):
+            if isinstance(where, tuple):
+                self.regs[where[1]] = value
+            else:
+                memory.write(FRAME + where, 8, value)
+
+        place(places["curve"][0], field(0))
+        memory.put_bytes(FRAME + places["curve"][1], packed[8:0x28])
+        for at, (tag, value) in enumerate(places["caps"]):
+            place(tag, field(0x28 + 16 * at))
+            place(value, field(0x30 + 16 * at))
+        place(places["ltv"][0], field(0x68))
+        place(places["ltv"][1], field(0x70))
+        place(places["token"], token)
+        place(0x8, OUT)
+        place(0x10, STATE)
+        memory.put_bytes(STATE + 0x60, struct.pack("<3I", *clock))
+        pc = start
+        for _ in range(400):
+            if pc in (outside, accepted, refused):
+                break
+            self.seen.add(pc)
+            pc = self.step(x.decode(self.read_code, pc))
+        else:
+            raise x.Halt("caller did not reach a stop")
+        if pc == accepted:
+            tag = None
+        else:
+            tag = memory.read(OUT, 2)
+            if pc == refused and memory.read(OUT + 2, 1) != 0x0C:
+                raise x.Halt("unexpected refusal subtype")
+        if (pc == outside) != (self.received is None) or self.received and self.received[:0xAC] != packed[:0xAC]:
+            raise x.Halt("the operation did not receive the decoded patch")
+        return tag
+
+
 def words(*values):
     return b"".join((value & x.MASK[8]).to_bytes(8, "little") for value in values)
 
@@ -363,7 +449,22 @@ def upsert_rows(rig):
                          reserve_text(before) if before else "-", str(result), after))
 
 
-FAMILIES = {CHECK_ROWS: check_rows, UPSERT_ROWS: upsert_rows}
+def cap_rows(rig):
+    for limit in itertools.product((None, 0, MAX // 20 - 1, MAX // 20, MAX), repeat=4):
+        patch = (CURVE, limit, (CLEAR, 3, 9), 77, CLOCK)
+        tags = {rig.call(caller, 5, patch, ACCEPTED) for caller in CALLERS}
+        refusals = {rig.call(caller, 5, patch, REJECTED) for caller in CALLERS}
+        if tags == {None} and refusals == {REFUSED}:
+            result = "ok"
+        elif tags == refusals == {OUT_OF_RANGE}:
+            result = "340"
+        else:
+            raise x.EvidenceError("callers disagree: %s %s" % (tags, refusals))
+        yield "\t".join((*("-" if cap is None else str(cap) for cap in limit), result))
+
+
+FAMILIES = {CHECK_ROWS: check_rows, UPSERT_ROWS: upsert_rows, CAP_ROWS: cap_rows}
+RIGS = {CHECK_ROWS: Rig, UPSERT_ROWS: Rig, CAP_ROWS: Caller}
 CONTROLS = (  # (address of the changed byte, original, replacement, rows it must affect)
     (0x369F992 + 3, 0x48, 0x68, CHECK_ROWS),  # borrow cap field
     (0x369F9BB + 3, 0x30, 0x38, CHECK_ROWS),  # lower price bound field
@@ -377,6 +478,9 @@ CONTROLS = (  # (address of the changed byte, original, replacement, rows it mus
     (0x36A1943 + 1, 0x85, 0x8D, UPSERT_ROWS),  # lower bound tag when patching
     (0x36A1931 + 3, 0x50, 0x70, UPSERT_ROWS),  # user borrow cap destination when patching
     (0x36A1763 + 2, 0xFF, 0xF6, UPSERT_ROWS),  # rejection test when patching
+    (0x28D789C + 2, 0xCC, 0xCD, CAP_ROWS),  # cap limit in the first caller
+    (0x5396979 + 1, 0x97, 0x93, CAP_ROWS),  # strict comparison in the second caller
+    (0x53A1BD2 + 1, 0x11, 0x04, CAP_ROWS),  # accepted result byte in the third caller
 )
 
 
@@ -385,7 +489,7 @@ def control(image, address, original, replacement, path, baseline):
         raise x.EvidenceError("control byte moved: %#x holds %#x" % (address, image.blob[image.offset(address)]))
     changed, stopped = 0, False
     try:
-        for want, got in zip(baseline, FAMILIES[path](Rig(image, {address: replacement}))):
+        for want, got in zip(baseline, FAMILIES[path](RIGS[path](image, {address: replacement}))):
             changed += want != got
     except (x.Halt, x.EvidenceError, ValueError, KeyError):
         stopped = True
@@ -402,7 +506,7 @@ def main():
     relative = image.relative()
     if any(image.exact_fde(start) != (start, end) for start, end in BODIES.items()):
         raise x.EvidenceError("FDE moved")
-    if any(relative.get(slot) != target for slot, target in SLOTS.items()):
+    if any(relative.get(slot) != target for slot, target in (SLOTS | CALLER_SLOTS).items()):
         raise x.EvidenceError("slot binding moved")
     if any(import_name(image, slot) != name for slot, name in IMPORTS.items()):
         raise x.EvidenceError("import moved")
@@ -411,7 +515,8 @@ def main():
         if image.blob[image.offset(at):image.offset(at) + len(want)] != want:
             raise x.EvidenceError("format string moved: %#x" % at)
     rig = Rig(image)
-    rows = {path: list(family(rig)) for path, family in FAMILIES.items()}
+    caller = Caller(image)
+    rows = {path: list(family(caller if RIGS[path] is Caller else rig)) for path, family in FAMILIES.items()}
     tables = {path: HEADERS[path] + "\n" + "\n".join(lines) + "\n" for path, lines in rows.items()}
     controls = [control(image, *row, rows[row[3]]) for row in CONTROLS]
     bodies = {}
@@ -424,7 +529,10 @@ def main():
                               "sha256": hashlib.sha256(image.blob[offset:offset + end - start]).hexdigest()}
         if start in BODIES:
             bodies[hex(start)]["not_executed"] = missed
-    result = {"target_sha256": x.SHA256, "bodies": bodies, "controls": controls,
+    callers = [{"function": hex(function), "fde_end": hex(image.exact_fde(function)[1]), "start": hex(start),
+                "instructions": sum(1 for va in caller.seen if function <= va < image.exact_fde(function)[1])}
+               for function, start, *_ in CALLERS]
+    result = {"target_sha256": x.SHA256, "bodies": bodies, "callers": callers, "controls": controls,
               "rows": {str(path.relative_to(ROOT)): {"count": len(rows[path]),
                                                      "sha256": hashlib.sha256(table.encode()).hexdigest()}
                        for path, table in tables.items()}}
@@ -439,6 +547,8 @@ def main():
         print("%s: %d rows" % (path.relative_to(ROOT), len(lines)))
     for start, body in bodies.items():
         print("%s: %d/%d instructions interpreted" % (start, body["executed"], body["instructions"]))
+    for row in callers:
+        print("caller %s from %s: %d instructions interpreted" % (row["function"], row["start"], row["instructions"]))
     print("controls: %d, all effective" % len(controls))
 
 

@@ -158,6 +158,9 @@ into Unix milliseconds clamped at zero. Tags 0 and 1 map vectors of
   added the order arm, so `OrderRejected` now returns an order reply with one
   error item. `MANIFEST.sha256` pins the extended Rust files, whose tests
   still check this packet's error reply claims.
+  [RE-010-node115-order-status-writers](../RE-010-node115-order-status-writers/README.md)
+  later added `OrderStatus` and the `HandlerResult::Orders` arm; the manifest
+  pins that version.
 
 `tests/replies.rs` checks all 418 rows of `classes.tsv`: class, code, text
 equality with the action-wire message table, and the converted text. It

@@ -2,6 +2,7 @@
 
 pub use chrono::NaiveDateTime;
 
+use crate::cadence::duration_from_seconds;
 use crate::limited_display::LimitedDisplay;
 use chrono::Timelike;
 
@@ -13,6 +14,42 @@ pub fn unix_millis(time: &NaiveDateTime) -> u64 {
 /// UTC wall-clock read delegated to Chrono at `0x1567a40`.
 pub fn utc_now() -> NaiveDateTime {
     chrono::Utc::now().naive_utc()
+}
+
+/// UTC sample whose order is the calendar order and whose sum with a period of
+/// seconds saturates at the last calendar second. The gate at `0x154ce40`
+/// compares such a sum against the next sample.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Sample(pub NaiveDateTime);
+
+/// The wide nanosecond count is capped at `i64::MAX` (`0x154ce95..0x154ceb8`).
+fn delta(period: std::time::Duration) -> chrono::TimeDelta {
+    chrono::TimeDelta::nanoseconds(period.as_nanos().min(i64::MAX as u128) as i64)
+}
+
+impl Ord for Sample {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.0.cmp(&other.0)
+    }
+}
+
+impl PartialOrd for Sample {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl std::ops::Add<f64> for Sample {
+    type Output = Self;
+
+    fn add(self, seconds: f64) -> Self {
+        // The receiver is copied at 0x154ce7a, before the conversion call.
+        Self(
+            self.0
+                .checked_add_signed(delta(duration_from_seconds(seconds)))
+                .unwrap_or(NaiveDateTime::MAX),
+        )
+    }
 }
 
 /// Absolute separation with the target's signed fractional-second conversion (`0x1567ba0`).
