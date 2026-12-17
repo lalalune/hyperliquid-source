@@ -132,3 +132,4 @@ impl BucketGuard {
 }
 
 pub mod observer;
+pub mod window;
