@@ -224,6 +224,7 @@ impl NonceRing {
 
     /// Runs the wrapper `0x4228310`: selects 400 vs 100 window from `signer`,
     /// checks the nonce, inserts in sorted order, and trims oldest entries to window.
+    /// On success returns the admitted nonce's index in the trimmed ring.
     pub fn admit(
         &mut self,
         signer: &Address,
@@ -239,9 +240,15 @@ impl NonceRing {
         } else {
             DEFAULT_WINDOW
         };
+        // Trimming shifts every retained entry toward the front, so the
+        // pre-trim insertion slot no longer locates the admitted nonce:
+        // appending to a full ring would otherwise return `limit`, one
+        // past the last valid index of the trimmed ring.
+        let mut evicted = 0;
         while self.ring.len() > limit {
             self.ring.pop_front();
+            evicted += 1;
         }
-        Ok(pos)
+        Ok(pos.saturating_sub(evicted))
     }
 }
