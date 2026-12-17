@@ -1,0 +1,10 @@
+ 44ab4ed:	49 8b 4d 00          	mov    rcx,QWORD PTR [r13+0x0]
+ 44ab4f1:	48 89 4c 24 70       	mov    QWORD PTR [rsp+0x70],rcx
+ 44ab4f6:	48 83 f9 02          	cmp    rcx,0x2
+ 44ab6ea:	e8 41 dd ff ff       	call   44a9430
+ 44ab8b2:	83 7c 24 70 01       	cmp    DWORD PTR [rsp+0x70],0x1
+ 44ab8c8:	83 7c 24 70 01       	cmp    DWORD PTR [rsp+0x70],0x1
+ 44abcfe:	75 21                	jne    44abd21
+ 44abd21:	83 7c 24 70 01       	cmp    DWORD PTR [rsp+0x70],0x1
+ 44abd97:	ff 15 db 92 03 02    	call   QWORD PTR [rip+0x20392db]        # 64e5078
+ 44abf95:	0f 8d 86 fd ff ff    	jge    44abd21
