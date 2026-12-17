@@ -1,0 +1,30 @@
+RE-002 #3929 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+impl-serde-0.4.0 ebc88fc67028ae3db0c853baa36269d398d5f45b6982f95549ff5def78c935cd serialize.rs 2adcb45bcfa0db82c9a0529cdb36a9405e0f461504c13d29ad63b9ea1b43ec8d
+impl-serde-0.5.0 4a143eada6a1ec4aefa5049037a26a6d597bfd64f8c026d07b77133e02b7dd0b serialize.rs 2adcb45bcfa0db82c9a0529cdb36a9405e0f461504c13d29ad63b9ea1b43ec8d
+unchecked decoder 444 c7a5f65fac7bd3a33ac56197ab53cb9f9ec320eeded5fafff0a3ac0e810bb741
+reference rebuild OK
+RELATIVE 0x64e0920 -> 0x2eabed0
+RELATIVE 0x64df6f0 -> 0x1680500
+RELATIVE 0x64df6c8 -> 0x1689420
+RELATIVE 0x64df520 -> 0x1681da0
+RELATIVE 0x64df620 -> 0x1680cbf
+RELATIVE 0x64df870 -> 0x1681dc0
+RELATIVE 0x64e0bd0 -> 0x2eabce0
+from_hex_raw 0x2eabce0 raw=472/496 operands 0x6460b90 0x64df520 0x6460b78 0x64df620 0x6460b60 0x64df520
+ExpectedLen 0x2eabed0 raw=132/156 operands 0x64df6c8 0x431b69 0x64df6f0 0x64df6c8 0x430ab4 0x64df6f0
+expecting 0x15009a0 raw=39/51 operands 0x64e0920 0x43e1d1 0x64df6f0
+0x15121b0 raw=226/264 call 0x1512237 error edges 0x15b0f40 0x159ab60 table 0x63fbda0 locations 0x63fc6a8
+0x15122c0 288 edges only call 0x1512358 error edges 0x14a9800 0x14a1910 table 0x63fbda0 locations 0x63fc6a8
+expecting 0x26a1990 raw=39/51 operands 0x64e0920 0x43e1d1 0x64df6f0
+0x26fa2a0 raw=226/264 call 0x26fa327 error edges 0x2e31da0 0x2cf1300 table 0x64366f0 locations 0x6437948
+0x26fa180 288 edges only call 0x26fa218 error edges 0x18bddf0 0x17fbb40 table 0x64366f0 locations 0x6437948
+expecting 0x3f14650 raw=39/51 operands 0x64e0920 0x43e1d1 0x64df6f0
+0x3fbc280 raw=226/264 call 0x3fbc307 error edges 0x46f3660 0x45a8f80 table 0x647afe0 locations 0x647dd88
+0x3fbc160 288 edges only call 0x3fbc1f8 error edges 0x30462d0 0x2f7fe90 table 0x647afe0 locations 0x647dd88
+expecting 0x4e39690 raw=39/51 operands 0x64e0920 0x43e1d1 0x64df6f0
+0x4ef71b0 raw=227/264 call 0x4ef7237 error edges 0x4fb3ec0 0x4eff9e0 table 0x649d520 locations 0x649e9e8
+0x4ef72c0 288 edges only call 0x4ef7358 error edges 0x4891dd0 0x47d2d20 table 0x649d520 locations 0x649e9e8
+GOT ff15/ff25 xrefs 8
+REJECT redirected formatter GOT 0x64e0920 -> 0x64e0bd0 after normalized hash passed
+REJECT inverted prefix branch 74 -> 75 at 0x26fa2af

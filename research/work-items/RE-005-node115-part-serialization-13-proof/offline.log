@@ -1,0 +1,75 @@
+RE-005 #3907 base 5b43092ef2a0c940c8779189425159777cd00627
+rustc 1.95.0 (59807616e 2026-04-14)
+python3 -B research/work-items/RE-005-node115-part-serialization-13-proof/verify.py
+RE-005 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE fc5d8c [5aaa810,5aaab63) 209 instructions
+FDE f3bedc [4fb65f0,4fb672d) 74 instructions
+FDE f9c550 [5821f30,58220d6) 108 instructions
+FDE f9c7a4 [5822910,5822b90) 168 instructions
+5aaa829 4883e903 sub rcx, 3
+5aaa832 480f43c1 cmovae rax, rcx
+5aaa839 7457 je 0x5aaa892
+5aaa89f e88c76d7ff call 0x5821f30
+5aaa8ae 41837f0801 cmp dword ptr [r15 + 8], 1
+5aaa8b3 0f85be000000 jne 0x5aaa977
+5aaa9d9 e812bc50ff call 0x4fb65f0
+4fb66b8 e85307ba00 call 0x5b56e10
+5aaa8c6 e86576d7ff call 0x5821f30
+5aaa8d9 498b4710 mov rax, qword ptr [r15 + 0x10]
+5aaa8e4 48630481 movsxd rax, dword ptr [rcx + rax*4]
+5aaa8e8 4801c8 add rax, rcx
+5aaa8eb ffe0 jmp rax
+5821f38 8b1e mov ebx, dword ptr [rsi]
+5821f3a 81fbfb000000 cmp ebx, 0xfb
+5821f40 731a jae 0x5821f5c
+5821f54 881c31 mov byte ptr [rcx + rsi], bl
+5aaaa66 e8c574d7ff call 0x5821f30
+5aaaaa0 e88b74d7ff call 0x5821f30
+5aaaab3 498b5718 mov rdx, qword ptr [r15 + 0x18]
+5aaaabd e84e7ed7ff call 0x5822910
+5aaaacc 498b5720 mov rdx, qword ptr [r15 + 0x20]
+5aaaad6 e8357ed7ff call 0x5822910
+5aaaae3 7490 je 0x5aaaa75
+5aaaa75 48c70308000000 mov qword ptr [rbx], 8
+corrupt table rejected: entry 1 writes 0
+5822915 4881fafb000000 cmp rdx, 0xfb
+582291c 731c jae 0x582293a
+582292f 881401 mov byte ptr [rcx + rax], dl
+582293a 4881fa00000100 cmp rdx, 0x10000
+5822941 7338 jae 0x582297b
+582297b 4889d0 mov rax, rdx
+582297e 48c1e820 shr rax, 0x20
+5822982 7537 jne 0x58229bb
+5822957 41c60400fb mov byte ptr [r8 + rax], 0xfb
+5822970 6641891400 mov word ptr [r8 + rax], dx
+5822998 41c60400fc mov byte ptr [r8 + rax], 0xfc
+58229b1 41891400 mov dword ptr [r8 + rax], edx
+58229cf 41c60400fd mov byte ptr [r8 + rax], 0xfd
+58229e8 49891400 mov qword ptr [r8 + rax], rdx
+arm 5aaa8ed 000100 pair=False
+arm 5aaaa81 000101 pair=True
+arm 5aaaa50 000102 pair=False
+arm 5aaaa59 000103 pair=False
+arm 5aaaa47 000104 pair=False
+arm 5aaaa8a 000105 pair=True
+arm 5aaaa93 000106 pair=True
+1 250 251 => 000101fafbfb00
+5 65535 65536 => 000105fbfffffc00000100
+6 4294967295 4294967296 => 000106fcfffffffffd0000000001000000
+7 => InvalidClientBlocksError
+Rust wire matches 196 invalid inputs rejected 11
+cargo +1.95.0 test -j2 --offline --locked --manifest-path src/node115-replay-wire-encoder/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test encode_client_blocks_empty_emits_exact_three_zero_prefix ... ok
+test encodes_tx_varint_boundaries_250_251_65536_and_roundtrips ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test error_prefix_preserves_pair_order_and_stops_before_next_record ... ok
+test rejects_unknown_tag_or_wrong_pair_presence ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test replay_writer_reproduces_fixed_outer_prefix_fixtures ... ok
+test replay_writer_reproduces_timeout_commit_proof_and_attachment_bytes ... ok
+test gossip_clients_have_mandatory_attachments_and_no_per_row_length ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 check -j2 --offline --locked --manifest-path src/node-runtime/wire/encoder/Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s

@@ -1,0 +1,112 @@
+RE-005 #3907 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x2cdc130..0x2cdc7d1
+FDE 0x232c3c0..0x232c5eb
+FDE 0x2e4c0d0..0x2e4c143
+FDE 0x2cd7ca0..0x2cd7d13
+FDE 0x2cd7ac0..0x2cd7ba5
+FDE 0x58225c0..0x58226fc
+FDE 0x5822700..0x582270e
+FDE 0x26e2c30..0x26e2e73
+2cdc141 4989f4 mov r12, rsi
+2cdc153 4883faeb cmp rdx, -0x15
+2cdc157 0f8722060000 ja 0x2cdc77f
+2cdc77f e901faffff jmp 0x2cdc185
+2cdc162 4883c214 add rdx, 0x14
+2cdc166 4989542420 mov qword ptr [r12 + 0x20], rdx
+2cdc16e 7715 ja 0x2cdc185
+2cdc175 4883f813 cmp rax, 0x13
+2cdc179 7716 ja 0x2cdc191
+2cdc17b b914000000 mov ecx, 0x14
+2cdc180 4829c1 sub rcx, rax
+2cdc196 488d5114 lea rdx, [rcx + 0x14]
+2cdc19a 4883c0ec add rax, -0x14
+2cdc19e 4989542410 mov qword ptr [r12 + 0x10], rdx
+2cdc1a3 4989442418 mov qword ptr [r12 + 0x18], rax
+2cdc1a8 8b01 mov eax, dword ptr [rcx]
+2cdc1aa 8b5103 mov edx, dword ptr [rcx + 3]
+2cdc1b5 488b6907 mov rbp, qword ptr [rcx + 7]
+2cdc1c1 8b410f mov eax, dword ptr [rcx + 0xf]
+2cdc1b9 0fb64113 movzx eax, byte ptr [rcx + 0x13]
+2cdc1c7 488d1502ff1600 lea rdx, [rip + 0x16ff02]
+rejected mutated LEA 488d1503ff1600 wrong element callback
+2cdc1ce 488d7c2428 lea rdi, [rsp + 0x28]
+2cdc1d3 4c89e6 mov rsi, r12
+2cdc1d6 e8e50165ff call 0x232c3c0
+2cdc1e0 3c12 cmp al, 0x12
+2cdc1e2 0f85cd000000 jne 0x2cdc2b5
+2cdc2d5 884308 mov byte ptr [rbx + 8], al
+2cdc1ff e82c6aa0ff call 0x26e2c30
+232c3ce 4989d6 mov r14, rdx
+232c3dc e8dfb69a00 call 0x2cd7ac0
+232c401 48c1e005 shl rax, 5
+232c40f 49894720 mov qword ptr [r15 + 0x20], rax
+232c416 762f jbe 0x232c447
+232c4e0 4883c0e0 add rax, -0x20
+232c4f0 41ffd6 call r14
+2e4c0dd e8bebbe8ff call 0x2cd7ca0
+2e4c0e7 7522 jne 0x2e4c10b
+2cd7cb6 4883c120 add rcx, 0x20
+2cd7cd0 4883f91f cmp rcx, 0x1f
+2cd7cd4 7715 ja 0x2cd7ceb
+2cd7cdb 4829ca sub rdx, rcx
+2cd7cef 488d7a20 lea rdi, [rdx + 0x20]
+2cd7ad4 4883c008 add rax, 8
+2cd7aed 4883f808 cmp rax, 8
+2cd7af1 766e jbe 0x2cd7b61
+2cd7b6a ff15c8f08003 call qword ptr [rip + 0x380f0c8]
+RELATIVE 0x64e6c38 -> 0x58225c0
+2cd7b82 ff15b8f08003 call qword ptr [rip + 0x380f0b8]
+RELATIVE 0x64e6c40 -> 0x5822700
+58226d9 ff159958cc00 call qword ptr [rip + 0xcc5899]
+RELATIVE 0x64e7f78 -> 0x5822700
+58225cd 4c8d4901 lea r9, [rcx + 1]
+58225dc 4c895608 mov qword ptr [rsi + 8], r10
+58225f8 48c7470801000000 mov qword ptr [rdi + 8], 1
+2cd7b16 4c8d056f4393fd lea r8, [rip - 0x26cbc91]
+0xfe table 0x60be8c[3] -> 0x2cd7b75
+2cd7b78 be02000000 mov esi, 2
+2cd7b7d ba04000000 mov edx, 4
+5822616 4c8d0d073611fb lea r9, [rip - 0x4eec9f9]
+0xfe table 0x935c24[3] -> 0x58226cc
+58226cf be03000000 mov esi, 3
+58226d4 ba04000000 mov edx, 4
+5822703 c60703 mov byte ptr [rdi], 3
+5822706 40887701 mov byte ptr [rdi + 1], sil
+582270a 885702 mov byte ptr [rdi + 2], dl
+rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --release --locked --offline -j2 --manifest-path src/node115-bincode-container-codec/Cargo.toml -- --test-threads=1
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test corrupt_count_changes_error_at_nine_remaining_bytes ... ok
+test every_cut_and_limit_for_two_words ... ok
+test first_charge_overflow_leaves_input_and_counter_intact ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 10 tests
+test charge_is_refunded_per_element_and_recharged_by_the_element ... ok
+test decodes_prefixed_elements_in_order ... ok
+test empty_vector_reads_only_the_prefix ... ok
+test first_element_error_is_returned_unchanged ... ok
+test over_limit_charge_is_stored_before_it_is_rejected ... ok
+test overflowing_products_and_sums_leave_the_counter_alone ... ok
+test prefix_errors_come_from_the_length_decoder ... ok
+test refund_below_zero_panics - should panic ... ok
+test reservation_is_bounded_by_one_mebibyte ... ok
+test without_a_limit_a_huge_prefix_fails_on_the_first_missing_element ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS RE-005 prefix, callback mutation and crate tests

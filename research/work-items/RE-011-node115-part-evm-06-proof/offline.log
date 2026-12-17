@@ -1,0 +1,45 @@
+RE-011 #3918 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x2962aa0 0x296754d 19117
+capstone 5.0.7 pyelftools 0.32 rustc 1.95.0 (59807616e 2026-04-14)
+29651f8 0f852f010000         jne 0x296532d
+296532d ba90000000           mov edx, 0x90
+2965332 488dbc2410020000     lea rdi, [rsp + 0x210]
+296533a 488db42460070000     lea rsi, [rsp + 0x760]
+2965342 ff15c0a1b703         call qword ptr [rip + 0x3b7a1c0]
+2965350 488b9c2460020000     mov rbx, qword ptr [rsp + 0x260]
+2965375 488b842478020000     mov rax, qword ptr [rsp + 0x278]
+296537d 4889842458070000     mov qword ptr [rsp + 0x758], rax
+2965388 440fb6a42480020000   movzx r12d, byte ptr [rsp + 0x280]
+2965405 0f830d030000         jae 0x2965718
+296544f 7432                 je 0x2965483
+2965483 4183fc15             cmp r12d, 0x15
+2965487 0f87d9000000         ja 0x2965566
+296548d b81e003f00           mov eax, 0x3f001e
+2965492 440fa3e0             bt eax, r12d
+2965496 0f83ca000000         jae 0x2965566
+296549c 49039988010000       add rbx, qword ptr [r9 + 0x188]
+29654a3 0f8242190000         jb 0x2966deb
+29654a9 49899988010000       mov qword ptr [r9 + 0x188], rbx
+29654c3 743f                 je 0x2965504
+29654f5 ff150da0b703         call qword ptr [rip + 0x3b7a00d]
+29654ff 4c8b4c2410           mov r9, qword ptr [rsp + 0x10]
+2965504 4180fc05             cmp r12b, 5
+2965508 735c                 jae 0x2965566
+296553a 49898190010000       mov qword ptr [r9 + 0x190], rax
+2965541 4989b198010000       mov qword ptr [r9 + 0x198], rsi
+2965548 488b842458070000     mov rax, qword ptr [rsp + 0x758]
+2965550 490381a0010000       add rax, qword ptr [r9 + 0x1a0]
+2965557 0f8082180000         jo 0x2966ddf
+296555d 498981a0010000       mov qword ptr [r9 + 0x1a0], rax
+2965564 eb2d                 jmp 0x2965593
+296558c 49898190010000       mov qword ptr [r9 + 0x190], rax
+2965718 4183fc36             cmp r12d, 0x36
+2965738 0f84c9140000         je 0x2966c07
+2965763 0f85e8fcffff         jne 0x2965451
+2965769 e915fdffff           jmp 0x2965483
+2966ddf 488d0522b0ad03       lea rax, [rip + 0x3adb022]
+2966deb 488b7c2448           mov rdi, qword ptr [rsp + 0x48]
+2966df0 ff152a87b703         call qword ptr [rip + 0x3b7872a]
+rejected 0x29654a3 jo 0x2966deb
+rejected 0x2965557 jb 0x2966ddf
+rejected 0x296555d mov qword ptr [r9 + 0x198], rax
+Rust vs static projection 3840 {'Ok(())': 3759, 'Err(RefundOverflow)': 16, 'Err(GasOverflow)': 50, 'Err(SpecialStatus54)': 15} mismatches=0

@@ -1,0 +1,1 @@
+    println!("{:?}", alloy_trie::root::storage_root_unhashed(bb(std::collections::BTreeMap::<B256, B256>::new()).into_iter().filter(|(_, v)| *v != B256::ZERO).map(|(k,v)| (k, alloy_primitives::U256::from_be_bytes(v.0)))));

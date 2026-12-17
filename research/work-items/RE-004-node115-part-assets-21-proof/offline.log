@@ -1,0 +1,97 @@
+3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+RE-004 #3908 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xebc264 [0x446bdd0,0x446bf59) 95 instructions 8fccfb489f8e8fcc21d676ebb7af425019919364e109e67662152de2490cb20f
+FDE 0xe4ef68 [0x3beb980,0x3bebd62) 239 instructions dc0fa79ea0f26ce952051901ca3051f87e43242681eaaaf550c585d2c6eaf7ad
+FDE 0xebc4bc [0x447c3b0,0x447c612) 142 instructions 047ecd587b1ed2a55bc0dd8cbf3c88b649d98658280ef97ddef7afb054359eb4
+446be39 ff15e1ae0702 call [0x64e6d20] -> 0x3beb980
+447c421 ff15f9a80602 call [0x64e6d20] -> 0x3beb980
+3bebbaf ff1523da8f02 call [0x64e95d8] -> 0x448b800
+3bebc68 ff153a928f02 call [0x64e4ea8] -> 0x4524e40
+3bebc7f ff1523928f02 call [0x64e4ea8] -> 0x4524e40
+3bebcab ff15f7918f02 call [0x64e4ea8] -> 0x4524e40
+446bef8 ff15aa8f0702 call [0x64e4ea8] -> 0x4524e40
+3bebbef 4889f0 mov rax, rsi
+3bebbf2 4801c8 add rax, rcx
+3bebbf5 704c jo 0x3bebc43
+3bebbf7 48890424 mov qword ptr [rsp], rax
+3bebbfb 4989dc mov r12, rbx
+3bebbfe 4901ec add r12, rbp
+3bebc01 7273 jb 0x3bebc76
+3bebc03 4c89fb mov rbx, r15
+3bebc06 4c01f3 add rbx, r14
+3bebc09 0f8293000000 jb 0x3bebca2
+3bebc0f 488b4c2408 mov rcx, qword ptr [rsp + 8]
+3bebc14 4889c8 mov rax, rcx
+3bebc17 4c01e8 add rax, r13
+3bebc1a 0f80b3000000 jo 0x3bebcd3
+3bebc20 4889442408 mov qword ptr [rsp + 8], rax
+3bebc25 448b7c2414 mov r15d, dword ptr [rsp + 0x14]
+3bebc2a e967feffff jmp 0x3beba96
+3bebc43 48c1f83f sar rax, 0x3f
+3bebc47 48ba0000000000000080 movabs rdx, 0x8000000000000000
+3bebc51 4831d0 xor rax, rdx
+3bebc54 4801ce add rsi, rcx
+3bebc57 480f40f0 cmovo rsi, rax
+3bebc5b 48893424 mov qword ptr [rsp], rsi
+3bebc5f 31ff xor edi, edi
+3bebc61 488d3550a98802 lea rsi, [rip + 0x288a950]
+3bebc68 ff153a928f02 call qword ptr [rip + 0x28f923a]
+3bebc6e 4989dc mov r12, rbx
+3bebc71 4901ec add r12, rbp
+3bebc74 738d jae 0x3bebc03
+3bebc76 31ff xor edi, edi
+3bebc78 488d3551a98802 lea rsi, [rip + 0x288a951]
+3bebc7f ff1523928f02 call qword ptr [rip + 0x28f9223]
+3bebc85 4801eb add rbx, rbp
+3bebc88 48c7c0ffffffff mov rax, 0xffffffffffffffff
+3bebc8f 480f42d8 cmovb rbx, rax
+3bebc93 4989dc mov r12, rbx
+3bebc96 4c89fb mov rbx, r15
+3bebc99 4c01f3 add rbx, r14
+3bebc9c 0f836dffffff jae 0x3bebc0f
+3bebca2 31ff xor edi, edi
+3bebca4 488d3525a98802 lea rsi, [rip + 0x288a925]
+3bebcab ff15f7918f02 call qword ptr [rip + 0x28f91f7]
+3bebcb1 4d01f7 add r15, r14
+3bebcb4 48c7c0ffffffff mov rax, 0xffffffffffffffff
+3bebcbb 4c0f42f8 cmovb r15, rax
+3bebcbf 4c89fb mov rbx, r15
+3bebcc2 488b4c2408 mov rcx, qword ptr [rsp + 8]
+3bebcc7 4889c8 mov rax, rcx
+3bebcca 4c01e8 add rax, r13
+446be32 31d2 xor edx, edx
+446be34 b904000000 mov ecx, 4
+446be39 ff15e1ae0702 call qword ptr [rip + 0x207aee1]
+446be3f 488b442428 mov rax, qword ptr [rsp + 0x28]
+446be44 4885c0 test rax, rax
+446be47 0f88e7000000 js 0x446bf34
+446be4d 4c8b642420 mov r12, qword ptr [rsp + 0x20]
+446be52 4d89e7 mov r15, r12
+446be55 4929c7 sub r15, rax
+446be58 707b jo 0x446bed5
+446bed5 0f99c1 setns cl
+446bed8 0fb6c9 movzx ecx, cl
+446bedb 48baffffffffffffff7f movabs rdx, 0x7fffffffffffffff
+446bee5 4801ca add rdx, rcx
+446bee8 4929c4 sub r12, rax
+446beeb 488d35aea60002 lea rsi, [rip + 0x200a6ae]
+446bef2 4c0f40e2 cmovo r12, rdx
+446bef6 31ff xor edi, edi
+446bef8 ff15aa8f0702 call qword ptr [rip + 0x2078faa]
+446befe 4d89e7 mov r15, r12
+446bf01 4889df mov rdi, rbx
+446bf04 ff15de9b0702 call qword ptr [rip + 0x2079bde]
+446bf0a 84c0 test al, al
+446bf0c 0f8459ffffff je 0x446be6b
+446bf14 31c9 xor ecx, ecx
+446bf16 4d85ff test r15, r15
+446bf19 4c0f4ef9 cmovle r15, rcx
+446bf1d 4929c7 sub r15, rax
+446bf20 4c0f42f9 cmovb r15, rcx
+446bf24 4c89f8 mov rax, r15
+checked=570 ordered_reports=1070
+rejected k10 M8 -> M9 101
+assertion `left == right` failed: ordered reports in k10
+  left: [Stop { row: Some(6), stage: NetOverflow }, Stop { row: Some(6), stage: MagnitudeOverflow }, Stop { row: Some(8), stage: MagnitudeOverflow }]
+ right: [Stop { row: Some(6), stage: NetOverflow }, Stop { row: Some(6), stage: MagnitudeOverflow }, Stop { row: Some(9), stage: MagnitudeOverflow }]

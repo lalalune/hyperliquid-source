@@ -7,6 +7,7 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -106,22 +107,21 @@ def extract_compiled_functions(obj: bytes) -> dict[str, tuple[bytes, list[dict]]
     return funcs
 
 
+def build_object() -> bytes:
+    with tempfile.TemporaryDirectory() as td:
+        subprocess.run(
+            ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--quiet",
+             "--", "--emit=obj", "-C", "relocation-model=pie",
+             "--remap-path-prefix=clearinghouses.rs=l1/src/dex_registry/clearinghouses.rs"],
+            cwd=PACKET_DIR, env=dict(os.environ, CARGO_TARGET_DIR=td), check=True,
+        )
+        obj, = (Path(td) / "release/deps").glob("main-*.o")
+        return obj.read_bytes()
+
+
 def compile_units() -> tuple[dict[str, dict[str, tuple[bytes, list[dict]]]], str]:
     rustc_ver = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
-    flags = ["-C", "opt-level=3", "-C", "overflow-checks=yes", "-C", "relocation-model=pie", "-C", "codegen-units=1"]
-    with tempfile.TemporaryDirectory() as td:
-        tdir = Path(td)
-        ext_lib = tdir / "libext.rlib"
-        subprocess.check_call(
-            ["rustc", "+1.95.0", "--edition=2021", "--crate-name", "ext", "--crate-type=rlib", *flags,
-             "-o", str(ext_lib), str(PACKET_DIR / "ext.rs")]
-        )
-        obj = tdir / "main.o"
-        subprocess.check_call(
-            ["rustc", "+1.95.0", "--edition=2021", "--crate-type=bin", *flags, "--extern", f"ext={ext_lib}",
-             "--emit=obj", "-o", str(obj), str(PACKET_DIR / "main.rs")]
-        )
-        return {"main": extract_compiled_functions(obj.read_bytes())}, rustc_ver
+    return {"main": extract_compiled_functions(build_object())}, rustc_ver
 
 
 def find_compiled_symbol(

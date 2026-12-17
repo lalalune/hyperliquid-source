@@ -1,0 +1,70 @@
+RE-007-node115-part-risk-margin-reader-proof a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3 capstone 5.0.7 pyelftools 0.32 GNU ar (GNU Binutils for Ubuntu) 2.42
+FDE 0x49c3770 0x49c427f 629 instructions
+FDE 0x4d72020 0x4d72075 25 instructions
+FDE 0x4b79c70 0x4b7b70d 1454 instructions
+FDE 0x3896d80 0x3896ebb 80 instructions
+0x49c3ed0 e84be13a00 call 0x4d72020
+0x4d72020 4156 push r14
+0x4d72022 53 push rbx
+0x4d72023 4883ec38 sub rsp, 0x38
+0x4d72027 4889fb mov rbx, rdi
+0x4d7202a 4889e7 mov rdi, rsp
+0x4d7202d 4531f6 xor r14d, r14d
+0x4d72030 31d2 xor edx, edx
+0x4d72032 e8397ce0ff call 0x4b79c70
+0x4d72037 4c3b3424 cmp r14, qword ptr [rsp]
+0x4d7203b 7121 jno 0x4d7205e
+0x4d7203d 48b80000000000000080 movabs rax, 0x8000000000000000
+0x4d72047 0f10442408 movups xmm0, xmmword ptr [rsp + 8]
+0x4d7204c 0f104c2418 movups xmm1, xmmword ptr [rsp + 0x18]
+0x4d72051 0f114b18 movups xmmword ptr [rbx + 0x18], xmm1
+0x4d72055 0f114308 movups xmmword ptr [rbx + 8], xmm0
+0x4d72059 488903 mov qword ptr [rbx], rax
+0x4d7205c eb0c jmp 0x4d7206a
+0x4d7205e 4889e6 mov rsi, rsp
+0x4d72061 4889df mov rdi, rbx
+0x4d72064 ff157e2c7701 call qword ptr [rip + 0x1772c7e]
+0x4d7206a 4889d8 mov rax, rbx
+0x4d7206d 4883c438 add rsp, 0x38
+0x4d72071 5b pop rbx
+0x4d72072 415e pop r14
+0x4d72074 c3 ret
+0x4b7a2ca 4883f910 cmp rcx, 0x10
+0x4b7a2ce 0f842a020000 je 0x4b7a4fe
+0x4b7a4fe f30f6f00 movdqu xmm0, xmmword ptr [rax]
+0x4b7a502 660f740526bb8dfb pcmpeqb xmm0, xmmword ptr [rip - 0x47244da]
+0x4b7a50a 660fd7c0 pmovmskb eax, xmm0
+0x4b7a50e 3dffff0000 cmp eax, 0xffff
+0x4b7a513 7462 je 0x4b7a577
+0x4b7a515 b003 mov al, 3
+0x4b7a577 b002 mov al, 2
+0x4b7a5e7 488d151af59101 lea rdx, [rip + 0x191f51a]
+0x4b7afc7 488d153aeb9101 lea rdx, [rip + 0x191eb3a]
+RELATIVE {'0x64e4ce8': '0x3896d80', '0x6499b08': '0x910a10'} b'struct MarginTableSerde with 3 elements' b'collateral_token'
+clean build cargo +1.95.0 build --release --lib --offline --locked --manifest-path src/node115-risk-margin-reader/Cargo.toml
+clean build cargo +1.95.0 build --release --lib --offline --locked --manifest-path src/node115-risk-margin-reader/Cargo.toml
+rejected target bit flip 19 call destination
+rejected target bit flip 70 call destination
+rejected target bit flip 27 instruction difference
+object 4156534883ec384889fb4889e74531f631d2e8000000004c3b3424712148b800000000000000800f104424080f104c24180f114b180f114308488903eb0c4889e64889dfff15000000004889d84883c4385b415ec3
+target 4156534883ec384889fb4889e74531f631d2e8397ce0ff4c3b3424712148b800000000000000800f104424080f104c24180f114b180f114308488903eb0c4889e64889dfff157e2c77014889d84883c4385b415ec3
+raw 77 /85 outside RELA 77 /77
+
+running 3 tests
+test tests::successor_precedes_sort_and_duplicate_replacement ... ok
+test tests::empty_table_default_and_error_paths ... ok
+test tests::storage_switch_counts_distinct_bounds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test named_collateral_key_requires_all_sixteen_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

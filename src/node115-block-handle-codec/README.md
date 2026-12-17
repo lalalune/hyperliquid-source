@@ -12,8 +12,10 @@ a continuation bit on that byte. It zeroes the output handle on failure,
 commits the input cursor after each successfully decoded varint, and returns
 corruption code 2 with `bad block handle`.
 
-This crate models the byte codec and decode state only. It does not model C++
-`std::string` allocation, max-size exceptions, the target ABI, or RocksDB call
+The caller `to_string_bytes` returns the encoded bytes unchanged or as uppercase
+hex pairs in wire order. See `research/work-items/RE-009-node115-part-storage-04-proof/`.
+The crate does not model C++
+`std::string` allocation, max-size exceptions, the target ABI, or other RocksDB call
 sites. The packet's native Unicorn runs are independent evidence; these Rust
 tests never execute the captured binary.
 

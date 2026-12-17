@@ -1,4 +1,4 @@
-//! JSON error position and 40-byte wrapper replacement on the selected valid
+//! JSON error position and 40-byte wrapper replacement on the selected
 //! reader path. Native CPU dispatch, allocation failure and payload destructors
 //! are not implemented; opaque payload bytes retain their exact representation.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -41,6 +41,58 @@ pub fn finish(error: Box<ErrorRecord>, input: &[u8], cursor: usize) -> Finished 
     drop(error);
     Finished::Repositioned(replacement)
 }
+/// A payload action requested during unwinding. Addresses are opaque tokens.
+/// The caller supplies the allocator or tagged I/O error implementation.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Cleanup {
+    Release { address: u64, size: u64 },
+    DropTagged { base: u64 },
+}
+
+struct FailedPosition<F: FnMut(Cleanup)> {
+    error: Box<ErrorRecord>,
+    cleanup: F,
+}
+
+impl<F: FnMut(Cleanup)> Drop for FailedPosition<F> {
+    fn drop(&mut self) {
+        let word =
+            |offset| u64::from_le_bytes(self.error.payload[offset..offset + 8].try_into().unwrap());
+        let (tag, address, size) = (word(0), word(8), word(16));
+        // #115 tests the whole first word for zero but only eax for one.
+        if tag == 0 {
+            if size != 0 {
+                (self.cleanup)(Cleanup::Release { address, size });
+            }
+        } else if tag as u32 == 1 && address & 3 == 1 {
+            (self.cleanup)(Cleanup::DropTagged { base: address - 1 });
+        }
+        // Field drop releases the outer Box after the payload action.
+    }
+}
+
+/// Finish with the reader's range panic on an invalid unpositioned cursor.
+/// With panic=unwind the supplied callback runs during cleanup, before the
+/// old wrapper is freed. It must not panic. No encoded pointer is dereferenced.
+/// On success responsibility for the payload stays with the returned record.
+pub fn finish_or_panic(
+    error: Box<ErrorRecord>,
+    input: &[u8],
+    cursor: usize,
+    cleanup: impl FnMut(Cleanup),
+) -> Box<ErrorRecord> {
+    match finish(error, input, cursor) {
+        Finished::Kept(record) | Finished::Repositioned(record) => record,
+        Finished::BeforeCursorFailure(error) => {
+            let _guard = FailedPosition { error, cleanup };
+            panic!(
+                "range end index {cursor} out of range for slice of length {}",
+                input.len()
+            );
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -133,5 +185,66 @@ mod tests {
             }
         }
         assert_eq!(cases, 98305);
+    }
+
+    fn record(tag: u64, address: u64, size: u64, line: u64) -> Box<ErrorRecord> {
+        let mut payload = [0; 24];
+        for (chunk, word) in payload.chunks_exact_mut(8).zip([tag, address, size]) {
+            chunk.copy_from_slice(&word.to_le_bytes());
+        }
+        Box::new(ErrorRecord {
+            payload,
+            line,
+            column: 99,
+        })
+    }
+
+    #[test]
+    fn unwind_dispatches_only_owned_payloads() {
+        use std::panic::{AssertUnwindSafe, catch_unwind};
+        let high = 1u64 << 32;
+        for (tag, address, size, expected) in [
+            (
+                0,
+                8,
+                7,
+                Some(Cleanup::Release {
+                    address: 8,
+                    size: 7,
+                }),
+            ),
+            (0, 8, 0, None),
+            (high, 8, 7, None),
+            (high + 1, 9, 0, Some(Cleanup::DropTagged { base: 8 })),
+            (1, 9, 7, Some(Cleanup::DropTagged { base: 8 })),
+            (1, 8, 7, None),
+            (1, 10, 7, None),
+            (1, 11, 7, None),
+            (2, 9, 7, None),
+        ] {
+            let mut actions = Vec::new();
+            let panic = catch_unwind(AssertUnwindSafe(|| {
+                finish_or_panic(record(tag, address, size, 0), b"x", 2, |action| {
+                    actions.push((std::thread::panicking(), action))
+                })
+            }))
+            .unwrap_err();
+            assert_eq!(
+                panic.downcast_ref::<String>().unwrap(),
+                "range end index 2 out of range for slice of length 1"
+            );
+            assert_eq!(actions, expected.map(|a| (true, a)).as_slice());
+        }
+    }
+
+    #[test]
+    fn successful_finish_transfers_payload_without_cleanup() {
+        let old = record(0, 8, 7, 1);
+        let ptr = &*old as *const _;
+        let kept = finish_or_panic(old, b"", usize::MAX, |_| panic!());
+        assert_eq!(&*kept as *const _, ptr);
+        let moved = finish_or_panic(record(0, 8, 7, 0), b"x\n", 2, |_| panic!());
+        assert_eq!((moved.line, moved.column), (2, 0));
+        assert_eq!(moved.payload, kept.payload);
     }
 }

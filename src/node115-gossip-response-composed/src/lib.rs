@@ -176,3 +176,44 @@ pub fn decode_prefix_with_success(
         }
     }
 }
+
+/// Active fields of the response decoder's unexpected-variant error.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnexpectedVariant {
+    pub type_name: &'static str,
+    pub allowed: core::ops::RangeInclusive<u32>,
+    pub found: u32,
+}
+
+impl Error {
+    /// Recover diagnostics for the four discriminants checked directly by
+    /// the response parent. Reader failures and deeper payloads are excluded.
+    pub fn unexpected_variant(&self) -> Option<UnexpectedVariant> {
+        let (type_name, last, found) = match *self {
+            Self::Outer(outer::Error::InvalidVariant { index }) => ("GossipRpcResponse", 2, index),
+            Self::Outer(outer::Error::InvalidOuterOption { found }) => (
+                "core::option::Option<node::gossip_rpc::GossipStatus>",
+                1,
+                u32::from(found),
+            ),
+            Self::InvalidResultTag(index) => (
+                concat!(
+                    "core::result::Result<alloc::vec::Vec<node::consensus::verified::",
+                    "Unverified<node::consensus::client_block::ClientBlock>>, ",
+                    "node::nv_stream::ClientBlocksError>"
+                ),
+                1,
+                index,
+            ),
+            Self::ClientBlocksError(client_error::Error::InvalidVariant { index }) => {
+                ("ClientBlocksError", 6, index)
+            }
+            _ => return None,
+        };
+        Some(UnexpectedVariant {
+            type_name,
+            allowed: 0..=last,
+            found,
+        })
+    }
+}

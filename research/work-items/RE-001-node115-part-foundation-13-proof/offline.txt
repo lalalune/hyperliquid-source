@@ -1,0 +1,80 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86_64 3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0xfc326c [0x5a30130,0x5a305da) 1194 bytes 258 instructions 31 jumps 9b2e1d41364bbe9cb2cd815e9d1b2d85cb2b5b06aefdc21bf68ef55098f74bda
+FDE 0xcbf1bc [0x162a290,0x162a42b) 411 bytes 112 instructions 2 jumps 4e6a48de01cb915adb84718584904b4aa3546e1507b109ac85851f7e2247d0f5
+call -> 0x64e0fc0 R_X86_64_RELATIVE -> 0x162a290
+162a297 8b0f mov ecx, dword ptr [rdi]
+162a2f2 0f8426010000 je 0x162a41e
+162a2f8 8b0e mov ecx, dword ptr [rsi]
+162a345 0f84d3000000 je 0x162a41e
+162a34b 448b7704 mov r14d, dword ptr [rdi + 4]
+162a34f 8b4f08 mov ecx, dword ptr [rdi + 8]
+162a35c 8b7e04 mov edi, dword ptr [rsi + 4]
+162a35f 8b5608 mov edx, dword ptr [rsi + 8]
+162a3ab 4869d000ca9a3b imul rdx, rax, 0x3b9aca00
+162a3b2 4829d1 sub rcx, rdx
+162a3bf 4801c8 add rax, rcx
+162a3c4 81e200ca9a3b and edx, 0x3b9aca00
+162a3ca 4401fa add edx, r15d
+162a403 4869c980510100 imul rcx, rcx, 0x15180
+162a40a 4c01f1 add rcx, r14
+162a40d 4829f9 sub rcx, rdi
+162a410 4801c8 add rax, rcx
+162a41d c3 ret
+5a303af 660f2e5518 ucomisd xmm2, qword ptr [rbp + 0x18]
+5a303b4 0f8696000000 jbe 0x5a30450
+5a30446 807d2000 cmp byte ptr [rbp + 0x20], 0
+5a3044a 0f843b010000 je 0x5a3058b
+5a30450 418b4708 mov eax, dword ptr [r15 + 8]
+5a30454 89442410 mov dword ptr [rsp + 0x10], eax
+5a30458 498b07 mov rax, qword ptr [r15]
+5a3045b 4889442408 mov qword ptr [rsp + 8], rax
+5a30460 418b442460 mov eax, dword ptr [r12 + 0x60]
+5a30465 89442430 mov dword ptr [rsp + 0x30], eax
+5a30469 498b442458 mov rax, qword ptr [r12 + 0x58]
+5a3046e 4889442428 mov qword ptr [rsp + 0x28], rax
+5a30473 488d7c2408 lea rdi, [rsp + 8]
+5a30478 488d742428 lea rsi, [rsp + 0x28]
+5a3047d ff153d0bab00 call qword ptr [rip + 0xab0b3d]
+5a30483 4885c0 test rax, rax
+5a30486 0f98c1 sets cl
+5a30489 85d2 test edx, edx
+5a3048b 400f9fc6 setg sil
+5a3048f 4020ce and sil, cl
+5a30492 400fb6ce movzx ecx, sil
+5a30496 4801c8 add rax, rcx
+5a30499 8db2003665c4 lea esi, [rdx - 0x3b9aca00]
+5a3049f 84c9 test cl, cl
+5a304a1 0f44f2 cmove esi, edx
+5a304a4 0f57c0 xorps xmm0, xmm0
+5a304a7 f2480f2ac0 cvtsi2sd xmm0, rax
+5a304ac 0f57c9 xorps xmm1, xmm1
+5a304af f20f2ace cvtsi2sd xmm1, esi
+5a304b3 f20f5e0d9588a2fa divsd xmm1, qword ptr [rip - 0x55d776b]
+5a304bb f20f58c8 addsd xmm1, xmm0
+5a304bf 660f57c0 xorpd xmm0, xmm0
+5a304c3 f20f5fc8 maxsd xmm1, xmm0
+5a304c7 660f2e0d418ba2fa ucomisd xmm1, qword ptr [rip - 0x55d74bf]
+5a304cf 7404 je 0x5a304d5
+5a304d1 660f28c1 movapd xmm0, xmm1
+5a304d5 660f2e051b93a2fa ucomisd xmm0, qword ptr [rip - 0x55d6ce5]
+5a304dd 0f8785000000 ja 0x5a30568
+5a304e3 49c7461803000000 mov qword ptr [r14 + 0x18], 3
+5a304eb e9bc000000 jmp 0x5a305ac
+5a3057b 49c7461801000000 mov qword ptr [r14 + 0x18], 1
+5a30583 f2410f114620 movsd qword ptr [r14 + 0x20], xmm0
+5a3059e 49c7461802000000 mov qword ptr [r14 + 0x18], 2
+0x458d50 0000000065cdcd41 1000000000.0
+0x459010 000000000000f07f inf
+0x4597f8 0000000000806640 180.0
+rejected JA -> JAE at 0x5a304dd below digest check
+node115_time_producer b253ef5ee2ca2b0405eefcaa2a05310ee38ea8cf9efce829ac5dd7482d5f5be4
+node115_packed_date_difference 15a2a4626d8dea5454d1b1990cad476b203ff63f2f1fdf1e06f804ece3365bd5
+heartbeat_clock ca37c623412abb513603f302c5fbc7f51598d47caf750ac9dd67421edc294df1
+(180, 0, 0, 0) 180.0 4640537203540230144 3
+(180, 0, 0, 1) 179.999999999 4640537203540194960 3
+(180, 1, 0, 0) 180.000000001 4640537203540265328 1
+(1000000000, 123456789, 0, 0) 1000000000.1234568 4741671816367426927 1
+701 age bits + tags matched; 5 invalid-date precedence checks passed
+differing predictions: >= cutoff 19 single total-nanos conversion 7

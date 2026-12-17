@@ -42,6 +42,29 @@ pub fn evaluate_prelude(
     PreludeResult::ContinueToNextStage
 }
 
+/// Apply the entry guards to the native context prefix and result storage.
+///
+/// Returns true on continuation, leaving the result untouched. On rejection
+/// only the head and reason are assigned. The gap and any trailing storage
+/// retain their previous bytes. Neither prefix describes a complete object.
+#[must_use]
+pub fn apply_prelude(
+    output: &mut [u8; 0x12],
+    context: &[u8; 0xb6],
+    incoming_identity: &[u8; 20],
+) -> bool {
+    let mode = u64::from_le_bytes(context[..8].try_into().unwrap());
+    let retained = context[0xa0..0xb4].try_into().unwrap();
+    match evaluate_prelude(mode, context[0xb5], incoming_identity, retained) {
+        PreludeResult::ContinueToNextStage => true,
+        PreludeResult::Reject { head, reason } => {
+            output[0x10..].copy_from_slice(&reason.to_le_bytes());
+            output[..8].copy_from_slice(&head.to_le_bytes());
+            false
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
@@ -54,6 +77,25 @@ mod tests {
             head: FAILURE_HEAD,
             reason,
         }
+    }
+
+    #[test]
+    fn raw_prefix_preserves_inactive_bytes_and_uses_the_full_mode() {
+        let mut context = [0; 0xb6];
+        let mut incoming = [0; 20];
+        incoming[19] = 1;
+        context[..8].copy_from_slice(&0x1_0000_0001u64.to_le_bytes());
+        context[0xb4] = 1;
+        let mut output = [0xa5; 18];
+        assert!(!super::apply_prelude(&mut output, &context, &incoming));
+        assert_eq!(&output[..8], &FAILURE_HEAD.to_le_bytes());
+        assert_eq!(&output[8..16], &[0xa5; 8]);
+        assert_eq!(&output[16..], &[0x17, 0]);
+
+        context[0xb5] = 0x80;
+        let previous = output;
+        assert!(super::apply_prelude(&mut output, &context, &incoming));
+        assert_eq!(output, previous);
     }
 
     #[test]
