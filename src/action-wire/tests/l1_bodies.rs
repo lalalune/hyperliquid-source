@@ -110,6 +110,27 @@ fn every_changed_native_field_changes_the_typed_record() {
     assert_eq!(fields.len(), 89);
 }
 
+/// #115 writes an absent flag of `vaultModify` as nil in its place (the
+/// `Serialize` and `Deserialize` of `VaultModifyAction`, which
+/// `RE-005-i3912-alt-serializers-u16` and `RE-010-alt-action-deserializers` match).
+#[test]
+fn an_absent_vault_flag_is_nil() {
+    let action = L1Action::VaultModify {
+        vault_address: [0; 20],
+        allow_deposits: None,
+        always_close_on_withdraw: Some(true),
+    };
+    for mode in [ContainerMode::Map, ContainerMode::Array] {
+        let bytes = action.encode(mode).unwrap();
+        assert_eq!(L1Action::decode(&bytes), Some(action));
+        assert_eq!(bytes.iter().filter(|&&b| b == 0xc0).count(), 1);
+        assert_eq!(bytes.last(), Some(&0xc3));
+    }
+    let named = action.encode(ContainerMode::Map).unwrap();
+    let key = b"\xadallowDeposits\xc0";
+    assert!(named.windows(key.len()).any(|w| w == key));
+}
+
 #[test]
 fn optional_omission_nil_and_signed_boundaries_are_distinct() {
     let bare = b"\x91\xaescheduleCancel";

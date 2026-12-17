@@ -82,3 +82,22 @@ second run: FAULT: who.extend(routes.rates.iter().map(|row| row.0)); ->
 second run: test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... FAILED
 second run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 15 faults, each failing a test. In the first run the tests did not yet give the leader and the fee remainder a balance, so the faults that leave them out passed; the second run has them after that change, and a third such fault.
+
+# An absent flag of vaultModify (after the commit that added this packet)
+$ cargo +1.95.0 test --offline --locked --manifest-path src/action-wire/Cargo.toml
+test an_absent_vault_flag_is_nil ... ok
+action-wire: 102 passed, 0 failed
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib vault
+test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... ok
+test block_actions::tests::vaults_are_created_after_the_checks_of_node_115 ... ok
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... ok
+test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... ok
+test block_actions::tests::the_fields_of_vault_actions_reach_their_handlers ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 120 filtered out
+FAULT: flag.map_or(2, u8::from) -> flag.map_or(0, u8::from)
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 120 filtered out
+FAULT: [flag(allow_deposits), flag(always_close_on_withdraw)] -> [flag(always_close_on_withdraw), flag(allow_deposits)]
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 120 filtered out
+2 of 2 faults fail a test

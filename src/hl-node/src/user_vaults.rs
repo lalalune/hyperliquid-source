@@ -53,7 +53,8 @@ pub struct Vaults {
 pub(crate) enum Request {
     Create { name: String, description: String, initial_usd: u64, nonce: u64, max_usdc_fee: Option<u64> },
     Distribute { vault: Address, usd: u64 },
-    Modify { vault: Address, allow_deposits: bool, always_close_on_withdraw: bool },
+    /// `None` leaves a flag as it is.
+    Modify { vault: Address, allow_deposits: Option<bool>, always_close_on_withdraw: Option<bool> },
     Transfer { vault: Address, is_deposit: bool, usd: u64 },
 }
 
@@ -127,7 +128,9 @@ impl Vaults {
             }
             Request::Modify { vault, allow_deposits, always_close_on_withdraw } => {
                 word(0, MODIFY);
-                bytes[8..10].copy_from_slice(&[(*allow_deposits).into(), (*always_close_on_withdraw).into()]);
+                // An `Option<bool>` is one byte, and 2 is `None`.
+                let flag = |flag: &Option<bool>| flag.map_or(2, u8::from);
+                bytes[8..10].copy_from_slice(&[flag(allow_deposits), flag(always_close_on_withdraw)]);
                 bytes[0xa..0x1e].copy_from_slice(vault);
                 *vault
             }

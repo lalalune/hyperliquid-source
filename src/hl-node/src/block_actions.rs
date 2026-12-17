@@ -1668,7 +1668,7 @@ mod tests {
             L1Action::CreateVault { name: "abc", description: "de", initial_usd: 5, nonce: 6, max_usdc_fee: Some(7) },
             L1Action::CreateVault { name: "abc", description: "de", initial_usd: 5, nonce: 6, max_usdc_fee: None },
             L1Action::VaultDistribute { vault_address, usd: 8 },
-            L1Action::VaultModify { vault_address, allow_deposits: true, always_close_on_withdraw: false },
+            L1Action::VaultModify { vault_address, allow_deposits: Some(true), always_close_on_withdraw: None },
             L1Action::VaultTransfer { vault_address, is_deposit: true, usd: 9 },
         ];
         let bodies = actions.map(|action| action.encode(ContainerMode::Map).unwrap());
@@ -1695,7 +1695,7 @@ mod tests {
             create(Some(7)),
             create(None),
             user_vaults::Request::Distribute { vault, usd: 8 },
-            user_vaults::Request::Modify { vault, allow_deposits: true, always_close_on_withdraw: false },
+            user_vaults::Request::Modify { vault, allow_deposits: Some(true), always_close_on_withdraw: None },
             user_vaults::Request::Transfer { vault, is_deposit: true, usd: 9 },
         ];
         assert_eq!(read.len(), expected.len());
@@ -1772,22 +1772,24 @@ mod tests {
     #[test]
     fn the_leader_changes_the_flags_of_a_vault() {
         let vault = [0xc0; 20];
-        // An action here has both flags.
-        let rows: Vec<_> = vault_rows::<4>("modify").into_iter().filter(|(row, _)| !row.contains(&"2")).collect();
-        assert_eq!(rows.len(), 6);
-        for (row, tag) in rows {
-            let [known, leads, allow_deposits, always_close_on_withdraw] = row.map(|text| text == "1");
+        let rows: Vec<_> = VAULTS.lines().filter_map(|line| line.strip_prefix("modify\t")).collect();
+        assert_eq!(rows.len(), 9);
+        for line in rows {
+            let row: Vec<_> = line.split('\t').collect();
+            let flag = |text: &str| (text != "2").then_some(text == "1");
+            let (known, leads, tag) = (row[0] == "1", row[1] == "1", u16::from_str_radix(row[4], 16).unwrap());
+            let (allow_deposits, always_close_on_withdraw) = (flag(row[2]), flag(row[3]));
             let mut ledgers = traded();
             if known {
+                // Deposits allowed, and positions not closed.
                 ledgers.vaults.insert(vault, if leads { OWNER } else { USER }, "", false);
             }
             let request = user_vaults::Request::Modify { vault, allow_deposits, always_close_on_withdraw };
             let result = stored(&mut ledgers, OWNER, START, [Step::Vault(request)]).remove(0);
-            let applied = tag == PASSED;
-            assert_eq!(result, if applied { APPLIED } else { ActionResult::Rejected(tag) }, "{row:?}");
-            if let Some(row) = ledgers.vaults.get(&vault) {
-                let flags = if applied { (allow_deposits, always_close_on_withdraw) } else { (true, false) };
-                assert_eq!((row.allow_deposits, row.always_close_on_withdraw), flags);
+            assert_eq!(result, if tag == PASSED { APPLIED } else { ActionResult::Rejected(tag) }, "{row:?}");
+            if let Some(stored) = ledgers.vaults.get(&vault) {
+                let flags = (stored.allow_deposits, stored.always_close_on_withdraw);
+                assert_eq!(flags, (row[5] == "1", row[6] == "1"), "{row:?}");
             }
         }
     }
