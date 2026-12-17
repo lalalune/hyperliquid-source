@@ -50,9 +50,23 @@ def resolve_pointer(doc, pointer):
     return cur
 
 
+def unwrap_prior(w, binary):
+    """Return the pre-promotion candidate dict matching `binary`, if present."""
+    cur = w
+    while isinstance(cur, dict):
+        if cur.get("source", {}).get("path") == binary:
+            return cur
+        if cur.get("source", {}).get("path") == f"{PACKET_REL}/placed.bin":
+            cur = cur.get("prior_candidate")
+            continue
+        break
+    return None
+
+
 def inputs(registry, pins, frames):
     groups, rows, raw, sources = defaultdict(list), {}, {}, {}
     eligible = set()
+    prior_sources = {}
     for directory, filename, key in INPUTS:
         folder = (HERE.parent / directory).relative_to(ROOT)
         path, binary = str(folder / filename), str(folder / "bodies.bin")
@@ -108,26 +122,28 @@ def inputs(registry, pins, frames):
                 shape.append((pos, k, f["addend"]))
             if not ok or not shape or a in rows:
                 continue
+            orig = unwrap_prior(w, binary)
             is_unlinked_active = (
-                w["source"]["path"] == binary
-                and w["source"].get("encoding", "binary") == "binary"
-                and w["source"].get("offset", 0) == off
-                and w["relocations"] == expected_ptr
+                orig is not None
+                and orig["source"].get("encoding", "binary") == "binary"
+                and orig["source"].get("offset", 0) == off
+                and orig["relocations"] == expected_ptr
             )
             if is_unlinked_active:
                 require(
-                    digest(src) == w["source"]["body_sha256"]
-                    and (row_body_sha is None or row_body_sha == w["source"]["body_sha256"])
+                    digest(src) == orig["source"]["body_sha256"]
+                    and (row_body_sha is None or row_body_sha == orig["source"]["body_sha256"])
                     and w["target_body_sha256"] == r.get("target_body_sha256", w["target_body_sha256"]),
                     f"original evidence mismatch at {a:#x}",
                 )
                 eligible.add(a)
+                prior_sources[a] = orig
             groups[src, tuple(shape)].append(a)
             raw[a] = src
             rows[a] = dict(end=r["end"], target_body_sha256=w["target_body_sha256"], relocations=fields)
     starts = sorted(rows)
     require(all(rows[a]["end"] <= b for a, b in zip(starts, starts[1:])), "overlap")
-    return groups, rows, raw, sources, eligible
+    return groups, rows, raw, sources, eligible, prior_sources
 
 
 def near_calls(plans, rows, peers, witnesses, frames):
@@ -202,8 +218,20 @@ def rebuild(registry_file):
     node = pinned(ROOT / "artifacts/node/115/hl-node", NODE)
     secs = peer["sections"](node)
     frames = {f["start"]: f for f in peer["fde_extents"](node)[1] if f["section"] == ".text"}
-    groups, rows, raw, sources, eligible = inputs(registry, doc["evidence_sha256"], frames)
+    groups, rows, raw, sources, eligible, prior_sources = inputs(registry, doc["evidence_sha256"], frames)
     peers = peer["partition"](groups, eligible)
+    # Build unwrapped registry view so compare()/totals stay identical pre- and post-promotion.
+    effective_registry = {}
+    for a, w in registry.items():
+        if a in prior_sources and prior_sources[a] is not w:
+            merged = dict(w)
+            merged["source"] = prior_sources[a]["source"]
+            merged["relocations"] = prior_sources[a]["relocations"]
+            if "evidence" in prior_sources[a]:
+                merged["evidence"] = prior_sources[a]["evidence"]
+            effective_registry[a] = merged
+        else:
+            effective_registry[a] = w
 
     def captured(a):
         body = peer["read_va"](node, secs, a, rows[a]["end"] - a, True)
@@ -226,11 +254,11 @@ def rebuild(registry_file):
     )
     print(len(plans), "plans frozen before comparison")
     stats, counts, records, previous, placed, rejected = peer["compare"](
-        rows, raw, peers, witnesses, plans, captured, registry, frames
+        rows, raw, peers, witnesses, plans, captured, effective_registry, frames
     )
     totals = defaultdict(Counter)
     for r in records:
-        w = registry[r["start"]]
+        w = effective_registry[r["start"]]
         t = totals[w["source"]["path"].split("/")[-2]]
         t["attempted"] += 1
         t["registered"] += r["prior_index"] is not None
