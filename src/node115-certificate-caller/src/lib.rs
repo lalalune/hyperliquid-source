@@ -1,5 +1,6 @@
 //! Selected variant-0 block serialization and its caller decision.
 //! Logical normalized inputs; no native ABI or real signature verification.
+use node115_nested_certificate_decision::digest::PREFIX;
 use node115_nested_certificate_decision::keccak::keccak256;
 use node115_nested_certificate_decision::sigmap::Signature;
 use node115_nested_certificate_decision::signer::SignaturePrimitives;
@@ -109,11 +110,23 @@ pub fn serialize_variant_zero(block: &Block) -> Vec<u8> {
     debug_assert_eq!(out.len(), size);
     out
 }
-/// Domain-separated variant-0 digest; uses the prior Keccak implementation.
+/// Replay the digest join at 0x57e8e4b after serializer cleanup.
+/// Only success carries live bytes. On error even partial writes are ignored.
+/// Unknown tags are outside the native table and rejected by this adapter.
+pub fn digest_writer_result(tag: u64, written: &[u8]) -> Option<[u8; 32]> {
+    let payload = match tag {
+        8 => written,
+        0..=7 => &[],
+        _ => return None,
+    };
+    let preimage = [PREFIX.as_slice(), payload].concat();
+    Some(keccak256(&preimage))
+}
+
+/// The logical serializer produces only successful results. Host panics
+/// (including invalid input) are not native serializer error tags.
 pub fn block_digest(block: &Block) -> [u8; 32] {
-    let mut preimage = b"Hyperliquid Consensus Payload".to_vec();
-    preimage.extend_from_slice(&serialize_variant_zero(block));
-    keccak256(&preimage)
+    digest_writer_result(8, &serialize_variant_zero(block)).unwrap()
 }
 
 #[derive(Debug, PartialEq, Eq)]
