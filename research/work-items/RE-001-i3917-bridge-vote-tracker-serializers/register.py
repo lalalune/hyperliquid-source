@@ -7,8 +7,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 REL = HERE.relative_to(ROOT).as_posix()
 TEXT_VA, TEXT_OFF = 0x1419300, 0x1418300
-BASIS = "Complete .eh_frame FDE; every RELA field destination read from the target is checked against an FDE start or an equal .rodata literal; the three rmp writer callees bind to the same destination in all four bodies and each body has its own collect_seq destination"
-KIND = "Rust 1.95.0 probe: serde-derived VoteTrackerInner (name, unit-struct hsc, i: L1Map from a separate base crate, collect_seq over an identity-mapped L1Iter) on rmp-serde 1.3.0 with the rmp 0.8.15 writers kept out of line; rlib linked into a bin with thin LTO, post-LTO unlinked object; K and V are size-only stand-ins"
+BASIS = "Complete .eh_frame FDE; every RELA field destination read from the target is checked against an FDE start or an equal .rodata literal; the shared rmp and rmp-serde callees bind to the same destination in all bodies and each body has its own collect_seq destination"
+KIND = "Rust 1.95.0 probe: serde-derived VoteTrackerInner and UniqueKeyState (name, unit-struct hsc, i: L1Map from a separate base crate, collect_seq over an identity-mapped L1Iter) on rmp-serde 1.3.0 with the rmp 0.8.15 writers and (except for the H256 and WithdrawalVote bodies, built without that patch) rmp-serde serialize_newtype_variant kept out of line; rlib linked into a bin with thin LTO, post-LTO unlinked object; K and V are size-only stand-ins"
 WINDOWS = [
     ("withdrawal_row104_a", "node115-i3917-bridge-vote-tracker-ser-3683980",
      "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683980"),
@@ -18,6 +18,16 @@ WINDOWS = [
      "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 48-byte L1Map rows, 0x36842c0"),
     ("validator_set_row48_b", "node115-i3917-bridge-vote-tracker-ser-3685e30",
      "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 48-byte L1Map rows, 0x3685e30"),
+    ("validator_set_votes_sig", "node115-i3917-bridge-vote-key-state-ser-36811f0",
+     "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(())/N, vts: L1Map), signature ValueState rows, 0x36811f0"),
+    ("validator_set_votes_unit", "node115-i3917-bridge-vote-key-state-ser-367ee80",
+     "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(())/N, vts: L1Map), unit ValueState rows, 0x367ee80"),
+    ("withdrawal_votes_h256", "node115-i3917-bridge-vote-key-state-ser-367e750",
+     "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(H256 hex)/N, vts: L1Map), withdrawal tracker, 0x367e750"),
+    ("withdrawal_votes_struct", "node115-i3917-bridge-vote-key-state-ser-3680740",
+     "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(WithdrawalVote)/N, vts: L1Map), withdrawal tracker, 0x3680740"),
+    ("withdrawal_vote", "node115-i3917-bridge-withdrawal-vote-ser-44d6240",
+     "Bridge2 withdrawal vote value MessagePack serialize (destination: H160 hex, usd: u64), 0x44d6240"),
 ]
 
 

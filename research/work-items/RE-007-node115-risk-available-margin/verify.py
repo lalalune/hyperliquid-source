@@ -1,5 +1,5 @@
 """RE-007 static comparison of node 115 0x3beb700 (UserState::available_margin) and its cross-margin
-fold 0x3beb980 with a clean-room rebuild.
+fold 0x3beb980, deficit list 0x3beb390 and shortfall fold 0x3bebd70 with a clean-room rebuild.
 
 Reads the captured binary as data only and never runs it. Needs rustc 1.95.0 and readelf.
 Usage: python3 verify.py [--write]
@@ -31,6 +31,25 @@ BUILD = ["rustc", "+1.95.0", "--crate-name", "probe", "--crate-type=lib", "--edi
 MARK = "2am9UserState16available_margin17h"
 FOLD_MARK = "2am13cross_summary17h"
 FOLD_START, FOLD_END = 0x3beb980, 0x3bebd62
+NOTE = ("Target calls btree_map::Iter<u64, Position>::next 0x37c5ba0 (548 B, 16 direct callers) out of line; "
+        "this single-crate build inlines that step (rustc emits an available_externally copy into the caller "
+        "codegen unit, experiments.py), so the extents differ. Extent mismatch only: no byte comparison or credit.")
+EXTENTS = [
+    dict(mark=FOLD_MARK, start=FOLD_START, end=FOLD_END, calls=["0x3bebb05"],
+         id="node115-risk-available-margin-cross-3beb980", function="probe::am::cross_summary",
+         role="UserState cross-margin account fold: walk positions, skip isolated unless all, saturating sums of "
+              "per-position figures (extent mismatch: built size differs from 994 B)"),
+    dict(mark="2am9UserState15margin_deficits17h", start=0x3beb390, end=0x3beb700, calls=["0x3beb615"],
+         id="node115-risk-available-margin-deficits-3beb390", function="probe::am::UserState::margin_deficits",
+         role="UserState margin deficit list: cross available margin (fold 0x3beb980, subtraction inlined) then "
+              "available_margin 0x3beb700 per isolated position, pushing 48-byte records for negative values "
+              "(extent mismatch: built size differs from 880 B)"),
+    dict(mark="2am17initial_shortfall17h", start=0x3bebd70, end=0x3bec0f2, calls=["0x3bebed5"],
+         id="node115-risk-available-margin-shortfall-3bebd70", function="probe::am::initial_shortfall",
+         role="UserState initial-margin shortfall: balance plus notional minus notional/leverage for cross "
+              "positions and underwater isolated positions, returning max(0, -total) "
+              "(extent mismatch: built size differs from 898 B)"),
+]
 BTREE_NEXT = 0x37c5ba0
 START, END = 0x3beb700, 0x3beb972
 GOT_CALLS = [
@@ -66,17 +85,19 @@ def build():
         require(len(hits) == 1, "one object holds available_margin")
         path, obj, secs, name = hits[0]
         symbols = subprocess.check_output(["readelf", "-Ws", str(path)], text=True)
-        folds = []
+        folds = dict()
         for other in objs:
             blob = other.read_bytes()
             osecs = {s["name"]: s for s in sections(blob)}
             for n in osecs:
-                if n.startswith(".text.") and FOLD_MARK in n:
+                marks = [e["mark"] for e in EXTENTS if e["mark"] in n]
+                if n.startswith(".text.") and marks:
                     rel = subprocess.check_output(["readelf", "-rW", str(other)], text=True)
                     block = rel.split("'.rela" + n + "'")[1].split("Relocation section")[0]
                     callees = sorted({line.split()[4] for line in block.splitlines()[2:] if len(line.split()) > 4})
-                    folds.append((section(blob, osecs[n]), callees))
-        require(len(folds) == 1, "one object holds cross_summary")
+                    require(marks[0] not in folds, "one body per extent record")
+                    folds[marks[0]] = (section(blob, osecs[n]), callees)
+        require(sorted(folds) == sorted(e["mark"] for e in EXTENTS), "every extent record built")
         search_sizes = []
         for other in objs:
             blob = other.read_bytes()
@@ -93,7 +114,7 @@ def build():
         dest = names[info >> 32][-1]
         literal = section(obj, secs[dest]).rstrip(b"\0") if dest.startswith(".rodata.") else None
         dests.append((dest, literal))
-    return code, relocs, dests, sorted(search_sizes), len(objs), folds[0]
+    return code, relocs, dests, sorted(search_sizes), len(objs), folds
 
 
 def target_image():
@@ -162,7 +183,7 @@ def measure():
     require("LLVM version: 22.1.2" in version and "host: x86_64-unknown-linux-gnu" in version, "compiler")
     first = build()
     require(first == build(), "rebuild drift")
-    code, relocs, dests, search_sizes, objects, (fold, fold_callees) = first
+    code, relocs, dests, search_sizes, objects, folds = first
     require(len(code) == END - START, "extent")
     search_fde, = [r for r in fdes if r["start"] == DIRECT[1]]
     require(search_fde["end"] - DIRECT[1] in search_sizes, "binary_search_by size equals the 0x455cb20 FDE")
@@ -191,8 +212,13 @@ def measure():
     doc = dict(work_item=HERE.name, target=NODE, target_sha256=SHA, component="risk", crate=CRATE,
                compiler=version, build=BUILD + ["--out-dir", "TMPDIR"],
                sources={p: digest((ROOT / p).read_bytes()) for p in SOURCES},
-               records=[record, fold_record(image, fdes, delta, fold, fold_callees, len(code), objects)])
-    return code + fold, doc
+               records=[record])
+    bodies = code
+    for spec in EXTENTS:
+        body, callees = folds[spec["mark"]]
+        doc["records"].append(extent_record(spec, image, fdes, delta, body, callees, len(bodies), objects))
+        bodies += body
+    return bodies, doc
 
 
 def target_direct_calls(image, delta, start, end):
@@ -206,23 +232,19 @@ def target_direct_calls(image, delta, start, end):
     return out
 
 
-def fold_record(image, fdes, delta, fold, callees, offset, objects):
-    fde, = [r for r in fdes if r["start"] == FOLD_START]
-    require(fde["end"] == FOLD_END, "fold FDE")
-    target = image[FOLD_START + delta:FOLD_END + delta]
-    calls = target_direct_calls(image, delta, FOLD_START, FOLD_END)
-    require(calls == ["0x3bebb05"], "target fold calls btree Iter::next once")
+def extent_record(spec, image, fdes, delta, body, callees, offset, objects):
+    start, end = spec["start"], spec["end"]
+    fde, = [r for r in fdes if r["start"] == start]
+    require(fde["end"] == end, "extent FDE")
+    target = image[start + delta:end + delta]
+    calls = target_direct_calls(image, delta, start, end)
+    require(calls == spec["calls"], "target calls btree Iter::next")
     require(not any("btree" in c and "4next" in c for c in callees), "build inlines the btree Iter::next step")
-    return dict(id="node115-risk-available-margin-cross-3beb980", component="risk",
-                role="UserState cross-margin account fold: walk positions, skip isolated unless all, saturating sums of per-position figures (extent mismatch: built size differs from 994 B)",
-                function="probe::am::cross_summary", start=FOLD_START, end=FOLD_END, fde=fde,
-                file_offset=FOLD_START + delta, source_offset=offset, built_bytes=len(fold),
-                target_fde_bytes=FOLD_END - FOLD_START, source_body_sha256=digest(fold),
+    return dict(id=spec["id"], component="risk", role=spec["role"], function=spec["function"],
+                start=start, end=end, fde=fde, file_offset=start + delta, source_offset=offset,
+                built_bytes=len(body), target_fde_bytes=end - start, source_body_sha256=digest(body),
                 target_body_sha256=digest(target), status="unmatched-extent", relocations=None,
-                target_btree_next_calls=calls, build_callees=callees, codegen_objects=objects,
-                note=("Target calls btree_map::Iter<u64, Position>::next 0x37c5ba0 (548 B, 16 direct callers) out of "
-                      "line; this single-crate build inlines that step through crate-local ThinLTO, so the extents "
-                      "differ. Extent mismatch only: no byte comparison or credit."))
+                target_btree_next_calls=calls, build_callees=callees, codegen_objects=objects, note=NOTE)
 
 
 def check_committed():
@@ -236,16 +258,21 @@ def check_committed():
     target = image[START + delta:END + delta]
     bodies = (HERE / "bodies.bin").read_bytes()
     code = bodies[:rec["built_bytes"]]
-    fold_rec = doc["records"][1]
-    fold = bodies[fold_rec["source_offset"]:fold_rec["source_offset"] + fold_rec["built_bytes"]]
-    require(len(bodies) == fold_rec["source_offset"] + fold_rec["built_bytes"] == rec["built_bytes"] + len(fold),
-            "bodies layout")
-    require((fold_rec["start"], fold_rec["end"]) == (FOLD_START, FOLD_END) and fold_rec["relocations"] is None, "fold record")
-    require(any(r["start"] == FOLD_START and r["end"] == FOLD_END for r in fdes), "fold FDE")
-    require(digest(fold) == fold_rec["source_body_sha256"], "fold body digest")
-    require(digest(image[FOLD_START + delta:FOLD_END + delta]) == fold_rec["target_body_sha256"], "fold target digest")
-    require(target_direct_calls(image, delta, FOLD_START, FOLD_END) == fold_rec["target_btree_next_calls"], "fold calls")
-    require(fold_rec["built_bytes"] != fold_rec["target_fde_bytes"], "fold is an extent mismatch")
+    require([(r["id"], r["start"], r["end"]) for r in doc["records"][1:]]
+            == [(e["id"], e["start"], e["end"]) for e in EXTENTS], "extent records")
+    offset = rec["built_bytes"]
+    for spec, other in zip(EXTENTS, doc["records"][1:]):
+        start, end = spec["start"], spec["end"]
+        require(other["source_offset"] == offset and other["relocations"] is None, "extent record layout")
+        body = bodies[offset:offset + other["built_bytes"]]
+        offset += other["built_bytes"]
+        require(any(r["start"] == start and r["end"] == end for r in fdes), "extent FDE")
+        require(digest(body) == other["source_body_sha256"], "extent body digest")
+        require(digest(image[start + delta:end + delta]) == other["target_body_sha256"], "extent target digest")
+        require(target_direct_calls(image, delta, start, end) == other["target_btree_next_calls"] == spec["calls"],
+                "extent calls")
+        require(other["built_bytes"] != other["target_fde_bytes"] == end - start, "extent mismatch")
+    require(len(bodies) == offset, "bodies layout")
     require(digest(code) == rec["source_body_sha256"] and digest(target) == rec["target_body_sha256"], "digests")
     result = compare(code, target, rec["relocations"])
     require(all(rec[k] == v for k, v in result.items()), "committed metrics")
@@ -282,7 +309,8 @@ if __name__ == "__main__":
           f"non-relocation bytes equal (differing offsets {rec['non_relocation_difference_offsets']}), "
           f"relocation_qualified={rec['relocation_qualified']}, {len(rec['fields'])} relocation fields resolved"
           + (", rebuilt twice identical, rejected " + str(rec['rejected']) if args.write or args.rebuild else ""))
-    fold = json.loads((HERE / "records.json").read_text())["records"][1]
-    print(f"{HERE.name} {fold['start']:#x}..{fold['end']:#x}: extent mismatch, target FDE {fold['target_fde_bytes']} B, "
-          f"built cross_summary {fold['built_bytes']} B; target calls btree Iter::next at {fold['target_btree_next_calls']}, "
-          f"build inlines it; no byte comparison")
+    for o in json.loads((HERE / "records.json").read_text())["records"][1:]:
+        name = o["function"].split("::")[-1]
+        print("%s %#x..%#x: extent mismatch, target FDE %d B, built %s %d B; target calls btree Iter::next at %s, "
+              "build inlines it; no byte comparison" % (HERE.name, o["start"], o["end"], o["target_fde_bytes"], name,
+                                                        o["built_bytes"], o["target_btree_next_calls"]))

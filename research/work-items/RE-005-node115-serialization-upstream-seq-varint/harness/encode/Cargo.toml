@@ -1,0 +1,12 @@
+[package]
+name = "seq_encode"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+build = "../build.rs"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+bincode = { path = "../z_forks/bincode-fork", default-features = false, features = ["std"] }

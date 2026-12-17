@@ -551,3 +551,64 @@ pub fn ka32_vq8_b(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8])
 pub fn ka32_vq8_c(m: &mut L1Map<[u8; 32], [u64; 8]>, k: &[u8; 32], v: &[u64; 8]) -> [u64; 8] {
     m.entry(k.clone()).or_insert(v.clone()).clone()
 }
+
+/// 72-byte value stand-in for 0x3cc8af0: a nested L1Map of plain 32-byte rows, then 40 bytes of plain data.
+/// The k64_vq3 layout above is its context user (the inner map type used directly with entry).
+#[unsafe(no_mangle)]
+pub fn ka32_vm72_a(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vm72_b(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn ka32_vm72_c(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) -> (L1Map<u64, [u64; 3]>, [u64; 5]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// A user in another module (another codegen unit) keeps this entry global (binding T). The global entry
+/// returns its sret pointer in rax, as 0x3cc8af0 does; the internal entry (without this user) does not.
+pub mod far_ka32_vm72 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn ka32_vm72_m(m: &mut L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>, k: &[u8; 32], v: &(L1Map<u64, [u64; 3]>, [u64; 5])) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}
+
+/// 128-byte value stand-in for 0x2db1040, 0x2db9e30, 0x4dc42f0 and 0x4dc52b0: 80 plain bytes, a nested L1Map of
+/// plain 24-byte rows at offset 0x50 (repr(C) keeps it there), then 16 plain bytes.
+#[repr(C)]
+#[derive(Clone)]
+pub struct R128(pub [u64; 10], pub L1Map<u64, [u64; 2]>, pub [u64; 2]);
+
+#[unsafe(no_mangle)]
+pub fn knz_vr128_a(m: &mut L1Map<std::num::NonZeroI64, R128>, k: &std::num::NonZeroI64, v: &R128) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn knz_vr128_b(m: &mut L1Map<std::num::NonZeroI64, R128>, k: &std::num::NonZeroI64, v: &R128) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn knz_vr128_c(m: &mut L1Map<std::num::NonZeroI64, R128>, k: &std::num::NonZeroI64, v: &R128) -> R128 {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_knz_vr128 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn knz_vr128_m(m: &mut L1Map<std::num::NonZeroI64, R128>, k: &std::num::NonZeroI64, v: &R128) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}

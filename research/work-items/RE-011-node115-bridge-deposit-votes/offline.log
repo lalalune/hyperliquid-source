@@ -1,0 +1,21 @@
+$ verify.py
+84 scenarios, 1105 votes; vote limit checked; 9/9 byte patches change the result
+$ mutants.py
+killed   voted as f64 > fraction -> voted as f64 >= fraction
+killed   if fraction == 0.0 { return true; } ->
+killed   voters.intersection(members).count() -> voters.len() + 1
+killed   && members_agree(fraction -> || members_agree(fraction
+killed   is_some_and(|decided| decided != report) -> is_some_and(|_| false)
+killed   entry.decided.is_some() || before || -> entry.decided.is_some() ||
+killed   > OUTSTANDING_VOTE_LIMIT -> >= OUTSTANDING_VOTE_LIMIT
+killed   entry.decided.as_ref() != Some(p) -> true
+killed   !self.has_report(&event, report) && ->
+killed   DEPOSIT_USD: u64 = 5_000_000 -> DEPOSIT_USD: u64 = 5_000_001
+killed   if payload.usd >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX -> if payload.usd > BRIDGE2_AMOUNT_EXCLUSIVE_MAX
+killed   if eth_id.event_type != Node115BridgeEvent::Deposit -> if false
+killed   if eth_id.block_number <= self.last_pruned -> if eth_id.block_number < self.last_pruned
+killed   if finished && !self.eth_id_to_deposit_votes.has_report(&event, payload) -> if false
+killed   self.bal.saturating_add(payload.usd) -> self.bal.wrapping_add(payload.usd)
+15/15 killed
+$ cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml
+125 passed, 0 failed

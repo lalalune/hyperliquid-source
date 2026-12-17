@@ -10,3 +10,32 @@ exit=0
 Control: records.json with one changed address must fail.
 control exit=1 (FAIL: records.json differs; rerun with --write)
 restored records.json matches
+
+Review fix (2026-12-17T12:08Z, box b3, origin/main f758aa1a84, Python 3.12.3, Capstone 5.0.7;
+static only). Fact controls now flip all 8 bits of each byte; a slot fact requires the
+near call ff /2. Times from /usr/bin/time.
+$ python3 -B research/work-items/RE-009-node115-sidecar-reader/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+5 exact FDE extents, 61 instruction facts; 2736 one-bit mutants (all 8 bits of each byte): 2696 rejected, 40 equivalent (rex_b_rip_relative 13, rex_r_without_register 4, rex_w_fixed_size 1, rex_x_without_sib 22)
+7 templates; success value 6192 bytes = 3 x (16 + 2048)
+direct callers of 0x422e730: 0x38c2749
+records.json matches
+3.29 s
+exit=0
+$ (control) the pre-fix records.json in place of the new one, then the plain run
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+5 exact FDE extents, 61 instruction facts; 2736 one-bit mutants (all 8 bits of each byte): 2696 rejected, 40 equivalent (rex_b_rip_relative 13, rex_r_without_register 4, rex_w_fixed_size 1, rex_x_without_sib 22)
+7 templates; success value 6192 bytes = 3 x (16 + 2048)
+direct callers of 0x422e730: 0x38c2749
+FAIL: records.json differs; rerun with --write
+exit=1
+The new records.json was restored (cmp equal).
+$ c=research/work-items/RE-009-node115-restore-publication-staging/checker_controls.py
+$ for m in old-slot old-rule any-rule; do python3 -B $c RE-009-node115-sidecar-reader $m; echo exit=$?; done
+RE-009-node115-sidecar-reader old-slot -> FAIL: accepted mutation 0x422e758+1 bit 3: ff1dea212b02
+exit=0
+RE-009-node115-sidecar-reader old-rule -> FAIL: accepted mutation 0x422e74d+0 bit 1: 4a89fb
+exit=0
+RE-009-node115-sidecar-reader any-rule -> FAIL: accepted mutation 0x422e758+1 bit 3: ff1dea212b02
+exit=0
+Each control stopped with FAIL as required (exit 0 means the control fired).

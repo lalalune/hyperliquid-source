@@ -5,6 +5,7 @@ reader of RE-009-node115-restore-publication-staging. A plain run must reproduce
 records.json byte for byte; --write regenerates it.
 """
 import argparse
+import collections
 import json
 import struct
 import sys
@@ -90,24 +91,19 @@ MARKER_SLOTS = {0x64E0950, 0x64E0928, 0x64E09E0}
 
 
 def check_facts(img):
+    """Each fact, then every one-bit mutant of its bytes (base.bit_controls)."""
     owners = {pc: next(n for n, (s, e) in FUNCTIONS.items() if s <= pc < e) for pc in FACTS}
-    controls, equivalent, observed = 0, 0, {}
+    rejected, equivalent, observed = 0, collections.Counter(), {}
     for pc, fact in sorted(FACTS.items()):
         ins = {i.address: i for i in img.sweep(FUNCTIONS[owners[pc]][0])}
         require(pc in ins, f"instruction boundary {pc:#x}")
         raw = bytes(ins[pc].bytes)
         require(img.valid(pc, raw, fact), f"fact {pc:#x} {fact}")
-        for offset in range(len(raw)):
-            mutant = bytearray(raw)
-            mutant[offset] ^= 1
-            if img.valid(pc, bytes(mutant), fact):
-                require(offset == 0 and raw[0] & 0xF0 == 0x40 and base.rip(ins[pc]) is not None,
-                        f"accepted mutation {pc:#x}+{offset}")
-                equivalent += 1
-            else:
-                controls += 1
+        r, e = base.bit_controls(img, ins[pc], lambda m, pc=pc, fact=fact: img.valid(pc, m, fact))
+        rejected += r
+        equivalent.update(e)
         observed[hex(pc)] = [owners[pc], raw.hex(), f"{ins[pc].mnemonic} {ins[pc].op_str}"]
-    return controls, equivalent, observed
+    return rejected, equivalent, observed
 
 
 def inventory(img, name, extent=None):
@@ -154,7 +150,8 @@ def main():
     for name, (start, end) in FUNCTIONS.items():
         require(img.exact(start) == end, f"{name} extent")
         extents[name] = [hex(start), hex(end), end - start]
-    controls, equivalent, observed = check_facts(img)
+    rejected, equivalent, observed = check_facts(img)
+    controls, summary = base.controls_summary(rejected, equivalent)
     template = img.read(TEMPLATE, 17)
     # Compact format piece: 0xc0 is the placeholder, then the literal length.
     require(template[:2] == b"\xc0\x0f" and template[2:17] == b"/lt_hashes.json",
@@ -195,7 +192,7 @@ def main():
         capstone=base.cs.__version__,
         extents=extents,
         observed=observed,
-        controls=dict(rejected=controls, equivalent_rex_b=equivalent),
+        controls=controls,
         sidecar_template=dict(address=hex(TEMPLATE), bytes=template.hex()),
         missing_file_message=dict(address=hex(MISSING), bytes=missing.hex()),
         sidecar_location=loc,
@@ -206,8 +203,7 @@ def main():
     text = json.dumps(payload, indent=1, sort_keys=True) + "\n"
     path = HERE / "records.json"
     print(base.SHA256, "Capstone", base.cs.__version__)
-    print(len(extents), "exact FDE extents,", len(FACTS), "instruction facts,", controls,
-          "one-bit mutations rejected,", equivalent, "equivalent REX.B encodings")
+    print(len(extents), "exact FDE extents,", len(FACTS), "instruction facts;", summary)
     print("sidecar", f"{loc['file']}:{loc['line']}:{loc['column']}",
           "template", template.hex())
     print("hub fold call", calls["into_hub"]["direct"]["0x37befd0"],

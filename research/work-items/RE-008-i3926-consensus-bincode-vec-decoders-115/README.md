@@ -1,13 +1,13 @@
-# RE-008: Node #115 Consensus `bincode_fork` `Vec<T>` Decoder Cluster (5 FDEs, +3,426 B)
+# RE-008: Node #115 Consensus `bincode_fork` `Vec<T>` Decoder Cluster (5 FDEs, 3,426 B)
 
 ## Scope & Target
 
 - **Issue**: #3926 (`consensus`, `RE-008`, `node/consensus/*`)
 - **Target binary**: Linux x86-64 `hl-node` #115 (`artifacts/node/115/hl-node`, `105,896,032` bytes, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
-- **Objective**: Independently reconstruct and compile (clean-room `#![forbid(unsafe_code)]` Rust with `rustc +1.95.0 --offline`, zero byte transplantation) 5 strictly disjoint, previously unmatched first-party `consensus` `bincode_fork` `Vec<T>` decode monomorphizations (`+3,426 B`) in the `0x5824340..0x582610f` consensus wire-decode cluster, verifying exact `.eh_frame` FDE boundaries, consensus caller call-sites, deterministic double-build reproducibility, fixed-layout `S+A-P` relocation destinations, and negative/corruption controls.
+- **Objective**: Independently reconstruct and compile (clean-room `#![forbid(unsafe_code)]` Rust with `rustc +1.95.0 --offline`, zero byte transplantation) five internally disjoint `consensus` `bincode_fork` `Vec<T>` decode monomorphizations (`3,426 B`) in the `0x5824340..0x582610f` consensus wire-decode cluster, verifying exact `.eh_frame` FDE boundaries, consensus caller call-sites, deterministic double-build reproducibility, fixed-layout `S+A-P` relocation destinations, and negative/corruption controls.
 - **Honest gate status**: `consensus` `identity` gate remains `false`.
 
-## Reconstructed FDEs (5 FDEs, +3,426 B Total)
+## Reconstructed FDEs (5 FDEs, 3,426 B Total)
 
 | Window ID | ELF `.text` VA Range | Size | Non-Reloc Match | Raw-Equal | Relocs | Verified Consensus Caller(s) | Semantic Role |
 |---|---|---:|---:|---:|---:|---|---|
@@ -32,6 +32,42 @@ Non-consensus sibling `Vec<T>` decoders in the adjacent address range (`0x58251a
   - 5/5 `+8`-byte relocation shifts rejected by `byte_progress.compare`.
   - Synthetic overlapping window rejected by `byte_progress.load_coverage`.
 - **Raw verification log**: `offline.log` (digest pinned in `MANIFEST.sha256` alongside all source and output files).
+
+## Registration against existing serialization evidence
+
+At `89ad137d3446eaeddb6f8ed790b03d6390a99a1c` staging all five results
+failed the repository overlap check. A consensus caller establishes use
+of the decoder. The same function can already have a registered
+serialization comparison. The [offline comparison](registration.log)
+checks the prior source bytes and descriptor fields against this build.
+
+| FDE start | Current owner | Prior compiler slice | Bytes |
+| --- | --- | --- | ---: |
+| 0x5824340 | `node115-bincode-vec-5824340` | [decoded hex](../RE-005-node115-bincode-vec-decode/rebuilt.hex) +687 | 555 |
+| 0x58258f0 | `node115-bincode-vec-58258f0` | [decoded hex](../RE-005-node115-bincode-vec-decode/rebuilt.hex) +1242 | 693 |
+| 0x5825e60 | `node115-fp-re005-vec-t96-5825e60` | [binary](../RE-005-node115-serialization-vec-t96-decode/bodies.bin) +0 | 687 |
+
+These three slices match all 1,935 compiler bytes. The target SHA-256
+and all 27 relocation locations, widths, kinds, addends and field
+destinations agree. An initial comparison confused the GOT slot
+0x64df480 with its resolved allocator 0x6355830. The verifier now checks
+the slot and the recorded resolved destination separately where both
+are available.
+
+The staged and exported additions at this revision are the 795-byte
+transaction attachment decoder at 0x5824840 and the 696-byte block
+decoder at 0x5824c60. Together they match 1,391 of 1,491 raw bytes and
+all 1,363 bytes outside 32 four-byte relocation fields. The pointers
+still index the complete five-record comparison. All original rebuild,
+caller and corruption checks run before selection. Staging rejects
+unrecognized conflicts and retains existing owners. A repeat after
+registration yields no additional ranges.
+
+For this replay the verifier reused cached Rust 1.95.0 allocator rlibs
+and compiled the three local Rust sources twice. To export a proposed
+delta after validation, add `--delta-out work/i3926/delta.json` to the
+verification command below. The coverage summary is for a temporary
+registry. No component gate is advanced.
 
 ## Verification
 

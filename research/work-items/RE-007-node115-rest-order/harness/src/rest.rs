@@ -1,5 +1,5 @@
-//! Adding a resting order to the margin index.
-use crate::account::{Account, AssetMap};
+//! Adding and removing resting orders in the margin index.
+use crate::account::{Account, AssetMap, Held};
 use crate::meta::Meta;
 use limits::{limits, Kind, User};
 use std::collections::VecDeque;
@@ -95,6 +95,31 @@ fn product(a: u64, b: u64) -> Option<u64> {
     } else {
         Some(value)
     }
+}
+
+impl State {
+    #[inline(always)]
+    fn held(&self, user: User, asset: u64) -> Held {
+        let account = self.users.get(&user).unwrap_or(&NO_ACCOUNT);
+        account.position(asset, &self.meta)
+    }
+}
+
+/// Removes an order, with the position and mark at that moment.
+#[inline(never)]
+pub fn release(state: &mut State, asset: u64, user: &User, side: bool, limit: Px, requested: u64) {
+    let held = state.held(*user, asset);
+    state.index.apply(&Row {
+        asset,
+        user: *user,
+        side,
+        limit,
+        requested,
+        size: held.size,
+        leverage: held.leverage,
+        mark: state.oracle[(asset % 10_000) as usize].mark,
+        add: false,
+    });
 }
 
 #[inline(never)]

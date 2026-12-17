@@ -158,6 +158,76 @@ impl UserState {
     }
 }
 
+/// One negative available margin: None for the cross account, Some(asset) for an
+/// isolated position (48-byte element of the Vec built by node 115 0x3beb390).
+pub struct Deficit {
+    pub asset: Option<u64>,
+    pub value: i64,
+    pub user: [u8; 20],
+}
+
+impl UserState {
+    /// Clean-room model of node 115 0x3beb390: cross available margin first, then
+    /// every isolated position, keeping the negative ones.
+    pub fn margin_deficits(&self, user: &[u8; 20], req: MarginRequirement, cap: NonZeroU8, o: &Oracle, st: &Store) -> Vec<Deficit> {
+        let mut out = Vec::new();
+        let value = self.available_margin(None, req, cap, o, st);
+        if value < 0 {
+            out.push(Deficit { asset: None, value, user: *user });
+        }
+        for (asset, pos) in self.positions.iter() {
+            if pos.mode == 0 {
+                continue;
+            }
+            let value = self.available_margin(Some(*asset), req, cap, o, st);
+            if value < 0 {
+                out.push(Deficit { asset: Some(*asset), value, user: *user });
+            }
+        }
+        out
+    }
+}
+
+/// Clean-room model of node 115 0x3bebd70 (898 B): the initial-margin shortfall
+/// of the account. Starts from the balance at +0x48, adds notional minus initial
+/// requirement for cross positions and for isolated positions whose value is
+/// below their requirement, and returns how far the total is below zero.
+pub fn initial_shortfall(s: &UserState, o: &Oracle) -> i64 {
+    let mut acc = s.balance;
+    for (asset, pos) in s.positions.iter() {
+        let price = o.px(*asset);
+        let signed = if price < 0 { None } else { price.checked_mul(pos.size) }.unwrap();
+        let requirement = signed.unsigned_abs() / u64::from(pos.leverage.get());
+        if pos.mode == 1 {
+            let value = add_i(signed, pos.balance);
+            let requirement = to_i(requirement);
+            if value < requirement {
+                acc = sub_i(add_i(acc, value), requirement);
+            }
+        } else {
+            let total = add_i(acc, signed);
+            acc = sub_i(total, to_i(requirement));
+        }
+    }
+    0i64.saturating_sub(acc).max(0)
+}
+
+#[inline]
+fn to_i(x: u64) -> i64 {
+    i64::try_from(x).unwrap()
+}
+
+#[inline]
+fn sub_i(a: i64, b: i64) -> i64 {
+    let (r, overflow) = a.overflowing_sub(b);
+    if overflow {
+        report_saturation(0);
+        a.saturating_sub(b)
+    } else {
+        r
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -231,5 +301,39 @@ mod tests {
         assert_eq!(cross(&large(&with_iso), false), cross(&small(&with_iso), false));
         assert_eq!(cross(&large(&with_iso), true), cross(&small(&with_iso), true));
         assert_ne!(cross(&small(&with_iso), true), cross(&small(&base), true));
+    }
+
+    #[test]
+    fn deficits_list_cross_then_negative_isolated() {
+        let o = oracle();
+        let healthy = UserState { positions: L1Map::Small(VecDeque::from([(1, pos(1, 100, 8))])), other: [0; 5], balance: 0 };
+        assert!(healthy.margin_deficits(&[7; 20], MarginRequirement::Initial, cap(), &o, &store()).is_empty());
+        let broke = UserState { positions: L1Map::Large(BTreeMap::from([(1, pos(1, -500, 8))])), other: [0; 5], balance: -3 };
+        let got = broke.margin_deficits(&[7; 20], MarginRequirement::Initial, cap(), &o, &store());
+        assert_eq!(got.iter().map(|d| d.asset).collect::<Vec<_>>(), vec![None, Some(1)]);
+        assert!(got.iter().all(|d| d.value < 0 && d.user == [7; 20]));
+        assert_eq!(got[0].value, -3);
+        assert_eq!(got[1].value, broke.available_margin(Some(1), MarginRequirement::Initial, cap(), &o, &store()));
+    }
+
+    #[test]
+    fn shortfall_counts_cross_and_underwater_isolated() {
+        let o = oracle();
+        let empty = UserState { positions: L1Map::Small(VecDeque::new()), other: [0; 5], balance: -9 };
+        assert_eq!(initial_shortfall(&empty, &o), 9);
+        let rich = UserState { positions: L1Map::Small(VecDeque::new()), other: [0; 5], balance: 9 };
+        assert_eq!(initial_shortfall(&rich, &o), 0);
+        // px(0) = 10: cross size -8 gives notional -80, requirement 80 / 4 = 20: 0 - 80 - 20 = -100.
+        let cross = [(0, pos(0, 0, -8))];
+        // px(1) = 20: isolated size 8, balance -200 gives value -40 < 40, adds -40 - 40.
+        let both = [(0, pos(0, 0, -8)), (1, pos(1, -200, 8))];
+        // isolated with value 260 >= 40 is skipped.
+        let healthy = [(0, pos(0, 0, -8)), (1, pos(1, 100, 8))];
+        for (v, want) in [(&cross[..], 100), (&both[..], 180), (&healthy[..], 100)] {
+            let small = UserState { positions: L1Map::Small(v.iter().copied().collect()), other: [0; 5], balance: 0 };
+            let large = UserState { positions: L1Map::Large(v.iter().copied().collect()), other: [0; 5], balance: 0 };
+            assert_eq!(initial_shortfall(&small, &o), want);
+            assert_eq!(initial_shortfall(&large, &o), want);
+        }
     }
 }

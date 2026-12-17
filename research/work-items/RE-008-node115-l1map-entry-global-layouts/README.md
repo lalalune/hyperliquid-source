@@ -1,6 +1,6 @@
 # RE-008 node 115: twenty-five global L1Map::entry instances and fourteen callees (users outside the l1map module)
 
-Status: **thirty-nine functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
+Status: **forty-five functions matched, relocation-qualified.** One rustc 1.95.0 build of `candidate.rs` (with the upstream
 rlib `bridge.rs`) reproduces twenty-five complete global `L1Map<K, V>::entry` FDEs and fourteen complete std callees outside
 their relocation fields, with byte-equal LSDAs where the target has one. `candidate.rs` compiles
 the foundation [`src/node115-base/src/l1_map.rs`](../../../src/node115-base/src/l1_map.rs) unchanged through
@@ -38,6 +38,7 @@ These windows count for the foundation component. This packet does not close a g
 | `0x4dc6230..0x4dc6523` | 755 | `L1Map<u64, LB>::entry` | 10 | 40 B equal |
 | `0x2dbc240..0x2dbc536` | 758 | `L1Map<u64, MM>::entry` | 10 | 40 B equal |
 | `0x3cce350..0x3cce6d9` | 905 | `L1Map<[u8; 20], M2>::entry` | 11 | 40 B equal |
+| `0x2db50f0..0x2db54eb` | 1019 | `L1Map<(IpAddr, u16), u64>::entry` | 9 | 36 B equal |
 | `0x2376cb0..0x2376f81` | 721 | `Vec<(([u8; 20], u64), [u64; 4])>::from_iter` called by `0x2db54f0` | 14 | 64 B equal |
 | `0x24c9aa0..0x24c9d61` | 705 | `VecDeque<(([u8; 20], u64), [u64; 4])>::binary_search_by` called by `0x2db54f0` | 5 | none |
 | `0x23a99d0..0x23a9b73` | 419 | `BTreeMap<([u8; 20], u64), [u64; 4]>::from_iter(VecDeque)` called by `0x2db54f0` | 9 | 28 B equal |
@@ -52,10 +53,15 @@ These windows count for the foundation component. This packet does not close a g
 | `0x57f5390..0x57f54d5` | 325 | `VecDeque<(NonZeroI32, u64)>::binary_search_by` called by `0x4dc7560` | 0 | none |
 | `0x23ac100..0x23ac28d` | 397 | `BTreeMap<NonZeroI32, u64>::from_iter(VecDeque)` called by `0x2dbbe70` | 9 | 28 B equal |
 | `0x5160660..0x51607ed` | 397 | `BTreeMap<NonZeroI32, u64>::from_iter(VecDeque)` called by `0x4dc7560` | 9 | 28 B equal |
+| `0x2360440..0x23606f1` | 689 | `Vec<((IpAddr, u16), u64)>::from_iter` called by `0x2db50f0` | 14 | 64 B equal |
+| `0x24c9eb0..0x24ca030` | 384 | `VecDeque<((IpAddr, u16), u64)>::binary_search_by` called by `0x2db50f0` | 2 | none |
+| `0x1d662d0..0x1d665bb` | 747 | btree `search_tree` for `(IpAddr, u16)` keys called by `0x2db50f0` | 0 | none |
+| `0x23ad430..0x23ad5bf` | 399 | `BTreeMap<(IpAddr, u16), u64>::from_iter(VecDeque)` called by `0x2db50f0` | 9 | 32 B equal |
+| `0x24b7100..0x24b7471` | 881 | `[((IpAddr, u16), u64)]::binary_search_by` (core) called by `0x24c9eb0` | 0 | none |
 
-* Total 31,053 bytes, 0 differences outside relocation fields (`0x4553c50` has no relocations and is raw-equal). No
+* Total 35,172 bytes, 0 differences outside relocation fields (`0x4553c50` and `0x24b7100` have no relocations and are raw-equal). No
   other evidence registered these starts. The callee rows are reached through the resolved relocations of the
-  matched entry bodies. The three `BTreeMap::from_iter` callees call `driftsort_main` through a GOT slot whose RELATIVE target is checked; `bridge.rs` defines `W` and `E3` and instantiates the same `from_iter` upstream so the downstream build takes that GOT form.
+  matched entry bodies. The `BTreeMap::from_iter` callees call `driftsort_main` through a GOT slot whose RELATIVE target is checked; `bridge.rs` defines `W` and `E3` and instantiates the same `from_iter` upstream (also for `(IpAddr, u16) -> u64`: without `up_ipp` the `0x23ad430` callee builds 415 B, scratch run not recorded) so the downstream build takes that GOT form.
 * All source symbols are global (`T`). Every relocation resolves consistently: Rust callees to FDE starts, imports to
   their GOT slots (`_rjem_sdallocx` RELATIVE to a registered window, `memcmp` GLOB_DAT) and the `_Unwind_Resume` PLT
   stub. The log lists each destination and the windows registered there at the recorded run.
@@ -111,6 +117,15 @@ These windows count for the foundation component. This packet does not close a g
   target's offsets; a flat struct with the `u64` between the two maps is reordered by rustc to 0/64/32/72, so the
   nesting is the smallest stand-in found with the target offsets. The entry body is the same for both (scratch sweep).
   Inner key/value types are stand-ins. Callees not matched.
+* `(IpAddr, u16) -> u64` for `0x2db50f0`. Read from the target disassembly of its `search_tree` callee `0x1d662d0`:
+  leaf keys start at node +0x60 with a 20-byte stride (values first, so 8-byte values) and the length is at +0x13e; a key
+  compares its tag byte at +0 first, for tag 1 sixteen bytes at +1 in big-endian 16-bit steps (bytewise order), then a
+  native `u16` at +0x12. That is the derived order of `(std::net::IpAddr, u16)` (tag 0 `V4`, tag 1 `V6` octets, then the
+  port). The entry copies the 20-byte key with a 16-byte move from +1 and a 4-byte move from +0x10 and uses tag value 2
+  as the `Option` niche. The value is `u64` here; `i64` builds the same bytes (scratch sweep, not recorded), so its signedness is
+  not fixed. The four `alloc` callees are registered with the `rust-alloc` dependency tag and the second-level `core::slice::binary_search_by` callee `0x24b7100` (reached through `0x24c9eb0`; `verify.py` follows it as a callee of a callee) with `rust-core`. The binary_search_by and
+  search_tree callees are also called from `0x2af9755`..`0x2af9efc` (not analysed). The entry is reached from `0x29f7422`
+  and `0x29f7912`; the owning component is not established (a socket-address keyed map).
 * Earlier layouts came from a sweep (prose-only exploration, scratch builds not recorded). Types of the same size,
   alignment, ordering and drop behaviour compile identically. For `0x2db54f0` a 32-byte `[u8; 32]` value gave the
   same `entry` as `[u64; 4]`. For `0x3cc7880`, `u8`, `bool` and `E3` give the same `entry`. The node type names are unknown.

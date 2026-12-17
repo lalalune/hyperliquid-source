@@ -237,6 +237,18 @@
   "escape": [
    "M14"
   ],
+  "exit_tag": [
+   "M17",
+   "check: exit: a tag known only not to be 5 is rejected"
+  ],
+  "join_byte": [
+   "check: join: byte 4 and a frame address (low byte unknown) give unknown",
+   "check: join: byte 4 and an allocation give unknown"
+  ],
+  "reach": [
+   "M16",
+   "check: reach: a callee that may read [-0x88, -0x78) spoils and exposes the box whose pointer is at -0x80"
+  ],
   "store": [
    "M15"
   ]
@@ -673,6 +685,14 @@
   [
    "M15 store into the filled box",
    "caught"
+  ],
+  [
+   "M16 callee writes through the box pointer it reads",
+   "caught"
+  ],
+  [
+   "M17 error tag known only not 5",
+   "caught"
   ]
  ],
  "emulation": {
@@ -845,6 +865,72 @@
   "rows": 128,
   "rows_differing_from_0x2f35c20": 0
  },
+ "engine_checks": [
+  [
+   "exit: tag 9 with the filled box is Ok",
+   true
+  ],
+  [
+   "exit: tag 9 with an allocation not marked filled is rejected",
+   true
+  ],
+  [
+   "exit: tag 9 with a frame address is rejected",
+   true
+  ],
+  [
+   "exit: a tag known not to be 9 is an error exit",
+   true
+  ],
+  [
+   "exit: tag 4 is an error exit",
+   true
+  ],
+  [
+   "exit: a tag known only not to be 5 is rejected",
+   true
+  ],
+  [
+   "exit: an unknown tag is rejected",
+   true
+  ],
+  [
+   "join: bytes 4 and not-9 give not 9",
+   true
+  ],
+  [
+   "join: bytes 4 and 9 give unknown",
+   true
+  ],
+  [
+   "join: byte 4 and a byte known only not to be 5 give unknown",
+   true
+  ],
+  [
+   "join: byte 4 and a frame address (low byte unknown) give unknown",
+   true
+  ],
+  [
+   "join: byte 4 and an allocation give unknown",
+   true
+  ],
+  [
+   "join: equal values are kept",
+   true
+  ],
+  [
+   "join: different values that are not bytes give unknown",
+   true
+  ],
+  [
+   "reach: a callee that may read [-0x88, -0x78) spoils and exposes the box whose pointer is at -0x80",
+   true
+  ],
+  [
+   "reach: a callee that may read [-0x78, -0x70) leaves the box whose pointer is at -0x80",
+   true
+  ]
+ ],
  "engine_mutants": {
   "call": [
    "K1",

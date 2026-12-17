@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
 out=work/risk-question-outcome-cfi
 cargo +1.95.0 rustc --manifest-path src/node115-risk-question-outcome/Cargo.toml --offline --locked --release --bin risk_question_outcome --target-dir "$out" -q -- --emit=obj

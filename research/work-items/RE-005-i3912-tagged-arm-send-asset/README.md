@@ -21,7 +21,7 @@ The arm writes a map of length 8: the type entry, then five strings inline: dest
 its key write. The last two entries go through out-of-line rmp Compound::serialize_field instances with this arm
 as their only caller. 0x471b410 writes key fromSubAccount and gets the string pointer and length at +0x80 and
 +0x88 as values. 0x471b370 writes key nonce and gets the u64 at +0x90 as a value. These two helpers also match in
-this build. They are not registered by this packet.
+this build. RE-005-i3912-send-asset-field-from-sub-account and RE-005-i3912-send-asset-field-nonce register them.
 
 ## Source and controls
 
@@ -35,8 +35,10 @@ driver.rs is the RE-005-i3912-tagged-arm-sub-account-spot-transfer driver with t
         pub nonce: u64,
     }
 
-Both derive Serialize. The plain String and u64 on the last two fields give the promoted out-of-line field
-helpers, as RE-005-i3912-tagged-arm-newtype-fields describes. controls.py rebuilds plain-strings, with the five
+Both derive Serialize. The last two fields are a plain String and u64 here. With either of them as a newtype
+instead, the arm and both field helpers rebuild to the same bytes (offline.log of
+RE-005-i3912-send-asset-field-from-sub-account and RE-005-i3912-send-asset-field-nonce), so the bytes do not
+say which form the original used for those two fields. controls.py rebuilds plain-strings, with the five
 leading strings as plain String. It is 662 B and not relocation-qualified. The name Txt is a stand-in.
 
 ## Reproduce

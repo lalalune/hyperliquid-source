@@ -1,0 +1,45 @@
+RE-008 #3926 node #115, Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bba20efa7c466548427e2fb699cd59452608a5a3c06d4dcfe74f368aceb270b8  work/i3926/jdeps/release/deps/libtikv_jemalloc_sys-1a8e41763f3e87d0.rlib
+7d1cb8d446e6538a2429c06114f65f137e7d4c06c47f97fdc308ba7c696f4325  work/i3926/jdeps/release/deps/libtikv_jemallocator-13d441588d63803f.rlib
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10
+Prior staging result on 2e6b6e153f9adbbb0e1700eab7095a17cd93a6e1
+ValueError: Overlapping target windows would double count bytes
+Registration comparison on 89ad137d3446eaeddb6f8ed790b03d6390a99a1c
+First attempt compared the resolved allocator to the slot
+AssertionError: (104159280, {'offset': 173, 'width': 4, 'type': 9, 'addend': -4, 'symbol': '_rjem_malloc', 'target_va': '0x64df480', 'target_section': '.got', 'got_relative_target': '0x6355830'})
+Field and resolved destination checked separately
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+registry windows 98293
+FDE 0x5824340 0x582456b bytes 555 source_sha256 c51b930a663573c1adef629f502920f9150d69e9b1ed963411c7eba2a1ef47d4 target_sha256 3fecb4908df7c3081467b86090ff3c6ea2afa11cb7366935232ac7c7b9621b69
+raw 527 nonrel 519 different [29, 30, 31, 32, 173, 174, 175, 350, 351, 352, 465, 466, 467, 490, 491, 492, 496, 497, 498, 512, 513, 514, 543, 544, 545, 551, 552, 553]
+callers [{'call_va': '0x59d5f13', 'callee_va': '0x5824340', 'caller': '0x59d5ea0 BlockParent/header decoder'}]
+owner node115-bincode-vec-5824340 research/work-items/RE-005-node115-bincode-vec-decode/rebuilt.hex decoded offset 687 identical bytes 555 identical relocation fields and destinations 9
+FDE 0x5824840 0x5824b5b bytes 795 source_sha256 8d0f84ed770abe52bbeca787e380b2e7b4bdc08da18f1118e8a7e18b869ed6fc target_sha256 b6e022d43edcdff560d395a9eff26aae32df752863550d674cfdb449abfb4f4f
+raw 745 nonrel 731 different [32, 33, 34, 35, 176, 177, 178, 406, 407, 408, 520, 521, 522, 586, 587, 588, 614, 615, 616, 620, 621, 622, 636, 637, 638, 674, 675, 676, 682, 683, 684, 732, 733, 734, 756, 757, 758, 764, 765, 766, 777, 778, 779, 780, 785, 786, 787, 791, 792, 793]
+callers [{'call_va': '0x4e05366', 'callee_va': '0x5824840', 'caller': '0x4e052f0 consensus Option<Arc<Vec<(ConsensusTxHash, Tx)>>> decoder'}, {'call_va': '0x4fbaed0', 'callee_va': '0x5824840', 'caller': '0x4fbad90 consensus/rpc.rs attachment decoder'}]
+unoccupied
+FDE 0x5824c60 0x5824f18 bytes 696 source_sha256 ee33921c332e1d019b971245b52738e907a539558e6e14061062dcb39b0daf78 target_sha256 6215eb2914e6119d1d37500e75a70919db2494390af01700b28616c5ea6233e6
+raw 646 nonrel 632 different [29, 30, 31, 32, 175, 176, 177, 304, 305, 306, 431, 432, 433, 500, 501, 502, 525, 526, 527, 531, 532, 533, 547, 548, 549, 581, 582, 583, 589, 590, 591, 636, 637, 638, 657, 658, 659, 665, 666, 667, 678, 679, 680, 681, 686, 687, 688, 692, 693, 694]
+callers [{'call_va': '0x5b56865', 'callee_va': '0x5824c60', 'caller': '0x5b56660 consensus signed block response decoder'}]
+unoccupied
+FDE 0x58258f0 0x5825ba5 bytes 693 source_sha256 c13a09c6bc0149ddd649cfe4022a37110a0041a45003a70ebc06cd718e1d3c50 target_sha256 424d2c6ed90e021a21b0597b89cc5ab6e49de895816dd89f83148ae5ba784aca
+raw 665 nonrel 657 different [35, 36, 37, 38, 190, 191, 192, 483, 484, 485, 599, 600, 601, 627, 628, 629, 633, 634, 635, 649, 650, 651, 681, 682, 683, 689, 690, 691]
+callers [{'call_va': '0x5969038', 'callee_va': '0x58258f0', 'caller': '0x5968f10 consensus Tc::decode'}]
+owner node115-bincode-vec-58258f0 research/work-items/RE-005-node115-bincode-vec-decode/rebuilt.hex decoded offset 1242 identical bytes 693 identical relocation fields and destinations 9
+FDE 0x5825e60 0x582610f bytes 687 source_sha256 448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79 target_sha256 37d1dc2880e502a72d3891647e4dbca47ae0cd6d0e7c82a515b7e8fe56c1c571
+raw 659 nonrel 651 different [35, 36, 37, 38, 195, 196, 197, 469, 470, 471, 589, 590, 591, 617, 618, 619, 623, 624, 625, 639, 640, 641, 675, 676, 677, 683, 684, 685]
+callers [{'call_va': '0x4de6489', 'callee_va': '0x5825e60', 'caller': '0x4de6470 consensus Qc voter-map normalization'}]
+owner node115-fp-re005-vec-t96-5825e60 research/work-items/RE-005-node115-serialization-vec-t96-decode/bodies.bin decoded offset 0 identical bytes 687 identical relocation fields and destinations 9
+
+running 2 tests
+test tests::rejects_overflow_and_element_error_drops_partial_arcs ... ok
+test tests::decodes_hash_vector_and_enforces_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+VERIFIED RE-008-i3926-consensus-bincode-vec-decoders-115: 5 FDEs, 3,426 B (3,242 raw-equal, 3,190/3,190 non-reloc = 100.00%, 59 relocs S+A-P verified); negative controls={'bit_flip_rejected': 5, 'truncation_rejected': 5, 'reloc_shift_rejected': 5, 'overlap_rejected': True}; staged consensus=632w/190,240B
+e9bb6d0bc5c39be54660b4370f15b60a7aff06cbb0806ec0f7e347ef1acae1f1  delta.json
+node115-fp-i3926-consensus-vec-tx-attach-5824840 0x5824840 0x5824b5b 795 ['windows', 1, 'relocations']
+node115-fp-i3926-consensus-vec-block-arc-5824c60 0x5824c60 0x5824f18 696 ['windows', 2, 'relocations']
