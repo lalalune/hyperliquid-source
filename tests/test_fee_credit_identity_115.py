@@ -27,11 +27,13 @@ class FeeCreditIdentity115Tests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_ledger_windows(self):
-        ledger = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
-        ids = {w['id'] for w in ledger['windows'] if w['component'] == 'fees'}
-        self.assertIn('node115-fee-credit-secondary-3c1a250', ids)
-        self.assertIn('node115-fee-credit-extra-3c1a3f0', ids)
-        self.assertIn('node115-fee-user-state-3c18260', ids)
+        sys.path.insert(0, str(ROOT / 'tools'))
+        from byte_progress import load_registry
+        ledger = load_registry(ROOT)
+        spans = {(w['start'], w['end']) for w in ledger['windows'] if w['component'] == 'fees'}
+        self.assertIn((0x3c1a250, 0x3c1a3eb), spans)
+        self.assertIn((0x3c1a3f0, 0x3c1a50b), spans)
+        self.assertIn((0x3c18260, 0x3c18389), spans)
 
 
 if __name__ == '__main__':
