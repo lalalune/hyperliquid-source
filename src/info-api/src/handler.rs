@@ -22,7 +22,10 @@ use node115_json_error_position::position as json_error_position;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
 
 use crate::request::{parse_info_request_kind, InfoRequestKind, RequestParseError};
-use crate::response::vault_summaries::{creation_cutoff, write_vault_summaries, VaultSummaryCache};
+use crate::response::vault_summaries::{
+    creation_cutoff, write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
+    VaultSummarySource,
+};
 use crate::response::DelegatorSummary;
 use crate::router::{
     check_request_access, sanitize_elapsed_secs, RequestAccess, HANDLE_REQUEST_RATE_LIMITER,
@@ -156,6 +159,34 @@ impl AbstractionState {
     }
 }
 
+/// Snapshot of a vault and the signed result of its equity query (0x2ed7922).
+#[derive(Clone, Debug)]
+pub struct VaultSnapshot {
+    pub name: String,
+    pub vault_address: [u8; 20],
+    pub leader: [u8; 20],
+    pub is_closed: bool,
+    pub relationship: VaultRelationship,
+    pub create_time_millis: u64,
+    pub equity: i64,
+}
+
+impl VaultSnapshot {
+    fn summary(&self) -> VaultSummary {
+        VaultSummary::from_source(
+            &VaultSummarySource {
+                name: &self.name,
+                vault_address: self.vault_address,
+                leader: self.leader,
+                is_closed: self.is_closed,
+                relationship: &self.relationship,
+                create_time_millis: self.create_time_millis,
+            },
+            self.equity,
+        )
+    }
+}
+
 /// Read-only ABCI state snapshot consumed by `InfoApiServer` across all 55 `InfoRequestKind` variants.
 #[derive(Clone, Debug)]
 pub struct InfoStateSnapshot {
@@ -163,7 +194,8 @@ pub struct InfoStateSnapshot {
     pub height: u64,
     pub exchange_time_ms: u64,
     pub perp_universe: Vec<PerpMetaEntry>,
-    /// Cache after the count check in the vaultSummaries future.
+    /// Vaults in table iteration order. None supplies only the precomputed cache.
+    pub vaults: Option<Vec<VaultSnapshot>>,
     pub vault_cache: VaultSummaryCache,
     /// Injected wall clock at the cache read, independent of the exchange timestamp.
     pub vault_now_ms: u64,
@@ -188,6 +220,7 @@ impl InfoStateSnapshot {
             height,
             exchange_time_ms,
             perp_universe: Vec::new(),
+            vaults: None,
             vault_cache: VaultSummaryCache::default(),
             vault_now_ms: exchange_time_ms,
             spot_meta_json: r#"{"tokens":[],"universe":[]}"#.to_string(),
@@ -289,7 +322,7 @@ impl InfoApiServer {
         response
     }
 
-    fn dispatch_kind(&self, kind: InfoRequestKind, body: &[u8]) -> InfoHttpResponse {
+    fn dispatch_kind(&mut self, kind: InfoRequestKind, body: &[u8]) -> InfoHttpResponse {
         match kind {
             InfoRequestKind::FileSnapshot => {
                 // Localhost gate already verified above.
@@ -325,6 +358,13 @@ impl InfoApiServer {
                         Err(response) => return response,
                     },
                 };
+                // 0x29694b4 skips both compute and update on equal counts,
+                // even if the supplied vault fields or equity have changed.
+                if let Some(vaults) = &self.snapshot.vaults {
+                    self.snapshot.vault_cache.refresh(vaults.len(), || {
+                        vaults.iter().map(VaultSnapshot::summary).collect()
+                    });
+                }
                 let cutoff = creation_cutoff(self.snapshot.vault_now_ms);
                 let rows = self.snapshot.vault_cache.get(leader.as_ref(), cutoff);
                 let mut json = Vec::new();
