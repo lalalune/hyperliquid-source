@@ -1,0 +1,110 @@
+2ca4090 4156 push r14
+2ca4092 53 push rbx
+2ca4093 50 push rax
+2ca4094 0fb6877e010000 movzx eax, byte ptr [rdi + 0x17e]
+2ca409b 83c0fd add eax, -3
+2ca409e 83f803 cmp eax, 3
+2ca40a1 0f8719010000 ja 0x2ca41c0
+2ca40a7 4889fb mov rbx, rdi
+2ca40aa 488d0d0f7996fd lea rcx, [rip - 0x26986f1]
+2ca40b1 48630481 movsxd rax, dword ptr [rcx + rax*4]
+2ca40b5 4801c8 add rax, rcx
+2ca40b8 ffe0 jmp rax
+2ca40ba 4881c388010000 add rbx, 0x188
+2ca40c1 4889df mov rdi, rbx
+2ca40c4 4883c408 add rsp, 8
+2ca40c8 5b pop rbx
+2ca40c9 415e pop r14
+2ca40cb e9906e0000 jmp 0x2caaf60
+2ca40d0 80bb0104000003 cmp byte ptr [rbx + 0x401], 3
+2ca40d7 0f85d0000000 jne 0x2ca41ad
+2ca40dd 0fb68300020000 movzx eax, byte ptr [rbx + 0x200]
+2ca40e4 83f805 cmp eax, 5
+2ca40e7 0f8492000000 je 0x2ca417f
+2ca40ed 83f803 cmp eax, 3
+2ca40f0 0f85b7000000 jne 0x2ca41ad
+2ca40f6 488dbb08020000 lea rdi, [rbx + 0x208]
+2ca40fd e83ee8feff call 0x2c92940
+2ca4102 e9a6000000 jmp 0x2ca41ad
+2ca4107 80bb1802000003 cmp byte ptr [rbx + 0x218], 3
+2ca410e 0f85ac000000 jne 0x2ca41c0
+2ca4114 80bb1002000003 cmp byte ptr [rbx + 0x210], 3
+2ca411b 0f859f000000 jne 0x2ca41c0
+2ca4121 488dbba8010000 lea rdi, [rbx + 0x1a8]
+2ca4128 80bba001000000 cmp byte ptr [rbx + 0x1a0], 0
+2ca412f 0f8493000000 je 0x2ca41c8
+2ca4135 488b07 mov rax, qword ptr [rdi]
+2ca4138 f048ff08 lock dec qword ptr [rax]
+2ca413c 0f8595000000 jne 0x2ca41d7
+2ca4142 ff1580bc8303 call qword ptr [rip + 0x383bc80]
+2ca4148 e98a000000 jmp 0x2ca41d7
+2ca414d 80bbd804000003 cmp byte ptr [rbx + 0x4d8], 3
+2ca4154 7557 jne 0x2ca41ad
+2ca4156 488dbbb0010000 lea rdi, [rbx + 0x1b0]
+2ca415d e8be160000 call 0x2ca5820
+2ca4162 488bb398010000 mov rsi, qword ptr [rbx + 0x198]
+2ca4169 4885f6 test rsi, rsi
+2ca416c 743f je 0x2ca41ad
+2ca416e 488bbba0010000 mov rdi, qword ptr [rbx + 0x1a0]
+2ca4175 31d2 xor edx, edx
+2ca4177 ff1523b38303 call qword ptr [rip + 0x383b323]
+2ca417d eb2e jmp 0x2ca41ad
+2ca417f 488dbb40020000 lea rdi, [rbx + 0x240]
+2ca4186 e865ddfeff call 0x2c91ef0
+2ca418b 488bb318020000 mov rsi, qword ptr [rbx + 0x218]
+2ca4192 4885f6 test rsi, rsi
+2ca4195 740f je 0x2ca41a6
+2ca4197 488bbb20020000 mov rdi, qword ptr [rbx + 0x220]
+2ca419e 31d2 xor edx, edx
+2ca41a0 ff15fab28303 call qword ptr [rip + 0x383b2fa]
+2ca41a6 c6830102000000 mov byte ptr [rbx + 0x201], 0
+2ca41ad 488dbbd8000000 lea rdi, [rbx + 0xd8]
+2ca41b4 e8c790ffff call 0x2c9d280
+2ca41b9 c6837c01000000 mov byte ptr [rbx + 0x17c], 0
+2ca41c0 4883c408 add rsp, 8
+2ca41c4 5b pop rbx
+2ca41c5 415e pop r14
+2ca41c7 c3 ret 
+2ca41c8 488b07 mov rax, qword ptr [rdi]
+2ca41cb f048ff08 lock dec qword ptr [rax]
+2ca41cf 7506 jne 0x2ca41d7
+2ca41d1 ff15e1bb8303 call qword ptr [rip + 0x383bbe1]
+2ca41d7 4881c3b0010000 add rbx, 0x1b0
+2ca41de 4889df mov rdi, rbx
+2ca41e1 4883c408 add rsp, 8
+2ca41e5 5b pop rbx
+2ca41e6 415e pop r14
+2ca41e8 e9a3c5ffff jmp 0x2ca0790
+2ca41ed 4989c6 mov r14, rax
+2ca41f0 4881c3b0010000 add rbx, 0x1b0
+2ca41f7 4889df mov rdi, rbx
+2ca41fa e891c5ffff call 0x2ca0790
+2ca41ff 4c89f7 mov rdi, r14
+2ca4202 e849c87403 call 0x63f0a50
+2ca4207 ff15b3b28303 call qword ptr [rip + 0x383b2b3]
+2ca420d 4989c6 mov r14, rax
+2ca4210 488bb318020000 mov rsi, qword ptr [rbx + 0x218]
+2ca4217 4885f6 test rsi, rsi
+2ca421a 740f je 0x2ca422b
+2ca421c 488bbb20020000 mov rdi, qword ptr [rbx + 0x220]
+2ca4223 31d2 xor edx, edx
+2ca4225 ff1575b28303 call qword ptr [rip + 0x383b275]
+2ca422b c6830102000000 mov byte ptr [rbx + 0x201], 0
+2ca4232 eb23 jmp 0x2ca4257
+2ca4234 4989c6 mov r14, rax
+2ca4237 eb1e jmp 0x2ca4257
+2ca4239 4989c6 mov r14, rax
+2ca423c 488bb398010000 mov rsi, qword ptr [rbx + 0x198]
+2ca4243 4885f6 test rsi, rsi
+2ca4246 740f je 0x2ca4257
+2ca4248 488bbba0010000 mov rdi, qword ptr [rbx + 0x1a0]
+2ca424f 31d2 xor edx, edx
+2ca4251 ff1549b28303 call qword ptr [rip + 0x383b249]
+2ca4257 488dbbd8000000 lea rdi, [rbx + 0xd8]
+2ca425e e81d90ffff call 0x2c9d280
+2ca4263 eb09 jmp 0x2ca426e
+2ca4265 ff1555b28303 call qword ptr [rip + 0x383b255]
+2ca426b 4989c6 mov r14, rax
+2ca426e c6837c01000000 mov byte ptr [rbx + 0x17c], 0
+2ca4275 4c89f7 mov rdi, r14
+2ca4278 e8d3c77403 call 0x63f0a50

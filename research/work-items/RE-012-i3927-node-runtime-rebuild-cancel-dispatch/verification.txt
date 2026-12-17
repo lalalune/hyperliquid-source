@@ -1,0 +1,8 @@
+Base: 1adeb7f9141e8f00ffc700769619bc631a1c700f
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make doctor verify: exit 0; analysis_ready true, exact_rebuild_ready false.
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+CARGO_BUILD_JOBS=2 cargo test --offline --locked --manifest-path src/node115-peer-queue/Cargo.toml: exit 0; 30 + 2 + 1 tests passed, 0 failed.
+python3 research/work-items/RE-012-i3927-node-runtime-rebuild-cancel-dispatch/check.py: exit 0; 40576 traces per optimization level 0/3, 110/110 instructions, 28 conditional edges; 9 instruction and 1 LSDA mutations distinguished.
+timeout 45 git fetch origin main: exit 124; empty diagnostic log. Remote freshness not established.
+git pull --ff-only origin main: exit 1; fatal: fetch-pack: invalid index-pack output (reported on interruption after prolonged wait).
