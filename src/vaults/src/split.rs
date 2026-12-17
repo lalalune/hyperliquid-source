@@ -7,7 +7,7 @@ use std::convert::Infallible;
 
 use crate::amount::{packed_amount_reporting, prepare_packed_weight, WeightDiagnostic};
 use crate::weight_update::amount::{BaseStop, IndexedAmounts};
-use crate::weight_update::{AmountOwner, Value, WeightChange};
+use crate::weight_update::{AmountOwner, Movement, Value, WeightChange};
 
 use crate::{checked_ratio, sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE};
 
@@ -108,6 +108,7 @@ where
         req,
         state,
         equity_of,
+        &mut req.fixed_balances(),
         |lookup, key| Ok::<_, Infallible>(lookup(key)),
         |state, key, delta, total, _| {
             apply_reweight(state, key, delta, total);
@@ -131,6 +132,7 @@ pub fn execute_reweighted_split(
         req,
         state,
         equity_of,
+        &mut req.fixed_balances(),
         |lookup, key| Ok::<_, Infallible>(lookup(key)),
         |state, key, delta, total, equity| {
             let change =
@@ -195,10 +197,67 @@ pub fn execute_packed_split(
     after_debit: SplitAmounts<'_>,
     report: impl FnMut(WeightDiagnostic),
 ) -> Result<SplitOutcome, SplitStop> {
+    settle_packed_split(
+        req,
+        state,
+        initial,
+        after_debit,
+        &mut req.fixed_balances(),
+        report,
+    )
+}
+
+/// External calls made by the split around weight writeback.
+pub trait SplitLedger {
+    fn balance(&mut self, vault: Address) -> i64;
+    fn apply(&mut self, movement: Movement, counter: &mut i64);
+    fn overflow(&mut self, site: CounterOverflow);
+}
+
+/// Returning diagnostics at 0x44b02cd, 0x44b0468 and 0x44b0369.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CounterOverflow {
+    Debit,
+    Leader,
+    Depositor,
+}
+
+struct FixedBalances(std::array::IntoIter<i64, 2>);
+
+impl SplitRequest {
+    fn fixed_balances(&self) -> FixedBalances {
+        FixedBalances([self.first_balance, self.second_balance].into_iter())
+    }
+}
+
+impl SplitLedger for FixedBalances {
+    fn balance(&mut self, _: Address) -> i64 {
+        self.0.next().unwrap()
+    }
+    fn apply(&mut self, _: Movement, _: &mut i64) {}
+    fn overflow(&mut self, _: CounterOverflow) {}
+}
+
+/// Both balance reads come from the ledger. The request balance fields
+/// only supply the fixed inputs for the other split entry points.
+/// At each ledger call the helper sees the old signed counter and may
+/// update it. The caller reloads that word before applying its own delta.
+/// The vault debit precedes the second amount walk. The optional leader
+/// credit and unconditional depositor credit follow the basis store.
+/// Supply the packed view expected after the debit, even for a zero spend.
+pub fn settle_packed_split(
+    req: &SplitRequest,
+    state: &mut SplitState,
+    initial: SplitAmounts<'_>,
+    after_debit: SplitAmounts<'_>,
+    ledger: &mut impl SplitLedger,
+    report: impl FnMut(WeightDiagnostic),
+) -> Result<SplitOutcome, SplitStop> {
     split_with_equity(
         req,
         state,
         report,
+        ledger,
         |report, key| {
             let (amount, _) =
                 packed_amount_reporting(&key, initial.amounts, initial.values, |event| {
@@ -230,6 +289,7 @@ fn split_with_equity<C, E>(
     req: &SplitRequest,
     state: &mut SplitState,
     mut context: C,
+    ledger: &mut impl SplitLedger,
     mut equity_of: impl FnMut(&mut C, Address) -> Result<i64, E>,
     apply_reweight: impl FnOnce(&mut SplitState, Address, i64, i64, &mut C) -> Result<(), E>,
 ) -> Result<SplitOutcome, E> {
@@ -251,7 +311,7 @@ fn split_with_equity<C, E>(
     let v = entry_before.share_fraction;
     let units_before = entry_before.basis_units;
 
-    let balance = req.first_balance;
+    let balance = ledger.balance(req.vault);
     let exact = (base as i128) - (balance as i128);
     let (diff, _) = sat_sub_i64(base, balance);
     let gap = diff.max(0);
@@ -287,12 +347,16 @@ fn split_with_equity<C, E>(
         return Ok(SplitOutcome::None);
     }
 
-    if held > req.second_balance {
+    if held > ledger.balance(req.vault) {
         return Ok(SplitOutcome::InsufficientLiquidBalance);
     }
 
     let spend = held.max(0);
-    let (c1, _) = sat_sub_i64(state.counter, spend);
+    ledger.apply(Movement::Debit(req.vault, spend as u64), &mut state.counter);
+    let (c1, overflow) = sat_sub_i64(state.counter, spend);
+    if overflow {
+        ledger.overflow(CounterOverflow::Debit);
+    }
     state.counter = c1;
 
     let raw_apply = split_cast(g * (total as f64));
@@ -319,13 +383,27 @@ fn split_with_equity<C, E>(
     let raw_commission = split_cast((left as f64) * req.commission_rate);
     let leader_payout = raw_commission.max(0);
     if raw_commission > 0 {
-        let (c2, _) = sat_add_i64(state.counter, leader_payout);
+        ledger.apply(
+            Movement::Credit(req.leader, leader_payout as u64),
+            &mut state.counter,
+        );
+        let (c2, overflow) = sat_add_i64(state.counter, leader_payout);
+        if overflow {
+            ledger.overflow(CounterOverflow::Leader);
+        }
         state.counter = c2;
     }
 
     let (keep, _) = sat_sub_i64(held, leader_payout);
     let paid = keep.max(0);
-    let (c3, _) = sat_add_i64(state.counter, paid);
+    ledger.apply(
+        Movement::Credit(req.depositor, paid as u64),
+        &mut state.counter,
+    );
+    let (c3, overflow) = sat_add_i64(state.counter, paid);
+    if overflow {
+        ledger.overflow(CounterOverflow::Depositor);
+    }
     state.counter = c3;
 
     let (slot3, _) = sat_sub_i64(entry_now.net_slot, keep);
