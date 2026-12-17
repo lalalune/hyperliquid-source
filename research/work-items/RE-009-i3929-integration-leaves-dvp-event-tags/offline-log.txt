@@ -9,6 +9,8 @@ warning: unused variable: `suffix`
 warning: 1 warning emitted
 
 PASS 14 FDE-contained windows; complete 588-byte event visitor; 6 name/tag joins; 597 snapshot corruption controls
+PASS decoder: e/event_type -> field 2 -> 0x17b2160 -> result+1 -> payload+0x38; missing/duplicate guards; 6 variant results
+CHECK 441 decoder event-field callback/publication cases
 rustc 1.95.0 (59807616e 2026-04-14)
-PASS 3273 cross-representation cases at opt-level 0 and 2; 5 compiled mutants rejected
+PASS 3714 cross-representation cases at opt-level 0 and 2; 8 compiled mutants rejected
 No target execution; no real-checkpoint parity; engine/formats/gates unchanged

@@ -116,24 +116,53 @@ def checks():
     # Invalid dead storage is not visited; repeated values remain repeated.
     add('ring 1 1 0 255 4','0400000000000000')
     add('ring 0 2 0 4 4','04000000000000000400000000000000')
+    slot_cases=0
+    for prev in range(7):
+        for key in ['e','event_type','E','event_Type','event_typeX','b','t','i','h']:
+            for value in list(map(str,range(6)))+['err']:
+                old=None if prev==6 else prev; current=old
+                called=False; status='Ok(())'
+                if key in ['e','event_type']:
+                    if old is not None: status='Err(Duplicate)'
+                    else:
+                        called=True
+                        if value=='err':status='Err(Decode(77))'
+                        else:current=int(value)
+                slot='None' if current is None else f'Some({current})'
+                published='Err(Missing)' if current is None else 'Ok(())'
+                byte=0xab if current is None else current
+                add(f'slot {prev} {key} {value}',f'{status}|{str(called).lower()}|{slot}|{published}|{byte:02x}')
+                slot_cases+=1
+    print(f'CHECK {slot_cases} decoder event-field callback/publication cases')
     work=ROOT/'work/next-nine-48/event-tags';work.mkdir(parents=True,exist_ok=True)
     source=(P/'project.rs').read_text(); driver=(P/'check.rs').read_text()
     def run(directory,opt):
         binary=work/f'check-{opt}'
         subprocess.run(['rustc','--edition=2024','-C',f'opt-level={opt}',str(directory/'check.rs'),'-o',str(binary)],check=True)
-        return subprocess.run([str(binary)],input='\n'.join(lines)+'\n',text=True,capture_output=True,check=True).stdout.splitlines()
+        result=subprocess.run([str(binary)],input='\n'.join(lines)+'\n',text=True,capture_output=True)
+        if result.returncode:
+            if directory==P:raise RuntimeError(result.stderr)
+            return ['MUTANT FAILED: '+str(result.returncode)]
+        return result.stdout.splitlines()
     print(subprocess.check_output(['rustc','--version'],text=True).strip())
     for opt in [0,2]:assert run(P,opt)==expected
     mutants=[source.replace('tag as u64','(5-tag) as u64'),
              source.replace('.to_le_bytes()', '.to_be_bytes()'),
              source.replace('row[0x48]','row[0x47]'),
              source.replace('records[head..head+suffix].iter().chain(records[..count-suffix].iter())','records[..count].iter()'),
-             source.replace('return Ok(None);','return Ok(Some(Vec::new()));')]
+             source.replace('return Ok(None);','return Ok(Some(Vec::new()));'),
+             source.replace(' && key != "event_type"',''),
+             source.replace('if slot.is_some()','if false'),
+             source.replace('payload[0x38] = value','payload[0x37] = value')]
     for n,mutant in enumerate(mutants):
         assert mutant!=source
         directory=work/f'mutant-{n}';directory.mkdir(exist_ok=True)
         (directory/'project.rs').write_text(mutant);(directory/'check.rs').write_text(driver)
         assert run(directory,0)!=expected
-    print(f'PASS {len(lines)} cross-representation cases at opt-level 0 and 2; 5 compiled mutants rejected')
+    print(f'PASS {len(lines)} cross-representation cases at opt-level 0 and 2; 8 compiled mutants rejected')
     print('No target execution; no real-checkpoint parity; engine/formats/gates unchanged')
-if __name__=='__main__':inspect();checks()
+if __name__=='__main__':
+    inspect()
+    from decoder_join import verify
+    verify()
+    checks()

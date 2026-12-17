@@ -30,3 +30,24 @@ pub fn ring(records: &[[u8; 80]], head: usize, count: usize) -> Result<Option<Ve
     }
     Ok(Some(out))
 }
+
+/// The event-field arm of the EthEventId named-map decoder. Other fields and
+/// their errors belong to the enclosing decoder. Parse is an established enum
+/// decoder callback; error ABI and reader ownership are intentionally explicit.
+#[derive(Debug, PartialEq, Eq)]
+pub enum FieldError<E> { Duplicate, Decode(E), Missing }
+pub fn event_field<E>(slot: &mut Option<u8>, key: &str,
+    parse: impl FnOnce() -> Result<u8, E>) -> Result<(), FieldError<E>> {
+    if key != "e" && key != "event_type" { return Ok(()); }
+    if slot.is_some() { return Err(FieldError::Duplicate); }
+    let value = parse().map_err(FieldError::Decode)?;
+    // The established enum callback supplies 0..5 on success.
+    assert!(value < 6);
+    *slot = Some(value);
+    Ok(())
+}
+pub fn publish_event<E>(slot: Option<u8>, payload: &mut [u8; 64]) -> Result<(), FieldError<E>> {
+    let value = slot.ok_or(FieldError::Missing)?;
+    payload[0x38] = value;
+    Ok(())
+}
