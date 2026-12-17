@@ -308,3 +308,44 @@ fn encoded_membership_checks_only_selected_count_before_reverse() {
     put(&mut image, 0xc28, 1);
     assert_eq!(native(&image, 100_000_030, 2056), None);
 }
+
+#[test]
+fn stored_identity_precedes_unrelated_memberships_and_books() {
+    let mut image = fixture();
+    put(&mut image, 0x460, 1); // missing payload for unused token zero
+    put(&mut image, 0x300, 2);
+    let invalid = Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+    put(&mut image, 0x880, 2); // resolved spot is out of bounds
+    assert_eq!(run(&image, &[], 100_000_030), None);
+    put(&mut image, 0x880, 0);
+    put(&mut image, 0x300, 1);
+    put(&mut image, 0x68, 1);
+    put(&mut image, 0x60, BASE + 0xbf0);
+    put(&mut image, 0xbf8, 2); // missing reverse value on a key miss
+    assert_eq!(run(&image, &[], 100_000_030), invalid);
+    put(&mut image, 0xbf8, 1);
+    assert_eq!(run(&image, &[], 100_000_030), None);
+}
+
+#[test]
+fn encoded_tree_hit_requires_identity_but_only_local_book() {
+    let books = [SpotBook {
+        first_levels: [-10, 90],
+        last_price: 50,
+    }; 2];
+    let mut image = context_image(&books);
+    put(&mut image, 0x210, BASE + 0x2200);
+    put(&mut image, 0x2208, 1);
+    image[0x2262] = 1;
+    put(&mut image, 0x708, 0); // unavailable token two membership
+    put(&mut image, 0xd10, 1);
+    let expected = run(&image, &books[..1], 0);
+    assert!(matches!(expected, Some(ReadPrecompileOutput::Ok { .. })));
+    assert_eq!(native(&image, 100_000_030, 3112), expected);
+    put(&mut image, 0x910, 4);
+    assert_eq!(
+        native(&image, 100_000_030, 3112),
+        Some(ReadPrecompileOutput::Error("Invalid spot".into()))
+    );
+}

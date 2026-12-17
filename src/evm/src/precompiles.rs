@@ -220,15 +220,28 @@ impl SpotReadState<'_> {
         let &[spot] = self.token_spots.get(token as usize)?.as_slice() else {
             return None;
         };
-        // The reverse lookup uses the token stored at the resolved spot.
-        // If it has no encoded identity the resolver compares the raw index.
         let stored = *self.spot_tokens.get(spot)?;
-        let reverse = self.token_pairs.get(&stored).and_then(|&pair| {
-            let side = self.pairs.get(&pair)?.iter().position(|&t| t == stored)?;
-            Some(BASE.saturating_add(pair.saturating_mul(10)).saturating_add(side as u64))
-        });
-        (reverse.unwrap_or(spot as u64) == u64::from(encoded)).then_some(spot)
+        (spot_identity(spot, stored, self.token_pairs, self.pairs) == u64::from(encoded))
+            .then_some(spot)
     }
+}
+
+// 0x46aac75 uses the raw index for every reverse status >= 2.
+fn spot_identity(
+    spot: usize,
+    stored: u64,
+    token_pairs: &std::collections::BTreeMap<u64, u64>,
+    pairs: &std::collections::BTreeMap<u64, [u64; 2]>,
+) -> u64 {
+    let reverse = token_pairs.get(&stored).and_then(|&pair| {
+        let side = pairs.get(&pair)?.iter().position(|&t| t == stored)?;
+        Some(
+            100_000_000u64
+                .saturating_add(pair.saturating_mul(10))
+                .saturating_add(side as u64),
+        )
+    });
+    reverse.unwrap_or(spot as u64)
 }
 
 /// Read 0x0808 (0x38e35f0). The caller supplies the book value returned by
@@ -657,17 +670,14 @@ impl SpotSnapshot<'_> {
         })
     }
 
-    fn reverse_map(
-        &self,
-        direct_token: Option<u64>,
-    ) -> Option<std::collections::BTreeMap<u64, u64>> {
+    fn reverse_map(&self, key: u64) -> Option<std::collections::BTreeMap<u64, u64>> {
         let reverse = self.word(self.state, 0x60)?;
         let mut token_pairs = std::collections::BTreeMap::new();
         let reverse_rows = self.records(0x60, 24)?;
         for i in reverse_rows.clone() {
             let token = self.word(reverse, i * 24 + 8)?;
             // The singleton comparison at 0x3c1162b precedes the value load.
-            if reverse_rows.len() == 1 && direct_token.is_some_and(|key| key != token) {
+            if reverse_rows.len() == 1 && key != token {
                 continue;
             }
             let pair = self.word(reverse, i * 24 + 16)?;
@@ -723,8 +733,8 @@ impl SpotSnapshot<'_> {
         };
         // Direct pricing starts with a token, encoded resolution with a pair.
         // Multi-entry lookups assume the dense keys agree with the native index.
-        let (pairs, token_pairs) = if let Some(token) = direct_token {
-            let token_pairs = self.reverse_map(Some(token))?;
+        let (spot, token, pairs, token_pairs) = if let Some(token) = direct_token {
+            let token_pairs = self.reverse_map(token)?;
             let Some(&pair) = token_pairs.get(&token) else {
                 return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
             };
@@ -732,7 +742,7 @@ impl SpotSnapshot<'_> {
             if !pairs.contains_key(&pair) {
                 return Some(spot_output(len, gas_limit, price(asset as usize, None)?));
             }
-            (pairs, token_pairs)
+            (asset as usize, token, pairs, token_pairs)
         } else {
             let key = u64::from(asset - 100_000_000) / 10;
             let pairs = self.pair_map(key)?;
@@ -751,7 +761,21 @@ impl SpotSnapshot<'_> {
             if self.word(tokens, row.checked_add(0x60)?)? != 1 {
                 return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
             }
-            (pairs, self.reverse_map(None)?)
+            let data = self.word(tokens, row.checked_add(0x58)?)?;
+            let spot = usize::try_from(self.word(data, 0)?).ok()?;
+            if spot as u64 >= self.word(self.state, 0x20)? {
+                return None;
+            }
+            let spots = self.word(self.state, 0x18)?;
+            let stored = self.word(spots, spot.checked_mul(32)?)?;
+            let token_pairs = self.reverse_map(stored)?;
+            if spot_identity(spot, stored, &token_pairs, &pairs) != u64::from(asset) {
+                return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+            }
+            if self.pricing_route(spot)?.1 {
+                return Some(spot_output(len, gas_limit, price(spot, None)?));
+            }
+            (spot, stored, pairs, token_pairs)
         };
 
         let spots = self.word(self.state, 0x18)?;
@@ -778,17 +802,10 @@ impl SpotSnapshot<'_> {
             pairs: &pairs,
             token_pairs: &token_pairs,
         };
-        let spot = match state.resolve_asset(asset) {
-            Ok(spot) => spot,
-            Err(output) => return Some(output),
-        };
-        let paired = match direct_token {
-            Some(token) => Some((&state, token)),
-            None => {
-                let (token, excluded) = self.pricing_route(spot)?;
-                (!excluded).then_some((&state, token))
-            }
-        };
-        Some(spot_output(len, gas_limit, price(spot, paired)?))
+        Some(spot_output(
+            len,
+            gas_limit,
+            price(spot, Some((&state, token)))?,
+        ))
     }
 }
