@@ -1,0 +1,61 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+94040ae4eb64e47865440bbd505e286f2ae1142c9a9f8d3be4e7144554bfcfd3  src/exchange/Cargo.lock
+15069efb42b89f63e8ab4c02e1ac3059d035d0135b2f8b55b2706e550ab69a4b  src/exchange/tests/funding.rs
+9f00b3656558fb432eea088a1e5e735457805e6c090d9f0ba352879366df5e2d  src/exchange/src/margin_acceptance.rs
+d9c9871a3086691bb6b4005526ad8e13a8ce173ac06468eaed8d9596c87ea48a  src/exchange/src/funding_settlement.rs
+1f85020975891763c1a0a3767376263cbb02267a82e9736794744188a2957c11  src/exchange/src/begin_block.rs
+d91e0bcdbdf0201b26c9f92d1a1dd700b7c1d98581cbb579511ef80f6e6ef66e  research/work-items/RE-010-node115-exchange-funding/margin-residual/compare.rs
+068418917278221a4e2dc0b5e3241b04642aa0f7d398e4edb9086ab438461628  research/work-items/RE-010-node115-exchange-funding/margin-residual/probe.py
+961a8f2438c6ddf9d30b9bf5b70e4de40fa3f26aad80d9b8e141f5ce90a84f4d  research/work-items/RE-010-node115-exchange-funding/margin-residual/../settlement.py
+9f4c8cb0ceb47dedb8b16ca8caaf832a22141046d817c7fffded23a8778314bd  research/work-items/RE-010-node115-exchange-funding/margin-residual/../verify.py
+e5d76cd67769d6de037be73e66be7f013ea19da5d8b3ca5ecff86884b1aa00a7  research/work-items/RE-010-node115-exchange-funding/margin-residual/../dex-interruption/probe.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+RE-010 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x2bdf8f0 0x2beafa1
+FDE 0x44770f0 0x4477927
+FDE 0x44831a0 0x44834f3
+FDE 0x635de30 0x635ded5
+slots [('0x64e78a8', '0x44770f0'), ('0x64df4a0', '0x635de30')]
+target 0 2 2 76 124 0 1000 100 100 0 1000
+stop 0 [('call', 0, [2, 2]), ('stop', 0, {'fault': 'division by zero at 0x44833fd', 'before': 7, 'after': 0, 'aggregate': 1000, 'cross': 76, 'isolated': 124})] lengths [2, 2]
+target 1 0 2 76 124 0 1000 76 124 0 1000
+stop 1 [('call', 0, [2, 2]), ('return', [4, 25770262528, 2], '-13 0 1 0 2 0 -37 3 4533496323136832300 3000000 1 0 24 -2 4533496323136832300 -2000000 2 76 100 37 37 37 100 124 -24 -24 -24 0 1 1'), ('release', [25770262528, 288, 0], [2, 2]), ('call', 1, [0, 2]), ('stop', 1, {'fault': 'division by zero at 0x44833fd', 'before': 7, 'after': 0, 'aggregate': 1000, 'cross': 76, 'isolated': 124})] lengths [0, 2]
+target 2 0 0 76 124 0 1000 76 124 0 1000
+stop 2 [('call', 0, [2, 2]), ('return', [4, 25770262528, 2], '-13 0 1 0 2 0 -37 3 4533496323136832300 3000000 1 0 24 -2 4533496323136832300 -2000000 2 76 100 37 37 37 100 124 -24 -24 -24 0 1 1'), ('release', [25770262528, 288, 0], [2, 2]), ('call', 1, [0, 2]), ('return', [4, 25770262528, 2], '-13 0 1 0 2 0 -37 3 4533496323136832300 3000000 1 0 24 -2 4533496323136832300 -2000000 2 76 100 37 37 37 100 124 -24 -24 -24 0 1 1'), ('release', [25770262528, 288, 0], [0, 2])] lengths [0, 0]
+wrong capacity shift detected
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 7 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 7 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 7 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 7 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 7 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 7 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+0 2 2 76 124 0 1000 100 100 0 1000
+1 0 2 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 7 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 7 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 7 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 7 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+2 0 0 76 124 7 1000 76 124 0 1000
+2 0 0 76 124 0 1000 76 124 7 1000
+2 0 0 76 124 0 1000 76 124 0 1000
+846d7b608c3bf3379190d408a40a0119daf50edc7937f3798977234361d24bce  work/margin-residual/ref
+d194524bae32dad1e35aa89cf5c448f4aaa9b480e521af72c5dc33eef4a556cc  work/margin-residual/debug
+d194524bae32dad1e35aa89cf5c448f4aaa9b480e521af72c5dc33eef4a556cc  work/margin-residual/release
