@@ -25,11 +25,11 @@ adds the original tag only when the two #115 bodies are the same function:
 
 | Verdict | Windows | Bytes |
 | --- | ---: | ---: |
-| copies examined | 728 | 117,187 |
+| copies examined | 731 | 117,742 |
 | **same function, tag added here** ([tagged.tsv](tagged.tsv)) | **89** | **15,215** |
 | same function, tag already present before this packet (control: the rule agrees with earlier tagging) | 233 | 28,773 |
 | tag present, bodies differ (masked twins with other callees; untouched) | 236 | 52,982 |
-| original untagged (copies of first-party windows; untouched) | 170 | 20,217 |
+| original untagged (copies of first-party windows; untouched) | 173 | 20,772 |
 
 No copy of a tagged original failed the check, so no window was kept back for differing bytes or destinations.
 Counts are from the run on main before tagging; after it, [summary.json](summary.json) shows 322 windows (43,988 bytes)
