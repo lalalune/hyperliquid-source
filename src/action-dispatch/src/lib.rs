@@ -28,6 +28,7 @@ pub mod multisig_signers;
 pub mod order_batch;
 pub mod outcome;
 pub mod reference_oracle;
+pub mod reply;
 pub mod rewards;
 pub mod router;
 pub mod selection;
