@@ -198,6 +198,33 @@ def test_null_inputs_raise():
 
 
 
+def test_null_qword_out_and_source_raise():
+    # The out record (rdi) and source object (rsi) are qword
+    # pointers, so a plain integer null spelling (0, or 2**64
+    # wrapping to it) raises ModelError before acquire runs --
+    # exactly like None -- instead of an AttributeError after
+    # acquire (null out) or reading the guard (null source).
+    for null_pointer in (0, 2 ** 64):
+        source, calls, hooks = harness(object())
+        try:
+            run(null_pointer, source, *hooks)
+        except ModelError:
+            pass
+        else:
+            raise AssertionError("null qword out must raise")
+        assert calls == []
+        out = Record(value=7, flags=8, pointer="old")
+        try:
+            run(out, null_pointer, *hooks)
+        except ModelError:
+            pass
+        else:
+            raise AssertionError("null qword source must raise")
+        assert calls == []
+        assert (out.value, out.flags, out.pointer) == (7, 8, "old")
+    print("ok: null qword out/source raise before acquire")
+
+
 def test_native_width_exactness():
     for fn in (lambda: Record(True, 0), lambda: Record(0, True),
                lambda: Record(1.0, 0)):
@@ -262,6 +289,7 @@ def main():
     test_take_path_reads_temp_at_native_width()
     test_null_qword_slot_and_old_pointer()
     test_null_inputs_raise()
+    test_null_qword_out_and_source_raise()
     test_native_width_exactness()
     print("ALL MODEL TESTS PASSED")
 

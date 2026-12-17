@@ -48,7 +48,8 @@ MASK64 = (1 << 64) - 1
 
 
 def _is_null_pointer(value):
-    # The +0x650 slot and the record +0x08 field are qword
+    # The out record (rdi), the source object (rsi), the
+    # +0x650 slot and the record +0x08 field are qword
     # pointers: a plain integer 0 (or 2**64 wrapping to it) is
     # the null the binary tests for, exactly like None. Opaque
     # tokens stay live.
@@ -115,7 +116,7 @@ def move_assign(dest, src, delete_array):
 def run(out, source, acquire, release, fill, destroy, delete_object,
         report, delete_array):
     """Run the take, returning the out record."""
-    if out is None or source is None:
+    if _is_null_pointer(out) or _is_null_pointer(source):
         raise ModelError("null out or source")
     guard = source.guard
     acquire(guard)
