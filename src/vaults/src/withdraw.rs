@@ -4,7 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use crate::{sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE};
+use crate::{
+    finite_clamp_i64, sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE,
+};
 
 /// Minimum allowed withdrawal fraction ratio (`0x459b00`: `1e-8`).
 pub const MIN_WITHDRAW_RATIO: f64 = 1e-8;
@@ -160,7 +162,9 @@ where
         };
     }
 
-    let limit = sat_trunc_i64(frac * base_f);
+    // At 0x44abbc2 and 0x44abdbb the gate tests the product for
+    // finiteness before conversion, including overflow from finite inputs.
+    let limit = finite_clamp_i64(frac * base_f);
     if limit > 0 && (limit as u64) > amount {
         let diff = (limit as i128) - (amount as i128);
         if diff < EXCESS_DUST_THRESHOLD as i128 {
@@ -184,7 +188,7 @@ where
                 code: ERR_LEADER_SLACK_VIOLATION,
             };
         }
-        if sat_trunc_i64(diff * base_f) < LEADER_MIN_REMAINING_EQUITY {
+        if finite_clamp_i64(diff * base_f) < LEADER_MIN_REMAINING_EQUITY {
             return WithdrawGateOutcome::Rejected {
                 code: ERR_LEADER_MIN_REMAINING,
             };
