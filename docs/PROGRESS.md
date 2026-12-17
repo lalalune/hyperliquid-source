@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 127,107 | 451 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 632,345 | 1,748 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,735,043 | 2,642 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 276,766 | 410 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 282,005 | 421 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 120,206 | 385 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 166,110 | 498 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 164,890 | 604 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 49,968,861/83,719,936 bytes (59.68574%). Raw-equal positions: 48,279,138/83,719,936 (57.66743%). Whole ELF reproduced: no.
+Compared .text: 49,974,100/83,719,936 bytes (59.69199%). Raw-equal positions: 48,283,970/83,719,936 (57.67320%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 105,942 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 105,953 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2394,6 +2394,17 @@ Of 135,313 node #115 unwind-index entries, 105,942 start at the address of a com
 | [Gossip priority bid validator at 0x285d2e0 (index/max-gas overflow, IPv4 text parse; called from direct router 0x2bdbaa0 and 0x2c16327)](../research/work-items/RE-010-node115-gossip-bid-validate/records.json) | `0x285d2e0..0x285d437` | first-party rebuild | 335/343 (97.67%) |
 | [Gossip priority bid validator at 0x5344330 (index/max-gas overflow, IPv4 text parse; called from timed router 0x55f99b0 and 0x5549fe7)](../research/work-items/RE-010-node115-gossip-bid-validate/records.json) | `0x5344330..0x5344487` | first-party rebuild | 335/343 (97.67%) |
 | [Gossip priority bid validator at 0x5344490 (index/max-gas overflow, IPv4 text parse; called from timed router 0x55f99b0 and 0x5534f17)](../research/work-items/RE-010-node115-gossip-bid-validate/records.json) | `0x5344490..0x53445e7` | first-party rebuild | 335/343 (97.67%) |
+| [Action dispatch event_drop vote event (direct copy) at 0x2c97170](../research/work-items/RE-010-node115-vote-event-handlers/records.json) | `0x2c97170..0x2c972db` | first-party rebuild | 327/363 (90.08%) |
+| [Action dispatch record vote event (log copy) at 0x3fbb2a0](../research/work-items/RE-010-node115-vote-event-handlers/records.json) | `0x3fbb2a0..0x3fbb420` | first-party rebuild | 352/384 (91.67%) |
+| [Action dispatch event_drop vote event (third copy) at 0x51c1890](../research/work-items/RE-010-node115-vote-event-handlers/records.json) | `0x51c1890..0x51c19fb` | first-party rebuild | 327/363 (90.08%) |
+| [Action dispatch apply vote event (timed copy) at 0x54f2b10](../research/work-items/RE-010-node115-vote-event-handlers/records.json) | `0x54f2b10..0x54f2dc3` | first-party rebuild | 627/691 (90.74%) |
+| [Action dispatch event_drop vote event (timed copy) at 0x5631820](../research/work-items/RE-010-node115-vote-event-handlers/records.json) | `0x5631820..0x563198b` | first-party rebuild | 335/363 (92.29%) |
+| [Action dispatch event_drop vote event (fourth copy) at 0x5b1c630](../research/work-items/RE-010-node115-vote-event-handlers/records.json) | `0x5b1c630..0x5b1c79b` | first-party rebuild | 335/363 (92.29%) |
+| [Action dispatch send text amount (direct copy) at 0x23989e0](../research/work-items/RE-010-node115-text-amount-handler/records.json) | `0x23989e0..0x2398c3f` | first-party rebuild | 594/607 (97.86%) |
+| [Action dispatch transfer log caller (direct copy) at 0x2c037a0](../research/work-items/RE-010-node115-event-log-callers/records.json) | `0x2c037a0..0x2c03970` | first-party rebuild | 424/464 (91.38%) |
+| [Action dispatch vote log caller (recording copy) at 0x54f2840](../research/work-items/RE-010-node115-event-log-callers/records.json) | `0x54f2840..0x54f2b09` | first-party rebuild | 652/713 (91.44%) |
+| [Action dispatch transfer log caller (timed copy) at 0x54f3980](../research/work-items/RE-010-node115-event-log-callers/records.json) | `0x54f3980..0x54f3b50` | first-party rebuild | 430/464 (92.67%) |
+| [Action dispatch transfer log caller (recording copy) at 0x54f3b50](../research/work-items/RE-010-node115-event-log-callers/records.json) | `0x54f3b50..0x54f3d20` | first-party rebuild | 429/464 (92.46%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
