@@ -1,0 +1,38 @@
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+inventory exact extent joins Counter({'orderbook': 521, 'no exact window': 224, 'foundation': 4})
+orderbook windows outside inventory 101
+0x5b31050 340 mapped False overlaps []
+0x556f2c0 343 mapped True overlaps []
+0x5b31ea0 281 mapped False overlaps []
+0x5864a40 531 mapped False overlaps []
+0x556f420 343 mapped True overlaps []
+0x5b320d0 281 mapped False overlaps []
+0x5866670 531 mapped False overlaps []
++0x66 type=9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498
++0x7d type=9 _rjem_malloc -> 0x64df480
++0xe0 type=9 _rjem_sdallocx -> 0x64df4a0
++0x148 type=9 _rjem_sdallocx -> 0x64df4a0
++0x150 type=4 _Unwind_Resume -> 0x63f0a50
+object 46e2dd0b62df525b63af693d66c73c0e594a83dc85deeafdb7cdc49f88c17a6b raw differing offsets [102, 103, 104, 125, 126, 127, 224, 225, 226, 328, 329, 330, 336, 337, 338]
+placed 4bebe6782bad9aa6a43e5234c535b16b28dd38f42799bb78a833204281638e28 target 4bebe6782bad9aa6a43e5234c535b16b28dd38f42799bb78a833204281638e28
+unmasked match 340 bytes
+0x5b31050+340 FDE=0x13ba784 insns=98 normal=87 calls 64->141e264 7b->6355830 de->635de30 146->635de30 14f->63f0a50 LSDA [(97, 106, 301, 0)]
+wrapper 0x5133120+ba -> 0x556f2c0 counter=0x16c0
+0x556f2c0+343 FDE=0xf8589c insns=84 normal=84 calls 36->635de30 7f->5b31050 bf->421a520 cc->421a3c0 137->5b31ea0 LSDA []
+0x5b31ea0+281 FDE=0x13ba91c insns=74 normal=57 calls 2a->141e264 45->6355830 b6->5864a40 e1->5b0c670 e8->1680cab fd->63f0a50 10b->635de30 114->63f0a50 LSDA [(39, 48, 238, 0), (172, 187, 219, 0), (222, 230, 232, 1)]
+0x5864a40+531 FDE=0x138470c insns=120 normal=104 calls 137->55f77c0 1c5->635de30 205->635de30 20e->63f0a50 LSDA [(293, 316, 477, 0)]
+wrapper 0x5132f80+ba -> 0x556f420 counter=0xb50
+0x556f420+343 FDE=0xf858e0 insns=84 normal=84 calls 36->635de30 7f->5b31050 bf->421a520 cc->421a3c0 137->5b320d0 LSDA []
+0x5b320d0+281 FDE=0x13ba9a4 insns=74 normal=57 calls 2a->141e264 45->6355830 b6->5866670 e1->5b0c670 e8->1680cab fd->63f0a50 10b->635de30 114->63f0a50 LSDA [(39, 48, 238, 0), (172, 187, 219, 0), (222, 230, 232, 1)]
+0x5866670+531 FDE=0x138491c insns=120 normal=104 calls 137->55f8530 1c5->635de30 205->635de30 20e->63f0a50 LSDA [(293, 316, 477, 0)]
+wrapper 0x5133120+ba -> 0x556f2c0 counter=0x16c0
+rejected: call destination mismatch
++0x66 type=9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498
++0x7d type=9 _rjem_malloc -> 0x64df480
++0xe0 type=9 _rjem_sdallocx -> 0x64df4a0
++0x148 type=9 _rjem_sdallocx -> 0x64df4a0
++0x150 type=4 _Unwind_Resume -> 0x63f0a50
+object 3a0b621fbf25a698da00d0e375921fa1794a5a17fe5bea15de156757e6d7b543 raw differing offsets [0, 102, 103, 104, 125, 126, 127, 224, 225, 226, 328, 329, 330, 336, 337, 338]
+placed 83d2e689e13e4f8d5f6f44f0f31c1c94b3daa8dd19654e5754cd1683c4e58eb9 target 4bebe6782bad9aa6a43e5234c535b16b28dd38f42799bb78a833204281638e28
+rejected: placed byte mismatch

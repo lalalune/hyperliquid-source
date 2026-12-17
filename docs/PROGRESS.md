@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 484,274 | 476 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 78,213 | 145 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 172,526 | 417 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 67,343 | 74 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 70,401 | 76 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,372 | 47 |
 
 Accepted full-scope gates: **70/92**.
@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,739,645/5,844,031 (98.21%) | 5,520/9,230 (59.80%) | 9,151/9,230 (99.14%) |
-| node115 | rust-core | 5,986,170/6,116,329 (97.87%) | 9,574/16,424 (58.29%) | 16,206/16,424 (98.67%) |
+| node115 | rust-core | 5,988,677/6,119,157 (97.87%) | 9,574/16,438 (58.24%) | 16,220/16,438 (98.67%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 21,537,886/22,609,702 (95.26%) | 36,317/55,305 (65.67%) | 54,903/55,305 (99.27%) |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,211,860/83,719,936 bytes (65.94828%). Raw-equal positions: 53,186,093/83,719,936 (63.52859%). Whole ELF reproduced: no.
+Compared .text: 55,217,746/83,719,936 bytes (65.95531%). Raw-equal positions: 53,191,368/83,719,936 (63.53489%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,736 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,752 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -98682,6 +98682,8 @@ Of 135,313 node #115 unwind-index entries, 111,736 start at the address of a com
 | [evm-rpc evm_store.rs:342 block system-transactions future (0x2a0b970)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-9/records.json) | `0x2a0b970..0x2a0bf44` | first-party clean-room rebuild | 1,362/1,492 (91.29%) |
 | [evm-rpc write-forwarder eth_sendRawTransaction request poll (0x16b3dd0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-10/records.json) | `0x16b3dd0..0x16b471d` | first-party clean-room rebuild | 2,200/2,381 (92.40%) |
 | [evm-rpc eth_getBlockReceipts request poll (0x2d0d290)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-11/records.json) | `0x2d0d290..0x2d0dfca` | first-party clean-room rebuild | 3,107/3,386 (91.76%) |
+| [evm-rpc evm_store.rs:258 block view poll (0x2a0b330)](../research/work-items/RE-011-i3922-store-projections/records.json) | `0x2a0b330..0x2a0b969` | first-party clean-room rebuild | 1,447/1,593 (90.83%) |
+| [evm-rpc evm_store.rs:322 transaction by index poll (0x2a0c920)](../research/work-items/RE-011-i3922-store-projections/records.json) | `0x2a0c920..0x2a0ced9` | first-party clean-room rebuild | 1,321/1,465 (90.17%) |
 | [l1/evm EvmTxType RMP visit_str (0x22dc290)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x22dc290..0x22dc345` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x44458a0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x44458a0..0x4445955` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x5ae3fc0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5ae3fc0..0x5ae4075` | first-party clean-room rebuild | 181/181 (100.00%) |
@@ -107108,6 +107110,20 @@ Of 135,313 node #115 unwind-index entries, 111,736 start at the address of a com
 | [Action Clone/Debug/PartialEq trait impl (ncreaseEpochAction$u20$as$u20$core..clone..Clone$GT$5clone)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5b6def0..0x5b6dfa3` | first-party clean-room rebuild | 165/179 (92.18%) |
 | [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5c38420..0x5c3857a` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 315/346 (91.04%) |
 | [Action trait generic (vendored-crates, _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt)](../research/work-items/RE-010-i3912-action-traits-clone-debug/records.json) | `0x5c3eac0..0x5c3ec00` | published-crate rebuild | 294/320 (91.88%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x1c546d0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x1c546d0..0x1c5479a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 180/202 (89.11%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x1c54880)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x1c54880..0x1c5494a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 180/202 (89.11%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x22fd4f0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x22fd4f0..0x22fd5ba` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 182/202 (90.10%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x22fd800)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x22fd800..0x22fd8ca` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 182/202 (90.10%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x242a5b0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x242a5b0..0x242a67a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x242a760)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x242a760..0x242a82a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x24ab0b0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x24ab0b0..0x24ab17a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x24ab350)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x24ab350..0x24ab41a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x26a9f30)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x26a9f30..0x26a9ffa` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x26aa2c0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x26aa2c0..0x26aa38a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x2776a70)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x2776a70..0x2776b3a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 179/202 (88.61%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x2776d40)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x2776d40..0x2776e0a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 180/202 (89.11%) |
+| [Snapshot Vec entry drop, 208-byte stride (0x2ddb3a0)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x2ddb3a0..0x2ddb46a` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
+| [Snapshot Vec entry drop, 200-byte stride (0x2ddb800)](../research/work-items/RE-009-i3910-a-snapshot-vectors/records.json) | `0x2ddb800..0x2ddb8ca` | Rust 1.95.0 core drop glue for node115-db snapshot ownership projection | 178/202 (88.12%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
