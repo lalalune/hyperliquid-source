@@ -149,5 +149,48 @@ class InitArrayCensusTest(unittest.TestCase):
             [path for path, _, _ in mismatches], ['excerpts.' + first])
 
 
+
+class RecordedEvidenceBindingTest(unittest.TestCase):
+    """Synthetic controls; these do not need the pinned target."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.checker = load_checker()
+        cls.lines = {
+            'init_lines': ['slot .init_array[0] va=0x10 word=0x0 relative=0x20',
+                           'slot .init_array[1] va=0x18 word=0x0 relative=0x30'],
+            'fini_lines': ['slot .fini_array[0] va=0x8 word=0x0 relative=0x40'],
+            'init_frames': ['frame .init_array[0] va=0x10 fde=none',
+                            'frame .init_array[1] va=0x18 fde=none'],
+            'fini_frames': ['frame .fini_array[0] va=0x8 fde=none'],
+        }
+
+    def test_compare_reports_unrecorded_fields(self):
+        for recorded, derived in (
+                ({'value': 1, 'bogus': 2}, {'value': 1}),
+                ({'s': {'value': 1, 'bogus': 2}}, {'s': {'value': 1}})):
+            mismatches = []
+            self.checker.compare('evidence', recorded, derived, mismatches)
+            self.assertEqual(len(mismatches), 1)
+            self.assertTrue(mismatches[0][0].endswith('.bogus'))
+
+    def test_observed_lines_must_be_derived_and_ordered(self):
+        good = {'observed_slot_lines': [self.lines['init_lines'][0],
+                                        self.lines['fini_lines'][0]],
+                'observed_frame_lines': [self.lines['init_frames'][1]]}
+        mismatches = []
+        self.checker.check_observed(good, self.lines, mismatches)
+        self.assertEqual(mismatches, [])
+        for bad in ({'observed_slot_lines': ['slot .init_array[9] va=0x0 word=0x0 relative=0x0'],
+                     'observed_frame_lines': [self.lines['init_frames'][0]]},
+                    {'observed_slot_lines': [self.lines['init_lines'][1],
+                                             self.lines['init_lines'][0]],
+                     'observed_frame_lines': [self.lines['init_frames'][0]]},
+                    {'observed_frame_lines': [self.lines['init_frames'][0]]}):
+            mismatches = []
+            self.checker.check_observed(bad, self.lines, mismatches)
+            self.assertTrue(mismatches)
+
 if __name__ == '__main__':
     unittest.main()
+
