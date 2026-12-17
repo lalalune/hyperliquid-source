@@ -1,5 +1,6 @@
 //! Validator profile set in the #115 epoch projection.
 mod consume;
+pub mod submit;
 use super::{short, storage, word, ProjectedRow};
 pub use consume::{consume_profiles, ProfileSet};
 
