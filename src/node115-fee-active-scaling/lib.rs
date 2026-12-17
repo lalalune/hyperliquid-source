@@ -251,3 +251,47 @@ pub fn apply_primary(
         });
     Ok(())
 }
+
+/// Ledger words reached by 0x3c1a250, in lookup order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CreditWord {
+    Recipient, // +8 in the first cell
+    Secondary, // +0 in the nested map under state +0x138
+}
+
+/// A lookup may insert a cell. An error models stopping at the lookup,
+/// without assuming the target returns an error value.
+pub trait CreditLedger {
+    type Stop;
+    fn lookup(
+        &mut self,
+        which: CreditWord,
+        user: &[u8; 20],
+        key: u64,
+    ) -> Result<&mut u64, Self::Stop>;
+}
+
+/// Row or remainder credit. The hook sees the old value. Stopping here
+/// leaves that word untouched and retains any preceding store.
+pub fn credit_secondary<L: CreditLedger>(
+    ledger: &mut L,
+    user: &[u8; 20],
+    key: u64,
+    amount: u64,
+    mut overflow: impl FnMut(CreditWord, u64) -> Result<(), L::Stop>,
+) -> Result<(), L::Stop> {
+    if amount == 0 {
+        return Ok(());
+    }
+    for which in [CreditWord::Recipient, CreditWord::Secondary] {
+        let slot = ledger.lookup(which, user, key)?;
+        *slot = match slot.checked_add(amount) {
+            Some(sum) => sum,
+            None => {
+                overflow(which, *slot)?;
+                u64::MAX
+            }
+        };
+    }
+    Ok(())
+}
