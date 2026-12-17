@@ -60,11 +60,14 @@ impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px 
     #[serde(rename = "b", alias = "book_order_keys", default)] pub book_order_keys: BTreeSet<BookOrderKey>, #[serde(rename = "r", alias = "reduce_only_oids", default)] pub reduce_only_oids: BTreeSet<Oid>,
     #[serde(default)] pub U: L1Map<Oid, UntriggeredOrder<M>>, #[serde(rename = "u", alias = "untriggered_orders", default)] pub untriggered_orders: L1Map<Oid, TriggerOrder<M>>,
 }
-#[derive(De)] #[serde(from = "UserStateSerde<M>")] #[serde(bound(deserialize = "M: Market"))] pub struct BookUserState<M: Market> { b: BTreeSet<BookOrderKey>, r: BTreeSet<Oid>, u: L1Map<Oid, UntriggeredOrder<M>>, v: L1Map<Oid, TriggerOrder<M>> }
-impl<M: Market> From<UserStateSerde<M>> for BookUserState<M> { fn from(s: UserStateSerde<M>) -> Self { BookUserState { b: s.book_order_keys, r: s.reduce_only_oids, u: s.U, v: s.untriggered_orders } } }
+/// In-memory user state of a book: 0x58 bytes (the node's `user_states` rows are 0x70 bytes, 0x458e360), dropped as a set,
+/// a vector of 8-byte items and a map of 224-byte `(Oid, UntriggeredOrder)` rows (0x452c1b0), plus one 8-byte word.
+/// The conversion from `UserStateSerde` (inlined in 0x3157750) is not reconstructed: this one only keeps the layout.
+#[derive(De)] #[serde(from = "UserStateSerde<M>")] #[serde(bound(deserialize = "M: Market"))] pub struct BookUserState<M: Market> { b: BTreeSet<BookOrderKey>, r: Vec<Oid>, u: L1Map<Oid, UntriggeredOrder<M>>, n: u64 }
+impl<M: Market> From<UserStateSerde<M>> for BookUserState<M> { fn from(s: UserStateSerde<M>) -> Self { BookUserState { b: s.book_order_keys, r: s.reduce_only_oids.into_iter().collect(), u: s.U, n: 0 } } }
 #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct Book<M: Market> {
     pub halfs: SideMap<Half<M>>, pub oid_to_key: FastSeqMap<Oid, BookOrderKey>, #[serde(default)] pub cloid_tracker: CloidTracker, pub bod: BookOrders<M>, pub asset: M::Asset,
-    pub user_states: L1Map<User, BookUserState<M>>, pub last_trade_px: Option<M::Px>, pub total_sz: M::Sz,
+    pub user_states: L1Map<User, BookUserState<M>>, pub last_trade_px: M::Px, pub total_sz: M::Sz,
 }
 #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct Books<M: Market>(pub Vec<Book<M>>);
 
