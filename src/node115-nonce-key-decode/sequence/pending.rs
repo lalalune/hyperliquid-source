@@ -7,6 +7,7 @@ use core::num::NonZeroI32;
 use node115_json_string_scanner::{scan, Output};
 
 pub mod main_agent;
+pub mod main_map;
 pub mod reverse;
 
 pub type Words = (NonZeroI32, u32, u32);
