@@ -151,20 +151,93 @@ pub fn register_with_buffers(
     if reply.error.is_some() {
         return Ok(Outcome::Reply(reply));
     }
+    drop(view);
+    Ok(
+        if insert_deques(state, user, requested, 0, memory, copies, buffers)? {
+            Outcome::Reply(reply)
+        } else {
+            Outcome::NeedsGrowthOrTree
+        },
+    )
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ModifyOutcome {
+    Complete(crate::Status),
+    /// Requires old-code removal and preservation of the existing record.
+    ExistingReferrer,
+    NeedsStorageOrTree,
+}
+
+/// Nonzero mode of 0x3c193d0 for vacant addresses in paired deques.
+/// No authorization or volume lookup. Only Complete(Accepted) writes.
+pub fn modify_with_buffers(
+    state: &mut [u8],
+    user: Address,
+    requested: &str,
+    quota: u64,
+    memory: &mut BTreeMap<u64, Vec<u8>>,
+    copies: Copies,
+    buffers: [Option<u64>; 2],
+) -> Result<ModifyOutcome, SnapshotError> {
+    use crate::Status;
+    use ModifyOutcome::*;
+    if requested.len() > 100 {
+        return Ok(Complete(Status::CodeTooLong));
+    }
+    let a = state.get(0xf8..).ok_or(Truncated)?;
+    if word(a, 0)? == 1 << 63 {
+        return Ok(NeedsStorageOrTree);
+    }
+    let view: Allocations = memory.iter().map(|(&k, v)| (k, v.as_slice())).collect();
+    if matches!(referrer(a, &view, &user)?, Entry::Occupied(_)) {
+        return Ok(ExistingReferrer);
+    }
+    // At 64 a miss converts the first index even on a code collision.
+    if word(a, 24)? >= 64 {
+        return Ok(NeedsStorageOrTree);
+    }
+    let b = a.get(32..).ok_or(Truncated)?;
+    if word(b, 0)? == 1 << 63 {
+        return Ok(NeedsStorageOrTree);
+    }
+    if matches!(code(b, &view, requested)?, Entry::Occupied(_)) {
+        return Ok(Complete(Status::CodeTaken));
+    }
+    drop(view);
+    Ok(
+        if insert_deques(state, user, requested, quota, memory, copies, buffers)? {
+            Complete(Status::Accepted)
+        } else {
+            NeedsStorageOrTree
+        },
+    )
+}
+
+fn insert_deques(
+    state: &mut [u8],
+    user: Address,
+    requested: &str,
+    quota: u64,
+    memory: &mut BTreeMap<u64, Vec<u8>>,
+    copies: Copies,
+    buffers: [Option<u64>; 2],
+) -> Result<bool, SnapshotError> {
+    let view: Allocations = memory.iter().map(|(&k, v)| (k, v.as_slice())).collect();
     let (a, b) = state[0xf8..].split_at_mut(32);
     if word(a, 0)? == 1 << 63 || word(b, 0)? == 1 << 63 {
-        return Ok(Outcome::NeedsGrowthOrTree);
+        return Ok(false);
     }
     let Some(left) = Slot::<104>::prepare(a, &view, referrer(a, &view, &user)?, buffers[0])? else {
-        return Ok(Outcome::NeedsGrowthOrTree);
+        return Ok(false);
     };
     let Some(right) = Slot::<48>::prepare(b, &view, code(b, &view, requested)?, buffers[1])? else {
-        return Ok(Outcome::NeedsGrowthOrTree);
+        return Ok(false);
     };
     if left.base == right.base {
         return Err(InvalidLayout);
     }
-    let pair = rows(user, requested, 0, copies)?;
+    let pair = rows(user, requested, quota, copies)?;
     if !requested.is_empty() {
         if [copies.key, copies.value]
             .iter()
@@ -179,7 +252,7 @@ pub fn register_with_buffers(
     let (x, y) = (left.base, right.base);
     left.write(a, memory.entry(x).or_default(), pair.referrer);
     right.write(b, memory.entry(y).or_default(), pair.code);
-    Ok(Outcome::Reply(reply))
+    Ok(true)
 }
 
 pub mod threshold;
