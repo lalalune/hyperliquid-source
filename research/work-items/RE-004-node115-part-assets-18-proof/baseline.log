@@ -1,0 +1,21 @@
+     Running tests/pdi_range_115.rs (work/a18/target/debug/deps/pdi_range_115-c910003e07bcf677)
+
+running 2 tests
+test empty_skips_multiply_and_late_carry_discards_prefix ... ok
+test rejects_both_native_allocation_size_failures ... FAILED
+
+failures:
+
+---- rejects_both_native_allocation_size_failures stdout ----
+
+thread 'rejects_both_native_allocation_size_failures' (86804) panicked at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/raw_vec/mod.rs:28:5:
+capacity overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    rejects_both_native_allocation_size_failures
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test pdi_range_115`

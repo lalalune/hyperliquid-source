@@ -1,0 +1,15 @@
+REJECT length versus capacity
+REJECT balance string pointer
+REJECT balance stride
+REJECT balance allocation scale
+REJECT escrow stride
+REJECT escrow allocation scale
+REJECT overflow branch
+REJECT absent map sentinel
+REJECT map pair scale
+REJECT cleanup revisits current map
+REJECT NEG carry branch
+REJECT second-map failure re-destroys second map
+PASS 12 rejected mutations; 8 NEG/sentinel boundary controls; 3 LSDA boundary controls
+PASS target SHA256; two complete FDEs; CFG edges; two caller xrefs; 67 semantic anchors; five landing-pad assignments
+Tools Python 3.12.3 Capstone 5.0.7

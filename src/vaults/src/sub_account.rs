@@ -184,27 +184,30 @@ pub fn check_sub_account_membership(
 
 /// Reconstructs `SubAccountTracker::modify_sub_account` (`0x366b0d0..0x366b350`).
 ///
-/// Enforces outer name bound (`<= 100` bytes -> `0x158`), delegates to the
+/// Rejects labels longer than 100 bytes (`0x158`), delegates to the
 /// inner label guard `0x366b350` (`1..=16` bytes -> `0xe8`, case-insensitive
 /// uniqueness across the master's sub-accounts -> `0xe6`), then locates
 /// `sub_account` in `sub_accounts` (returning `0xeb` if absent) and renames
 /// it in place, returning `Ok(TAG_SUCCESS)`.
-pub fn modify_sub_account(
+/// At 0x366b2fe the first matching row takes the incoming allocation.
+/// Borrowed labels are copied only after validation and lookup succeed.
+pub fn modify_sub_account<'a>(
     sub_accounts: &mut [ExistingSubAccount],
     sub_account: Address,
-    new_label: &str,
+    new_label: impl Into<std::borrow::Cow<'a, str>>,
 ) -> Result<u16, SubAccountReject> {
+    let new_label = new_label.into();
     if new_label.len() > OUTER_NAME_LEN_LIMIT {
         return Err(SubAccountReject::NameTooLong {
             len: new_label.len(),
         });
     }
     let existing_labels: Vec<&str> = sub_accounts.iter().map(|s| s.label.as_str()).collect();
-    validate_sub_account_label(new_label, &existing_labels)?;
+    validate_sub_account_label(&new_label, &existing_labels)?;
     let Some(index) = child_index(sub_accounts, sub_account) else {
         return Err(SubAccountReject::SubAccountNotFound);
     };
-    sub_accounts[index].label = new_label.to_string();
+    sub_accounts[index].label = new_label.into_owned();
     Ok(TAG_SUCCESS)
 }
 

@@ -47,3 +47,29 @@ impl Venue {
         Ok(())
     }
 }
+
+#[cfg(all(test, target_arch = "x86_64"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn perpetual_growth_limits() {
+        let venue = Venue::Perpetual { markets: 1 };
+        // Visitor stride at 0x5a180c7 and 0x5a18487. The growth callee
+        // compares the product against 2^63 minus alignment at 0x596367a.
+        let stride = 696;
+        let last = ((1usize << 63) - 8) / (2 * stride);
+        for (old, count) in [(0, 4), (1, 4), (2, 4), (3, 6), (last, last * 2)] {
+            let (actual, layout) = venue.event_growth(old).unwrap();
+            assert_eq!(
+                (actual, layout.size(), layout.align()),
+                (count, count * stride, 8)
+            );
+        }
+        // Both old layouts fit. Doubling exceeds the signed layout limit.
+        for old in [last + 1, ((1usize << 63) - 8) / stride] {
+            Layout::from_size_align(old * stride, 8).unwrap();
+            assert_eq!(venue.event_growth(old), Err(GrowthError::Capacity));
+        }
+    }
+}

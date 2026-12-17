@@ -1,0 +1,36 @@
+Commands (repository root; static/offline):
+make doctor verify > work/worker7-doctor-verify.log 2>&1 : exit 0
+make reproduce > work/worker7-reproduce.log 2>&1 : exit 0
+python3 -B packet/check.py : exit 0
+git diff --check : exit 0
+Single git fetch origin main : exit 0
+Full suite/catalogue: coordinator responsibility; not run here.
+Controller heredoc failed before execution: no space left on device; retried single-quoted command.
+
+a44c394f0b245d43f0b2144d24e92320411e14d7
+a3b36188d87ce1d2586de20425b261b58850664f
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+2d60ea268f9ecd9dc4649983b521b7a48104e51ba72e7e420adf1c4977aab9e7  research/work-items/RE-002-node115-elf-relro-lsda/census.py
+35ced0e60759c2870b27481032e3ad94b072a39a084ff4fd64cfe169876453df  work/worker7-doctor-verify.log
+8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af  work/worker7-reproduce.log
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9655 evidence-packet manifests and 70564 entries (1 grandfathered rows reference no committed file).
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+{"capstone": "5.0.7", "captured_execution": false, "composed_alias_fields": 7, "fde_count": 3, "guard_skip_paths": 2, "lsda_edges": 4, "structural_controls_rejected": 8, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}
+{"capstone": "5.0.7", "captured_execution": false, "composed_alias_fields": 7, "fde_count": 3, "guard_skip_paths": 2, "lsda_edges": 4, "structural_controls_rejected": 8, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}

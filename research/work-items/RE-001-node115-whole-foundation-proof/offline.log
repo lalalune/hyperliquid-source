@@ -1,0 +1,53 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+write_str 0x14cd3b0 raw equal 73 / 73
+write_char 0x41c6bb0 raw equal 251 / 251
+write_fmt 0x41c6cf0 raw equal 11 / 19
+family 22
+0x41ca180 open mapped 0 raw 100 /120 callback 0x3c4c600 519 open
+0x41ca200 open mapped 0 raw 101 /120 callback 0x46dcd10 199 open
+0x41ca280 open mapped 0 raw 100 /120 callback 0x3f14580 199 open
+0x41ca300 foundation mapped 1 raw 101 /120 callback 0x46dd360 53 foundation
+0x41ca380 open mapped 1 raw 101 /120 callback 0x46dd3a0 575 abci
+0x41ca400 open mapped 1 raw 100 /120 callback 0x36ccc20 590 fees
+0x41ca480 open mapped 1 raw 101 /120 callback 0x4529b00 344 foundation
+0x41ca500 open mapped 1 raw 100 /120 callback 0x3c4cda0 217 risk
+0x41ca580 foundation mapped 1 raw 101 /120 callback 0x46dc810 127 foundation
+0x41ca600 open mapped 1 raw 101 /120 callback 0x46dc8b0 199 open
+0x41ca680 open mapped 1 raw 101 /120 callback 0x44dbab0 165 vaults
+0x41ca700 foundation mapped 1 raw 101 /120 callback 0x46dcde0 421 foundation
+0x41ca780 foundation mapped 1 raw 101 /120 callback 0x46dcde0 421 foundation
+0x41ca800 abci mapped 0 raw 101 /120 callback 0x44dbc00 20 action-wire
+0x41ca880 open mapped 0 raw 101 /120 callback 0x46dcc40 199 open
+0x41ca900 abci indirect callback 0x64e0120 0x1688720 excluded
+0x41ca980 open mapped 0 raw 101 /120 callback 0x4228a70 71 open
+0x41caa00 open mapped 0 raw 101 /120 callback 0x4228ac0 296 assets
+0x41caa80 open mapped 0 raw 100 /120 callback 0x38db4d0 296 assets
+0x41cab00 open mapped 0 raw 101 /120 callback 0x43506c0 145 open
+0x41cab80 open mapped 0 raw 101 /120 callback 0x42287a0 256 risk
+0x41cac00 open mapped 0 raw 101 /120 callback 0x44dbc30 191 risk
+wrapper object 6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89 relocations [26, 38, 45, 61, 103]
+LEA sites 72 caller FDEs 13
+checking base registry overlaps
+sink 369fc24 369fb73->41caa00/token
+sink 369fd1f 369fccb->41caa00/token 369fce7->41cab00/borrow_state.mint_cap
+sink 369fe1a 369fdc6->41caa00/token 369fde2->41cab00/borrow_state.user_mint_cap
+sink 3876502 38764b6->41ca400/args 38764e2->41ca600/discounted_fee
+sink 38767a6 387675a->41ca400/args 3876786->41ca600/max_fee
+sink 38768ca 387687e->41ca400/args 3876894->41ca600/ntli
+sink 38769bb 387696f->41ca400/args 3876985->41ca600/ntli
+sink 38b777a 38b7701->41caa80/perp 38b773c->41ca280/spot_oracle_px
+sink 38b79ec 38b7992->41caa80/perp 38b79ae->41ca480/spot_oracle_px
+sink 446c889 446c863->41cab80/liquidatable
+sink 446d54c 446d4ef->41ca200/total_shortfall 446d526->41ca180/asset_and_side_to_adl_requirements
+sink 446d60a 446d5e4->41ca200/total_shortfall
+sink 446f329 446f2b0->41ca980/user 446f2cf->41ca500/position_index 446f2ee->41ca880/account_value
+sink 446f57f 446f51b->41ca980/user 446f53a->41ca500/position_index 446f559->41cac00/position
+sink 446f878 446f7f8->41ca980/user 446f814->41ca500/position_index 446f833->41caa80/asset 446f852->41cac00/position
+sink 44aa35c 44aa2cd->41ca880/ledger_change 44aa304->41ca200/commission_usd 44aa33b->41ca680/user_state
+sink 457d3cf 457d3b7->41ca380/elapsed
+Ntl 0x46dcd10 unmatched outside object relocations 18 last difference 35
+Ntli 0x46dcc40 unmatched outside object relocations 18 last difference 35
+UsdcNtli 0x46dc8b0 unmatched outside object relocations 59 last difference 89
+rejected redirect to Ntli
+rejected flipped error branch

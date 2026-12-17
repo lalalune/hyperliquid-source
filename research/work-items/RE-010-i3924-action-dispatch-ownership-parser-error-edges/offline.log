@@ -1,0 +1,13 @@
+{"capstone": "5.0.7", "constructor_paths": 3, "distinct_cleanup_targets": 2, "fde_extents": 12, "negative_controls_rejected": 19, "resolved_parser_error_call_sites": 6, "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_executed": false}
+make -j2 doctor verify: PASS (exit 0)
+make -j2 reproduce: PASS (exit 0)
+{"capstone": "5.0.7", "constructor_paths": 3, "distinct_cleanup_targets": 2, "fde_extents": 12, "negative_controls_rejected": 19, "resolved_parser_error_call_sites": 6, "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_executed": false}
+python3 tools/verify_packets.py
+Verified 9658 evidence-packet manifests and 70584 entries (1 grandfathered rows reference no committed file).
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Initial static checker: KeyError at assumed preparation offset +0x411; corrected to actual +0x40d.
+Controller-only failed heredoc: zsh:1: can't create temp file for here document: no space left on device.
+Quoted single-command delivery succeeded; no remote files changed by failed controller command.
+git fetch origin main: PASS; fetched a3b36188d87ce1d2586de20425b261b58850664f.
+Focused changed-path check against fetched main: no new overlapping dispatch work.

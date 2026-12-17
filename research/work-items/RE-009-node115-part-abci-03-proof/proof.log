@@ -1,0 +1,39 @@
+RE-009 #3923 python 3.12.3 capstone 5.0.7 pyelftools 0.32
+artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE cbd568 [160bee0,160bf68)
+FDE fe3804 [5cadd50,5cae3da)
+RELATIVE 64dfa60 -> 6500098 (.bss), 64dfa68 -> 5cadd50
+160bee1 488b1d783bed04   mov rbx, qword ptr [rip + 0x4ed3b78]
+160beee 743a             je 0x160bf2a
+160bf2a ff15383bed04     call qword ptr [rip + 0x4ed3b38]
+160befd 744c             je 0x160bf4b
+160bf4b ff15173bed04     call qword ptr [rip + 0x4ed3b17]
+160bf0f 7428             je 0x160bf39
+160bf39 ff15293bed04     call qword ptr [rip + 0x4ed3b29]
+160bf1e 7440             je 0x160bf60
+160bf60 ff15023bed04     call qword ptr [rip + 0x4ed3b02]
+5cae39b 4c89e8           mov rax, r13
+5cae39e 4809f8           or rax, rdi
+5cae3a1 488b0db8168300   mov rcx, qword ptr [rip + 0x8316b8]
+5cae3a8 488901           mov qword ptr [rcx], rax
+5cae3ab 4889d0           mov rax, rdx
+5cae3ae 4c0fa4e801       shld rax, r13, 1
+5cae3b3 4809f8           or rax, rdi
+5cae3b6 48894108         mov qword ptr [rcx + 8], rax
+5cae3ba 4889d0           mov rax, rdx
+5cae3bd 48c1e83e         shr rax, 0x3e
+5cae3c1 4809f8           or rax, rdi
+5cae3c4 48894110         mov qword ptr [rcx + 0x10], rax
+5cae3c8 4c89e8           mov rax, r13
+5cae3cb 4883c448         add rsp, 0x48
+5cae3cf 5b               pop rbx
+5cae3d0 415c             pop r12
+5cae3d2 415d             pop r13
+5cae3d4 415e             pop r14
+5cae3d6 415f             pop r15
+5cae3d8 5d               pop rbp
+5cae3d9 c3               ret
+rustc 1.95.0 (59807616e 2026-04-14)
+Rust matches 195 vectors, return and three stores. Mixed case: 524288 34078720 33668442 33554432
+corrupt immediate at 5cae3b2: (2, 62), 66 mismatches
+corrupt immediate at 5cae3c0: (1, 63), 2 mismatches

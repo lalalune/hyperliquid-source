@@ -141,13 +141,28 @@ pub fn funding_cost(levels: &[u64], take: usize, size: u64) -> Result<u64, u64> 
 /// Market-cap band helper `0x38bcaa0`:
 /// `lo * 700_000 * 100 <= cap <= hi * 1_300_000 * 100` (all multiplications overflow-checked).
 pub fn market_cap_in_band(cap: u64, lo: u64, hi: u64) -> bool {
-    let Some(lo_min) = lo.checked_mul(700_000).and_then(|v| v.checked_mul(100)) else {
+    market_cap_in_band_with_force(cap, lo, hi, || {})
+}
+
+/// Band check with the shared lazy-state access from #115 0x38bcaf2.
+/// Supply a force operation (e.g. dereference a LazyLock), not the initializer
+/// itself. A valid pair of bounds forces even on a miss. Overflow skips it.
+#[inline]
+pub fn market_cap_in_band_with_force(
+    cap: u64,
+    lo: u64,
+    hi: u64,
+    force: impl FnOnce(),
+) -> bool {
+    let Some(lo_min) = lo.saturating_mul(700_000).checked_mul(100) else {
         return false;
     };
-    let Some(hi_max) = hi.checked_mul(1_300_000).and_then(|v| v.checked_mul(100)) else {
+    let Some(hi_max) = hi.saturating_mul(1_300_000).checked_mul(100) else {
         return false;
     };
-    cap >= lo_min && cap <= hi_max
+    let inside = cap >= lo_min && cap <= hi_max;
+    force();
+    inside
 }
 
 /// Inputs to [`validate_hyperliquidity_seed`] (`0x38bc000`).
@@ -185,7 +200,20 @@ pub struct SeedValidated {
 /// `market_cap_of(price)` returns `Some(cap)` matching helper `0x434f660`.
 pub fn validate_hyperliquidity_seed<M>(
     input: &SeedCheckInput<'_>,
+    market_cap_of: M,
+) -> Result<SeedValidated, &'static str>
+where
+    M: FnMut(u64) -> Option<u64>,
+{
+    validate_hyperliquidity_seed_with_force(input, market_cap_of, || {})
+}
+
+/// As above, exposing the band helper's shared-state access. A missing cap
+/// bypasses the helper entirely (0x38bc87c), including for HYPE.
+pub fn validate_hyperliquidity_seed_with_force<M>(
+    input: &SeedCheckInput<'_>,
     mut market_cap_of: M,
+    mut force: impl FnMut(),
 ) -> Result<SeedValidated, &'static str>
 where
     M: FnMut(u64) -> Option<u64>,
@@ -281,7 +309,8 @@ where
         if px > MAX_LADDER_PRICE || px % tick != 0 {
             return Err("Hyperliquidity price is invalid");
         }
-        let in_band = market_cap_of(px).is_some_and(|cap| market_cap_in_band(cap, lo, hi));
+        let in_band = market_cap_of(px)
+            .is_some_and(|cap| market_cap_in_band_with_force(cap, lo, hi, &mut force));
         if !in_band && input.token_name != "HYPE" {
             return Err(
                 "market cap must be in range [1B, 100B] USDC at Hyperliquidity end price and [0, 10M] USDC at Hyperliquidity start price",

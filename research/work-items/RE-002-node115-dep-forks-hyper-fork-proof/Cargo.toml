@@ -1,0 +1,18 @@
+[package]
+name = "remote_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "remote_probe"
+path = "remote.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+
+[workspace]
