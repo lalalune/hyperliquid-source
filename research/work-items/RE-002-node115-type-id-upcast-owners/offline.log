@@ -1,0 +1,15 @@
+$ rustc +1.95.0 -O --edition 2021 probe.rs -o probe && ./probe | cmp - std-type-ids.tsv
+rustc 1.95.0 (59807616e 2026-04-14)
+identical, 80 types
+$ owners.py verify
+19 any-type-id rust-core 14
+33 anyhow-object-boxed vendored-crates 11
+38 callsite-type-id vendored-crates 14
+128 error-type-id rust-core 14
+6 http-any-clone vendored-crates 11
+8 hyper-io-type-id vendored-crates 14
+functions of this shape referenced from relocated data: 234
+functions returning TypeId::of::<String>(): 0x5ca55e0
+types named by the std probe: std::array::TryFromSliceError, std::net::IpAddr, std::time::SystemTimeError
+distinct unresolved TypeIds: 83
+232 corrected labels, 3131 bytes
