@@ -1,0 +1,86 @@
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+2d3093b9198393db2327c5d985d80def5074a35ccbf8b5b1ad0ba5add0d2bb29  src/node115-slice20-equal/byte_slices.rs
+RE-010 #3914 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pc=0000000005378220..000000000537aa59
+00000000064df9f8  0000000b00000006 R_X86_64_GLOB_DAT      0000000000000000 bcmp@GLIBC_2.2.5 + 0
+equal raw tags [9, 20, 23, 25, 44, 101, 105, 115, 117, 118]
+5379127 498b5518 mov rdx, qword ptr [r13 + 0x18]
+537912b 483b542420 cmp rdx, qword ptr [rsp + 0x20]
+5379130 0f852a0c0000 jne 0x5379d60
+5379136 488b742418 mov rsi, qword ptr [rsp + 0x18]
+537913b 498b7d10 mov rdi, qword ptr [r13 + 0x10]
+537913f ff15b3681601 call qword ptr [rip + 0x11668b3]
+5379145 85c0 test eax, eax
+5379147 0f85130c0000 jne 0x5379d60
+537914d e96ef5ffff jmp 0x53786c0
+rejected xor 1 at file offset 0x922128
+rejected xor 1 at file offset 0x922308
+rejected xor 1 at file offset 0x163a18
+rejected xor 1 at file offset 0x537812a
+rejected xor 1 at file offset 0x5378141
+rejected xor 1 at file offset 0x5378148
+11960 byte comparisons passed, 126 unsupported tags
+cbcd7fb00d25439416fd60a34a69813add91c41fd081c9927658b3fd38fd2bb6  a.o
+cbcd7fb00d25439416fd60a34a69813add91c41fd081c9927658b3fd38fd2bb6  b.o
+
+a.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.selected:
+
+0000000000000000 <selected>:
+   0:	48 83 ff 2c                                     	cmp    rdi,0x2c
+   4:	76 19                                           	jbe    1f <selected+0x1f>
+   6:	b0 02                                           	mov    al,0x2
+   8:	48 83 c7 9b                                     	add    rdi,0xffffffffffffff9b
+   c:	48 83 ff 11                                     	cmp    rdi,0x11
+  10:	77 0c                                           	ja     1e <selected+0x1e>
+  12:	41 b9 11 40 03 00                               	mov    r9d,0x34011
+  18:	49 0f a3 f9                                     	bt     r9,rdi
+  1c:	72 11                                           	jb     2f <selected+0x2f>
+  1e:	c3                                              	ret
+  1f:	48 b8 00 02 90 02 00 10 00 00                   	movabs rax,0x100002900200
+  29:	48 0f a3 f8                                     	bt     rax,rdi
+  2d:	73 d7                                           	jae    6 <selected+0x6>
+  2f:	4c 39 c2                                        	cmp    rdx,r8
+  32:	75 17                                           	jne    4b <selected+0x4b>
+  34:	50                                              	push   rax
+  35:	48 89 f7                                        	mov    rdi,rsi
+  38:	48 89 ce                                        	mov    rsi,rcx
+  3b:	ff 15 00 00 00 00                               	call   QWORD PTR [rip+0x0]        # 41 <selected+0x41>
+			3d: R_X86_64_GOTPCREL	bcmp-0x4
+  41:	85 c0                                           	test   eax,eax
+  43:	0f 94 c0                                        	sete   al
+  46:	48 83 c4 08                                     	add    rsp,0x8
+  4a:	c3                                              	ret
+  4b:	31 c0                                           	xor    eax,eax
+  4d:	c3                                              	ret
+
+running 9 tests
+.........
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 9 tests
+.........
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Clippy PASS
