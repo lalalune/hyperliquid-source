@@ -23,6 +23,17 @@ fn fresh_temp_dir(label: &str) -> PathBuf {
 }
 
 #[test]
+fn aws_name_display_applies_formatter_padding_and_precision() {
+    // All 79 branches of 0x1774e60 tail-call Formatter::pad via 0x64df720.
+    for name in AwsName::ALL {
+        let wire = name.as_str();
+        assert_eq!(format!("{name:*>16}"), format!("{wire:*>16}"));
+        assert_eq!(format!("{name:^12.3}"), format!("{wire:^12.3}"));
+        assert_eq!(format!("{name:.0}"), "");
+    }
+}
+
+#[test]
 fn aws_name_all_79_variants_roundtrip_and_node115_shifts() {
     assert_eq!(AwsName::COUNT, 79);
     assert_eq!(AwsName::ALL.len(), 79);
