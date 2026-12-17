@@ -153,18 +153,27 @@ pub enum Release {
 impl RetainedRow<'_> {
     /// Use as the event sink for AttachmentList::validate or adapt. Supply
     /// fully initialized snapshots of valid owners. Tree drains are separate
-    /// operations. Observers and destructors must return normally.
+    /// operations. If one tree handoff unwinds, visit the remaining fields
+    /// during cleanup. Storage callbacks and cleanup must return normally.
     pub fn expand_release(&self, event: super::OwnerEvent, mut emit: impl FnMut(Release)) {
         use super::OwnerEvent;
         match event {
             OwnerEvent::Storage { address, size } => emit(Release::Storage { address, size }),
             OwnerEvent::AttachmentContents => emit(Release::AttachmentContents),
             OwnerEvent::BlockContents => {
-                self.release_block(0x10, &mut emit);
-                if self.has_proof() {
-                    self.release_block(0x188, &mut emit);
-                    self.release_rows(0x300, false, &mut emit);
-                }
+                release_then(
+                    &mut emit,
+                    |sink| self.release_block(0x10, sink),
+                    |sink| {
+                        if self.has_proof() {
+                            release_then(
+                                sink,
+                                |sink| self.release_block(0x188, sink),
+                                |sink| self.release_rows(0x300, false, sink),
+                            );
+                        }
+                    },
+                );
             }
         }
     }
@@ -175,11 +184,21 @@ impl RetainedRow<'_> {
         if word(self.owner, parent) == ABSENT {
             self.release_rows(parent + 8, false, emit);
         } else {
-            self.release_rows(parent, false, emit);
-            self.release_rows(parent + 0x68, true, emit);
-            if word(self.owner, parent + 0x90) != ABSENT {
-                self.release_rows(parent + 0x90, false, emit);
-            }
+            release_then(
+                emit,
+                |sink| {
+                    release_then(
+                        sink,
+                        |sink| self.release_rows(parent, false, sink),
+                        |sink| self.release_rows(parent + 0x68, true, sink),
+                    );
+                },
+                |sink| {
+                    if word(self.owner, parent + 0x90) != ABSENT {
+                        self.release_rows(parent + 0x90, false, sink);
+                    }
+                },
+            );
         }
     }
 
@@ -205,4 +224,19 @@ impl RetainedRow<'_> {
             });
         }
     }
+}
+
+// Rust field drop order applies to both normal and exceptional exits.
+// The guard owns the remaining action, never the interrupted one.
+pub(super) fn release_then<S>(sink: &mut S, first: impl FnOnce(&mut S), rest: impl FnOnce(&mut S)) {
+    struct Remaining<'a, S, F: FnOnce(&mut S)>(&'a mut S, Option<F>);
+    impl<S, F: FnOnce(&mut S)> Drop for Remaining<'_, S, F> {
+        fn drop(&mut self) {
+            if let Some(rest) = self.1.take() {
+                rest(self.0);
+            }
+        }
+    }
+    let remaining = Remaining(sink, Some(rest));
+    first(remaining.0);
 }
