@@ -1,0 +1,62 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a086414b7e7ac7d3e9c7b5e23523987da9ccda814c1863fd23d8e205f162af80  research/work-items/RE-002-node115-hashbrown-io-dispatch-raw/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-io-dispatch-raw/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/ruproof1
+MaxWidthWriter [24, 8] 1 ['0x6494608']
+LeftAlignWriter [32, 8] 1 ['0x6494660']
+RightAlignWriter [56, 8] 1 ['0x64946b8']
+LeftAlignWriter [40, 8] 1 ['0x6494710']
+RightAlignWriter [64, 8] 1 ['0x6494768']
+SizeTrigger [8, 8] 1 ['0x63ffcb8']
+ConsoleAppender [48, 8] 1 ['0x63ffbf8']
+RollingFileAppender [112, 8] 1 ['0x63ffc70']
+WriterLock [24, 8] 1 ['0x64950a0']
+LogWriter [40, 8] 1 ['0x6495360']
+Stderr [0, 1] 1 ['0x64c3888']
+Vec<u8> [24, 8] 1 ['0x64c38d8']
+0x159ecd0 is_pre_process ['SizeTrigger']
+0x15b48e0 flush ['ConsoleAppender']
+0x15b4cf0 flush ['RollingFileAppender']
+0x4736c30 is_write_vectored ['LeftAlignWriter', 'MaxWidthWriter', 'RightAlignWriter']
+0x473a290 flush ['RightAlignWriter']
+0x47461f0 is_write_vectored ['WriterLock']
+0x474c150 is_write_vectored ['LogWriter']
+0x474d170 set_style ['LogWriter']
+0x5ca7750 is_write_vectored ['Stderr']
+0x5ca7760 flush ['Stderr']
+0x5ca8920 is_write_vectored ['Vec<u8>']
+0x5ca8a90 flush ['Vec<u8>']
+12 FDEs, 32/32 raw, 12 descriptors, 7 same-layout controls, 324 other aliases
+256 bit and 24 extent corruptions rejected
+3e63ab8be4a8cfdf1886f7cce14c6d44eb78348cab6a97412add6fcd09fcfd51 bodies.bin
+6c4946dc75f8811cef6e134df71494a37bfd93229a32923d9c185ddf8ad278a9 records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-io-dispatch-raw/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/ruproof2
+MaxWidthWriter [24, 8] 1 ['0x6494608']
+LeftAlignWriter [32, 8] 1 ['0x6494660']
+RightAlignWriter [56, 8] 1 ['0x64946b8']
+LeftAlignWriter [40, 8] 1 ['0x6494710']
+RightAlignWriter [64, 8] 1 ['0x6494768']
+SizeTrigger [8, 8] 1 ['0x63ffcb8']
+ConsoleAppender [48, 8] 1 ['0x63ffbf8']
+RollingFileAppender [112, 8] 1 ['0x63ffc70']
+WriterLock [24, 8] 1 ['0x64950a0']
+LogWriter [40, 8] 1 ['0x6495360']
+Stderr [0, 1] 1 ['0x64c3888']
+Vec<u8> [24, 8] 1 ['0x64c38d8']
+0x159ecd0 is_pre_process ['SizeTrigger']
+0x15b48e0 flush ['ConsoleAppender']
+0x15b4cf0 flush ['RollingFileAppender']
+0x4736c30 is_write_vectored ['LeftAlignWriter', 'MaxWidthWriter', 'RightAlignWriter']
+0x473a290 flush ['RightAlignWriter']
+0x47461f0 is_write_vectored ['WriterLock']
+0x474c150 is_write_vectored ['LogWriter']
+0x474d170 set_style ['LogWriter']
+0x5ca7750 is_write_vectored ['Stderr']
+0x5ca7760 flush ['Stderr']
+0x5ca8920 is_write_vectored ['Vec<u8>']
+0x5ca8a90 flush ['Vec<u8>']
+12 FDEs, 32/32 raw, 12 descriptors, 7 same-layout controls, 324 other aliases
+256 bit and 24 extent corruptions rejected
+3e63ab8be4a8cfdf1886f7cce14c6d44eb78348cab6a97412add6fcd09fcfd51 bodies.bin
+6c4946dc75f8811cef6e134df71494a37bfd93229a32923d9c185ddf8ad278a9 records.json
+cmp work/map45/ruproof{1,2}/records.json && cmp work/map45/ruproof{1,2}/bodies.bin
+exit 0

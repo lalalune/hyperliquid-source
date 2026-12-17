@@ -36,3 +36,9 @@ Static `E8` calls leaving the unified `action-dispatch` set reach registered win
 python3 research/work-items/RE-010-node115-action-dispatch-mapped-inventory/verify.py --self-test
 python3 -m unittest tests.test_action_dispatch_mapped_inventory_115
 ```
+
+## Attribution update (2026-12-17)
+
+28 decoder and serializer windows of action payload types that this snapshot lists (`Action`, `ShortActionTag`, `SetReferrerAction`,
+`SetDisplayNameAction`, `DelayedActionTracker`, `DelayedActionStatus`) are now registered for `action-wire`, whose patterns in
+`research/components.json` cover `l1/action/*` and `l1/action_delayer.rs`. The recorded counts keep the older attribution.

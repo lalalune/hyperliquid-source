@@ -21,6 +21,13 @@ MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
 HARNESS_MAIN = PACKET_DIR / "harness" / "src" / "main.rs"
 
 
+def setUpModule():
+    # The FDE index is generated, untracked output; a fresh checkout has none.
+    if not (REPO_ROOT / 'work/index/node-115-fde.tsv').is_file():
+        subprocess.run([sys.executable, 'tools/fde_extents.py', '--release', '115'],
+                       cwd=REPO_ROOT, check=True, capture_output=True)
+
+
 class StreamE1FeesBookLogicWave3ByteMatches115Tests(unittest.TestCase):
     def test_verify_self_test_passes(self) -> None:
         proc = subprocess.run(

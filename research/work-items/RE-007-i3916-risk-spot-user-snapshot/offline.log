@@ -1,0 +1,139 @@
+RE-007-i3916-risk-spot-user-snapshot a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+FDE 0x3bf5fc0 0x3bf61ca
+FDE 0x296a390 0x296cf96
+FDE 0x4551930 0x4551af7
+FDE 0x4585ed0 0x4586254
+FDE 0x39290b0 0x3929422
+FDE 0x1680c10 0x1680c29
+0x296a781 ff1591c5b703 via 0x64e6d18
+clean cargo +1.95.0 build --release --offline --locked --manifest-path src/node115-risk-spot-user-snapshot/Cargo.toml
+   Compiling node115-risk-spot-user-snapshot v0.0.0 (src/node115-risk-spot-user-snapshot)
+    Finished `release` profile [optimized] target(s) in 3.02s
+clean cargo +1.95.0 build --release --offline --locked --manifest-path src/node115-risk-spot-user-snapshot/Cargo.toml
+   Compiling node115-risk-spot-user-snapshot v0.0.0 (src/node115-risk-spot-user-snapshot)
+    Finished `release` profile [optimized] target(s) in 3.08s
+rejected edge +77 wrong destination
+rejected edge +250 wrong destination
+rejected edge +329 wrong destination
+rejected edge +433 wrong destination
+rejected edge +512 wrong destination
+rejected edge +518 wrong destination
+rejected wrong offset unmasked difference
+rejected placed placed field
+rejected extent extent
+rejected wrong path Location
+rejected wrong column Location
+object 554157415641554154534883ec584989d64989f74989fc488b9e500500004889d848f7d80f81c5000000498b87580500004885c00f842e0100004c892424498b8f6005000048894c2408488b2d00000000488db0680100000fb7884602000048894424304c8d78e048894c24288d048d000000004c8d2c8048c7c3ffffffff904d85ed743b4c8d6614ba140000004c89f7ffd548984885c00f98c10f9fc028c84983c72048ffc34983c5ec4c89e63c0174ce0fb6c085c00f84c7000000eb0690488b5c24284c8b2424488b4c24084883e901488b4424300f828b00000048894c2408488b84d848020000e962ffffff498dbf500500004c89f6e800000000a8017566493b9768050000735d4903976005000031c04839da480f43c34829c2498b8758050000486bca384c8d3c084983c71848bb000000000000008049391f7457488d7c24384c89fee800000000488b5c24380f104424400f29442410488b4424504889442420eb6149c704240000000049c7442408080000000f57c0410f11442410eb674c8b242448bb000000000000008049391f75a949837f18007419498b77084885f67456498b5710488d7c2410e800000000eb1248c74424100000000048c74424200000000049891c24488b4424104989442408488b4424184989442410488b44242049894424184c89e04883c4585b415c415d415e415f5dc3488d3d00000000ff1500000000
+target 554157415641554154534883ec584989d64989f74989fc488b9e500500004889d848f7d80f81c5000000498b87580500004885c00f842e0100004c892424498b8f6005000048894c2408488b2d3f9b8e02488db0680100000fb7884602000048894424304c8d78e048894c24288d048d000000004c8d2c8048c7c3ffffffff904d85ed743b4c8d6614ba140000004c89f7ffd548984885c00f98c10f9fc028c84983c72048ffc34983c5ec4c89e63c0174ce0fb6c085c00f84c7000000eb0690488b5c24284c8b2424488b4c24084883e901488b4424300f828b00000048894c2408488b84d848020000e962ffffff498dbf500500004c89f6e872b89500a8017566493b9768050000735d4903976005000031c04839da480f43c34829c2498b8758050000486bca384c8d3c084983c71848bb000000000000008049391f7457488d7c24384c89fee8c3fd9800488b5c24380f104424400f29442410488b4424504889442420eb6149c704240000000049c7442408080000000f57c0410f11442410eb674c8b242448bb000000000000008049391f75a949837f18007419498b77084885f67456498b5710488d7c2410e83b2fd3ffeb1248c74424100000000048c74424200000000049891c24488b4424104989442408488b4424184989442410488b44242049894424184c89e04883c4585b415c415d415e415f5dc3488d3db4908702ff1566968e02
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 62873536,
+  "end": 62874058,
+  "source_sha256": "4680058722554c7bf9e53a6b1e446c59d89c290435c4d30794983185f1d2d9b2",
+  "target_body_sha256": "fe636430a1ed6036fdc8f8fa8d055471591b1417810961f3155802d8c9ee091f",
+  "raw_equal": 500,
+  "non_relocation_equal": 498,
+  "differing_offsets": [
+    77,
+    78,
+    79,
+    80,
+    250,
+    251,
+    252,
+    329,
+    330,
+    331,
+    433,
+    434,
+    435,
+    436,
+    512,
+    513,
+    514,
+    515,
+    518,
+    519,
+    520,
+    521
+  ],
+  "location": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+    306,
+    46
+  ],
+  "relocations": [
+    {
+      "offset": 77,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 250,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 329,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 433,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 512,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 518,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "symbol": "memcmp",
+      "target": 105773904
+    },
+    {
+      "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtCseuF17VwwjMc_4spot3MapyyEEE16binary_search_byNCNvMB1g_IB1e_B17_B1d_E3get0EB1g_",
+      "target": 72685872
+    },
+    {
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTyyEENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneCseuF17VwwjMc_4spot",
+      "target": 72900304
+    },
+    {
+      "symbol": "_RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK2I1SDS_4core5clone5Clone5clone13clone_subtreeyyNtNtBe_5alloc6GlobalECseuF17VwwjMc_4spot.llvm.8207484885236093741",
+      "target": 59936944
+    },
+    {
+      "symbol": "anon.3ef0420bd32fab52ec58208abecf066b.7.llvm.8207484885236093741",
+      "target": 105312888
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "target": 105773104
+    }
+  ]
+}
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/main.rs (work/c2/debug/deps/spot-dd5e4a51fbe698c2)
+
+running 3 tests
+test tests::layout ... ok
+test tests::wrapped_outer_map_and_independent_tree ... ok
+test tests::tree_keys_use_all_twenty_bytes_and_miss_returns_empty_flat ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

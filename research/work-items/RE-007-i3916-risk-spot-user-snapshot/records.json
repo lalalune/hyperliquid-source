@@ -1,0 +1,103 @@
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 62873536,
+  "end": 62874058,
+  "source_sha256": "4680058722554c7bf9e53a6b1e446c59d89c290435c4d30794983185f1d2d9b2",
+  "target_body_sha256": "fe636430a1ed6036fdc8f8fa8d055471591b1417810961f3155802d8c9ee091f",
+  "raw_equal": 500,
+  "non_relocation_equal": 498,
+  "differing_offsets": [
+    77,
+    78,
+    79,
+    80,
+    250,
+    251,
+    252,
+    329,
+    330,
+    331,
+    433,
+    434,
+    435,
+    436,
+    512,
+    513,
+    514,
+    515,
+    518,
+    519,
+    520,
+    521
+  ],
+  "location": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+    306,
+    46
+  ],
+  "relocations": [
+    {
+      "offset": 77,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 250,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 329,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 433,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 512,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 518,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "symbol": "memcmp",
+      "target": 105773904
+    },
+    {
+      "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtCseuF17VwwjMc_4spot3MapyyEEE16binary_search_byNCNvMB1g_IB1e_B17_B1d_E3get0EB1g_",
+      "target": 72685872
+    },
+    {
+      "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTyyEENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneCseuF17VwwjMc_4spot",
+      "target": 72900304
+    },
+    {
+      "symbol": "_RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK2I1SDS_4core5clone5Clone5clone13clone_subtreeyyNtNtBe_5alloc6GlobalECseuF17VwwjMc_4spot.llvm.8207484885236093741",
+      "target": 59936944
+    },
+    {
+      "symbol": "anon.3ef0420bd32fab52ec58208abecf066b.7.llvm.8207484885236093741",
+      "target": 105312888
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "target": 105773104
+    }
+  ]
+}
