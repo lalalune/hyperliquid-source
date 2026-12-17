@@ -25,6 +25,14 @@ VARIANTS = {
                     'SetBole': 0x643e4a8, 'VoteGlobalAction': 0x643f1a8},
 }
 
+# Target-specialized variant literals distinguish these copies from the Chain
+# source body whose four-unit-variant shape they share (issue #11362).
+REVIEWED_OWNERS = {
+    0x23c1930: ('action-wire', 'Deserialize for GovCategory'),
+    0x268fe60: ('constants', 'Deserialize for Chain'),
+    0x2690710: ('exchange', 'Deserialize for BoleOperation'),
+}
+
 
 class ActionDeserializers(unittest.TestCase):
     @classmethod
@@ -129,7 +137,10 @@ class ActionDeserializers(unittest.TestCase):
         want = {r['start']: packet.window(r, self.image, called, again) for r in self.records}
         self.assertGreater(len(self.windows), 0)
         for window in self.windows:
-            self.assertEqual(window, want[window['start']])
+            expected = copy.deepcopy(want[window['start']])
+            if window['start'] in REVIEWED_OWNERS:
+                expected['component'], expected['label'] = REVIEWED_OWNERS[window['start']]
+            self.assertEqual(window, expected)
             path, key = window['relocations']['pointer'][0], window['relocations']['pointer'][1]
             self.assertEqual(self.document[path][key]['source_offset'], window['source']['offset'])
 
@@ -153,7 +164,9 @@ class ActionDeserializers(unittest.TestCase):
         for window in self.windows:
             record = by_start[window['start']]
             if packet.own(record['symbol']):
-                self.assertEqual((window['component'], 'dependency' in window), ('foundation' if packet.l1map(record['symbol']) else 'action-wire', False))
+                default = 'foundation' if packet.l1map(record['symbol']) else 'action-wire'
+                component = REVIEWED_OWNERS.get(window['start'], (default, ''))[0]
+                self.assertEqual((window['component'], 'dependency' in window), (component, False))
                 continue
             self.assertEqual(window['dependency'], 'vendored-crates')
             tied = packet.types(record) or record['start'] in reached
