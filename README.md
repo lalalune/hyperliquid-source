@@ -152,7 +152,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**326 active Rust implementation areas · 326 top-level Cargo manifests · 7118 #115 research work items.**
+**326 active Rust implementation areas · 326 top-level Cargo manifests · 7122 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -166,16 +166,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 31,404,618/83,719,936 | 37.51152% |
-| Target .text bytes raw-equal | 30,866,775/83,719,936 | 36.86909% |
-| Target .text bytes relocation-qualified | 31,404,204/83,719,936 | 37.51102% |
-| Whole-ELF bytes compared | 31,404,618/105,896,032 | 29.65609% |
-| Whole-ELF bytes raw-equal | 30,866,775/105,896,032 | 29.14819% |
-| First-party .text bytes compared | 2,237,558/83,719,936 | 2.67267% |
-| Indexed unwind starts with a comparison window at the same address | 80,984/135,313 | 59.84939% |
+| Target .text bytes compared | 31,428,541/83,719,936 | 37.54009% |
+| Target .text bytes raw-equal | 30,888,094/83,719,936 | 36.89455% |
+| Target .text bytes relocation-qualified | 31,428,127/83,719,936 | 37.53960% |
+| Whole-ELF bytes compared | 31,428,541/105,896,032 | 29.67868% |
+| Whole-ELF bytes raw-equal | 30,888,094/105,896,032 | 29.16832% |
+| First-party .text bytes compared | 2,238,910/83,719,936 | 2.67429% |
+| Indexed unwind starts with a comparison window at the same address | 81,005/135,313 | 59.86491% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 325/326 | 99.69% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 7,001/7,118 | 98.36% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 7,005/7,122 | 98.36% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -197,12 +197,12 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | Node #115 | 3/4 | 75% | 594,012 | 895 |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | Node #115 | 3/4 | 75% | 16,616 | 73 |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | Node #115 | 3/4 | 75% | 31,645 | 81 |
-| [Network transport](docs/COMPONENTS.md#transport) | Node #115 | 3/4 | 75% | 23,860 | 87 |
+| [Network transport](docs/COMPONENTS.md#transport) | Node #115 | 3/4 | 75% | 24,276 | 88 |
 | [Consensus](docs/COMPONENTS.md#consensus) | Node #115 | 3/4 | 75% | 111,955 | 302 |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | Node #115 | 3/4 | 75% | 26,255 | 123 |
 | [Block execution and state](docs/COMPONENTS.md#abci) | Node #115 | 3/4 | 75% | 38,845 | 151 |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | Node #115 | 3/4 | 75% | 294,921 | 683 |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | Node #115 | 3/4 | 75% | 188,453 | 211 |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | Node #115 | 3/4 | 75% | 188,982 | 212 |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | Node #115 | 3/4 | 75% | 57,396 | 290 |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | Node #115 | 3/4 | 75% | 120,065 | 436 |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | Node #115 | 3/4 | 75% | 117,071 | 527 |
@@ -212,7 +212,7 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | Node #115 | 3/4 | 75% | 50,224 | 144 |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | Node #115 | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | Node #115 | 3/4 | 75% | 127,759 | 425 |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | Node #115 | 3/4 | 75% | 136,316 | 313 |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | Node #115 | 3/4 | 75% | 136,723 | 314 |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | Node #115 | 3/4 | 75% | 16,471 | 87 |
 | [Info API](docs/COMPONENTS.md#info-api) | Node #115 | 3/4 | 75% | 55,031 | 174 |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | Node #115 | 3/4 | 75% | 14,404 | 24 |
@@ -231,17 +231,17 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 37.51152% | 30,866,775/31,404,618 (98.29%) | 61,752/80,997 (76.24%) | 80,996/80,997 (100.00%) |
+| **Node #115 total** | 37.54009% | 30,888,094/31,428,541 (98.28%) | 61,753/81,018 (76.22%) | 81,017/81,018 (100.00%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | rust-alloc | 5.89955% | 4,873,466/4,939,099 (98.67%) | 4,159/7,314 (56.86%) | 7,314/7,314 (100.00%) |
 | rust-core | 5.96968% | 4,943,115/4,997,815 (98.91%) | 7,692/11,349 (67.78%) | 11,349/11,349 (100.00%) |
 | rust-std | 0.54515% | 443,490/456,396 (97.17%) | 562/1,053 (53.37%) | 1,053/1,053 (100.00%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| vendored-crates | 13.89791% | 11,344,604/11,635,321 (97.50%) | 34,673/43,099 (80.45%) | 43,099/43,099 (100.00%) |
+| vendored-crates | 13.92487% | 11,364,635/11,657,892 (97.48%) | 34,673/43,117 (80.42%) | 43,117/43,117 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **31,404,618/83,719,936 .text bytes (37.51152%)**.
+Compared code: **31,428,541/83,719,936 .text bytes (37.54009%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).

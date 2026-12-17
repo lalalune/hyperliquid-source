@@ -1,16 +1,16 @@
 //! Node #115 two-level admission at 0x4770f40 and 0x47849c0.
+//!
+//! The node records its per-address attempt as `ip_semaphore.rs:37:51`. Keep
+//! that call on line 37 below, because the lock profile and the deadlock
+//! witness both report it. The maintenance gate at 0x154ce40 takes the sample
+//! by value and shares its saturating sum with `node115_base::time::Sample`.
 
 use node115_base::{
     l1_map::L1Map,
     lock_id::{CodeLocation, LockId},
-    time::{NaiveDateTime, utc_now},
+    time::{NaiveDateTime, Sample, utc_now},
 };
-use std::{
-    net::IpAddr,
-    panic::Location,
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use std::{net::IpAddr, panic::Location, sync::Arc, time::Instant};
 
 type Pair = (OwnedSemaphorePermit, OwnedSemaphorePermit);
 
@@ -341,7 +341,7 @@ impl Registry {
         ip: IpAddr,
         now: NaiveDateTime,
     ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        if self.cadence.tick(&now) {
+        if self.cadence.tick(Sample(now)) {
             prune(&mut self.map, |_, s| s.available_permits() != self.limit);
         }
         // Matches node #115 0x4784ae0 (0x476bf70) and 0x4784aee (0x476fb90)
@@ -404,7 +404,7 @@ fn demote(map: &mut L1Map<IpAddr, Arc<Semaphore>>, minimum: usize) {
 #[derive(Debug)]
 pub(crate) struct Cadence {
     interval: f64,
-    last: Option<NaiveDateTime>,
+    last: Option<Sample>,
 }
 
 impl Cadence {
@@ -415,20 +415,24 @@ impl Cadence {
         }
     }
 
+    // The current sample and the interval are read at 0x154ce5f..0x154ce72,
+    // ahead of the previous sample at 0x154ce76.
     #[inline(never)]
-    pub(crate) fn tick(&mut self, now: &NaiveDateTime) -> bool {
-        if self.last.is_some_and(|last| {
-            // 0x154ce88 uses the same bounded conversion as client deadlines.
-            let delay: Duration = node115_base::cadence::duration_from_seconds(self.interval);
-            let nanos = delay.as_nanos().min(i64::MAX as u128) as i64;
-            let deadline = last.checked_add_signed(chrono::TimeDelta::nanoseconds(nanos));
-            deadline.as_ref().unwrap_or(&NaiveDateTime::MAX) >= now
-        }) {
-            return false;
+    pub(crate) fn tick(&mut self, now: Sample) -> bool {
+        let due = match self.last {
+            None => true,
+            Some(_) => passed(now, self.interval, self.last.unwrap()),
+        };
+        if due {
+            self.last = Some(now);
         }
-        self.last = Some(*now);
-        true
+        due
     }
+}
+
+#[inline(always)]
+fn passed(now: Sample, interval: f64, previous: Sample) -> bool {
+    previous + interval < now
 }
 
 fn code_location(location: &Location<'static>) -> CodeLocation {

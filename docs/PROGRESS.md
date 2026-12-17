@@ -11,12 +11,12 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 594,012 | 895 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,616 | 73 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,645 | 81 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 23,860 | 87 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 24,276 | 88 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,255 | 123 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 38,845 | 151 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 294,921 | 683 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,453 | 211 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,982 | 212 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 120,065 | 436 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 117,071 | 527 |
@@ -26,7 +26,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,224 | 144 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 127,759 | 425 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 136,316 | 313 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 136,723 | 314 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 16,471 | 87 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 55,031 | 174 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,943,115/4,997,815 (98.91%) | 7,692/11,349 (67.78%) | 11,349/11,349 (100.00%) |
 | node115 | rust-std | 443,490/456,396 (97.17%) | 562/1,053 (53.37%) | 1,053/1,053 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 11,344,604/11,635,321 (97.50%) | 34,673/43,099 (80.45%) | 43,099/43,099 (100.00%) |
+| node115 | vendored-crates | 11,364,635/11,657,892 (97.48%) | 34,673/43,117 (80.42%) | 43,117/43,117 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -62,7 +62,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: IpSemaphore constructor (0x47710e0) | transport | 1,402 | 902 | Unmatched; no aligned-byte comparison |
 | node115: IP admission lock diagnostics (0x4774c50) | transport | 603 | 103 | Unmatched; no aligned-byte comparison |
 | node115: Per-IP lock and acquisition (0x47849c0) | transport | 825 | 1,289 | Unmatched; no aligned-byte comparison |
-| node115: IP registry UTC cadence (0x154ce40) | transport | 416 | 353 | Unmatched; no aligned-byte comparison |
 | node115: IP multiplier refresh (0x57d32a0) | transport | 598 | 421 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 1,602 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
@@ -80,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,404,618/83,719,936 bytes (37.51152%). Raw-equal positions: 30,866,775/83,719,936 (36.86909%). Whole ELF reproduced: no.
+Compared .text: 31,428,541/83,719,936 bytes (37.54009%). Raw-equal positions: 30,888,094/83,719,936 (36.89455%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 80,984 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,005 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -417,6 +416,7 @@ Of 135,313 node #115 unwind-index entries, 80,984 start at the address of a comp
 | [SetReferrer inner dispatch (0x23853b0)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x23853b0..0x2385465` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [SetReferrer inner dispatch (0x532ec80)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x532ec80..0x532ed35` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [Action dispatch user and asset class admission at 0x2c206b0](../research/work-items/RE-010-node115-admission-user-class/records.json) | `0x2c206b0..0x2c20a84` | first-party rebuild | 925/980 (94.39%) |
+| [action-dispatch spot pair token freeze helper](../research/work-items/RE-010-node115-dispatch-admission/freeze/records.json) | `0x3c48920..0x3c48b31` | first-party clean-room rebuild | 505/529 (95.46%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
@@ -2145,6 +2145,7 @@ Of 135,313 node #115 unwind-index entries, 80,984 start at the address of a comp
 | [HIP-3 sub_deployers address tuple stage (0x53207f0)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x53207f0..0x532090f` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 273/287 (95.12%) |
 | [HIP-3 sub_deployers pair element writer (0x5312380)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x5312380..0x5312545` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 427/453 (94.26%) |
 | [HIP-3 explicit sub-deployer selector and address membership (0x469e170)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x469e170..0x469e2d2` | Independent Rust dex-registry PermissionTable with the recovered nested selector order | 342/354 (96.61%) |
+| [l1/dex_registry per-perp Map::fold into Vec<Option<_>> with pdi lookup ok_or(0x156).unwrap() (0x294b8d0)](../research/work-items/RE-007-node115-dex-registry-perp-fold/records.json) | `0x294b8d0..0x294ba67` | first-party clean-room rebuild | 367/407 (90.17%) |
 | [l1/evm EvmTxType RMP visit_str (0x22dc290)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x22dc290..0x22dc345` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x44458a0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x44458a0..0x4445955` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x5ae3fc0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5ae3fc0..0x5ae4075` | first-party clean-room rebuild | 181/181 (100.00%) |
@@ -5511,6 +5512,7 @@ Of 135,313 node #115 unwind-index entries, 80,984 start at the address of a comp
 | [Compression::get (0x4785a10)](../research/work-items/RE-012-node115-registry-keys/records.json) | `0x4785a10..0x4785e0d` | first-party rebuild | 873/1,021 (85.50%) |
 | [IpSemaphore global and per-IP try_acquire_owned (0x4770f40)](../research/work-items/RE-012-node115-ip-admission/records.json) | `0x4770f40..0x47710d9` | first-party rebuild | 363/409 (88.75%) |
 | [IP registry prune (0x476c260)](../research/work-items/RE-012-node115-ip-prune/records.json) | `0x476c260..0x476c5b3` | first-party rebuild | 817/851 (96.00%) |
+| [IP registry UTC cadence (0x154ce40)](../research/work-items/RE-012-node115-utc-cadence-order/records.json) | `0x154ce40..0x154cfe0` | first-party clean-room rebuild (relocations placed) | 416/416 (100.00%) |
 | [TCP greeting BroadcastGroup Debug (0x2b415d0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x2b415d0..0x2b41603` | Rust transport formatter placement | 51/51 (100.00%) |
 | [TCP greeting TcpId Debug (0x2c7bc50)](../research/work-items/RE-012-node115-transport-greeting-formatters/records.json) | `0x2c7bc50..0x2c7bc69` | Rust transport formatter placement | 25/25 (100.00%) |
 | [IP rate-bucket reset (0x59db990)](../research/work-items/RE-012-node115-rate-buckets/records.json) | `0x59db990..0x59dbc1d` | first-party rebuild | 622/653 (95.25%) |
@@ -81089,5 +81091,23 @@ Of 135,313 node #115 unwind-index entries, 80,984 start at the address of a comp
 | [rustc 1.95.0 std::env::home_dir (GOT 0x64e2410 from global_constants::static_config::home_dir)](../research/work-items/RE-015-node115-constants-cgu-reference-census/records.json) | `0x5c9abb0..0x5c9ad9a` | first-party clean-room rebuild (rustc 1.95.0 std, linked harness) | 447/490 (91.22%) |
 | [row lookup (IndexMap<u64, Row> at self+0x90, error 0x04) mapped to the f64 at Row+0x70, Result<f64, E> (0x3c07530)](../research/work-items/RE-007-node115-risk-book-lookups/records.json) | `0x3c07530..0x3c075f3` | first-party clean-room rebuild | 181/195 (92.82%) |
 | [bool: ids[key] -> a, ids2[a] -> b, assets[b] exists and its u64 at +0x30 equals a (0x3c09af0)](../research/work-items/RE-007-node115-risk-book-chain/records.json) | `0x3c09af0..0x3c09c8a` | first-party clean-room rebuild | 376/410 (91.71%) |
+| [hyper (0.14.16) _ZN5hyper5proto2h14conn21Conn$LT$I$C$B$C$T$GT$12maybe_notify17h9afdbd28a1caf205E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x14dbf90..0x14dc411` | published-crate rebuild | 1,003/1,153 (86.99%) |
+| [hyper (0.14.16) _ZN5hyper5proto2h14conn21Conn$LT$I$C$B$C$T$GT$13force_io_read17ha7fbe50e403907c1E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x14dc420..0x14dc5cf` | published-crate rebuild | 373/431 (86.54%) |
+| [hyper (0.14.16) _ZN5hyper5proto2h12io21Buffered$LT$T$C$B$GT$17poll_read_from_io17h5159405eafae053dE](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x14f8470..0x14f8839` | published-crate rebuild | 854/969 (88.13%) |
+| [hyper (0.14.16) _ZN5hyper6client4conn20SendRequest$LT$B$GT$22send_request_retryable17hbfc643dd6551f4c2E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x15e1860..0x15e1a7a` | published-crate rebuild | 454/538 (84.39%) |
+| [hyper (0.14.16) _ZN5hyper6client4conn20SendRequest$LT$B$GT$22send_request_retryable17hbfc643dd6551f4c2E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x15e1a80..0x15e1c9a` | published-crate rebuild | 455/538 (84.57%) |
+| [hyper (0.14.16) _ZN5hyper6client4pool13Pool$LT$T$GT$10connecting17hbe34444ca5859e72E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x15f87f0..0x15f8e19` | published-crate rebuild | 1,385/1,577 (87.82%) |
+| [hyper (0.14.16) _ZN80_$LT$hyper..client..pool..Checkout$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h41d](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x1604410..0x160479e` | published-crate rebuild | 794/910 (87.25%) |
+| [hyper (0.14.16) _ZN87_$LT$hyper..client..pool..IdleTask$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4pol](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x16069b0..0x1606fcb` | published-crate rebuild | 1,355/1,563 (86.69%) |
+| [hyper (0.14.16) _ZN5hyper6client4conn20SendRequest$LT$B$GT$22send_request_retryable17hbfc643dd6551f4c2E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x16f5a40..0x16f5c5a` | published-crate rebuild | 455/538 (84.57%) |
+| [hyper (0.14.16) _ZN5hyper6client4conn20SendRequest$LT$B$GT$22send_request_retryable17hbfc643dd6551f4c2E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x16f5c60..0x16f5e7a` | published-crate rebuild | 455/538 (84.57%) |
+| [hyper (0.14.16) _ZN5hyper6client4pool13Pool$LT$T$GT$10connecting17hbe34444ca5859e72E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x171c360..0x171c989` | published-crate rebuild | 1,387/1,577 (87.95%) |
+| [hyper (0.14.16) _ZN80_$LT$hyper..client..pool..Checkout$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h41d](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x1721590..0x172191e` | published-crate rebuild | 796/910 (87.47%) |
+| [hyper (0.14.16) _ZN87_$LT$hyper..client..pool..Checkout$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4pol](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x1721bf0..0x1723759` | published-crate rebuild | 6,512/7,017 (92.80%) |
+| [hyper (0.14.16) _ZN5hyper5proto2h14conn21Conn$LT$I$C$B$C$T$GT$10on_upgrade17h69ff8126bcfbe9fdE](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x1728d40..0x1728ea9` | published-crate rebuild | 305/361 (84.49%) |
+| [hyper (0.14.16) _ZN5hyper5proto2h14conn21Conn$LT$I$C$B$C$T$GT$10poll_flush17h7d791ccd98ba6104E](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x1728eb0..0x1729072` | published-crate rebuild | 387/450 (86.00%) |
+| [hyper (0.14.16) _ZN5hyper5proto2h12io21Buffered$LT$T$C$B$GT$17poll_read_from_io17h5159405eafae053dE](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x175bc10..0x175bfd9` | published-crate rebuild | 853/969 (88.03%) |
+| [hyper (0.14.16) _ZN87_$LT$hyper..client..pool..IdleTask$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4pol](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x2b66ed0..0x2b674eb` | published-crate rebuild | 1,355/1,563 (86.69%) |
+| [hyper (0.14.16) _ZN5hyper5proto2h12io21Buffered$LT$T$C$B$GT$17poll_read_from_io17h5159405eafae053dE](../research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/census.json) | `0x2e29a10..0x2e29dd9` | published-crate rebuild | 853/969 (88.03%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

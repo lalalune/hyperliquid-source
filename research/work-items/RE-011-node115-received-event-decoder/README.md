@@ -8,6 +8,10 @@ Addresses are ELF virtual addresses.
 `hype_received_event_parser` in `RE-011-node115-evm-closure/records.json`), and does a public
 `alloy-sol-types` build reproduce it?
 
+**Prior work:** `RE-011-node115-evm-identity-batch-1` already lists this function as open (474 to 664 bytes
+across five profiles, alloy-sol-types 1.6.1 tag layout). This packet adds binary-checked facts (caller,
+emitter filter, keccak topic 0, drop calls) and the wider dependency sweeps below; it does not supersede that note.
+
 **Result:** it is localized, not matched. No byte window is registered and no identity credit is claimed.
 
 ## Observations (checked by `verify.py` against the target)

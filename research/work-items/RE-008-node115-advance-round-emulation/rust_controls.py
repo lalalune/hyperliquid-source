@@ -57,6 +57,21 @@ CONTROLS = [
     ("M13 update the shared mark without a seed",
      "    if seed == CertifiedMark::Unset {\n        return;\n    }\n",
      ""),
+    # Round-2 review findings 1 and 2: the year rollover in packed_add_subsecond (A45..A50).
+    ("M14 advance the low flag bits without the 1..7 wrap",
+     "        let weekday = ((date & 7) - 1 + days_in_year) % 7 + 1;",
+     "        let weekday = ((date & 7) + days_in_year) % 7;"),
+    ("M15 use the Julian leap rule",
+     "        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);",
+     "        let leap = year % 4 == 0;"),
+    ("M16 fall back on reaching the last valid year",
+     "        if year > 262_142 {", "        if year >= 262_142 {"),
+    ("M17 treat every year as common",
+     "        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);",
+     "        let leap = false;"),
+    ("M18 force the low flag bits to 4 in leap years",
+     "        let weekday = ((date & 7) - 1 + days_in_year) % 7 + 1;",
+     "        let weekday = if leap { 4 } else { ((date & 7) - 1 + days_in_year) % 7 + 1 };"),
 ]
 
 
