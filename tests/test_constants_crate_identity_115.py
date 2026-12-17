@@ -45,6 +45,19 @@ class ConstantsCrateIdentity115(unittest.TestCase):
         for sibling in self.rec["siblings"]:
             self.rejected(lambda r: r["siblings"][sibling]["differing_keys"].append("x"))
 
+    def test_rebuild_comparison_ignores_only_link_names(self):
+        moved = copy.deepcopy(self.rec)
+        moved["app_sha256"] = "0" * 64
+        shift = lambda va: hex(int(va, 16) + 0x1000)
+        for row in moved["rows"]:
+            row["our_va"] = shift(row["our_va"])
+        moved["positional"]["our_region"] = [shift(a) for a in moved["positional"]["our_region"]]
+        for row in moved["positional"]["rows"]:
+            row["our_va"] = shift(row["our_va"])
+        self.assertEqual(self.v.portable(moved), self.v.portable(self.rec))
+        moved["positional"]["rows"][3]["our_va"] = shift(moved["positional"]["rows"][3]["our_va"])
+        self.assertNotEqual(self.v.portable(moved), self.v.portable(self.rec))
+
     def test_source_lines_match_the_panic_locations(self):
         """Line and column come from the node's Location records, not from the sources."""
         evidence = json.loads(
