@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """MIT. Static #115 evidence plus independent Rust tests; no captured execution."""
-import hashlib,io,json,platform,subprocess,sys,tempfile
+import hashlib,io,json,platform,re,subprocess,sys,tempfile
 from pathlib import Path
 import capstone
 from capstone import Cs,CS_ARCH_X86,CS_MODE_64
@@ -149,8 +149,25 @@ def check():
   output=subprocess.check_output([str(tmp/'tests'),'--test-threads=1'],text=True);assert '9 passed; 0 failed' in output
  comparison={'target_length':len(raw),'source_length':len(source),'target_sha256':sha(raw),'source_sha256':sha(source),'raw_equal':raw==source,'status':'equal' if raw==source else 'extent-mismatch' if len(raw)!=len(source) else 'byte-mismatch','masks':[],'aligned_credit':0}
  return dict(target=SHA,versions=versions,build_flags=flags,source_file_sha256=sha((P/'helper.rs').read_bytes()),object_sha256=sha(objects[0]),comparison=comparison,fde=fs[A],file_offset=hex(offset(A)),disassembly=[f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ii],cfg_edges=edges,semantic_corruption_rejections=corrupt,caller_context=contexts,caller_instructions=snippets,caller_corruption_rejections=caller_corrupt,boundary_rejections=2,constant_relocations=[{'slot':'0x64e0918','target':'0x64f06c0','type':8},{'slot':'0x64f06c0','target':'0x17785f0','type':8}],fallback=dict(id=fallback['id'],start=hex(0x37c5ba0),end=hex(0x37c5dc4),source=src,evidence=fallback['evidence'],raw_equal=True),tests=output.strip(),sequence_split_cases=6144)
+def stable_result(result):
+ # libtest wall time is a property of the host. Keep the full list of test
+ # names, statuses, totals and all compiler and binary observations exact.
+ tests,count=re.subn(r'(?<=; finished in )[0-9]+[.][0-9]{2}s\Z','<elapsed>',result['tests'])
+ if count!=1: raise AssertionError('missing or invalid terminal libtest duration')
+ return dict(result,tests=tests)
+
+def compare(result):
+ archive=(P/'observations.json').read_bytes()
+ if sha(archive)!='07c4f4639217c14eaba47d66d5a6186762362443339218ec9655f432656e3fd8':
+  raise AssertionError('historical observations changed')
+ if stable_result(result)!=stable_result(json.loads(archive)):
+  raise AssertionError('fresh result differs from recorded evidence')
+
 if __name__=='__main__':
- assert not sys.argv[1:];result=check();assert result==json.loads((P/'observations.json').read_text())
+ if not __debug__: raise SystemExit('run with Python assertions enabled')
+ assert not sys.argv[1:];result=check()
+ (ROOT/'work/assets-filter-next-fresh.json').write_text(json.dumps(result,indent=2)+'\n')
+ compare(result)
  print(f'PASS: target digest/FDE/CFG; {len(result["semantic_corruption_rejections"])} operand corruption rejections; direct caller chain; existing 548-byte fallback source equality; two fresh identical Rust objects; 9 tests, including 6144 sequence/split cases.')
  print('UNMATCHED candidate:',json.dumps(result['comparison'],sort_keys=True))
  print('No target execution, normalization masks, new registered bytes or gate credit.')

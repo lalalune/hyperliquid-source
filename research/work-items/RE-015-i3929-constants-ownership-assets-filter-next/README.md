@@ -51,3 +51,14 @@ Paths derive from the script location. The checker uses Python 3.12.3, Capstone 
 This resolves one executable helper in the existing constant-to-assets caller chain, not all of producer leaf `0x3914880`. Original domain names, the full 152-byte input to 48-byte outer record transformation, allocator/growth/cleanup semantics in `0x3db6290`, tree iterator integration and unwind behavior of the target remain open. Rust ABI and valid cursor memory are explicit assumptions. Full helper/data/relocation closure and whole-ELF identity are unproved. Existing constants and whole-component denominators are preserved; no gate is requested.
 
 Next bounded question: reconstruct the collection allocation and unwind cleanup surrounding the two filtered-next calls in `0x3db6290`, retaining the unmatched filter comparison as such.
+
+## Fresh replay of #3929
+
+The original libtest summary in `observations.json` ends in `0.00s`.
+Two additional roots reported `0.01s` with identical nine test names, results,
+totals, object SHA-256 and complete comparisons. The replay now pins the
+original report by digest, writes each fresh raw result to
+`work/assets-filter-next-fresh.json` and compares all fields except the
+terminal decimal seconds of the libtest summary. A malformed time, changed
+test or changed object still fails. Neither byte comparisons nor the negative
+extent result receive any new mask or credit.
