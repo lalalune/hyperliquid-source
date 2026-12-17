@@ -107,3 +107,47 @@ impl Converted {
         scratch
     }
 }
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ScaleError {
+    /// Outside the metadata domain. The target takes a separate cold path.
+    InvalidDecimals,
+    Status(u16),
+}
+
+impl Converted {
+    /// Numeric stage after metadata lookup, before 0x5aed4a0. Requires a
+    /// valid variant layout. A successful scale does not authorize an order.
+    pub fn scale(row: &InputRow, asset: u64, decimals: u8) -> Result<Self, ScaleError> {
+        if decimals > 6 {
+            return Err(ScaleError::InvalidDecimals);
+        }
+        let word = |offset: usize| u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap());
+        let price_step = 10u64.pow(2 + u32::from(decimals));
+        let size_step = 10u64.pow(8 - u32::from(decimals));
+        let scaled_price = |raw: u64| {
+            if raw == 0 || !raw.is_multiple_of(price_step) {
+                Err(ScaleError::Status(0x69))
+            } else {
+                Ok(raw / price_step)
+            }
+        };
+        let price = scaled_price(word(16))?;
+        let size = word(24);
+        if !size.is_multiple_of(size_step) {
+            return Err(ScaleError::Status(0x6a));
+        }
+        let trigger_price = if row[9] == 2 {
+            0
+        } else {
+            scaled_price(word(0))?
+        };
+        Ok(Self {
+            asset,
+            price,
+            lots: size / size_step,
+            size_step,
+            trigger_price,
+        })
+    }
+}
