@@ -33,6 +33,7 @@ impl<const N: usize> Slot<N> {
         h: &[u8],
         memory: &Allocations<'_>,
         entry: Entry,
+        fresh: Option<u64>,
     ) -> Result<Option<Self>, SnapshotError> {
         let capacity = word(h, 0)? as usize;
         let count = word(h, 24)? as usize;
@@ -44,13 +45,24 @@ impl<const N: usize> Slot<N> {
         if count > capacity || position > count || (capacity > 0 && head >= capacity) {
             return Err(InvalidLayout);
         }
-        if capacity == 0 || count >= 64 {
+        if count >= 64 {
             return Ok(None);
         }
-        let size = capacity.checked_mul(N).ok_or(InvalidLayout)?;
-        if memory.get(&base).ok_or(MissingAllocation)?.len() < size {
-            return Err(Truncated);
-        }
+        let base = if capacity == 0 {
+            let Some(id) = fresh else {
+                return Ok(None);
+            };
+            if head != 0 || id == 0 || memory.contains_key(&id) {
+                return Err(InvalidLayout);
+            }
+            id
+        } else {
+            let size = capacity.checked_mul(N).ok_or(InvalidLayout)?;
+            if memory.get(&base).ok_or(MissingAllocation)?.len() < size {
+                return Err(Truncated);
+            }
+            base
+        };
         Ok(Some(Self {
             base,
             capacity,
@@ -66,7 +78,7 @@ impl<const N: usize> Slot<N> {
             mut head,
             count,
             position,
-            ..
+            base,
         } = self;
         if count == capacity {
             // 0x455f3e0 / 0x455f6f0. Allocation IDs survive resizing.
@@ -75,7 +87,9 @@ impl<const N: usize> Slot<N> {
                 data.resize(capacity * N, 0);
             }
             let first = count - head;
-            if first <= head {
+            if count == 0 {
+                h[8..16].copy_from_slice(&base.to_le_bytes());
+            } else if first <= head {
                 let new_head = capacity - first;
                 data.copy_within(head * N..count * N, new_head * N);
                 head = new_head;
@@ -117,6 +131,21 @@ pub fn register(
     memory: &mut BTreeMap<u64, Vec<u8>>,
     copies: Copies,
 ) -> Result<Outcome, SnapshotError> {
+    register_with_buffers(state, user, requested, reward, memory, copies, [None, None])
+}
+
+/// Register with optional fresh allocation IDs for the address and code
+/// rings respectively. Only zero-capacity rings consume these IDs.
+/// If either required ID is absent the write remains unsupported.
+pub fn register_with_buffers(
+    state: &mut [u8],
+    user: Address,
+    requested: &str,
+    reward: Option<&[u8]>,
+    memory: &mut BTreeMap<u64, Vec<u8>>,
+    copies: Copies,
+    buffers: [Option<u64>; 2],
+) -> Result<Outcome, SnapshotError> {
     let view: Allocations = memory.iter().map(|(&k, v)| (k, v.as_slice())).collect();
     let reply = registration_reply(state, &user, requested, reward, &view)?;
     if reply.error.is_some() {
@@ -126,10 +155,10 @@ pub fn register(
     if word(a, 0)? == 1 << 63 || word(b, 0)? == 1 << 63 {
         return Ok(Outcome::NeedsGrowthOrTree);
     }
-    let Some(left) = Slot::<104>::prepare(a, &view, referrer(a, &view, &user)?)? else {
+    let Some(left) = Slot::<104>::prepare(a, &view, referrer(a, &view, &user)?, buffers[0])? else {
         return Ok(Outcome::NeedsGrowthOrTree);
     };
-    let Some(right) = Slot::<48>::prepare(b, &view, code(b, &view, requested)?)? else {
+    let Some(right) = Slot::<48>::prepare(b, &view, code(b, &view, requested)?, buffers[1])? else {
         return Ok(Outcome::NeedsGrowthOrTree);
     };
     if left.base == right.base {
@@ -137,7 +166,10 @@ pub fn register(
     }
     let pair = rows(user, requested, 0, copies)?;
     if !requested.is_empty() {
-        if view.contains_key(&copies.key) || view.contains_key(&copies.value) {
+        if [copies.key, copies.value]
+            .iter()
+            .any(|id| view.contains_key(id) || *id == left.base || *id == right.base)
+        {
             return Err(InvalidLayout);
         }
         for id in [copies.key, copies.value] {
@@ -145,7 +177,7 @@ pub fn register(
         }
     }
     let (x, y) = (left.base, right.base);
-    left.write(a, memory.get_mut(&x).unwrap(), pair.referrer);
-    right.write(b, memory.get_mut(&y).unwrap(), pair.code);
+    left.write(a, memory.entry(x).or_default(), pair.referrer);
+    right.write(b, memory.entry(y).or_default(), pair.code);
     Ok(Outcome::Reply(reply))
 }
