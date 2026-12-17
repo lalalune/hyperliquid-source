@@ -61,6 +61,10 @@ class Header:
 
 def link(header, nodes):
     """Chain ``nodes`` after ``header`` in order; terminates at header."""
+    # Start from the empty list (first node == header) so that
+    # linking zero nodes clears any previous chain instead of
+    # leaving it reachable through header.first.
+    header.first = header
     prev = header
     for node in nodes:
         if prev is header:
