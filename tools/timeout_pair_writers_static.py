@@ -449,7 +449,7 @@ def stored_ptr_refs(data, targets):
             continue
         if sec['name'].startswith('.rela'):
             continue
-        if sec['address'] < 0 or sec['offset'] < 0 \
+        if sec['address'] < 0 or sec['offset'] < 0 or sec['size'] < 0 \
                 or sec['offset'] + sec['size'] > len(data):
             raise ValueError('progbits section runs outside the file')
         raw = data[sec['offset']:sec['offset'] + sec['size']]

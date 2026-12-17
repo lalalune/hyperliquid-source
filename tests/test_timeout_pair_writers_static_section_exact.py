@@ -150,6 +150,10 @@ class TimeoutPairWritersSectionExactTests(unittest.TestCase):
         self.use([sec('.data', 1, 3, 0x400000, 0x3ff0, 0x100)])
         with self.assertRaises(ValueError):
             subject.stored_ptr_refs(DATA, {'x': 0x401000})
+        # Negative size must refuse, not scan as an empty slice.
+        self.use([sec('.data', 1, 3, 0x400000, 0x2000, -8)])
+        with self.assertRaises(ValueError):
+            subject.stored_ptr_refs(DATA, {'x': 0x401000})
     def test_malformed_and_missing_field_rows_refused(self):
         bad = sec('.text', 1, 6, '0x400000', 0x2000, 16)
         self.use([bad])
