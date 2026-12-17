@@ -12,7 +12,8 @@ ITEMS = ROOT / 'research/work-items'
 # Functions without a node type carry no first-party credit.
 PACKETS = {'RE-012-node115-node-error-release': 'rows', 'RE-012-node115-node-disabler-launch': 'state',
            'RE-012-node115-node-checkpoint-worker': None,
-           'RE-012-node115-node-time-lock-directory': None}
+           'RE-012-node115-node-time-lock-directory': None, 'RE-012-node115-abci-latency-record': None,
+           'RE-012-node115-json-line-writer': None}
 
 
 class NodeRuntimeRegistration(unittest.TestCase):

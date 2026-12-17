@@ -8,19 +8,19 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 674,515 | 1,103 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 705,088 | 1,177 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,881 | 84 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,689 | 82 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 29,345 | 98 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 114,396 | 306 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,362 | 125 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,935 | 126 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 279,746 | 1,029 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 410,904 | 1,018 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 58,069 | 291 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 123,917 | 453 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 120,802 | 551 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 60,396 | 275 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 61,154 | 277 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 41,532 | 161 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 39,368 | 142 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,316 | 145 |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,244,425/83,719,936 bytes (38.51463%). Raw-equal positions: 31,647,217/83,719,936 (37.80129%). Whole ELF reproduced: no.
+Compared .text: 32,276,329/83,719,936 bytes (38.55274%). Raw-equal positions: 31,676,070/83,719,936 (37.83576%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,219 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,296 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -83321,5 +83321,82 @@ Of 135,313 node #115 unwind-index entries, 83,219 start at the address of a comp
 | [masked twin of FDE 0x1609310 (0x5ca6ce0)](../research/work-items/RE-001-node115-upper-twins-3/comparison.json) | `0x5ca6ce0..0x5ca6cf3` | sibling source-body reuse: byte-identical copy of the prior_candidate source excerpt of the window at 0x1609310 | 16/19 (84.21%) |
 | [alloc (rustc-1.95.0-sysroot) Vec<(K, V)>::from_iter(btree_map::IntoIter<K, V>) (20-byte key, 28-byte value) called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown]](../research/work-items/RE-008-node115-lifecycle-vec-from-btree-iter/records.json) | `0x3dcf5a0..0x3dcf8b1` | sysroot-crate rebuild | 730/785 (92.99%) |
 | [exact decimal text with f64 fallback](../research/work-items/RE-010-node115-l1-shared-decimal-fallback-byte-match/records.json) | `0x43099f0..0x4309be6` | first-party clean-room rebuild | 466/502 (92.83%) |
+| [address totals: local call 0x3bfa910 on state +0x80, Ntli::from(Ntl) unwrap, entry(user).or_default(), +0x18 += -(v/10_000) with qtys overflow alert (RE-004 reconstruction; leads l1/src/qtys/mod.rs:847:1, l1/src/qtys/impl_ntl.rs:683:1; map at state +0x968)](../research/work-items/RE-004-node115-address-ntl-totals/README.md) | `0x54e0ec0..0x54e103b` | first-party clean-room rebuild | 345/379 (91.03%) |
+| [address totals: same shape as 0x54e0ec0 with the map at state +0x14d8 (RE-004 reconstruction; leads l1/src/qtys/mod.rs:847:1, l1/src/qtys/impl_ntl.rs:683:1)](../research/work-items/RE-004-node115-address-ntl-totals/README.md) | `0x54e1040..0x54e11bb` | first-party clean-room rebuild | 345/379 (91.03%) |
+| [ABCI latency sampler, end of a block, abci_latency_sampler.rs:70 (0x51c9a70)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x51c9a70..0x51c9cad` | first-party clean-room rebuild | 509/573 (88.83%) |
+| [Rolling record writer, one per record type (0x4e3d2c0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3d2c0..0x4e3d49d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Flushing drop of the lazy append writer (0x4e507b0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e507b0..0x4e50885` | first-party clean-room rebuild | 162/213 (76.06%) |
+| [Flush of the rolling record writer (0x1546a70)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x1546a70..0x1546aa0` | first-party clean-room rebuild | 36/48 (75.00%) |
+| [Rolling record writer, one per record type (0x2d4ca40)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x2d4ca40..0x2d4cc1d` | first-party clean-room rebuild | 438/477 (91.82%) |
+| [Rolling record writer, one per record type (0x452a200)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x452a200..0x452a3dd` | first-party clean-room rebuild | 440/477 (92.24%) |
+| [Rolling record writer, one per record type (0x452a3e0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x452a3e0..0x452a5bd` | first-party clean-room rebuild | 440/477 (92.24%) |
+| [Rolling record writer, one per record type (0x452a5c0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x452a5c0..0x452a79d` | first-party clean-room rebuild | 440/477 (92.24%) |
+| [Rolling record writer, one per record type (0x4e398a0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e398a0..0x4e39a7d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e39a80)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e39a80..0x4e39c5d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e39c60)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e39c60..0x4e39e3d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e39e40)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e39e40..0x4e3a01d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3a020)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3a020..0x4e3a1fd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3a200)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3a200..0x4e3a3dd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3a3e0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3a3e0..0x4e3a5bd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3a5c0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3a5c0..0x4e3a79d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3a7a0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3a7a0..0x4e3a97d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3a980)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3a980..0x4e3ab5d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3ab60)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3ab60..0x4e3ad3d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3ad40)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3ad40..0x4e3af1d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3af20)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3af20..0x4e3b0fd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3b100)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3b100..0x4e3b2dd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3b2e0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3b2e0..0x4e3b4bd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3b4c0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3b4c0..0x4e3b69d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3b6a0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3b6a0..0x4e3b87d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3b880)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3b880..0x4e3ba5d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3ba60)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3ba60..0x4e3bc3d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3bc40)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3bc40..0x4e3be1d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3be20)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3be20..0x4e3bffd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3c000)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3c000..0x4e3c1dd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3c1e0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3c1e0..0x4e3c3bd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3c3c0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3c3c0..0x4e3c59d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3c5a0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3c5a0..0x4e3c77d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3c780)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3c780..0x4e3c95d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3c960)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3c960..0x4e3cb3d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3cb40)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3cb40..0x4e3cd1d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3cd20)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3cd20..0x4e3cefd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3cf00)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3cf00..0x4e3d0dd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3d0e0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3d0e0..0x4e3d2bd` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Rolling record writer, one per record type (0x4e3d4a0)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4e3d4a0..0x4e3d67d` | first-party clean-room rebuild | 439/477 (92.03%) |
+| [Flushing drop of the lazy append writer (0x2df6940)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x2df6940..0x2df6a15` | first-party clean-room rebuild | 161/213 (75.59%) |
+| [Flushing drop of the lazy append writer (0x4533f40)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4533f40..0x4534015` | first-party clean-room rebuild | 161/213 (75.59%) |
+| [Flushing drop of the lazy append writer (0x4770570)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x4770570..0x4770645` | first-party clean-room rebuild | 163/213 (76.53%) |
+| [Flushing drop of the lazy append writer (0x5951600)](../research/work-items/RE-012-node115-abci-latency-record/records.json) | `0x5951600..0x59516d5` | first-party clean-room rebuild | 169/213 (79.34%) |
+| [JSON line writer, one per record type (0x50e6e50)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e6e50..0x50e6fd4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [Line append with a timed flush (0x14c37f0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x14c37f0..0x14c389b` | first-party clean-room rebuild | 149/171 (87.13%) |
+| [JSON line writer, one per record type (0x25f19b0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x25f19b0..0x25f1b34` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x25f4be0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x25f4be0..0x25f4d64` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50dfd60)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50dfd60..0x50dfee4` | first-party clean-room rebuild | 346/388 (89.18%) |
+| [JSON line writer, one per record type (0x50e0430)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e0430..0x50e05b4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e1720)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e1720..0x50e18a4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e18b0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e18b0..0x50e1a34` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e1a40)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e1a40..0x50e1bc4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e1bd0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e1bd0..0x50e1d54` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e1d60)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e1d60..0x50e1ee4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e24f0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e24f0..0x50e2674` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e2680)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e2680..0x50e2804` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e2810)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e2810..0x50e2994` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e2df0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e2df0..0x50e2f74` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e2f80)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e2f80..0x50e3104` | first-party clean-room rebuild | 346/388 (89.18%) |
+| [JSON line writer, one per record type (0x50e3110)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e3110..0x50e3294` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e3c30)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e3c30..0x50e3db4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e46d0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e46d0..0x50e4854` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e4f20)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e4f20..0x50e50a4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e5fc0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e5fc0..0x50e6144` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e6150)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e6150..0x50e62d4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e69a0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e69a0..0x50e6b24` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e6b30)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e6b30..0x50e6cb4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e6cc0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e6cc0..0x50e6e44` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e6fe0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e6fe0..0x50e7164` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e7650)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e7650..0x50e77d4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e77e0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e77e0..0x50e7964` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e7970)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e7970..0x50e7af4` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e7b00)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e7b00..0x50e7c84` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [JSON line writer, one per record type (0x50e91b0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e91b0..0x50e9334` | first-party clean-room rebuild | 347/388 (89.43%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
