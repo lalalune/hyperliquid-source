@@ -62,6 +62,11 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    # The binary parses a byte view (ptr, len): read any
+    # bytes-like input at byte width (a memoryview over wider
+    # elements spells its bytes, not its element values), and
+    # refuse a non-bytes-like spelling instead of iterating it
+    # element-wise into a misleading no-digit result.
     if not isinstance(text, (bytes, bytearray, memoryview)):
         raise TypeError("text must be bytes-like")
     text = bytes(text)

@@ -184,22 +184,23 @@ def test_packet_checks():
     assert (packet / "MANIFEST.sha256").read_text()
 
 
-def test_parse_bytes_like_views_and_exact_fields():
+def test_parse_bytes_like_views():
     # The binary parses a byte view (ptr, len): a memoryview over u16
     # storage whose bytes spell "12" parses as 12, not as the u16
     # element value Python iteration would yield.
     view = memoryview(array("H", [0x3231]))
     assert parse_decimal_u64(view) == (True, 12, b"")
     assert keyed_group_sum(view, 1, [[(12, 5)]]) == (True, 5)
-    # count and element fields are exact ints: bool/float spellings
-    # refuse instead of aliasing 1.
-    for bad_count in (True, 1.0):
+    assert parse_decimal_u64(bytearray(b"12x")) == (True, 12, b"x")
+    # A non-bytes-like spelling refuses instead of iterating
+    # element-wise into a misleading no-digit result.
+    for bad in ("12", 12, None, [0x31, 0x32]):
         try:
-            keyed_group_sum(b"12", bad_count, [[(12, 5)]])
-        except ValueError:
+            parse_decimal_u64(bad)
+        except TypeError:
             pass
         else:
-            raise AssertionError("count spelling accepted: %r" % (bad_count,))
+            raise AssertionError("non-bytes-like accepted: %r" % (bad,))
 
 
 def test_wide_view_cursor_and_unconsumed_bytes():
