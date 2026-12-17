@@ -96,6 +96,13 @@ produce the same offsets.
 * Scheduling of the chrono arithmetic and of the key copy around the hash
   call differs. The target tests the sequence tag with
   `cmp dword [r15], 1`; the probe uses a byte compare.
+* Five more forms leave the frame at 0x418 (offline.log): `process_inline_hint`
+  (`#[inline]`, same body as the probe), `receipt_user_from_key` (same
+  body), `row_user_as_key` and `row_user_as_key_receipt_user` (user typed
+  as the usage key so the key is a plain copy, 203 and 207 unmatched). So
+  the separate output and key copies do not come from the `UsageKey(user.0)`
+  wrapper. `process_outlined` (no inline attribute) leaves `process` out of
+  the fold (258 B, frame 0x2d8), but the target has it inlined.
 * No source form tried (variants.json, offline.log) closes these. The
   remaining differences point at how the row is moved into the closure,
   not at layouts.
