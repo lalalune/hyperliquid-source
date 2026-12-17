@@ -49,15 +49,15 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 29 of 102 | **28%** |
-| Node code matched | 13.0 of 21.2 MB | **61%** |
-| All code matched, including libraries | 55.0 of 83.7 MB | 66% |
+| Node code matched | 13.1 of 21.2 MB | **61%** |
+| All code matched, including libraries | 55.1 of 83.7 MB | 66% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 20.3 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 20.2 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -73,7 +73,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **66%** | 562 of 691 | 838 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 225 of 260 | 206 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **64%** | 280 of 338 | 302 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 4,972 of 6,854 | 8,073 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 4,980 of 6,858 | 8,087 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **63%** | 478 of 610 | 776 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **57%** | 1,787 of 2,263 | 1,133 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **56%** | 179 of 213 | 138 KB |
