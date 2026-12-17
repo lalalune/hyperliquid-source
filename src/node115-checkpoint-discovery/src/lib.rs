@@ -96,25 +96,27 @@ pub fn scan(directory: &Path) -> Result<Vec<Candidate>, ScanError> {
         return Err(ScanError::NoHeights(paths));
     }
     heights.sort_unstable_by(|a, b| b.cmp(a));
-    let completed: Vec<_> = heights
+    // The canonical paths stay live for the rejection diagnostic. At
+    // 0x446932b each accepted row gets a separate length-sized copy.
+    let paths: Vec<_> = heights
         .iter()
-        .copied()
-        .filter_map(|height| {
-            let path = directory.join(height.to_string());
-            (path.join("CHECKPOINT_COMPLETE").is_file()
-                || path.join("CHECKPOINT_COMPLETE_EVMSTATE").is_file())
-            .then_some(Candidate { height, path })
-        })
+        .map(|height| directory.join(height.to_string()))
         .collect();
+    let mut completed = Vec::new();
+    for (height, path) in heights.into_iter().zip(&paths) {
+        if path.join("CHECKPOINT_COMPLETE").is_file()
+            || path.join("CHECKPOINT_COMPLETE_EVMSTATE").is_file()
+        {
+            completed.push(Candidate {
+                height,
+                path: path.clone(),
+            });
+        }
+    }
     if completed.is_empty() {
-        let rejected = heights
+        let rejected = paths
             .into_iter()
-            .map(|height| {
-                directory
-                    .join(height.to_string())
-                    .to_string_lossy()
-                    .into_owned()
-            })
+            .map(|path| path.to_string_lossy().into_owned())
             .collect();
         return Err(ScanError::NoComplete(rejected));
     }
