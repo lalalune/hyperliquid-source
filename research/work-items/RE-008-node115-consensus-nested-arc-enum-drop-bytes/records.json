@@ -1,0 +1,333 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units=1, upstream path crate nested-enum-up owns the Arc payload types and one user of each, tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "drop_in_place of Outer = { f: F, inner: Inner = { e: E = A(Arc of W) | B(Arc of V), g: G } }",
+   "start": 94640768,
+   "end": 94640892,
+   "target_body_sha256": "9360b59e1e5af8092fb37b28c99fe0007a68627ad8674834fce49411d9747fa0",
+   "source_symbol": "_ZN4core3ptr44drop_in_place$LT$nested_enum_drop..Outer$GT$17hddbab3e7b1390ba5E",
+   "source_va": 203728,
+   "source_offset": 0,
+   "source_length": 124,
+   "source_body_sha256": "c49eaaa0abacf4e605e4c790729bdda18540970f8f767ce5aa448d41170023fa",
+   "relocations": [
+    {
+     "offset": 12,
+     "width": 4,
+     "type": 4,
+     "addend": 42460
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 53,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 72,
+     "width": 4,
+     "type": 4,
+     "addend": 43708
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "type": 4,
+     "addend": 43708
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 106,
+     "width": 4,
+     "type": 4,
+     "addend": 44028
+    },
+    {
+     "offset": 114,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 120,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN4core3ptr40drop_in_place$LT$nested_enum_drop..F$GT$17h031924aac4f3a978E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfe6b807626b55c1cE",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd6581cde676147e3E",
+    "_ZN4core3ptr40drop_in_place$LT$nested_enum_drop..G$GT$17h17ca2c7728472768E",
+    "_ZN4core3ptr40drop_in_place$LT$nested_enum_drop..G$GT$17h17ca2c7728472768E",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "_ZN4core3ptr44drop_in_place$LT$nested_enum_drop..Inner$GT$17h95db110e5a258584E",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL",
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 12,
+     "direct_call": 94745520
+    },
+    {
+     "offset": 36,
+     "got_slot": 105774536,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 97422752
+      }
+     ]
+    },
+    {
+     "offset": 53,
+     "got_slot": 105774520,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 97421008
+      }
+     ]
+    },
+    {
+     "offset": 72,
+     "direct_call": 94708880
+    },
+    {
+     "offset": 87,
+     "direct_call": 94708880
+    },
+    {
+     "offset": 95,
+     "got_slot": 105772224,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 23596203
+      }
+     ]
+    },
+    {
+     "offset": 106,
+     "direct_call": 94643104
+    },
+    {
+     "offset": 114,
+     "direct_call": 104794704
+    },
+    {
+     "offset": 120,
+     "got_slot": 105772224,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 23596203
+      }
+     ]
+    }
+   ],
+   "comparison": {
+    "bytes": 124,
+    "raw_equal_bytes": 93,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 88,
+    "equal_non_relocation_bytes": 88,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     12,
+     13,
+     14,
+     15,
+     36,
+     37,
+     38,
+     53,
+     54,
+     55,
+     72,
+     73,
+     74,
+     75,
+     87,
+     88,
+     89,
+     90,
+     95,
+     96,
+     97,
+     106,
+     107,
+     108,
+     109,
+     114,
+     115,
+     116,
+     120,
+     121,
+     122
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr44drop_in_place$LT$nested_enum_drop..Outer$GT$17h8ce93851a65a0a12E",
+     "source_length": 124,
+     "same_length": true,
+     "source_body_sha256": "5055977133c441dc602feff9febfb42d88fe5ac17be6e800138b05459737befa",
+     "comparison": {
+      "bytes": 124,
+      "raw_equal_bytes": 93,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 88,
+      "equal_non_relocation_bytes": 88,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       12,
+       13,
+       14,
+       15,
+       36,
+       37,
+       38,
+       53,
+       54,
+       55,
+       72,
+       73,
+       74,
+       75,
+       87,
+       88,
+       89,
+       90,
+       95,
+       96,
+       97,
+       106,
+       107,
+       108,
+       109,
+       114,
+       115,
+       116,
+       120,
+       121,
+       122
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=4"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr44drop_in_place$LT$nested_enum_drop..Outer$GT$17h2e61af9a02647c86E",
+     "source_length": 124,
+     "same_length": true,
+     "source_body_sha256": "5055977133c441dc602feff9febfb42d88fe5ac17be6e800138b05459737befa",
+     "comparison": {
+      "bytes": 124,
+      "raw_equal_bytes": 93,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 88,
+      "equal_non_relocation_bytes": 88,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       12,
+       13,
+       14,
+       15,
+       36,
+       37,
+       38,
+       53,
+       54,
+       55,
+       72,
+       73,
+       74,
+       75,
+       87,
+       88,
+       89,
+       90,
+       95,
+       96,
+       97,
+       106,
+       107,
+       108,
+       109,
+       114,
+       115,
+       116,
+       120,
+       121,
+       122
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=16"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 94652292,
+     "opcode": 232
+    },
+    {
+     "pc": 94653051,
+     "opcode": 232
+    },
+    {
+     "pc": 94746608,
+     "opcode": 232
+    },
+    {
+     "pc": 94863850,
+     "opcode": 232
+    },
+    {
+     "pc": 94867238,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 94640768,
+     "end": 94640892,
+     "lsda": 4084428,
+     "section": ".text"
+    }
+   ]
+  }
+ ]
+}
