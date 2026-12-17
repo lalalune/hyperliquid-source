@@ -3,7 +3,7 @@
 //! `research/work-items/RE-004-node115-fee-tier-selection-115`; its `verify.py` recomputes
 //! the boundary numbers with IEEE binary64 arithmetic from the pinned constants.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroU32;
 
 use node115_assets::qtys::{OverflowKind, RecordingOverflowSink};
@@ -424,4 +424,54 @@ fn lifecycle_reader_returns_the_active_record_as_stored() {
     assert_eq!(state.fee_scale, 0.25);
     let taker = quote_standard_perp(state.rates.perp_cross, 0.0, NTL).unwrap();
     assert_eq!((taker.debit, taker.rebate), (493_827, 0));
+}
+
+/// The cases `selection_emu.py` interprets through `0x54c2af0` and `0x54c4510`: a key of the
+/// `+0x3ca0` index (one-key or hashed) gets no records and no selection; a near key, an empty
+/// index or a miss selects the floored VIP row; one unit below the floor emits nothing.
+#[test]
+fn indexed_users_get_no_records_before_selection() {
+    let vip = vip();
+    let t = tables(&vip, &[], &[]);
+    let mut near = USER;
+    near[19] = 0x12;
+    let (a, b) = ([0x44; 20], [0x55; 20]);
+    let floor = (300_000_000, 200_000_000);
+    let cases = [
+        (vec![], floor, 1),
+        (vec![USER], floor, 0),
+        (vec![near], floor, 1),
+        (vec![a, USER, b], floor, 0),
+        (vec![a, near, b], floor, 1),
+        (vec![], (299_999_999, 200_000_000), 0),
+    ];
+    for (keys, lanes, records) in cases {
+        let index: BTreeSet<[u8; 20]> = keys.iter().copied().collect();
+        let mut map = FeeStateMap {
+            base: BASE,
+            ..Default::default()
+        };
+        let mut sink = RecordingOverflowSink::default();
+        let mut selected = false;
+        let emitted = map
+            .select_user(USER, &[], &index, |old| {
+                selected = true;
+                select_state(&t, lanes, 0, 0.0, old, &mut sink)
+            })
+            .unwrap();
+        assert_eq!(emitted.len(), records, "{keys:?}");
+        assert_eq!(selected, !index.contains(&USER), "{keys:?}");
+        let taker = quote_standard_perp(map.perp_rate(&USER, true), 0.0, NTL).unwrap();
+        if records == 1 {
+            let state = map.current(&USER);
+            assert_eq!(
+                (state.rates, state.level, state.factor),
+                (vip[0].rates, 0.0, 0.25)
+            );
+            assert_eq!(taker.debit, 493_827);
+        } else {
+            assert!(map.states.is_empty());
+            assert_eq!(taker.debit, 555_555);
+        }
+    }
 }
