@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 210,891 | 253 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 82,941 | 379 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 135,330 | 488 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 136,364 | 613 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 136,937 | 614 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 95,551 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 50,211 | 172 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 64,576 | 178 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,334,306/5,408,199 (98.63%) | 9,178/13,287 (69.08%) | 13,287/13,287 (100.00%) |
 | node115 | rust-std | 457,300/472,186 (96.85%) | 588/1,102 (53.36%) | 1,102/1,102 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 13,068,081/13,413,214 (97.43%) | 36,112/45,579 (79.23%) | 45,579/45,579 (100.00%) |
+| node115 | vendored-crates | 13,068,539/13,413,716 (97.43%) | 36,112/45,581 (79.23%) | 45,581/45,581 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 37,525,454/83,719,936 bytes (44.82260%). Raw-equal positions: 36,684,049/83,719,936 (43.81758%). Whole ELF reproduced: no.
+Compared .text: 37,526,529/83,719,936 bytes (44.82389%). Raw-equal positions: 36,685,030/83,719,936 (43.81875%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 92,280 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 92,283 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -92344,6 +92344,8 @@ Of 135,313 node #115 unwind-index entries, 92,280 start at the address of a comp
 | [serde-derived Serialize of Question into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4151ca0 and so through 0x4138f30 (0x3c0c360)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c0c360..0x3c0c6ab` | first-party clean-room rebuild | 793/843 (94.07%) |
 | [consensus drop_in_place of a two-Arc struct (0x5a51340), second payload drop nounwind; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes/records.json) | `0x5a51340..0x5a513a1` | first-party clean-room rebuild | 85/97 (87.63%) |
 | [consensus drop_in_place of an enum A(two-Arc struct) | B(Arc) (0x5a516f0) with null-pointer niche; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes/records.json) | `0x5a516f0..0x5a51774` | first-party clean-room rebuild | 117/132 (88.64%) |
+| [serde (1.0.229) TaggedSerializer<&mut rmp_serde::Serializer>::serialize_unit_struct (0x471c040)](../research/work-items/RE-005-node115-action-serialize-dispatch/records.json) | `0x471c040..0x471c15b` | published-crate rebuild | 259/283 (91.52%) |
+| [serde_core (1.0.229) SerializeMap::serialize_entry::<str, str> for rmp_serde (1.3.0) MaybeUnknownLengthCompound (0x41b1ac0)](../research/work-items/RE-005-node115-action-serialize-dispatch/records.json) | `0x41b1ac0..0x41b1b9b` | published-crate rebuild | 199/219 (90.87%) |
 | [validator snapshot store: key to 20-byte address query, Err 155 on epoch miss, Err 152 on key miss (0x36ca940)](../research/work-items/RE-005-node115-l1map-two-level-contains/records.json) | `0x36ca940..0x36cab86` | first-party clean-room rebuild: repo L1Map source, layout model of the error enum (placeholder names), rustc 1.95.0, ThinLTO, opt-level 3, tikv-jemallocator 0.6.0 | 569/582 (97.77%) |
 | [consensus drop_in_place of (tokio UnboundedReceiver of a 64-byte message, Arc of an 8-byte value) (0x5a555c0); caller FDE 0x5a7dce0 references server.rs](../research/work-items/RE-008-node115-consensus-receiver-arc-drop-bytes/records.json) | `0x5a555c0..0x5a55614` | first-party clean-room rebuild | 73/84 (86.90%) |
 | [action-wire EIP-712 struct hash HyperliquidTransaction:CWithdraw (0x43ce420, type builder 0x43cea10)](../research/work-items/RE-005-i3912-eip712-struct-hashes/records.json) | `0x43ce420..0x43cea0e` | first-party clean-room rebuild | 1,381/1,518 (90.97%) |
@@ -92377,5 +92379,6 @@ Of 135,313 node #115 unwind-index entries, 92,280 start at the address of a comp
 | [action-wire EIP-712 struct hash HyperliquidTransaction:SpotSend (0x4502910, type builder 0x45030d0)](../research/work-items/RE-005-i3912-eip712-struct-hashes/records.json) | `0x4502910..0x45030ce` | first-party clean-room rebuild | 1,786/1,982 (90.11%) |
 | [action-wire EIP-712 struct hash HyperliquidTransaction:Withdraw (0x4503770, type builder 0x4503e70)](../research/work-items/RE-005-i3912-eip712-struct-hashes/records.json) | `0x4503770..0x4503e6e` | first-party clean-room rebuild | 1,614/1,790 (90.17%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x5165970..0x5165ae2` | sysroot generic rebuild | 326/370 (88.11%) |
+| [serde-derived Serialize of the 0x20-byte 2-key struct (rebuilt as TaggedName) into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: key t (+0x18 field, serialize_entry 0x4646890) and key n (String +0x0, serialize_entry 0x4663600), then the object end inline (0x3c05360)](../research/work-items/RE-007-node115-risk-question-json/records.json) | `0x3c05360..0x3c0559d` | first-party clean-room rebuild | 523/573 (91.27%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
