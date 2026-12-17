@@ -70,11 +70,78 @@ class PacketError(AssertionError):
     """The artifact does not authenticate against node 115."""
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def _hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def _section_bytes(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     for sec in secs:
         if sec['type'] != 8 and sec['address'] <= start \
                 and end <= sec['address'] + sec['size']:
@@ -84,6 +151,11 @@ def _section_bytes(data, secs, start, end):
 
 
 def _digest(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
@@ -91,6 +163,11 @@ _LINE_RE = re.compile(r'^\s*([0-9a-f]+):\t([0-9a-f ]+?)\s*(?:\t(.*))?$')
 
 
 def _decode(data, secs, start, end):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     body = _section_bytes(data, secs, start, end)
     handle = tempfile.NamedTemporaryFile(suffix='.bin', delete=False)
     try:
@@ -128,6 +205,8 @@ def _decode(data, secs, start, end):
 
 
 def _check_pins(rows, pins, what):
+    _exact_dict(rows, 'rows')
+    _exact_dict(pins, 'pins'); _exact_str(what, 'what')
     if rows != pins:
         for address in sorted(set(rows) | set(pins)):
             if rows.get(address) != pins.get(address):
@@ -139,6 +218,8 @@ def _check_pins(rows, pins, what):
 
 
 def _check_pins_subset(rows, pins, what):
+    _exact_dict(rows, 'rows')
+    _exact_dict(pins, 'pins'); _exact_str(what, 'what')
     for address, want in pins.items():
         if rows.get(address) != want:
             raise AssertionError(
@@ -148,6 +229,10 @@ def _check_pins_subset(rows, pins, what):
 
 
 def _rela_entries(data, secs):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section')
     entries = []
     for sec in secs:
         if sec['type'] != 4:
@@ -162,6 +247,11 @@ def _rela_entries(data, secs):
 
 
 def _dynsym_name(data, secs, index):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section')
+    _exact_int(index, 'index')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
     dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
@@ -177,6 +267,12 @@ def _dynsym_name(data, secs, index):
 
 
 def _slot_resolution(data, secs, relas, slot):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section')
+    _exact_list(relas, 'relas')
+    _exact_int(slot, 'slot')
     hits = [e for e in relas if e[0] == slot]
     if len(hits) != 1:
         raise PacketError(f'slot {_hx(slot)} has {len(hits)} relocations')
@@ -207,6 +303,8 @@ _MNEM_RE = re.compile(
 
 
 def _last_writer(rows, reg, before, window=16):
+    _exact_dict(rows, 'rows')
+    _exact_str(reg, 'reg'); _exact_int(before, 'before'); _exact_int(window, 'window')
     names = _ALIASES.get(reg, (reg,))
     addrs = [a for a in sorted(rows) if a < before][-window:]
     for addr in reversed(addrs):
@@ -243,10 +341,13 @@ def _last_writer(rows, reg, before, window=16):
 
 def _bindings(rows, call, regs=('rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9'),
               window=16):
+    _exact_dict(rows, 'rows')
+    _exact_int(call, 'call'); _exact_tuple(regs, 'regs'); _exact_int(window, 'window')
     return {reg: _last_writer(rows, reg, call, window) for reg in regs}
 
 
 def _slot_refs_all(rows):
+    _exact_dict(rows, 'rows')
     out = {}
     for addr in sorted(rows):
         raw, _text = rows[addr]
@@ -262,6 +363,7 @@ def _slot_refs_all(rows):
 
 
 def _direct_calls(rows):
+    _exact_dict(rows, 'rows')
     out = {}
     for addr in sorted(rows):
         raw, text = rows[addr]
@@ -272,6 +374,7 @@ def _direct_calls(rows):
 
 
 def _split_ops(text):
+    _exact_str(text, 'text')
     parts = text.split(None, 1)
     if len(parts) < 2:
         return (parts[0] if parts else ''), []
@@ -298,6 +401,7 @@ _STORE_BASES = {'mov', 'add', 'sub', 'and', 'or', 'xor', 'inc', 'dec',
 
 
 def _is_store(text):
+    _exact_str(text, 'text')
     mnem, ops = _split_ops(text)
     base = mnem[:-1] if mnem and mnem[-1] in 'bwlq' else mnem
     if base not in _STORE_BASES or len(ops) < 2:
@@ -307,6 +411,7 @@ def _is_store(text):
 
 def _mem_reads(rows):
     """Rows that read memory (any operand), excluding calls and stores."""
+    _exact_dict(rows, 'rows')
     out = []
     for addr in sorted(rows):
         _raw, text = rows[addr]
@@ -319,6 +424,7 @@ def _mem_reads(rows):
 
 
 def _stores(rows):
+    _exact_dict(rows, 'rows')
     return [[_hx(a), rows[a][1]] for a in sorted(rows) if _is_store(rows[a][1])]
 
 
@@ -326,6 +432,8 @@ _RDX_RE = re.compile(r'%(rdx|edx|dx|dl)\b')
 
 
 def _rdx_used(rows, call, window=16):
+    _exact_dict(rows, 'rows')
+    _exact_int(call, 'call'); _exact_int(window, 'window')
     addrs = [a for a in sorted(rows) if a > call][:window]
     for addr in addrs:
         mnem, ops = _split_ops(rows[addr][1])
@@ -338,6 +446,7 @@ def _rdx_used(rows, call, window=16):
 
 
 def _fde_index(data):
+    data = _exact_data(data)
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
         handle.write(data)
@@ -358,6 +467,7 @@ def _fde_index(data):
 
 
 def _frames(fde_index):
+    _exact_dict(fde_index, 'fde_index')
     retained = {(start, end) for start, end, _e in BODIES.values()}
     lines = []
     for start in sorted(fde_index):
@@ -371,6 +481,8 @@ def _frames(fde_index):
 
 
 def _body_export(data, start, end):
+    data = _exact_data(data)
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
         handle.write(data)
@@ -385,11 +497,17 @@ def _body_export(data, start, end):
 
 
 def _export_name(name, start, end):
+    _exact_str(name, 'name'); _exact_int(start, 'start'); _exact_int(end, 'end')
     return f'{name}_full_body_{start:x}_{end:x}_objdump.txt'
 
 
 def _raw_slot_scan(data, secs, slot):
     """Raw rip-relative references to `slot` in .text (superset scan)."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section')
+    _exact_int(slot, 'slot')
     text_sec = next(s for s in secs if s['name'] == '.text')
     va0, fo0, size = text_sec['address'], text_sec['offset'], text_sec['size']
     blob = data[fo0:fo0 + size]
@@ -414,6 +532,8 @@ def _raw_slot_scan(data, secs, slot):
 
 
 def _lea_target(rows, addr):
+    _exact_dict(rows, 'rows')
+    _exact_int(addr, 'addr')
     raw, _text = rows[addr]
     blob = bytes.fromhex(raw)
     return addr + len(blob) + struct.unpack_from('<i', blob, 3)[0]
@@ -421,6 +541,12 @@ def _lea_target(rows, addr):
 
 def _descriptor(data, secs, relas, va):
     """Decode a panic Location static at `va` in .data.rel.ro."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section')
+    _exact_list(relas, 'relas')
+    _exact_int(va, 'va')
     q = struct.unpack_from(
         '<QQQ', _section_bytes(data, secs, va, va + 24), 0)
     hits = [e for e in relas if e[0] == va and e[1] == 8]
@@ -439,10 +565,14 @@ FROZEN = {'gate_rows': {'70580112': ['4157', 'push   %r15'], '70580114': ['4156'
 
 
 def _pins(mapping):
+    _exact_dict(mapping, 'mapping')
     return {int(a): tuple(v) for a, v in mapping.items()}
 
 
 def _flag_of(binding):
+
+    if binding is not None:
+        _exact_dict(binding, 'binding')
     if binding is None:
         return 'unknown'
     if binding.get('form') == 'imm':
@@ -451,6 +581,7 @@ def _flag_of(binding):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if len(data) != NODE_SIZE \
             or hashlib.sha256(data).hexdigest() != NODE_SHA256:
         raise PacketError('artifact does not authenticate as node 115')
@@ -662,6 +793,8 @@ def analyze(data):
 
 
 def generate(data, out_dir):
+    data = _exact_data(data)
+    _exact_path(out_dir, 'out_dir')
     records = analyze(data)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -689,6 +822,7 @@ def _verify():
 
 
 def main(argv):
+    _exact_list(argv, 'argv')
     if len(argv) == 3 and argv[1] == 'generate':
         artifact = ROOT / 'artifacts/node/115/hl-node'
         generate(artifact.read_bytes(), argv[2])
