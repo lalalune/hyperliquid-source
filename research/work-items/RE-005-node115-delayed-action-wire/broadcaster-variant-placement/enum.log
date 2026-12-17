@@ -1,0 +1,76 @@
+variant.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.variant:
+
+0000000000000000 <variant>:
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 10          	sub    $0x10,%rsp
+   9:	49 89 d7             	mov    %rdx,%r15
+   c:	49 89 f6             	mov    %rsi,%r14
+   f:	48 89 fb             	mov    %rdi,%rbx
+  12:	80 3e 01             	cmpb   $0x1,(%rsi)
+  15:	75 57                	jne    6e <variant+0x6e>
+  17:	48 89 e7             	mov    %rsp,%rdi
+  1a:	4c 89 fe             	mov    %r15,%rsi
+  1d:	ba 01 00 00 00       	mov    $0x1,%edx
+  22:	e8 00 00 00 00       	call   27 <variant+0x27>
+			23: R_X86_64_PLT32	map-0x4
+  27:	48 8b 04 24          	mov    (%rsp),%rax
+  2b:	48 83 f8 02          	cmp    $0x2,%rax
+  2f:	0f 85 80 00 00 00    	jne    b5 <variant+0xb5>
+  35:	48 8d 35 00 00 00 00 	lea    0x0(%rip),%rsi        # 3c <variant+0x3c>
+			38: R_X86_64_PC32	.rodata..Lanon.70b6bbd684a9cce6f0021d189f9464ea.8-0x4
+  3c:	ba 0b 00 00 00       	mov    $0xb,%edx
+  41:	4c 89 ff             	mov    %r15,%rdi
+  44:	e8 00 00 00 00       	call   49 <variant+0x49>
+			45: R_X86_64_PLT32	key-0x4
+  49:	48 83 f8 02          	cmp    $0x2,%rax
+  4d:	75 6b                	jne    ba <variant+0xba>
+  4f:	49 ff c6             	inc    %r14
+  52:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 59 <variant+0x59>
+			55: R_X86_64_PC32	.rodata..Lanon.70b6bbd684a9cce6f0021d189f9464ea.1-0x4
+  59:	b9 07 00 00 00       	mov    $0x7,%ecx
+  5e:	48 89 df             	mov    %rbx,%rdi
+  61:	4c 89 fe             	mov    %r15,%rsi
+  64:	4d 89 f0             	mov    %r14,%r8
+  67:	e8 00 00 00 00       	call   6c <variant+0x6c>
+			68: R_X86_64_PLT32	address-0x4
+  6c:	eb 61                	jmp    cf <variant+0xcf>
+  6e:	48 89 e7             	mov    %rsp,%rdi
+  71:	4c 89 fe             	mov    %r15,%rsi
+  74:	ba 01 00 00 00       	mov    $0x1,%edx
+  79:	e8 00 00 00 00       	call   7e <variant+0x7e>
+			7a: R_X86_64_PLT32	map-0x4
+  7e:	48 8b 04 24          	mov    (%rsp),%rax
+  82:	48 83 f8 02          	cmp    $0x2,%rax
+  86:	75 2d                	jne    b5 <variant+0xb5>
+  88:	48 8d 35 00 00 00 00 	lea    0x0(%rip),%rsi        # 8f <variant+0x8f>
+			8b: R_X86_64_PC32	.rodata..Lanon.70b6bbd684a9cce6f0021d189f9464ea.7-0x4
+  8f:	ba 03 00 00 00       	mov    $0x3,%edx
+  94:	4c 89 ff             	mov    %r15,%rdi
+  97:	e8 00 00 00 00       	call   9c <variant+0x9c>
+			98: R_X86_64_PLT32	key-0x4
+  9c:	48 83 f8 02          	cmp    $0x2,%rax
+  a0:	75 18                	jne    ba <variant+0xba>
+  a2:	49 ff c6             	inc    %r14
+  a5:	48 89 df             	mov    %rbx,%rdi
+  a8:	4c 89 f6             	mov    %r14,%rsi
+  ab:	4c 89 fa             	mov    %r15,%rdx
+  ae:	e8 00 00 00 00       	call   b3 <variant+0xb3>
+			af: R_X86_64_PLT32	evm-0x4
+  b3:	eb 1a                	jmp    cf <variant+0xcf>
+  b5:	48 8b 54 24 08       	mov    0x8(%rsp),%rdx
+  ba:	48 b9 00 00 00 00 00 	movabs $0x8000000000000000,%rcx
+  c1:	00 00 80
+  c4:	48 89 0b             	mov    %rcx,(%rbx)
+  c7:	48 89 43 08          	mov    %rax,0x8(%rbx)
+  cb:	48 89 53 10          	mov    %rdx,0x10(%rbx)
+  cf:	48 89 d8             	mov    %rbx,%rax
+  d2:	48 83 c4 10          	add    $0x10,%rsp
+  d6:	5b                   	pop    %rbx
+  d7:	41 5e                	pop    %r14
+  d9:	41 5f                	pop    %r15
+  db:	c3                   	ret
