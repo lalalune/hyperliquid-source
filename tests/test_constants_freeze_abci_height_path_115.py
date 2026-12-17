@@ -72,8 +72,31 @@ class FreezeAbciHeightPathTests(unittest.TestCase):
         self.assertEqual((hits[0]['start'], hits[0]['end']), (rebuild.FN_VA, rebuild.FN_END))
         self.assertEqual(hits[0]['target_body_sha256'], self.rec['window']['target_body_sha256'])
         self.assertEqual(hits[0]['component'], 'abci')
-        self.assertEqual(hits[0]['source']['path'], 'research/work-items/RE-015-node115-freeze-abci-height-path/object.bin')
-        self.assertEqual(hits[0]['relocations'], {'path': 'research/work-items/RE-015-node115-freeze-abci-height-path/records.json', 'pointer': ['object_relocations']})
+        # Wave 2 placed only the resolved fields and retained the original compiler evidence.
+        active = hits[0]
+        self.assertEqual(active['target'], 'node115')
+        prior = active['prior_candidate']
+        for key in ('id', 'start', 'end', 'target_body_sha256', 'component', 'target'):
+            self.assertEqual(prior[key], active[key])
+        self.assertEqual(prior['source'], dict(path=str(PACKET.relative_to(ROOT) / 'object.bin'),
+                                               encoding='binary', offset=0, length=len(self.obj),
+                                               body_sha256=hashlib.sha256(self.obj).hexdigest()))
+        self.assertEqual(prior['relocations'], {'path': 'research/work-items/RE-015-node115-freeze-abci-height-path/records.json', 'pointer': ['object_relocations']})
+
+        wave = 'research/work-items/RE-009-i3923-abci-relocations-wave2-115'
+        self.assertEqual(active['evidence'], wave + '/comparison.json')
+        self.assertEqual(active['relocations'], {'path': active['evidence'], 'pointer': ['records', 537, 'relocations']})
+        row = json.loads((ROOT / active['evidence']).read_bytes())['records'][537]
+        self.assertEqual((row['id'], row['start'], row['end']), (active['id'], active['start'], active['end']))
+        digest = '43dd23b5434a329769cc1d37e22894b239a07a00cc427cd31aec2aa839c3947b'
+        self.assertEqual(active['source'], dict(path=wave + '/placed.bin', encoding='binary',
+                                                offset=400255, length=len(self.obj), body_sha256=digest))
+        self.assertEqual((row['source_offset'], row['source_body_sha256']), (400255, digest))
+        placed = (ROOT / active['source']['path']).read_bytes()[400255:400255 + len(self.obj)]
+        self.assertEqual(hashlib.sha256(placed).hexdigest(), digest)
+        remaining = [{k: r[k] for k in ('offset', 'width', 'kind', 'addend')}
+                     for r in self.rec['object_relocations'] if r['offset'] not in (36, 60, 117)]
+        self.assertEqual(row['relocations'], remaining)
 
     @unittest.skipUnless(have_rustc_195(), 'rustc +1.95.0 not installed')
     def test_live_rebuild_matches_committed(self) -> None:

@@ -50,7 +50,7 @@ impl Drop for Dir {
 
 /// Neither validator has two thirds alone.
 fn validators() -> ValidatorSetSnapshot {
-    let stake = |hot_address| ValidatorStake { hot_address, cold_address: hot_address, power: 50 };
+    let stake = |hot_address: [u8; 20]| ValidatorStake { key: [hot_address[0]; 32], hot_address, cold_address: hot_address, power: 50 };
     ValidatorSetSnapshot { epoch: 1, validators: vec![stake(V1), stake(V2)] }
 }
 
