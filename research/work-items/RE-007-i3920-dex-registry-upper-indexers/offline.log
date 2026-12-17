@@ -7,7 +7,11 @@ RE-007-i3920-dex-registry-upper-indexers a6e2897cd051213d004802deca416e8eca62b7a
 0x538e1be -> 0x64e5aa8 -> 0x446b2f0 _ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE 11 29 83 raw 113 corruptions and alternate Location rejected
 0x556a802 -> 0x64e7b20 -> 0x446b370 _ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE 11 29 83 raw 113 corruptions and alternate Location rejected
 0x50d3d40 -> 0x64e6ad8 -> 0x446b3f0 _ZN9dex_index14clearinghouses7get_mut17h476178fe650cf3e0E 17 33 83 raw 113 corruptions and alternate Location rejected
-Five unique intervals before replacement
+0x590c1a5 -> direct -> 0x55e9310 _ZN9dex_index14clearinghouses6in_st217ha3bac78640c5b223E 11 29 112 raw 139 corruptions and alternate Location rejected
+0x5904445 -> direct -> 0x55e93a0 _ZN9dex_index14clearinghouses5in_st17h8512fe850b771dc5E 11 29 112 raw 139 corruptions and alternate Location rejected
+0x5596883 -> direct -> 0x5b00e50 _ZN9dex_index14clearinghouses8by_asset17hdb3f4035021f2b98E 11 29 106 raw 133 corruptions and alternate Location rejected
+0x5596a75 -> direct -> 0x5b00ee0 _ZN9dex_index14clearinghouses12by_asset_mut17h5f98d939185be1eeE 17 33 106 raw 133 corruptions and alternate Location rejected
+Nine unique intervals before replacement
 + python3 -u research/work-items/RE-007-i3920-dex-registry-upper-indexers/verify.py
 RE-007-i3920-dex-registry-upper-indexers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
 -C save-temps --remap-path-prefix=src=l1/src/dex_registry cargo +1.95.0 build --release --offline --locked --quiet
@@ -17,21 +21,26 @@ RE-007-i3920-dex-registry-upper-indexers a6e2897cd051213d004802deca416e8eca62b7a
 0x538e1be -> 0x64e5aa8 -> 0x446b2f0 _ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE 11 29 83 raw 113 corruptions and alternate Location rejected
 0x556a802 -> 0x64e7b20 -> 0x446b370 _ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE 11 29 83 raw 113 corruptions and alternate Location rejected
 0x50d3d40 -> 0x64e6ad8 -> 0x446b3f0 _ZN9dex_index14clearinghouses7get_mut17h476178fe650cf3e0E 17 33 83 raw 113 corruptions and alternate Location rejected
-Five unique intervals after replacement
+0x590c1a5 -> direct -> 0x55e9310 _ZN9dex_index14clearinghouses6in_st217ha3bac78640c5b223E 11 29 112 raw 139 corruptions and alternate Location rejected
+0x5904445 -> direct -> 0x55e93a0 _ZN9dex_index14clearinghouses5in_st17h8512fe850b771dc5E 11 29 112 raw 139 corruptions and alternate Location rejected
+0x5596883 -> direct -> 0x5b00e50 _ZN9dex_index14clearinghouses8by_asset17hdb3f4035021f2b98E 11 29 106 raw 133 corruptions and alternate Location rejected
+0x5596a75 -> direct -> 0x5b00ee0 _ZN9dex_index14clearinghouses12by_asset_mut17h5f98d939185be1eeE 17 33 106 raw 133 corruptions and alternate Location rejected
+Nine unique intervals after replacement
 + CARGO_TARGET_DIR=work/test-indexers
 + cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-007-i3920-dex-registry-upper-indexers/probe/Cargo.toml
-   Compiling support v0.1.0 (./research/work-items/RE-007-node115-dex-registry-limits/probe/support)
    Compiling dex_index v0.1.0 (./research/work-items/RE-007-i3920-dex-registry-upper-indexers/probe)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
      Running unittests src/main.rs (work/test-indexers/debug/deps/dex_index-bb0b762118b76b78)
 
-running 4 tests
+running 6 tests
+test clearinghouses::asset_boundaries ... ok
 test clearinghouses::tests::update_first ... ok
 test perp_dex::tests::update_last ... ok
+test clearinghouses::first_missing_asset - should panic ... ok
 test clearinghouses::tests::empty - should panic ... ok
 test perp_dex::tests::end - should panic ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
 + python3 research/work-items/RE-007-i3920-dex-registry-approval/verify.py
 RE-007-i3920-dex-registry-approval a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
@@ -48,8 +57,6 @@ UNMATCHED unlinked 610 8873d190a97f0f6d7898d0546ad9b8eb1589022909c786ef49bdd6f2e
 0x446af70 excluded placed fields 0x74 0x93 0xc3 0xca 0xdf 0xec 0xf4 0xfa
 0x446b070 excluded placed fields 0x74 0x93 0xc3 0xca 0xdf 0xec 0xf4 0xfa
 0x469e170 excluded placed fields 0x3f 0x7a 0xc2
-0x55e9310 excluded placed fields 0x3a 0x50 0x57 0x6c 0x79 0x81 0x87
-0x55e93a0 excluded placed fields 0x3a 0x50 0x57 0x6c 0x79 0x81 0x87
 0x5aed090 excluded placed fields 0x50 0x9d 0xa4 0xab 0xb9 0xc2 0xcb 0xd6 0xde 0xe4
 0x5aed180 excluded placed fields 0x50 0x9d 0xa4 0xab 0xb9 0xc2 0xcb 0xd6 0xde 0xe4
 0x5aed6d0 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
@@ -58,14 +65,12 @@ UNMATCHED unlinked 610 8873d190a97f0f6d7898d0546ad9b8eb1589022909c786ef49bdd6f2e
 0x5aed880 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
 0x5aedf90 excluded placed fields 0x4b 0x72 0x78 0x85 0x8c 0x93 0xa1 0xae 0xb6 0xbc
 0x5aee050 excluded placed fields 0x4b 0x72 0x78 0x85 0x8c 0x93 0xa1 0xae 0xb6 0xbc
-0x5b00e50 excluded placed fields 0x34 0x4a 0x51 0x66 0x73 0x7b 0x81
-0x5b00ee0 excluded placed fields 0x34 0x4a 0x51 0x66 0x73 0x7b 0x81
 0x5b03a10 excluded placed fields 0x4b 0x7b 0x82 0x89 0x97 0xa0 0xa9 0xb4 0xbc 0xc2
 0x5b03ae0 excluded placed fields 0x4b 0x7b 0x82 0x89 0x97 0xa0 0xa9 0xb4 0xbc 0xc2
-placed DEX fields 139
-DEX placed 17 3206
+placed DEX fields 111
+DEX placed 13 2662
 action-dispatch 2 1404
-dex-registry 31 14167
+dex-registry 35 14711
 evm 5 6228
 info-api 1 2259
 no window 177 742662

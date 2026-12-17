@@ -20,13 +20,17 @@ SPEC = importlib.util.spec_from_file_location(
 lib = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(lib)
 read, require, digest = lib.read, lib.require, lib.digest
-# start, Rust module, method, Location, caller start, call site, GOT
+# start, Rust module, method, Location, caller start, call site, GOT (None for direct calls)
 SITES = [
     (0x4201750, "perp_dex", "get", 0x6483E08, 0x54CD990, 0x54CDFF3, 0x64E79B8),
     (0x42017D0, "perp_dex", "get_mut", 0x6483E20, 0x538CD30, 0x538E1A9, 0x64E6B10),
     (0x446B2F0, "clearinghouses", "get", 0x648B990, 0x538CD30, 0x538E1BE, 0x64E5AA8),
     (0x446B370, "clearinghouses", "get", 0x648B990, 0x556A2A0, 0x556A802, 0x64E7B20),
     (0x446B3F0, "clearinghouses", "get_mut", 0x648B9A8, 0x50D3530, 0x50D3D40, 0x64E6AD8),
+    (0x55E9310, "clearinghouses", "in_st2", 0x648B990, 0x5909B30, 0x590C1A5, None),
+    (0x55E93A0, "clearinghouses", "in_st", 0x648B990, 0x5901DD0, 0x5904445, None),
+    (0x5B00E50, "clearinghouses", "by_asset", 0x648B990, 0x5594F60, 0x5596883, None),
+    (0x5B00EE0, "clearinghouses", "by_asset_mut", 0x648B9A8, 0x5594F60, 0x5596A75, None),
 ]
 # drop, unwrap text, Debug vtable, path, shared line, mutable line
 DATA = {
@@ -40,16 +44,25 @@ FIELDS = [
 ]
 
 
-def extract(obj, func):
+def extent(method):
+    if method.startswith("in_st"):
+        return 139
+    if "asset" in method:
+        return 133
+    return 113
+
+
+def extract(obj, func, method):
     section = obj.get_section(func["st_shndx"])
     body = section.data()
-    require(func["st_value"] == 0 and func["st_size"] == len(body) == 113, "extent")
+    require(func["st_value"] == 0 and func["st_size"] == len(body) == extent(method), "extent")
     rows = []
     literals = {}
     for r, (off, kind, fragment) in zip(lib.relocations(obj, section), FIELDS, strict=True):
-        require(r[:3] == (off, kind, -4) and fragment in r[3] and r[5] == 0, "RELA")
-        require(body[off:off+4] == bytes(4), "placed field")
-        rows.append(dict(offset=off, width=4, kind=kind, addend=-4, symbol=r[3]))
+        actual = off + len(body) - 113
+        require(r[:3] == (actual, kind, -4) and fragment in r[3] and r[5] == 0, "RELA")
+        require(body[actual:actual+4] == bytes(4), "placed field")
+        rows.append(dict(offset=actual, width=4, kind=kind, addend=-4, symbol=r[3]))
         if off == 54:
             literals["unwrap"] = r[4].data()
         if off == 61:
@@ -81,34 +94,39 @@ def build():
                 for module, method in {(s[1], s[2]) for s in SITES}:
                     if f"dex_index{len(module)}{module}{len(method)}{method}17h" in sym.name:
                         require((module, method) not in found, "duplicate symbol")
-                        found[module, method] = extract(obj, sym)
-        require(len(found) == 4, "getter definitions")
+                        found[module, method] = extract(obj, sym, method)
+        require(len(found) == 8, "getter definitions")
         return found
 
 
 def check_pins(target, pc, pins):
     for (offset, _, _), pin in zip(FIELDS, pins, strict=True):
-        require(lib.destination(target, pc, offset) == pin, f"redirect at {offset}")
+        require(lib.destination(target, pc, offset + len(target) - 113) == pin, f"redirect at {offset}")
 
 
 def verify(node, rel, fdes, site, obj):
     pc, module, method, loc, caller, call, slot = site
     symbol, source, fields, literals = obj[module, method]
     drop, message, debug, path, shared, mutable = DATA[module]
-    require(fdes[pc] == pc + 113, "getter FDE")
-    target = read(node, pc, 113, ".text")
-    read(node, slot, 8, ".got")
+    require(fdes[pc] == pc + len(source), "getter FDE")
+    target = read(node, pc, len(source), ".text")
     code = read(node, caller, fdes[caller]-caller, ".text")
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     op = next(raw for va, _, raw, _ in md.disasm_lite(code, caller) if va == call)
-    require(op == "call" and code[call-caller:call-caller+2] == b"\xff\x15" and
-            lib.destination(code, caller, call-caller+2) == slot and rel[slot] == pc, "inbound edge")
+    require(op == "call", "inbound instruction")
+    offset = call - caller
+    if slot is None:
+        require(code[offset] == 0xE8 and lib.destination(code, caller, offset+1) == pc, "direct edge")
+    else:
+        read(node, slot, 8, ".got")
+        require(code[offset:offset+2] == b"\xff\x15" and
+                lib.destination(code, caller, offset+2) == slot and rel[slot] == pc, "inbound edge")
     require(literals["unwrap"] == read(node, message, 43, ".rodata"), "unwrap message")
     require(rel[debug] == drop and rel[debug+24] == 0x46EF6D0 and drop in fdes and
             0x46EF6D0 in fdes and read(node, debug+8, 16, ".data.rel.ro") ==
             struct.pack("<QQ", 112, 16), "Debug target")
     name = f"l1/src/dex_registry/{module}.rs".encode()
-    line, col = (shared, 29) if method == "get" else (mutable, 33)
+    line, col = (shared, 29) if not method.endswith("_mut") else (mutable, 33)
     require(literals["location"] == (name, line, col) and rel[loc] == path and
             read(node, loc+8, 16, ".data.rel.ro") == struct.pack("<QII", len(name), line, col)
             and read(node, path, len(name), ".rodata") == name, "panic Location")
@@ -117,11 +135,12 @@ def verify(node, rel, fdes, site, obj):
     rows = [dict(r, destination=hex(p)) for r, p in zip(fields, pins)]
     comparison = lib.bp.compare(source, target, rows)
     require(comparison["relocation_qualified"], comparison)
-    twin = next(s[3] for s in SITES if s[1] == module and s[2] != method)
-    for i in range(114):
+    twin = next(s[3] for s in SITES if s[1] == module and s[3] != loc)
+    for i in range(len(target)+1):
         bad = bytearray(target)
-        if i == 113:
-            struct.pack_into("<i", bad, 68, twin - (pc + 72))
+        if i == len(target):
+            offset = len(target) - 45
+            struct.pack_into("<i", bad, offset, twin - (pc + offset + 4))
         else:
             bad[i] ^= 1
         if lib.bp.compare(source, bad, rows)["relocation_qualified"]:
@@ -130,8 +149,8 @@ def verify(node, rel, fdes, site, obj):
             except ValueError:
                 continue
             raise ValueError(f"mutation accepted {i}")
-    print(hex(call), "->", hex(slot), "->", hex(pc), symbol, line, col,
-          comparison["raw_equal_bytes"], "raw", "113 corruptions and alternate Location rejected")
+    print(hex(call), "->", hex(slot) if slot else "direct", "->", hex(pc), symbol, line, col,
+          comparison["raw_equal_bytes"], "raw", len(source), "corruptions and alternate Location rejected")
     return dict(start=pc, end=fdes[pc], caller=caller, call=call, slot=slot, symbol=symbol,
                 source_sha256=digest(source), target_sha256=digest(target), relocations=rows,
                 comparison=comparison, location=[name.decode(), line, col])
@@ -176,10 +195,14 @@ def main():
         require(w["start"] == pc and w["end"] == fdes[pc] and w["component"] == "dex-registry"
                 and w["target_body_sha256"] == record["target_sha256"], "registry")
         if args.prepare:
-            require(w["source"]["path"].endswith("/placed.bin"), "expected placed predecessor")
+            if site[-1] is None:
+                require(w["source"]["path"].endswith("/placed.bin"), "expected placed predecessor")
+            else:
+                require(w["source"]["path"] == base+"/bodies.bin" and
+                        w["source"]["body_sha256"] == record["source_sha256"], "earlier getter")
         else:
             require(w["source"] == dict(path=base+"/bodies.bin", encoding="binary", offset=len(bodies),
-                                        length=113, body_sha256=record["source_sha256"])
+                                        length=extent(method), body_sha256=record["source_sha256"])
                     and w["evidence"] == base+"/records.json" and
                     w["relocations"] == dict(path=w["evidence"],
                         pointer=["windows", len(doc["windows"]), "relocations"]), "new binding")
@@ -192,7 +215,7 @@ def main():
         else:
             require((HERE / name).read_bytes() == blob and
                     registry["evidence_sha256"][base+"/"+name] == digest(blob), name)
-    print("Five unique intervals", "before replacement" if args.prepare else "after replacement")
+    print("Nine unique intervals", "before replacement" if args.prepare else "after replacement")
 
 
 if __name__ == "__main__":
