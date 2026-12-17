@@ -164,3 +164,46 @@ impl WithdrawalTracker {
         Some(result)
     }
 }
+
+impl WithdrawalTracker {
+    /// Project the conversion return at 0x44d7353 onto the existing reply
+    /// and tracker paths. Supply initialized snapshots, never native pointers.
+    /// The encoder feeds a logical producer boundary spanning both calls.
+    /// The error adapter receives the opaque three-word image by value.
+    #[allow(clippy::too_many_arguments)]
+    pub fn process_converted_withdrawal(
+        &mut self,
+        input: &[u8; 128],
+        expected: &[u8; 20],
+        convert: impl FnOnce(&[u8; crate::ENCODED_LEN]) -> [u8; 33],
+        adapt_error: impl FnOnce([u8; 24]) -> u64,
+        recover: impl FnOnce(&[u8; 72], &[u8; 32]) -> [u8; 21],
+        second: impl FnOnce() -> [u8; 112],
+        active: (&WithdrawalHistory, u64),
+        output: &mut [u8; 112],
+    ) -> Option<TrackResult> {
+        self.process_withdrawal(
+            input,
+            expected,
+            |encoded| {
+                let converted = convert(encoded);
+                if converted[0] == 1 {
+                    let error = adapt_error(converted[8..32].try_into().unwrap());
+                    // Only these fields are read at the common failure exit.
+                    let mut reply = [0; 21];
+                    reply[0] = 1;
+                    reply[8..16].copy_from_slice(&error.to_le_bytes());
+                    reply
+                } else {
+                    recover(
+                        input[16..88].try_into().unwrap(),
+                        converted[1..33].try_into().unwrap(),
+                    )
+                }
+            },
+            second,
+            active,
+            output,
+        )
+    }
+}
