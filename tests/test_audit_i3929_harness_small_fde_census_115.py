@@ -45,11 +45,11 @@ class HarnessSmallFdeCensus115Tests(unittest.TestCase):
 
     def test_counts_match_log(self):
         d = self.doc
-        self.assertEqual((d['window_count'], d['total_bytes']), (80, 1922))
-        self.assertEqual((d['relocation_qualified_windows'], d['raw_equal_windows'], d['raw_equal_bytes']), (80, 0, 1577))
+        self.assertEqual((d['window_count'], d['total_bytes']), (83, 1997))
+        self.assertEqual((d['relocation_qualified_windows'], d['raw_equal_windows'], d['raw_equal_bytes']), (83, 0, 1640))
         log = (PACKET / 'offline.log').read_text()
-        self.assertIn('VERIFIED: 80 small same-extent windows, 1,922 B, 80 relocation-qualified, 1,577 raw-equal B', log)
-        self.assertIn('registered 80 windows from ' + REL, log)
+        self.assertIn('VERIFIED: 83 small same-extent windows, 1,997 B, 83 relocation-qualified, 1,640 raw-equal B', log)
+        self.assertIn('registered 83 windows from ' + REL, log)
         self.assertIn('overlaps_rc=0', log)
         self.assertEqual(len(d['rejected']), d['stats']['rejected_ambiguous_crate'])
 

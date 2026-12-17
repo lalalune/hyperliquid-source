@@ -10,10 +10,14 @@ The three earlier harness same-extent waves
 [wave 2](../RE-002-i3929-harness-same-extent-wave2/),
 [wave 3](../RE-002-i3929-harness-same-extent-wave3/)) skipped every FDE
 below 64 bytes, because a short body can agree with an unrelated function
-by shape alone. This packet covers the 1,960 still-unregistered lower-half
-`.text` FDEs below 64 bytes, using the same 148 committed RE-002 harness
-builds (rustc 1.95.0, ThinLTO objects; crates that are workspace members
-of the harness are excluded).
+by shape alone. This packet covers the 1,899 still-unregistered lower-half
+`.text` FDEs below 64 bytes (count at the last generation), using the same
+148 committed RE-002 harness builds plus this packet's own [harness](harness/)
+(rustc 1.95.0, ThinLTO objects; crates that are workspace members of a
+harness are excluded). The packet harness only instantiates serde_json
+deserialization of alloy types (pinned like the sv2 harness of
+RE-002-node115-thinlto-std-vendor-census) so that their `expecting` methods
+are emitted.
 
 ## Rule
 
@@ -42,22 +46,25 @@ harness objects.
 
 | Measure | Windows | Bytes |
 |---|---:|---:|
-| Registered (all relocation-qualified, 0 raw-equal) | 80 | 1,922 |
-| Raw-equal bytes inside them (outside PC32 fields) | | 1,577 |
+| Registered (all relocation-qualified, 0 raw-equal) | 83 | 1,997 |
+| Raw-equal bytes inside them (outside PC32 fields) | | 1,640 |
 
-By length: 51 x 25 B `write_str` stubs, 19 x 14 B `type_id`,
+By length: 54 x 25 B `write_str` stubs, 19 x 14 B `type_id`,
 3 x 13 B `Error::description`, 3 x 42 B and 4 x 54 B two-literal enum
-`Debug` bodies. By crate: core 28, hyper 20, serde_core 11, http 10,
-hyper-tls 4, alloy-primitives 2, jsonrpsee-types 2, alloy-rpc-types-eth 1,
+`Debug` bodies. By crate: core 28, hyper 20, serde_core 10, http 10,
+hyper-tls 4, alloy-primitives 4, alloy-rpc-types-eth 3, jsonrpsee-types 2,
 lz4_flex 1, chrono 1. Every window has component `foundation` and a
 dependency tag (`vendored-crates` or `rust-core`); none is first-party
 credit.
 
-Negative results (all in [offline.log](offline.log)): 808 of the 1,960
-small FDEs have a same-length candidate; 715 have no candidate that passes
-the literal rule and 13 are rejected because passing candidates come from
-two crates (axum/core, serde_core/serde_json, alloy/ethers-core,
-http-body/http-body-util).
+Negative results (all in [offline.log](offline.log)): 768 of the 1,899
+small FDEs have a same-length candidate; 672 have no candidate that passes
+the literal rule and 13 are rejected because passing candidates classify to
+more than one crate (axum/core, serde_core/serde_json, alloy-eips or
+alloy-eip2930/ethers-core, alloy-consensus/serde_core,
+http-body/http-body-util). The one-crate rule is deliberately conservative:
+for example `struct Withdrawal` is emitted by both alloy-eips and
+ethers-core, and the literal cannot tell them apart.
 
 ## Limits
 

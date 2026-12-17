@@ -17,7 +17,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 627,721 | 1,735 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,674,666 | 2,550 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 275,737 | 407 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,330 | 377 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 112,615 | 378 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 153,570 | 485 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 162,563 | 600 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 134,592 | 393 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,704,546/5,805,452 (98.26%) | 9,429/15,047 (62.66%) | 14,751/15,047 (98.03%) |
 | node115 | rust-std | 483,878/501,332 (96.52%) | 593/1,170 (50.68%) | 1,161/1,170 (99.23%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 18,349,178/19,165,638 (95.74%) | 36,140/52,221 (69.21%) | 51,685/52,221 (98.97%) |
+| node115 | vendored-crates | 18,349,241/19,165,713 (95.74%) | 36,140/52,224 (69.20%) | 51,688/52,224 (98.97%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -79,9 +79,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 47,667,134/83,719,936 bytes (56.93642%). Raw-equal positions: 46,143,118/83,719,936 (55.11605%). Whole ELF reproduced: no.
+Compared .text: 47,667,494/83,719,936 bytes (56.93685%). Raw-equal positions: 46,143,459/83,719,936 (55.11645%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 104,117 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 104,121 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -9162,6 +9162,7 @@ Of 135,313 node #115 unwind-index entries, 104,117 start at the address of a com
 | [Spot order of the lending liquidation at 0x2c80670 (Rust layout probe)](../research/work-items/RE-010-node115-exchange-bole-order/bindings.json) | `0x2c80670..0x2c80a3d` | first-party clean-room rebuild | 898/973 (92.29%) |
 | [Spot order of the lending liquidation at 0x5a31270 (Rust layout probe)](../research/work-items/RE-010-node115-exchange-bole-order/bindings.json) | `0x5a31270..0x5a3163d` | first-party clean-room rebuild | 905/973 (93.01%) |
 | [exchange struct Serialize (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty) into serde_json PrettyFormatter (0x42013b0)](../research/work-items/RE-010-i3919-exchange-perp-books-serialize/bindings.json) | `0x42013b0..0x4201639` | first-party clean-room rebuild | 576/649 (88.75%) |
+| [exchange guard-and-forward: Option ok_or(error 0x10a)?, then forward a 0x50-byte request to 0x3c34fd0 and propagate its Result (0x2c6bad0)](../research/work-items/RE-010-i3919-exchange-ok-or-forward/bindings.json) | `0x2c6bad0..0x2c6bbed` | first-party clean-room rebuild | 278/285 (97.54%) |
 | [l1/fees binary64 descending window scan (0x36e1b10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36e1b10..0x36e1b81` | Rust 1.95.0 first-party fees rebuild with placed references | 113/113 (100.00%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x23c4af0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c4af0..0x23c4bd2` | first-party clean-room rebuild | 202/226 (89.38%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x36695a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36695a0..0x3669682` | first-party clean-room rebuild | 202/226 (89.38%) |
@@ -104155,7 +104156,6 @@ Of 135,313 node #115 unwind-index entries, 104,117 start at the address of a com
 | [serde_core relocation-qualified match: _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0cff7a5e3bd1a676E](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x26a1470..0x26a1489` | published-crate rebuild | 21/25 (84.00%) |
 | [serde_core relocation-qualified match: _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0a07c476f44e2066E](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x26a14d0..0x26a14e9` | published-crate rebuild | 21/25 (84.00%) |
 | [serde_core relocation-qualified match: _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0a07c476f44e2066E](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x26a1640..0x26a1659` | published-crate rebuild | 21/25 (84.00%) |
-| [serde_core relocation-qualified match: _ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..d](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x26a16c0..0x26a16d9` | published-crate rebuild | 21/25 (84.00%) |
 | [alloy_primitives relocation-qualified match: _ZN192_$LT$alloy_primitives..bytes_..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x26a1910..0x26a1929` | published-crate rebuild | 21/25 (84.00%) |
 | [serde_core relocation-qualified match: _ZN148_$LT$$LT$alloy_eips..eip1898..BlockId$u20$as$u20$serde_core..de..Deserialize$GT$..deserial](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x26a1d30..0x26a1d49` | published-crate rebuild | 21/25 (84.00%) |
 | [serde_core relocation-qualified match: _ZN154_$LT$$LT$alloy_rpc_types_eth..filter..Filter$u20$as$u20$serde_core..de..Deserialize$GT$..d](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x26a1d70..0x26a1d89` | published-crate rebuild | 21/25 (84.00%) |
@@ -104205,7 +104205,6 @@ Of 135,313 node #115 unwind-index entries, 104,117 start at the address of a com
 | [serde_core relocation-qualified match: _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0a07c476f44e2066E](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x38db6c0..0x38db6d9` | published-crate rebuild | 21/25 (84.00%) |
 | [serde_core relocation-qualified match: _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0a07c476f44e2066E](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x38db7c0..0x38db7d9` | published-crate rebuild | 21/25 (84.00%) |
 | [serde_core relocation-qualified match: _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0cff7a5e3bd1a676E](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x38db860..0x38db879` | published-crate rebuild | 21/25 (84.00%) |
-| [serde_core relocation-qualified match: _ZN157_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$i8$GT$..d](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x38dbd20..0x38dbd39` | published-crate rebuild | 21/25 (84.00%) |
 | [rayon 1.10.0 ListVecFolder<Deficit>::consume_iter::<Vec<Deficit>> (vec.extend(iter); self) for the 48-byte Deficit rows of UserState::margin_deficits (0x35c3200)](../research/work-items/RE-007-node115-risk-deficit-collect/records.json) | `0x35c3200..0x35c3316` | first-party clean-room rebuild | 251/278 (90.29%) |
 | [rayon 1.10.0 FlatMapIterFolder<ListVecFolder<Deficit>, F>::consume with F = |(user, state)| state.margin_deficits(user, p.req, p.cap, o, st) (0x442db80)](../research/work-items/RE-007-node115-risk-deficit-consume/records.json) | `0x442db80..0x442dc10` | first-party clean-room rebuild | 128/144 (88.89%) |
 | [PerpMeta::notional_cap(&self, user: &Option<Address>, asset, n) -> u64: mult = 3 if user is Some and the out-of-line GOT address check 0x421a520 accepts it, else 1; asset -> universe[asset % 10000] (dex == asset / 10000) .unwrap() (l1/src/perp_meta.rs:163:38); table = GOT 0x3c43150(self, asset.table u32) (32 B by-value, &Book at +0x10); lev = Book::first (hybrid VecDeque<(u64, Tier 32 B)> front / BTreeMap first_key_value).max_leverage (u8 +0x18); base = [(25, 30e12), (20, 5e12), (10, 2e12)].into_iter().find(lev >= x).map_or(500e9, v); base.saturating_mul(mult).saturating_mul(n) (RE-004 reconstruction; names inferred)](../research/work-items/RE-004-node115-perp-notional-cap/README.md) | `0x3d19870..0x3d19a91` | first-party clean-room rebuild | 517/545 (94.86%) |
@@ -104221,5 +104220,10 @@ Of 135,313 node #115 unwind-index entries, 104,117 start at the address of a com
 | [core::fmt::Debug reference formatter for Length (0x16a2490)](../research/work-items/RE-001-node115-debug-formatter-bindings/bindings.json) | `0x16a2490..0x16a25b8` | Rust 1.95.0 ThinLTO Debug probe, unplaced ET_REL section | 264/296 (89.19%) |
 | [core::fmt::Debug reference formatter for Option<u8> (0x4529ef0)](../research/work-items/RE-001-node115-debug-formatter-bindings/bindings.json) | `0x4529ef0..0x452a04a` | Rust 1.95.0 ThinLTO Debug probe, unplaced ET_REL section | 313/346 (90.46%) |
 | [core::fmt::Debug reference formatter for Utf8Error (0x46dc980)](../research/work-items/RE-001-node115-debug-formatter-bindings/bindings.json) | `0x46dc980..0x46dca5d` | Rust 1.95.0 ThinLTO Debug probe, unplaced ET_REL section | 189/221 (85.52%) |
+| [alloy_primitives relocation-qualified match: _ZN181_$LT$alloy_primitives..log.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x22f5780..0x22f5799` | published-crate rebuild | 21/25 (84.00%) |
+| [alloy_primitives relocation-qualified match: _ZN247_$LT$alloy_primitives..signature..sig..signature_serde.._..$LT$impl$u20$serde_core..de..De](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x22f5b80..0x22f5b99` | published-crate rebuild | 21/25 (84.00%) |
+| [serde_core relocation-qualified match: _ZN151_$LT$$LT$alloy_rpc_types_eth..index..Index$u20$as$u20$serde_core..de..Deserialize$GT$..des](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x26a1cd0..0x26a1ce9` | published-crate rebuild | 21/25 (84.00%) |
+| [alloy_rpc_types_eth relocation-qualified match: _ZN199_$LT$alloy_rpc_types_eth..state.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$a](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x2773b70..0x2773b89` | published-crate rebuild | 21/25 (84.00%) |
+| [alloy_rpc_types_eth relocation-qualified match: _ZN198_$LT$alloy_rpc_types_eth..block.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$a](../research/work-items/RE-002-i3929-harness-small-fde-census/census.json) | `0x29b0430..0x29b0449` | published-crate rebuild | 21/25 (84.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
