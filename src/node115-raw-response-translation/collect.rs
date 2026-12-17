@@ -22,7 +22,7 @@ pub enum Halt {
         cursor: usize,
     },
     Value(Stop),
-    /// Before the first overflowing digit or decimal point.
+    /// Decimal continuation entry if a digit count exceeds the i32 model.
     BeforeFloat {
         negative: bool,
         magnitude: u64,
@@ -92,29 +92,9 @@ fn integer(input: &[u8], mut cursor: usize, negative: bool) -> Result<(Content<'
         return Err(syntax(13, cursor));
     }
     let mut magnitude = u64::from(first - b'0');
-    while let Some(&digit @ b'0'..=b'9') = input.get(cursor) {
-        let Some(next) = magnitude
-            .checked_mul(10)
-            .and_then(|v| v.checked_add(u64::from(digit - b'0')))
-        else {
-            return Err(Halt::BeforeFloat {
-                negative,
-                magnitude,
-                cursor,
-            });
-        };
-        magnitude = next;
-        cursor += 1;
-    }
-    if matches!(input.get(cursor), Some(b'e' | b'E')) {
-        return exponent(input, cursor, negative, magnitude, 0);
-    }
-    if input.get(cursor) == Some(&b'.') {
-        return Err(Halt::BeforeFloat {
-            negative,
-            magnitude,
-            cursor,
-        });
+    accumulate(input, &mut cursor, &mut magnitude);
+    if matches!(input.get(cursor), Some(b'0'..=b'9' | b'.' | b'e' | b'E')) {
+        return decimal(input, cursor, negative, magnitude);
     }
 
     // 0x16ffd69 tests the sign flag of the negated word, including MIN.
@@ -126,6 +106,65 @@ fn integer(input: &[u8], mut cursor: usize, negative: bool) -> Result<(Content<'
         Content::FloatBits((-(magnitude as f64)).to_bits())
     };
     Ok((value, cursor))
+}
+
+// Both loops stop before the first digit that cannot be appended.
+fn accumulate(input: &[u8], cursor: &mut usize, magnitude: &mut u64) {
+    while let Some(&digit @ b'0'..=b'9') = input.get(*cursor) {
+        let Some(next) = magnitude
+            .checked_mul(10)
+            .and_then(|v| v.checked_add(u64::from(digit - b'0')))
+        else {
+            break;
+        };
+        *magnitude = next;
+        *cursor += 1;
+    }
+}
+
+fn decimal(
+    input: &[u8],
+    mut cursor: usize,
+    negative: bool,
+    mut magnitude: u64,
+) -> Result<(Content<'_>, usize), Halt> {
+    let boundary = Halt::BeforeFloat {
+        negative,
+        magnitude,
+        cursor,
+    };
+    // 0x5c51b90 counts skipped integer places. After the point,
+    // 0x5c50e60 retries accumulation with the retained prefix.
+    let start = cursor;
+    while input.get(cursor).is_some_and(u8::is_ascii_digit) {
+        cursor += 1;
+    }
+    let Ok(mut scale) = i32::try_from(cursor - start) else {
+        return Err(boundary);
+    };
+    if input.get(cursor) == Some(&b'.') {
+        cursor += 1;
+        match input.get(cursor) {
+            None => return Err(Halt::Value(Stop::Syntax { code: 5, cursor })),
+            Some(b'0'..=b'9') => {}
+            _ => return Err(Halt::Value(Stop::Syntax { code: 13, cursor })),
+        }
+        let point = cursor;
+        accumulate(input, &mut cursor, &mut magnitude);
+        let Ok(places) = i32::try_from(point as i64 - cursor as i64) else {
+            return Err(boundary);
+        };
+        scale += places;
+        // 0x5c52460 consumes excess fractional digits without rounding.
+        while input.get(cursor).is_some_and(u8::is_ascii_digit) {
+            cursor += 1;
+        }
+    }
+    if matches!(input.get(cursor), Some(b'e' | b'E')) {
+        exponent(input, cursor, negative, magnitude, scale)
+    } else {
+        scaled(magnitude, scale, negative, cursor)
+    }
 }
 
 // 0x1700420 consumes the first exponent byte even when it is invalid.
@@ -329,17 +368,28 @@ mod tests {
                 Content::Unsigned(u64::MAX)
             ])
         );
-        for suffix in ["6", "9", ".0"] {
-            let mut input = br#"{"id":-1844674407370955161"#.to_vec();
-            let cursor = input.len();
-            input.extend_from_slice(suffix.as_bytes());
+    }
+
+    #[test]
+    fn decimal_continuations_in_arrays() {
+        let (rows, _) = before_selection(
+            br#"{"id":[-0.000,12.50e-1,18446744073709551616,1844674407370955161600.9e-2]}"#,
+        )
+        .unwrap();
+        let rounded = Content::FloatBits(0x43f0000000000000);
+        assert_eq!(
+            rows[0].1,
+            Content::Array(vec![
+                Content::FloatBits(1 << 63),
+                Content::FloatBits(1.25f64.to_bits()),
+                rounded,
+                Content::FloatBits(0x43f0000000000000)
+            ])
+        );
+        for (input, code) in [(&br#"{"a":1."#[..], 5), (br#"{"a":1.e0}"#, 13)] {
             assert_eq!(
-                before_selection(&input),
-                Err(Halt::BeforeFloat {
-                    negative: true,
-                    magnitude: 1844674407370955161,
-                    cursor
-                })
+                before_selection(input),
+                Err(Halt::Value(Stop::Syntax { code, cursor: 7 }))
             );
         }
     }
