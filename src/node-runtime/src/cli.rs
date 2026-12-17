@@ -189,13 +189,6 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
 
     let command = match subcmd {
         "run-non-validator" | "run-validator" => {
-            // A pending value reaches validation before the settings reader.
-            // An explicit empty value, unlike a bare option, has a map entry.
-            for key in ["replica-cmds-style", "write-user-clearinghouse-states"] {
-                if flags.contains_key(key) && !values.contains_key(key) {
-                    return Err(NodeError::Cli(format!("missing value for --{key}")));
-                }
-            }
             let output = OutputSettings::read(
                 |name| flags.contains_key(name),
                 |name| {
@@ -312,22 +305,54 @@ type ParsedFlags = (HashMap<String, bool>, HashMap<String, String>);
 fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
     let mut flags = HashMap::new();
     let mut values = HashMap::new();
+    let mut repeated = None;
     let mut i = 0;
     while i < rest.len() {
         let tok = rest[i];
         let Some(key) = tok.strip_prefix("--") else {
             return Err(NodeError::Cli(format!("unexpected positional arg: {tok}")));
         };
-        if run && let Some(name) = run_switch(key.split_once('=').map_or(key, |(k, _)| k)) {
-            if flags.insert(name.to_string(), true).is_some() {
-                return Err(NodeError::Cli(format!(
-                    "The argument '--{name}' was provided more than once, but cannot be used multiple times"
-                )));
+        let (name, inline) = key
+            .split_once('=')
+            .map_or((key, None), |(k, v)| (k, Some(v)));
+        if run && let Some(switch) = run_switch(name) {
+            if flags.insert(switch.to_string(), true).is_some() {
+                repeated.get_or_insert(switch);
             }
             i += 1;
-        } else if let Some((k, v)) = key.split_once('=') {
-            flags.insert(k.to_string(), true);
-            values.insert(k.to_string(), v.to_string());
+        } else if run
+            && matches!(
+                name,
+                "replica-cmds-style" | "write-user-clearinghouse-states"
+            )
+        {
+            i += 1;
+            let value = match inline {
+                Some(value) => value,
+                None => {
+                    let value = rest
+                        .get(i)
+                        .filter(|v| !v.starts_with("--"))
+                        .ok_or_else(|| NodeError::Cli(format!("missing value for --{name}")))?;
+                    i += 1;
+                    *value
+                }
+            };
+            // Validate even after a second occurrence. A later callback
+            // failure takes precedence over the count check at 0x1651a06.
+            if name == "replica-cmds-style" && ReplicaStyle::parse_bytes(value.as_bytes()).is_err()
+            {
+                return Err(NodeError::Cli(format!(
+                    "Matching variant not found for --{name}: {value:?}"
+                )));
+            }
+            if flags.insert(name.to_string(), true).is_some() {
+                repeated.get_or_insert(name);
+            }
+            values.insert(name.to_string(), value.to_string());
+        } else if let Some(value) = inline {
+            flags.insert(name.to_string(), true);
+            values.insert(name.to_string(), value.to_string());
             i += 1;
         } else if let Some(next) = rest.get(i + 1)
             && !next.starts_with("--")
@@ -339,6 +364,11 @@ fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
             flags.insert(key.to_string(), true);
             i += 1;
         }
+    }
+    if let Some(name) = repeated {
+        return Err(NodeError::Cli(format!(
+            "The argument '--{name}' was provided more than once, but cannot be used multiple times"
+        )));
     }
     Ok((flags, values))
 }

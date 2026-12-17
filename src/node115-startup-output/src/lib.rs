@@ -15,6 +15,19 @@ pub enum StyleError {
     Unrecognized,
 }
 
+impl ReplicaStyle {
+    /// The CLI callback at 0x5659830 accepts the same three byte strings
+    /// as the output reader. No case folding or whitespace trimming.
+    pub fn parse_bytes(value: &[u8]) -> Result<Self, StyleError> {
+        match value {
+            b"actions" => Ok(Self::Actions),
+            b"actions-and-responses" => Ok(Self::ActionsAndResponses),
+            b"recent-actions" => Ok(Self::RecentActions),
+            _ => Err(StyleError::Unrecognized),
+        }
+    }
+}
+
 const WRITERS: [(&str, &str); 7] = [
     ("write-trades", "node_trades"),
     ("write-fills", "node_fills"),
@@ -59,13 +72,8 @@ impl OutputSettings {
         let stream_with_block_info = present("stream-with-block-info");
         let serve_evm_rpc = present("serve-evm-rpc");
         let serve_info = present("serve-info");
-        let replica_style = match value("replica-cmds-style") {
-            None => return Err(StyleError::Missing),
-            Some(b"actions") => ReplicaStyle::Actions,
-            Some(b"actions-and-responses") => ReplicaStyle::ActionsAndResponses,
-            Some(b"recent-actions") => ReplicaStyle::RecentActions,
-            Some(_) => return Err(StyleError::Unrecognized),
-        };
+        let replica_style =
+            ReplicaStyle::parse_bytes(value("replica-cmds-style").ok_or(StyleError::Missing)?)?;
         Ok(Self {
             writer_flags,
             user_clearinghouse_states,

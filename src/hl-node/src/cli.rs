@@ -362,7 +362,8 @@ where
                 }
             };
             if let Some(previous) = values.insert(name.to_string(), val)
-                && !sub.uses_common_run_options()
+                && (!sub.uses_common_run_options()
+                    || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states"))
             {
                 earlier_values.push((name, previous));
             }
@@ -422,6 +423,15 @@ where
                 option,
                 value: value.clone(),
             })?;
+        }
+    }
+
+    // The style callback runs for each value before the occurrence limit.
+    // A single style is checked by OutputSettings::read below.
+    if earlier_values.iter().any(|(key, _)| *key == "replica-cmds-style") {
+        for value in occurrences("replica-cmds-style") {
+            ReplicaStyle::parse_bytes(value.as_bytes())
+                .map_err(|_| CliError::InvalidReplicaStyle(value.clone()))?;
         }
     }
 

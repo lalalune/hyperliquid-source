@@ -67,3 +67,34 @@ fn omitted_empty_attached_and_separate_values_are_distinct() {
         }
     }
 }
+
+#[test]
+fn run_value_callbacks_precede_the_same_keys_count_check() {
+    for mode in ["run-validator", "run-non-validator"] {
+        for (key, first, second) in [
+            ("replica-cmds-style", "actions", "recent-actions"),
+            ("write-user-clearinghouse-states", "", "other"),
+        ] {
+            let attached = format!("--{key}={first}");
+            let separate = format!("--{key}");
+            let args = ["--chain=Testnet", mode, &attached, &separate, second];
+            assert_eq!(parse_args(args), Err(CliError::RepeatedOption(key.into())));
+            let error = node_runtime::parse_args(&args).unwrap_err().to_string();
+            assert!(error.contains(key) && error.contains("more than once"));
+        }
+        for styles in [
+            ["bad", "actions", "other"],
+            ["actions", "bad", "actions"],
+            ["actions", "recent-actions", "bad"],
+        ] {
+            let mut args = vec!["--chain=Testnet".to_owned(), mode.to_owned()];
+            args.extend(styles.map(|value| format!("--replica-cmds-style={value}")));
+            assert_eq!(
+                parse_args(args.clone()),
+                Err(CliError::InvalidReplicaStyle("bad".into()))
+            );
+            let error = node_runtime::parse_args(&args).unwrap_err().to_string();
+            assert!(error.contains("Matching variant not found") && error.contains("bad"));
+        }
+    }
+}
