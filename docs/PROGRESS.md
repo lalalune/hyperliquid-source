@@ -9,7 +9,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,336,696 | 1,726 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 29,019 | 120 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 30,976 | 126 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 39,292 | 95 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 38,654 | 110 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 132,463 | 413 |
@@ -28,7 +28,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 489,466 | 487 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 202,333 | 399 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 80,897 | 321 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 82,306 | 322 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 63,340 | 215 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,338 | 60 |
 
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 5,322,725/5,395,600 (98.65%) | 9,175/13,234 (69.33%) | 13,234/13,234 (100.00%) |
 | node115 | rust-std | 443,337/455,942 (97.24%) | 586/1,056 (55.49%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 12,968,003/13,296,480 (97.53%) | 36,112/45,265 (79.78%) | 45,265/45,265 (100.00%) |
+| node115 | vendored-crates | 12,968,210/13,296,738 (97.53%) | 36,112/45,266 (79.78%) | 45,266/45,266 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,634,154/83,719,936 bytes (43.75798%). Raw-equal positions: 35,869,902/83,719,936 (42.84511%). Whole ELF reproduced: no.
+Compared .text: 36,637,778/83,719,936 bytes (43.76231%). Raw-equal positions: 35,873,151/83,719,936 (42.84899%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,931 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,939 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -9214,6 +9214,12 @@ Of 135,313 node #115 unwind-index entries, 90,931 start at the address of a comp
 | [serialization bincode_fork <Vec<T> as Decode>::decode (size=72, align=8, !Drop, CGU 2 direct, 0x58253f0)](../research/work-items/RE-005-i3929-serialization-vec-decode/records.json) | `0x58253f0..0x582566f` | first-party clean-room rebuild | 607/639 (94.99%) |
 | [serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 2 #1, 0x5825bb0)](../research/work-items/RE-005-i3929-serialization-vec-decode/records.json) | `0x5825bb0..0x5825e5f` | first-party clean-room rebuild | 659/687 (95.92%) |
 | [serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 2 #3, 0x5826110)](../research/work-items/RE-005-i3929-serialization-vec-decode/records.json) | `0x5826110..0x58263bf` | first-party clean-room rebuild | 659/687 (95.92%) |
+| [serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 1 spilled &T, 0x232bc10)](../research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/records.json) | `0x232bc10..0x232bd57` | first-party clean-room rebuild | 297/327 (90.83%) |
+| [serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 spilled &T #1, 0x5822f70)](../research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/records.json) | `0x5822f70..0x58230b7` | first-party clean-room rebuild | 303/327 (92.66%) |
+| [serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 spilled &T #2, 0x58230c0)](../research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/records.json) | `0x58230c0..0x5823207` | first-party clean-room rebuild | 301/327 (92.05%) |
+| [serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 spilled &T #3, 0x5823480)](../research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/records.json) | `0x5823480..0x58235c7` | first-party clean-room rebuild | 301/327 (92.05%) |
+| [serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 direct &T, 0x5823750)](../research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/records.json) | `0x5823750..0x5823892` | first-party clean-room rebuild | 296/322 (91.93%) |
+| [serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 spilled &T #4, 0x58241f0)](../research/work-items/RE-005-i3929-serialization-encode-to-vec-and-u8x20/records.json) | `0x58241f0..0x5824337` | first-party clean-room rebuild | 303/327 (92.66%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
@@ -90677,7 +90683,7 @@ Of 135,313 node #115 unwind-index entries, 90,931 start at the address of a comp
 | [alloy-primitives (1.6.1) _ZN218_$LT$alloy_primitives..bits..serde..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$a](../research/work-items/RE-002-i3929-ruint-serde-census/census.json) | `0x4e33610..0x4e33678` | published-crate rebuild | 96/104 (92.31%) |
 | [ruint (1.21.1) _ZN91_$LT$ruint..support..serde..ByteVisitor$LT$_$C$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$](../research/work-items/RE-002-i3929-ruint-serde-census/census.json) | `0x5b660a0..0x5b660ed` | published-crate rebuild | 70/77 (90.91%) |
 | [consensus drop_in_place<QcError> second copy (0x5a4da30), other codegen unit; callers in network.rs and rpc.rs/server.rs paths](../research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes/records.json) | `0x5a4da30..0x5a4da95` | first-party clean-room rebuild | 95/101 (94.06%) |
-| [anyhow (1.0.86) _ZN6anyhow4kind5Adhoc3new17hec33b426c632f2adE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x1696120..0x1696184` | published-crate rebuild | 84/100 (84.00%) |
+| [anyhow (1.0.86) _ZN6anyhow4kind5Adhoc3new17he2a9259c9454f33eE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x1696120..0x1696184` | published-crate rebuild | 84/100 (84.00%) |
 | [Result<Question, u8 code>: question looked up with get_mut in the 0x78-bucket map at +0xd8 (else code 0x18), outcome id inserted into its BTreeSet<u64> at +0x38 (inline search, VacantEntry::insert 0x370ec10), outcome -> question inserted into the u64 map at +0x48 (insert_full 0x3ecf4e0), Ok(question.clone()) through 0x3d37ae0 (0x3c093d0)](../research/work-items/RE-007-node115-risk-question-add/records.json) | `0x3c093d0..0x3c0958e` | first-party clean-room rebuild | 419/446 (93.95%) |
 | [Spot tick size for (asset, px): fixed-1000 map check, 5-significant-figure tick, capped at 10^(decimals diff)](../research/work-items/RE-010-node115-tick-size-identity/records.json) | `0x3be2a50..0x3be2d77` | first-party reconstruction, rustc 1.95.0 cargo release (thin LTO, 16 CGUs, overflow checks) with indexmap 2.10.0 and jemalloc-style global allocator | 767/807 (95.04%) |
 | [consensus drop_in_place<QcError>-layout copy (0x2dfa490), callers in mempool.rs/timer.rs/state.rs/signature_tracker.rs paths](../research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes/records.json) | `0x2dfa490..0x2dfa4f5` | first-party clean-room rebuild | 93/101 (92.08%) |
@@ -90693,10 +90699,10 @@ Of 135,313 node #115 unwind-index entries, 90,931 start at the address of a comp
 | [Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x5b94100..0x5b942b4` | sysroot-crate rebuild | 405/436 (92.89%) |
 | [Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)](../research/work-items/RE-004-i3908-b8-conversions-and-errors/README.md) | `0x5b9a9e0..0x5b9ab94` | sysroot-crate rebuild | 405/436 (92.89%) |
 | [vaults vault_amount (RE-007 i3925-b3 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-3/windows.json) | `0x44a9430..0x44a97af` | first-party clean-room rebuild | 791/895 (88.38%) |
-| [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8803075e6f9201d7E](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x1695cd0..0x1695cdc` | sysroot generic rebuild | 8/12 (66.67%) |
-| [core (rustc-1.95.0-sysroot) _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h087f23490bd8c6a3E](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x1698d10..0x1698d27` | sysroot generic rebuild | 19/23 (82.61%) |
-| [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x46dcf90..0x46dcf99` | sysroot generic rebuild | 5/9 (55.56%) |
-| [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h331f4c830ab301fbE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x56161a0..0x56161a9` | sysroot generic rebuild | 6/9 (66.67%) |
+| [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h4595154a20a616ebE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x1695cd0..0x1695cdc` | sysroot generic rebuild | 8/12 (66.67%) |
+| [core (rustc-1.95.0-sysroot) _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hd9932db48c1f4f45E](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x1698d10..0x1698d27` | sysroot generic rebuild | 19/23 (82.61%) |
+| [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h42fbf2dc51e3acfeE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x46dcf90..0x46dcf99` | sysroot generic rebuild | 5/9 (55.56%) |
+| [core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h42fbf2dc51e3acfeE](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x56161a0..0x56161a9` | sysroot generic rebuild | 6/9 (66.67%) |
 | [consensus drop_in_place<Result<String, anyhow::Error>> (0x5a59ce0), argument-promoted (cap, ptr); called from network.rs/rpc.rs FDE 0x59f73d0](../research/work-items/RE-008-node115-consensus-anyhow-result-string-drop-bytes/records.json) | `0x5a59ce0..0x5a59d04` | first-party clean-room rebuild | 33/36 (91.67%) |
 | [info-api NodeInfoRequest::UserRole struct-variant visitor serde_core::de::Visitor::visit_some (ContentDeserializer default, 0x2709340)](../research/work-items/RE-012-i3929-node-info-request-visitor-defaults/census.json) | `0x2709340..0x27093a6` | first-party clean-room rebuild | 80/102 (78.43%) |
 | [info-api NodeInfoRequest::Votes struct-variant visitor serde_core::de::Visitor::visit_some (ContentDeserializer default, 0x27094e0)](../research/work-items/RE-012-i3929-node-info-request-visitor-defaults/census.json) | `0x27094e0..0x2709546` | first-party clean-room rebuild | 80/102 (78.43%) |
@@ -91028,5 +91034,7 @@ Of 135,313 node #115 unwind-index entries, 90,931 start at the address of a comp
 | [action-wire EIP-712 type hash builder HyperliquidTransaction:CDeposit (5 fields, 0x4502020)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4502020..0x45023ac` | first-party clean-room rebuild | 800/908 (88.11%) |
 | [action-wire EIP-712 type hash builder HyperliquidTransaction:SpotSend (7 fields, 0x45030d0)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x45030d0..0x450354c` | first-party clean-room rebuild | 1,014/1,148 (88.33%) |
 | [action-wire EIP-712 type hash builder HyperliquidTransaction:Withdraw (6 fields, 0x4503e70)](../research/work-items/RE-005-i3912-eip712-type-builders/records.json) | `0x4503e70..0x450426c` | first-party clean-room rebuild | 897/1,020 (87.94%) |
+| [tokio (1.53.1) _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x2ab9190..0x2ab9292` | published-crate rebuild | 207/258 (80.23%) |
+| [Cached small-vault summaries reply](../research/work-items/RE-015-node115-info-api-identity-batch-6/records.json) | `0x2969340..0x29698c1` | first-party clean-room rebuild | 1,241/1,409 (88.08%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
