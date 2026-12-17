@@ -1,5 +1,5 @@
 start	end	bytes	class	owner	compared	registered	evidence	note
-0x14ca350	0x14ca3e4	148	open	vaults	yes	vaults	registry:node115-i3925-b7-vaults-14ca350	called mostly from outside l1/vault
+0x14ca350	0x14ca3e4	148	other	foundation	yes	foundation	caller:0x447fe90;caller:0x44ae810	finite f64 ratio clamp called through GOT slot 0x64e0058 by oracle price average 0x447fe90 and vault deposit 0x44ae810; moved to foundation
 0x14cad10	0x14cad38	40	other	dependency	yes	foundation/vendored-crates	key:invalid length	parse error text, no direct caller
 0x14cb260	0x14cb43d	477	other	dependency	no		caller:0x15d26e0	tokio-native-tls call tree
 0x17fc1c0	0x17fcbd8	2584	decoder	vaults	yes	vaults	derive:struct Vault with 13 elements	library decoder with the derive code of Vault inlined
@@ -165,12 +165,12 @@ start	end	bytes	class	owner	compared	registered	evidence	note
 0x366bfa0	0x366c0cd	301	derive	vaults	yes	vaults	registry:node115-fp-ser5-vaults-366bfa0	serde, Debug or drop output of a vault or subaccount type
 0x366c160	0x366c39b	571	other	assets?	no		caller:0x366df10;key:external perp	price lookup
 0x3694920	0x3694ba9	649	other	assets?	no		caller:0x44a9430	spot holding value over two balance maps
-0x369a210	0x369a3c2	434	open	vaults	yes	vaults	registry:node115-i3925-vaults-amount-lookup-369a210	called mostly from outside l1/vault
+0x369a210	0x369a3c2	434	other	risk?	yes	risk	caller:0x38e5d00;caller:0x44a9430	per-user state lookup with 30 call sites in 26 functions across six components; spot balance precompile 0x38e5d00 reads a u64-keyed map from it; moved to risk
 0x36cced0	0x36ccee9	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-093-struct-parentvaultstate-36cced0	serde, Debug or drop output of a vault or subaccount type
 0x36ccf50	0x36ccf69	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-124-struct-subaccounttracker-36ccf50	serde, Debug or drop output of a vault or subaccount type
 0x36cd310	0x36cd329	25	derive	vaults	yes	vaults	registry:node115-fp-w3-exp-122-struct-subaccount-36cd310	serde, Debug or drop output of a vault or subaccount type
 0x36cd390	0x36cd3a9	25	derive	vaults	yes	vaults	registry:node115-fp-dbg-w1-vaults-36cd390	serde, Debug or drop output of a vault or subaccount type
-0x3714110	0x3714141	49	open	vaults	yes	vaults	registry:node115-i3925-vaults-third-default-3714110	called mostly from outside l1/vault
+0x3714110	0x3714141	49	other	risk?	yes	risk	registry:node115-i3925-vaults-third-default-3714110	default value of the 0x369a210 map, referenced through .data slot 0x64fb8b0 from 0x369a210 and 10 other functions; moved to risk
 0x37bb7c0	0x37bb851	145	other	abci?	no		caller:0x3699a90	field clone in an exchange state serializer
 0x39586c0	0x3959331	3185	decoder	vaults	yes	vaults	registry:node115-alt-decode12-39586c0	library generic registered with a vault type in its symbol
 0x3965b80	0x39666d3	2899	generic	dependency	yes	foundation/vendored-crates	vtable:0x6488ca0	library generic, no vault type named; serde reader bound to the visitor of struct variant VaultRelationship::Parent

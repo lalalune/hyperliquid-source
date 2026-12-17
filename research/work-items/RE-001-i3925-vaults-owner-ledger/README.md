@@ -8,7 +8,7 @@ ELF virtual addresses, static only. MIT.
 
 `total_function_windows` needs a reviewed list of the functions vaults owns.
 [ledger.tsv](ledger.tsv) gives one decision for each of 426 candidate
-functions. It is **partial**: 6 rows are still `open`, so the registry field
+functions. It is **partial**: 3 rows are still `open`, so the registry field
 stays null and no gate changes.
 
 Owners follow the conventions of
@@ -27,8 +27,8 @@ to action-wire.
 | action-type | derive output of an action type | action-wire; VoteGlobalVaultModification unsettled | 86 (35,962 B) | 11 (68,300 B) |
 | drop | drop glue | sysroot:core | 6 (2,198 B) | 6 (3,463 B) |
 | generic | library generic that names no vault type | dependency | 10 (20,685 B) | 23 (37,082 B) |
-| other | another component's function | see row | 5 (2,765 B) | 66 (97,377 B) |
-| open | owner not established | | 3 (631 B) | 3 (938 B) |
+| other | another component's function | see row | 8 (3,396 B) | 66 (97,377 B) |
+| open | owner not established | | 0 | 3 (938 B) |
 
 Body, derive and decoder together are **197 functions and 333,242 bytes**, of
 which 156 functions and 205,651 bytes are compared. This is a lower bound for
@@ -83,6 +83,35 @@ were classified from its label; this packet did not check them again. The
 `compared` and `registered` columns are a snapshot of the registry when the
 ledger was written.
 
+## Settled after review (2026-12-17)
+
+Three functions that were registered under vaults are called mostly from
+outside `l1/vault`. They now sit under the owner the callers point to; the
+moves are rows of
+[moved-windows.tsv](../RE-001-node115-function-owners/moved-windows.tsv), so
+packets built before them replay through `moved.restore()`.
+
+- 0x14ca350 (148 B), a finite f64 ratio clamp, is reached through GOT slot
+  0x64e0058 from the oracle price average 0x447fe90 and the vault deposit
+  0x44ae810 only. It names no first-party type. Moved to foundation, which is
+  also what [RE-001-node115-finite-ratio-clamp](../RE-001-node115-finite-ratio-clamp/README.md)
+  says.
+- 0x369a210 (434 B) looks up a per-user value by 20-byte address and falls
+  back to a LazyLock default. `callers.py` finds 30 call sites in 26 functions:
+  exchange, orderbook, evm, dex-registry, l1 reply code and one in
+  `vault_amount` 0x44a9430. [spot_read.py](spot_read.py) shows that the spot balance
+  precompile 0x38e5d00 reads a B-tree with u64 keys and 0x20-byte values out
+  of the returned value. Moved to risk (`l1/spot_clearinghouse`). That owner
+  is an inference from this read and the callers, so the ledger writes
+  `risk?`. It is certainly not vaults.
+- 0x3714110 (49 B) builds the default value of that map; it is reached
+  through .data slot 0x64fb8b0 from 0x369a210 and ten other functions. Same
+  owner as 0x369a210.
+
+Still open: the field clones 0x4e0c590, 0x4e0e2d0 and 0x4e0eeb0, whose only
+caller is the internally tagged (`type`) msgpack enum serializer 0x4d8ead0.
+Their owner is the owner of that enum, which is not established.
+
 ## Replay
 
 ```sh
@@ -90,6 +119,7 @@ p=research/work-items/RE-001-i3925-vaults-owner-ledger
 python3 -B "$p/verify.py"
 make fde-index
 python3 -B "$p/callers.py" 369a210 3714110 14ca350 46dba10 593e680
+python3 -B "$p/spot_read.py"
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -101,7 +131,6 @@ It does not see computed calls. Raw output is in [offline.log](offline.log).
 
 ## Next step
 
-Settle the six open rows: the three functions registered under vaults but
-called mostly from outside `l1/vault` (0x14ca350, 0x369a210, 0x3714110) and the
-three field clones under the enum serializer 0x4d8ead0. Propose the 24
+Settle the three open rows: the field clones under the enum serializer
+0x4d8ead0 (name the enum from its variant strings). Propose the 24
 foundation registrations for vaults. Then set a denominator.
