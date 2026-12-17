@@ -70,3 +70,38 @@ impl WithdrawalInputs {
         }
     }
 }
+
+/// Outcome of the ring portion of the withdrawal update at #115 0x3cddd50.
+#[derive(Debug, PartialEq, Eq)]
+pub enum RingUpdate {
+    Replaced {
+        index: usize,
+        previous: [u8; 72],
+    },
+    Inserted(usize),
+    /// A miss at length >= 64 requires a change of representation.
+    /// The caller still owns the original rows and pending input.
+    NeedsConversion,
+}
+
+impl WithdrawalInputs {
+    /// Update a sorted unique ring. Invalid tags and conversion leave it untouched.
+    pub fn update_ring(
+        &self,
+        rows: &mut self::alloc::collections::VecDeque<crate::WithdrawalRow>,
+    ) -> Option<RingUpdate> {
+        Some(match self.probe_ring(rows)? {
+            SlotProbe::Replaced { index, previous } => RingUpdate::Replaced { index, previous },
+            SlotProbe::Vacant(_) if rows.len() >= 64 => RingUpdate::NeedsConversion,
+            SlotProbe::Vacant(index) => {
+                let key = self.tagged[1..].try_into().unwrap();
+                let words = core::array::from_fn(|i| {
+                    let start = i * 8;
+                    u64::from_le_bytes(self.auxiliary[start..start + 8].try_into().unwrap())
+                });
+                rows.insert(index, (key, words));
+                RingUpdate::Inserted(index)
+            }
+        })
+    }
+}

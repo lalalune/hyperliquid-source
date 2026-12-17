@@ -176,7 +176,7 @@ mod handoff;
 pub use handoff::{prepare_withdrawal, WithdrawalInputs};
 
 mod slots;
-pub use slots::SlotProbe;
+pub use slots::{RingUpdate, SlotProbe};
 
 mod ring;
 pub use ring::{withdrawal_position, WithdrawalRow};

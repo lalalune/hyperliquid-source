@@ -62,3 +62,36 @@ fn ring_miss_hit_and_tag_guard() {
     assert_eq!(input.probe_ring(&mut rows), None);
     assert_eq!(rows, old);
 }
+
+#[test]
+fn conversion_is_only_for_misses() {
+    use node115_bridge_request_abi::RingUpdate;
+    let mut input = request();
+    input.tagged[1..].fill(0);
+    let mut rows = std::collections::VecDeque::new();
+    for i in (0..64).rev() {
+        input.tagged[1] = i;
+        assert_eq!(input.update_ring(&mut rows), Some(RingUpdate::Inserted(0)));
+    }
+    let snapshot = rows.clone();
+    input.tagged[1] = 64;
+    assert_eq!(
+        input.update_ring(&mut rows),
+        Some(RingUpdate::NeedsConversion)
+    );
+    input.tagged[0] = 2;
+    assert_eq!(input.update_ring(&mut rows), None);
+    assert_eq!(rows, snapshot);
+    input.tagged[0] = 1;
+    input.tagged[1] = 31;
+    let previous = input.auxiliary;
+    input.auxiliary.fill(255);
+    assert_eq!(
+        input.update_ring(&mut rows),
+        Some(RingUpdate::Replaced {
+            index: 31,
+            previous
+        })
+    );
+    assert_eq!(rows[31].1, [u64::MAX; 9]);
+}
