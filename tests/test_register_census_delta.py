@@ -45,6 +45,22 @@ class RegisterCensusDeltaTests(unittest.TestCase):
             (self.root / 'research/byte-windows.json').read_text())
         self.assertEqual([w['id'] for w in registry['windows']], ['other'])
 
+    def test_empty_or_inverted_delta_windows_are_refused(self):
+        # Outside every registered span, so only the range check
+        # itself can refuse them; the registry stays untouched.
+        for start, end in ((400, 400), (500, 400)):
+            self.write_registry([{'id': 'other', 'target': 'node115',
+                                  'start': 50, 'end': 300}])
+            self.write_packet([
+                {'id': 'pkt-a', 'target': 'node115',
+                 'start': start, 'end': end}])
+            with self.assertRaisesRegex(SystemExit, 'empty or inverted'):
+                register_census_delta.register(self.packet)
+            registry = json.loads(
+                (self.root / 'research/byte-windows.json').read_text())
+            self.assertEqual([w['id'] for w in registry['windows']],
+                             ['other'])
+
     def test_reregister_replaces_sharded_prefix_rows(self):
         shard = 'research/byte-windows/s1.json'
         (self.root / shard).write_text(json.dumps({'windows': [
