@@ -51,6 +51,21 @@ class ExportComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'escapes its directory'):
             comparable_export(manifest)
 
+    def test_binary_mode_manifest_entry_compares_equal_to_text_mode(self):
+        manifests = []
+        for name, marker in [('a', '  '), ('b', ' *')]:
+            p = self.write(name + '/body.objdump.txt',
+                           ('/' + name + ': file format elf64-x86-64\n10: 90 nop\n').encode())
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()
+            manifests.append(self.write(name + '/MANIFEST.sha256',
+                                        (digest + marker + 'body.objdump.txt\n').encode()))
+        self.assertEqual(comparable_export(manifests[0]), comparable_export(manifests[1]))
+
+    def test_malformed_manifest_line_is_a_value_error(self):
+        manifest = self.write('packet/MANIFEST.sha256', b'not-a-digest  body.txt\n')
+        with self.assertRaisesRegex(ValueError, 'malformed export manifest'):
+            comparable_export(manifest)
+
     def test_non_disassembly_exports_remain_byte_exact(self):
         a = self.write('a.txt', b'/a: file format elf64-x86-64\n')
         self.assertEqual(comparable_export(a), a.read_bytes())
