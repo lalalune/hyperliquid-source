@@ -1,9 +1,9 @@
 """MIT. Partition the sorted union using the observed sibling policy."""
-def repair(tree, source, limit):
+def repair(tree, source, limit, depth=0):
     start = 0
-    for _, parent in tree.levels[1]:
+    for _, parent in tree.levels[depth+1]:
         end = start + len(parent) + 1
-        group = tree.levels[0][start:end]
+        group = tree.levels[depth][start:end]
         for slot, (_, rows) in enumerate(group):
             if rows is not source:
                 continue
@@ -11,14 +11,17 @@ def repair(tree, source, limit):
             left, right = [keys for _, keys in group[cut:cut+2]]
             ordered = sorted(left + right + [parent[cut]], key=tree.key)
             if len(ordered) < limit:
-                if len(parent) == 1 or (len(tree.levels) > 2 and len(parent) == 5):
+                if depth or len(parent) == 1:
                     return None
                 del parent[cut]
-                del tree.levels[0][start+cut+1]
+                del tree.levels[depth][start+cut+1]
                 left[:] = ordered
+                if len(parent) < 5 and len(tree.levels) > depth+2:
+                    return repair(tree, parent, limit, depth+1)
                 return 'merge-left' if slot else 'merge-right'
             pivot = len(ordered) - 6 if slot else 5
             left[:], parent[cut], right[:] = ordered[:pivot], ordered[pivot], ordered[pivot+1:]
-            return 'left' if slot else 'right'
+            direction = 'left' if slot else 'right'
+            return 'branch-'+direction if depth else direction
         start = end
     raise AssertionError('missing parent')

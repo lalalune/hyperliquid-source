@@ -37,9 +37,11 @@ repair = run_path(str(here/'oracle.py'))['repair']
 builder = (here.parent/'modify-trees/probe.rs').read_text().split('        if i == 64 || (i + 1)')[0]
 probe = (here.parent/'replace-separator/probe.rs').read_text()
 data = prior['data']
-original = [((157*i%2111).to_bytes(20,'big'), f'p{827*i%2111:04}'.encode()) for i in range(2000)]
+def fixtures(step):
+    return [((157*i%2111).to_bytes(20,'big'), f'p{step*i%2111:04}'.encode()) for i in range(2000)]
 for n in [65,68,139,144,297] + globals().get('extra_sizes', []):
-    data[:] = original
+    n, step = n if isinstance(n,tuple) else (n,827)
+    data[:] = fixtures(step)
     trees = [prior['Index'](side) for side in range(2)]
     for k in range(64,n):
         for tree in trees:
@@ -53,7 +55,7 @@ for n in [65,68,139,144,297] + globals().get('extra_sizes', []):
             if after < n:
                 cases[ordered[after]] = rows[-1]
     src = f'const INTERNAL:&[u64]=&{list(cases)}; const N:u64={n};\n'
-    src += builder.replace('2000u64','N')+'let _=prior;\n}\n'+probe+'\n}'
+    src += builder.replace('2000u64','N').replace('827',str(step))+'let _=prior;\n}\n'+probe+'\n}'
     out = common['run_probe'](src)
     lines = iter(out.splitlines())
     counts = Counter()
