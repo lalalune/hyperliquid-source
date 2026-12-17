@@ -3,10 +3,10 @@
 
 The pinned image is read, never executed. tools/x86_115.py interprets the
 target bytes of 0x1502da0 and 0x1505a50 with every callee replaced by a
-logging stub. Re-derives every binary claim in README.md, applies one-bit
-mutation controls to each instruction and data fact and byte patches to the
-interpreted bodies, and compares the payload with records.json (--write
-regenerates it).
+logging stub. Re-derives every binary claim in README.md, flips every bit of
+every byte of each instruction fact (bit_controls), compares data facts byte
+for byte, applies byte patches to the interpreted bodies, and compares the
+payload with records.json (--write regenerates it).
 """
 import argparse
 import bisect
@@ -258,6 +258,89 @@ def rip(i):
     return None
 
 
+def near_call(i):
+    """FF /2, the indirect near call. Capstone 5.0.7 also prints FF /3, the far
+    call, as `call` with the same id and operand fields, so ModRM.reg decides."""
+    return (i.mnemonic == "call" and i.opcode[0] == 0xFF and i.encoding.modrm_offset != 0
+            and (i.modrm >> 3) & 7 == 2)
+
+
+# One-bit controls flip each of the 8 bits of every byte of an instruction fact.
+# A mutant that still satisfies its fact counts as equivalent only if a rule
+# below (Intel SDM Vol. 2A, 2.1 and 2.2.1) shows that the original instruction
+# ignores the flipped bit, and the mutant decodes to the same instruction.
+# Any other accepted mutant fails the run.
+GROUP_OPCODES = frozenset({0x80, 0x81, 0x83, 0x8F, 0xC0, 0xC1, 0xC6, 0xC7,
+                           0xD0, 0xD1, 0xD2, 0xD3, 0xF6, 0xF7, 0xFE, 0xFF})
+BYTE_OPCODES = frozenset({0x00, 0x02, 0x08, 0x0A, 0x10, 0x12, 0x18, 0x1A, 0x20, 0x22, 0x28,
+                          0x2A, 0x30, 0x32, 0x38, 0x3A, 0x80, 0x84, 0x86, 0x88, 0x8A, 0xC0,
+                          0xC6, 0xD0, 0xD2, 0xF6, 0xFE})
+DIRECTION_OPCODES = frozenset(b + k for b in (0x00, 0x08, 0x10, 0x18, 0x20, 0x28, 0x30, 0x38, 0x88)
+                              for k in range(4))
+
+
+def equivalent_rule(i, offset, bit):
+    """The rule under which flipping `bit` of byte `offset` leaves instruction i unchanged."""
+    raw = bytes(i.bytes)
+    legacy = sum(1 for p in i.prefix if p)
+    at = i.encoding.modrm_offset
+    mod, reg, rm = (raw[at] >> 6, (raw[at] >> 3) & 7, raw[at] & 7) if at else (None, None, None)
+    op, rex = i.opcode[0], i.rex
+    if rex and offset == legacy and raw[offset] == rex and bit < 4:
+        if bit == 0 and mod == 0 and rm == 5:
+            return "rex_b_rip_relative"  # RIP + disp32 does not decode REX.B (Table 2-7)
+        if bit == 1 and not (at and mod != 3 and rm == 4):
+            return "rex_x_without_sib"  # REX.X extends only SIB.index
+        if bit == 2 and (not at or op in GROUP_OPCODES):
+            return "rex_r_without_register"  # no ModRM, or ModRM.reg is an opcode extension
+        if bit == 3 and (op in BYTE_OPCODES or 0x50 <= op <= 0x5F
+                         or (op == 0xFF and reg in (2, 4, 6)) or (op == 0x8F and reg == 0)
+                         or (op == 0x0F and i.opcode[1] in (0x10, 0x11))):
+            return "rex_w_fixed_size"  # byte operation, 64-bit stack or near branch, movups
+        return None
+    if (offset == legacy + (1 if rex else 0) and bit == 1 and op in DIRECTION_OPCODES
+            and mod == 3 and reg == rm and ((rex >> 2) & 1) == (rex & 1)):
+        return "direction_same_register"  # bit d swaps ModRM.reg and r/m, one register
+    return None
+
+
+def same_instruction(a, b):
+    """Length, id, text and every operand field agree."""
+    def key(i):
+        ops = []
+        for o in i.operands:
+            if o.type == X86.X86_OP_REG:
+                value = o.reg
+            elif o.type == X86.X86_OP_IMM:
+                value = o.imm
+            else:
+                value = (o.mem.segment, o.mem.base, o.mem.index, o.mem.scale, o.mem.disp)
+            ops.append((o.type, o.size, o.access, value))
+        return i.size, i.id, i.mnemonic, i.op_str, ops
+    return b is not None and key(a) == key(b)
+
+
+def bit_controls(img, ins, accepts):
+    """Flip every bit of every byte of the decoded fact instruction `ins`.
+
+    `accepts(raw)` is the fact predicate. Returns the number of rejected
+    mutants and a Counter of the equivalent ones by rule."""
+    raw = bytes(ins.bytes)
+    rejected, equivalent = 0, collections.Counter()
+    for offset in range(len(raw)):
+        for bit in range(8):
+            mutant = bytearray(raw)
+            mutant[offset] ^= 1 << bit
+            if not accepts(bytes(mutant)):
+                rejected += 1
+                continue
+            rule = equivalent_rule(ins, offset, bit)
+            require(rule is not None and same_instruction(ins, img.decode(ins.address, bytes(mutant))),
+                    f"accepted mutation {ins.address:#x}+{offset} bit {bit}: {bytes(mutant).hex()}")
+            equivalent[rule] += 1
+    return rejected, equivalent
+
+
 def render(record, args):
     out, pos, arg = [], 0, iter(args)
     while record[pos]:
@@ -348,7 +431,7 @@ class Image:
                     and i.operands[0].type == X86.X86_OP_IMM and i.operands[0].imm == fact[1])
         address = rip(i)
         if kind == "slot":
-            return (i.mnemonic == "call" and len(i.operands) == 1 and address == fact[1]
+            return (near_call(i) and len(i.operands) == 1 and address == fact[1]
                     and self.relative.get(address) == fact[2])
         if kind == "lea":
             return (i.mnemonic == "lea" and i.reg_name(i.operands[0].reg) == fact[1]
@@ -384,35 +467,34 @@ def check_extents(img):
     return out
 
 
+def controls_summary(rejected, equivalent):
+    """records.json form and log line of the one-bit controls."""
+    accepted = sum(equivalent.values())
+    record = dict(mutants=rejected + accepted, rejected=rejected,
+                  equivalent=dict(sorted(equivalent.items())))
+    rules = ", ".join(f"{k} {v}" for k, v in sorted(equivalent.items()))
+    return record, (f"{rejected + accepted} one-bit mutants (all 8 bits of each byte): "
+                    f"{rejected} rejected, {accepted} equivalent ({rules})")
+
+
 def check_facts(img):
     owners = {pc: next(n for n, (s, e) in FUNCTIONS.items() if s <= pc < e) for pc in FACTS}
-    controls, equivalent, observed = 0, 0, {}
+    rejected, equivalent, observed = 0, collections.Counter(), {}
     for pc, fact in sorted(FACTS.items()):
         start = FUNCTIONS[owners[pc]][0]
         ins = {i.address: i for i in img.sweep(start)}
         require(pc in ins, f"instruction boundary {pc:#x}")
         raw = bytes(ins[pc].bytes)
         require(img.valid(pc, raw, fact), f"fact {pc:#x} {fact}")
-        for offset in range(len(raw)):
-            mutant = bytearray(raw)
-            mutant[offset] ^= 1
-            if img.valid(pc, bytes(mutant), fact):
-                # REX.B has no register to extend in a RIP-relative operand:
-                # the flipped prefix encodes the same instruction.
-                require(offset == 0 and raw[0] & 0xF0 == 0x40 and rip(ins[pc]) is not None,
-                        f"accepted mutation {pc:#x}+{offset}")
-                equivalent += 1
-            else:
-                controls += 1
+        r, e = bit_controls(img, ins[pc], lambda m, pc=pc, fact=fact: img.valid(pc, m, fact))
+        rejected += r
+        equivalent.update(e)
         observed[hex(pc)] = [owners[pc], raw.hex(), f"{ins[pc].mnemonic} {ins[pc].op_str}"]
+    data_bytes = 0
     for va, blob in sorted(DATA.items()):
         raw = img.read(va, len(blob))
-        require(raw == blob, f"data {va:#x}")
-        for offset in range(len(raw)):
-            mutant = bytearray(raw)
-            mutant[offset] ^= 1
-            require(bytes(mutant) != blob, "data control")
-            controls += 1
+        require(raw == blob, f"data {va:#x}")  # exact comparison: any changed bit fails
+        data_bytes += len(raw)
         observed[hex(va)] = ["data", raw.hex(), None]
     require(img.relative.get(0x648B880) == 0x7D2284, "leaf slot pointer")
     rendered = {hex(va): render(DATA[va], args) for va, args in TEMPLATES.items()}
@@ -421,7 +503,7 @@ def check_facts(img):
     require(rendered[hex(0x438859)] == "/tmp/{primary}", "fallback path")
     require(rendered[hex(0x446B0F)] == "mv {staged}", "metadata error")
     require(rendered[hex(0x4345C9)] == "Shell::wait_inner failed, cmd: {cmd}", "runner status error")
-    return controls, equivalent, observed, rendered
+    return rejected, equivalent, data_bytes, observed, rendered
 
 
 def calls(img):
@@ -853,7 +935,9 @@ def main():
     args = parser.parse_args()
     img = Image(args.target)
     extents = check_extents(img)
-    controls, equivalent, observed, rendered = check_facts(img)
+    rejected, equivalent, data_bytes, observed, rendered = check_facts(img)
+    controls, summary = controls_summary(rejected, equivalent)
+    controls["data_bytes_compared_exactly"] = data_bytes
     inventory = calls(img)
     negative = negatives(img)
     present, sync, referrers = sync_sites(img)
@@ -884,12 +968,10 @@ def main():
         emulation=emulated,
         marker_callers=callers,
         controls=controls,
-        equivalent_rex_b_encodings=equivalent,
     )
     print(SHA256, "Capstone", cs.__version__)
     print(len(FUNCTIONS), "exact FDE extents,", len(FACTS), "instruction and", len(DATA),
-          "data facts,", controls, "one-bit mutations rejected,", equivalent,
-          "equivalent REX.B encodings")
+          "data facts;", summary + ";", data_bytes, "data bytes compared exactly")
     print("closure", len(reached), "functions,", len(imports), "imports,", dict(indirect))
     print("sync/rename call sites", len(sync), "in", len(sync_bodies), "bodies; none reachable")
     print("0x1505a50 callers through slot 0x64e09e0:", len(callers), "sites, incl. 0x1692e90 in 0x1692ca0")

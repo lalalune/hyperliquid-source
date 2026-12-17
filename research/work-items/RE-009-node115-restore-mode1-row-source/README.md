@@ -29,8 +29,10 @@ is in [validation.txt](validation.txt).
 
 ## Evidence
 
-Addresses are virtual. Every extent is an exact FDE. Each instruction fact must reject every
-one-bit change of its bytes (REX.B on a RIP-relative operand is the only accepted change).
+Addresses are virtual. Every extent is an exact FDE. Each instruction fact is checked against
+every one-bit change of its bytes, all 8 bits of each byte. Only mutants that the shared checker
+of [restore publication](../RE-009-node115-restore-publication-staging/README.md) proves
+equivalent may pass, and `slot` and `memcpy` call facts require the near call `ff /2`.
 
 ### From the composer back to the builder
 
@@ -114,9 +116,16 @@ the three binary scans do. No byte comparison is claimed.
 
 ## Results and limitations
 
-- verify.py: 26/26 FDE extents and 279/279 instruction facts. 1,381 one-bit mutations were
-  rejected; 24 were equivalent REX.B encodings on RIP-relative operands. The run also covers
-  the reference inventories, 17 segments with 27 inner calls, 3 scans, and the templates,
-  kind tables and `STATIC_CONFIG` cell. A records.json with one changed address fails.
+- verify.py: 26/26 FDE extents and 279/279 instruction facts. The 1,405 fact bytes give
+  11,240 one-bit mutants: 11,077 rejected and 163 equivalent (REX.B with a RIP-relative
+  operand 24, REX.X without a SIB byte 119, REX.R without a register 11, REX.W on a
+  fixed-size operation 9). The run also covers the reference inventories, 17 segments with 27
+  inner calls, 3 scans, and the templates, kind tables and `STATIC_CONFIG` cell. A
+  records.json with one changed address fails.
+- Review correction (2026-12-17, from the review of the sidecar packet `41d3a7adec`): the
+  earlier count (1,381 rejected, 24 REX.B) flipped only bit 0 of each byte. With all 8 bits,
+  26 far calls (`ff15` → `ff1d`) passed the old `slot` and `memcpy` predicates, the first at
+  `0x1696c34`, the `memcpy` call at `0x5646a97`. They are now rejected. No fact or other record
+  changed.
 - No progress gate is requested. This answers which scan selects the mode-one row and
   whether it needs the typed marker. It does not establish byte identity of any function.

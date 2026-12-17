@@ -1,6 +1,6 @@
 # RE-009 · abci: rmp_serde serialize_field for the L1Map field quote_token_to_status (0x5ab0a20, 280 B)
 
-Status: **matches** at relocation qualification, one window, 280 B: 268 of 268 non-relocation bytes equal. The key
+Status: **matches** at relocation qualification, two windows, 560 B (0x5ab0a20 and its third copy 0x3d339a0): 268 of 268 non-relocation bytes equal in each. The key
 literal is bound by content; rmp write_str and collect_seq (0x529ae80) by role. Raw log: [offline.log](offline.log).
 
 ## Observations (node 115)
@@ -30,7 +30,12 @@ quote_token_to_status: L1Map<u64, QuoteTokenStatus>, where QuoteTokenStatus is a
   through 0x53206b0 into a buffer that is then written byte by byte, which a u64 key does not do. The row
   serialization (collect_seq 0x529ae80) is not compared by this packet.
 - The value variant names come from the native literals; the enum type name is a placeholder.
-- Census: the same 280 B shape (relocation-masked) also occurs at 0x293e190 and 0x3d339a0. They are not registered here.
+- Census: the same 280 B shape (relocation-masked) occurs at 0x293e190, 0x3d339a0 and 0x5ab0a20. 0x293e190 is **already registered** by another abci
+  window and is not credited here. 0x3d339a0 is registered by this packet: it is called from the unregistered 7,009 B Exchange
+  writer copy 0x3c13960, which is called only from abci window 0x422ed40 (record.py abci_chain); its key literal is bound
+  by content, and its collect_seq copy 0x4153a80 (other CGU than 0x529ae80) passes the same str literals to the rmp str writer
+  (Disabled and Enabled) as the canonical one (record.py row_literals). The CGU-local write_str and collect_seq copies differ in size from
+  the canonical ones, so they are bound by role and literal set, not by bytes.
 
 ## Reproduce
 

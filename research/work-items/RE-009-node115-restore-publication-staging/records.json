@@ -540,7 +540,17 @@
   "sync_bodies_reached": [],
   "sync_imports_reached": []
  },
- "controls": 953,
+ "controls": {
+  "data_bytes_compared_exactly": 219,
+  "equivalent": {
+   "direction_same_register": 3,
+   "rex_b_rip_relative": 24,
+   "rex_r_without_register": 9,
+   "rex_x_without_sib": 41
+  },
+  "mutants": 6064,
+  "rejected": 5987
+ },
  "emulation": {
   "mv": {
    "empty_text": [
@@ -864,7 +874,6 @@
    ]
   }
  },
- "equivalent_rex_b_encodings": 24,
  "extents": {
   "checkpoint_create": [
    "0x1692ca0",
