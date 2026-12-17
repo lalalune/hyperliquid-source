@@ -177,3 +177,22 @@ fn byte_type_errors_consume_only_scalars() {
     }
     assert!(rpc.backend.forwarded_raw_txs.is_empty());
 }
+
+#[test]
+fn argument_type_errors_keep_the_first_value_and_map_cleanup_position() {
+    let mut rpc = server();
+    for (params, kind, position) in [
+        ("[255]", "integer `255`", "1 column 3"),
+        ("[true]", "boolean `true`", "1 column 4"),
+        ("[{\n  }]", "map", "2 column 3"),
+        ("[{\n  \"x\":1}]", "map", "2 column 2"),
+        (r#"{"bytes":null,"bytes":[]}"#, "null", "1 column 13"),
+    ] {
+        let reply = send(&mut rpc, params);
+        let expected = format!(
+            "invalid type: {kind}, expected a variable number of bytes represented as a hex string, an array of u8, or raw bytes at line {position}"
+        );
+        assert!(reply.contains(&expected), "{reply}");
+    }
+    assert!(rpc.backend.forwarded_raw_txs.is_empty());
+}
