@@ -463,3 +463,9 @@ exit status 0
 == NonZeroI64-key 128-byte value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py nzi64far --all ==
 sw_ki64_vr128 i64 | R128 len 957 same-len-candidates 21 best (864, '0x4704a00') hits [] 
 exit status 0
+== 160-byte nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py m160bare --all ==
+sw_k64_vm160 u64 | (L1Map<u64, [u32; 2]>, [u64; 16]) len 950 same-len-candidates 17 best (849, '0x27c4c60') hits [] 
+exit status 0
+== 160-byte nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py m160far --all ==
+sw_k64_vm160 u64 | (L1Map<u64, [u32; 2]>, [u64; 16]) len 953 same-len-candidates 15 best (0, '0x4dc31d0') hits ['0x4dc31d0'] 
+exit status 0

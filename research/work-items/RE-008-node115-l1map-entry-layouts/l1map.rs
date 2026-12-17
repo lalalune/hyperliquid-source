@@ -612,3 +612,30 @@ pub mod far_knz_vr128 {
         *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
     }
 }
+
+/// 160-byte value stand-in for 0x4dc31d0: a nested L1Map of plain 16-byte rows, then 128 plain bytes.
+#[unsafe(no_mangle)]
+pub fn k64_vm160_a(m: &mut L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>, k: &u64, v: &(L1Map<u64, [u32; 2]>, [u64; 16])) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vm160_b(m: &mut L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>, k: &u64, v: &(L1Map<u64, [u32; 2]>, [u64; 16])) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn k64_vm160_c(m: &mut L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>, k: &u64, v: &(L1Map<u64, [u32; 2]>, [u64; 16])) -> (L1Map<u64, [u32; 2]>, [u64; 16]) {
+    m.entry(k.clone()).or_insert(v.clone()).clone()
+}
+
+/// User in another module: keeps this entry global (binding T), as for ka32_vm72.
+pub mod far_k64_vm160 {
+    use super::*;
+
+    #[unsafe(no_mangle)]
+    pub fn k64_vm160_m(m: &mut L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>, k: &u64, v: &(L1Map<u64, [u32; 2]>, [u64; 16])) {
+        *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+    }
+}

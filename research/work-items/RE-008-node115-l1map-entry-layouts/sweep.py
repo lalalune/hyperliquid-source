@@ -35,12 +35,13 @@ VALUES = {'v8': 'u8', 'vb': 'bool', 'v32': 'u32', 'v64': 'u64', 'v128': 'u128', 
           'vs3q2': '(String, String, String, [u64; 2])', 'vbq8': '(std::collections::BTreeSet<u64>, [u64; 8])',
           'vsq8': '(String, [u64; 8])', 'vvq8': '(Vec<u64>, [u64; 8])', 'vs2q5': '(String, String, [u64; 5])',
           'vm96a': 'L1Map<u64, [u64; 11]>', 'vm96b': 'L1Map<[u8; 32], [u64; 8]>', 'vm96c': 'L1Map<[u8; 20], [u64; 9]>',
-          'vr128': 'R128', 'vm72': '(L1Map<u64, [u64; 3]>, [u64; 5])',
+          'vr128': 'R128', 'vm160': '(L1Map<u64, [u32; 2]>, [u64; 16])', 'vm72': '(L1Map<u64, [u64; 3]>, [u64; 5])',
           'vm96d': 'L1Map<u64, (u64, [u64; 10])>', 'vm96e': 'L1Map<(u64, u64), [u64; 10]>'}
 # The kv grid stays the logged 8 x 23 grid; later keys and values are used only by named grids.
 KV_KEYS = [k for k in KEYS if k not in ('knz', 'ki64')]
 KV_VALUES = list(VALUES)[:23]
-GRIDS = {'nzbare': [('knz', 'vr128')], 'nzfar': [('knz', 'vr128')], 'nzi64far': [('ki64', 'vr128')],
+GRIDS = {'m160bare': [('k64', 'vm160')], 'm160far': [('k64', 'vm160')],
+         'nzbare': [('knz', 'vr128')], 'nzfar': [('knz', 'vr128')], 'nzi64far': [('ki64', 'vr128')],
          'n72bare': [('ka32', 'vm72')], 'n72ctx': [('ka32', 'vm72'), ('k64', 'vq3')],
          'n72ctxfar': [('ka32', 'vm72'), ('k64', 'vq3')],
          'nestbare': [('ka20', 'vm96b')], 'nestctx': [('ka20', 'vm96b'), ('ka32', 'vq8')],
