@@ -574,3 +574,46 @@ pub fn discard_snapshot_ring(
     }
     Some(())
 }
+
+/// Reads from bounded, valid snapshot structures using opaque address tokens.
+pub trait PayloadEffects: OutputEffects {
+    fn word(&mut self, address: u64) -> u64;
+}
+
+/// Handles the two payload calls made by discard_snapshot_ring. Other
+/// discard_field calls remain with the caller, including the inner record.
+pub fn discard_snapshot_payload(
+    va: u64,
+    payload: u64,
+    effects: &mut impl PayloadEffects,
+) -> Option<()> {
+    let stride = match va {
+        0x24a9b70 => 208,
+        0x24aa210 => 200,
+        _ => return None,
+    };
+    let first = effects.word(payload);
+    let shifted = first == 1 << 63;
+    let mut header = payload.wrapping_add(if shifted { 8 } else { 0 });
+    for index in 0..if shifted { 2 } else { 3 } {
+        let base = effects.word(header.wrapping_add(8));
+        let count = effects.word(header.wrapping_add(16));
+        let mut record = base;
+        for _ in 0..count {
+            let offset = if effects.word(record) == 0 { 32 } else { 8 };
+            effects.discard_field(0x230af10, record.wrapping_add(offset));
+            record = record.wrapping_add(stride);
+        }
+        // Only the unshifted first capacity was saved across the loop.
+        let capacity = if index == 0 && !shifted {
+            first
+        } else {
+            effects.word(header)
+        };
+        if capacity != 0 {
+            effects.release([base, capacity.wrapping_mul(stride), 0]);
+        }
+        header = header.wrapping_add(24);
+    }
+    Some(())
+}
