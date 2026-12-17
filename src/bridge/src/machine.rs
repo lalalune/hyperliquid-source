@@ -479,9 +479,6 @@ impl Bridge2State {
         if usd >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX {
             return Err(BridgeMachineError::AmountOutOfRange(usd));
         }
-        if valset.stake_of_hot(&validator_hot).is_none() {
-            return Err(BridgeMachineError::UnknownValidator(validator_hot));
-        }
         let req = BridgeRequest::RequestWithdrawal {
             user,
             destination,
@@ -495,6 +492,11 @@ impl Bridge2State {
                 expected: validator_hot,
                 recovered,
             });
+        }
+        // Only the equal-address branch at 0x44d7480 consults the
+        // active snapshot, before either pending-key lookup.
+        if valset.stake_of_hot(&validator_hot).is_none() {
+            return Err(BridgeMachineError::UnknownValidator(validator_hot));
         }
         let key = BridgeRequestKey {
             address: user,
