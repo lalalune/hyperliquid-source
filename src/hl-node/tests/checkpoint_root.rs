@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 37);
+        assert_eq!(report.missing_slots().count(), 36);
         assert_eq!(
             report
                 .slots()
@@ -70,12 +70,12 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 38, 43, 45, 46, 50,
-                55
+                4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 38, 43, 45, 46, 47,
+                50, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 37/59 slots"));
+        assert!(text.contains("missing 36/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -430,5 +430,29 @@ fn funding_error_presence_checks_the_whole_date_word_before_clock_conversion() {
         image[0x4208..0x420c].copy_from_slice(&(1u32 << shift).to_le_bytes());
         let present = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_ne!(captured(&absent, 11), captured(&present, 11));
+    }
+}
+
+#[test]
+fn initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors() {
+    // Published BLAKE3 empty-input digest, distinct from eight zero bytes.
+    let empty = ReductionNode::Leaf([
+        0xaf, 0x13, 0x49, 0xb9, 0xf5, 0xf9, 0xa1, 0xa6, 0xa0, 0x40, 0x4d, 0xea, 0x36, 0xdc, 0xc9,
+        0x49, 0x9b, 0xcb, 0x25, 0xc9, 0xad, 0xc1, 0x12, 0xb7, 0xcc, 0x9a, 0x93, 0xca, 0xe4, 0x1f,
+        0x32, 0x62,
+    ]);
+    assert_ne!(empty, reference_word(0));
+    for amount in [0u64, 1, 0x1020304050607080, u64::MAX] {
+        let mut image = compact_image();
+        image[0x4268..0x4270].copy_from_slice(&amount.to_le_bytes());
+        for fill in [0, 0xff] {
+            image[0x4260..0x4268].fill(fill);
+            image[0x4270..0x4278].fill(fill);
+            let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+            assert_eq!(
+                captured(&report, 47),
+                &branch([(0, reference_word(amount)), (1, empty.clone())])
+            );
+        }
     }
 }
