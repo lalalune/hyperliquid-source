@@ -270,13 +270,15 @@ def compare(view, image, key, out, start, end, nrel):
 
 
 FUNCS = dict(
-    withdrawal_row104_a=(0x3683980, 0x3683bc9, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], ([u8; 20: usize], u64), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
+    withdrawal_row104_a=(0x3683980, 0x3683bc9, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], vt_probe::WithdrawalVote, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
     withdrawal_row104_b=(0x3683bd0, 0x3683e19, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, [u8; 32: usize], primitive_types::H256, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
     validator_set_row48_a=(0x36842c0, 0x3684518, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, u64, (), [u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig> as serde_core::ser::Serialize>::serialize",), 11),
     validator_set_row48_b=(0x3685e30, 0x3686088, ("^<vt_probe::bridge::VoteTrackerInner<vt_probe::bridge::NoopHardQuorumPolicy, u64, (), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize",), 11),
     validator_set_votes_sig=(0x36811f0, 0x3681466, ("^<vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
     validator_set_votes_unit=(0x367ee80, 0x367f0f6, ("^<vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
     withdrawal_votes_h256=(0x367e750, 0x367e9e8, ("^<vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
+    withdrawal_votes_struct=(0x3680740, 0x3680a06, ("^<vt_probe::bridge::UniqueKeyState<vt_probe::WithdrawalVote, [u8; 32: usize], [u8; 20: usize], ()> as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
+    withdrawal_vote=(0x44d6240, 0x44d6372, ("^<vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize", "Serializer<&mut alloc::vec::Vec<u8>>"), None),
 )
 INLINE_NEVER = (("src/encode/str.rs", "write_str"), ("src/encode/mod.rs", "write_array_len"), ("src/encode/mod.rs", "write_map_len"))
 
@@ -312,7 +314,7 @@ def stage(tmp, l1_map, patch_rmp, patch_newtype=None):
     objs = []
     for obj in sorted((tmp / "tgt/release/deps").glob("vtmain-*.vtmain.*-cgu.*.rcgu.o")):
         o = load(obj.read_bytes())
-        o["name"] = "lto." + re.sub(r"^[0-9a-f]{16}-", "", obj.name.split(".", 2)[2])
+        o["name"] = "lto." + re.sub(r"^[0-9a-f]{1,16}-", "", obj.name.split(".", 2)[2])
         objs.append(o)
     assert objs, "no post-LTO vtmain objects"
     return objs
@@ -333,13 +335,15 @@ def main():
     (ROOT / "work").mkdir(exist_ok=True)
     # The target inlines serialize_newtype_variant for the H256 vote value but not for (), so the
     # H256 votes serializer comes from a second build with that one patch left out.
-    INLINE_NEWTYPE = ("withdrawal_votes_h256",)
+    INLINE_NEWTYPE = ("withdrawal_votes_h256", "withdrawal_votes_struct", "withdrawal_vote")
     runs = (("probe", "src/l1_map.rs", True, True), ("probe_inline_newtype", "src/l1_map.rs", True, False),
             ("control_no_adapter", "l1_map.control.rs", True, True), ("control_inlined_writers", "src/l1_map.rs", False, False))
     for key, l1_map, patch, newtype in runs:
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
             objs = stage(Path(tmp), l1_map, patch, newtype)
             for name, (start, end, pattern, nrel) in FUNCS.items():
+                if key == "control_no_adapter" and name == "withdrawal_vote":
+                    continue  # no L1Map inside: this control does not apply
                 if key.startswith("probe") and (name in INLINE_NEWTYPE) != (key == "probe_inline_newtype"):
                     continue
                 out = find_function(objs, pattern)
@@ -358,13 +362,13 @@ def main():
                 own[name] = (r["symbol"], r["destination"])
             else:
                 assert bind.setdefault(r["symbol"], r["destination"]) == r["destination"], r
-    n = len(FUNCS)
+    n = len(FUNCS) - 1  # withdrawal_vote has no collect_seq
     assert len(own) == n and len(set(s for s, _ in own.values())) == n and len(set(d for _, d in own.values())) == n, own
     # Call chain read from the target: each validator-set tracker collect_seq calls the votes
     # serializer built from the same type parameters (direct E8 call inside its FDE).
     chain = dict()
     t = view["secs"][".text"]
-    for tracker, votes in (("validator_set_row48_a", "validator_set_votes_sig"), ("validator_set_row48_b", "validator_set_votes_unit"), ("withdrawal_row104_b", "withdrawal_votes_h256")):
+    for tracker, votes in (("validator_set_row48_a", "validator_set_votes_sig"), ("validator_set_row48_b", "validator_set_votes_unit"), ("withdrawal_row104_b", "withdrawal_votes_h256"), ("withdrawal_row104_a", "withdrawal_votes_struct")):
         src = int(own[tracker][1], 16)
         dst = FUNCS[votes][0]
         blob = image[t["offset"] + src - t["address"]:t["offset"] + view["fdes"][src] - t["address"]]

@@ -70,20 +70,46 @@ fn expected(script: Script) -> (&'static str, Read<usize>) {
     }
 }
 
-/// Scripted code reader. The consumer destroys an error; a message with a
-/// nonzero capacity is freed (`fe`) before anything else happens.
+/// Scripted code reader, keyed by the line's hash. The consumer destroys an
+/// error; a message with a nonzero capacity is freed (`fe`) before anything
+/// else happens. A found object is handed out as a new reference (in #115 the
+/// codec's, which each decoded object holds before the run), counted in
+/// `handed`.
 struct Reader<'a> {
     objects: &'a [Arc<Vec<u8>>],
+    key: [u8; 32],
     script: Option<Script>,
+    handed: [i64; 3],
     trace: &'a RefCell<Vec<&'static str>>,
 }
 
+impl<'a> Reader<'a> {
+    fn new(
+        objects: &'a [Arc<Vec<u8>>],
+        key: [u8; 32],
+        script: Script,
+        trace: &'a RefCell<Vec<&'static str>>,
+    ) -> Self {
+        Self {
+            objects,
+            key,
+            script: Some(script),
+            handed: [0; 3],
+            trace,
+        }
+    }
+}
+
 impl CodeReader for Reader<'_> {
-    fn read_code(&mut self, _: &[u8; 32]) -> Read<Arc<Vec<u8>>> {
+    fn read_code(&mut self, code_hash: &[u8; 32]) -> Read<Arc<Vec<u8>>> {
+        assert_eq!(code_hash, &self.key, "the read is keyed by the line's hash");
         self.trace.borrow_mut().push("C");
         match self.script.take().expect("one code read") {
             Script::Absent | Script::Object(None) => Read::Absent,
-            Script::Object(Some(i)) => Read::Found(Arc::clone(&self.objects[i])),
+            Script::Object(Some(i)) => {
+                self.handed[i] += 1;
+                Read::Found(Arc::clone(&self.objects[i]))
+            }
             Script::Backend { cap } | Script::Decode { cap } => {
                 if cap != 0 {
                     self.trace.borrow_mut().push("fe");
@@ -143,6 +169,42 @@ fn hashes() -> Vec<[u8; 32]> {
         .collect()
 }
 
+/// `e` (keccak256("")) or `h<i>`, hash i of the vector header.
+fn hash_of(token: &str, hashes: &[[u8; 32]]) -> [u8; 32] {
+    if token == "e" {
+        return KECCAK_EMPTY;
+    }
+    hashes[token.strip_prefix('h').unwrap().parse::<usize>().unwrap()]
+}
+
+fn counts(objects: &[Arc<Vec<u8>>]) -> Vec<i64> {
+    objects
+        .iter()
+        .map(|o| Arc::strong_count(o) as i64)
+        .collect()
+}
+
+/// `<default delta> <object deltas>` over one call: the change of every strong
+/// count, less the references the reader handed out.
+fn deltas(
+    default: (&Arc<Vec<u8>>, i64),
+    objects: &[Arc<Vec<u8>>],
+    before: &[i64],
+    handed: &[i64; 3],
+) -> String {
+    let objects: Vec<String> = counts(objects)
+        .iter()
+        .zip(before)
+        .zip(handed)
+        .map(|((after, before), handed)| (after - before - handed).to_string())
+        .collect();
+    format!(
+        "{} {}",
+        Arc::strong_count(default.0) as i64 - default.1,
+        objects.join(",")
+    )
+}
+
 #[test]
 fn code_read_domain_matches_executed_0x3d48830() {
     let mut seen = BTreeSet::new();
@@ -150,7 +212,9 @@ fn code_read_domain_matches_executed_0x3d48830() {
     for line in VECTORS.lines().filter(|l| l.starts_with("read ")) {
         let (left, right) = line[5..].split_once(" | ").unwrap();
         let (tag, payload) = right.split_once(' ').unwrap();
-        let (want_tag, want) = expected(script(left));
+        let (token, hash) = left.split_once(' ').unwrap();
+        assert!(hash.starts_with('h'), "{line}");
+        let (want_tag, want) = expected(script(token));
         assert_eq!(tag, want_tag, "{line}");
         assert_eq!(native(tag, payload), want, "{line}");
         seen.insert((tag.to_string(), payload.chars().next().unwrap()));
@@ -189,60 +253,59 @@ fn adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700() {
             _ => continue,
         };
         let (result, trace_text) = right.split_once(" | ").unwrap();
-        let (want_code, want_delta) = result.split_once(' ').unwrap();
+        let (want_code, want_counts) = result.split_once(' ').unwrap();
         let f: Vec<&str> = left.split(' ').collect();
         let default = Arc::new(Vec::new());
         let trace = RefCell::new(Vec::new());
-        let before = Arc::strong_count(&default);
-        let (code, delta) = if f[0] == "fold" {
-            let once = RefCell::new(f[2] != "0");
-            let mut reader = Reader {
-                objects: &objects,
-                script: Some(script(f[1])),
-                trace: &trace,
-            };
-            let code = code_by_hash(
-                &mut reader,
-                &hashes[0],
-                default_code(&default, &once, &trace),
-            );
+        let default_before = Arc::strong_count(&default) as i64;
+        let (code, got_counts) = if f[0] == "fold" {
+            let once = RefCell::new(f[3] != "0");
+            let key = hash_of(f[2], &hashes);
+            let mut reader = Reader::new(&objects, key, script(f[1]), &trace);
+            let before = counts(&objects);
+            let code = code_by_hash(&mut reader, &key, default_code(&default, &once, &trace));
             folds += 1;
-            let delta = Arc::strong_count(&default) - before;
-            (token(&code, &default, &objects), delta)
+            let got = deltas(
+                (&default, default_before),
+                &objects,
+                &before,
+                &reader.handed,
+            );
+            (token(&code, &default, &objects), got)
         } else {
             assert!(f[1] == "433c5d0" || f[1] == "433c700", "{line}");
             let once = RefCell::new(f[4] != "0");
+            let key = hash_of(f[3], &hashes);
             let mut account = Account {
-                code_hash: match f[3] {
-                    "e" => KECCAK_EMPTY,
-                    h => hashes[h[1..].parse::<usize>().unwrap()],
-                },
+                code_hash: key,
                 code: match f[5] {
                     "-" => None,
                     old => Some(Arc::clone(&objects[old[1..].parse::<usize>().unwrap()])),
                 },
                 ..Account::default()
             };
-            let mut reader = Reader {
-                objects: &objects,
-                script: Some(script(f[2])),
-                trace: &trace,
-            };
+            let mut reader = Reader::new(&objects, key, script(f[2]), &trace);
+            let before = counts(&objects);
             prepare_code(
                 &mut account,
                 &mut reader,
                 default_code(&default, &once, &trace),
             );
             preps += 1;
-            let delta = Arc::strong_count(&default) - before;
+            let got = deltas(
+                (&default, default_before),
+                &objects,
+                &before,
+                &reader.handed,
+            );
             (
                 token(account.code.as_ref().unwrap(), &default, &objects),
-                delta,
+                got,
             )
         };
         assert_eq!(code, want_code, "{line}");
-        assert_eq!(delta.to_string(), want_delta, "{line}");
+        assert_eq!(got_counts, want_counts, "{line}");
         assert_eq!(joined(&trace), trace_text, "{line}");
     }
-    assert_eq!((folds, preps), (194, 394));
+    assert_eq!((folds, preps), (194, 412));
 }

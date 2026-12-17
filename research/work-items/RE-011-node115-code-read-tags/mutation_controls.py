@@ -51,6 +51,16 @@ MUTATIONS = [
     ("prep: only hash bytes 0..16 are compared with keccak256(\"\") (0x433c607 / 0x433c737)",
      [("    account.code = Some(if account.code_hash == KECCAK_EMPTY {\n",
        "    account.code = Some(if account.code_hash[..16] == KECCAK_EMPTY[..16] {\n")]),
+    # review finding (evidence): the key, the order of the two prep tests and found-object counts must be observed
+    ("adapter: the read is keyed by keccak256(\"\"), not the code hash (rdx at 0x43c8ee0 / 0x433c642)",
+     [("    match reader.read_code(code_hash) {\n", "    match reader.read_code(&KECCAK_EMPTY) {\n")]),
+    ("prep: the empty hash is tested before present code (0x433c5d7 precedes 0x433c617)",
+     [("    if account.code.is_some() {\n        return;\n    }\n    account.code = Some(if account.code_hash == KECCAK_EMPTY {\n",
+       "    if account.code_hash == KECCAK_EMPTY {\n        account.code = Some(default());\n        return;\n    }\n"
+       "    if account.code.is_some() {\n        return;\n    }\n    account.code = Some(if account.code_hash == KECCAK_EMPTY {\n")]),
+    ("adapter: found code gains a reference (returned without a count change, 0x43c8eff)",
+     [(FOLD, "        Read::Found(code) => {\n            std::mem::forget(Arc::clone(&code));\n            code\n        }\n"
+             "        Read::Absent | Read::Failed => default(),\n")]),
 ]
 TESTS = 2
 

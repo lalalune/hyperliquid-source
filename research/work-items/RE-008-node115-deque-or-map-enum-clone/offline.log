@@ -1,0 +1,124 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ objdump -d -M intel --start-address=0x5b5b7e0 --stop-address=0x5b5b8e2 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005b5b7e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc50>:
+ 5b5b7e0:	41 56                	push   r14
+ 5b5b7e2:	53                   	push   rbx
+ 5b5b7e3:	48 83 ec 38          	sub    rsp,0x38
+ 5b5b7e7:	48 bb 00 00 00 00 00 	movabs rbx,0x8000000000000000
+ 5b5b7ee:	00 00 80 
+ 5b5b7f1:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+ 5b5b7f4:	48 8d 0c 18          	lea    rcx,[rax+rbx*1]
+ 5b5b7f8:	48 ff c9             	dec    rcx
+ 5b5b7fb:	48 39 d8             	cmp    rax,rbx
+ 5b5b7fe:	ba 02 00 00 00       	mov    edx,0x2
+ 5b5b803:	48 0f 47 d1          	cmova  rdx,rcx
+ 5b5b807:	48 8d 0d 66 29 de fa 	lea    rcx,[rip+0xfffffffffade2966]        # 93e174 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x540a2bc>
+ 5b5b80e:	48 63 14 91          	movsxd rdx,DWORD PTR [rcx+rdx*4]
+ 5b5b812:	48 01 ca             	add    rdx,rcx
+ 5b5b815:	ff e2                	jmp    rdx
+ 5b5b817:	0f 10 06             	movups xmm0,XMMWORD PTR [rsi]
+ 5b5b81a:	0f 10 4e 10          	movups xmm1,XMMWORD PTR [rsi+0x10]
+ 5b5b81e:	0f 11 4f 10          	movups XMMWORD PTR [rdi+0x10],xmm1
+ 5b5b822:	0f 11 07             	movups XMMWORD PTR [rdi],xmm0
+ 5b5b825:	48 83 c4 38          	add    rsp,0x38
+ 5b5b829:	5b                   	pop    rbx
+ 5b5b82a:	41 5e                	pop    r14
+ 5b5b82c:	c3                   	ret
+ 5b5b82d:	48 83 c3 04          	add    rbx,0x4
+ 5b5b831:	eb 34                	jmp    5b5b867 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecbc9>
+ 5b5b833:	48 39 d8             	cmp    rax,rbx
+ 5b5b836:	75 3a                	jne    5b5b872 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecbbe>
+ 5b5b838:	48 83 7e 18 00       	cmp    QWORD PTR [rsi+0x18],0x0
+ 5b5b83d:	74 60                	je     5b5b89f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecb91>
+ 5b5b83f:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+ 5b5b843:	48 85 c0             	test   rax,rax
+ 5b5b846:	0f 84 89 00 00 00    	je     5b5b8d5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecb5b>
+ 5b5b84c:	49 89 fe             	mov    r14,rdi
+ 5b5b84f:	48 8b 56 10          	mov    rdx,QWORD PTR [rsi+0x10]
+ 5b5b853:	48 89 e7             	mov    rdi,rsp
+ 5b5b856:	48 89 c6             	mov    rsi,rax
+ 5b5b859:	e8 a2 cc 6b ff       	call   5218500 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb2ff30>
+ 5b5b85e:	4c 89 f7             	mov    rdi,r14
+ 5b5b861:	eb 4d                	jmp    5b5b8b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecb80>
+ 5b5b863:	48 83 c3 05          	add    rbx,0x5
+ 5b5b867:	48 89 1f             	mov    QWORD PTR [rdi],rbx
+ 5b5b86a:	48 83 c4 38          	add    rsp,0x38
+ 5b5b86e:	5b                   	pop    rbx
+ 5b5b86f:	41 5e                	pop    r14
+ 5b5b871:	c3                   	ret
+ 5b5b872:	48 8d 44 24 18       	lea    rax,[rsp+0x18]
+ 5b5b877:	48 89 fb             	mov    rbx,rdi
+ 5b5b87a:	48 89 c7             	mov    rdi,rax
+ 5b5b87d:	e8 3e 6b cd ff       	call   58323c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x516070>
+ 5b5b882:	48 89 df             	mov    rdi,rbx
+ 5b5b885:	48 8b 5c 24 18       	mov    rbx,QWORD PTR [rsp+0x18]
+ 5b5b88a:	0f 10 44 24 20       	movups xmm0,XMMWORD PTR [rsp+0x20]
+ 5b5b88f:	0f 29 04 24          	movaps XMMWORD PTR [rsp],xmm0
+ 5b5b893:	48 8b 44 24 30       	mov    rax,QWORD PTR [rsp+0x30]
+ 5b5b898:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 5b5b89d:	eb 11                	jmp    5b5b8b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecb80>
+ 5b5b89f:	48 c7 04 24 00 00 00 	mov    QWORD PTR [rsp],0x0
+ 5b5b8a6:	00 
+ 5b5b8a7:	48 c7 44 24 10 00 00 	mov    QWORD PTR [rsp+0x10],0x0
+ 5b5b8ae:	00 00 
+ 5b5b8b0:	48 89 1f             	mov    QWORD PTR [rdi],rbx
+ 5b5b8b3:	48 8b 04 24          	mov    rax,QWORD PTR [rsp]
+ 5b5b8b7:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+ 5b5b8bb:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 5b5b8c0:	48 89 47 10          	mov    QWORD PTR [rdi+0x10],rax
+ 5b5b8c4:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 5b5b8c9:	48 89 47 18          	mov    QWORD PTR [rdi+0x18],rax
+ 5b5b8cd:	48 83 c4 38          	add    rsp,0x38
+ 5b5b8d1:	5b                   	pop    rbx
+ 5b5b8d2:	41 5e                	pop    r14
+ 5b5b8d4:	c3                   	ret
+ 5b5b8d5:	48 8d 3d dc 85 94 00 	lea    rdi,[rip+0x9485dc]        # 64a3eb8 <__register_atfork@plt+0xb2328>
+ 5b5b8dc:	ff 15 4e 3f 98 00    	call   QWORD PTR [rip+0x983f4e]        # 64df830 <__register_atfork@plt+0xedca0>
+
+$ python3 -B research/work-items/RE-008-node115-deque-or-map-enum-clone/verify.py
+#115 FDE 0x5b5b7e0..0x5b5b8e2 (258 B), direct caller 0x5b5a705
+host _ZN46_$LT$pair..E$u20$as$u20$core..clone..Clone$GT$5clone17h6d9f8cf227bff069E at 0x1aa90, 258 B, raw body 4156534883ec3848bb0000000000000080488b06488d0c1848ffc94839d8ba02000000480f47d1488d0d5210ffff486314914801caffe20f10060f104e100f114f100f11074883c4385b415ec34883c304eb344839d8753a48837e18007460488b46084885c00f84890000004989fe488b56104889e74889c6e8420e00004c89f7eb4d4883c30548891f4883c4385b415ec3488d4424184889fb4889c7e83e0900004889df488b5c24180f104424200f290424488b4424304889442410eb1148c704240000000048c74424100000000048891f488b042448894708488b44240848894710488b442410488947184883c4385b415ec3488d3d4c5f0300ff15ae750300
+host reloc +42 type 2 addend 10572 section+10572 (section-relative)
+host reloc +122 type 4 addend 41788 _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone (section-relative)
+host reloc +158 type 4 addend 40540 _ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clo (section-relative)
+host reloc +248 type 2 addend 1996 section+1996 (section-relative)
+host reloc +254 type 9 addend -4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+mutation controls: 258 single-bit flips; only the 20 relocation-field bytes are tolerated
++42 lea jump table: #115 0x93e174, 6 entries -> function offsets [55, 55, 83, 77, 131, 55], equal to the harness table
++122 call 0x5218500: complete FDE registered as node115-coll-w12-5218500 (rust-alloc); harness calls clone_subtree
++158 call 0x58323c0: complete FDE registered as node115-rsc-58323c0 (rust-alloc); harness calls vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone
++248 lea panic Location 0x64a3eb8 = /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46 (rustc 1.95.0 commit prefix); the harness Location names the same file, line and column via local rust-src
++254 call [GOT 0x64df830] RELATIVE -> 0x1680c10 registered as node115-std-1680c10; harness: core::option::unwrap_failed
+live 5b5b7e0 258 B: non-relocation 238/238 equal, raw 241/258, relocation-qualified
+archived body (relocation fields zeroed): 06f877fb1a765a830e8e7954e4faefc085739ff976d5856d13952fa1504ae5b7, raw 240/258
+PASS 1 window, 258 B, two builds, 5 relocation destinations decoded on both sides, mutation controls
+
+$ python3 -B research/work-items/RE-008-node115-deque-or-map-enum-clone/variants.py
+harness as committed                       size 258 B, relocations [42, 122, 158, 248, 254], non-relocation 238/238, relocation-qualified True
+payload u8                                 size 258 B, relocations [42, 122, 158, 248, 254], non-relocation 238/238, relocation-qualified True
+payload u64                                size 258 B, relocations [42, 122, 158, 248, 254], non-relocation 238/238, relocation-qualified True
+payload (u64, u64)                         size 258 B, relocations [42, 122, 158, 248, 254], non-relocation 238/238, relocation-qualified True
+payload [u8; 20]                           size 258 B, relocations [42, 122, 158, 248, 254], non-relocation 238/238, relocation-qualified True
+inner order Deque first                    size 258 B, relocations [42, 122, 158, 248, 254], non-relocation 238/238, relocation-qualified True
+hand-written match on Inner (no derive)    size 274 B (target 258): extent differs
+
+$ python3 -B tools/byte_window_overlaps.py
+
+(byte_window_overlaps.py printed nothing: no overlapping node115 windows)

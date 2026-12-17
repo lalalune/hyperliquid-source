@@ -1,0 +1,71 @@
+{
+ "addr": "0x2c6ad70",
+ "variants": [
+  [
+   "committed",
+   []
+  ],
+  [
+   "obs_as_deref_before_resolve",
+   [
+    [
+     "            let a = unsafe { resolve(asset, &ex.assets, &ex.meta) }?;",
+     "            let obs = ex.observer.as_deref();\n            let a = unsafe { resolve(asset, &ex.assets, &ex.meta) }?;"
+    ],
+    [
+     "            let failed = r.is_err();\n            if let Some(o) = &ex.observer {",
+     "            let failed = r.is_err();\n            if let Some(o) = obs {"
+    ]
+   ]
+  ],
+  [
+   "obs_as_deref_before_match",
+   [
+    [
+     "            let r = match a {",
+     "            let obs = ex.observer.as_deref();\n            let r = match a {"
+    ],
+    [
+     "            let failed = r.is_err();\n            if let Some(o) = &ex.observer {",
+     "            let failed = r.is_err();\n            if let Some(o) = obs {"
+    ]
+   ]
+  ],
+  [
+   "obs_as_deref_after_failed",
+   [
+    [
+     "            let failed = r.is_err();\n            if let Some(o) = &ex.observer {",
+     "            let failed = r.is_err();\n            let obs = ex.observer.as_deref();\n            if let Some(o) = obs {"
+    ]
+   ]
+  ],
+  [
+   "obs_as_deref_in_if_let",
+   [
+    [
+     "            let failed = r.is_err();\n            if let Some(o) = &ex.observer {",
+     "            let failed = r.is_err();\n            if let Some(o) = ex.observer.as_deref() {"
+    ]
+   ]
+  ],
+  [
+   "obs_match_to_option_dyn",
+   [
+    [
+     "            let failed = r.is_err();\n            if let Some(o) = &ex.observer {",
+     "            let failed = r.is_err();\n            let obs: Option<&dyn Obs> = match &ex.observer { Some(b) => Some(&**b), None => None };\n            if let Some(o) = obs {"
+    ]
+   ]
+  ],
+  [
+   "obs_as_ref_map",
+   [
+    [
+     "            let failed = r.is_err();\n            if let Some(o) = &ex.observer {",
+     "            let failed = r.is_err();\n            if let Some(o) = ex.observer.as_ref().map(|b| &**b) {"
+    ]
+   ]
+  ]
+ ]
+}

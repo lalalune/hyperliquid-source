@@ -90,6 +90,12 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_collect_seq_510(self):
         self.check("RE-010-i3919-exchange-collect-seq-510", [0x2563e90, 0x4615470, 0x503b160], 2472)
 
+    def test_collect_seq_200(self):
+        self.check("RE-010-i3919-exchange-collect-seq-200", [0x462fc80], 808)
+
+    def test_perp_books_serialize(self):
+        self.check("RE-010-i3919-exchange-perp-books-serialize", [0x42013b0], 649)
+
     def test_l1map_pairs_entry(self):
         # Already registered by foundation as node115-jsonentry-variant-507af50 (layout stand-in);
         # this packet adds type-level evidence only and registers no window.

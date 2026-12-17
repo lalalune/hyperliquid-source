@@ -1,15 +1,15 @@
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
 $ git rev-parse HEAD  (tree the search ran against)
-c4160e7d7337ff6e8d7ff9d175eb15648f2dbe1e
+d337654c018ba0f05aac4282bcd751e8b82e2bc1
 $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/rebuild.py --build /tmp/l1rows-build --write --discover
-    Finished `release` profile [optimized] target(s) in 0.03s
-lower-half matches not recorded: 20 0x1889bc0 0x1896bc0 0x18a6a20 0x1c57e40 0x1da0e10 0x1da77e0 0x1db4390 0x23069a0 0x2433070 0x24b13c0 0x26ad620 0x277d0f0 0x2930c70 0x2deeb20 0x2dffb40 0x30114b0 0x3013ce0 0x302ee70 0x3030160 0x36d2b20
-{"functions": 4, "windows": 20, "bytes": 4052, "relocation_fields": 102, "drop_in_place": {"windows": 19, "bytes": 3800}, "from_iter": {"windows": 1, "bytes": 252}}
+    Finished `release` profile [optimized] target(s) in 4.60s
+lower-half matches not recorded: 33 0x187c720 0x1889bc0 0x188b570 0x188ef10 0x1896bc0 0x18a6a20 0x18aaed0 0x1c57e40 0x1d958b0 0x1da0e10 0x1da1b90 0x1da3d40 0x1da77e0 0x1db4390 0x1db8790 0x22fbcd0 0x23069a0 0x2315980 0x24296d0 0x2433070 0x24b13c0 0x26a92e0 0x26ad620 0x26b7240 0x277d0f0 0x2930c70 0x2deeb20 0x2dffb40 0x30114b0 0x3013ce0 0x302ee70 0x3030160 0x36d2b20
+{"functions": 6, "windows": 30, "bytes": 6606, "relocation_fields": 159, "drop_in_place": {"windows": 28, "bytes": 5672}, "from_iter": {"windows": 2, "bytes": 934}}
 $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/rebuild.py   (stored bodies compared with the node again)
-{"functions": 4, "windows": 20, "bytes": 4052, "relocation_fields": 102, "drop_in_place": {"windows": 19, "bytes": 3800}, "from_iter": {"windows": 1, "bytes": 252}}
+{"functions": 6, "windows": 30, "bytes": 6606, "relocation_fields": 159, "drop_in_place": {"windows": 28, "bytes": 5672}, "from_iter": {"windows": 2, "bytes": 934}}
 $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/register.py --write
-windows 20 shard ok
+windows 30 shard ok
 $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/callees.py
 0x3d11430 +89 0x458d960 unregistered
 0x3d11430 +151 0x393e830 unregistered
@@ -21,12 +21,16 @@ $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/callees.py
 0x3f41a70 +151 0x393e830 unregistered
 0x3f42b80 +151 0x393e140 unregistered
 0x484f040 +151 0x5255470 unregistered
+0x4851420 +155 0x5252e30 unregistered
 0x485e4c0 +89 0x5858d10 unregistered
 0x485e4c0 +151 0x5251430 unregistered
+0x485fea0 +155 0x5252e30 unregistered
+0x4863720 +155 0x5252e30 unregistered
 0x486b0f0 +89 0x585dd60 unregistered
 0x486b0f0 +151 0x5253790 unregistered
 0x487aa00 +89 0x5858d10 unregistered
 0x487aa00 +151 0x5251430 unregistered
+0x487ee80 +155 0x5252e30 unregistered
 0x4c2d560 +89 0x585dd60 unregistered
 0x4c2d560 +151 0x5253790 unregistered
 0x4de7040 +151 0x5255470 unregistered
@@ -36,17 +40,25 @@ $ python3 -B research/work-items/RE-001-node115-upper-l1map-row-drops/callees.py
 0x4dfab40 +151 0x5251430 unregistered
 0x4f44670 +183 0x4f8ebb0 unregistered
 0x4f44670 +240 0x4f35690 unregistered
+0x50f2030 +89 0x585ba80 unregistered
+0x50f2030 +155 0x5255d70 unregistered
 0x51bca10 +89 0x585dd60 unregistered
 0x51bca10 +151 0x5253790 unregistered
 0x53da510 +89 0x585dd60 unregistered
 0x53da510 +151 0x5253790 unregistered
 0x57de810 +89 0x585dd60 unregistered
 0x57de810 +151 0x5253790 unregistered
+0x5946600 +155 0x5252e30 unregistered
 0x594fe70 +89 0x585dd60 unregistered
 0x594fe70 +151 0x5253790 unregistered
+0x5959d00 +155 0x5252e30 unregistered
+0x5b0bcd0 +155 0x5252e30 unregistered
 0x5b18830 +89 0x585dd60 unregistered
 0x5b18830 +151 0x5253790 unregistered
-{'unregistered': 35, 'registered': 47}
+0x5b28c30 +155 0x5252e30 unregistered
+0x5b9de10 +524 0x585ba80 unregistered
+0x5b9de10 +645 0x5b0fdd0 unregistered
+{'unregistered': 47, 'registered': 79}
 $ python3 work/prsodd/ovl.py   (overlapping node115 windows after registration)
 overlapping pairs 0
 $ python3 research/work-items/RE-001-node115-upper-l1map-row-drops/census.py   (run after registration; count, (length, ring element size, direct calls, registered?, half), example)
@@ -70,6 +82,6 @@ $ python3 research/work-items/RE-001-node115-upper-l1map-row-drops/census.py   (
 25 (202, 96, 3, 'reg', 'L') 0x1892ee0
 16 (202, 96, 3, 'reg', 'U') 0x3cfb7c0
 13 (208, None, 3, 'free', 'L') 0x187c720
-9 (208, None, 3, 'free', 'U') 0x4851420
+9 (208, None, 3, 'reg', 'U') 0x4851420
 1 (242, 304, 3, 'free', 'L') 0x2db0800
 1 (242, 304, 3, 'free', 'U') 0x4dc0bd0

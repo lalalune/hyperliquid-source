@@ -1,0 +1,67 @@
+{
+ "size": 74,
+ "copies": [
+  {
+   "start": 42191280,
+   "end": 42191354,
+   "layout": "a",
+   "target_sha256": "ecf831479fd13b1b40127fbf749b6b23a2c48ab8fad53272e70256cc32a06c11",
+   "router_call": "0x293a43a",
+   "router": "enum PartialEq 0x293a3a0 (tail jump)",
+   "dispatcher_calls": [
+    "0x293a43a"
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "label": "bcmp",
+     "destination": "0x64df9f8",
+     "got_entry": "GLOB_DAT bcmp"
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN63_$LT$ne..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h0f8ca42cb1125c4dE",
+     "label": "l1map_eq",
+     "destination": "0x2e3b250",
+     "callee_fde": [
+      "0x2e3b250",
+      "0x2e3b3f9"
+     ]
+    }
+   ],
+   "relocation_bytes": 8,
+   "raw_equal_bytes": 67
+  }
+ ],
+ "symbol_destinations": {
+  "bcmp": "0x64df9f8",
+  ".text._ZN63_$LT$ne..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h0f8ca42cb1125c4dE": "0x2e3b250"
+ },
+ "rebuilt": {
+  "a": {
+   "symbol": "_ZN50_$LT$ne..Named$u20$as$u20$core..cmp..PartialEq$GT$2eq17heb1bf5430d381059E",
+   "size": 74,
+   "sha256": "9d6e1dd97f63252513a58f5af41c559bb05dbccf698de4580955a58be11d4932",
+   "source": "rebuilt-a.hex"
+  }
+ },
+ "flags": [
+  "--target",
+  "x86_64-unknown-linux-gnu",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "--edition",
+  "2021",
+  "-Ccodegen-units=16",
+  "-Clto=thin"
+ ],
+ "main_rs_sha256": "6329a3b9c2cb049dc002cc6d6a5a905ccb6b95ef72dd6e70fc017bcaa9f4481a",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

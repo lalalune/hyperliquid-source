@@ -1,0 +1,192 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ objdump -d -M intel --start-address=0x5b5b5f0 --stop-address=0x5b5b7d4 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005b5b5f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ece40>:
+ 5b5b5f0:	55                   	push   rbp
+ 5b5b5f1:	41 57                	push   r15
+ 5b5b5f3:	41 56                	push   r14
+ 5b5b5f5:	41 55                	push   r13
+ 5b5b5f7:	41 54                	push   r12
+ 5b5b5f9:	53                   	push   rbx
+ 5b5b5fa:	48 83 ec 18          	sub    rsp,0x18
+ 5b5b5fe:	49 bd 00 00 00 00 00 	movabs r13,0x8000000000000000
+ 5b5b605:	00 00 80 
+ 5b5b608:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+ 5b5b60b:	48 89 c1             	mov    rcx,rax
+ 5b5b60e:	4c 31 e9             	xor    rcx,r13
+ 5b5b611:	48 85 c0             	test   rax,rax
+ 5b5b614:	b8 03 00 00 00       	mov    eax,0x3
+ 5b5b619:	48 0f 48 c1          	cmovs  rax,rcx
+ 5b5b61d:	48 89 fb             	mov    rbx,rdi
+ 5b5b620:	48 8d 0d 3d 2b de fa 	lea    rcx,[rip+0xfffffffffade2b3d]        # 93e164 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x540a2cc>
+ 5b5b627:	48 63 04 81          	movsxd rax,DWORD PTR [rcx+rax*4]
+ 5b5b62b:	48 01 c8             	add    rax,rcx
+ 5b5b62e:	ff e0                	jmp    rax
+ 5b5b630:	4c 8b 76 18          	mov    r14,QWORD PTR [rsi+0x18]
+ 5b5b634:	0f 10 46 18          	movups xmm0,XMMWORD PTR [rsi+0x18]
+ 5b5b638:	4d 85 f6             	test   r14,r14
+ 5b5b63b:	0f 84 24 01 00 00    	je     5b5b765 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecccb>
+ 5b5b641:	0f 29 04 24          	movaps XMMWORD PTR [rsp],xmm0
+ 5b5b645:	4c 8b 66 10          	mov    r12,QWORD PTR [rsi+0x10]
+ 5b5b649:	4c 89 f7             	mov    rdi,r14
+ 5b5b64c:	ff 15 2e 3e 98 00    	call   QWORD PTR [rip+0x983e2e]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 5b5b652:	48 85 c0             	test   rax,rax
+ 5b5b655:	0f 84 6b 01 00 00    	je     5b5b7c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc6a>
+ 5b5b65b:	49 89 c7             	mov    r15,rax
+ 5b5b65e:	48 89 c7             	mov    rdi,rax
+ 5b5b661:	4c 89 e6             	mov    rsi,r12
+ 5b5b664:	4c 89 f2             	mov    rdx,r14
+ 5b5b667:	ff 15 9b 3e 98 00    	call   QWORD PTR [rip+0x983e9b]        # 64df508 <__register_atfork@plt+0xed978>
+ 5b5b66d:	0f 28 04 24          	movaps xmm0,XMMWORD PTR [rsp]
+ 5b5b671:	e9 f5 00 00 00       	jmp    5b5b76b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1eccc5>
+ 5b5b676:	48 8b 6e 20          	mov    rbp,QWORD PTR [rsi+0x20]
+ 5b5b67a:	4c 39 6e 08          	cmp    QWORD PTR [rsi+0x8],r13
+ 5b5b67e:	75 64                	jne    5b5b6e4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecd4c>
+ 5b5b680:	4d 89 ee             	mov    r14,r13
+ 5b5b683:	e9 fa 00 00 00       	jmp    5b5b782 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1eccae>
+ 5b5b688:	4c 8b 6e 20          	mov    r13,QWORD PTR [rsi+0x20]
+ 5b5b68c:	4c 8b 76 10          	mov    r14,QWORD PTR [rsi+0x10]
+ 5b5b690:	0f 10 46 10          	movups xmm0,XMMWORD PTR [rsi+0x10]
+ 5b5b694:	4d 85 f6             	test   r14,r14
+ 5b5b697:	0f 84 b1 00 00 00    	je     5b5b74e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecce2>
+ 5b5b69d:	0f 29 04 24          	movaps XMMWORD PTR [rsp],xmm0
+ 5b5b6a1:	4c 8b 66 08          	mov    r12,QWORD PTR [rsi+0x8]
+ 5b5b6a5:	4c 89 f7             	mov    rdi,r14
+ 5b5b6a8:	ff 15 d2 3d 98 00    	call   QWORD PTR [rip+0x983dd2]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 5b5b6ae:	48 85 c0             	test   rax,rax
+ 5b5b6b1:	0f 84 0f 01 00 00    	je     5b5b7c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc6a>
+ 5b5b6b7:	49 89 c7             	mov    r15,rax
+ 5b5b6ba:	48 89 c7             	mov    rdi,rax
+ 5b5b6bd:	4c 89 e6             	mov    rsi,r12
+ 5b5b6c0:	4c 89 f2             	mov    rdx,r14
+ 5b5b6c3:	ff 15 3f 3e 98 00    	call   QWORD PTR [rip+0x983e3f]        # 64df508 <__register_atfork@plt+0xed978>
+ 5b5b6c9:	0f 28 04 24          	movaps xmm0,XMMWORD PTR [rsp]
+ 5b5b6cd:	e9 82 00 00 00       	jmp    5b5b754 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1eccdc>
+ 5b5b6d2:	48 8b 6e 20          	mov    rbp,QWORD PTR [rsi+0x20]
+ 5b5b6d6:	4c 39 6e 08          	cmp    QWORD PTR [rsi+0x8],r13
+ 5b5b6da:	75 3f                	jne    5b5b71b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecd15>
+ 5b5b6dc:	4d 89 ee             	mov    r14,r13
+ 5b5b6df:	e9 bd 00 00 00       	jmp    5b5b7a1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc8f>
+ 5b5b6e4:	4c 8b 76 18          	mov    r14,QWORD PTR [rsi+0x18]
+ 5b5b6e8:	4d 85 f6             	test   r14,r14
+ 5b5b6eb:	0f 84 88 00 00 00    	je     5b5b779 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1eccb7>
+ 5b5b6f1:	4c 8b 66 10          	mov    r12,QWORD PTR [rsi+0x10]
+ 5b5b6f5:	4c 89 f7             	mov    rdi,r14
+ 5b5b6f8:	ff 15 82 3d 98 00    	call   QWORD PTR [rip+0x983d82]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 5b5b6fe:	48 85 c0             	test   rax,rax
+ 5b5b701:	0f 84 bf 00 00 00    	je     5b5b7c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc6a>
+ 5b5b707:	49 89 c7             	mov    r15,rax
+ 5b5b70a:	48 89 c7             	mov    rdi,rax
+ 5b5b70d:	4c 89 e6             	mov    rsi,r12
+ 5b5b710:	4c 89 f2             	mov    rdx,r14
+ 5b5b713:	ff 15 ef 3d 98 00    	call   QWORD PTR [rip+0x983def]        # 64df508 <__register_atfork@plt+0xed978>
+ 5b5b719:	eb 67                	jmp    5b5b782 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1eccae>
+ 5b5b71b:	4c 8b 76 18          	mov    r14,QWORD PTR [rsi+0x18]
+ 5b5b71f:	4d 85 f6             	test   r14,r14
+ 5b5b722:	74 74                	je     5b5b798 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc98>
+ 5b5b724:	4c 8b 66 10          	mov    r12,QWORD PTR [rsi+0x10]
+ 5b5b728:	4c 89 f7             	mov    rdi,r14
+ 5b5b72b:	ff 15 4f 3d 98 00    	call   QWORD PTR [rip+0x983d4f]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 5b5b731:	48 85 c0             	test   rax,rax
+ 5b5b734:	0f 84 8c 00 00 00    	je     5b5b7c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc6a>
+ 5b5b73a:	49 89 c7             	mov    r15,rax
+ 5b5b73d:	48 89 c7             	mov    rdi,rax
+ 5b5b740:	4c 89 e6             	mov    rsi,r12
+ 5b5b743:	4c 89 f2             	mov    rdx,r14
+ 5b5b746:	ff 15 bc 3d 98 00    	call   QWORD PTR [rip+0x983dbc]        # 64df508 <__register_atfork@plt+0xed978>
+ 5b5b74c:	eb 53                	jmp    5b5b7a1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc8f>
+ 5b5b74e:	41 bf 01 00 00 00    	mov    r15d,0x1
+ 5b5b754:	4c 89 33             	mov    QWORD PTR [rbx],r14
+ 5b5b757:	4c 89 7b 08          	mov    QWORD PTR [rbx+0x8],r15
+ 5b5b75b:	0f 11 43 10          	movups XMMWORD PTR [rbx+0x10],xmm0
+ 5b5b75f:	4c 89 6b 20          	mov    QWORD PTR [rbx+0x20],r13
+ 5b5b763:	eb 52                	jmp    5b5b7b7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc79>
+ 5b5b765:	41 bf 01 00 00 00    	mov    r15d,0x1
+ 5b5b76b:	4c 89 73 08          	mov    QWORD PTR [rbx+0x8],r14
+ 5b5b76f:	4c 89 7b 10          	mov    QWORD PTR [rbx+0x10],r15
+ 5b5b773:	0f 11 43 18          	movups XMMWORD PTR [rbx+0x18],xmm0
+ 5b5b777:	eb 3b                	jmp    5b5b7b4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc7c>
+ 5b5b779:	41 bf 01 00 00 00    	mov    r15d,0x1
+ 5b5b77f:	45 31 f6             	xor    r14d,r14d
+ 5b5b782:	48 89 6b 20          	mov    QWORD PTR [rbx+0x20],rbp
+ 5b5b786:	4c 89 73 08          	mov    QWORD PTR [rbx+0x8],r14
+ 5b5b78a:	4c 89 7b 10          	mov    QWORD PTR [rbx+0x10],r15
+ 5b5b78e:	4c 89 73 18          	mov    QWORD PTR [rbx+0x18],r14
+ 5b5b792:	49 83 c5 02          	add    r13,0x2
+ 5b5b796:	eb 1c                	jmp    5b5b7b4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ecc7c>
+ 5b5b798:	41 bf 01 00 00 00    	mov    r15d,0x1
+ 5b5b79e:	45 31 f6             	xor    r14d,r14d
+ 5b5b7a1:	48 89 6b 20          	mov    QWORD PTR [rbx+0x20],rbp
+ 5b5b7a5:	4c 89 73 08          	mov    QWORD PTR [rbx+0x8],r14
+ 5b5b7a9:	4c 89 7b 10          	mov    QWORD PTR [rbx+0x10],r15
+ 5b5b7ad:	4c 89 73 18          	mov    QWORD PTR [rbx+0x18],r14
+ 5b5b7b1:	49 ff c5             	inc    r13
+ 5b5b7b4:	4c 89 2b             	mov    QWORD PTR [rbx],r13
+ 5b5b7b7:	48 83 c4 18          	add    rsp,0x18
+ 5b5b7bb:	5b                   	pop    rbx
+ 5b5b7bc:	41 5c                	pop    r12
+ 5b5b7be:	41 5d                	pop    r13
+ 5b5b7c0:	41 5e                	pop    r14
+ 5b5b7c2:	41 5f                	pop    r15
+ 5b5b7c4:	5d                   	pop    rbp
+ 5b5b7c5:	c3                   	ret
+ 5b5b7c6:	bf 01 00 00 00       	mov    edi,0x1
+ 5b5b7cb:	4c 89 f6             	mov    rsi,r14
+ 5b5b7ce:	ff 15 c4 3c 98 00    	call   QWORD PTR [rip+0x983cc4]        # 64df498 <__register_atfork@plt+0xed908>
+
+$ python3 -B research/work-items/RE-008-node115-string-option-enum-clone/verify.py
+caller 0x5b3ead0 and the call to registered 0x5b5c100 at 0x5b3fc9c share FDE 0x5b3ea20..0x5b3fd42
+#115 FDE 0x5b5b5f0..0x5b5b7d4 (484 B), direct caller 0x5b3ead0
+host _ZN46_$LT$pair..X$u20$as$u20$core..clone..Clone$GT$5clone17hb99de216b276d9d0E at 0x1a4b0, 484 B, raw body 554157415641554154534883ec1849bd0000000000000080488b064889c14c31e94885c0b803000000480f48c14889fb488d0d9111ffff486304814801c8ffe04c8b76180f1046184d85f60f84240100000f2904244c8b66104c89f7ff15b66803004885c00f846b0100004989c74889c74c89e64c89f2ff15a36803000f280424e9f5000000488b6e204c396e0875644d89eee9fa0000004c8b6e204c8b76100f1046104d85f60f84b10000000f2904244c8b66084c89f7ff155a6803004885c00f840f0100004989c74889c74c89e64c89f2ff15476803000f280424e982000000488b6e204c396e08753f4d89eee9bd0000004c8b76184d85f60f84880000004c8b66104c89f7ff150a6803004885c00f84bf0000004989c74889c74c89e64c89f2ff15f7670300eb674c8b76184d85f674744c8b66104c89f7ff15d76703004885c00f848c0000004989c74889c74c89e64c89f2ff15c4670300eb5341bf010000004c89334c897b080f1143104c896b20eb5241bf010000004c8973084c897b100f114318eb3b41bf010000004531f648896b204c8973084c897b104c8973184983c502eb1c41bf010000004531f648896b204c8973084c897b104c89731849ffc54c892b4883c4185b415c415d415e415f5dc3bf010000004c89f6ff1514670300
+host reloc +51 type 2 addend 10020 section+10020 (section-relative)
+host reloc +94 type 9 addend -4 _rjem_malloc
+host reloc +121 type 9 addend -4 memcpy
+host reloc +186 type 9 addend -4 _rjem_malloc
+host reloc +213 type 9 addend -4 memcpy
+host reloc +266 type 9 addend -4 _rjem_malloc
+host reloc +293 type 9 addend -4 memcpy
+host reloc +317 type 9 addend -4 _rjem_malloc
+host reloc +344 type 9 addend -4 memcpy
+host reloc +480 type 9 addend -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+mutation controls: 484 single-bit flips; only the 40 relocation-field bytes are tolerated
++51 lea jump table: #115 0x93e164, 4 entries -> function offsets [64, 226, 134, 152], equal to the harness table
++94 call [GOT 0x64df480] RELATIVE -> 0x6355830 registered as node115-native-w3-tls-0315 (_rjem_malloc); harness: _rjem_malloc
++121 call [GOT 0x64df508] GLOB_DAT memcpy, same symbol in the harness
++186 call [GOT 0x64df480] RELATIVE -> 0x6355830 registered as node115-native-w3-tls-0315 (_rjem_malloc); harness: _rjem_malloc
++213 call [GOT 0x64df508] GLOB_DAT memcpy, same symbol in the harness
++266 call [GOT 0x64df480] RELATIVE -> 0x6355830 registered as node115-native-w3-tls-0315 (_rjem_malloc); harness: _rjem_malloc
++293 call [GOT 0x64df508] GLOB_DAT memcpy, same symbol in the harness
++317 call [GOT 0x64df480] RELATIVE -> 0x6355830 registered as node115-native-w3-tls-0315 (_rjem_malloc); harness: _rjem_malloc
++344 call [GOT 0x64df508] GLOB_DAT memcpy, same symbol in the harness
++480 call [GOT 0x64df498] RELATIVE -> 0x141e264 registered as node115-std-141e264 (_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error); harness: _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+live 5b5b5f0 484 B: non-relocation 444/444 equal, raw 453/484, relocation-qualified
+archived body (relocation fields zeroed): b23343e0d3b0e9566dad8672f2e39e706a14e14ca6751ac4eb1aa55a10858a8c, raw 453/484
+PASS 1 window, 484 B, two builds, 10 relocation destinations decoded on both sides, mutation controls
+
+$ python3 -B research/work-items/RE-008-node115-string-option-enum-clone/variants.py
+harness as committed                       size 484 B, relocations [51, 94, 121, 186, 213, 266, 293, 317, 344, 480], non-relocation 444/444, relocation-qualified True
+Copy field i64                             size 484 B, relocations [51, 94, 121, 186, 213, 266, 293, 317, 344, 480], non-relocation 444/444, relocation-qualified True
+Copy field [u8; 8]                         size 484 B, relocations [51, 94, 121, 186, 213, 266, 293, 317, 344, 480], non-relocation 444/444, relocation-qualified True
+Copy field [u32; 2]                        size 484 B, relocations [51, 94, 121, 186, 213, 266, 293, 317, 344, 480], non-relocation 444/444, relocation-qualified True
+Copy field f64                             size 514 B (target 484): extent differs
+String declared before the Copy field      size 473 B (target 484): extent differs
+
+$ python3 -B tools/byte_window_overlaps.py
+
+(byte_window_overlaps.py printed nothing: no overlapping node115 windows)

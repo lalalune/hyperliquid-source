@@ -12,9 +12,10 @@ ITEM = "research/work-items/RE-001-node115-upper-l1map-row-drops"
 SHARD = "research/byte-windows/foundation-upper-l1map-row-drops.json"
 LABEL = {
     "drop_in_place": "core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of %d-byte rows whose values own nested heap data [stand-in types]",
-    "from_iter": "core (rustc 1.95.0 sysroot) slice::sort::stable::driftsort_main for %d-byte L1Map rows (sort_by closure of BTreeMap::from_iter) [stand-in types]",
+    "spec_from_iter": "alloc (rustc 1.95.0 sysroot) Vec SpecFromIterNested::from_iter over a BTreeMap IntoIter of %d-byte L1Map rows [stand-in types]",
+    "driftsort": "core (rustc 1.95.0 sysroot) slice::sort::stable::driftsort_main for %d-byte L1Map rows (sort_by closure of BTreeMap::from_iter) [stand-in types]",
 }
-SIZES = {"Ayj11_": 168, "Ayj22_": 304, "Ayjf_": 152}
+SIZES = {"Ayjd_": 136, "Ayj11_": 168, "Ayj22_": 304, "Ayjf_": 152}
 
 
 def windows(root=Path(".")):
@@ -23,11 +24,12 @@ def windows(root=Path(".")):
     out = []
     for i, r in enumerate(report["records"]):
         f = report["functions"][r["function"]]
-        crate = "rust-core"
+        family = f["kind"] if f["kind"] == "drop_in_place" else ("driftsort" if "driftsort" in f["symbol"] else "spec_from_iter")
+        crate = "rust-alloc" if family == "spec_from_iter" else "rust-core"
         size = next(v for k, v in SIZES.items() if k in f["symbol"])
         code = blob[f["source_offset"]:f["source_offset"] + f["length"]]
         assert hashlib.sha256(code).hexdigest() == r["source_body_sha256"]
-        out.append({"id": "node115-upper-l1map-rowdrop-%x" % r["start"], "label": LABEL[f["kind"]] % size + " (0x%x)" % r["start"],
+        out.append({"id": "node115-upper-l1map-rowdrop-%x" % r["start"], "label": LABEL[family] % size + " (0x%x)" % r["start"],
                     "component": "foundation", "dependency": crate, "target": "node115",
                     "start": r["start"], "end": r["end"], "target_body_sha256": r["target_body_sha256"],
                     "source": {"path": ITEM + "/bodies.bin", "encoding": "binary", "offset": f["source_offset"],
