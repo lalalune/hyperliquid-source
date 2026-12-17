@@ -991,6 +991,44 @@ fn caps_use_the_opening_remainder_and_live_oracle_after_pretrade() {
 }
 
 #[test]
+fn caps_treat_a_zero_reference_price_as_a_missing_oracle() {
+    use exchange::{
+        dex_registry::registry::Pdi as Slot, orderbook::tif_name_codec::Tif,
+        perp_pretrade::PerpRiskOrder,
+    };
+    let (mut ex, ctx) = state();
+    let asset = PerpAsset(0);
+    let ch = &mut ex.dex_registry.get_mut(Slot(0)).unwrap().clearinghouse;
+    ch.order_caps.at_cap.insert(asset);
+    ch.order_caps.reference_prices.insert(asset, 0);
+    // A zero reference makes the ask's signed change -inf and the
+    // zero-priced bid's change NaN; neither is above the 1% band, so
+    // both used to pass the near-cap check instead of reporting the
+    // missing oracle that an absent reference already reports.
+    for (side, price) in [(Side::Ask, 9_000), (Side::Bid, 0)] {
+        let order = PerpRiskOrder {
+            asset,
+            user: ctx.user,
+            lots: 1000,
+            price,
+            side,
+            immediate: false,
+            crosses: false,
+            risk_flag: false,
+            reduce_only: false,
+            tif: Tif::Gtc,
+            timestamp: 0,
+            client_id: None,
+            bid: 0,
+        };
+        assert_eq!(
+            ex.check_perp_caps(&order, &ctx, |_| panic!()),
+            Err(OrderError::MissingOracle(asset))
+        );
+    }
+}
+
+#[test]
 fn order_id_saturates_and_keeps_the_rejected_input() {
     use exchange::{
         assets::{Px, Sz},
@@ -3779,3 +3817,4 @@ fn perp_rest_cancel_expires_live_priority_at_block_time() {
         }
     }
 }
+
