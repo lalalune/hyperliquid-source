@@ -29,6 +29,7 @@ BUILDS = [
     ("cross-cgu-codec-placements", WI / "RE-015-i3909-cross-cgu-codec-placements/harness", HERE / "build/codec/target", ["constants_cross_cgu_codecs", "chain_ser"], EMIT_RELOCS),
     ("aws-name-visit-enum", WI / "RE-015-node115-aws-name-visit-enum/harness", HERE / "build/visit/target", ["constants_cross_cgu_codecs", "chain_ser"], EMIT_RELOCS),
     ("scratch-name-pair", HERE / "harness", HERE / "harness/target", ["app"], None),
+    ("chainname-debug-forwarders", ROOT / "research/work-items/RE-008-node115-chainname-debug-forwarders/harness", HERE / "build/re008/target", ["one", "two"], None),
     ("replica-bucket-lookup", WI / "RE-015-node115-replica-bucket-lookup/harness", HERE / "build/replica/target", ["app"], EMIT_RELOCS),
 ]
 APP = BUILDS[0][2] / "release" / "app"

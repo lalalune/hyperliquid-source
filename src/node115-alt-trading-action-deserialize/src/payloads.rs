@@ -812,7 +812,7 @@ pub mod system_send_asset {
         pub from_sub_account: Option<Address>,
         pub source_dex_or_spot: Option<Index>,
         pub destination_dex_or_spot: Option<Index>,
-        pub token: TokenIndex,
+        pub token: TokenNumber,
         pub wei: Units,
     }
 }
@@ -1007,7 +1007,7 @@ pub mod outcome_deploy {
     use super::*;
 
     #[derive(Deserialize)]
-    #[serde(rename_all = "camelCase", deny_unknown_fields)]
+    #[serde(rename_all = "camelCase")]
     pub struct OutcomeDeployAction {
         pub venue: Text,
         pub operation: OutcomeDeployOperation,

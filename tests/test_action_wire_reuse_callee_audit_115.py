@@ -49,7 +49,7 @@ class ReuseCalleeAudit(unittest.TestCase):
     def test_reuse_label_follows_compiled_function(self):
         shard = json.loads(self.audit.SHARD.read_text())["windows"]
         for packet in self.audit.PACKETS:
-            records = self.audit.load(packet)
+            records = self.audit.load(packet, current=True)
             canon = self.audit.canonical_of(records)
             for w in shard:
                 if self.audit.source_packet(w) != packet:

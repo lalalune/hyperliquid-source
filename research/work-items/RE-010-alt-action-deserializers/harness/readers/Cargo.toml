@@ -1,0 +1,10 @@
+[package]
+name = "alt-action-readers"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+node115-alt-trading-action-deserialize = { path = "../../../../../src/node115-alt-trading-action-deserialize" }
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
