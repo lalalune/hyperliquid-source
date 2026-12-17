@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 22);
+        assert_eq!(report.missing_slots().count(), 20);
         assert_eq!(
             report
                 .slots()
@@ -71,11 +71,11 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .collect::<Vec<_>>(),
             [
                 4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30,
-                33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55
+                33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55, 56, 57
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 22/59 slots"));
+        assert!(text.contains("missing 20/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(text.contains("[35] multi_sig_tracker"));
         assert!(!text.contains("[38] evm_enabled"));
@@ -698,7 +698,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 24);
+    assert_eq!(report.missing_slots().count(), 22);
 }
 
 #[test]
@@ -1234,4 +1234,154 @@ fn all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_r
             missing(read(&image, &root, &right));
         }
     }
+}
+
+// Independently materialize the cases of RE-009-node115-hash-signature-tracker-root.
+// The populated height, address and time rings each wrap.
+fn signature_inputs(image: &mut [u8], base: usize) -> Vec<Vec<u8>> {
+    let put = |dst: &mut [u8], at: usize, x: u64| dst[at..at + 8].copy_from_slice(&x.to_le_bytes());
+    fn pattern(out: &mut [u8], seed: usize) {
+        for (i, b) in out.iter_mut().enumerate() {
+            *b = (31 * seed + 7 * i) as u8;
+        }
+    }
+    fn signature(out: &mut [u8], key_width: usize, seed: usize) {
+        pattern(&mut out[..key_width], seed);
+        let offset = if key_width == 32 { 32 } else { 24 };
+        pattern(&mut out[offset..offset + 32], seed + 1);
+        pattern(&mut out[offset + 32..offset + 64], seed + 2);
+        out[offset + 64] = 27 + ((seed + 1) & 1) as u8;
+    }
+    let b = &mut image[base..base + 0xb8];
+    let name = b"tracker-fixture".to_vec();
+    set_descriptor(b, 0, name.len() as u64, 1, name.len() as u64);
+    map_descriptor(b, 0x18, 2, 2, 1, 2);
+    put(b, 0x38, 1.5f64.to_bits());
+    put(b, 0x40, (-2.25f64).to_bits());
+    set_descriptor(b, 0x48, 2, 6, 2);
+    map_descriptor(b, 0x60, 2, 9, 1, 2);
+    put(b, 0x80, 95);
+    put(b, 0x88, 0.5f64.to_bits());
+    b[0x90..0x92].fill(1);
+    pattern(&mut b[0x92..0xb2], 15);
+    let mut heights = vec![0; 160];
+    put(&mut heights, 0, 101);
+    heights[40] = 1;
+    heights[41..73].fill(0xb6);
+    put(&mut heights, 80, 100);
+    map_descriptor(&mut heights, 88, 1, 3, 0, 1);
+    pattern(&mut heights[121..153], 1);
+    let mut votes = vec![0; 96];
+    pattern(&mut votes[..32], 2);
+    map_descriptor(&mut votes, 32, 1, 4, 0, 1);
+    map_descriptor(&mut votes, 64, 2, 5, 1, 2);
+    let mut keyed = vec![0xbc; 104];
+    signature(&mut keyed, 32, 3);
+    let mut addresses = vec![0xcd; 192];
+    signature(&mut addresses[96..], 20, 5);
+    signature(&mut addresses[..96], 20, 7);
+    let mut quorum = vec![0; 208];
+    put(&mut quorum, 0, 90);
+    pattern(&mut quorum[72..104], 9);
+    map_descriptor(&mut quorum, 8, 1, 7, 0, 1);
+    put(&mut quorum, 104, 95);
+    pattern(&mut quorum[176..208], 12);
+    map_descriptor(&mut quorum, 144, 1, 8, 0, 1);
+    let mut first = vec![0xde; 96];
+    let mut second = vec![0xef; 96];
+    signature(&mut first, 20, 10);
+    signature(&mut second, 20, 13);
+    let mut times = vec![0xa1; 48];
+    put(&mut times, 0, 101);
+    put_clock(&mut times, 8, 1970, 1, 0, 0);
+    put(&mut times, 24, 100);
+    put_clock(&mut times, 32, 2024, 61, 43_205, 250_000_000);
+    vec![
+        name, heights, votes, keyed, addresses, quorum, first, second, times,
+    ]
+}
+
+fn tracker_report(image: &[u8], allocations: &[Vec<u8>]) -> Node115RootReport {
+    let refs: Vec<_> = allocations
+        .iter()
+        .enumerate()
+        .map(|(i, bytes)| (1 + i as u64, bytes.as_slice()))
+        .collect();
+    with_buffers(image, &refs)
+}
+
+#[test]
+fn both_compact_signature_trackers_match_the_independent_raw_oracle() {
+    use node115_abci::abci_hash::{compute_reduction_node_root, encode_reduction_node};
+    let oracle = include_str!(
+        "../../../research/work-items/RE-009-node115-hash-signature-tracker-root/oracle.tsv"
+    );
+    for (slot, base) in [(56, 0x3d98), (57, 0x3e50)] {
+        for case in ["empty", "populated", "populated_h_absent"] {
+            let mut image = compact_image();
+            let buffers = if case == "empty" {
+                Vec::new()
+            } else {
+                signature_inputs(&mut image, base)
+            };
+            if case == "populated_h_absent" {
+                image[base + 0x90..base + 0x92].fill(0);
+            }
+            let report = tracker_report(&image, &buffers);
+            let subtree = captured(&report, slot);
+            let row = oracle
+                .lines()
+                .find(|l| l.starts_with(&format!("tree\t{case}\t")))
+                .unwrap();
+            let fields: Vec<_> = row.split('\t').collect();
+            let hex = |raw: &[u8]| raw.iter().map(|b| format!("{b:02x}")).collect::<String>();
+            assert_eq!(
+                hex(&encode_reduction_node(subtree).unwrap()),
+                fields[2],
+                "{case}"
+            );
+            assert_eq!(
+                hex(&compute_reduction_node_root(subtree).unwrap()),
+                fields[3],
+                "{case}"
+            );
+        }
+    }
+}
+
+#[test]
+fn signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation() {
+    let mut image = compact_image();
+    let base = 0x3d98;
+    let buffers = signature_inputs(&mut image, base);
+    let good = tracker_report(&image, &buffers);
+    let check_missing = |report: Node115RootReport| {
+        assert!(report.slots().nth(56).unwrap().capture.is_none());
+        assert_eq!(captured(&report, 57), captured(&good, 57));
+    };
+    for i in 0..buffers.len() {
+        let mut bad = buffers.clone();
+        bad[i].pop();
+        check_missing(tracker_report(&image, &bad));
+        bad[i].clear();
+        check_missing(tracker_report(&image, &bad));
+    }
+    for i in [0, 1, 2, 4] {
+        let mut bad = buffers.clone();
+        match i {
+            0 => bad[0][0] = 0xff,
+            1 => bad[1][40] = 2,
+            2 => map_descriptor(&mut bad[2], 64, 1, 4, 0, 1),
+            4 => bad[4].copy_within(0..20, 96),
+            _ => unreachable!(),
+        }
+        check_missing(tracker_report(&image, &bad));
+    }
+    for (cap, head, count) in [(1 << 63, 0, 2), (2, 5, 2), (2, 0, 3), (u64::MAX, 0, 1)] {
+        let mut bad = image.clone();
+        map_descriptor(&mut bad, base + 24, cap, 2, head, count);
+        check_missing(tracker_report(&bad, &buffers));
+    }
+    image[base + 0x91] = 2;
+    check_missing(tracker_report(&image, &buffers));
 }
