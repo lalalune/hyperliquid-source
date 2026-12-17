@@ -323,3 +323,80 @@ pub fn advance_selector(
     }
     SelectorOutcome::ConsumersCalled
 }
+
+/// Opaque three-word records, in little-endian stack order.
+pub type SnapshotRecord = [u64; 3];
+
+/// Initialized prefix at worker stack +0x200. The short form leaves
+/// sixteen trailing bytes unspecified.
+#[derive(Debug, PartialEq, Eq)]
+pub enum JoinInput {
+    Short {
+        marker: u64,
+        records: [SnapshotRecord; 2],
+    },
+    Full([SnapshotRecord; 3]),
+}
+
+pub trait JoinEffects: SelectorEffects {
+    /// Take the results saved by the preceding two consume calls.
+    fn consumer_results(&mut self) -> (SnapshotRecord, [SnapshotRecord; 3]);
+    fn transform(
+        &mut self,
+        va: u64,
+        input: SnapshotRecord,
+        flag: u8,
+        callback: u64,
+    ) -> SnapshotRecord;
+    /// Update the worker accumulator and save the helper result for cleanup.
+    /// Return its first word.
+    fn insert(&mut self, va: u64, first: SnapshotRecord, input: JoinInput) -> u64;
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct JoinedSelector {
+    pub result_word: u64,
+    pub retained: Option<SnapshotRecord>,
+    pub worker: OuterPath,
+}
+
+/// Normal returns only. Earlier stops preserve advance_selector's outcome.
+pub fn join_selector(
+    which: WrapperKind,
+    input: &[u8; 27],
+    raw_mode: u64,
+    context_word: u64,
+    effects: &mut impl JoinEffects,
+) -> Result<JoinedSelector, SelectorOutcome> {
+    let outcome = advance_selector(which, input, raw_mode, context_word, effects);
+    if outcome != SelectorOutcome::ConsumersCalled {
+        return Err(outcome);
+    }
+    let route = dispatch(which, input, raw_mode, context_word);
+    let worker = route.worker.unwrap();
+    let (transform, insert) = match route.outer.path {
+        OuterPath::Worker0 | OuterPath::Worker3 => (0x22b6070, 0x2dc2a60),
+        OuterPath::Worker1 | OuterPath::Worker2 => (0x22b6220, 0x2dc31b0),
+        OuterPath::Special => unreachable!(),
+    };
+    let (first, [a, b, c]) = effects.consumer_results();
+    let mut convert =
+        |record| effects.transform(transform, record, worker.flags[0], worker.callback_va);
+    let records = [convert(a), convert(b)];
+    let (payload, retained) = if worker.flags[1] == 0 {
+        (
+            JoinInput::Short {
+                marker: ALL,
+                records,
+            },
+            Some(c),
+        )
+    } else {
+        (JoinInput::Full([records[0], records[1], convert(c)]), None)
+    };
+    Ok(JoinedSelector {
+        result_word: effects.insert(insert, first, payload),
+        retained,
+        worker: route.outer.path,
+    })
+}
