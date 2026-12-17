@@ -183,6 +183,69 @@ def test_packet_records():
         assert (PACKET_DIR / name).exists()
 
 
+def test_non_plain_shapes_rejected_not_summed_as_keys_or_bytes():
+    # A dict group would sum as its keys, a two-key dict element as
+    # its keys, and a bytes/list element as a (key, value) pair;
+    # none is the documented list of (key, value) tuples.
+    for bad_group in ({(1, 7): 0, (2, 5): 0}, ((1, 7),), "x"):
+        try:
+            distinct_sum({"chain": [node(1, [bad_group])]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for group %r"
+                                 % (bad_group,))
+    for bad_element in ({1: 0, 99: 0}, b"\x01\x07", [1, 7], (1,),
+                        (1, 7, 9)):
+        try:
+            distinct_sum({"chain": [node(1, [[bad_element]])]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for element %r"
+                                 % (bad_element,))
+    # Controls: shapes the walk never reads stay unread -- groups
+    # past the count, and a skipped node's groups.
+    assert distinct_sum({"chain": [node(1, [[(1, 7)], "x"])]}) == 7
+    assert distinct_sum({"chain": [node(0, "x")]}) == 0
+
+
+def test_non_plain_containers_and_out_rejected():
+    class DictSubclass(dict):
+        pass
+
+    class ListSubclass(list):
+        pass
+
+    for bad_head in (DictSubclass(chain=[]),
+                     {"chain": ListSubclass([])},
+                     {"chain": (node(1, [[(1, 7)]]),)},
+                     {"chain": [DictSubclass(count=1,
+                                             groups=[[(1, 7)]])]},
+                     {"chain": [node(1, ListSubclass([[(1, 7)]]))]}):
+        try:
+            distinct_sum(bad_head)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r"
+                                 % (bad_head,))
+    outer = {"field788": {"field28": {"chain": [
+        node(1, [[(1, 9)]])]}}}
+    for bad_out in ({0: None}, [None, None], [], (None,)):
+        try:
+            distinct_sum_getter(outer, bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for out %r"
+                                 % (bad_out,))
+    # A well-formed call still stores and returns 1.
+    out = [None]
+    assert distinct_sum_getter(outer, out) == 1
+    assert out[0] == 9
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
