@@ -18,8 +18,15 @@ def load(packet):
 
 
 class Packet:
+    # The repository's pytest wildcard also finds this mixin. Only
+    # concrete suites have a packet path and a census to verify.
+    __test__ = False
     packet = None
     unsafe_crates = set()      # harness crates that do not forbid unsafe code
+
+    def __init_subclass__(cls):
+        super().__init_subclass__()
+        cls.__test__ = True
 
     @classmethod
     def setUpClass(cls):
