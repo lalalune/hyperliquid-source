@@ -1,0 +1,16 @@
+[package]
+name = "state-cancel"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+name = "state"
+path = "state.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 256

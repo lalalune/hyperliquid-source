@@ -1,0 +1,290 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-book-id-collection-5b84420",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Book cancellation primary slab ID filter and Vec collection (0x5b84420)",
+      "start": 95962144,
+      "end": 95962604,
+      "target_body_sha256": "d680df41299feaa0d34dadb7e78fa80833ff723c3473ad18c622045e616970d8",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE, two primary-only branch callers, Rust 1.95.0 STT_FUNC placed from sibling collector and ELF slots",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-slab-id-collection/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "d680df41299feaa0d34dadb7e78fa80833ff723c3473ad18c622045e616970d8"
+      },
+      "evidence": "research/work-items/RE-006-i3915-slab-id-collection/README.md",
+      "relocations": null
+    }
+  ],
+  "paths": [
+    [
+      "0x58f43e0",
+      "0x59130b0",
+      "0x5346fe0",
+      "0x5b84420"
+    ],
+    [
+      "0x58f49a0",
+      "0x59130b0",
+      "0x5346fe0",
+      "0x5b84420"
+    ],
+    [
+      "0x58f40f0",
+      "0x5913270",
+      "0x5346be0",
+      "0x5b84420"
+    ],
+    [
+      "0x58f46b0",
+      "0x5913270",
+      "0x5346be0",
+      "0x5b84420"
+    ]
+  ],
+  "raw": {
+    "bytes": 460,
+    "raw_equal_bytes": 436,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 432,
+    "equal_non_relocation_bytes": 432,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      36,
+      37,
+      38,
+      39,
+      105,
+      106,
+      107,
+      228,
+      229,
+      230,
+      231,
+      321,
+      322,
+      323,
+      324,
+      416,
+      417,
+      418,
+      448,
+      449,
+      450,
+      456,
+      457,
+      458
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "unplaced_sha256": "fe88ebb66a8db5396d54afd0fbe7ce358e8ad1060dbbb7794722bad0b2294ca1",
+  "relocations": [
+    {
+      "offset": 36,
+      "width": 4,
+      "addend": -4,
+      "kind": 4,
+      "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h992ea394b031f97aE"
+    },
+    {
+      "offset": 105,
+      "width": 4,
+      "addend": -4,
+      "kind": 9,
+      "symbol": "_rjem_malloc"
+    },
+    {
+      "offset": 228,
+      "width": 4,
+      "addend": -4,
+      "kind": 4,
+      "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h992ea394b031f97aE"
+    },
+    {
+      "offset": 321,
+      "width": 4,
+      "addend": -4,
+      "kind": 4,
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd55b875ad9730b78E"
+    },
+    {
+      "offset": 416,
+      "width": 4,
+      "addend": -4,
+      "kind": 9,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+      "offset": 448,
+      "width": 4,
+      "addend": -4,
+      "kind": 9,
+      "symbol": "_rjem_sdallocx"
+    },
+    {
+      "offset": 456,
+      "width": 4,
+      "addend": -4,
+      "kind": 4,
+      "symbol": "_Unwind_Resume"
+    }
+  ],
+  "roles": [
+    "next",
+    "alloc",
+    "next",
+    "reserve",
+    "error",
+    "free",
+    "resume"
+  ],
+  "sibling": 95884016,
+  "destinations": {
+    "free": 105772192,
+    "alloc": 105772160,
+    "error": 105772184,
+    "resume": 104794704,
+    "next": 85148656,
+    "reserve": 93731344
+  },
+  "fde": {
+    "fde": 20715856,
+    "cie": 17028612,
+    "start": 95962144,
+    "end": 95962604,
+    "lsda": 4164964
+  },
+  "cfi": "410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020368010e38410e30420e28420e20420e18420e10410e08410eb001000000000000",
+  "lsda": "ffff011700e0010000e00108a60300aa021ba40300c5028701000000",
+  "differences": [
+    [
+      36,
+      0,
+      168
+    ],
+    [
+      37,
+      0,
+      255
+    ],
+    [
+      38,
+      0,
+      90
+    ],
+    [
+      39,
+      0,
+      255
+    ],
+    [
+      105,
+      0,
+      243
+    ],
+    [
+      106,
+      0,
+      175
+    ],
+    [
+      107,
+      0,
+      149
+    ],
+    [
+      228,
+      0,
+      232
+    ],
+    [
+      229,
+      0,
+      254
+    ],
+    [
+      230,
+      0,
+      90
+    ],
+    [
+      231,
+      0,
+      255
+    ],
+    [
+      321,
+      0,
+      171
+    ],
+    [
+      322,
+      0,
+      244
+    ],
+    [
+      323,
+      0,
+      221
+    ],
+    [
+      324,
+      0,
+      255
+    ],
+    [
+      416,
+      0,
+      212
+    ],
+    [
+      417,
+      0,
+      174
+    ],
+    [
+      418,
+      0,
+      149
+    ],
+    [
+      448,
+      0,
+      188
+    ],
+    [
+      449,
+      0,
+      174
+    ],
+    [
+      450,
+      0,
+      149
+    ],
+    [
+      456,
+      0,
+      100
+    ],
+    [
+      457,
+      0,
+      196
+    ],
+    [
+      458,
+      0,
+      134
+    ]
+  ]
+}
