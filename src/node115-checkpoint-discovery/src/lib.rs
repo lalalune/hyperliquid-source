@@ -13,6 +13,9 @@ use std::path::{Path, PathBuf};
 mod limited_display;
 use limited_display::LimitedDisplay;
 
+mod predicate;
+use predicate::matches_kind;
+
 #[allow(dead_code)]
 #[path = "../../node115-base/src/build_mode.rs"]
 mod build_mode;
@@ -69,8 +72,8 @@ impl std::error::Error for ScanError {
     }
 }
 
-fn canonical_paths(directory: &Path) -> Result<Vec<String>, ScanError> {
-    if !directory.is_dir() {
+fn canonical_paths(directory: &Path, initialize: &impl Fn()) -> Result<Vec<String>, ScanError> {
+    if !matches_kind::<true>(directory, initialize) {
         return Err(ScanError::Missing(directory.to_owned()));
     }
     let rows: Vec<_> = fs::read_dir(directory)
@@ -128,8 +131,8 @@ fn scan_markers(
             continue;
         };
         let path = Path::new(name);
-        if path.join("CHECKPOINT_COMPLETE").is_file()
-            || path.join("CHECKPOINT_COMPLETE_EVMSTATE").is_file()
+        if matches_kind::<false>(&path.join("CHECKPOINT_COMPLETE"), &initialize)
+            || matches_kind::<false>(&path.join("CHECKPOINT_COMPLETE_EVMSTATE"), &initialize)
         {
             completed.push(Candidate {
                 height,
@@ -160,7 +163,7 @@ pub fn scan_with_mode(
     directory: &Path,
     initialize: impl Fn(),
 ) -> Result<Vec<Candidate>, ScanError> {
-    let paths = canonical_paths(directory)?;
+    let paths = canonical_paths(directory, &initialize)?;
     let (completed, _) = scan_markers(&paths, initialize);
     if completed.is_empty() {
         return Err(ScanError::NoComplete(paths));
@@ -179,7 +182,7 @@ pub fn scan_message_with_mode(
     directory: &Path,
     initialize: impl Fn(),
 ) -> Result<Vec<Candidate>, String> {
-    let paths = canonical_paths(directory).map_err(|error| error.to_string())?;
+    let paths = canonical_paths(directory, &initialize).map_err(|error| error.to_string())?;
     let (completed, rejected) = scan_markers(&paths, initialize);
     if completed.is_empty() {
         return Err(LimitedDisplay(format_args!(
