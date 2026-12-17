@@ -1,0 +1,15 @@
+test shared_bucket_to_driver ...
+thread 'shared_bucket_to_driver' (130739) panicked at tests/insert.rs:65:5:
+assertion `left == right` failed
+  left: 18446744073709551615
+ right: 64
+FAILED
+
+failures:
+
+failures:
+    shared_bucket_to_driver
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test insert`

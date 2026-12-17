@@ -416,3 +416,36 @@ impl MapProgress {
         Some(result)
     }
 }
+
+impl MapStep {
+    /// Project the chain and both defaultable map slots into a partial
+    /// record. Present inputs are opaque successful reader outputs, never
+    /// dereferenced. This byte projection does not transfer ownership.
+    /// A pending field leaves the entire record untouched.
+    pub fn project_record(
+        &self,
+        record: &mut [u8; 0xba0],
+        ua_r: Option<&[u8; 32]>,
+        msc: Option<&[u8; 64]>,
+    ) {
+        let Self::Complete(name) = self else { return };
+        store_chain(record, *name);
+        let ua = &mut record[0x9f8..0xa18];
+        if let Some(value) = ua_r {
+            ua.copy_from_slice(value);
+        } else {
+            ua.fill(0);
+            ua[8..16].copy_from_slice(&8u64.to_le_bytes());
+        }
+        let slot = &mut record[0xa38..0xa78];
+        if let Some(value) = msc {
+            slot.copy_from_slice(value);
+        } else {
+            // The final five bytes come from scratch with no established
+            // default. Only project the known prefix through the flag byte.
+            slot[..59].fill(0);
+            slot[8..16].copy_from_slice(&8u64.to_le_bytes());
+            slot[32..40].copy_from_slice(&0.4f64.to_le_bytes());
+        }
+    }
+}

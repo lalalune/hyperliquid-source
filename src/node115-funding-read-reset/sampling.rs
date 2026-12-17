@@ -46,3 +46,25 @@ impl Sampling {
         Some(auxiliary)
     }
 }
+
+impl Sampling {
+    /// For a nonempty pass, apply the owner's +0x4200 threshold. Supply
+    /// the packed-date difference at 0x162a290 (latest minus first) as
+    /// floor seconds and normalized nanos. None preserves its fault edge.
+    /// A zero first date has already been replaced by sample().
+    pub fn auxiliary_gate(
+        &self,
+        threshold: f64,
+        difference: impl FnOnce(FundingTime, FundingTime) -> Option<(i64, u32)>,
+    ) -> Option<(f64, bool)> {
+        let (seconds, nanos) = difference(self.latest, self.first)?;
+        // A negative floor second remains nonpositive even after adding
+        // the fraction. Its signed remainder conversion clamps to +0.
+        let elapsed = if seconds < 0 {
+            0.0
+        } else {
+            seconds as f64 + f64::from(nanos) / 1_000_000_000.0
+        };
+        Some((elapsed, elapsed > threshold))
+    }
+}

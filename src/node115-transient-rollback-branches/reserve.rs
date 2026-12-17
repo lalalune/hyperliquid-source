@@ -562,3 +562,96 @@ impl CheckpointOwner<'_> {
             .map_err(CheckpointError::Journal)
     }
 }
+
+pub mod frame {
+    //! Selected first-frame paths in #115 0x29837a0.
+    use super::{
+        CheckpointError, CheckpointOwner, Image, LogDrop, RestoreState, SizedRelease,
+        TransientImages,
+    };
+
+    pub struct Frame<'a, 'r> {
+        pub owner: &'a mut CheckpointOwner<'r>,
+        saved: [usize; 3],
+    }
+
+    impl<'r> CheckpointOwner<'r> {
+        /// At 0x2983f54, after admission. None projects the overflow edge.
+        pub fn enter_frame(&mut self) -> Option<Frame<'_, 'r>> {
+            let saved = [self.log_len, self.journal.length, self.secondary_len];
+            self.depth = self.depth.checked_add(1)?;
+            Some(Frame { owner: self, saved })
+        }
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum ProviderExit {
+        Continue,
+        Special,
+        // Descriptor at the join at 0x2984abf.
+        Commit([usize; 3]),
+        Revert([usize; 3]),
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum FrameError<E> {
+        ShortLogs,
+        Collect(E),
+        Revert(CheckpointError<E>),
+    }
+
+    /// Storage and callbacks shared by first-frame rollback sites.
+    pub struct Undo<'a, 'b, A, R, D, O> {
+        pub images: &'b mut TransientImages<'a>,
+        pub state: &'b mut RestoreState,
+        pub allocate: A,
+        pub release: R,
+        pub drop_log: D,
+        pub other: O,
+    }
+
+    impl Frame<'_, '_> {
+        /// Zero and 0x38 stop at their separate continuations. The collect
+        /// hook includes replacement of the initially empty descriptor.
+        pub fn provider<'a, E>(
+            self,
+            status: u8,
+            collect: impl FnOnce(&[[usize; 10]]) -> Result<[usize; 3], E>,
+            undo: Undo<
+                'a,
+                '_,
+                impl FnMut(usize, usize) -> Option<Image<'a>>,
+                impl FnMut(SizedRelease),
+                impl FnMut(LogDrop<'_>) -> Result<(), E>,
+                impl FnMut(&[u8; 88], bool) -> Result<(), E>,
+            >,
+        ) -> Result<ProviderExit, FrameError<E>> {
+            match status {
+                0 => Ok(ProviderExit::Continue),
+                0x38 => Ok(ProviderExit::Special),
+                1..=4 => {
+                    self.owner.depth = self.owner.depth.saturating_sub(1);
+                    Ok(ProviderExit::Commit([0, 8, 0]))
+                }
+                _ => {
+                    if self.owner.log_len < self.saved[0] {
+                        return Err(FrameError::ShortLogs);
+                    }
+                    let suffix = &self.owner.logs[self.saved[0]..self.owner.log_len];
+                    let descriptor = collect(suffix).map_err(FrameError::Collect)?;
+                    self.owner
+                        .revert_checkpoint(
+                            self.saved,
+                            (undo.images, undo.state),
+                            undo.allocate,
+                            undo.release,
+                            undo.drop_log,
+                            undo.other,
+                        )
+                        .map_err(FrameError::Revert)?;
+                    Ok(ProviderExit::Revert(descriptor))
+                }
+            }
+        }
+    }
+}

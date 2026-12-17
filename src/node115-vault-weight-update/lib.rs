@@ -902,3 +902,49 @@ impl BaseLedger {
         Ok((difference.max(0) as u64).saturating_sub(withheld))
     }
 }
+
+/// Diagnostics from the three stages of ledger-backed admission, in call order.
+#[derive(Debug, PartialEq, Eq)]
+pub enum LedgerAdmissionEvent {
+    Amount([u8; 20], amount::IndexedOverflow),
+    Guard(AdmissionEvent),
+    Capacity(CapacityOverflow),
+}
+
+impl<'a> Transfer<'a> {
+    /// Read the vault and children from the same ledger as the source.
+    /// Only a successful admission may proceed to Admitted::settle_ledger.
+    /// The reserve lookup addresses the separate table at owner+0xa8.
+    pub fn admit_ledger(
+        self,
+        map: &BTreeMap<[u8; 20], Value>,
+        ledger: &BaseLedger,
+        inputs: &LedgerInputs<'_>,
+        cap: u8,
+        reserve: impl FnOnce([u8; 20]) -> Option<u64>,
+        report: impl FnMut(LedgerAdmissionEvent),
+    ) -> Result<Admitted<'a>, AdmissionStop<CapacityStop>> {
+        use LedgerAdmissionEvent::*;
+        // The three callbacks run sequentially and share the diagnostic sink.
+        let report = std::cell::RefCell::new(report);
+        self.admit_by_address(
+            map,
+            |key| {
+                ledger
+                    .amount(key, inputs, |e| report.borrow_mut()(Amount(key, e)))
+                    .map_err(CapacityStop::Position)
+            },
+            |source| {
+                ledger.capacity(
+                    source,
+                    inputs.parameters,
+                    cap,
+                    |key| reserve_exempt(&key),
+                    reserve,
+                    |e| report.borrow_mut()(Capacity(e)),
+                )
+            },
+            |e| report.borrow_mut()(Guard(e)),
+        )
+    }
+}

@@ -109,6 +109,24 @@ pub fn search_retained<'a>(
     Err(Image)
 }
 
+/// Join the two exits of the retained-key search. For alternate storage
+/// the caller supplies the native queue corresponding to the image header.
+/// Only the discriminant survives the branch at 0x53787d2.
+pub fn contains_retained<'a>(
+    image: &[u8],
+    query: &super::queue::QueueKey,
+    resolve: impl FnMut(usize) -> Option<&'a super::tag95_order::Ordered>,
+    alternate: Option<&super::queue::Rows>,
+) -> Result<bool, SearchError> {
+    match search_retained(image, query.payload(), resolve)? {
+        Search::Found(_) => Ok(true),
+        Search::Miss => Ok(false),
+        Search::Alternate(_) => {
+            Ok(super::queue::search_queue(alternate.ok_or(SearchError::Image)?, query).is_ok())
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::Tag56;
