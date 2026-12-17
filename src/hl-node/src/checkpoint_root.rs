@@ -6,12 +6,13 @@
 
 mod bucket_guards;
 mod clocks;
+mod funding_error;
 
 use std::fmt;
 
 use crate::engine::NodeEngine;
 use node115_abci::abci_hash::{
-    CaptureSlot, ROOT_CAPTURE_SLOT_COUNT,
+    CaptureSlot, ROOT_CAPTURE_SLOT_COUNT, ReductionNode, ReductionRow, blake3_hash,
     compact_exchange::{FragmentError, compact_exchange_rows},
 };
 
@@ -128,6 +129,7 @@ impl Node115RootReport {
             .into_iter()
             .chain(bucket_guards::rows(image))
             .chain(clocks::rows(image))
+            .chain(funding_error::rows(image))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
@@ -181,4 +183,19 @@ impl fmt::Display for Node115RootReport {
         }
         Ok(())
     }
+}
+
+/// A present payload always precedes marker 1. An absent payload leaves
+/// only the original marker index 1, with an eight-byte zero preimage.
+fn optional(value: Option<ReductionNode>) -> ReductionNode {
+    let mut rows = Vec::with_capacity(2);
+    let marker = u64::from(value.is_some());
+    if let Some(value) = value {
+        rows.push(ReductionRow { index: 0, value });
+    }
+    rows.push(ReductionRow {
+        index: 1,
+        value: ReductionNode::Leaf(blake3_hash(&marker.to_le_bytes())),
+    });
+    ReductionNode::Nested(rows)
 }

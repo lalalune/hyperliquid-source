@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 38);
+        assert_eq!(report.missing_slots().count(), 37);
         assert_eq!(
             report
                 .slots()
@@ -70,11 +70,12 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                4, 5, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 38, 43, 45, 46, 50, 55
+                4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 38, 43, 45, 46, 50,
+                55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 38/59 slots"));
+        assert!(text.contains("missing 37/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -366,5 +367,68 @@ fn both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundarie
                 assert_eq!(report.slots().nth(slot).unwrap().capture, Some(expected));
             }
         }
+    }
+}
+
+fn captured(report: &Node115RootReport, index: usize) -> &ReductionNode {
+    let Some(CaptureSlot::Value(value)) = report.slots().nth(index).unwrap().capture else {
+        panic!("missing slot {index}");
+    };
+    value
+}
+
+fn branch(rows: impl IntoIterator<Item = (u64, ReductionNode)>) -> ReductionNode {
+    ReductionNode::Nested(
+        rows.into_iter()
+            .map(|(index, value)| node115_abci::abci_hash::ReductionRow { index, value })
+            .collect(),
+    )
+}
+
+#[test]
+fn funding_error_clocks_keep_independent_niches_and_duration_bits() {
+    let mut image = compact_image();
+    image[0x4200..0x4208].copy_from_slice(&(-0.0f64).to_le_bytes());
+    for first in [false, true] {
+        for last in [false, true] {
+            image[0x4208..0x4220].fill(0xff);
+            if first {
+                put_clock(&mut image, 0x4208, 1970, 1, 0, 0);
+            } else {
+                image[0x4208..0x420c].fill(0);
+            }
+            if last {
+                put_clock(&mut image, 0x4214, 1969, 365, 86_399, 123);
+            } else {
+                image[0x4214..0x4218].fill(0);
+            }
+            let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+            let absent = branch([(1, reference_word(0))]);
+            let a = if first {
+                branch([(0, time_leaf(0, 0)), (1, reference_word(1))])
+            } else {
+                absent.clone()
+            };
+            let b = if last {
+                branch([(0, time_leaf(-1, 123)), (1, reference_word(1))])
+            } else {
+                absent
+            };
+            assert_eq!(
+                captured(&report, 11),
+                &branch([(0, reference_word(1 << 63)), (1, a), (2, b)])
+            );
+        }
+    }
+}
+
+#[test]
+fn funding_error_presence_checks_the_whole_date_word_before_clock_conversion() {
+    let mut image = compact_image();
+    let absent = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    for shift in 0..32 {
+        image[0x4208..0x420c].copy_from_slice(&(1u32 << shift).to_le_bytes());
+        let present = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+        assert_ne!(captured(&absent, 11), captured(&present, 11));
     }
 }
