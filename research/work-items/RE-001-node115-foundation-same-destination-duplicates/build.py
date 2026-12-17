@@ -39,6 +39,14 @@ def source_body(w):
     return b
 
 
+def qualified(src, t, rl):
+    try:
+        res = compare(src, t, rl)
+    except ValueError:
+        return None
+    return res if res['relocation_qualified'] else None
+
+
 def match(register):
     B = Path(ELF).read_bytes(); assert hashlib.sha256(B).hexdigest() == SHA
     def rd(va, n): return B[va - 0x1000:va - 0x1000 + n]
@@ -64,11 +72,12 @@ def match(register):
             if len(src) != n or not rl: continue
             def dests(s): return [s + r['offset'] + struct.unpack('<i', rd(s + r['offset'], 4))[0] - r['addend'] for r in rl]
             cd = dests(w['start'])
-            if not compare(src, rd(w['start'], n), rl)['relocation_qualified']: skipped[cid] = 'canonical source does not compare'; continue
+            if not qualified(src, rd(w['start'], n), rl): skipped[cid] = 'canonical source does not compare'; continue
             for s in fam['starts']:
                 if s in seen or fde.get(s) != s + n or covered(s, s + n): continue
-                t = rd(s, n); res = compare(src, t, rl)
-                if not res['relocation_qualified'] or dests(s) != cd: continue
+                if dests(s) != cd: continue
+                t = rd(s, n); res = qualified(src, t, rl)
+                if not res: continue
                 seen.add(s)
                 comp = {k: res[k] for k in ('bytes', 'raw_equal_bytes', 'relocation_bytes', 'non_relocation_bytes',
                                             'equal_non_relocation_bytes', 'raw_equal', 'relocation_qualified')}
@@ -76,9 +85,8 @@ def match(register):
                                 'canonical_start': w['start'], 'dependency': w.get('dependency'), 'canonical_label': w['label'],
                                 'source': dict(w['source'], length=n, body_sha256=hashlib.sha256(src).hexdigest()),
                                 'source_offset': w['source'].get('offset', 0), 'source_body_sha256': hashlib.sha256(src).hexdigest(), 'target_body_sha256': hashlib.sha256(t).hexdigest(), 'comparison': comp,
-                                'relocations': [{'offset': r['offset'], 'kind': r.get('kind', r.get('type')), 'width': r['width'], 'addend': r['addend']} for r in rl],
+                                'relocations': [{'offset': r['offset'], 'kind': r.get('kind', r.get('type')), 'width': r.get('width', 4), 'addend': r['addend']} for r in rl],
                                 'destinations': [hex(d) for d in cd]})
-            break
     records.sort(key=lambda r: r['start'])
     summary = {'windows': len(records), 'bytes': sum(r['end'] - r['start'] for r in records),
                'raw_equal_bytes': sum(r['comparison']['raw_equal_bytes'] for r in records),
@@ -133,9 +141,20 @@ def census():
         ws = shapes[k]
         if any(w.get('component') == 'foundation' for w in ws):
             fams.append({'length': k[0], 'starts': sorted(v), 'canonicals': [w['id'] for w in ws]})
+    by_len = collections.defaultdict(list)
+    for r in csv.DictReader(open('work/index/node-115-fde.tsv'), delimiter=chr(9)):
+        if r['section'] != '.text': continue
+        s, e = int(r['start_va'], 16), int(r['end_va'], 16)
+        if e - s > 400 and not covered(s, e): by_len[e - s].append(s)
+    large = collections.defaultdict(list)
+    for w in allw:
+        n = w['end'] - w['start']
+        if n > 400 and w.get('component') == 'foundation' and by_len.get(n): large[n].append(w['id'])
+    for n, ids in large.items():
+        fams.append({'length': n, 'starts': sorted(by_len[n]), 'canonicals': sorted(ids), 'kind': 'equal-length (> 400 bytes, no shape filter)'})
     fams.sort(key=lambda f: (-f['length'] * len(f['starts']), f['starts'][0]))
     (HERE / 'census.json').write_text(json.dumps({'families': fams}, indent=0) + chr(10))
-    print('families', len(fams), 'candidate FDEs', sum(len(f['starts']) for f in fams))
+    print('families', len(fams), 'candidate FDEs', sum(len(f['starts']) for f in fams), 'of which equal-length large families', sum(1 for f in fams if f.get('kind')))
 
 
 if '--census' in sys.argv: census()

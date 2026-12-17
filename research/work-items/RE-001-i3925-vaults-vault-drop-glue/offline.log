@@ -1,0 +1,40 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-001-i3925-vaults-vault-drop-glue/verify.py --rebuild
+  skipped object rcgu (22,)
+control Vault::new 0x44ae320 1253 B relocation_qualified True
+rebuilt _ZN4core3ptr51drop_in_place$LT$hl_i3925_b2_base..vault..Vault$GT$17h198b74707705704dE 367 B, 8 relocations
+  callee 0x3913600 958 B a70167c7a6f79E.llvm.16368139001876325584 masked-equal False (observation)
+  callee 0x39094e0 938 B 74f964c8d5e86E.llvm.16368139001876325584 masked-equal False (observation)
+  callee 0x3935f50 139 B .drop..Drop$GT$4drop17haf28e0b24a653085E masked-equal True (observation)
+0x30253c0 367 B {'raw_equal_bytes': 338, 'relocation_bytes': 32, 'raw_equal': False, 'relocation_qualified': True} relocs 8
+   negative controls {'bit_flips_rejected': 335, 'bit_flip_sites': 335, 'reloc_shifts_rejected': 8, 'truncation_rejected': 1}
+0x34aa630 367 B {'raw_equal_bytes': 338, 'relocation_bytes': 32, 'raw_equal': False, 'relocation_qualified': True} relocs 8
+   negative controls {'bit_flips_rejected': 335, 'bit_flip_sites': 335, 'reloc_shifts_rejected': 8, 'truncation_rejected': 1}
+0x3d09140 367 B {'raw_equal_bytes': 335, 'relocation_bytes': 32, 'raw_equal': False, 'relocation_qualified': True} relocs 8
+   negative controls {'bit_flips_rejected': 335, 'bit_flip_sites': 335, 'reloc_shifts_rejected': 8, 'truncation_rejected': 1}
+0x3f37f80 367 B {'raw_equal_bytes': 335, 'relocation_bytes': 32, 'raw_equal': False, 'relocation_qualified': True} relocs 8
+   negative controls {'bit_flips_rejected': 335, 'bit_flip_sites': 335, 'reloc_shifts_rejected': 8, 'truncation_rejected': 1}
+0x44e0b60 367 B {'raw_equal_bytes': 335, 'relocation_bytes': 32, 'raw_equal': False, 'relocation_qualified': True} relocs 8
+   negative controls {'bit_flips_rejected': 335, 'bit_flip_sites': 335, 'reloc_shifts_rejected': 8, 'truncation_rejected': 1}
+masked occurrences in .text ['0x30253c0', '0x34aa630', '0x3d09140', '0x3f37f80', '0x44e0b60']
+   +0x1d _rjem_sdallocx -> 0x64df4a0 GOT/PLT
+   +0x32 _rjem_sdallocx -> 0x64df4a0 GOT/PLT
+   +0x92 _rjem_sdallocx -> 0x64df4a0 GOT/PLT
+   +0xc7 xt17h88ca70167c7a6f79E.llvm.16368139001876325584 -> 0x3913600 registered node115-w20-sysroot-mono-3913600 (foundation/rust-alloc)
+   +0x137 xt17h3ba74f964c8d5e86E.llvm.16368139001876325584 -> 0x39094e0 registered node115-w20-sysroot-mono-39094e0 (foundation/rust-alloc)
+   +0x15d re..ops..drop..Drop$GT$4drop17haf28e0b24a653085E -> 0x3935f50 registered node115-coll-w12-3935f50 (foundation/rust-alloc)
+   +0x165 _Unwind_Resume -> 0x63f0a50 GOT/PLT
+   +0x16b tCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 GOT/PLT
+rebuild reproduces committed body and relocations
+VERIFIED research/work-items/RE-001-i3925-vaults-vault-drop-glue: 5 FDEs relocation-qualified, 1835 B, 0 non-relocation differences
+$ python3 tools/vaults_registry_i3925.py --overlaps
+node115 window overlaps: 0
+$ python3 research/work-items/RE-001-i3925-vaults-vault-drop-glue/control.py
+  skipped object rcgu (22,)
+control build (no consume.rs): drop_in_place::<Vault> sizes [160]
+CONTROL OK: target shape needs the second dying_next user

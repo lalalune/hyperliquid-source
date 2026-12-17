@@ -1052,3 +1052,192 @@ variant=wff_enum_unit: built 919 B, 124 changed lines
 variant=wff_enum_u64: built 919 B, 124 changed lines
 variant=wff_direct_some_match: built 981 B, 202 changed lines
 variant=wff_direct_into: built 901 B, 116 changed lines
+
+== Run 17: destructuring-match and alignment spellings for 0x2c3cf30 (last 14 entries of perpreq_variants.json) ==
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py _tmp_last.json pf_pad64_e_fields   (temporary file: perpreq_variants.json with only its last 14 variants, deleted after the run)
+variant=ht_headtail: built 901 B, 122 changed lines
+variant=ht_match_destr: built 981 B, 104 changed lines
+variant=md_pay_destr: built 976 B, 92 changed lines
+variant=md_pay_fields: built 976 B, 92 changed lines
+variant=md_ok_first_destr: built 976 B, 92 changed lines
+variant=md_err_head_destr: built 980 B, 184 changed lines
+variant=pf_pad64: built 976 B, 86 changed lines
+variant=pf_pad64_e_fields: built 976 B, 86 changed lines
+0x2c3cf30 target 936 B, built _ZN6ob_pie8perp_req20ob_perp_req_t2c3cf3017h2949e45fedd60250E 976 B, 86 changed lines
+--- target
++++ built
+@@ -23,3 +23,3 @@
+ cmp rbp, qword ptr [rbx + 0x3ad0]
+-jae 0x312
++jae 0x306
+ mov r14, rdi
+@@ -37,3 +37,3 @@
+ cmp r12, qword ptr [r13 + 0x10]
+-jae 0x303
++jae 0x2f7
+ lea rsi, [r12 + r12*8]
+@@ -45,3 +45,2 @@
+ mov rax, qword ptr [r15 + 0x40]
+-mov qword ptr [rsp + 0xe0], rax
+ movups xmm0, xmmword ptr [r15]
+@@ -54,2 +53,3 @@
+ movaps xmmword ptr [rsp + 0xa0], xmm0
++mov qword ptr [rsp + 0xe0], rax
+ mov rax, qword ptr [r15 + 0xb0]
+@@ -67,3 +67,2 @@
+ movups xmm3, xmmword ptr [r15 + 0x78]
+-movaps xmmword ptr [rsp + 0x60], xmm3
+ movaps xmmword ptr [rsp + 0x50], xmm2
+@@ -71,2 +70,3 @@
+ movaps xmmword ptr [rsp + 0x30], xmm0
++movaps xmmword ptr [rsp + 0x60], xmm3
+ lea rax, [rsp + 0x10]
+@@ -82,2 +82,3 @@
+ mul qword ptr [r15]
++shr rdx, 0xb
+ mov rax, qword ptr [rsp + 0x20]
+@@ -86,3 +87,2 @@
+ movaps xmmword ptr [rsp + 0x30], xmm0
+-shr rdx, 0xb
+ lea rdi, [rsp + 0x30]
+@@ -94,31 +94,33 @@
+ neg rcx
+-jno 0x1ff
++jno 0x23c
++lea rdx, [rsp + 0x120]
+ mov rax, qword ptr [r15]
+ cmp rax, 0x270f
+-ja 0x24b
++jbe 0x215
++mov ecx, 0xffffffff
++cmp rax, 0x5f45a60
++jae 0x217
++add eax, 0x186a0
+ mov ecx, eax
+-jmp 0x25c
++mov rax, qword ptr [rsp + 0x118]
++mov rsi, qword ptr [rdx + 0x10]
++mov qword ptr [rsp + 0xb0], rsi
++movups xmm0, xmmword ptr [rdx]
++movaps xmmword ptr [rsp + 0xa0], xmm0
++mov si, 0xc8
++jmp 0x28e
+ lea rcx, [rsp + 0x118]
++mov rdx, qword ptr [rcx + 0x10]
++mov qword ptr [rsp + 0xb0], rdx
+ movups xmm0, xmmword ptr [rcx]
+-movups xmm1, xmmword ptr [rcx + 0x10]
+-movaps xmmword ptr [rsp + 0xb0], xmm1
+-movaps xmmword ptr [rsp + 0xa0], xmm0
+-movups xmm0, xmmword ptr [rsp + 0x138]
+-movups xmm1, xmmword ptr [rsp + 0x148]
+-movups xmm2, xmmword ptr [rsp + 0x158]
+-movaps xmmword ptr [rsp + 0x30], xmm0
+-movaps xmmword ptr [rsp + 0x40], xmm1
+-movaps xmmword ptr [rsp + 0x50], xmm2
+-mov dx, 0x1a2
+-jmp 0x288
+-mov ecx, 0xffffffff
+-cmp rax, 0x5f45a5f
+-jbe 0x2f9
+-mov rax, qword ptr [rsp + 0x118]
+-movups xmm0, xmmword ptr [rsp + 0x120]
+ movaps xmmword ptr [rsp + 0xa0], xmm0
+ mov rdx, qword ptr [rsp + 0x130]
+-mov qword ptr [rsp + 0xb0], rdx
+-mov dx, 0xc8
+-mov word ptr [r14], dx
++movups xmm0, xmmword ptr [rsp + 0x138]
++movaps xmmword ptr [rsp + 0x30], xmm0
++movups xmm0, xmmword ptr [rsp + 0x148]
++movaps xmmword ptr [rsp + 0x40], xmm0
++movups xmm0, xmmword ptr [rsp + 0x158]
++movaps xmmword ptr [rsp + 0x50], xmm0
++mov si, 0x1a2
++mov word ptr [r14], si
+ mov dword ptr [r14 + 4], ecx
+@@ -126,7 +128,6 @@
+ movaps xmm0, xmmword ptr [rsp + 0xa0]
++movups xmmword ptr [r14 + 0x10], xmm0
+ mov rax, qword ptr [rsp + 0xb0]
+-mov rcx, qword ptr [rsp + 0xb8]
+-movaps xmmword ptr [r14 + 0x10], xmm0
+ mov qword ptr [r14 + 0x20], rax
+-mov qword ptr [r14 + 0x28], rcx
++mov qword ptr [r14 + 0x28], rdx
+ movaps xmm0, xmmword ptr [rsp + 0x30]
+@@ -149,7 +150,5 @@
+ ret
+-add eax, 0x186a0
+-jmp 0x1fb
+ lea REL
+ call REL
+-jmp 0x33e
++jmp 0x332
+ mov word ptr [rsp + 0x30], 0x156
+@@ -163,5 +162,17 @@
+ mov rbx, rax
++xor eax, eax
++cmp rax, qword ptr [rsp + 0x110]
++jo 0x358
+ lea rdi, [rsp + 0x110]
+ call REL
+-jmp 0x39a
++mov rdi, rbx
++call REL
++mov rsi, qword ptr [rsp + 0x120]
++test rsi, rsi
++je 0x3c2
++mov rdi, qword ptr [rsp + 0x128]
++mov edx, 1
++call REL
++mov rdi, rbx
++call REL
+ mov rbx, rax
+@@ -169,6 +180,5 @@
+ call REL
+-jmp 0x39a
+-call REL
++jmp 0x3c2
+ mov rbx, rax
+-jmp 0x38e
++jmp 0x3b6
+ mov rbx, rax
+@@ -176,3 +186,3 @@
+ call REL
+-jmp 0x38e
++jmp 0x3b6
+ call REL
+
+variant=pf_pad64_e_let: built 976 B, 86 changed lines
+variant=pf_e_fields: built 976 B, 92 changed lines
+variant=mv_block: built 894 B, 116 changed lines
+variant=mv_closure: built 901 B, 116 changed lines
+variant=optstr: built 976 B, 86 changed lines
+variant=optstr_sfirst: built 980 B, 122 changed lines
+
+== Run 17: target result drop callee named by the flush landing pad (capstone over the census target loader) ==
+0x2c8ff30 FDE 35 B
+0x2c8ff30 xor eax, eax
+0x2c8ff32 cmp rax, qword ptr [rdi]
+0x2c8ff35 jno 0x2c85af0
+0x2c8ff3b mov rsi, qword ptr [rdi + 8]
+0x2c8ff3f test rsi, rsi
+0x2c8ff42 js 0x2c8ff52
+0x2c8ff44 je 0x2c8ff52
+0x2c8ff46 mov rdi, qword ptr [rdi + 0x10]
+0x2c8ff4a xor edx, edx
+0x2c8ff4c jmp qword ptr [rip + 0x384f54e]
+0x2c8ff52 ret 
+
+== Run 17b: wire-id branch and Head field-shape spellings on top of pf_pad64_e_fields (last 9 entries of perpreq_variants.json; negative results) ==
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py _tmp_last.json   (temporary file: perpreq_variants.json with only its last 9 variants, deleted after the run)
+variant=wid_le: built 976 B, 86 changed lines
+variant=wid_sum: built 1059 B, 151 changed lines
+variant=wid_lt_le: built 976 B, 88 changed lines
+variant=wid_cold: built 989 B, 99 changed lines
+variant=wid_try: built 1059 B, 151 changed lines
+variant=head_x_tuple: built 976 B, 86 changed lines
+variant=head_x_u32x4: built 976 B, 86 changed lines
+variant=head_x_two: built 976 B, 86 changed lines
+variant=head_x_string: built 976 B, 86 changed lines

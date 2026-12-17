@@ -64,7 +64,7 @@ def main():
             text = (tree / rel).read_text()
             assert text.count(old) == 1, (name, rel)
             (tree / rel).write_text(text.replace(old, new))
-        for rel in ('Cargo.toml', 'model/Cargo.toml'):
+        for rel in ('Cargo.toml', 'model/Cargo.toml', 'reload/Cargo.toml'):
             text = (tree / rel).read_text().replace('"../../../src/', f'"{ROOT}/src/').replace('"../../../../src/', f'"{ROOT}/src/')
             (tree / rel).write_text(text)
         env = dict(**__import__('os').environ, CARGO_TARGET_DIR=str(work / 'target'),

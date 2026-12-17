@@ -1,0 +1,40 @@
+RE-009 #3910 Linux x86-64 node #115 before
+3aeda8d96bb1e36b16a97baff232a2c5e2231e83
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4bb831f78f40f6b427da8b1a9218dee13698e98d3cb4412831d105a53ddbac3d  src/node115-db/rocksdb-checkpoint/Cargo.lock
+453fcf6fb805c35078b0dba50ef0a0db2d7a638917ff1030ff5b971d6c1fd06c  src/node115-db/rocksdb-checkpoint/lib.rs
+ff4245452c46b1f5b7c2b10dde1c0b1cde9476d286c10a89f039dcf5197abe59  src/node115-db/rocksdb-checkpoint/tests/explicit_failure_order.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+CARGO_PROFILE_DEV_DEBUG=0 cargo +stable test --locked --offline --manifest-path src/node115-db/rocksdb-checkpoint/Cargo.toml --target-dir work/ck-build --test explicit_failure_order -- --test-threads=1 --nocapture
+running 4 tests
+test copy_error_stops_before_marker_and_allows_retry ...
+thread 'copy_error_stops_before_marker_and_allows_retry' (98323) panicked at tests/explicit_failure_order.rs:21:10:
+expected the checkpoint to unwind: Err(Custom { kind: Other, error: Error { message: "Invalid argument: Directory exists" } })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test directory_error_precedes_missing_shard ...
+thread 'directory_error_precedes_missing_shard' (98342) panicked at tests/explicit_failure_order.rs:21:10:
+expected the checkpoint to unwind: Err(Os { code: 17, kind: AlreadyExists, message: "File exists" })
+FAILED
+test missing_shard_leaves_prepared_directory_empty ...
+thread 'missing_shard_leaves_prepared_directory_empty' (98343) panicked at tests/explicit_failure_order.rs:21:10:
+expected the checkpoint to unwind: Err(Custom { kind: NotFound, error: "missing EvmState" })
+FAILED
+test nonempty_core_hub_still_misses_selector_two ...
+thread 'nonempty_core_hub_still_misses_selector_two' (98344) panicked at tests/explicit_failure_order.rs:21:10:
+expected the checkpoint to unwind: Err(Custom { kind: NotFound, error: "missing EvmState" })
+FAILED
+
+failures:
+
+failures:
+    copy_error_stops_before_marker_and_allows_retry
+    directory_error_precedes_missing_shard
+    missing_shard_leaves_prepared_directory_empty
+    nonempty_core_hub_still_misses_selector_two
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--test explicit_failure_order`
+exit 101

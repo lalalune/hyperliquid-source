@@ -367,8 +367,21 @@ by its `_t<address>` suffix.
   it in memory and copies it inside a 16-byte vector). The sibling `0x2c3cb80` returns the same
   response inside a 0x80-byte wrapper at +0x10 with the same tail-then-decrement order. Inference:
   `0x2c3cf30` returns a niche-packed wrapper of the response; its type is unknown (the caller
-  `0x2c3a010` passes its own return slot through). `variants.py perpreq_variants.json` reruns
-  all 34 spellings. No window is claimed.
+  `0x2c3a010` passes its own return slot through). A destructuring `match` inside the wrapper
+  (`Some(match r { Err(e) => Failed(e.head, e.tail), Ok(p) => Done(id, Pay { k: p.k, s: p.s }) })`)
+  reproduces the scalar niche test (`neg`/`jno` on word 0, reused as the failure's first word)
+  and the 8-byte slice at +8: 976 B / 92 lines; with an 8-aligned padding variant
+  (`Pad([u64; 12])`, so the tail uses `movups` like the target) 976 B / 86 lines, the closest
+  spelling so far (base model 107). Moving `r` whole first (`match { r }`, a closure) loses the
+  niche test again (116). Still different: Ok/Err block order, the [+0x28, +0x30) slice (target
+  keeps it in the 32-byte stack copy, ours carries it in a register), and the flush landing pad
+  (target calls the result drop `0x2c8ff30`; ours inlines it as Err-call plus String free). The
+  target drop tests the Ok payload's first word with `js`/`je` (an `Option<String>`-like
+  capacity niche); typing `Pay.s` as `Option<String>` gives the same 86 lines. Negative: the
+  target tests `a <= 99_899_999` and places the `+100000` block at the end; reordering or
+  restating the wire-id branch gives 86 to 151 lines, and `Head` field shapes (tuple, `[u32; 4]`,
+  two fields) leave 86. `variants.py perpreq_variants.json` reruns all 57 spellings. No window
+  is claimed.
 - Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
   average fill price of one book side for a notional budget. Observed: it walks the side's
   SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`

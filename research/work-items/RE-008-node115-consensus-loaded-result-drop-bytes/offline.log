@@ -1,0 +1,78 @@
+RE-008 consensus drop of Result<Option<Vec<Loaded>>, anyhow::Error> 0x5b0ef30 compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ diff research/work-items/RE-008-node115-consensus-identity-batch-16/source/messages.rs research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/messages/src/lib.rs
+191a192
+>         one::<Result<Option<Vec<Loaded>>, anyhow::Error>> as fn(_, _, _),
+$ diff research/work-items/RE-008-node115-consensus-identity-batch-16/source/node.rs research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/src/main.rs
+2a3
+> extern crate tikv_jemallocator;
+69a71,72
+> 
+> fn main() { use_records(); }
+$ python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+{"bytes": 123, "equal_non_relocation_bytes": 107, "non_relocation_bytes": 107, "raw_equal_bytes": 111, "relocation_bytes": 16, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/rebuild.py
+{"bytes": 123, "equal_non_relocation_bytes": 107, "non_relocation_bytes": 107, "raw_equal_bytes": 111, "relocation_bytes": 16, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/rebuild.py --attribution
+caller 0x59f93c9 fde 0x59f73d0 0x59f988b ['consensus/network.rs:206', 'consensus/network.rs:207', 'consensus/network.rs:215', 'consensus/rpc.rs:244', 'consensus/rpc.rs:263']
+$ python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/print_records.py   (records.json relocations, destinations and controls)
+0x5b0ef30 0x5b0efab _ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$17h8272a166b35c99a8E
+ reloc {"offset": 49, "direct_call": 95750544} _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2bee5d2419ab610eE
+ reloc {"offset": 78, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
+ reloc {"offset": 111, "got_slot": 105772192, "slot_disk_value": 0, "dynamic_relocations": [{"type": 8, "addend": 104193584}]} _rjem_sdallocx
+ reloc {"offset": 119, "direct_call": 104794704} _Unwind_Resume
+ control codegen-units=1 True True
+ control codegen-units=16 True True
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x5b0ef30 --stop-address=0x5b0efab artifacts/node/115/hl-node
+
+0000000005b0ef30 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x239500>:
+ 5b0ef30:	push   r15
+ 5b0ef32:	push   r14
+ 5b0ef34:	push   rbx
+ 5b0ef35:	mov    r14,QWORD PTR [rdi]
+ 5b0ef38:	mov    rax,r14
+ 5b0ef3b:	neg    rax
+ 5b0ef3e:	jo     5b0ef82 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2394ae>
+ 5b0ef40:	movabs rax,0x8000000000000001
+ 5b0ef4a:	cmp    r14,rax
+ 5b0ef4d:	jne    5b0ef5d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2394d3>
+ 5b0ef4f:	mov    rdi,QWORD PTR [rdi+0x8]
+ 5b0ef53:	mov    rax,QWORD PTR [rdi]
+ 5b0ef56:	pop    rbx
+ 5b0ef57:	pop    r14
+ 5b0ef59:	pop    r15
+ 5b0ef5b:	jmp    QWORD PTR [rax]
+ 5b0ef5d:	mov    r15,rdi
+ 5b0ef60:	call   5b50990 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1f7aa0>
+ 5b0ef65:	test   r14,r14
+ 5b0ef68:	je     5b0ef82 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2394ae>
+ 5b0ef6a:	mov    rdi,QWORD PTR [r15+0x8]
+ 5b0ef6e:	imul   rsi,r14,0x190
+ 5b0ef75:	xor    edx,edx
+ 5b0ef77:	pop    rbx
+ 5b0ef78:	pop    r14
+ 5b0ef7a:	pop    r15
+ 5b0ef7c:	jmp    QWORD PTR [rip+0x9d051e]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5b0ef82:	pop    rbx
+ 5b0ef83:	pop    r14
+ 5b0ef85:	pop    r15
+ 5b0ef87:	ret
+ 5b0ef88:	mov    rbx,rax
+ 5b0ef8b:	test   r14,r14
+ 5b0ef8e:	je     5b0efa3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x23948d>
+ 5b0ef90:	mov    rdi,QWORD PTR [r15+0x8]
+ 5b0ef94:	imul   rsi,r14,0x190
+ 5b0ef9b:	xor    edx,edx
+ 5b0ef9d:	call   QWORD PTR [rip+0x9d04fd]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5b0efa3:	mov    rdi,rbx
+ 5b0efa6:	call   63f0a50 <_Unwind_Resume@plt>
+$ overlaps.py   (registry overlap check over research/byte-windows.json and shards; prints nothing when clean)
+$ python3 -m pytest -q tests/test_node115_consensus_loaded_result_drop_bytes.py
+...                                                                      [100%]
+3 passed in 1.88s

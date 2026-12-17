@@ -3,10 +3,11 @@
 Issue 3929 (upper half of node 115 .text). Node 115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** One new probe program (`src/bin/l1map_operations_rows.rs`) compiled with Rust 1.95.0 emits 6 functions
-that equal 30 complete upper-half .eh_frame FDEs (6,606 bytes) with no registered window at discovery. Every byte
-outside the 159 relocation fields and every exception table is equal, and every operand resolves consistently (the
-unchanged comparison of the alt-l1map-rows and alt-l1map-ops packets). All 30 are newly registered in
+**Result.** New probe programs (`src/bin/l1map_operations_rows.rs` and the generated `l1map_operations_sweepNN.rs`) compiled
+with Rust 1.95.0 emit 14 functions
+that equal 39 complete upper-half .eh_frame FDEs (12,383 bytes) with no registered window at discovery. Every byte
+outside the 259 relocation fields and every exception table is equal, and every operand resolves consistently (the
+unchanged comparison of the alt-l1map-rows and alt-l1map-ops packets). All 39 are newly registered in
 `research/byte-windows/foundation-upper-l1map-row-drops.json`.
 
 | Function | Row size | Windows | Bytes |
@@ -15,10 +16,10 @@ unchanged comparison of the alt-l1map-rows and alt-l1map-ops packets). All 30 ar
 | `drop_in_place::<L1Map<_, _>>` | 152 | 3 | 600 |
 | `drop_in_place::<L1Map<_, _>>` | 168 | 2 | 400 |
 | `drop_in_place::<L1Map<_, _>>` (208-byte body) | 136 | 9 | 1,872 |
-| `Vec` `SpecFromIterNested::from_iter` over a BTreeMap `IntoIter` | 136 | 1 | 682 |
+| `Vec` `SpecFromIterNested::from_iter` over a BTreeMap `IntoIter` | 120, 136, 168, 200, 208, 224 (2), 248, 272, 304 | 10 | 6,459 |
 | `slice::sort::stable::driftsort_main` (sort_by closure of BTreeMap from_iter) | 168 | 1 | 252 |
 
-All six are Rust sysroot generics (`dependency` rust-core, or rust-alloc for `from_iter`), not first-party credit.
+All are Rust sysroot generics (`dependency` rust-core, or rust-alloc for `from_iter`), not first-party credit.
 
 ## How the layouts were found
 
@@ -27,17 +28,26 @@ A shape census of the L1Map destructor (`census.py`: prologue, then the element 
 and 168 (2) that no probe covered. A first try with `(String, [u64; N])` values compiled the ring destructor inline
 (516 bytes) and matched nothing. Values that own nested heap data (`Vec<String>` or `L1Map<u64, u64>`, as in the
 alt-l1map-ops probes) keep `<VecDeque<_> as Drop>::drop` out of line and give the 200-byte body. The `Vec<String>`
-rows are the ones recorded. Both value kinds stay in the probe; for each FDE the search records the first equal
+rows are the ones recorded for the drops. Both value kinds stay in the probe; for each FDE the search records the first equal
 function in symbol order.
 
-The search also equalled 33 lower-half FDEs; they are outside this lane and are listed, not recorded, in
+The search also equalled 15 lower-half FDEs; they are outside this lane and are listed, not recorded, in
 `offline.log`.
+
+## Layout sweep
+
+A skeleton search (instruction mnemonics only) of free upper-half FDEs against the compiled L1Map probe functions
+found Vec `from_iter` bodies with other row sizes. `gen_sweep.py` writes 13 programs with rows
+`(Three, (V, [u64; k]))` for k = 0..40 and V = `Vec<String>` (row 8(k+4) bytes) or `L1Map<u64, u64>` (32 bytes, row
+8(k+5) bytes). Its search added 9 `from_iter` windows; two more equal FDEs (`0x5b779f0`, `0x5b79ef0`) were registered
+by an orderbook packet while this ran and are not recorded here (already registered). Row sizes in the labels are
+derived from the stand-in symbol (`register.py`, `row_size`).
 
 ## Unknowns
 
 - Types are layout stand-ins: a match fixes the row size and that rows need a destructor, not the key or value types,
   their names or the component that owns each map.
-- 47 of the 126 code destinations that `callees.py` inspects reach FDE starts that no registered window covers (listed in
+- 54 of the 198 code destinations that `callees.py` inspects reach FDE starts that no registered window covers (listed in
   `offline.log`). Those callees are checked only as FDE starts that the same source symbol reaches consistently within
   one body; their bodies are not compared.
 
