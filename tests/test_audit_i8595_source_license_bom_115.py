@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 from pathlib import Path
+import tempfile
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +47,17 @@ class TestAuditI8595SourceLicenseBom115(unittest.TestCase):
             live['manifest_inventory']['first_party_missing_explicit_license'], [])
         self.assertEqual(live['proprietary_isolation']['prod_include_bytes_or_str'], [])
         self.assertEqual(live['proprietary_isolation']['prod_artifact_binary_refs'], [])
+
+    def test_only_gated_modules_count_as_tests(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'admission').mkdir()
+            vectors = root / 'admission/vectors.rs'
+            vectors.write_text('')
+            for text, expected in (('#[cfg(test)]\nmod vectors;', True), ('mod vectors;', False),
+                                   ('#[cfg(test)]\nmod other;\nmod vectors;', False), ('', False)):
+                (root / 'admission.rs').write_text(text)
+                self.assertEqual(audit.test_only_module(vectors), expected, text)
 
     def test_negative_corruption_controls_fail_closed(self):
         live = audit.build_bom(REPO_ROOT)

@@ -1,0 +1,22 @@
+RE-006 #3915 Linux x86-64 node #115
+d069949e4dfe50648c487927972431c09e84d0be
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cd2251770f0dd9a8a9a2a856d6a5bfff86236403108be86910e0689f2d327b31  src/node115-orderbook/src/priority_level.rs
+c5ba0295f606149e26f07803580450ee49c04d04f7c2ceb356ca09bc21abab2a  src/node115-orderbook/Cargo.lock
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+54:pub const DEFAULT_PRIORITY_WINDOW_SECONDS: f64 = 0.4;
+139:    pub fn expire_priority(&mut self, slab: &OrderSlab, now_ms: u64, window_seconds: f64) {
+140:        let millis = (window_seconds * 1000.0).round();
+381:    queue.expire_priority(&slab, 1_399, DEFAULT_PRIORITY_WINDOW_SECONDS);
+383:    queue.expire_priority(&slab, 1_400, DEFAULT_PRIORITY_WINDOW_SECONDS);
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

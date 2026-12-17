@@ -41,6 +41,20 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
         self.assertEqual([(x['start_va'], [c['fde_start'] for c in x['caller_sites']])
                           for x in doc['unmatched'][0]['same_shape_fdes']],
                          [('0x2917f90', ['0x2bce570']), ('0x53cd190', ['0x4d84400'])])
+        # Review fix: the 5-CGU entry-context build reproduces 0x41b1ac0 but not its caller or callees.
+        ctx = {p['start_va']: ([c['bytes'] for c in p['compiled']], p['matched'])
+               for p in doc['build_profiles']['entry-context']}
+        self.assertEqual(ctx['0x41b1ac0'], ([219], True))
+        self.assertEqual(ctx['0x471c040'], ([241], False))
+        self.assertEqual(ctx['0x36ab7f0'], ([575], False))
+        self.assertEqual(ctx['0x41c6110'], ([536, 1271], False))
+        self.assertEqual(ctx['0x41c6610'], ([536, 1271], False))
+        main = {p['start_va']: p['matched'] for p in doc['build_profiles']['main']}
+        self.assertEqual(sorted(k for k, m in main.items() if not m), ['0x41b1ac0', '0x46d72c0'])
+        # Review fix: every rebuilt codegen unit is in mangled-name order.
+        self.assertEqual(doc['cgu_name_order'],
+                         {'main': {'objects': 16, 'adjacent_pairs': 132, 'descending_pairs': 0},
+                          'entry-context': {'objects': 5, 'adjacent_pairs': 143, 'descending_pairs': 0}})
         windows = json.loads((PACKET / 'windows.json').read_text(encoding='utf-8'))
         self.assertEqual([w['start'] for w in windows['windows']], [0x36B1600, 0x471C040, 0x41B1AC0])
         self.assertEqual([w['start'] for w in windows['already_registered']], [0x36AB7F0])
@@ -62,6 +76,15 @@ class ActionSerializeDispatch115Tests(unittest.TestCase):
         self.assertIn('one flipped byte matches none', out)
         self.assertIn('encoding 81a474797065a46e6f6f70 match', out)
         self.assertIn('48 corrupted preimages rejected', out)
+        self.assertIn('entry-context build reproduces 3/10 profiled functions', out)
+        self.assertIn('serialize_entry 0x41b1ac0 is reproduced only at [5] codegen units; no build at 1-16 or 32 '
+                      'units reproduces it together with its caller 0x471c040', out)
+        self.assertIn('6 mutated profiles and sweep rows claiming one rejected', out)
+        # Review fix: node #115 puts a name-order break between 0x41b1ac0 and the write_str pair.
+        self.assertIn('node #115 name order: 0x41c5410..0x41c5489 is serde Visitor::visit_u8 (calls 0x3046740); '
+                      'among 7 named windows from 0x41b1ac0 to 0x41c6610 the only descending step is '
+                      '0x41c3b90 -> 0x41c5410, so a codegen-unit boundary lies among the 11 gaps around the '
+                      '10 FDEs 0x41c3de0..0x41c540a', out)
         self.assertFalse((PACKET / '__pycache__').exists())
 
     def test_arm_table_agrees_with_every_action_tag_table_on_main(self):

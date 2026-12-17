@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild config/source variants of the forwarder drop harness and report, per variant,
-which of the six node 115 windows stay relocation-qualified (Refs 3922). MIT."""
+which of the node 115 windows stay relocation-qualified (Refs 3922). MIT."""
 import shutil, sys, tempfile
 from pathlib import Path
 PACKET = Path(__file__).resolve().parent
@@ -19,19 +19,18 @@ def cut_users(text, names):
     return text
 
 
-def bytes_1_12_2(h):
-    t = (h / "Cargo.toml").read_text().replace("bytes = \"=1.11.1\"", "bytes = \"=1.12.2\"")
-    (h / "Cargo.toml").write_text(t)
-    lock = (h / "Cargo.lock").read_text()
-    old = "name = \"bytes\"\nversion = \"1.11.1\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33\""
-    new = "name = \"bytes\"\nversion = \"1.12.2\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c\""
-    assert lock.count(old) == 1
-    (h / "Cargo.lock").write_text(lock.replace(old, new))
+def alt(name):
+    def apply(h):
+        for f in ("Cargo.toml", "Cargo.lock"):
+            shutil.copyfile(h / "alt" / name / f, h / f)
+    return apply
 
 
 VARIANTS = {
     "final": lambda h: None,
-    "bytes_1_12_2": bytes_1_12_2,
+    "futures_0_3_34": alt("futures_0_3_34"),
+    "hyper_0_14_32": alt("hyper_0_14_32"),
+    "bytes_1_12_2": alt("bytes_1_12_2"),
     "default_cgus": lambda h: (h / "Cargo.toml").write_text((h / "Cargo.toml").read_text().replace("codegen-units = 256\n", "")),
     "no_headermap_users": lambda h: (h / "src/main.rs").write_text(cut_users((h / "src/main.rs").read_text(), ["u3", "u4"])),
     "no_extra_users": lambda h: (h / "src/main.rs").write_text(cut_users((h / "src/main.rs").read_text(), ["u1", "u2", "u3", "u4"])),

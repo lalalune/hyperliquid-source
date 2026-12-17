@@ -210,6 +210,8 @@ pub fn register_validator<S: RegisterStaking + ?Sized>(
 pub struct StakingModels<'a> {
     pub lifecycle: &'a mut ValidatorLifecycleState,
     pub delegation: &'a mut DelegationState,
+    /// The profile fields of the action. Its `disable_delegations` is not
+    /// used: `register` takes that flag from the request.
     pub profile: ValidatorProfileInput,
     pub skip_jail: bool,
 }
@@ -219,14 +221,22 @@ impl RegisterStaking for StakingModels<'_> {
         self.delegation.available_to_delegate(user)
     }
 
+    /// The profile `0x3cdd700` stores is the action clone's first 0x58 bytes, so
+    /// its disable byte `+0x50` is the action byte `+0x50` the owner tests at
+    /// `0x2c778c8` (clone `0x2cd8598`, primitive check `0x469b65a`; see
+    /// `research/work-items/RE-010-node115-registration-profile-flag`).
     fn register(&mut self, request: &RegisterRequest) -> Result<(), u16> {
+        let profile = ValidatorProfileInput {
+            disable_delegations: request.disable_delegations,
+            ..self.profile.clone()
+        };
         self.lifecycle
             .register_validator_live(
                 self.delegation,
                 request.chain,
                 request.now,
                 request.user,
-                self.profile.clone(),
+                profile,
                 request.initial_wei,
                 self.skip_jail,
             )

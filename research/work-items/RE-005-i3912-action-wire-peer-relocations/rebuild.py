@@ -78,10 +78,16 @@ def unwrap_original(w: dict) -> dict:
     cur = w
     # A later placement may have superseded the peer window or its witness.
     # Reconstruct from the first census input, never from already placed fields.
-    while "prior_candidate" in cur and str(Path(cur["evidence"]).parent) not in CENSUS_DIRS:
-        cur = cur["prior_candidate"]
-        require(all(cur.get(k, w[k]) == w[k] for k in ("target", "start", "end", "target_body_sha256")),
+    while isinstance(cur.get("prior_candidate"), dict) and str(Path(cur.get("evidence", "")).parent) not in CENSUS_DIRS:
+        pc = cur["prior_candidate"]
+        if "path" in pc and "pointer" in pc and "source" not in pc:
+            break
+        require(all(pc.get(k, w[k]) == w[k] for k in ("target", "start", "end", "target_body_sha256")),
                 "Prior comparison changed target extent or hash")
+        if "start" in pc and "end" in pc and "target" in pc and "target_body_sha256" in pc:
+            cur = pc
+        else:
+            cur = {**{k: v for k, v in cur.items() if k != "prior_candidate"}, **pc}
     return cur
 
 

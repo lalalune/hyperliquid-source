@@ -223,6 +223,23 @@ def cases():
     yield "flags_6a0_718", dict(one, path="A", lock=0, p6a0=1, p718=1)
     yield "path_b_stats", dict(one, path="B", lock=0, stats=1)
     yield "path_b_stats_miss", dict(one, path="B", lock=0, stats=1, query=B)
+    # Round-2 review rows, appended so the first 40 rows stay as retained. Arm 1 exempts only
+    # exactly 127.0.0.1 before the call (cmp r15d, 0x100007f at 0x2afa760), so other 127/8 peers
+    # reach this closure; it has no address-class test of its own. The ring's unused slots hold
+    # 0.0.0.0 (see go()), so the zero query also shows they are not read.
+    for path in ("A", "B"):
+        base = dict(path=path, lock=0)
+        for q in ("127.0.0.2", "127.0.0.1"):
+            yield "ring_loopback_query_" + q, dict(base, form="ring", cap=4, head=0, live=[entry(1, A)], query=q)
+            yield "tree_loopback_query_" + q, dict(base, form="tree", live=[entry(1, A)], query=q)
+        yield "ring_zero_value_other_query", dict(base, form="ring", cap=4, head=0, live=[entry(1, "0.0.0.0")],
+                                                  query=A)
+        yield "tree_zero_value_other_query", dict(base, form="tree", live=[entry(1, "0.0.0.0")], query=A)
+        yield "ring_zero_query_stale_zero", dict(base, form="ring", cap=4, head=0, live=[entry(1, A)],
+                                                 query="0.0.0.0")
+        yield "ring_duplicate_value_hit", dict(base, form="ring", cap=4, head=0, live=[entry(1, B), entry(2, B)],
+                                               query=B)
+        yield "tree_duplicate_value_hit", dict(base, form="tree", live=[entry(1, B), entry(2, B)], query=B)
 
 
 HEADER = "case\tform\tpath\tlock_in\tobj_118\tobj_6a0\tobj_718\tcap\thead\tlive\tstale\tquery\tal\tlock_out\tevents"

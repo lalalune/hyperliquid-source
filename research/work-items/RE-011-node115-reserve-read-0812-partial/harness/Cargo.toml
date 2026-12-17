@@ -1,0 +1,26 @@
+[package]
+name = "evm_reserve_read_0812"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+alloy-primitives = "=1.6.1"
+alloy-sol-types = "=1.6.1"
+bytes = "=1.11.1"
+node_state = { path = "state" }
+errors = { path = "errors" }
+clearinghouses = { path = "clearinghouses" }
+perp_dex = { path = "perp_dex" }
+assets = { path = "assets" }
+bole = { path = "bole" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]
+members = ["state", "errors", "clearinghouses", "perp_dex", "assets", "bole"]

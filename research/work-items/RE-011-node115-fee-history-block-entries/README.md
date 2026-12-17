@@ -167,7 +167,9 @@ in-memory transaction record has no transaction type or EIP-1559 caps. Native pr
 are not mapped to transaction variants
 ([reward source](../RE-011-node115-fee-history-reward-source/README.md)). Blocks missing from a
 requested range are still skipped, as before; that behaviour is not established from the
-target. No byte comparison, build identity or progress gate is requested.
+target. (Resolved by [range rows](../RE-011-node115-fee-history-range-rows/README.md): a block
+missing from the range fails the request with tag 9, `invalid block range`, and the handler no
+longer skips it.) No byte comparison, build identity or progress gate is requested.
 
 Next question: interpret the chain-spec base-fee parameter lookup `0x2a212d6..0x2a21414` on a
 synthetic chain spec. That covers the constant kind at `+0x700..0x718` and the variable kind:

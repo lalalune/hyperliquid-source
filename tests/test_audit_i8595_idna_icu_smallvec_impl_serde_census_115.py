@@ -1,4 +1,5 @@
 """Verification and negative controls for RE-002-i3929-idna-icu-smallvec-impl-serde-census (node #115, Refs #3929)."""
+import copy
 import hashlib
 import importlib.util
 import json
@@ -12,6 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 REL = "research/work-items/RE-002-i3929-idna-icu-smallvec-impl-serde-census"
 PACKET = ROOT / REL
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+RE010 = "research/work-items/RE-010-alt-action-serializers"
+# RE-010 registered these impl-serde serialize_uint copies first, from its hex.rs stand-in.
+SUPERSEDED = [0x2631490, 0x26315E0, 0x3EE77F0, 0x4E1C360, 0x4E1C600]
 
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
@@ -138,8 +142,7 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
         bw.pop("shards", None)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         prefix = self.mod.WINDOW_PREFIX
-        # Verify zero partial/misaligned overlap against every registered non-prefix node115 window;
-        # exact-span matches already promoted upstream under another id (e.g. 0x2631490) are allowed.
+        # No registered node115 window of another packet may overlap these, exact spans included.
         existing = [
             (w["start"], w["end"], w["id"])
             for w in bw["windows"]
@@ -148,9 +151,7 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
         for w in delta["windows"]:
             ws, we = w["start"], w["end"]
             for es, ee, eid in existing:
-                if (ws, we) == (es, ee):
-                    continue
-                self.assertTrue(we <= es or ws >= ee, f"{w['id']} partially overlaps {eid}")
+                self.assertTrue(we <= es or ws >= ee, f"{w['id']} overlaps {eid}")
         # Stage the packet's own windows against byte_progress.load_coverage
         bw = {
             "schema_version": 1,
@@ -172,6 +173,81 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
         self.assertEqual(sum(r["raw_equal_bytes"] for r in rows), self.doc["raw_equal_bytes"])
         self.assertTrue(all(r["relocation_qualified"] for r in rows))
         self.assertTrue(all(r.get("dependency") == "vendored-crates" for r in rows))
+
+    def test_impl_serde_identity_rejects_other_sources(self):
+        from unittest import mock
+
+        recs = self.doc["records"]
+        self.assertEqual(self.mod.verify_impl_serde_identity(self.target, self.text, recs), 7)
+        path, line, _ = self.mod.IMPL_SERDE_LOCATION
+        for name, value in (
+            ("IMPL_SERDE_LOCATION", (path, line, 23)),
+            ("IMPL_SERDE_LOCATION", (path.replace("impl-serde", "primitive-types"), line, 20)),
+            ("IMPL_SERDE_TO_HEX_RAW", self.mod.IMPL_SERDE_TO_HEX_RAW + 0x10),
+            ("IMPL_SERDE_COPIES", self.mod.IMPL_SERDE_COPIES[:4]),
+        ):
+            with self.subTest(name=name, value=value), mock.patch.object(self.mod, name, value):
+                with self.assertRaises(AssertionError):
+                    self.mod.verify_impl_serde_identity(self.target, self.text, recs)
+
+    def test_registry_holds_every_census_window(self):
+        delta = self.mod.build_delta(self.doc["records"], _sha(self.bodies), _sha((PACKET / "census.json").read_bytes()))
+        prefix = self.mod.WINDOW_PREFIX
+        held = {w["id"]: w for w in byte_progress.load_registry(ROOT)["windows"] if w["id"].startswith(prefix)}
+        self.assertEqual(sorted(held), sorted(w["id"] for w in delta["windows"]))
+        superseded = []
+        for want in delta["windows"]:
+            got = dict(held[want["id"]])
+            prior = got.pop("prior_candidate", None)
+            self.assertEqual(got, want)
+            if prior is not None:
+                superseded.append(want["start"])
+                self.assertEqual(prior["evidence"], f"{RE010}/comparison.json")
+                self.assertEqual(prior["source_kind"], "first-party clean-room rebuild")
+        self.assertEqual(superseded, SUPERSEDED)
+
+    def test_only_the_superseded_placement_is_exempt(self):
+        from unittest import mock
+
+        start = SUPERSEDED[0]
+        wid = f"{self.mod.WINDOW_PREFIX}{start:x}"
+        row, = [w for w in byte_progress.load_registry(ROOT)["windows"] if w["id"] == wid]
+        cmp_rel, bin_rel = f"{RE010}/comparison.json", f"{RE010}/bodies.bin"
+        record, = [r for r in json.loads((ROOT / cmp_rel).read_text())["records"] if r["start"] == start]
+        # RE-010's hex.rs compiles to this census's impl-serde body, so an equal body proves nothing.
+        self.assertEqual(record["source_body_sha256"], row["source"]["body_sha256"])
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(self.mod, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            for rel in (row["evidence"], bin_rel):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text("{}")
+
+            def occupied(window=lambda w: w, pinned=True, **change):
+                (root / cmp_rel).write_text(json.dumps(dict(target_sha256=TARGET_SHA256, records=[dict(record, **change)])))
+                pins = {rel: _sha((root / rel).read_bytes()) if pinned else "0" * 64
+                        for rel in (row["evidence"], cmp_rel, bin_rel)}
+                registry = dict(schema_version=1, windows=[window(copy.deepcopy(row))], evidence_sha256=pins)
+                (root / "research/byte-windows.json").write_text(json.dumps(registry))
+                return self.mod.overlaps_any(self.mod.load_occupied_intervals(), row["start"], row["end"])
+
+            def prior(**change):
+                def edit(w):
+                    w["prior_candidate"].update(change)
+                    return w
+                return edit
+
+            self.assertFalse(occupied())
+            for name, window, pinned, change in (
+                ("no registry entry", lambda w: {k: v for k, v in w.items() if k != "prior_candidate"}, True, {}),
+                ("other recorded body", prior(source={"body_sha256": "0" * 64}), True, {}),
+                ("other evidence file", prior(evidence=bin_rel), True, {}),
+                ("unpinned evidence", lambda w: w, False, {}),
+                ("record with an id", lambda w: w, True, {"id": wid}),
+                ("other start", lambda w: w, True, {"start": start + 1}),
+                ("other end", lambda w: w, True, {"end": row["end"] + 1}),
+            ):
+                with self.subTest(name):
+                    self.assertTrue(occupied(window, pinned, **change))
 
 
 if __name__ == "__main__":

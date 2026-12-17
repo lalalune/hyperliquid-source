@@ -527,7 +527,9 @@ pub struct RoundState<Q = u64> {
     pub clock: PackedDateTime,
     /// `state+0xb90`, the earliest vote time; [`PACKED_UNIX_EPOCH`] after construction.
     pub min_vote_time: PackedDateTime,
-    /// `state+0xbd4`
+    /// `state+0xbd4`: set by the constructor 0x2e1b6b0 when the self address (its argument
+    /// `+0x1b0`, also stored at `+0xbc0`) is a key of the 20-byte-key B-tree at argument `+0xb0`
+    /// (search `0x2e1b96f..0x2e1ba64`, stored at `0x2e1cf14`; RE-008-node115-vote-pacing-source).
     pub vote_pacing_enabled: bool,
     /// `state+0x78`
     pub certified_mark_seed: CertifiedMark,

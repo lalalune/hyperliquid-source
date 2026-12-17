@@ -4,13 +4,40 @@ use super::{CheckpointCandidate, CheckpointMode, DbHome, LT_HASHES_FILENAME};
 use crate::rocks_db::RocksDbShard;
 use std::{
     fs, io,
+    os::unix::process::ExitStatusExt,
     path::{Path, PathBuf},
-    process::Command,
+    process::{Command, ExitStatus},
     thread,
     time::Duration,
 };
 
 pub const COPY_HEIGHT_FILE: &str = "cp_checkpoint_height";
+
+/// Outcome supplied by an offline copy runner for either restore destination.
+/// The runner at 0x1535fd0 distinguishes an unsuccessful wait from a child
+/// that was successfully reaped with nonzero status.
+#[derive(Debug)]
+pub enum RestoreCopyOutcome {
+    SpawnError(io::Error),
+    WaitError(io::Error),
+    Status(ExitStatus),
+}
+
+impl RestoreCopyOutcome {
+    /// Return this from the restore copy callback. Supply the final statement
+    /// passed to `-c` (slot rsp+0x48), including redirection when present.
+    /// This only formats diagnostics and never executes the statement.
+    pub fn into_result(self, statement: &str) -> io::Result<()> {
+        let message = match self {
+            Self::SpawnError(error) => format!("spawn error {statement}: {error}"),
+            Self::WaitError(error) => format!("wait error {statement}: {error}"),
+            // 0x1536403 tests the entire wait status dword.
+            Self::Status(status) if status.into_raw() == 0 => return Ok(()),
+            Self::Status(_) => format!("Shell::wait_inner failed, cmd: {statement}"),
+        };
+        Err(io::Error::other(message))
+    }
+}
 
 /// The caller discards returned marker and height errors at 0x446852f and
 /// 0x446879f. Retain them for offline inspection without changing the branch.
@@ -61,7 +88,8 @@ impl DbHome {
     /// The caller supplies the staging base and names and runs every command:
     /// the `cp -al` copies through `copy_tree` and the `mv` publications of
     /// 0x1505a50 (marker) and 0x422f320 (height) through `publish`. This
-    /// entry point never launches a process itself.
+    /// entry point never launches a process itself. A runner reporting raw
+    /// outcomes can return [`RestoreCopyOutcome::into_result`] from `copy_tree`.
     pub fn restore_evm_checkpoint_staged<N: FnMut() -> String>(
         &self,
         selected: &CheckpointCandidate,
