@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 58,069 | 291 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 123,917 | 453 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 121,038 | 552 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 122,505 | 555 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 61,154 | 277 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 41,532 | 161 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 39,368 | 142 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,557,997/83,719,936 bytes (38.88918%). Raw-equal positions: 31,930,551/83,719,936 (38.13972%). Whole ELF reproduced: no.
+Compared .text: 32,559,464/83,719,936 bytes (38.89093%). Raw-equal positions: 31,931,847/83,719,936 (38.14127%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,738 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,741 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6691,6 +6691,9 @@ Of 135,313 node #115 unwind-index entries, 83,738 start at the address of a comp
 | [Margin table leverage comparison, search for a < b (own tiers)](../research/work-items/RE-007-alt-margin-table-compare/comparison.json) | `0x37c0890..0x37c0a71` | first-party clean-room rebuild | 452/481 (93.97%) |
 | [Leverage limit comparison fold, right rows, any higher](../research/work-items/RE-007-node115-margin-comparison/records.json) | `0x37c0bf0..0x37c0dd1` | first-party clean-room rebuild | 452/481 (93.97%) |
 | [Leverage limit comparison fold, right rows, any lower](../research/work-items/RE-007-node115-margin-comparison/records.json) | `0x37c0de0..0x37c0fc1` | first-party clean-room rebuild | 452/481 (93.97%) |
+| [Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x7c0](../research/work-items/RE-007-node115-mark-inserts/records.json) | `0x2422fe0..0x24231c9` | first-party clean-room rebuild | 434/489 (88.75%) |
+| [Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x7c0](../research/work-items/RE-007-node115-mark-inserts/records.json) | `0x4da3d30..0x4da3f19` | first-party clean-room rebuild | 431/489 (88.14%) |
+| [Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x1330](../research/work-items/RE-007-node115-mark-inserts/records.json) | `0x4da45a0..0x4da4789` | first-party clean-room rebuild | 431/489 (88.14%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x22f5c20)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x22f5c20..0x22f5c39` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x44dc0f0)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x44dc0f0..0x44dc109` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x5b09810)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x5b09810..0x5b09829` | first-party clean-room rebuild | 25/25 (100.00%) |
