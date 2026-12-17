@@ -1,0 +1,25 @@
+Static offline validation on the authorized Boat Linux checkout.
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 120f09890
+
+make doctor verify: PASS (exit 0)
+  analysis_ready true; exact_rebuild_ready false (existing reconstruction gaps).
+  Verified 39 imported files and all pinned source repositories.
+  Verified 10061 evidence-packet manifests and 72968 entries.
+make reproduce: PASS (exit 0)
+  Reproduced hl-node-115 inventory and hl-visor inventory.
+python3 research/work-items/RE-002-i3929-forks-ownership-header-map-drop/replay.py: PASS (exit 0)
+  Run from repository root with no arguments, including final committed-snapshot comparison.
+  Two fresh positive builds agree; negative compiler comparison rejects map layout.
+  Four complete FDEs: 805 bytes, 737 raw-equal, 725/725 unmasked equal.
+  Twenty relocation operands bound; 725 code and 80 operand mutations rejected.
+  Eight extent controls rejected; 38 caller branch targets validated.
+  Negative map: 55 unmasked mismatches; other three negative bodies still match.
+  rustc 1.95.0 (59807616e 2026-04-14), Capstone 5.0.7, pyelftools 0.33.
+git diff --check and git diff --cached --check: PASS.
+
+Fetch limitation: background fetch did not update origin/main during this task.
+Subsequent git fetch origin main attempts, including immediately before commit,
+failed: fatal: Unable to create '/home/user/jobs/8/.git/shallow.lock': File exists.
+Lock left untouched. Last inspectable origin/main: 120f09890.
+No merge, rebase, push, full-suite or catalogue success claimed.
