@@ -1,0 +1,123 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units=1, tokio 1.53.1 (full), upstream path crate future-field-up owns the Arc payload types and one user of each (shared with RE-008-node115-consensus-future-field-drop-bytes), tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "drop_in_place of the async fn x<T> future (T = async move block future awaiting big()) whose awaitee is the async fn y<T> future holding OuterG<T>",
+   "start": 94668368,
+   "end": 94668483,
+   "target_body_sha256": "e05e960005726465f1771a7eddb0581a88f99a1ec8a8b687ea419fab055fe3d5",
+   "source_symbol": "_ZN4core3ptr131drop_in_place$LT$nested_future_drop..x$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h9040faebf88e1da5E",
+   "source_va": 304880,
+   "source_offset": 0,
+   "source_length": 115,
+   "source_body_sha256": "aeb8677d4c3a33342e98a808ebeb603c58b79970f7a10c56ff200fea9da8a153",
+   "relocations": [
+    {
+     "offset": 51,
+     "width": 4,
+     "type": 4,
+     "addend": 86476
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "type": 4,
+     "addend": 86476
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "type": 4,
+     "addend": 78876
+    },
+    {
+     "offset": 111,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN4core3ptr73drop_in_place$LT$nested_future_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17h71fe910144e361e9E",
+    "_ZN4core3ptr73drop_in_place$LT$nested_future_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17h71fe910144e361e9E",
+    "_ZN4core3ptr107drop_in_place$LT$nested_future_drop..Outer2$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17h6868e790bf226b40E",
+    "_Unwind_Resume"
+   ],
+   "relocation_kinds": [
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 51,
+     "direct_call": 94610112
+    },
+    {
+     "offset": 70,
+     "direct_call": 94610112
+    },
+    {
+     "offset": 87,
+     "direct_call": 94638544
+    },
+    {
+     "offset": 111,
+     "direct_call": 104794704
+    }
+   ],
+   "comparison": {
+    "bytes": 115,
+    "raw_equal_bytes": 102,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 99,
+    "equal_non_relocation_bytes": 99,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     51,
+     52,
+     53,
+     54,
+     70,
+     71,
+     72,
+     73,
+     87,
+     88,
+     111,
+     112,
+     113
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": false,
+     "note": "Expected rebuilt function copies of one size, found [('_ZN4core3ptr131drop_in_place$LT$nested_future_drop..x$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT",
+     "name": "codegen-units=4"
+    },
+    {
+     "present": false,
+     "note": "Expected rebuilt function copies of one size, found [('_ZN4core3ptr131drop_in_place$LT$nested_future_drop..x$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT",
+     "name": "codegen-units=16"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 94345304,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 94668368,
+     "end": 94668483,
+     "lsda": 4087820,
+     "section": ".text"
+    }
+   ]
+  }
+ ]
+}
