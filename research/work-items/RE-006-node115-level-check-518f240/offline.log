@@ -1,0 +1,89 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-006-node115-level-check-518f240/check.py --build
+0x518f240 1515 B target; probe 1499 B {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9} ok
+$ python3 research/work-items/RE-006-node115-level-check-518f240/check.py
+0x518f240 1515 B target; probe 1499 B {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9} ok
+$ python3 research/work-items/RE-006-node115-level-check-518f240/check.py --variants
+variant let_else_fields: built 1499 B, {'exact_normalized_diff_lines': 324, 'structural_diff_lines': 90}
+variant is_some_fields: built 1499 B, {'exact_normalized_diff_lines': 324, 'structural_diff_lines': 90}
+variant deref_key_eq: built 1499 B, {'exact_normalized_diff_lines': 324, 'structural_diff_lines': 90}
+variant copy_key_in_arm: built 1499 B, {'exact_normalized_diff_lines': 16, 'structural_diff_lines': 14}
+variant filter_next: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant for_each: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant rev_loop_in_helper: built 1515 B, {'exact_normalized_diff_lines': 489, 'structural_diff_lines': 23}
+variant tail_first: built 1501 B, {'exact_normalized_diff_lines': 571, 'structural_diff_lines': 225}
+variant tail_match: built 1499 B, {'exact_normalized_diff_lines': 11, 'structural_diff_lines': 9}
+variant cgu1: built 1779 B, {'exact_normalized_diff_lines': 634, 'structural_diff_lines': 432}
+variant no_premove_root: built 1779 B, {'exact_normalized_diff_lines': 634, 'structural_diff_lines': 432}
+$ python3 research/work-items/RE-006-node115-level-check-518f240/check.py --diff
+--- target
++++ probe
+@@ -19,3 +19,2 @@
+ mov R, qword ptr [R + 0x60]
+-mov R, R
+ xor R, R
+@@ -91,3 +90,3 @@
+ jmp T
+-nop word ptr cs:[R + R]
++nop 
+ mov R, 1
+@@ -343,2 +342,5 @@
+ lea R, [rip+R]
++call qword ptr [rip+R]
++ud2 
++lea R, [rip+R]
+ lea R, [rip+R]
+@@ -351,4 +353 @@
+ ud2 
+-lea R, [rip+R]
+-call qword ptr [rip+R]
+-ud2 
+
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x58e74c0 --stop-address=0x58e8968 artifacts/node/115/hl-node | grep -B4 "call.*518f240"
+ 58e86d0:	mov    rcx,QWORD PTR [rax]
+ 58e86d3:	mov    rsi,r15
+ 58e86d6:	xor    edx,edx
+ 58e86d8:	mov    r8,r14
+ 58e86db:	call   518f240 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbb91f0>
+--
+ 58e8870:	mov    rcx,QWORD PTR [rax]
+ 58e8873:	mov    rsi,r15
+ 58e8876:	mov    edx,0x1
+ 58e887b:	mov    r8,r14
+ 58e887e:	call   518f240 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbb91f0>
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x518f78b --stop-address=0x518f82b artifacts/node/115/hl-node | grep -v "^$" | tail -32
+ 518f7a5:	data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 518f7b0:	imul   rcx,rcx,0x110
+ 518f7b7:	cmp    DWORD PTR [rax+rcx*1],0x2
+ 518f7bb:	je     518f7d9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbb8c57>
+ 518f7bd:	add    rcx,rax
+ 518f7c0:	cmp    QWORD PTR [rcx+0xb0],0x0
+ 518f7c8:	js     518f7e8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbb8c48>
+ 518f7ca:	cmp    DWORD PTR [rcx+0x10],0x1
+ 518f7ce:	jne    518f7d9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbb8c57>
+ 518f7d0:	mov    rcx,QWORD PTR [rcx+0x18]
+ 518f7d4:	cmp    rcx,rdx
+ 518f7d7:	jb     518f7b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbb8c80>
+ 518f7d9:	add    rsp,0x38
+ 518f7dd:	pop    rbx
+ 518f7de:	pop    r12
+ 518f7e0:	pop    r13
+ 518f7e2:	pop    r14
+ 518f7e4:	pop    r15
+ 518f7e6:	pop    rbp
+ 518f7e7:	ret
+ 518f7e8:	lea    rdi,[rip+0xfffffffffb7901fc]        # 91f9eb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5428a45>
+ 518f7ef:	lea    rcx,[rip+0x1313dea]        # 64a35e0 <__register_atfork@plt+0xb1a50>
+ 518f7f6:	lea    r8,[rip+0x1313d0b]        # 64a3508 <__register_atfork@plt+0xb1978>
+ 518f7fd:	lea    rdx,[rsp+0xf]
+ 518f802:	mov    esi,0x2b
+ 518f807:	call   QWORD PTR [rip+0x134fe93]        # 64df6a0 <__register_atfork@plt+0xedb10>
+ 518f80d:	lea    rdi,[rip+0x1313f1c]        # 64a3730 <__register_atfork@plt+0xb1ba0>
+ 518f814:	call   QWORD PTR [rip+0x1350016]        # 64df830 <__register_atfork@plt+0xedca0>
+ 518f81a:	ud2
+ 518f81c:	lea    rdi,[rip+0x13132ed]        # 64a2b10 <__register_atfork@plt+0xb0f80>
+ 518f823:	call   QWORD PTR [rip+0x1350007]        # 64df830 <__register_atfork@plt+0xedca0>
+ 518f829:	ud2
