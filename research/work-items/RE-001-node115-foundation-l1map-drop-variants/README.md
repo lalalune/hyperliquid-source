@@ -7,18 +7,19 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
 
 - The instruction-shape census of unregistered .text FDEs (immediates masked) puts 25 unregistered
   171-byte FDEs in the family of node115-nested-map-drop-1893f60 (RE-002-node115-l1map-nested-drops,
-  drop of ([u8; 20], L1Map<u64, [u64; 11]>)). 34 members are already registered. Each body drops an L1Map
+  drop of ([u8; 20], L1Map<u64, [u64; 11]>)) and 9 unregistered 155-byte FDEs in the family of
+  node115-nested-map-drop-187fd60 (the same drop for a power-of-two element size: shl only, no lea). Each body drops an L1Map
   stored after a byte prefix: the vector form frees cap * element-size bytes, the tree form loops over
   IntoIter::dying_next until it returns none; K and V need no drop. Members differ in the map offset
-  (0x10 or 0x18) and the element size (0x18, 0x28, 0x30; shl/lea immediates).
+  (0x8, 0x10 or 0x18) and the element size (0x18, 0x20, 0x28, 0x30; shl/lea immediates).
 - harness/bin/src/main.rs (build.py --generate) includes the foundation crate's own
   src/node115-base/src/l1_map.rs by path and instantiates drop_in_place::<([u8; P], L1Map<K, V>)> for
-  P in 8, 16, 20 and four (K, V) pairs, with the compiler settings of RE-002-node115-l1map-nested-drops
+  P in 8, 16, 20 and five (K, V) pairs, with the compiler settings of RE-002-node115-l1map-nested-drops
   (rustc 1.95.0, edition 2024, opt-level 3, overflow-checks off, ThinLTO, codegen-units 2,
-  tikv-jemallocator): 12 bodies of 171 bytes.
-- build.py --match: all 25 FDEs compare relocation-qualified with a compiled body: 25 windows, 4,275
-  bytes, 4,089 raw-equal (layouts ([u8; 20], L1Map<[u8; 20], [u64; 2]>) x12,
-  ([u8; 16], L1Map<[u8; 20], [u64; 3]>) x11, and two with (u64, [u64; 2]) elements). The 34 registered
+  tikv-jemallocator): 15 bodies, 12 of 171 and 3 of 155 bytes.
+- build.py --match: all 34 FDEs compare relocation-qualified with a compiled body of their length: 34 windows,
+  5,670 bytes, 5,417 raw-equal (layouts ([u8; 20], L1Map<[u8; 20], [u64; 2]>) x12,
+  ([u8; 16], L1Map<[u8; 20], [u64; 3]>) x11, two with (u64, [u64; 2]) elements, and ([u8; 8], L1Map<u64, [u64; 3]>) x9). The 39 registered
   members also compare and are controls only, with no new credit. A target fails against every body
   that is not itself equivalent to the matching one (test).
 - Relocation destinations, per window: _rjem_sdallocx (GOT slot) equals the canonical's; the dying_next

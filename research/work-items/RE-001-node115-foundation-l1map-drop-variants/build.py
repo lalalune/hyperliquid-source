@@ -21,7 +21,7 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 CANON = 'node115-nested-map-drop-1893f60'
 SHARD = 'research/byte-windows/foundation-l1map-drop-variants.json'
 PREFIX = 'node115-l1mapdrop-variant-'
-PAIRS = [('u64', '[u64; 11]'), ('u64', '[u64; 2]'), ('[u8; 20]', '[u64; 2]'), ('[u8; 20]', '[u64; 3]')]
+PAIRS = [('u64', '[u64; 11]'), ('u64', '[u64; 2]'), ('u64', '[u64; 3]'), ('[u8; 20]', '[u64; 2]'), ('[u8; 20]', '[u64; 3]')]
 PREFIXES = [8, 16, 20]
 FIXED = ('_rjem_sdallocx',)
 
@@ -157,21 +157,21 @@ def match(register):
     fde_starts = {s for s, e in fdes}
     blob = (HERE / 'bodies.bin').read_bytes()
     bodies = json.loads((HERE / 'bodies.json').read_text())['bodies']
-    n = {b['length'] for b in bodies}; assert len(n) == 1; n = n.pop()
-    assert canon['end'] - canon['start'] == n
-    def best(s):
+    lengths = {b['length'] for b in bodies}
+    assert canon['end'] - canon['start'] in lengths
+    def best(s, n):
         t = img.rd(s, n)
-        for b in bodies:
+        for b in (b for b in bodies if b['length'] == n):
             res = compare(blob[b['offset']:b['offset'] + n], t, b['relocations'])
             if res['relocation_qualified']: return b, res, t
         return None, None, t
-    cb, _, _ = best(canon['start']); assert cb is not None
+    cb, _, _ = best(canon['start'], canon['end'] - canon['start']); assert cb is not None
     binding = fixed([resolve(img, canon['start'], r, fde_starts) for r in cb['relocations']])
     assert len(binding) == len(FIXED), binding
     records, controls, rejected = [], [], {}
     for s, e in fdes:
-        if e - s != n: continue
-        b, res, t = best(s)
+        if e - s not in lengths: continue
+        b, res, t = best(s, e - s)
         if b is None: continue
         dests = [resolve(img, s, r, fde_starts) for r in b['relocations']]
         drops = {d['va'] for d in dests if d['role'] == 'dying_next'}
@@ -198,7 +198,7 @@ def match(register):
     if register:
         ev = str(HERE / 'windows.json'); ws = []
         for i, r in enumerate(records):
-            so = r['source_offset']
+            so = r['source_offset']; n = r['end'] - r['start']
             label = ('core (rustc 1.95.0) drop_in_place::<([u8; %d], node115_base::l1_map::L1Map<K, V>)>, K and V without drop glue '
                      '[layout-equivalent representative L1Map<%s, %s>; real key/value types and dying_next callee not identified]') % (r['prefix'], r['key'], r['value'])
             ws.append({'id': r['id'], 'label': label, 'component': 'foundation', 'dependency': 'rust-core',

@@ -63,7 +63,7 @@ class L1MapDropVariants(unittest.TestCase):
             self.assertTrue(res['relocation_qualified'], r['id'])
             self.assertEqual(res['raw_equal_bytes'], r['comparison']['raw_equal_bytes'])
             for other in self.bodies:
-                if other is not b and not compare(self.blob[other['offset']:other['offset'] + other['length']], src, other['relocations'])['relocation_qualified']:
+                if other is not b and other['length'] == b['length'] and not compare(self.blob[other['offset']:other['offset'] + other['length']], src, other['relocations'])['relocation_qualified']:
                     osrc = self.blob[other['offset']:other['offset'] + other['length']]
                     self.assertFalse(compare(osrc, target, other['relocations'])['relocation_qualified'])
             masks = {x['offset'] + k for x in r['relocations'] for k in range(4)}
