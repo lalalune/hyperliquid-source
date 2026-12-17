@@ -1,0 +1,841 @@
+{
+  "schema_version": 1,
+  "packet": "RE-001-i3906-foundation-core-logic-wave2",
+  "issue": 3906,
+  "component": "foundation",
+  "target": {
+    "release": 115,
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": {
+    "rustc": "1.95.0",
+    "profile": "release (opt-level=3, overflow-checks=true, lto=thin, codegen-units=1)",
+    "rustflags": "-C relocation-model=pic -C save-temps",
+    "forbid_unsafe_code": true
+  },
+  "bodies_sha256": "030b9c2e3b74475bc35e9acb7b07742db0170c995a404a6049c26f8339d8a281",
+  "summary": {
+    "window_count": 10,
+    "total_bytes": 1332,
+    "raw_equal_bytes": 1031,
+    "relocation_bytes": 308,
+    "relocation_count": 77,
+    "non_relocation_bytes": 1024,
+    "non_relocation_diffs": 0
+  },
+  "negative_controls": {
+    "bit_flip_rejected": 10,
+    "reloc_shift_rejected": 10,
+    "bad_kind_rejected": 10,
+    "truncation_rejected": 10
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3906-w2-lazy-item3-drop-14c5640",
+      "label": "base/src/lazy_mutex.rs drop_in_place::<LazyItem3> (0x14c5640)",
+      "module_hint": "base/src/lazy_mutex.rs",
+      "symbol": "_ZN4core3ptr52drop_in_place$LT$foundation_wave2_app..LazyItem3$GT$17h0ad2d9506668534fE",
+      "start": 21780032,
+      "end": 21780101,
+      "size": 69,
+      "compiled_size": 69,
+      "source_offset": 0,
+      "source_body_sha256": "ae948d3c083ac068703bdfcbc1c02b25260fc974cb3346c2e93439be269c7402",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_rjem_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_rjem_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_rjem_sdallocx",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "54b0fc2c3b914bb3de81e228f1932f9a5eedf12ec95c155657b200b9d1a28f72",
+      "raw_equal_bytes": 57,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 57,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3906-w2-lazy-item2-drop-14c56b0",
+      "label": "base/src/lazy_mutex.rs drop_in_place::<LazyItem2> (0x14c56b0)",
+      "module_hint": "base/src/lazy_mutex.rs",
+      "symbol": "_ZN4core3ptr52drop_in_place$LT$foundation_wave2_app..LazyItem2$GT$17h15f77a106171c68aE",
+      "start": 21780144,
+      "end": 21780192,
+      "size": 48,
+      "compiled_size": 48,
+      "source_offset": 69,
+      "source_body_sha256": "38640da08403b63a18b2352154d571302030ded4abd62a5d1934cdf0642ba14c",
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_rjem_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_rjem_sdallocx",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "172434ee6e4bb864dcbd9f2d3e5f03b622ba145ee3d5fbdb8ce487cb0ed150c3",
+      "raw_equal_bytes": 40,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 40,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3906-w2-u-crit-prune-1564120",
+      "label": "base/src/u.rs:665:9 crit_if_production!(prune_evm_checkpoints_if_tarred) (0x1564120)",
+      "module_hint": "base/src/u.rs:665:9",
+      "symbol": "_ZN20foundation_wave2_app9u_156412017h733fead5bf3cbafbE",
+      "start": 22429984,
+      "end": 22430237,
+      "size": 253,
+      "compiled_size": 253,
+      "source_offset": 117,
+      "source_body_sha256": "974197eed0f40d12aab6664fbcb2522ca1648d7707a9d718ac48c2d5d879c232",
+      "relocations": [
+        {
+          "offset": 12,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN20foundation_wave2_ext9ENV_STATE17h28071d04ff5ea242E",
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN66_$LT$foundation_wave2_ext..ThinErr$u20$as$u20$core..fmt..Debug$GT$3fmt17hb725227bfcb0b241E",
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": ".Lanon.94e5d82ef0a8d9f229f024b1c9daf8cb.24",
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": ".Lanon.94e5d82ef0a8d9f229f024b1c9daf8cb.25",
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN20foundation_wave2_ext8log_crit17hae63b1b026557bd9E",
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "d64d3b5a0e66c286866bc5fedb85f56d22ffb5061ed760001a807a9c5354c580",
+      "raw_equal_bytes": 205,
+      "relocation_bytes": 48,
+      "non_relocation_bytes": 205,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3906-w2-u-sleep-1564220",
+      "label": "base/src/u.rs std::thread::sleep(dur) wrapper (0x1564220)",
+      "module_hint": "base/src/u.rs",
+      "symbol": "_ZN20foundation_wave2_app9u_156422017h2d9dc47398aada5aE",
+      "start": 22430240,
+      "end": 22430434,
+      "size": 194,
+      "compiled_size": 194,
+      "source_offset": 370,
+      "source_body_sha256": "989507501ed9a3341243ea7c151e0613d1276e7f34c34f25957984761542347b",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN20foundation_wave2_ext13get_sleep_dur17h55ed2516f0d8d84aE",
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "clock_nanosleep",
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "anon.eb89d4395b0ead844ef0b45b8b54da85.465.llvm.3643936799275306673",
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "anon.eb89d4395b0ead844ef0b45b8b54da85.470.llvm.3643936799275306673",
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RINvNtCsgEmfK2I1SDS_4core9panicking13assert_failedllECsjrHSEGnQ3l9_3std",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "79079766cd50c1fd8abe6127388d9fd5be460e2d28ff82657062a1d8f70c7471",
+      "raw_equal_bytes": 174,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 174,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3906-w2-u-four-opt-files-drop-1569ed0",
+      "label": "base/src/u.rs drop_in_place::<FourOptFiles> (0x1569ed0)",
+      "module_hint": "base/src/u.rs",
+      "symbol": "_ZN4core3ptr55drop_in_place$LT$foundation_wave2_app..FourOptFiles$GT$17hd128f01b79e6ce12E",
+      "start": 22453968,
+      "end": 22454031,
+      "size": 63,
+      "compiled_size": 63,
+      "source_offset": 564,
+      "source_body_sha256": "7268b8cf1354661447b1fc7596a2615a52f959d8891336c252622f0e459c7f74",
+      "relocations": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "close",
+          "addend": -4
+        },
+        {
+          "offset": 28,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "close",
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "close",
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "close",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "6c877891da14a1771db5f46c12dfaeb209a1baf5c064daa5f9909b354cff05ed",
+      "raw_equal_bytes": 47,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 47,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3906-w2-lu-crash-exit-15d6070",
+      "label": "base/src/lu.rs crash flush and exit(1) (0x15d6070)",
+      "module_hint": "base/src/lu.rs",
+      "symbol": "_ZN20foundation_wave2_app10lu_15d607017h572090a9b7e919c7E",
+      "start": 22896752,
+      "end": 22896807,
+      "size": 55,
+      "compiled_size": 55,
+      "source_offset": 627,
+      "source_body_sha256": "10c2696d6fe3a240d4d33ae37829a55ed0766b0c283f612f629745df6afb23b6",
+      "relocations": [
+        {
+          "offset": 6,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN20foundation_wave2_ext17flush_before_exit17hdf61be5bf7a927f4E",
+          "addend": -4
+        },
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvNtCsjrHSEGnQ3l9_3std7process4exit",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "0e9abde7a0b027bbd0d7a45c99ba46df8da4d9d36033a6491a5e7539eacdf19b",
+      "raw_equal_bytes": 45,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 43,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3906-w2-lu-arc-ptr-drop-15d8860",
+      "label": "base/src/lu.rs drop_in_place::<TwoExtPtrs> (0x15d8860)",
+      "module_hint": "base/src/lu.rs",
+      "symbol": "_ZN4core3ptr53drop_in_place$LT$foundation_wave2_app..TwoExtPtrs$GT$17hea37a463df860179E",
+      "start": 22906976,
+      "end": 22907039,
+      "size": 63,
+      "compiled_size": 63,
+      "source_offset": 682,
+      "source_body_sha256": "74cd26945d87accd6d82d59fdef27cdc9d9997c8be33d08d9fe5e5117b636cbd",
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hcefd17245567283eE",
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN20foundation_wave2_ext10free_ptr_b17ha724c14a19ff4da6E",
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN20foundation_wave2_ext10free_ptr_b17ha724c14a19ff4da6E",
+          "addend": -4
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "f3ba53713922595def91e18b28601c15cf712febac579ea521134980b74b9be2",
+      "raw_equal_bytes": 47,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 47,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3906-w2-lu-zst-inner-drop-15df8e0",
+      "label": "base/src/lu.rs drop_in_place::<OuterZstInnerLocal> (0x15df8e0)",
+      "module_hint": "base/src/lu.rs",
+      "symbol": "_ZN4core3ptr61drop_in_place$LT$foundation_wave2_app..OuterZstInnerLocal$GT$17h998e3879a214028fE",
+      "start": 22935776,
+      "end": 22935829,
+      "size": 53,
+      "compiled_size": 53,
+      "source_offset": 745,
+      "source_body_sha256": "4e9849a6bd3b05840c64272ebaa568b9cba9566bcf7d4215e858070af2773436",
+      "relocations": [
+        {
+          "offset": 9,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN74_$LT$foundation_wave2_ext..ZstExtDrop$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7858447841af305fE",
+          "addend": -4
+        },
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        },
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "3d46e44e65df83ecdfc4f3bd6ead440242e9f4c6e19cb4cd30a9213d08447045",
+      "raw_equal_bytes": 33,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 33,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3906-w2-lu-spawn-traffic-logger-4780990",
+      "label": "base/src/lu.rs:215:36 lu::spawn(traffic_logger, true, ...) (0x4780990)",
+      "module_hint": "base/src/lu.rs:215:36",
+      "symbol": "_ZN20foundation_wave2_app13spawn_478099017h216f653cc1ca20b7E",
+      "start": 74975632,
+      "end": 74975912,
+      "size": 280,
+      "compiled_size": 280,
+      "source_offset": 798,
+      "source_body_sha256": "8c1aa36285b66de0a5693210fc6bee3e8d7f36d75f19184a8edb855ad0ec92cf",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN20foundation_wave2_ext9new_small17he51ae24ad0f9f55bE",
+          "addend": -4
+        },
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN20foundation_wave2_ext10wrap_small17h147b7aad37c7d455E",
+          "addend": -4
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_rjem_malloc",
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "memcpy",
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 246,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "a99f9cb48b47c6b2f349a5a3d72aaba1c024f2da327a6cca979015e8bc9794a4",
+      "raw_equal_bytes": 203,
+      "relocation_bytes": 80,
+      "non_relocation_bytes": 200,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3906-w2-lu-spawn-lz4-stats-47833c0",
+      "label": "base/src/lu.rs:215:36 lu::spawn(lz4_stats, true, ...) (0x47833c0)",
+      "module_hint": "base/src/lu.rs:215:36",
+      "symbol": "_ZN20foundation_wave2_app13spawn_47833c017hd5025dd2a065e5b1E",
+      "start": 74986432,
+      "end": 74986686,
+      "size": 254,
+      "compiled_size": 254,
+      "source_offset": 1078,
+      "source_body_sha256": "7c4d3cced1509373aea983a570a5bb7aee2b3b82ceda2fd7f44827cb06625a4b",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_ZN20foundation_wave2_ext9new_stats17h96271fc663bdd92fE",
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_rjem_malloc",
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "memcpy",
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+          "addend": -4
+        },
+        {
+          "offset": 207,
+          "width": 4,
+          "kind": 2,
+          "type_name": "R_X86_64_PC32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "kind": 4,
+          "type_name": "R_X86_64_PLT32",
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        },
+        {
+          "offset": 250,
+          "width": 4,
+          "kind": 9,
+          "type_name": "R_X86_64_GOTPCREL",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4
+        }
+      ],
+      "target_body_sha256": "eb0af6e6646ba092352d8fa26c5e0b519799f0bc3256d5bec21a314a9a2a36ce",
+      "raw_equal_bytes": 180,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 178,
+      "relocation_qualified": true
+    }
+  ]
+}
