@@ -82,7 +82,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,516,032/83,719,936 bytes (36.45014%). Raw-equal positions: 30,056,219/83,719,936 (35.90091%). Whole ELF reproduced: no.
+Compared .text: 30,516,032/83,719,936 bytes (36.45014%). Raw-equal positions: 30,056,302/83,719,936 (35.90101%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 79,139 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -63127,10 +63127,10 @@ Of 135,313 node #115 unwind-index entries, 79,139 start at the address of a comp
 | [Connection admission ABCI stream private IPv4 callback (0x2a92c20)](../research/work-items/RE-012-node115-connection-limits/records.json) | `0x2a92c20..0x2a92c54` | first-party clean-room rebuild | 52/52 (100.00%) |
 | [foundation weighted quorum caller (0x3bcad50)](../research/work-items/RE-001-node115-foundation-quorum-caller/records.json) | `0x3bcad50..0x3bcae80` | first-party clean-room rebuild | 297/304 (97.70%) |
 | [foundation selected weight sum (0x43516d0)](../research/work-items/RE-001-node115-foundation-quorum-caller/records.json) | `0x43516d0..0x4351882` | first-party clean-room rebuild | 419/434 (96.54%) |
-| [ABCI reduction node drop (0x2c9f3b0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x2c9f3b0..0x2c9f481` | first-party clean-room rebuild | 188/209 (89.95%) |
-| [ABCI reduction node drop (0x563a8e0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x563a8e0..0x563a9b1` | first-party clean-room rebuild | 191/209 (91.39%) |
-| [ABCI reduction row drop (0x2312020)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x2312020..0x23120f1` | first-party clean-room rebuild | 185/209 (88.52%) |
-| [ABCI reduction row drop (0x5b26420)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x5b26420..0x5b264f1` | first-party clean-room rebuild | 189/209 (90.43%) |
+| [ABCI reduction node drop (0x2c9f3b0)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x2c9f3b0..0x2c9f481` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
+| [ABCI reduction node drop (0x563a8e0)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x563a8e0..0x563a9b1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
+| [ABCI reduction row drop (0x2312020)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x2312020..0x23120f1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
+| [ABCI reduction row drop (0x5b26420)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x5b26420..0x5b264f1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
 | [ABCI batch iterator next (0x229b760)](../research/work-items/RE-009-node115-abci-batch-placement/records.json) | `0x229b760..0x229b88e` | Rust ABCI action group with independent RELA placement | 302/302 (100.00%) |
 | [ABCI batch input vector drop (0x22fc7f0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x22fc7f0..0x22fc8d2` | first-party clean-room rebuild | 206/226 (91.15%) |
 | [ABCI batch input vector drop (0x5623030)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x5623030..0x5623112` | first-party clean-room rebuild | 208/226 (92.04%) |
