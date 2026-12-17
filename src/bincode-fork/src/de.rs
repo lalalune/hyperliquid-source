@@ -959,6 +959,14 @@ fn decode_elements<T: Decode, R: Reader>(
     decoder: &mut DecoderImpl<R>,
     charge: usize,
 ) -> Result<Vec<T>, DecodeError> {
+    decode_elements_with(decoder, charge, T::decode)
+}
+
+fn decode_elements_with<T, R: Reader>(
+    decoder: &mut DecoderImpl<R>,
+    charge: usize,
+    mut read: impl FnMut(&mut DecoderImpl<R>) -> Result<T, DecodeError>,
+) -> Result<Vec<T>, DecodeError> {
     let len = decoder.read_vector_len()?;
     decoder.claim_items(len, charge)?;
     // Bound local allocation by the actual Rust element size.
@@ -969,7 +977,7 @@ fn decode_elements<T: Decode, R: Reader>(
     let mut vec = Vec::with_capacity(cap);
     for _ in 0..len {
         decoder.unclaim_bytes_read(charge);
-        vec.push(T::decode(decoder)?);
+        vec.push(read(decoder)?);
     }
     Ok(vec)
 }
@@ -1594,6 +1602,30 @@ impl BlockWire {
             signature,
             header,
             commit_proof,
+        })
+    }
+}
+
+/// One ClientBlocks success row before the native Arc wrappers.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ClientWire {
+    pub block: BlockWire,
+    pub attachments: Vec<node115_attachment_reader::Attachment>,
+}
+
+impl ClientWire {
+    /// Begin at the vector length after both success discriminants.
+    pub fn decode_payload_with_calendar<R: Reader>(
+        decoder: &mut DecoderImpl<R>,
+        mut date_from_ce_days: impl FnMut(i32) -> u32,
+    ) -> Result<Vec<Self>, DecodeError> {
+        // #115 0x5824f66 and 0x5825036 account for two pointers per
+        // pending client, regardless of the Rust projection's inline size.
+        decode_elements_with(decoder, 16, |d| {
+            Ok(Self {
+                block: BlockWire::decode_with_calendar(d, &mut date_from_ce_days)?,
+                attachments: Vec::decode(d)?,
+            })
         })
     }
 }
