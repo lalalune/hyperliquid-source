@@ -30,12 +30,17 @@ TARGETS = [
          start=0x5a44a60, end=0x5a44aa0, symbol=(b"drop_in_place$LT$nested_future_drop..y4$LT$nested_future_drop..F$GT$",)),
     dict(name="drop_in_place of Box<T> with a 0x2a00-byte T whose drop is out of line",
          start=0x5b133d0, end=0x5b1340e, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg$GT$",)),
+    dict(name="drop_in_place of Box<T> with a 0x1158-byte T whose drop is out of line (first copy)",
+         start=0x2aa29c0, end=0x2aa29fe, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg2$GT$",)),
+    dict(name="drop_in_place of Box<T> with a 0x1158-byte T whose drop is out of line (second copy)",
+         start=0x2c8e900, end=0x2c8e93e, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg3$GT$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50
 DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "nested_future_drop..Outer",
           0x5a5b3b0: "nested_future_drop..F$GT$", 0x5a41a80: "nested_future_drop..Outer$GT$",
-          0x5b0aa00: "nested_future_drop..Bg$GT$"}
+          0x5b0aa00: "nested_future_drop..Bg$GT$", 0x2a973a0: "nested_future_drop..Bg2$GT$",
+          0x2c85400: "nested_future_drop..Bg3$GT$"}
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 
