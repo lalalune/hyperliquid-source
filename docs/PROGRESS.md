@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 216,032 | 411 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 92,773 | 351 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 68,474 | 227 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 86,182 | 247 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,771 | 59 |
 
 Accepted full-scope gates: **69/92**.
@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,331,476/5,406,407 (98.61%) | 5,477/8,374 (65.40%) | 8,229/8,374 (98.27%) |
-| node115 | rust-core | 5,514,981/5,602,527 (98.44%) | 9,396/14,204 (66.15%) | 13,965/14,204 (98.32%) |
+| node115 | rust-core | 5,517,924/5,606,037 (98.43%) | 9,396/14,219 (66.08%) | 13,980/14,219 (98.32%) |
 | node115 | rust-std | 466,814/482,736 (96.70%) | 590/1,151 (51.26%) | 1,142/1,151 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 14,023,939/14,464,087 (96.96%) | 36,402/47,884 (76.02%) | 47,379/47,884 (98.95%) |
+| node115 | vendored-crates | 14,032,250/14,473,536 (96.95%) | 36,402/47,912 (75.98%) | 47,407/47,912 (98.95%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,785,905/83,719,936 bytes (47.52262%). Raw-equal positions: 38,780,483/83,719,936 (46.32168%). Whole ELF reproduced: no.
+Compared .text: 39,816,572/83,719,936 bytes (47.55925%). Raw-equal positions: 38,807,312/83,719,936 (46.35373%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,438 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,501 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2013,13 +2013,13 @@ Of 135,313 node #115 unwind-index entries, 96,438 start at the address of a comp
 | [action-dispatch dex0_insert_entry admission key builder at 0x283c770](../research/work-items/RE-010-i3924-action-dispatch-admission-keys-wave1/records.json) | `0x283c770..0x283c7f9` | first-party clean-room rebuild | 129/137 (94.16%) |
 | [action-dispatch dex_name_key_7c0 dex-name key selector at 0x5349d90](../research/work-items/RE-010-i3924-action-dispatch-dex-name-keys-wave2/records.json) | `0x5349d90..0x5349eb3` | first-party clean-room rebuild | 279/291 (95.88%) |
 | [action-dispatch dex_name_key_1330 dex-name key selector at 0x5349ec0](../research/work-items/RE-010-i3924-action-dispatch-dex-name-keys-wave2/records.json) | `0x5349ec0..0x5349fe3` | first-party clean-room rebuild | 279/291 (95.88%) |
-| [Action dispatch token-key arm at 0x58693a0 (bounds check, then BTreeSet of Token key)](../research/work-items/RE-010-node115-token-keys-58693a0/records.json) | `0x58693a0..0x58693f3` | first-party rebuild | 83/83 (100.00%) |
-| [Action dispatch token-key arm twin at 0x283cbf0 (same body as 0x58693a0)](../research/work-items/RE-010-node115-token-keys-58693a0/records.json) | `0x283cbf0..0x283cc43` | first-party rebuild | 83/83 (100.00%) |
-| [Action dispatch SystemSendAsset key selector at 0x285c210 (two DEX checks, token check, key set)](../research/work-items/RE-010-node115-asset-keys-285c210/records.json) | `0x285c210..0x285c2f1` | first-party rebuild | 225/225 (100.00%) |
-| [Action dispatch SystemSendAsset key selector twin at 0x58c08c0 (same body as 0x285c210)](../research/work-items/RE-010-node115-asset-keys-285c210/records.json) | `0x58c08c0..0x58c09a1` | first-party rebuild | 225/225 (100.00%) |
-| [Action dispatch arm 66 reserve_request_weight handler at 0x285e2d0 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-reserve-weight-handlers/records.json) | `0x285e2d0..0x285e369` | first-party rebuild | 153/153 (100.00%) |
-| [Action dispatch arm 66 reserve_request_weight handler at 0x58c2300 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-reserve-weight-handlers/records.json) | `0x58c2300..0x58c2399` | first-party rebuild | 153/153 (100.00%) |
-| [Action dispatch arm 66 reserve_request_weight handler at 0x58c23a0 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-reserve-weight-handlers/records.json) | `0x58c23a0..0x58c2439` | first-party rebuild | 153/153 (100.00%) |
+| [Action dispatch token-key arm at 0x58693a0 (bounds check, then BTreeSet of Token key)](../research/work-items/RE-010-node115-token-keys-58693a0/records.json) | `0x58693a0..0x58693f3` | first-party rebuild | 79/83 (95.18%) |
+| [Action dispatch token-key arm twin at 0x283cbf0 (same body as 0x58693a0)](../research/work-items/RE-010-node115-token-keys-58693a0/records.json) | `0x283cbf0..0x283cc43` | first-party rebuild | 79/83 (95.18%) |
+| [Action dispatch SystemSendAsset key selector at 0x285c210 (two DEX checks, token check, key set)](../research/work-items/RE-010-node115-asset-keys-285c210/records.json) | `0x285c210..0x285c2f1` | first-party rebuild | 213/225 (94.67%) |
+| [Action dispatch SystemSendAsset key selector twin at 0x58c08c0 (same body as 0x285c210)](../research/work-items/RE-010-node115-asset-keys-285c210/records.json) | `0x58c08c0..0x58c09a1` | first-party rebuild | 213/225 (94.67%) |
+| [Action dispatch arm 66 reserve_request_weight handler at 0x285e2d0 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-reserve-weight-handlers/records.json) | `0x285e2d0..0x285e369` | first-party rebuild | 150/153 (98.04%) |
+| [Action dispatch arm 66 reserve_request_weight handler at 0x58c2300 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-reserve-weight-handlers/records.json) | `0x58c2300..0x58c2399` | first-party rebuild | 149/153 (97.39%) |
+| [Action dispatch arm 66 reserve_request_weight handler at 0x58c23a0 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-reserve-weight-handlers/records.json) | `0x58c23a0..0x58c2439` | first-party rebuild | 149/153 (97.39%) |
 | [Action dispatch arm 34 token_delegate handler at 0x2385470 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x2385470..0x238552a` | first-party rebuild | 183/186 (98.39%) |
 | [Action dispatch arm 34 token_delegate handler at 0x532f800 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x532f800..0x532f8ba` | first-party rebuild | 183/186 (98.39%) |
 | [Action dispatch arm 34 token_delegate handler at 0x532f8c0 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x532f8c0..0x532f97a` | first-party rebuild | 183/186 (98.39%) |
@@ -2038,16 +2038,16 @@ Of 135,313 node #115 unwind-index entries, 96,438 start at the address of a comp
 | [Action dispatch csigner request wrapper (timed copy) at 0x5aad730](../research/work-items/RE-010-node115-router-request-wrappers/records.json) | `0x5aad730..0x5aad827` | first-party rebuild | 241/247 (97.57%) |
 | [Action dispatch stream request wrapper (direct copy) at 0x285e110](../research/work-items/RE-010-node115-router-request-wrappers/records.json) | `0x285e110..0x285e20d` | first-party rebuild | 238/253 (94.07%) |
 | [Action dispatch stream request wrapper (timed copy) at 0x514b820](../research/work-items/RE-010-node115-router-request-wrappers/records.json) | `0x514b820..0x514b91d` | first-party rebuild | 238/253 (94.07%) |
-| [Action dispatch arm 24 validator_l1_update_reference_oracle handler at 0x273fdb0 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-result-wrap-handlers/records.json) | `0x273fdb0..0x273fe80` | first-party rebuild | 208/208 (100.00%) |
-| [Action dispatch arm 24 validator_l1_update_reference_oracle handler at 0x534bc90 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-result-wrap-handlers/records.json) | `0x534bc90..0x534bd60` | first-party rebuild | 208/208 (100.00%) |
-| [Action dispatch arm 20 vote_global handler at 0x543ae20 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-result-wrap-handlers/records.json) | `0x543ae20..0x543aec9` | first-party rebuild | 169/169 (100.00%) |
-| [Action dispatch arm 24 validator_l1_update_reference_oracle handler at 0x534bd60 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-result-wrap-handlers/records.json) | `0x534bd60..0x534be30` | first-party rebuild | 208/208 (100.00%) |
-| [Action dispatch user flag handler at 0x532fc60 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-user-flag-entry-532fc60/records.json) | `0x532fc60..0x532fcc8` | first-party rebuild | 104/104 (100.00%) |
-| [Action dispatch name length handler at 0x5342d80 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-name-length-5342d80/records.json) | `0x5342d80..0x5342e2d` | first-party rebuild | 173/173 (100.00%) |
-| [Action dispatch name stamp handler at 0x532ebc0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-name-stamp-532ebc0/records.json) | `0x532ebc0..0x532ec75` | first-party rebuild | 181/181 (100.00%) |
-| [Action dispatch link pair handler at 0x58c06e0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-link-pair-58c06e0/records.json) | `0x58c06e0..0x58c07c8` | first-party rebuild | 232/232 (100.00%) |
-| [Action dispatch spec clone handler at 0x58c39e0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-spec-clone-58c39e0/records.json) | `0x58c39e0..0x58c3aca` | first-party rebuild | 234/234 (100.00%) |
-| [Action dispatch user class gate handler at 0x52562e0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-class-gate-52562e0/records.json) | `0x52562e0..0x52563d8` | first-party rebuild | 248/248 (100.00%) |
+| [Action dispatch arm 24 validator_l1_update_reference_oracle handler at 0x273fdb0 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-result-wrap-handlers/records.json) | `0x273fdb0..0x273fe80` | first-party rebuild | 205/208 (98.56%) |
+| [Action dispatch arm 24 validator_l1_update_reference_oracle handler at 0x534bc90 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-result-wrap-handlers/records.json) | `0x534bc90..0x534bd60` | first-party rebuild | 205/208 (98.56%) |
+| [Action dispatch arm 20 vote_global handler at 0x543ae20 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-result-wrap-handlers/records.json) | `0x543ae20..0x543aec9` | first-party rebuild | 162/169 (95.86%) |
+| [Action dispatch arm 24 validator_l1_update_reference_oracle handler at 0x534bd60 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-result-wrap-handlers/records.json) | `0x534bd60..0x534be30` | first-party rebuild | 205/208 (98.56%) |
+| [Action dispatch user flag handler at 0x532fc60 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-user-flag-entry-532fc60/records.json) | `0x532fc60..0x532fcc8` | first-party rebuild | 96/104 (92.31%) |
+| [Action dispatch name length handler at 0x5342d80 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-name-length-5342d80/records.json) | `0x5342d80..0x5342e2d` | first-party rebuild | 169/173 (97.69%) |
+| [Action dispatch name stamp handler at 0x532ebc0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-name-stamp-532ebc0/records.json) | `0x532ebc0..0x532ec75` | first-party rebuild | 177/181 (97.79%) |
+| [Action dispatch link pair handler at 0x58c06e0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-link-pair-58c06e0/records.json) | `0x58c06e0..0x58c07c8` | first-party rebuild | 225/232 (96.98%) |
+| [Action dispatch spec clone handler at 0x58c39e0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-spec-clone-58c39e0/records.json) | `0x58c39e0..0x58c3aca` | first-party rebuild | 221/234 (94.44%) |
+| [Action dispatch user class gate handler at 0x52562e0 (second timed router 0x55faa80)](../research/work-items/RE-010-node115-class-gate-52562e0/records.json) | `0x52562e0..0x52563d8` | first-party rebuild | 221/248 (89.11%) |
 | [action-dispatch node115-i3924-perp-dex-limit-28d9220 (0x28d9220)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x28d9220..0x28d947d` | first-party clean-room rebuild | 605/605 (100.00%) |
 | [action-dispatch node115-i3924-perp-dex-limit-28d9480 (0x28d9480)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x28d9480..0x28d96dd` | first-party clean-room rebuild | 605/605 (100.00%) |
 | [action-dispatch node115-i3924-perp-dex-limit-28d96e0 (0x28d96e0)](../research/work-items/RE-010-i3924-action-dispatch-perp-dex-limits-wave3/records.json) | `0x28d96e0..0x28d993d` | first-party clean-room rebuild | 605/605 (100.00%) |
@@ -5375,7 +5375,7 @@ Of 135,313 node #115 unwind-index entries, 96,438 start at the address of a comp
 | [global_constants::static_config::scratch_name_pair](../research/work-items/RE-015-node115-constants-lazy-selectors/records.json) | `0x1568d80..0x1568dd6` | Rust global-constants ThinLTO rebuild | 86/86 (100.00%) |
 | [<&ChainName as Debug>::fmt (14c2880)](../research/work-items/RE-008-node115-chainname-debug-forwarders/records.json) | `0x14c2880..0x14c28af` | first-party clean-room rebuild | 39/47 (82.98%) |
 | [STATIC_CONFIG consumer: format!("{}/hyperliquid_data/freeze_abci_height", STATIC_CONFIG.cham_dir) (0x5620340)](../research/work-items/RE-015-node115-freeze-abci-height-path/records.json) | `0x5620340..0x56203bb` | first-party clean-room rebuild | 123/123 (100.00%) |
-| [STATIC_CONFIG consumer: name-gated replica-bucket lookup, AwsName NodeTestnet->key 2 / Ee->key 3, api_secrets map .get().cloned() -> Option<String> (0x154aa00)](../research/work-items/RE-015-node115-replica-bucket-lookup/records.json) | `0x154aa00..0x154abe3` | first-party clean-room rebuild | 483/483 (100.00%) |
+| [STATIC_CONFIG consumer: name-gated replica-bucket lookup, AwsName NodeTestnet->key 2 / Ee->key 3, api_secrets map .get().cloned() -> Option<String> (0x154aa00)](../research/work-items/RE-015-node115-replica-bucket-lookup/records.json) | `0x154aa00..0x154abe3` | first-party clean-room rebuild | 439/483 (90.89%) |
 | [l1/dex_registry DisabledState RMP visit_str (0x2b955c0)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x2b955c0..0x2b95670` | first-party clean-room rebuild | 176/176 (100.00%) |
 | [l1/dex_registry DisabledState RMP visit_str (0x4446d20)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x4446d20..0x4446dd0` | first-party clean-room rebuild | 176/176 (100.00%) |
 | [l1/dex_registry DisabledState RMP visit_str (0x546a380)](../research/work-items/RE-001-i3920-dex-registry-relocations/comparison.json) | `0x546a380..0x546a430` | first-party clean-room rebuild | 176/176 (100.00%) |
@@ -6149,6 +6149,69 @@ Of 135,313 node #115 unwind-index entries, 96,438 start at the address of a comp
 | [evm-rpc drop_in_place::<JsonRpcError> (0x17048c0)](../research/work-items/RE-011-i3922-jsonrpc-result-deserialize/records.json) | `0x17048c0..0x17048f7` | first-party clean-room rebuild | 47/55 (85.45%) |
 | [evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x174e3c0)](../research/work-items/RE-011-i3922-jsonrpc-result-drop/records.json) | `0x174e3c0..0x174e561` | first-party clean-room rebuild | 365/417 (87.53%) |
 | [evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x17044a0)](../research/work-items/RE-011-i3922-jsonrpc-result-deserialize/records.json) | `0x17044a0..0x1704641` | first-party clean-room rebuild | 368/417 (88.25%) |
+| [evm-rpc eth_getBlockByHash handler cancellation (0x29eb250)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-5/records.json) | `0x29eb250..0x29eb2bf` | first-party clean-room rebuild | 91/111 (81.98%) |
+| [evm-rpc eth_getBlockByNumber handler cancellation (0x29eb360)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-5/records.json) | `0x29eb360..0x29eb3c6` | first-party clean-room rebuild | 82/102 (80.39%) |
+| [evm-rpc eth_getTransactionByHash handler cancellation (0x29eb5a0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-5/records.json) | `0x29eb5a0..0x29eb60f` | first-party clean-room rebuild | 91/111 (81.98%) |
+| [evm-rpc eth_getSystemTxsByBlockHash handler cancellation (0x29eb740)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-5/records.json) | `0x29eb740..0x29eb7af` | first-party clean-room rebuild | 91/111 (81.98%) |
+| [evm-rpc eth_getSystemTxsByBlockNumber handler cancellation (0x29eb8e0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-5/records.json) | `0x29eb8e0..0x29eb946` | first-party clean-room rebuild | 82/102 (80.39%) |
+| [evm-rpc eth_getBlockTransactionCountByHash handler cancellation (0x29eb950)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-5/records.json) | `0x29eb950..0x29eb9bf` | first-party clean-room rebuild | 91/111 (81.98%) |
+| [evm-rpc eth_getBlockTransactionCountByNumber handler cancellation (0x29eb9c0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-5/records.json) | `0x29eb9c0..0x29eba26` | first-party clean-room rebuild | 82/102 (80.39%) |
+| [evm-rpc eth_getTransactionByBlockHashAndIndex handler cancellation (0x29ebc30)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-5/records.json) | `0x29ebc30..0x29ebc9f` | first-party clean-room rebuild | 91/111 (81.98%) |
+| [evm-rpc eth_getTransactionByBlockNumberAndIndex handler cancellation (0x29ebe70)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-5/records.json) | `0x29ebe70..0x29ebed6` | first-party clean-room rebuild | 82/102 (80.39%) |
+| [evm-rpc core builder (0x2a05f60)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2a05f60..0x2a06528` | first-party clean-room rebuild | 1,179/1,480 (79.66%) |
+| [evm-rpc eth_feeHistory registration (0x2d024e0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d024e0..0x2d025bd` | clean-room RPC registration adapter | 193/221 (87.33%) |
+| [evm-rpc eth_call callback (0x2d03200)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03200..0x2d032ab` | clean-room RPC registration adapter | 145/171 (84.80%) |
+| [evm-rpc eth_feeHistory callback (0x2d032b0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d032b0..0x2d0335b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getBlockTransactionCountByNumber callback (0x2d03360)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03360..0x2d0340b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getBlockReceipts callback (0x2d03410)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03410..0x2d034bb` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getTransactionByBlockNumberAndIndex callback (0x2d034c0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d034c0..0x2d0356b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getTransactionReceipt callback (0x2d03570)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03570..0x2d0361b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getTransactionByBlockHashAndIndex callback (0x2d03620)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03620..0x2d036cb` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getSystemTxsByBlockNumber callback (0x2d036d0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d036d0..0x2d0377b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getTransactionByHash callback (0x2d03780)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03780..0x2d0382b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getBlockByHash callback (0x2d03830)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03830..0x2d038db` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getBlockByNumber callback (0x2d038e0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d038e0..0x2d0398b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getBlockTransactionCountByHash callback (0x2d03990)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03990..0x2d03a3b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getLogs callback (0x2d03a40)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03a40..0x2d03aeb` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getSystemTxsByBlockHash callback (0x2d03af0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03af0..0x2d03b9b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_estimateGas callback (0x2d03ba0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2d03ba0..0x2d03c4b` | clean-room RPC registration adapter | 144/171 (84.21%) |
+| [evm-rpc eth_getTransactionReceipt FnOnce (0x2dd52b0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd52b0..0x2dd539a` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_getLogs FnOnce (0x2dd53a0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd53a0..0x2dd548a` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_getBlockTransactionCountByNumber FnOnce (0x2dd5490)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd5490..0x2dd557a` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_getBlockByNumber FnOnce (0x2dd5580)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd5580..0x2dd566a` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_getTransactionByBlockNumberAndIndex FnOnce (0x2dd5670)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd5670..0x2dd575a` | Rust FnOnce shim | 197/234 (84.19%) |
+| [evm-rpc eth_getTransactionByHash FnOnce (0x2dd5900)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd5900..0x2dd59ea` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_getBlockTransactionCountByHash FnOnce (0x2dd59f0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd59f0..0x2dd5ada` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_getSystemTxsByBlockHash FnOnce (0x2dd5b70)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd5b70..0x2dd5c5a` | Rust FnOnce shim | 197/234 (84.19%) |
+| [evm-rpc eth_getBlockReceipts FnOnce (0x2dd5d00)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd5d00..0x2dd5dea` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_getTransactionByBlockHashAndIndex FnOnce (0x2dd5e90)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd5e90..0x2dd5f7a` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_getSystemTxsByBlockNumber FnOnce (0x2dd6230)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd6230..0x2dd631a` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_getBlockByHash FnOnce (0x2dd6320)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd6320..0x2dd640a` | Rust FnOnce shim | 197/234 (84.19%) |
+| [evm-rpc eth_estimateGas FnOnce (0x2dd65e0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd65e0..0x2dd66ca` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_feeHistory FnOnce (0x2dd66d0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd66d0..0x2dd67ba` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc eth_call FnOnce (0x2dd67c0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json) | `0x2dd67c0..0x2dd68aa` | Rust FnOnce shim | 196/234 (83.76%) |
+| [evm-rpc simulate request wrapper drop (0x2dd6bd0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-6/records.json) | `0x2dd6bd0..0x2dd6cf8` | clean-room request future model | 244/296 (82.43%) |
+| [evm-rpc owned request wrapper drop (0x2dd71d0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-6/records.json) | `0x2dd71d0..0x2dd72f8` | clean-room request future model | 244/296 (82.43%) |
+| [evm-rpc estimate request wrapper drop (0x2dd7300)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-6/records.json) | `0x2dd7300..0x2dd7428` | clean-room request future model | 244/296 (82.43%) |
+| [evm-rpc plain request wrapper drop (0x2dd7f30)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-6/records.json) | `0x2dd7f30..0x2dd8058` | clean-room request future model | 244/296 (82.43%) |
+| [evm-rpc plain handler frame drop (0x2df5910)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-6/records.json) | `0x2df5910..0x2df5ae0` | clean-room request future model | 402/464 (86.64%) |
+| [evm-rpc owned handler frame drop (0x2df5ae0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-6/records.json) | `0x2df5ae0..0x2df5cbf` | clean-room request future model | 417/479 (87.06%) |
+| [evm-rpc estimate handler frame drop (0x2df5cc0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-6/records.json) | `0x2df5cc0..0x2df5dfd` | clean-room request future model | 285/317 (89.91%) |
+| [evm-rpc simulate handler frame drop (0x2df5e00)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-6/records.json) | `0x2df5e00..0x2df5f2b` | clean-room request future model | 267/299 (89.30%) |
+| [evm-rpc request id drop (0x2df9080)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-6/records.json) | `0x2df9080..0x2df90a6` | clean-room request future model | 34/38 (89.47%) |
+| [evm-rpc eth_getBlockTransactionCountByHash request poll (0x2d03c50)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-7/records.json) | `0x2d03c50..0x2d04531` | clean-room request poll model | 2,061/2,273 (90.67%) |
+| [evm-rpc eth_getSystemTxsByBlockNumber request poll (0x2d05000)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-7/records.json) | `0x2d05000..0x2d058a6` | clean-room request poll model | 2,006/2,214 (90.61%) |
+| [evm-rpc eth_getTransactionReceipt request poll (0x2d09990)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-7/records.json) | `0x2d09990..0x2d0a2d1` | clean-room request poll model | 2,140/2,369 (90.33%) |
+| [evm-rpc eth_getBlockTransactionCountByNumber request poll (0x2d0a2e0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-7/records.json) | `0x2d0a2e0..0x2d0ab86` | clean-room request poll model | 2,002/2,214 (90.42%) |
+| [evm-rpc eth_getTransactionByHash request poll (0x2d0b590)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-7/records.json) | `0x2d0b590..0x2d0bed1` | clean-room request poll model | 2,140/2,369 (90.33%) |
+| [evm-rpc eth_getSystemTxsByBlockHash request poll (0x2d0dfd0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-7/records.json) | `0x2d0dfd0..0x2d0e8ab` | clean-room request poll model | 2,059/2,267 (90.82%) |
+| [evm-rpc parameter reader next::<[u8; 20]> (0x2d0f8f0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-8/records.json) | `0x2d0f8f0..0x2d0fc5d` | clean-room parameter reader model | 805/877 (91.79%) |
+| [evm-rpc parameter reader next::<[u8; 32]> (0x2d0fc60)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-8/records.json) | `0x2d0fc60..0x2d0ffed` | clean-room parameter reader model | 837/909 (92.08%) |
+| [evm-rpc parameter reader next::<bool> (0x2d0fff0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-8/records.json) | `0x2d0fff0..0x2d1030b` | clean-room parameter reader model | 723/795 (90.94%) |
+| [evm-rpc parameter reader next::<TransactionRequest> (0x2d10310)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-8/records.json) | `0x2d10310..0x2d10743` | clean-room parameter reader model | 972/1,075 (90.42%) |
+| [evm-rpc parameter reader next::<Index> (0x2d10750)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-8/records.json) | `0x2d10750..0x2d10a51` | clean-room parameter reader model | 697/769 (90.64%) |
+| [evm-rpc parameter reader next::<BlockNumberOrTag> (0x2d10a60)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-8/records.json) | `0x2d10a60..0x2d10d7e` | clean-room parameter reader model | 727/798 (91.10%) |
+| [evm-rpc parameter reader invalid_params::<String> (0x2d10f30)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-8/records.json) | `0x2d10f30..0x2d1100a` | clean-room parameter reader model | 186/218 (85.32%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x23c65f0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x23c65f0..0x23c6716` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x3bdd720)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x3bdd720..0x3bdd846` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x4d6b5d0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x4d6b5d0..0x4d6b6f6` | first-party clean-room rebuild | 294/294 (100.00%) |
