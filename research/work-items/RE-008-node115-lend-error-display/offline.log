@@ -1,0 +1,39 @@
+$ python3 -B research/work-items/RE-008-node115-lend-error-display/verify.py --two-builds --write
+16 units, two builds: 492 named functions identical
+0x41c8ab0..0x41c8c1a 362 B <BorrowLendError as Display>::fmt: 12 borrow/lend error messages, Minimum amount supplied is ${} with 1.0: 302/302 non-relocation bytes equal, 15 relocations bound (0 by identified callee)
+    +6 jump table, first 12 entries equal
+    +33 string 'Invalid token'
+    +58 string 'Invalid index'
+    +83 string 'Utilization limit reached for asset'
+    +108 string 'Too many operations'
+    +133 string 'Insufficient balance'
+    +158 string 'Exceeded cap for asset'
+    +198 slot 0x44e5c20 body equal to _ZN49_$LT$units..Usd$u20$as$u20$core..fmt..Display$GT$3fmt
+    +217 fmt template 'Minimum amount supplied is ${}'
+    +228 slot 0x1680500 body equal to _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+    +251 string 'Insufficient collateral for operation'
+    +276 string 'Only supplying is enabled'
+    +301 string 'Only borrowable tokens can be supplied'
+    +326 string 'Operation not allowed'
+    +351 string 'Insufficient spot balance for operation'
+0x41c6930..0x41c696a 58 B <&FastCancelError as Display>::fmt: Order not eligible for fast cancel. / Order was never placed, already canceled, or filled.: 50/50 non-relocation bytes equal, 2 relocations bound (0 by identified callee)
+    +22 string 'Order not eligible for fast cancel.'
+    +47 string 'Order was never placed, already canceled, or filled.'
+0x41c68e0..0x41c6907 39 B <&LendActionError as Display>::fmt: Internal error (tag 12), else the BorrowLendError Display: 31/31 non-relocation bytes equal, 2 relocations bound (0 by identified callee)
+    +22 string 'Internal error'
+    +35 slot 0x41c8ab0 body equal to _ZN60_$LT$lend..BorrowLendError$u20$as$u20$core..fmt..Display$GT$3fmt
+PASS 3 windows, 459 B; 0 rejected
+exit 0
+
+$ negative control: same harness without the f64 Debug line in main.rs (built to a scratch dir), verify.py --exe 16=<that build>
+FAIL 0x41c8ab0 (362 B) <BorrowLendError as Display>::fmt: 12 borrow/lend error messages, Minimum amount supplied is ${} with 1.0: ['_RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt: body differs']
+FAIL 0x41c68e0 (39 B) <&LendActionError as Display>::fmt: Internal error (tag 12), else the BorrowLendError Display: ['_RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt: body differs']
+PARTIAL 1 windows, 58 B; 2 rejected
+exit 0
+
+$ python3 -B research/work-items/RE-008-node115-lend-error-display/verify.py
+0x41c8ab0..0x41c8c1a 362 B <BorrowLendError as Display>::fmt: 12 borrow/lend error messages, Minimum amount supplied is ${} with 1.0: 302/302 non-relocation bytes equal, 15 relocations bound (0 by identified callee)
+0x41c6930..0x41c696a 58 B <&FastCancelError as Display>::fmt: Order not eligible for fast cancel. / Order was never placed, already canceled, or filled.: 50/50 non-relocation bytes equal, 2 relocations bound (0 by identified callee)
+0x41c68e0..0x41c6907 39 B <&LendActionError as Display>::fmt: Internal error (tag 12), else the BorrowLendError Display: 31/31 non-relocation bytes equal, 2 relocations bound (0 by identified callee)
+PASS 3 windows, 459 B; 0 rejected
+exit 0
