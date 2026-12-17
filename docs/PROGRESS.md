@@ -27,7 +27,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 465,133 | 275 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 636,509 | 541 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 482,158 | 472 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 74,003 | 140 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 78,213 | 145 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 172,526 | 417 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 61,576 | 72 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,372 | 47 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 52,639,818/83,719,936 bytes (62.87608%). Raw-equal positions: 50,793,019/83,719,936 (60.67016%). Whole ELF reproduced: no.
+Compared .text: 52,644,028/83,719,936 bytes (62.88111%). Raw-equal positions: 50,797,017/83,719,936 (60.67494%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 108,364 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 108,369 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -14764,6 +14764,11 @@ Of 135,313 node #115 unwind-index entries, 108,364 start at the address of a com
 | [<<alt_state_decode::agents::Context as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x4d62170)](../research/work-items/RE-008-alt-global-votes/census.json) | `0x4d62170..0x4d62392` | first-party clean-room rebuild | 538/546 (98.53%) |
 | [Five-key BTreeSet<[u8; 20]> gated static initialiser (l1/src/chain_ext.rs, 0x46e8b90)](../research/work-items/RE-010-node115-l1-shared-wrappers-identity/records.json) | `0x46e8b90..0x46e90c7` | first-party clean-room rebuild | 1,277/1,335 (95.66%) |
 | [l1-shared decimal_scaler w1 USDC 6-digit wrapper (0x46aa250)](../research/work-items/RE-010-node115-l1-shared-wrappers-identity/records.json) | `0x46aa250..0x46aa2d8` | first-party clean-room rebuild | 132/136 (97.06%) |
+| [RawSignatureTracker::get_quorum<u64, Digest, Digest, Address, Sig> (0x53779c0)](../research/work-items/RE-010-node115-l1-shared-quorum-and-get-twins/records.json) | `0x53779c0..0x5377de4` | Independent Rust 1.95.0 reconstruction (0 crates.io deps) | 1,005/1,060 (94.81%) |
+| [RawSignatureTracker::get_quorum<u64, Digest, Digest, Address, Sig> twin (0x5377df0)](../research/work-items/RE-010-node115-l1-shared-quorum-and-get-twins/records.json) | `0x5377df0..0x5378214` | Independent Rust 1.95.0 reconstruction (0 crates.io deps) | 1,008/1,060 (95.09%) |
+| [Votes<Digest, Address, Sig>::quorum (0x5373810)](../research/work-items/RE-010-node115-l1-shared-quorum-and-get-twins/records.json) | `0x5373810..0x5373aae` | Independent Rust 1.95.0 reconstruction (0 crates.io deps) | 631/670 (94.18%) |
+| [Votes<Digest, Address, ()>::quorum (0x3687710)](../research/work-items/RE-010-node115-l1-shared-quorum-and-get-twins/records.json) | `0x3687710..0x368799e` | Independent Rust 1.95.0 reconstruction (0 crates.io deps) | 620/654 (94.80%) |
+| [Votes<Address, Address, ()>::quorum (0x3686fc0)](../research/work-items/RE-010-node115-l1-shared-quorum-and-get-twins/records.json) | `0x3686fc0..0x36872be` | Independent Rust 1.95.0 reconstruction (0 crates.io deps) | 734/766 (95.82%) |
 | [serde Visitor::expecting (struct NodeMetadata) (0x15b8b30)](../research/work-items/RE-012-i3927-node-runtime-expecting-refs/comparison.json) | `0x15b8b30..0x15b8b49` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [GossipPriorityParams::visit_seq (.text._ZN199_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..StartFeeTrialAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17heb0f61df1056015bE)](../research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json) | `0x18376b0..0x183772c` | first-party rebuild | 104/124 (83.87%) |
 | [node NodeStreamRole (Evm/Broadcaster) RMP visit_str (0x22e0520)](../research/work-items/RE-012-i3927-node-runtime-relocations-wave2/comparison.json) | `0x22e0520..0x22e058d` | first-party clean-room rebuild | 109/109 (100.00%) |
