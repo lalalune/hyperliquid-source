@@ -1,4 +1,4 @@
-"""Node #115 risk question pretty-JSON serializers 0x3c03c10 and 0x3c0c1e0: committed bodies still compare, and rebuild when possible."""
+"""Node #115 risk question pretty-JSON serializers 0x3c03c10, 0x3c050b0, 0x3c05360 and 0x3c0c1e0: committed bodies still compare, and rebuild when possible."""
 import hashlib
 import json
 import shutil
@@ -9,9 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-question-json"
-EXPECTED = ("2/2 complete FDEs relocation-qualified (0 raw-equal), 705 target bytes, "
-            "606 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
-            "6 negative controls rejected")
+EXPECTED = ("4/4 complete FDEs relocation-qualified (0 raw-equal), 1658 target bytes, "
+            "1456 raw-equal bytes, 0 non-relocation differences, 0 unmatched, "
+            "12 negative controls rejected")
 
 
 def run(*args):
@@ -44,7 +44,9 @@ class RiskQuestionJson115Test(unittest.TestCase):
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual([(r["start"], r["end"], r["status"]) for r in doc["records"]],
                          [(0x3C03C10, 0x3C03D5B, "relocation-qualified"),
-                          (0x3C0C1E0, 0x3C0C356, "relocation-qualified")])
+                          (0x3C0C1E0, 0x3C0C356, "relocation-qualified"),
+                          (0x3C05360, 0x3C0559D, "relocation-qualified"),
+                          (0x3C050B0, 0x3C0522C, "relocation-qualified")])
         self.assertTrue(all(r["component"] == "risk" for r in doc["records"]))
 
     def test_corrupted_body_is_rejected(self):

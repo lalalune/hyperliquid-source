@@ -1,0 +1,39 @@
+--- a/src/node115-db/archive-block/reader.rs
++++ b/src/node115-db/archive-block/reader.rs
+@@ -46,16 +46,6 @@
+     }
+ 
+     #[inline(never)]
+-    fn key_prefix(&self) -> Vec<u8> {
+-        [self.prefix.clone(), Vec::new()].concat()
+-    }
+-
+-    #[inline(never)]
+-    fn key(&self, height: u64) -> Vec<u8> {
+-        [self.key_prefix(), height.to_be_bytes().to_vec()].concat()
+-    }
+-
+-    #[inline(never)]
+     fn point(&self, height: u64) -> Option<CheckedArchiveRow> {
+         let decoded;
+         let got = self.db.get_pinned(self.key(height));
+@@ -157,3 +147,19 @@
+     CheckedArchiveRow::decode(input)
+         .map_err(|err| StoredDecodeError::Message(format!("{err}: {}", crate::stored::encoded_input(input))))
+ }
++
++mod keys {
++    use super::BlockReader;
++
++    impl BlockReader {
++        #[inline(never)]
++        pub(crate) fn key_prefix(&self) -> Vec<u8> {
++            [self.prefix.clone(), Vec::new()].concat()
++        }
++
++        #[inline(never)]
++        pub(crate) fn key(&self, height: u64) -> Vec<u8> {
++            [self.key_prefix(), height.to_be_bytes().to_vec()].concat()
++        }
++    }
++}

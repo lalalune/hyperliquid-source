@@ -1,5 +1,6 @@
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{Px, RecordingOverflowSink, Sz};
+use node115_orderbook::mid_market_order_builder::PackedTime;
 use node115_orderbook::{OrderRecord, OrderSlab, PriorityLevelQueue};
 
 /// Book `asset`; only carried into the diff records.
@@ -13,8 +14,8 @@ struct Orders {
 }
 
 impl Orders {
-    fn add(&mut self, oid: u64, priority: Option<u32>, timestamp: u64) -> usize {
-        let order = OrderRecord {
+    fn order(oid: u64, timestamp: u64) -> OrderRecord {
+        OrderRecord {
             oid,
             user: [0; 20],
             side: Side::Bid,
@@ -30,7 +31,11 @@ impl Orders {
             peer_oid: None,
             parent_oid: None,
             child_oids: vec![],
-        };
+        }
+    }
+
+    fn add(&mut self, oid: u64, priority: Option<u32>, timestamp: u64) -> usize {
+        let order = Self::order(oid, timestamp);
         self.queue
             .insert_resting(
                 &mut self.slab,
@@ -125,4 +130,75 @@ fn deadline_does_not_wrap_and_nonfinite_window_is_zero() {
         assert!(book.queue.priority_ring.is_empty());
         assert!(book.queue.priority_orders.is_empty());
     }
+}
+
+#[test]
+fn insertion_expires_before_splicing_and_keeps_both_samples() {
+    // 1970-01-01 00:00:01.400 UTC, with a one-nanosecond boundary control.
+    for (nanos, now_ms, due) in [(399_999_999, 1399, false), (400_000_000, 1400, true)] {
+        for priority in [None, Some(9)] {
+            let mut book = Orders::default();
+            let old = book.add(1, Some(1), 1000);
+            let now = PackedTime {
+                year_ordinal: (1970 << 13) | 0x1a,
+                seconds: 1,
+                nanos,
+            };
+            let slot = book
+                .queue
+                .insert_resting_at(
+                    &mut book.slab,
+                    Orders::order(2, 1350),
+                    priority,
+                    now,
+                    0.4,
+                    ASSET,
+                    &mut book.total,
+                    &mut vec![],
+                    &mut RecordingOverflowSink::default(),
+                )
+                .unwrap();
+            let record = book.slab.get(slot).unwrap();
+            assert_eq!(record.timestamp, 1350);
+            assert_eq!(record.prev, (due || priority.is_none()).then_some(old));
+            assert_eq!(book.queue.priority_ring.iter().any(|e| e.oid == 1), !due);
+            if priority.is_some() {
+                let entry = book.queue.priority_ring.back().unwrap();
+                assert_eq!((entry.oid, entry.timestamp), (2, now_ms));
+                book.expire(now_ms + 399, 0.4);
+                assert_eq!(book.queue.priority_ring.front().unwrap().oid, 2);
+            } else {
+                book.expire(1750, 0.4);
+                assert_eq!(book.queue.level.cursor, None);
+            }
+        }
+    }
+}
+
+#[test]
+fn rejected_price_does_not_expire_the_level() {
+    let mut book = Orders::default();
+    book.add(1, Some(1), 0);
+    let before = book.queue.clone();
+    let mut order = Orders::order(2, 0);
+    order.limit_px = Px(1 << 63);
+    let mut diffs = vec![];
+    let result = book.queue.insert_resting_at(
+        &mut book.slab,
+        order,
+        None,
+        PackedTime {
+            year_ordinal: (1970 << 13) | 0x1a,
+            seconds: 1,
+            nanos: 0,
+        },
+        0.0,
+        ASSET,
+        &mut book.total,
+        &mut diffs,
+        &mut RecordingOverflowSink::default(),
+    );
+    assert_eq!(result, Err(node115_orderbook::SlabError::NegativePriceKey));
+    assert_eq!(book.queue, before);
+    assert!(diffs.is_empty());
 }

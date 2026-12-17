@@ -479,9 +479,13 @@ fn indexed_users_get_no_records_before_selection() {
 /// The scan cases `selection_emu.py` interprets through `0x54c2af0` and `0x54c4510`. VIP and MM
 /// rows are searched from the last row (a forward first match picks factor 0.9 and add -1e-6),
 /// and a stake threshold equal to the level keeps its row (an inclusive stop gives 0.05 at level
-/// 100 and 0.0 at level 10). Each tier lane keeps the lower value (`minsd` blends at
-/// `0x54c4360..0x54c44c1` and `0x54c34e3`/`0x54c351f`): replacement gives lanes 1 and 3 of
-/// `(4e-4, 2e-4, 6e-4, 5e-4)` and `-1e-4`.
+/// 100 and 0.0 at level 10). Every blend (`0x54c4360..0x54c44d5` for the four VIP lanes,
+/// `0x54c34d0..0x54c3534` for the MM add on lanes 1 and 3) stores
+/// `cmpunord(current) ? tier : minsd(tier, current)`. The six blend rows pin both branches on
+/// every blended lane: a tier value above the current lane keeps the current lane, a NaN tier
+/// rate keeps lanes 0 and 2, and a NaN base lane takes the VIP rate (all four lanes) or the MM
+/// add (lanes 1 and 3). Replacement gives `(4e-4, 2e-4, 6e-4, 5e-4)`, `-1e-4` or lanes 0 and 2
+/// of `(5e-4, 1e-4, 8e-4, 3e-4)`; a blend without the NaN test leaves the NaN lane.
 #[test]
 fn scans_follow_the_interpreted_selection() {
     let default = FeeState::default_for(BASE);
@@ -539,7 +543,8 @@ fn scans_follow_the_interpreted_selection() {
     let below = select_state(&t, (999_999, 0), exchange, 0.0, &default, &mut sink).unwrap();
     assert!(!map.update(USER, below));
 
-    // VIP lanes 1 and 3 above the base keep the base; an MM add above the VIP add keeps it.
+    // VIP lanes 1 and 3, then 0 and 2, above the base keep the base; an MM add above the VIP
+    // add keeps it; NaN VIP rates keep the base; a NaN base lane takes the VIP rate or MM add.
     let vip_row = |rates| VipRow {
         rates,
         ntl_cutoff: 0,
@@ -547,29 +552,66 @@ fn scans_follow_the_interpreted_selection() {
     };
     let mixed = [vip_row([0.0004, 0.0002, 0.0006, 0.0005])];
     let low_add = [vip_row([0.0004, -0.0002, 0.0006, -0.0002])];
+    let above_even = [vip_row([0.0005, 0.0001, 0.0008, 0.0003])];
+    let nan_even = [vip_row([f64::NAN, 0.0001, f64::NAN, 0.0003])];
+    let plain = [vip_row([0.0004, 0.00012, 0.0006, 0.0003])];
     let mm_above = [MmRow {
         maker_fraction_cutoff: 0.005,
         add: -0.0001,
     }];
-    for (vip, mm, lanes, exchange, rates) in [
+    let vip_lanes = (300_000_000, 200_000_000);
+    let kept_even = [BASE[0], 0.0001, BASE[2], 0.0003];
+    let nan_odd = [BASE[0], f64::NAN, BASE[2], f64::NAN];
+    let mm_rates = [BASE[0], -0.0001, BASE[2], -0.0001];
+    for (base, vip, mm, lanes, exchange, rates, factor) in [
         (
-            &mixed,
+            BASE,
+            &mixed[..],
             &[][..],
-            (300_000_000, 200_000_000),
+            vip_lanes,
             0,
             [0.0004, BASE[1], 0.0006, BASE[3]],
+            0.9,
         ),
         (
-            &low_add,
+            BASE,
+            &low_add[..],
             &mm_above[..],
             (6_000_000, 0),
             exchange,
             low_add[0].rates,
+            0.9,
+        ),
+        (BASE, &above_even[..], &[][..], vip_lanes, 0, kept_even, 0.9),
+        (BASE, &nan_even[..], &[][..], vip_lanes, 0, kept_even, 0.9),
+        (
+            [f64::NAN; 4],
+            &plain[..],
+            &[][..],
+            vip_lanes,
+            0,
+            plain[0].rates,
+            0.9,
+        ),
+        (
+            nan_odd,
+            &[][..],
+            &mm_above[..],
+            (6_000_000, 0),
+            exchange,
+            mm_rates,
+            1.0,
         ),
     ] {
-        let t = tables(vip, mm, &[]);
+        let t = TierTables {
+            base,
+            ..tables(vip, mm, &[])
+        };
         let state = select_state(&t, lanes, exchange, 0.0, &default, &mut sink).unwrap();
-        assert_eq!((state.rates, state.level, state.factor), (rates, 0.0, 0.9));
+        assert_eq!(
+            (state.rates, state.level, state.factor),
+            (rates, 0.0, factor)
+        );
     }
 
     let rows = |pairs: &[(f64, f64)]| -> Vec<StakeRow> {

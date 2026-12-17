@@ -421,7 +421,7 @@ impl PerpLedger {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::class_transfer;
+    use crate::usd;
     use action_wire::user::orders::Quantity;
     use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 
@@ -498,7 +498,7 @@ mod tests {
         let mut withdraw = |perps: &mut PerpLedger, amount| {
             perps.with_exchange(&mut books, |ex, _, _| {
                 let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
-                class_transfer::run(house, &mut spot, USER, amount, false)
+                usd::class_transfer(house, &mut spot, USER, amount, false)
             })
         };
         assert_eq!(withdraw(&mut perps, "0.500001"), Ok(Err(0x34)));

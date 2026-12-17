@@ -1,0 +1,67 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=000000000174(d1d0|e3c0|df60)"
+003d7c2c 0000000000000044 00041504 FDE cie=0039672c pc=000000000174d1d0..000000000174d294
+003d8038 0000000000000050 00041910 FDE cie=0039672c pc=000000000174df60..000000000174e02e
+003d813c 0000000000000064 00041a14 FDE cie=0039672c pc=000000000174e3c0..000000000174e561
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x1751413 --stop-address=0x175145d artifacts/node/115/hl-node | grep -E "^ +175" | cut -c1-60
+ 1751413:	movabs r14,0x8000000000000001
+ 175141d:	cmp    QWORD PTR [rsp+0x20],r14
+ 1751422:	jne    1751466 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 1751424:	lea    rdi,[rsp+0x20]
+ 1751429:	call   174d1d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 175142e:	lea    rdi,[rsp+0x20]
+ 1751433:	mov    rsi,rsp
+ 1751436:	call   16fdf90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 175143b:	cmp    QWORD PTR [rsp+0x20],r14
+ 1751440:	jne    1751466 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 1751442:	lea    rdi,[rsp+0x20]
+ 1751447:	call   174d1d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 175144c:	lea    rdi,[rip+0xfffffffffed2f7ee]        # 480c4
+ 1751453:	mov    esi,0x3d
+ 1751458:	call   17421f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+$ grep -l "node115-w20-unattributed-a-174df60" research/byte-windows/*.json
+research/byte-windows/dep-rust-core-02.json
+$ grep -c "node115-[a-z0-9-]*-174e3c0" research/byte-windows/*.json | grep -v :0 || echo "0x174e3c0: no registered window"
+0x174e3c0: no registered window
+$ python3 research/work-items/RE-011-i3922-jsonrpc-result-drop/panic_locations.py 0x640a5c0 0x640a5d8
+0x640a5c0 -> /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169:43
+0x640a5d8 -> /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:2489:9
+$ python3 research/work-items/RE-011-i3922-jsonrpc-result-drop/verify.py --rebuild
+PASS (REBUILD): 1 window bodies rebuilt byte-identical to bodies.bin with identical relocations
+window 0x174d1d0..0x174d294  196 B raw_equal  172 relocs 7 callers 2  drop_in_place::<Result<JsonRpcResult, serde_json::Error>>
+caller 0x1751380 passes data did not match any variant of untagged enum JsonRpcResult (61 B) at 0x480c41
+PASS (SELF-TEST): 1/1 windows relocation-qualified, 196 B, raw_equal 172, relocation bytes 28; per-window flipped-byte and unmasked negative controls rejected
+$ python3 research/work-items/RE-011-i3922-jsonrpc-result-drop/variants.py
+variant final           0x174d1d0:196B=ok near 0x174e3c0:385B!=417B
+variant no_io_user      0x174d1d0:366B!=196B near 0x174e3c0:385B!=417B
+variant no_value_users  0x174d1d0:529B!=196B near 0x174e3c0:ambiguous
+variant no_extra_users  0x174d1d0:705B!=196B near 0x174e3c0:ambiguous
+variant indexmap_2_14_2 0x174d1d0:196B=ok near 0x174e3c0:417B raw_equal 164 (not qualified)
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x16fd959 --stop-address=0x16fd9b3 artifacts/node/115/hl-node | grep -E "^ +16f" | cut -c1-60
+ 16fd959:	lea    rdi,[rsp+0x30]
+ 16fd95e:	lea    rcx,[rsp+0x10]
+ 16fd963:	mov    r8d,0x20
+ 16fd969:	mov    rsi,rax
+ 16fd96c:	call   QWORD PTR [rip+0x4de44d6]        # 64e1e48 
+ 16fd972:	cmp    DWORD PTR [rsp+0x30],0x3
+ 16fd977:	jne    16fda6c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 16fd97d:	movups xmm0,XMMWORD PTR [rsp+0x10]
+ 16fd982:	movups xmm1,XMMWORD PTR [rsp+0x20]
+ 16fd987:	movaps XMMWORD PTR [rsp+0x50],xmm0
+ 16fd98c:	movaps XMMWORD PTR [rsp+0x60],xmm1
+ 16fd991:	jmp    16fd9ba <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 16fd993:	cmp    QWORD PTR [rsi+0x18],0x20
+ 16fd998:	jne    16fda91 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 16fd99e:	mov    rax,QWORD PTR [rsi+0x10]
+ 16fd9a2:	jmp    16fd9b3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 16fd9a4:	cmp    QWORD PTR [rsi+0x10],0x20
+ 16fd9a9:	jne    16fda91 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 16fd9af:	mov    rax,QWORD PTR [rsi+0x8]
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x16fdd45 --stop-address=0x16fdd4c artifacts/node/115/hl-node | grep -E "^ +16f"; objdump -d --no-show-raw-insn -M intel --start-address=0x16fe192 --stop-address=0x16fe199 artifacts/node/115/hl-node | grep -E "^ +16f"
+ 16fdd45:	lea    rax,[rip+0xfffffffffed807dd]        # 47e529 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58c9f07>
+ 16fe192:	lea    rax,[rip+0xfffffffffed8038b]        # 47e524 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58c9f0c>
+$ readelf -SW artifacts/node/115/hl-node | grep -E " [.]rodata "
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+$ dd if=artifacts/node/115/hl-node bs=1 skip=$((0x47e524)) count=11 status=none; echo
+errorresult

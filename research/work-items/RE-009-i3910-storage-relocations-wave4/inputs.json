@@ -1,0 +1,3420 @@
+{
+  "schema_version": 1,
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "storage",
+  "pinned_file_sha256": {
+    "research/work-items/RE-002-node115-held-lifecycle-link/linked-comparison.json": "b66dc4d37187181e6cb2dc744ce6c9a2b41ec38bf21a680408c1f488228e393e",
+    "research/work-items/RE-002-node115-p256-keccak-sha2-link/linked-comparison.json": "ba3e162d3bfbae8d70f879803ddb35a60eba7702a3b41636ebd806488303a1b4",
+    "research/work-items/RE-002-node115-std-census/census.json": "08f67f5d5e55e50093f766f87a4ff858e8e9e589841c0fb3ed06578a7feccc5c",
+    "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json": "422963cb59ad7cf883aaa834cf1ba20e9ee13719cc46ad61abbf4e92c8bd05c5",
+    "research/work-items/RE-002-node115-vendor-census/census.json": "cf08908c4648115c71f5e323737047eb7ee0f0e5dc1a80ba7e33d9ec88c66f94",
+    "research/work-items/RE-008-node115-consensus-referenced-helpers/format.json": "5eff1649dde961ac618211ed60fc16ac6dae4c88992382897ade06da08966aed",
+    "research/work-items/RE-009-i3910-rocksdb-crate-census/bodies.bin": "6b2174a9e28d61a55024f665fdbae81a154b90725aa36997b86f3dc36f928453",
+    "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json": "5ab623d4dd19775df289733f33e2f89bb875524956ebebe3ed69649ae1238a94",
+    "research/work-items/RE-009-i3910-storage-residual-rebuilds/bodies.bin": "680362eaf4c7447779a8d486ad0495e0277b6e7bd54fa6f5319d456d045a95f8",
+    "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json": "30b2ea3c1b22dc8ffcf6d5b596f99e0c3fea12f123740985ec068b60770c8ce7",
+    "research/work-items/RE-009-node115-archive-admission/rebuilt.hex": "86706eded34910d1c5c6b265502c1ebb41c1e208e2284ab1ed5162e50ecbe33b",
+    "research/work-items/RE-009-node115-archive-admission/records.json": "1b8ac55fe7325e3ddbc6ba2c9671df3476f0db7cb70ceba08c6d5284090b2821",
+    "research/work-items/RE-009-node115-archive-index/rebuilt.hex": "9713ff451a7c4b040c9d8230e26edbb3735c6ecaee9ef327afc4391977afa040",
+    "research/work-items/RE-009-node115-archive-index/records.json": "e5d196f955d27b3f0d0a14c5afc294eebe2888bcc7b0ff7bdeb7bc723f06b610",
+    "research/work-items/RE-009-node115-block-table-keys/rebuilt.hex": "43f89bc35d807ede4b0e88aa1d0fcab33c4e133681e3a55bc86baa0e23eb8bbe",
+    "research/work-items/RE-009-node115-block-table-keys/records.json": "4d632e158afd5ba3367a5046fed70f1de7ab2fba3d04c8d50c461e4210857603",
+    "research/work-items/RE-009-node115-checkpoint-hash-batches/rebuilt.hex": "5e9dd842758f19ae9a7aa43e25698ed7b8a4eff09ce32852960b720ccd78b145",
+    "research/work-items/RE-009-node115-checkpoint-hash-batches/records.json": "a8859f313fa29f473576a41a94b58f25d1f1c276aa277ee2378e667744786b99",
+    "research/work-items/RE-009-node115-checkpoint-hash-cache/rebuilt.hex": "6ff09d58d07e1abfb445c7b90b3b6855c044ce0cddfae28b1480654ceb6aa117",
+    "research/work-items/RE-009-node115-checkpoint-hash-cache/records.json": "6cb2956b8937f1e36f516cd303e446b9a2eb169f770194044847109302d21a33",
+    "research/work-items/RE-009-node115-checkpoint-scan-errors/rebuilt.hex": "ed3b83f8ce965a608a0dc686935d58cc710836a06667d8faeab55cbaf5c49448",
+    "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json": "f6c9d9c07682f8e88cb22356a2d0fb2cb2e326e9cc6247725da97c2d8b177aa4",
+    "research/work-items/RE-009-node115-current-evm-snapshot/rebuilt.hex": "f70de712cf9a8aa31cf0c4c7c4919220b6f0606c2bfaa644ff1e7a36e331b685",
+    "research/work-items/RE-009-node115-current-evm-snapshot/records.json": "ef7b2cee6a23fed701dbffb12f2c3eb1f4956abc134d36a4a02c050eb6b10446",
+    "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex": "53d6deaa74cba9599529f0b72e0bd7f62e159c1554268c73541e70b7c4a02c58",
+    "research/work-items/RE-009-node115-db-hub-ownership/records.json": "2ca8434df56cc7920f428ef6ea17e760c72e97d38e0433dbf67b4f98f342cd72",
+    "research/work-items/RE-009-node115-db-router-callers/rebuilt.hex": "90b50288a5d4c449031876cacd65a5a4bae5fd43eaa13f0c41e0edee3b6742bd",
+    "research/work-items/RE-009-node115-db-router-callers/records.json": "393ec1056cd2e3745438b9c48452bd89d91b9ad7d59924d3952be34aa81e2004",
+    "research/work-items/RE-009-node115-db-router-construction/rebuilt.hex": "53f57a9976ce899d609e1be391fbdd84a14cecceed4628cabb6d8f03620142f4",
+    "research/work-items/RE-009-node115-db-router-construction/records.json": "eeb083db58c07985db02921840256b56e8056c7d1e2c9fe9ab0cccf4380c33f5",
+    "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex": "a16958cdc47f9e04f63d023aef2efcd2fbc4bbefdd2d8922df2c3ec08359790b",
+    "research/work-items/RE-009-node115-db-shard-guards/records.json": "8c8948f9b0405fd1b0dad9d6464f4cb50b1e9d65d8267084576512cb047b5915",
+    "research/work-items/RE-009-node115-evm-hub-release/rebuilt.hex": "70d3f8afe79d2a8a1a1abab2899c969d34b612c0318eb347175d3257cf9e5a1d",
+    "research/work-items/RE-009-node115-evm-hub-release/records.json": "588cbd220ca1cf4d31824aa5f288432d1ec7c55422bf9d1ae555915638b680e4",
+    "research/work-items/RE-009-node115-evm-restore-preflight/rebuilt.hex": "59ab380ddc9226593df9942e47c18367fe834b3cf8412aa11bebc30ddbe64020",
+    "research/work-items/RE-009-node115-evm-restore-preflight/records.json": "a54faa462d8372318bb7a4359bdc867a2dce7867645e20033bdec387d0aa193d",
+    "research/work-items/RE-009-node115-exact-evm-restore/rebuilt.hex": "a55688b75990c26392eabc1ece3394aa5e2403538db42846cb7dc8ac0ab27f2b",
+    "research/work-items/RE-009-node115-exact-evm-restore/records.json": "23e785475cee0c5f4cf7f47f9cb8b4ecad82dd8014ac34c6e1a803892a5a8e66",
+    "research/work-items/RE-009-node115-loaded-evm-tables/rebuilt.hex": "c201d0e6aeaeef4915e0bc62aac84d314e79a422814f930dc0942cb44c44fedc",
+    "research/work-items/RE-009-node115-loaded-evm-tables/records.json": "3b4b0348572546948c40e69d53b1f77c866b35f274c5bae5e218d1e4602685d4",
+    "research/work-items/RE-009-node115-native-hub-fold/rebuilt.hex": "9dd7a06d0c6fc56b7eaed6635c04cf14352fdc26110a4f565b39473310e74b07",
+    "research/work-items/RE-009-node115-native-hub-fold/records.json": "aacf5c2fd7054dd6c310742dc44e202c2316b06b5b4427ac037ef713053536f5",
+    "research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex": "78e540e2a4cc780efcb98f8c6a4581baad3307145ba92ff3e63f75dc111b98d6",
+    "research/work-items/RE-009-node115-open-family-cleanup/records.json": "51dadca59110c4c93fedb2b2aae8a33279077b3cf7241ed6a563c7853bf34cef",
+    "research/work-items/RE-009-node115-owned-dir-lifetime/rebuilt.hex": "e3b0214fab387468d91f79ee2ae373e5ae5f3af0f888399b1d1a4b840ed1bfe7",
+    "research/work-items/RE-009-node115-owned-dir-lifetime/records.json": "e03024389dfe5fe292c2ea7f31400ed97da5e0d5b92e6c2254abbca2a4d2e5eb",
+    "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex": "2ecf9ee2fd077954a2bbd6564c107fdb4e759daf668d84c4fe6e0170d48f77a6",
+    "research/work-items/RE-009-node115-owned-native-open/records.json": "774aa2364c5791ec5f242b47b6ebcf8fd23244e532586503c87ff35db2923306",
+    "research/work-items/RE-009-node115-pinned-block-value/rebuilt.hex": "406dc3ae5fddc7735a481a1d2b6c7fcd967621a7f0c522e272d20114aac341df",
+    "research/work-items/RE-009-node115-pinned-block-value/records.json": "feb20a1873baca6ab8aecbbf03c35edd5c75358f234db5f1d4bd9aceecc9314d",
+    "research/work-items/RE-009-node115-restore-directory-copy/rebuilt.hex": "80bb26b2177728b475e16dad9ba6622db9c44c760b9173b5c0aff892674a3cdd",
+    "research/work-items/RE-009-node115-restore-directory-copy/records.json": "4f31fd360f40b7761bd721d8479902421df429a6e60809da249bfb59c272b7be",
+    "research/work-items/RE-009-node115-restore-height/rebuilt.hex": "cff576db6386fa136610d128abc1732bc1cc3dc1d1fecc53c2f9beaf1f0c8580",
+    "research/work-items/RE-009-node115-restore-height/records.json": "81160fde184429867ea04bb38e30d44def3a0b887e7c2045178c41f886f97181",
+    "research/work-items/RE-009-node115-restore-mode-dispatch/rebuilt.hex": "56cdb12965b2a206ce223a424266cf0ec3f0474af7de6dcf168e742700ae166e",
+    "research/work-items/RE-009-node115-restore-mode-dispatch/records.json": "922b1e94cdbb82c9fd412172a2d347da738accb3a3991e89a2762e423da33b87",
+    "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex": "026bb3db225d73fea0b3b264cb03f494afb8a67f197b6f86cb468fb7f39173fc",
+    "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json": "f63d76fea301f504d1adbd4b5dfa88d4785fe28b405391d6b543794ddbb56732",
+    "research/work-items/RE-009-node115-route-writer-release/rebuilt.hex": "104cac2fdf647a48a3720570b0e17941ec3797029e53769debf5d1c260d8657e",
+    "research/work-items/RE-009-node115-route-writer-release/records.json": "8d568626d4c6f41a419d3c46bc7486f4018c5fe34daf62b019e04ab35b673419",
+    "research/work-items/RE-009-node115-storage-shard-router-byte-matches/rebuilt.hex": "ac917264a2cb2d5edf3e5646322477b54ffaa66f2a557de8ae210eda1fd051a2",
+    "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json": "bbc037e1b4d7aadfdeda618e0b361263d19a22385b396574ed87afb5c29a2d26",
+    "research/work-items/RE-009-node115-stored-archive-errors/rebuilt.hex": "b52586ff0f3c8c4b53debcb9c8ac2b82009862a60af867bb9650303a5f5c9b84",
+    "research/work-items/RE-009-node115-stored-archive-errors/records.json": "14608e38920a2448eb625445e4c0df5fef149ed7d94503d4c0cb675b2548cbbb"
+  },
+  "witnesses": [
+    {
+      "symbol": "_RINvNtCsjrHSEGnQ3l9_3std9panicking11begin_panicReEB4_",
+      "witness_id": "node115-std-5c75b60",
+      "witness_component": "foundation",
+      "witness_start": 96951136,
+      "witness_label": "rustc 1.95.0 _RINvNtCsjrHSEGnQ3l9_3std9panicking11begin_panicReEB4_",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalEBa_",
+      "witness_id": "node115-std-141c980",
+      "witness_component": "foundation",
+      "witness_start": 21088640,
+      "witness_label": "rustc 1.95.0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalEBa_",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
+      "witness_id": "node115-thinlto-141ca00",
+      "witness_component": "foundation",
+      "witness_start": 21088768,
+      "witness_label": "alloc (rustc-1.95.0-sysroot) _RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
+      "evidence_path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json"
+    },
+    {
+      "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+      "witness_id": "node115-std-5c87d50",
+      "witness_component": "foundation",
+      "witness_start": 97025360,
+      "witness_label": "rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture",
+      "witness_id": "node115-thinlto-5c8afb0",
+      "witness_component": "foundation",
+      "witness_start": 97038256,
+      "witness_label": "std (rustc-1.95.0-sysroot) _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture",
+      "evidence_path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json"
+    },
+    {
+      "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_",
+      "witness_id": "node115-std-141e080",
+      "witness_component": "foundation",
+      "witness_start": 21094528,
+      "witness_label": "rustc 1.95.0 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+      "witness_id": "node115-thinlto-5c8f4c0",
+      "witness_component": "foundation",
+      "witness_start": 97055936,
+      "witness_label": "std (rustc-1.95.0-sysroot) _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+      "evidence_path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json"
+    },
+    {
+      "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+      "witness_id": "node115-std-167fa70",
+      "witness_component": "foundation",
+      "witness_start": 23591536,
+      "witness_label": "rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvMsu_NtNtCsgEmfK2I1SDS_4core3str7patternNtB5_11StrSearcher3new",
+      "witness_id": "node115-std-167ff90",
+      "witness_component": "foundation",
+      "witness_start": 23592848,
+      "witness_label": "rustc 1.95.0 _RNvMsu_NtNtCsgEmfK2I1SDS_4core3str7patternNtB5_11StrSearcher3new",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+      "witness_id": "node115-std-1680500",
+      "witness_component": "foundation",
+      "witness_start": 23594240,
+      "witness_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail",
+      "witness_id": "node115-float-core-16806c0",
+      "witness_component": "foundation",
+      "witness_start": 23594688,
+      "witness_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail",
+      "evidence_path": null
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+      "witness_id": "node115-std-1680bd0",
+      "witness_component": "foundation",
+      "witness_start": 23595984,
+      "witness_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "witness_id": "node115-std-1680c10",
+      "witness_component": "foundation",
+      "witness_start": 23596048,
+      "witness_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+      "witness_id": "node115-std-1680c30",
+      "witness_component": "foundation",
+      "witness_start": 23596080,
+      "witness_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "witness_id": "node115-std-1680cab",
+      "witness_component": "foundation",
+      "witness_start": 23596203,
+      "witness_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "witness_id": "node115-std-1680cbf",
+      "witness_component": "foundation",
+      "witness_start": 23596223,
+      "witness_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "witness_id": "node115-std-1680e60",
+      "witness_component": "foundation",
+      "witness_start": 23596640,
+      "witness_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "witness_id": "node115-std-1680e80",
+      "witness_component": "foundation",
+      "witness_start": 23596672,
+      "witness_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+      "witness_id": "node115-reserve-failure-141e251",
+      "witness_component": "foundation",
+      "witness_start": 21094993,
+      "witness_label": "alloc::alloc::handle_alloc_error",
+      "evidence_path": "research/work-items/RE-008-node115-consensus-referenced-helpers/format.json"
+    },
+    {
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "witness_id": "node115-std-141e264",
+      "witness_component": "foundation",
+      "witness_start": 21095012,
+      "witness_label": "rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+      "witness_id": "node115-std-16817e0",
+      "witness_component": "foundation",
+      "witness_start": 23599072,
+      "witness_label": "rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice6memchr7memrchr",
+      "witness_id": "node115-std-1681990",
+      "witness_component": "foundation",
+      "witness_start": 23599504,
+      "witness_label": "rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core5slice6memchr7memrchr",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "witness_id": "node115-std-1681da0",
+      "witness_component": "foundation",
+      "witness_start": 23600544,
+      "witness_label": "rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add",
+      "evidence_path": "research/work-items/RE-002-node115-p256-keccak-sha2-link/linked-comparison.json"
+    },
+    {
+      "symbol": "_RNvNtNtNtCsgEmfK2I1SDS_4core7unicode12unicode_data11conversions8to_upper",
+      "witness_id": "node115-std-16829d0",
+      "witness_component": "foundation",
+      "witness_start": 23603664,
+      "witness_label": "rustc 1.95.0 _RNvNtNtNtCsgEmfK2I1SDS_4core7unicode12unicode_data11conversions8to_upper",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+      "witness_id": "node115-held-lifecycle-5ca0d20",
+      "witness_component": "foundation",
+      "witness_start": 97127712,
+      "witness_label": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+      "evidence_path": "research/work-items/RE-002-node115-held-lifecycle-link/linked-comparison.json"
+    },
+    {
+      "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+      "witness_id": "node115-thinlto-141e3a0",
+      "witness_component": "foundation",
+      "witness_start": 21095328,
+      "witness_label": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+      "evidence_path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json"
+    },
+    {
+      "symbol": "_RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4ReprNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+      "witness_id": "node115-thinlto-5ca7ea0",
+      "witness_component": "foundation",
+      "witness_start": 97156768,
+      "witness_label": "std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4ReprNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+      "evidence_path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json"
+    },
+    {
+      "symbol": "_RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt",
+      "witness_id": "node115-std-1688a20",
+      "witness_component": "foundation",
+      "witness_start": 23628320,
+      "witness_label": "rustc 1.95.0 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt",
+      "witness_id": "node115-thinlto-1689750",
+      "witness_component": "foundation",
+      "witness_start": 23631696,
+      "witness_label": "core (rustc-1.95.0-sysroot) _RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt",
+      "evidence_path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json"
+    },
+    {
+      "symbol": "_RNvXss_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+      "witness_id": "node115-std-141ed40",
+      "witness_component": "foundation",
+      "witness_start": 21097792,
+      "witness_label": "rustc 1.95.0 _RNvXss_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+      "evidence_path": "research/work-items/RE-002-node115-std-census/census.json"
+    },
+    {
+      "symbol": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hdba354bf0e934297E",
+      "witness_id": "node115-coll-w12-3d65110",
+      "witness_component": "foundation",
+      "witness_start": 64377104,
+      "witness_label": "alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h18b0e912fb6f14a4E",
+      "evidence_path": "research/work-items/RE-009-node115-exact-evm-restore/records.json"
+    },
+    {
+      "symbol": "_rjem_calloc",
+      "witness_id": "node115-native-w3-tls-0316",
+      "witness_component": "foundation",
+      "witness_start": 104159488,
+      "witness_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_calloc",
+      "evidence_path": null
+    },
+    {
+      "symbol": "_rjem_malloc",
+      "witness_id": "node115-native-w3-tls-0315",
+      "witness_component": "foundation",
+      "witness_start": 104159280,
+      "witness_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc",
+      "evidence_path": null
+    },
+    {
+      "symbol": "_rjem_realloc",
+      "witness_id": "node115-native-w3-tls-0318",
+      "witness_component": "foundation",
+      "witness_start": 104179616,
+      "witness_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_realloc",
+      "evidence_path": null
+    },
+    {
+      "symbol": "_rjem_sdallocx",
+      "witness_id": "node115-native-w3-tls-0320",
+      "witness_component": "foundation",
+      "witness_start": 104193584,
+      "witness_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx",
+      "evidence_path": null
+    },
+    {
+      "symbol": "rocksdb_block_based_options_destroy",
+      "witness_id": "node115-vendor-5d35410",
+      "witness_component": "foundation",
+      "witness_start": 97735696,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_block_based_options_destroy",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_cache_destroy",
+      "witness_id": "node115-vendor-5d35150",
+      "witness_component": "foundation",
+      "witness_start": 97734992,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_cache_destroy",
+      "evidence_path": null
+    },
+    {
+      "symbol": "rocksdb_checkpoint_create",
+      "witness_id": "node115-vendor-5d342b0",
+      "witness_component": "foundation",
+      "witness_start": 97731248,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_checkpoint_create",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_close",
+      "witness_id": "node115-vendor-5d35a10",
+      "witness_component": "foundation",
+      "witness_start": 97737232,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_close",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_column_family_handle_destroy",
+      "witness_id": "node115-rocksdb-link-5d343c0",
+      "witness_component": "foundation",
+      "witness_start": 97731520,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_column_family_handle_destroy",
+      "evidence_path": null
+    },
+    {
+      "symbol": "rocksdb_env_destroy",
+      "witness_id": "node115-vendor-5d34dc0",
+      "witness_component": "foundation",
+      "witness_start": 97734080,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_env_destroy",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_get_pinned",
+      "witness_id": "node115-vendor-5d34e40",
+      "witness_component": "foundation",
+      "witness_start": 97734208,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_get_pinned",
+      "evidence_path": null
+    },
+    {
+      "symbol": "rocksdb_open",
+      "witness_id": "node115-vendor-5d33cb0",
+      "witness_component": "foundation",
+      "witness_start": 97729712,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_open",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_open_column_families",
+      "witness_id": "node115-vendor-5d39590",
+      "witness_component": "foundation",
+      "witness_start": 97752464,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_open_column_families",
+      "evidence_path": null
+    },
+    {
+      "symbol": "rocksdb_options_create",
+      "witness_id": "node115-vendor-5d35660",
+      "witness_component": "foundation",
+      "witness_start": 97736288,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_options_create",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_options_destroy",
+      "witness_id": "node115-vendor-5d35930",
+      "witness_component": "foundation",
+      "witness_start": 97737008,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_options_destroy",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_property_value",
+      "witness_id": "node115-vendor-5d34640",
+      "witness_component": "foundation",
+      "witness_start": 97732160,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_property_value",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_readoptions_create",
+      "witness_id": "node115-vendor-5d34c90",
+      "witness_component": "foundation",
+      "witness_start": 97733776,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_readoptions_create",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_readoptions_destroy",
+      "witness_id": "node115-vendor-5d34d20",
+      "witness_component": "foundation",
+      "witness_start": 97733920,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_readoptions_destroy",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_write",
+      "witness_id": "node115-vendor-5d34410",
+      "witness_component": "foundation",
+      "witness_start": 97731600,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_write",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_writebatch_destroy",
+      "witness_id": "node115-vendor-5d3a910",
+      "witness_component": "foundation",
+      "witness_start": 97757456,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_writebatch_destroy",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_writeoptions_create",
+      "witness_id": "node115-vendor-5d34d60",
+      "witness_component": "foundation",
+      "witness_start": 97733984,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_writeoptions_create",
+      "evidence_path": "research/work-items/RE-002-node115-vendor-census/census.json"
+    },
+    {
+      "symbol": "rocksdb_writeoptions_destroy",
+      "witness_id": "node115-rocksdb-link-5d34da0",
+      "witness_component": "foundation",
+      "witness_start": 97734048,
+      "witness_label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_writeoptions_destroy",
+      "evidence_path": null
+    }
+  ],
+  "targets": [
+    {
+      "id": "node115-sysroot-storage-shard-141d8f0",
+      "label": "Storage _RNvMs3_NtCslNYArtu3iFV_5alloc3stre12to_uppercase (0x141d8f0)",
+      "component": "storage",
+      "start": 21092592,
+      "end": 21094519,
+      "size": 1927,
+      "target_body_sha256": "af6fa636f5a542e85d7c39d9d29d799d10a5dec86c73dd305627c95e8298b3c7",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2270,
+      "source_body_sha256": "ad31ac135cacf590f4c50d8a734b2d23c2b8539fb7edf117c007f948f547c6ac",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        9,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-vendored-crates-storage-restore-copy-14cbe80",
+      "label": "Allocate restore quote error (0x14cbe80)",
+      "component": "storage",
+      "start": 21806720,
+      "end": 21806872,
+      "size": 152,
+      "target_body_sha256": "142b4a8eecfd15c29eb82064cfff99f67648b1bd5562c3354ff6aa81a7da9a3d",
+      "source_path": "research/work-items/RE-009-node115-restore-directory-copy/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2584,
+      "source_body_sha256": "9cf5d8ef685d477e159b94005a202827ccd78fe94f57069f86c2105508cf5928",
+      "relocations_path": "research/work-items/RE-009-node115-restore-directory-copy/records.json",
+      "relocations_pointer": [
+        "records",
+        4,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-directory-copy/records.json"
+    },
+    {
+      "id": "node115-vendored-crates-storage-restore-copy-14cca10",
+      "label": "Convert restore quote error (0x14cca10)",
+      "component": "storage",
+      "start": 21809680,
+      "end": 21809711,
+      "size": 31,
+      "target_body_sha256": "59dc248351c8f35295a1a427fb797b15c3f71750a900685867e650eda2dbf633",
+      "source_path": "research/work-items/RE-009-node115-restore-directory-copy/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2553,
+      "source_body_sha256": "5a4c75aae15025019d307e0980df4b2623d3fe018812a91172dbcc3f8ff20bb1",
+      "relocations_path": "research/work-items/RE-009-node115-restore-directory-copy/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-directory-copy/records.json"
+    },
+    {
+      "id": "node115-rust-alloc-storage-restore-copy-150d100",
+      "label": "Space join quoted restore arguments (0x150d100)",
+      "component": "storage",
+      "start": 22073600,
+      "end": 22074155,
+      "size": 555,
+      "target_body_sha256": "a5c119fd6154dd3314cb01fa443e9e459f730f9d0fb82aebd2a97cb9199b0fa0",
+      "source_path": "research/work-items/RE-009-node115-restore-directory-copy/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 714,
+      "source_body_sha256": "00b0a5dc75172b905ee057ebc3474d30362db49e3c24aa3ebc800a9616c13dea",
+      "relocations_path": "research/work-items/RE-009-node115-restore-directory-copy/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-directory-copy/records.json"
+    },
+    {
+      "id": "node115-rust-alloc-storage-restore-copy-1541040",
+      "label": "Collect nonblank restore arguments (0x1541040)",
+      "component": "storage",
+      "start": 22286400,
+      "end": 22287114,
+      "size": 714,
+      "target_body_sha256": "f242e5f7dc235d7cb8eff195c19fadda8c5b3d73f009b6605404cf78c87ca5bc",
+      "source_path": "research/work-items/RE-009-node115-restore-directory-copy/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "2ac40f86bcb6527111a1e50220e907f492d51a43312fcd37cadebdbe8aa62bce",
+      "relocations_path": "research/work-items/RE-009-node115-restore-directory-copy/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-directory-copy/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-155c6e0",
+      "label": "Storage _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt (0x155c6e0)",
+      "component": "storage",
+      "start": 22398688,
+      "end": 22398708,
+      "size": 20,
+      "target_body_sha256": "bd058559f15212b031a97f7ae45d2947c67a8965c93de92d727eb98401de4427",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 4216,
+      "source_body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        11,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-15ebba0",
+      "label": "Storage _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0a33ccd755515f81E (0x15ebba0)",
+      "component": "storage",
+      "start": 22985632,
+      "end": 22985651,
+      "size": 19,
+      "target_body_sha256": "d6974989f446c3a376ca22e23d3f5d3c3744b9d15284072762999e6ccc1198bc",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 4197,
+      "source_body_sha256": "5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        10,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-16912f0",
+      "label": "Storage _ZN4core3ptr258drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$$RF$str$C$core..option..Option$LT$alloc..string..String$GT$$C$alloc..vec..into_iter..IntoIter$LT$$LP$$RF$str$C$core..option..Option$LT$alloc..string..String$GT$$RP$$GT$$GT$$GT$17h1cfa18b41177de8eE (0x16912f0)",
+      "component": "storage",
+      "start": 23663344,
+      "end": 23663537,
+      "size": 193,
+      "target_body_sha256": "b8a03041b2a668ca9e896b6e2265a0e559d34ec8fdfe3e297f2479026c719a0c",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 19366,
+      "source_body_sha256": "9815151c700038a857f9a5dc567a4bd7af2815b4c1867fe91fc8d7f16b7f91bd",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        27,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-16913c0",
+      "label": "Storage _ZN4core3ptr428drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$node115_db..rocks_db..RocksDbShard$C$alloc..collections..btree..map..BTreeMap$LT$$RF$str$C$core..option..Option$LT$alloc..string..String$GT$$GT$$C$alloc..vec..into_iter..IntoIter$LT$$LP$node115_db..rocks_db..RocksDbShard$C$alloc..collections..btree..map..BTreeMap$LT$$RF$str$C$core..option..Option$LT$alloc..string..String$GT$$GT$$RP$$GT$$GT$$GT$17h6af3edd9aae236beE (0x16913c0)",
+      "component": "storage",
+      "start": 23663552,
+      "end": 23663824,
+      "size": 272,
+      "target_body_sha256": "56229d082cf82379bd9b358b388f2b3f363f16f896a3e7eeac2b8e349a74ef96",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 14064,
+      "source_body_sha256": "3e04ce94276546ccb34ac116e1d1c923ee2b6a564eefcf6bea3daa91bf3a12b3",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        17,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-16914d0",
+      "label": "Storage _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h969862c62ccb6db9E (0x16914d0)",
+      "component": "storage",
+      "start": 23663824,
+      "end": 23666193,
+      "size": 2369,
+      "target_body_sha256": "44ea96a3032192644e217a9093133d01f0c8a825f57a050da8d0021cc84e3e21",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 15494,
+      "source_body_sha256": "ec992da91807b23f121e28ac72cc27521b7ea5ff38977cfa22fda51725e1600d",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        21,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-1691e20",
+      "label": "Storage _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17hb488d87879092537E (0x1691e20)",
+      "component": "storage",
+      "start": 23666208,
+      "end": 23668508,
+      "size": 2300,
+      "target_body_sha256": "f56c04a9bf45cf0e7c550e4cba14510e0ce3d69b88ae8d5f869f198eba76e99f",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2910,
+      "source_body_sha256": "92f0a00a299f92193948d8feeb4ac962be4ee3070ea59526929dd9f4ae60eade",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-1692890",
+      "label": "Storage _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt (0x1692890)",
+      "component": "storage",
+      "start": 23668880,
+      "end": 23668900,
+      "size": 20,
+      "target_body_sha256": "5aa7424f23b748cf901f451b51774265a310c20ace96a3dad48f23f4b2984c22",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7208,
+      "source_body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        21,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-1693420",
+      "label": "Storage _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h5dbf5b8fbb0d44a0E (0x1693420)",
+      "component": "storage",
+      "start": 23671840,
+      "end": 23672162,
+      "size": 322,
+      "target_body_sha256": "b1d4dc86708df932762bbecfde9d5f123eeaefe80f7de8177f39b4f2d441c0c3",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 17863,
+      "source_body_sha256": "b22cf7482d6a9c384cfa2e989bdb0b23156f8957433722f218e403d2ea90d992",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        22,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-16941e0",
+      "label": "BTreeMap shard property collector (0x16941e0)",
+      "component": "storage",
+      "start": 23675360,
+      "end": 23675781,
+      "size": 421,
+      "target_body_sha256": "d1cad1d88ce9c16db535b276db0ffd64db996ab5e530aaac113371c12623968b",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "c89e45015a3033dae6595d00e4fab94a482eb0085ca7bca5b40f2343aad2b2fb",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-1694390",
+      "label": "Storage _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h56a9a071f290de23E (0x1694390)",
+      "component": "storage",
+      "start": 23675792,
+      "end": 23676168,
+      "size": 376,
+      "target_body_sha256": "e5bd28226f450db60bc94b13a402282ffbfe30933a300d8ed0d3be7e08f6e034",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 14702,
+      "source_body_sha256": "2edb7c9336f5a4cb73d0002d97404ea99d916d009710d4910b334258dfc7fb06",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        19,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-1694510",
+      "label": "Storage _ZN4core3ptr111drop_in_place$LT$alloc..vec..Vec$LT$$LP$$RF$str$C$core..option..Option$LT$alloc..string..String$GT$$RP$$GT$$GT$17h9bf808c38de0cb90E (0x1694510)",
+      "component": "storage",
+      "start": 23676176,
+      "end": 23676305,
+      "size": 129,
+      "target_body_sha256": "21ceee3c756ed7d8d6083954ecb2eed5a7f386fa4e4e86ed9884662218f39809",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 18185,
+      "source_body_sha256": "3fa75d2d328b8b3b3cbeba476f98f28fb8dfdfbadfc8f06f20b08f97fc7e63f6",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        23,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-16945a0",
+      "label": "Storage _ZN4core3ptr196drop_in_place$LT$alloc..vec..Vec$LT$$LP$node115_db..rocks_db..RocksDbShard$C$alloc..collections..btree..map..BTreeMap$LT$$RF$str$C$core..option..Option$LT$alloc..string..String$GT$$GT$$RP$$GT$$GT$17hcddc52270d42ed39E (0x16945a0)",
+      "component": "storage",
+      "start": 23676320,
+      "end": 23676406,
+      "size": 86,
+      "target_body_sha256": "287428d6a06dda781296ec18229fdd5d8b6bd4cdffb1b0b5e0decf24d8877c20",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 6482,
+      "source_body_sha256": "329a3a2cf345bf6e580b8cdac995cb8361c73407ef1f0ed22b0584c6beea7f9e",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        8,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-1694600",
+      "label": "Storage _ZN4core3ptr311drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$node115_db..rocks_db..RocksDbShard$C$alloc..collections..btree..map..BTreeMap$LT$$RF$str$C$core..option..Option$LT$alloc..string..String$GT$$GT$$C$alloc..alloc..Global$GT$$GT$17h885bf15714bf79a8E (0x1694600)",
+      "component": "storage",
+      "start": 23676416,
+      "end": 23677604,
+      "size": 1188,
+      "target_body_sha256": "393214d7dbfe7187dde20e4477c5df84178642cdc65801f825275acfd7a9183a",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 8464,
+      "source_body_sha256": "1963addd9ea5f6620ea788a73e9aa5be2a2f118e5b02f7cf9dc49630ef5d57c4",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        11,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-16957a0",
+      "label": "Storage _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0189660314d084b8E (0x16957a0)",
+      "component": "storage",
+      "start": 23680928,
+      "end": 23682245,
+      "size": 1317,
+      "target_body_sha256": "a686d3879a5f3b8966a60f8e65d571fde52467aaaf0160f3fec58fd083eff729",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1360,
+      "source_body_sha256": "56bb633dd01249d1bde5be2a26ab9df75b88183691c267601bb2f0a1a11fa734",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-i3910-resid-1696120",
+      "label": "anyhow (1.0.86) _ZN6anyhow4kind5Adhoc3new17hd36d761732ac251bE",
+      "component": "storage",
+      "start": 23683360,
+      "end": 23683460,
+      "size": 100,
+      "target_body_sha256": "815fd044b488356f59f4508bca9dfcf20d9dc483e6931459d4e0af5808571155",
+      "source_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 12,
+      "source_body_sha256": "53f9518d70b5f838836418f1d5a3aaecab30979bef8d630877ced06edbed6e53",
+      "relocations_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json"
+    },
+    {
+      "id": "node115-sysroot-storage-owner-1696190",
+      "label": "Storage _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt (0x1696190)",
+      "component": "storage",
+      "start": 23683472,
+      "end": 23683492,
+      "size": 20,
+      "target_body_sha256": "7b5e47295cd4afa7162c5d70862d40c5abe5d683d0589922f37a22f44e13fe79",
+      "source_path": "research/work-items/RE-009-node115-owned-dir-lifetime/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 3345,
+      "source_body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b",
+      "relocations_path": "research/work-items/RE-009-node115-owned-dir-lifetime/records.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-dir-lifetime/records.json"
+    },
+    {
+      "id": "node115-fp-storage-owner-16961b0",
+      "label": "Storage OwnedDbDir::new (0x16961b0)",
+      "component": "storage",
+      "start": 23683504,
+      "end": 23684905,
+      "size": 1401,
+      "target_body_sha256": "c58bd3b6c262791a5cbc0fcc2faf9a97c5da8e092c72a398d9bb495259430513",
+      "source_path": "research/work-items/RE-009-node115-owned-dir-lifetime/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "5fd109f2d3b43a6c513c708cd0193b531e67ec5244a88502ed65dd727280e099",
+      "relocations_path": "research/work-items/RE-009-node115-owned-dir-lifetime/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-dir-lifetime/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-owner-1696730",
+      "label": "Storage _ZN4core3ptr55drop_in_place$LT$dir_lifetime..singleton..Singleton$GT$17hf9d5788dcbf5b87eE (0x1696730)",
+      "component": "storage",
+      "start": 23684912,
+      "end": 23684991,
+      "size": 79,
+      "target_body_sha256": "2481e5207ab3710dccdaa82c4c9740d6af742f9d7a412f2defb35372e00895fa",
+      "source_path": "research/work-items/RE-009-node115-owned-dir-lifetime/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 3825,
+      "source_body_sha256": "31391076de9940ebe838a7ad97c13b1060d0c6a251fce83313e4395c8dfdb18c",
+      "relocations_path": "research/work-items/RE-009-node115-owned-dir-lifetime/records.json",
+      "relocations_pointer": [
+        "records",
+        8,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-dir-lifetime/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-1696d50",
+      "label": "Storage _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h26a07ede893fe6ceE (0x1696d50)",
+      "component": "storage",
+      "start": 23686480,
+      "end": 23686503,
+      "size": 23,
+      "target_body_sha256": "573bf1fd11068120fc2b63d1755032661e983d3902cf1a5599a95c9c7db7fe30",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 4261,
+      "source_body_sha256": "a6708684984e892cd83dd6552e66a8dd8afd5c0670fd51004fe15eeefcd47d26",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        13,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-1696d70",
+      "label": "Storage _ZN4core3fmt5Write9write_fmt17h6891b933be237fa0E (0x1696d70)",
+      "component": "storage",
+      "start": 23686512,
+      "end": 23686531,
+      "size": 19,
+      "target_body_sha256": "4bcdb213cfd21ece7bb56faf4e0408a3e7001714843359eaa154e0269b953593",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2251,
+      "source_body_sha256": "a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        8,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-1696d90",
+      "label": "Storage _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h9ba1d88ffdba6c09E (0x1696d90)",
+      "component": "storage",
+      "start": 23686544,
+      "end": 23686565,
+      "size": 21,
+      "target_body_sha256": "6e6e6bddfdee2c05bcf0112902f70dd65aac28a58bd74188932bbfc4122b0e70",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1852,
+      "source_body_sha256": "5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-rocksdb-storage-props-1696e00",
+      "label": "Storage _ZN7rocksdb10checkpoint10Checkpoint17create_checkpoint17h3c024fd09f728eb2E (0x1696e00)",
+      "component": "storage",
+      "start": 23686656,
+      "end": 23687264,
+      "size": 608,
+      "target_body_sha256": "1936b76b45dacb42d1c78057c564ab26d21fa0c2be29b31b2c619469fa8c3a30",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 752,
+      "source_body_sha256": "2d2e4a84c8731f3a6acd27d46e2975c95b193d39edc825254e79262ee8cebd17",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-rocksdb-storage-props-16971b0",
+      "label": "Storage _ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$19property_value_impl17h5fcc74b876059bf1E (0x16971b0)",
+      "component": "storage",
+      "start": 23687600,
+      "end": 23688102,
+      "size": 502,
+      "target_body_sha256": "e772570dd9942d56d22b8052f2360d3ed66e1f02961a1985ba92520478d76f42",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 18314,
+      "source_body_sha256": "5aa8af73e0ff6060a20f1bee0728ff06c0233a6701efe0583f228ec49a119f81",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        24,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-16973b0",
+      "label": "Storage _ZN137_$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$K$C$V$C$I$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h8eb62489713a56a1E (0x16973b0)",
+      "component": "storage",
+      "start": 23688112,
+      "end": 23689378,
+      "size": 1266,
+      "target_body_sha256": "53bf23b02c2f2a245986b9c1db46636449a42d193fa5c1029c310ea8c9835bd7",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 11454,
+      "source_body_sha256": "7a7c7da3121aa2ef44e9f14cc6fc67bd72bad1deb40684ffafbc2be047b41bb8",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        14,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-16978b0",
+      "label": "Storage _ZN137_$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$K$C$V$C$I$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h66d4fba5ecb9e94eE (0x16978b0)",
+      "component": "storage",
+      "start": 23689392,
+      "end": 23689813,
+      "size": 421,
+      "target_body_sha256": "aa52a2865e84d335240adebd779810c17fb98c16e34b6474aba452a5e3bb1957",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 18945,
+      "source_body_sha256": "4f0714ab9fdda133c11c9a36fbf345edddc820f8ed10f5372c90398c20ca00b1",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        26,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-1697a60",
+      "label": "Storage _ZN4core3ptr68drop_in_place$LT$node115_db..owned_db_home..singleton..Singleton$GT$17hb0d75c8b155bbac9E (0x1697a60)",
+      "component": "storage",
+      "start": 23689824,
+      "end": 23689903,
+      "size": 79,
+      "target_body_sha256": "7028cea36dddfca4676ed2b7bec0d15505546d5ef096587aa9c3cb08208027c3",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2518,
+      "source_body_sha256": "31391076de9940ebe838a7ad97c13b1060d0c6a251fce83313e4395c8dfdb18c",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        7,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-1697ab0",
+      "label": "OptionsMustOutliveDB vector drop (0x1697ab0)",
+      "component": "storage",
+      "start": 23689904,
+      "end": 23690076,
+      "size": 172,
+      "target_body_sha256": "b0d17d5ec1adef4e8590828d2aaf610187b27679263c62e77d559d16fd35b6ec",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 9894,
+      "source_body_sha256": "f941fece3c15b5158042beabaef0b0739463163190d5c1bf204b76bbd6c446ba",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        13,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-1697b60",
+      "label": "Arc database release (0x1697b60)",
+      "component": "storage",
+      "start": 23690080,
+      "end": 23690489,
+      "size": 409,
+      "target_body_sha256": "e66541c0331f4cc6c0c9b607c6d1b704cc9dc2e23c6d3b19dc3de837915e36f2",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7952,
+      "source_body_sha256": "7596609f0c636019fb6cd2ff163a3610abc57316f5523e3dca0aa4de304ac967",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-1697d00",
+      "label": "Storage _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h37893f86ca0e89c7E (0x1697d00)",
+      "component": "storage",
+      "start": 23690496,
+      "end": 23690782,
+      "size": 286,
+      "target_body_sha256": "44573cf4224f17bc86a04f7ac2a16e7a87458626268ddc574090c185abb0d0df",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2232,
+      "source_body_sha256": "682dfe6c34bd381318bc3f9b686628dd37d7015ad2b160b23d86e0088b50f21c",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        6,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-i3910-resid-1698d10",
+      "label": "core (rustc-1.95.0-sysroot) _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h5f32b06051e205aeE",
+      "component": "storage",
+      "start": 23694608,
+      "end": 23694631,
+      "size": 23,
+      "target_body_sha256": "844d78ac3480a70ead10171cf3fa40212a8a4e03bbe214485c34f1b0e6a32e11",
+      "source_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 112,
+      "source_body_sha256": "a6708684984e892cd83dd6552e66a8dd8afd5c0670fd51004fe15eeefcd47d26",
+      "relocations_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-16991e0",
+      "label": "Storage _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h36778271abf5b230E (0x16991e0)",
+      "component": "storage",
+      "start": 23695840,
+      "end": 23696489,
+      "size": 649,
+      "target_body_sha256": "264879dbf8988715268af0fab83a452f3a7eee2be534378c7ddcb6df50068011",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 9652,
+      "source_body_sha256": "9faae2e21ac0f80dfd50836afb43f9f6bf5f4128bbababeab1e2f645e643ddd0",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        12,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-1699690",
+      "label": "Storage _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8f6b074fc321f872E (0x1699690)",
+      "component": "storage",
+      "start": 23697040,
+      "end": 23698178,
+      "size": 1138,
+      "target_body_sha256": "e836048d81e91567fd47c3ee71dbb66fe32d760297ffc8732a70b1fbf76a55b3",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 12720,
+      "source_body_sha256": "5598c62963a20632ba7a9664587fe7fd6019c28a8abc6c6d5a73d8fb6b623a96",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        15,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-restore-1699c10",
+      "label": "Storage _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0df97a2a70ced32eE (0x1699c10)",
+      "component": "storage",
+      "start": 23698448,
+      "end": 23698467,
+      "size": 19,
+      "target_body_sha256": "21eeaee54c8e90ff03709bd8c0ff376af17e5119d6498ceb12180caa1f9d6b94",
+      "source_path": "research/work-items/RE-009-node115-restore-height/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 20,
+      "source_body_sha256": "5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c",
+      "relocations_path": "research/work-items/RE-009-node115-restore-height/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-height/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-169a8a0",
+      "label": "Storage _ZN4core3ptr111drop_in_place$LT$alloc..vec..Vec$LT$$LP$$RF$str$C$core..option..Option$LT$alloc..string..String$GT$$RP$$GT$$GT$17h9bf808c38de0cb90E (0x169a8a0)",
+      "component": "storage",
+      "start": 23701664,
+      "end": 23701793,
+      "size": 129,
+      "target_body_sha256": "a6343b8868a1338207dfa6cefbff390e4d8e90aac136323340423e96f99911fa",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 18816,
+      "source_body_sha256": "3fa75d2d328b8b3b3cbeba476f98f28fb8dfdfbadfc8f06f20b08f97fc7e63f6",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        25,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-169a930",
+      "label": "Storage _ZN4core3ptr196drop_in_place$LT$alloc..vec..Vec$LT$$LP$node115_db..rocks_db..RocksDbShard$C$alloc..collections..btree..map..BTreeMap$LT$$RF$str$C$core..option..Option$LT$alloc..string..String$GT$$GT$$RP$$GT$$GT$17hcddc52270d42ed39E (0x169a930)",
+      "component": "storage",
+      "start": 23701808,
+      "end": 23702961,
+      "size": 1153,
+      "target_body_sha256": "bda3541e36cf10e59f3527de70145d0db21bce65b047a64d41f0895867ba7e29",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 10301,
+      "source_body_sha256": "a73b6ccc258ac8d45d343cd7a09f2e5e17876df1811a9692231b469bd5d96bf6",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        13,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-169ae80",
+      "label": "OptionsMustOutliveDB drop (0x169ae80)",
+      "component": "storage",
+      "start": 23703168,
+      "end": 23703329,
+      "size": 161,
+      "target_body_sha256": "b7b26b3bfbe4b5cb38e6bee473880729c1cf3a35ff6d366d6225d243310e16d7",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 9733,
+      "source_body_sha256": "ce7cadaa5d721c431481783b52dac860f1e2b6cda151d18577aacfa8495e5fe8",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        12,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-169b010",
+      "label": "Storage _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hf453f790ecb6033aE (0x169b010)",
+      "component": "storage",
+      "start": 23703568,
+      "end": 23704662,
+      "size": 1094,
+      "target_body_sha256": "253e7ceef79ca9cd7b9031bdff5921208981fe6af13c245bed0b1444de612d0c",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 5210,
+      "source_body_sha256": "df4dc605fc32ef4a43ab3319dcfdb53b7d04c7be9c8978ef516c01913d8fc5f4",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        6,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-169b4a0",
+      "label": "Storage _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17he5c13f65762cd7e7E (0x169b4a0)",
+      "component": "storage",
+      "start": 23704736,
+      "end": 23704969,
+      "size": 233,
+      "target_body_sha256": "1306fd1cccb196017720a0c74e73e2ed42ab7c21386bebc18768ed795e9f7b96",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2677,
+      "source_body_sha256": "159247968e7c579eb5fa6f4d8ca79bb08e919ce65102d6b4e7bc40ac9c3f3558",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        4,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-props-169b590",
+      "label": "Storage _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h54eb674f8ae6b836E (0x169b590)",
+      "component": "storage",
+      "start": 23704976,
+      "end": 23705392,
+      "size": 416,
+      "target_body_sha256": "d55e737eccf34fa49ec95d66285c8334cb18ba6dbea887def0fd2e64f63b4d14",
+      "source_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 15078,
+      "source_body_sha256": "72636f13495162c5b39c83b7cbb12b4f341da9a0d5733edb9fe55e1693b36d85",
+      "relocations_path": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json",
+      "relocations_pointer": [
+        "records",
+        20,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-rocksdb-checkpoint-properties/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-index-22fc9b0",
+      "label": "EVM RPC reader table drop (0x22fc9b0)",
+      "component": "storage",
+      "start": 36686256,
+      "end": 36686306,
+      "size": 50,
+      "target_body_sha256": "6e14e2a8a2ea4d78bc6d2c5355bdbbea3d9501d107a009a8ab3894c998b3479e",
+      "source_path": "research/work-items/RE-009-node115-archive-index/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 537,
+      "source_body_sha256": "09d7c153b7119040edcbf4e8ca0009856af5d9885f0ed3862a19f9a29c2121a7",
+      "relocations_path": "research/work-items/RE-009-node115-archive-index/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-archive-index/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-archive-2304b90",
+      "label": "Archive projected buffer guard drop (0x2304b90)",
+      "component": "storage",
+      "start": 36719504,
+      "end": 36719694,
+      "size": 190,
+      "target_body_sha256": "c523f48c52495c7879e05254db29eab2cbd32d4eb40df9298b1e7b8ab4ebdccc",
+      "source_path": "research/work-items/RE-009-node115-archive-admission/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7604,
+      "source_body_sha256": "13b2cf8af2e17028d6558c03115b91a802150153267b936c56c26fffb5ecc99a",
+      "relocations_path": "research/work-items/RE-009-node115-archive-admission/records.json",
+      "relocations_pointer": [
+        "records",
+        14,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-archive-admission/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-block-231fef0",
+      "label": "Storage _ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h979f9181a7a67c0fE (0x231fef0)",
+      "component": "storage",
+      "start": 36830960,
+      "end": 36831352,
+      "size": 392,
+      "target_body_sha256": "d1a2b0322265e2f3ba1ba3a8112780efc54f73cded42f85ecd7994f85928e7ae",
+      "source_path": "research/work-items/RE-009-node115-block-table-keys/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 468,
+      "source_body_sha256": "5d4c7bc64d025efc73c46339ca582d6dd42b559bcdbcc88e853101d81641d9aa",
+      "relocations_path": "research/work-items/RE-009-node115-block-table-keys/records.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-block-table-keys/records.json"
+    },
+    {
+      "id": "node115-i3910-rocks-2455f90",
+      "label": "rocksdb (0.21.0) _ZN7rocksdb8ffi_util8to_cpath17h30af7727c10abfbfE",
+      "component": "storage",
+      "start": 38100880,
+      "end": 38101172,
+      "size": 292,
+      "target_body_sha256": "3fcd8d41dbe90d801c4228186937cc8ed1d7a63f4449b84c4b9f89e14652eb34",
+      "source_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 0,
+      "source_body_sha256": "46bb0bf4a3fbdaaa4cfdc822a33d3300300591c68d311aff6e8bbe3ba40d40cd",
+      "relocations_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json"
+    },
+    {
+      "id": "node115-i3910-rocks-24560c0",
+      "label": "rocksdb (0.21.0) _ZN7rocksdb8ffi_util8to_cpath17hbe86c492c6bf35aeE",
+      "component": "storage",
+      "start": 38101184,
+      "end": 38101465,
+      "size": 281,
+      "target_body_sha256": "af96b705e4893ed6fd302c2c1d998732522ce138bf983803e84e48f511b31ba7",
+      "source_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 292,
+      "source_body_sha256": "becd8d6151779aa36121cc29d9655c642f2813a6092a334f90ad90023c5629aa",
+      "relocations_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json"
+    },
+    {
+      "id": "node115-i3910-rocks-24561e0",
+      "label": "rocksdb (0.21.0) _ZN7rocksdb8ffi_util8to_cpath17h65c619f0d5de7127E",
+      "component": "storage",
+      "start": 38101472,
+      "end": 38101764,
+      "size": 292,
+      "target_body_sha256": "1e356db4c5ed698b0291bdf829457293f5667c976295a081bd1e5815f2029614",
+      "source_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 573,
+      "source_body_sha256": "4f4490225370f03d6e5c7e23250ffc811a2374e92936e14c4379d0b51e445b1c",
+      "relocations_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json"
+    },
+    {
+      "id": "node115-rust-alloc-storage-archive-24d2dd0",
+      "label": "Precompile address deque shrink (0x24d2dd0)",
+      "component": "storage",
+      "start": 38612432,
+      "end": 38612759,
+      "size": 327,
+      "target_body_sha256": "2c4fd4d7fb77bfb1e1eae1151178f2e49269e1039058a9028e3fc5cb3266b00d",
+      "source_path": "research/work-items/RE-009-node115-archive-admission/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 4779,
+      "source_body_sha256": "26eb7c20111bd8ae9bdc30ba9e0ed88851227e01dd08d5e41736bb51c1ee6803",
+      "relocations_path": "research/work-items/RE-009-node115-archive-admission/records.json",
+      "relocations_pointer": [
+        "records",
+        8,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-archive-admission/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-errors-262da70",
+      "label": "Stored input String display (0x262da70)",
+      "component": "storage",
+      "start": 40032880,
+      "end": 40032900,
+      "size": 20,
+      "target_body_sha256": "dcc8c8db2511ca3358d93a37eb6d2f2ab5bc749cdeeb3c10691c5e8adccd3bca",
+      "source_path": "research/work-items/RE-009-node115-stored-archive-errors/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1282,
+      "source_body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b",
+      "relocations_path": "research/work-items/RE-009-node115-stored-archive-errors/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-stored-archive-errors/records.json"
+    },
+    {
+      "id": "node115-fp-storage-errors-26985d0",
+      "label": "Stored EVM archive decoder (0x26985d0)",
+      "component": "storage",
+      "start": 40469968,
+      "end": 40470366,
+      "size": 398,
+      "target_body_sha256": "9a8c2b80e4d527ab9ade141d4d45e33c729b5730a64b6f09a39b0dfb84b618a1",
+      "source_path": "research/work-items/RE-009-node115-stored-archive-errors/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "1d663a7f05a54e22360730c8b01498c6895a05f0a625cfefb03d1aea561a4d88",
+      "relocations_path": "research/work-items/RE-009-node115-stored-archive-errors/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-stored-archive-errors/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-block-26a9b50",
+      "label": "Storage _ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$17h04e2016401c375e6E (0x26a9b50)",
+      "component": "storage",
+      "start": 40541008,
+      "end": 40541056,
+      "size": 48,
+      "target_body_sha256": "25c90a5cf2ec790e489224d4fb2b1bd63fd53ad7d207efac83a7539533b7de8d",
+      "source_path": "research/work-items/RE-009-node115-block-table-keys/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 860,
+      "source_body_sha256": "4ba3395047db4162c2ef6ee54b254f0f54c93d2cfbf97fe5ef8c6b888181cfdb",
+      "relocations_path": "research/work-items/RE-009-node115-block-table-keys/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-block-table-keys/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-archive-26ce820",
+      "label": "Precompile input insertion sort (0x26ce820)",
+      "component": "storage",
+      "start": 40691744,
+      "end": 40692301,
+      "size": 557,
+      "target_body_sha256": "5c69cbb22ac56e37c5b3d9dbd34703bf8534ed7c4132e77195484f81e79847ff",
+      "source_path": "research/work-items/RE-009-node115-archive-admission/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 3702,
+      "source_body_sha256": "07da58776632abe912be2810be6e40a90cfdfbc58b6311e15f221101700853bf",
+      "relocations_path": "research/work-items/RE-009-node115-archive-admission/records.json",
+      "relocations_pointer": [
+        "records",
+        6,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-archive-admission/records.json"
+    },
+    {
+      "id": "node115-vendored-crates-storage-errors-26e2a80",
+      "label": "Base64 stored input encoding (0x26e2a80)",
+      "component": "storage",
+      "start": 40774272,
+      "end": 40774702,
+      "size": 430,
+      "target_body_sha256": "c03eb6e3411fdf7797283da8d6229aa11213d6866e303f5e5867fbc4377080bd",
+      "source_path": "research/work-items/RE-009-node115-stored-archive-errors/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 398,
+      "source_body_sha256": "7b629dbf86b98f5249bb18bd18572c8a08d5fd75c7543c5f958cd38f3d950e9d",
+      "relocations_path": "research/work-items/RE-009-node115-stored-archive-errors/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-stored-archive-errors/records.json"
+    },
+    {
+      "id": "node115-rust-alloc-storage-archive-28262a0",
+      "label": "Archive pair iterator drop (0x28262a0)",
+      "component": "storage",
+      "start": 42099360,
+      "end": 42099554,
+      "size": 194,
+      "target_body_sha256": "97d3e92ae78cdbe732f828f02992e220b5d207ba0ca2d1d98a189b6fd7e2b460",
+      "source_path": "research/work-items/RE-009-node115-archive-admission/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7410,
+      "source_body_sha256": "b740ffb9b11043c1a8e52ddb0f47a3a3c3ad5075c09e4d28379860cf560ed710",
+      "relocations_path": "research/work-items/RE-009-node115-archive-admission/records.json",
+      "relocations_pointer": [
+        "records",
+        13,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-archive-admission/records.json"
+    },
+    {
+      "id": "node115-vendored-crates-storage-pin-2a0d810",
+      "label": "RocksDB archive get_pinned (0x2a0d810)",
+      "component": "storage",
+      "start": 44095504,
+      "end": 44096080,
+      "size": 576,
+      "target_body_sha256": "12fdef3617546eb4b9efd7652f227fdc1a56113c1a8e7c8eebd00c666f32b1a3",
+      "source_path": "research/work-items/RE-009-node115-pinned-block-value/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 257,
+      "source_body_sha256": "20be84256b6db72fcb5d8052f847cba921364321f872f554605557c76432204b",
+      "relocations_path": "research/work-items/RE-009-node115-pinned-block-value/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-pinned-block-value/records.json"
+    },
+    {
+      "id": "node115-i3910-rocks-2a0e680",
+      "label": "rocksdb (0.21.0) _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17hfea8b855d11effbcE",
+      "component": "storage",
+      "start": 44099200,
+      "end": 44099570,
+      "size": 370,
+      "target_body_sha256": "8ff760444b9a3b651148e64eefb670f11971cd02cd975e382f996600b1ed85eb",
+      "source_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 865,
+      "source_body_sha256": "70ac5d189a97ea054e3b62ec97cfb5f62f4af51163e47211ad3eaf8f5d848571",
+      "relocations_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json"
+    },
+    {
+      "id": "node115-i3910-rocks-2a98450",
+      "label": "rocksdb (0.21.0) _ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..",
+      "component": "storage",
+      "start": 44663888,
+      "end": 44664173,
+      "size": 285,
+      "target_body_sha256": "ca88cfea581feea8b4b0508f9573b03efc2824a54f2e9d0c4233666af3e66e75",
+      "source_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 1235,
+      "source_body_sha256": "ac377b0f4c4cc6108445e1d9a4e774ea3fb6dfe2bb4877aa34cdf198ec400937",
+      "relocations_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json",
+      "relocations_pointer": [
+        "records",
+        4,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json"
+    },
+    {
+      "id": "node115-i3910-resid-2ab9190",
+      "label": "tokio (1.53.1) _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7",
+      "component": "storage",
+      "start": 44798352,
+      "end": 44798610,
+      "size": 258,
+      "target_body_sha256": "0e65e26bcab5dc980a1138e4dcd65dd79f0df8c653ba684b369941a11feba8f5",
+      "source_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 135,
+      "source_body_sha256": "5c9546e82fc951b54679e6179a229db11c076ea83dbf81349cc98d7b554f1d69",
+      "relocations_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json"
+    },
+    {
+      "id": "node115-i3910-rocks-2c869b0",
+      "label": "rocksdb (0.21.0) _ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..",
+      "component": "storage",
+      "start": 46688688,
+      "end": 46688973,
+      "size": 285,
+      "target_body_sha256": "20c7ed8f599de53020f0fc9ebac5da8f665826abfa343cb228305ac1a5d4a3ed",
+      "source_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 1235,
+      "source_body_sha256": "ac377b0f4c4cc6108445e1d9a4e774ea3fb6dfe2bb4877aa34cdf198ec400937",
+      "relocations_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-34a8c00",
+      "label": "Storage _ZN4core3ptr308drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$node115_db..rocks_db..RocksDbShard$C$alloc..sync..Arc$LT$hub_ownership..Database$GT$$C$alloc..vec..into_iter..IntoIter$LT$$LP$node115_db..rocks_db..RocksDbShard$C$alloc..sync..Arc$LT$hub_ownership..Database$GT$$RP$$GT$$GT$$GT$17hea0bda2bc893bc0dE (0x34a8c00)",
+      "component": "storage",
+      "start": 55217152,
+      "end": 55217242,
+      "size": 90,
+      "target_body_sha256": "3b154b903ed887dd0faa23bd870017e03896bcf0663e329c66fa6fc85c8078e5",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 11827,
+      "source_body_sha256": "a976c420e87fdde3e8330fa81ef5ae54b4d53624d9945906b366553fbde2f571",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        34,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-3577e30",
+      "label": "Storage _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h588c3a57aade41f2E (0x3577e30)",
+      "component": "storage",
+      "start": 56065584,
+      "end": 56067317,
+      "size": 1733,
+      "target_body_sha256": "3a36b7fdd8590e8954433d5d48e30561a5b41b7b66dc5df3101c5f8e7e76c794",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 9838,
+      "source_body_sha256": "e95bc54d8d67b30ce48310bb01e1dde080de7e470e1db86dfc7f0d8409a86861",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        31,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-native-hub-37befd0",
+      "label": "Single EVM shard iterator fold (0x37befd0)",
+      "component": "storage",
+      "start": 58453968,
+      "end": 58454303,
+      "size": 335,
+      "target_body_sha256": "d6c9d67b73498783122d7c34360ca3ee13f21ea0f6d0a4cf0376e7ed24bb96ca",
+      "source_path": "research/work-items/RE-009-node115-native-hub-fold/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 582,
+      "source_body_sha256": "1f41b6e6a90c85d1279863301a6d94eab9829b668d3a13978f27d50addf750f1",
+      "relocations_path": "research/work-items/RE-009-node115-native-hub-fold/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-native-hub-fold/records.json"
+    },
+    {
+      "id": "node115-fp-storage-preflight-38b3830",
+      "label": "Prepare owned EVM home for restore (0x38b3830)",
+      "component": "storage",
+      "start": 59455536,
+      "end": 59456193,
+      "size": 657,
+      "target_body_sha256": "7a48e2ebd0e07f5d9b4b7d35a4af9fdacfe0c1c0a94d6f0680772037c85cbf36",
+      "source_path": "research/work-items/RE-009-node115-evm-restore-preflight/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "57df2572bc214f80f7a5d4cb87767f528104a8e4325cc51669c739323f697c9d",
+      "relocations_path": "research/work-items/RE-009-node115-evm-restore-preflight/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-evm-restore-preflight/records.json"
+    },
+    {
+      "id": "node115-fp-storage-current-38c2580",
+      "label": "Write three current EVM hash records (0x38c2580)",
+      "component": "storage",
+      "start": 59516288,
+      "end": 59516559,
+      "size": 271,
+      "target_body_sha256": "16b2fa64c216f879aadbcd96a6d13e62e53a323725954a61b8aec86e0dd3d68a",
+      "source_path": "research/work-items/RE-009-node115-current-evm-snapshot/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1073,
+      "source_body_sha256": "af9c04f6eca55f1e4cae07c9b918e6bc0d1009cf98dafd48b5d205fb3c178064",
+      "relocations_path": "research/work-items/RE-009-node115-current-evm-snapshot/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-current-evm-snapshot/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-release-38ea850",
+      "label": "EVM hub ArcInner drop (0x38ea850)",
+      "component": "storage",
+      "start": 59680848,
+      "end": 59681094,
+      "size": 246,
+      "target_body_sha256": "b2d6f67aaa50aee10ea50a3ed67a7ff45a865635ef1825e690d00734f098b16c",
+      "source_path": "research/work-items/RE-009-node115-evm-hub-release/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 246,
+      "source_body_sha256": "4a7484b5c7debc17b057a443635cb4c09201cb55502cf4157ecb04f9c8796864",
+      "relocations_path": "research/work-items/RE-009-node115-evm-hub-release/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-evm-hub-release/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-route-release-38eb5c0",
+      "label": "Loaded EVM route optional file buffer release (0x38eb5c0)",
+      "component": "storage",
+      "start": 59684288,
+      "end": 59684391,
+      "size": 103,
+      "target_body_sha256": "a4f3869285ab21f754c0f3cbf814a64c0e82b436e806b0fd8f717b7abf5c077d",
+      "source_path": "research/work-items/RE-009-node115-route-writer-release/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 182,
+      "source_body_sha256": "58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0",
+      "relocations_path": "research/work-items/RE-009-node115-route-writer-release/records.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-route-writer-release/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-38eee10",
+      "label": "Storage _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc58641e8aa40a3a9E (0x38eee10)",
+      "component": "storage",
+      "start": 59698704,
+      "end": 59698918,
+      "size": 214,
+      "target_body_sha256": "14042deb44ea69e48dd07f9fb59059284d111e0d3e6cc68b62fe9dbc697a7ffa",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 8288,
+      "source_body_sha256": "6e1746fa95bdb0cf85456ed6d7f2925e38e851a609d433982b85dd138d3741ba",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        25,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-preflight-38f6c70",
+      "label": "EVM home formatting buffer drop (0x38f6c70)",
+      "component": "storage",
+      "start": 59731056,
+      "end": 59731077,
+      "size": 21,
+      "target_body_sha256": "d71ce614fffa15ad427cd3e327fa52b910e838e376f71cd6c412dfe8b28ed6cb",
+      "source_path": "research/work-items/RE-009-node115-evm-restore-preflight/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 657,
+      "source_body_sha256": "5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2",
+      "relocations_path": "research/work-items/RE-009-node115-evm-restore-preflight/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-evm-restore-preflight/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-loaded-38f85e0",
+      "label": "Drop the three loaded EVM tables and hub (0x38f85e0)",
+      "component": "storage",
+      "start": 59737568,
+      "end": 59737728,
+      "size": 160,
+      "target_body_sha256": "8a201ecccf8857f41313f4e8a29dc7139d5fccc500ab5c7510b185594792f8d7",
+      "source_path": "research/work-items/RE-009-node115-loaded-evm-tables/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "c2827a8030fc6014c79e62209710ce84b9818f7cf5a934b5803d877f8365c18b",
+      "relocations_path": "research/work-items/RE-009-node115-loaded-evm-tables/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-loaded-evm-tables/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-route-release-38fa090",
+      "label": "Loaded EVM route writer name release (0x38fa090)",
+      "component": "storage",
+      "start": 59744400,
+      "end": 59744479,
+      "size": 79,
+      "target_body_sha256": "c091a4549b612419e092b8e0b225b56981a91d23fa5f55986be783eb318bb390",
+      "source_path": "research/work-items/RE-009-node115-route-writer-release/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 285,
+      "source_body_sha256": "31391076de9940ebe838a7ad97c13b1060d0c6a251fce83313e4395c8dfdb18c",
+      "relocations_path": "research/work-items/RE-009-node115-route-writer-release/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-route-writer-release/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-native-hub-38fbf60",
+      "label": "EVM database ArcInner unwind drop (0x38fbf60)",
+      "component": "storage",
+      "start": 59752288,
+      "end": 59752639,
+      "size": 351,
+      "target_body_sha256": "0b912b3e98c5572ffa5e1364e7c84313bdb79aa779b79c657d9da0d199a57ed5",
+      "source_path": "research/work-items/RE-009-node115-native-hub-fold/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7395,
+      "source_body_sha256": "bdadca0438deca4d4ea0029f1a96faadf7ae559105bf49b32f1399773a349f08",
+      "relocations_path": "research/work-items/RE-009-node115-native-hub-fold/records.json",
+      "relocations_pointer": [
+        "records",
+        12,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-native-hub-fold/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-release-38fe5f0",
+      "label": "EVM owned directory input drop (0x38fe5f0)",
+      "component": "storage",
+      "start": 59762160,
+      "end": 59762406,
+      "size": 246,
+      "target_body_sha256": "81213b7e64e3a9591c4a4ab63bfff1de28bc21fcc08e6a0629bf6dfe548fb625",
+      "source_path": "research/work-items/RE-009-node115-evm-hub-release/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "4c89ab59f528bcba6f568945a779f187ab4fdba4c892ed99fc64b937c4735247",
+      "relocations_path": "research/work-items/RE-009-node115-evm-hub-release/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-evm-hub-release/records.json"
+    },
+    {
+      "id": "node115-fp-storage-exact-3915d30",
+      "label": "Save, select and reopen an exact EVM height (0x3915d30)",
+      "component": "storage",
+      "start": 59858224,
+      "end": 59858975,
+      "size": 751,
+      "target_body_sha256": "74ca09a5c7da6a0e3c9b774ba40ecb3d8825b970e2eccc7a7c2c1ea053c2da31",
+      "source_path": "research/work-items/RE-009-node115-exact-evm-restore/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "09a9934e65179e9f18ecfc6b03f85b45d3404a3f80e69a48434bdfc62de64454",
+      "relocations_path": "research/work-items/RE-009-node115-exact-evm-restore/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-exact-evm-restore/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-loaded-392e540",
+      "label": "Drop the native hub database map (0x392e540)",
+      "component": "storage",
+      "start": 59958592,
+      "end": 59958806,
+      "size": 214,
+      "target_body_sha256": "ed46eea1ca9cd8fa11757e29ae98675f420a3e33c19bc0410558fb934e98e518",
+      "source_path": "research/work-items/RE-009-node115-loaded-evm-tables/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 5629,
+      "source_body_sha256": "6e1746fa95bdb0cf85456ed6d7f2925e38e851a609d433982b85dd138d3741ba",
+      "relocations_path": "research/work-items/RE-009-node115-loaded-evm-tables/records.json",
+      "relocations_pointer": [
+        "records",
+        13,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-loaded-evm-tables/records.json"
+    },
+    {
+      "id": "node115-rust-alloc-storage-restore-dispatch-3932230",
+      "label": "Release EVM directory map on unwind (0x3932230)",
+      "component": "storage",
+      "start": 59974192,
+      "end": 59974406,
+      "size": 214,
+      "target_body_sha256": "da1726bf75977a698622ecc6282ef20bd77d77b6b37874ee1915dd8296649b97",
+      "source_path": "research/work-items/RE-009-node115-restore-mode-dispatch/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2474,
+      "source_body_sha256": "6e1746fa95bdb0cf85456ed6d7f2925e38e851a609d433982b85dd138d3741ba",
+      "relocations_path": "research/work-items/RE-009-node115-restore-mode-dispatch/records.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-mode-dispatch/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-route-release-3cef1c0",
+      "label": "EVM route optional file buffer release (0x3cef1c0)",
+      "component": "storage",
+      "start": 63893952,
+      "end": 63894055,
+      "size": 103,
+      "target_body_sha256": "4c81a672c6113b0e6d265115cfde84eea3a7a7aa9fda874133e970ae46dd8fa0",
+      "source_path": "research/work-items/RE-009-node115-route-writer-release/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0",
+      "relocations_path": "research/work-items/RE-009-node115-route-writer-release/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-route-writer-release/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-loaded-3cf0290",
+      "label": "Contract route unwind (0x3cf0290)",
+      "component": "storage",
+      "start": 63898256,
+      "end": 63898395,
+      "size": 139,
+      "target_body_sha256": "07b99bd02094c6f065e92edff1b0c54f84a1ebcb1ae95ec35158eede86c49b92",
+      "source_path": "research/work-items/RE-009-node115-loaded-evm-tables/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1983,
+      "source_body_sha256": "df8a129bdd6b04d9fe65d1273224df99b71440c3766357ae153f602d99e5c700",
+      "relocations_path": "research/work-items/RE-009-node115-loaded-evm-tables/records.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-loaded-evm-tables/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-loaded-3cf05f0",
+      "label": "Account route unwind (0x3cf05f0)",
+      "component": "storage",
+      "start": 63899120,
+      "end": 63899259,
+      "size": 139,
+      "target_body_sha256": "f106a22df7717cdd35a11c19007e693ad30bfad09e5e15be03cfc936b36d195b",
+      "source_path": "research/work-items/RE-009-node115-loaded-evm-tables/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 160,
+      "source_body_sha256": "df8a129bdd6b04d9fe65d1273224df99b71440c3766357ae153f602d99e5c700",
+      "relocations_path": "research/work-items/RE-009-node115-loaded-evm-tables/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-loaded-evm-tables/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-loaded-3cf2520",
+      "label": "Storage route unwind (0x3cf2520)",
+      "component": "storage",
+      "start": 63907104,
+      "end": 63907243,
+      "size": 139,
+      "target_body_sha256": "6ea3d9daa9980f8a7c9d4455d4e6836742a6a2d71c8cf3044ca0094cae0f7023",
+      "source_path": "research/work-items/RE-009-node115-loaded-evm-tables/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 3806,
+      "source_body_sha256": "df8a129bdd6b04d9fe65d1273224df99b71440c3766357ae153f602d99e5c700",
+      "relocations_path": "research/work-items/RE-009-node115-loaded-evm-tables/records.json",
+      "relocations_pointer": [
+        "records",
+        9,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-loaded-evm-tables/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-route-release-3d0ef60",
+      "label": "EVM route writer name release (0x3d0ef60)",
+      "component": "storage",
+      "start": 64024416,
+      "end": 64024495,
+      "size": 79,
+      "target_body_sha256": "33063c519ff280fe09c33ae54c8aaf0c042f320eb22314ce9c8c1c1cdb5a9f95",
+      "source_path": "research/work-items/RE-009-node115-route-writer-release/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 103,
+      "source_body_sha256": "31391076de9940ebe838a7ad97c13b1060d0c6a251fce83313e4395c8dfdb18c",
+      "relocations_path": "research/work-items/RE-009-node115-route-writer-release/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-route-writer-release/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-checkpoint-hash-3d102b0",
+      "label": "EVM checkpoint hash vector pair cleanup (0x3d102b0)",
+      "component": "storage",
+      "start": 64029360,
+      "end": 64029408,
+      "size": 48,
+      "target_body_sha256": "aff262c206d56cfa73d18e6727ea6fa184e56a4857783746b3704b33e0c97918",
+      "source_path": "research/work-items/RE-009-node115-checkpoint-hash-batches/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1047,
+      "source_body_sha256": "4ba3395047db4162c2ef6ee54b254f0f54c93d2cfbf97fe5ef8c6b888181cfdb",
+      "relocations_path": "research/work-items/RE-009-node115-checkpoint-hash-batches/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-checkpoint-hash-batches/records.json"
+    },
+    {
+      "id": "node115-fp-storage-route-3d4c7c0",
+      "label": "Storage db_hub.rs:51 shard router, 48-byte tree entries (0x3d4c7c0)",
+      "component": "storage",
+      "start": 64276416,
+      "end": 64277472,
+      "size": 1056,
+      "target_body_sha256": "aee286bc8b86791300d87b35ec37778c0b0fd84e36d5cc17e65dda34dcf42d5f",
+      "source_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2112,
+      "source_body_sha256": "b96d9258ac19a552037c65fea921b2146edd9338e662b53379f1507b549d6022",
+      "relocations_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json"
+    },
+    {
+      "id": "node115-fp-storage-route-3d4cbe0",
+      "label": "Storage db_hub.rs:51 shard router, 36-byte tree entries (0x3d4cbe0)",
+      "component": "storage",
+      "start": 64277472,
+      "end": 64278528,
+      "size": 1056,
+      "target_body_sha256": "a20bf983ec83aa6bef22de46f64253814131784739fe9ab3f380de34dc21a292",
+      "source_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1056,
+      "source_body_sha256": "b96d9258ac19a552037c65fea921b2146edd9338e662b53379f1507b549d6022",
+      "relocations_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json"
+    },
+    {
+      "id": "node115-fp-storage-route-3d4d000",
+      "label": "Storage db_hub.rs:51 shard router, 72-byte tree entries (0x3d4d000)",
+      "component": "storage",
+      "start": 64278528,
+      "end": 64279584,
+      "size": 1056,
+      "target_body_sha256": "eb7be700c66034ae5105dcc4bb4407792041f95c92eac331f1f4b539283b8d95",
+      "source_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 3168,
+      "source_body_sha256": "b96d9258ac19a552037c65fea921b2146edd9338e662b53379f1507b549d6022",
+      "relocations_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-router-3d545e0",
+      "label": "Storage _ZN4core3ptr37drop_in_place$LT$db_router..Table$GT$17h063f9d62245456b3E (0x3d545e0)",
+      "component": "storage",
+      "start": 64308704,
+      "end": 64308754,
+      "size": 50,
+      "target_body_sha256": "3b49de2d832bd77f9363b4ca1a81bef207d364811b818dd9fa65f0d424293d69",
+      "source_path": "research/work-items/RE-009-node115-db-router-construction/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 967,
+      "source_body_sha256": "09d7c153b7119040edcbf4e8ca0009856af5d9885f0ed3862a19f9a29c2121a7",
+      "relocations_path": "research/work-items/RE-009-node115-db-router-construction/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-router-construction/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-family-3d5a400",
+      "label": "RocksDB descriptor cleanup (0x3d5a400)",
+      "component": "storage",
+      "start": 64332800,
+      "end": 64332992,
+      "size": 192,
+      "target_body_sha256": "426ebff7455c085881fc4ef921d060675cc08900f38d03c0c16e65a7bb010028",
+      "source_path": "research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 9571,
+      "source_body_sha256": "7e9f75475134a8288d3c390d660f8ce47966ff86873e11be43cb937cd767ee4e",
+      "relocations_path": "research/work-items/RE-009-node115-open-family-cleanup/records.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-open-family-cleanup/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-family-3d5a8d0",
+      "label": "CString vector cleanup (0x3d5a8d0)",
+      "component": "storage",
+      "start": 64334032,
+      "end": 64334155,
+      "size": 123,
+      "target_body_sha256": "1b67de3692e421546427b863ef92224c279500f7870a329308d3dd6c952fa582",
+      "source_path": "research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 10028,
+      "source_body_sha256": "2532086d2761b01bfce2bd6dabcd8a62f81c86f2b4463de27d9a70440e618a6f",
+      "relocations_path": "research/work-items/RE-009-node115-open-family-cleanup/records.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-open-family-cleanup/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-family-3d5bb40",
+      "label": "Descriptor vector cleanup (0x3d5bb40)",
+      "component": "storage",
+      "start": 64338752,
+      "end": 64338973,
+      "size": 221,
+      "target_body_sha256": "67ba28572bef1f026bff4143689b67b6ef72fc122529b96fa4be0aa401754899",
+      "source_path": "research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 10151,
+      "source_body_sha256": "538af173088fd383762f7ccb5f429c56d8924cce4c08ef03177ee2759636b51e",
+      "relocations_path": "research/work-items/RE-009-node115-open-family-cleanup/records.json",
+      "relocations_pointer": [
+        "records",
+        6,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-open-family-cleanup/records.json"
+    },
+    {
+      "id": "node115-vendored-crates-storage-family-3d5ed10",
+      "label": "RocksDB open_cf (0x3d5ed10)",
+      "component": "storage",
+      "start": 64351504,
+      "end": 64357165,
+      "size": 5661,
+      "target_body_sha256": "2c68ab9058f7bda8bca6d59c1c419afe879d10754ee3ccb8ca7a58ab2c5873dd",
+      "source_path": "research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "356798912d3d64789e6225f8c73afbec42379b663bc600a24ac8a656d3d3d07e",
+      "relocations_path": "research/work-items/RE-009-node115-open-family-cleanup/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-open-family-cleanup/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-3d617d0",
+      "label": "Storage _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h384dde74f07f3273E (0x3d617d0)",
+      "component": "storage",
+      "start": 64362448,
+      "end": 64362672,
+      "size": 224,
+      "target_body_sha256": "df977ae828256eaf5e2a0d58793eff95f70fb518269a0f67932994250fabeebe",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 11571,
+      "source_body_sha256": "765866bbb4576388f173811a534ff56bd9064a7e2175104d484bd48789a00736",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        32,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-3d92480",
+      "label": "OptionsMustOutliveDB drop (0x3d92480)",
+      "component": "storage",
+      "start": 64562304,
+      "end": 64562465,
+      "size": 161,
+      "target_body_sha256": "86a15cf1a2228b66a910e6a7665285e3c686718ca0b8738679cd959d8d1ba473",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 9062,
+      "source_body_sha256": "ce7cadaa5d721c431481783b52dac860f1e2b6cda151d18577aacfa8495e5fe8",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        9,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-family-3d92f50",
+      "label": "RocksDB descriptor release (0x3d92f50)",
+      "component": "storage",
+      "start": 64565072,
+      "end": 64565116,
+      "size": 44,
+      "target_body_sha256": "4fd349dc2345a21e8be0858a430f59b9e60966c499ab43055332cd0c8299aa79",
+      "source_path": "research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 9763,
+      "source_body_sha256": "3c918661dccfe803032bff9a4c0a767c11a439203f78ec6abe93a7a307203672",
+      "relocations_path": "research/work-items/RE-009-node115-open-family-cleanup/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-open-family-cleanup/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-family-3d93cf0",
+      "label": "CString vector cleanup (0x3d93cf0)",
+      "component": "storage",
+      "start": 64568560,
+      "end": 64568683,
+      "size": 123,
+      "target_body_sha256": "0e3016b8cbf3515a2fce28ad976c0e2aba4a10bd88c553cd4b2ee7571fd90f47",
+      "source_path": "research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 10771,
+      "source_body_sha256": "2532086d2761b01bfce2bd6dabcd8a62f81c86f2b4463de27d9a70440e618a6f",
+      "relocations_path": "research/work-items/RE-009-node115-open-family-cleanup/records.json",
+      "relocations_pointer": [
+        "records",
+        8,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-open-family-cleanup/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-family-3d95ba0",
+      "label": "Descriptor vector cleanup (0x3d95ba0)",
+      "component": "storage",
+      "start": 64576416,
+      "end": 64576637,
+      "size": 221,
+      "target_body_sha256": "3438238b56f94ecd201b3ca42368b1429403f9ad7bc11de1a20f8c12e46fea99",
+      "source_path": "research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 9807,
+      "source_body_sha256": "538af173088fd383762f7ccb5f429c56d8924cce4c08ef03177ee2759636b51e",
+      "relocations_path": "research/work-items/RE-009-node115-open-family-cleanup/records.json",
+      "relocations_pointer": [
+        "records",
+        4,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-open-family-cleanup/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-checkpoint-hash-3d9e820",
+      "label": "EVM checkpoint hash vector concatenation (0x3d9e820)",
+      "component": "storage",
+      "start": 64612384,
+      "end": 64612790,
+      "size": 406,
+      "target_body_sha256": "f82e69f56ca415e71fbd4792fb0168bb1ebdb0460f2e21bdb85982c7a2cf8d4e",
+      "source_path": "research/work-items/RE-009-node115-checkpoint-hash-batches/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1095,
+      "source_body_sha256": "61885cf9328ca2b87116187770a6efab05340f062bb88cb54fc9854d4f1688c7",
+      "relocations_path": "research/work-items/RE-009-node115-checkpoint-hash-batches/records.json",
+      "relocations_pointer": [
+        "records",
+        4,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-checkpoint-hash-batches/records.json"
+    },
+    {
+      "id": "node115-anyhow-storage-scan-43030c0",
+      "label": "anyhow 1.0.86 checkpoint error message (0x43030c0)",
+      "component": "storage",
+      "start": 70267072,
+      "end": 70267182,
+      "size": 110,
+      "target_body_sha256": "2a1a7144803777299e9581745f7d4d78bb309cedc1ecc39fb07b3fa0a102f405",
+      "source_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 5178,
+      "source_body_sha256": "40e8812be82c7604df514dbc46f07eab8370bf564a2ce9859b72a5306cb86a88",
+      "relocations_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json",
+      "relocations_pointer": [
+        "records",
+        8,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json"
+    },
+    {
+      "id": "node115-anyhow-storage-scan-4303220",
+      "label": "anyhow 1.0.86 checkpoint error construction (0x4303220)",
+      "component": "storage",
+      "start": 70267424,
+      "end": 70267591,
+      "size": 167,
+      "target_body_sha256": "a93574a3d0566bbd768eac66c86e04d213ab633a0134233fb4766c0cea9d5828",
+      "source_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 5288,
+      "source_body_sha256": "1ac4033cdaecc32874ef8cf4ac6401b762e99504c6d30095af74d78d19e662f2",
+      "relocations_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json",
+      "relocations_pointer": [
+        "records",
+        9,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-restore-43cd590",
+      "label": "Storage _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt (0x43cd590)",
+      "component": "storage",
+      "start": 71095696,
+      "end": 71095716,
+      "size": 20,
+      "target_body_sha256": "b847c901dd1424ec70b3b8c172d9dc549c3be30d668cf1224915a254bacad1ab",
+      "source_path": "research/work-items/RE-009-node115-restore-height/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b",
+      "relocations_path": "research/work-items/RE-009-node115-restore-height/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-height/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-43cd5b0",
+      "label": "Storage _RNvXst_NtNtCsgEmfK2I1SDS_4core3str7patternReNtB5_7Pattern15is_contained_in (0x43cd5b0)",
+      "component": "storage",
+      "start": 71095728,
+      "end": 71098165,
+      "size": 2437,
+      "target_body_sha256": "b844ac7edd4442740525a26e130f39f10d54536598fe7919bc32aea7e2fa8788",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 4702,
+      "source_body_sha256": "094d44eae600fd265905561fdfa43da816488c247e3d831aa39fdb47ef3ea268",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        18,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-fp-storage-restore-dispatch-44681e0",
+      "label": "Restore selected EVM checkpoint into a registered home (0x44681e0)",
+      "component": "storage",
+      "start": 71729632,
+      "end": 71732066,
+      "size": 2434,
+      "target_body_sha256": "09101b6726e54a7b3b384a34f5037e1b290bb987902e742a17b5b687e8dc851a",
+      "source_path": "research/work-items/RE-009-node115-restore-mode-dispatch/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "9254c85d1efd361f5bb4ab7eecced849a459374aedc6e49acfc6b449ae744a65",
+      "relocations_path": "research/work-items/RE-009-node115-restore-mode-dispatch/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-mode-dispatch/records.json"
+    },
+    {
+      "id": "node115-fp-storage-checkpoint-list-4468c20",
+      "label": "Storage checkpoint exact (0x4468c20)",
+      "component": "storage",
+      "start": 71732256,
+      "end": 71732774,
+      "size": 518,
+      "target_body_sha256": "e96e49155b1e9a2df84edb18ba85c1585c2214b2e946d98f262a6733fa649aa6",
+      "source_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "6e70325a8df6283ee40f9f4178185801f910ba5d65de329d97e9679ce839c395",
+      "relocations_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-checkpoint-list-44dbb60",
+      "label": "Storage checkpoint debug element (0x44dbb60)",
+      "component": "storage",
+      "start": 72203104,
+      "end": 72203127,
+      "size": 23,
+      "target_body_sha256": "085b2443e15b78bda408c7a17b18938c8a0226e6661aec3fa6b3957663b067eb",
+      "source_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 3792,
+      "source_body_sha256": "2865c73f37669687b00ea2a35fc5638845407c34d896ad45f38046642b5ccbc6",
+      "relocations_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-44e1160",
+      "label": "Storage _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h95009bb976ad5338E (0x44e1160)",
+      "component": "storage",
+      "start": 72225120,
+      "end": 72225141,
+      "size": 21,
+      "target_body_sha256": "e0f4647f98bb4f18dece719b1d759355f54b21e73a559debb32e128215bff8e3",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 4284,
+      "source_body_sha256": "5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        14,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-restore-dispatch-44e4920",
+      "label": "Release EVM descriptor after restore panic (0x44e4920)",
+      "component": "storage",
+      "start": 72239392,
+      "end": 72239432,
+      "size": 40,
+      "target_body_sha256": "dd3a8b345fc6fc5549aa47e1f9ee3ae8ebbef6b28ac659b5256422e501568e29",
+      "source_path": "research/work-items/RE-009-node115-restore-mode-dispatch/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2434,
+      "source_body_sha256": "2cdfa69fdb2d922cb799cb9c07a60165ef04e44ded2a1be87bdf32fd49ec4c24",
+      "relocations_path": "research/work-items/RE-009-node115-restore-mode-dispatch/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-mode-dispatch/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-scan-44e56d0",
+      "label": "Rust core checkpoint path split (0x44e56d0)",
+      "component": "storage",
+      "start": 72242896,
+      "end": 72243393,
+      "size": 497,
+      "target_body_sha256": "61002bd55bf0b50077a6ef5f45bd52e0e5389a34583a31eadb8b5ef02c767033",
+      "source_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 4681,
+      "source_body_sha256": "7ef057dc5fe041a373e3afaa770948223157536b257766509377a6f1e94eee7a",
+      "relocations_path": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json",
+      "relocations_pointer": [
+        "records",
+        7,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-checkpoint-scan-errors/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-45346c0",
+      "label": "BlockBasedOptions drop (0x45346c0)",
+      "component": "storage",
+      "start": 72566464,
+      "end": 72566508,
+      "size": 44,
+      "target_body_sha256": "af9c7d15f66b32e56e2ba7decb01c4ca42e1c6d810c8024b6ce8a881d316e89a",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 8522,
+      "source_body_sha256": "c80e2ed7800755e9779de9964e058e74a000e8da7de31052ebd42b879ab5e245",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-4534ac0",
+      "label": "OptionsMustOutliveDB drop (0x4534ac0)",
+      "component": "storage",
+      "start": 72567488,
+      "end": 72567649,
+      "size": 161,
+      "target_body_sha256": "76f0f1878729ed3fac1bc59bc91464fb3c84251ce3c66abf2467fe165ffa4cdc",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 8361,
+      "source_body_sha256": "ce7cadaa5d721c431481783b52dac860f1e2b6cda151d18577aacfa8495e5fe8",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        4,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-rocksdb-storage-native-457d4d0",
+      "label": "RocksDB path conversion (0x457d4d0)",
+      "component": "storage",
+      "start": 72864976,
+      "end": 72865267,
+      "size": 291,
+      "target_body_sha256": "adefff379e0949b1cfca55d8acd75f216268a06ca7166c456db236ad8cdb265e",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 8771,
+      "source_body_sha256": "927250685c52aaf207f1646813f176e749fcf351c4472646fd8a9c8aad20ba73",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        8,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-serde-core-storage-checkpoint-hash-46545c0",
+      "label": "serde_core 1.0.228 SerializeMap::serialize_entry for checkpoint hash bytes (0x46545c0)",
+      "component": "storage",
+      "start": 73745856,
+      "end": 73746007,
+      "size": 151,
+      "target_body_sha256": "c0773d8b7997c4b7f4217854554551749fb7170aafcea4950e7a05247bff6f9a",
+      "source_path": "research/work-items/RE-009-node115-checkpoint-hash-cache/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7548,
+      "source_body_sha256": "7b2c7f6432e75b81701d36c7158c8b3d684907fe1d0f23de64764671d4dcf52f",
+      "relocations_path": "research/work-items/RE-009-node115-checkpoint-hash-cache/records.json",
+      "relocations_pointer": [
+        "records",
+        6,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-checkpoint-hash-cache/records.json"
+    },
+    {
+      "id": "node115-i3910-resid-46dcf90",
+      "label": "core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8f31e94a640699c4E",
+      "component": "storage",
+      "start": 74305424,
+      "end": 74305433,
+      "size": 9,
+      "target_body_sha256": "48c1d0995c1e4a9bd874782e5416953553eebbc1df6b0d621623d8d9ed4e47cd",
+      "source_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 393,
+      "source_body_sha256": "12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153",
+      "relocations_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json",
+      "relocations_pointer": [
+        "records",
+        4,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-4c2ebd0",
+      "label": "Storage _ZN4core3ptr308drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$node115_db..rocks_db..RocksDbShard$C$alloc..sync..Arc$LT$hub_ownership..Database$GT$$C$alloc..vec..into_iter..IntoIter$LT$$LP$node115_db..rocks_db..RocksDbShard$C$alloc..sync..Arc$LT$hub_ownership..Database$GT$$RP$$GT$$GT$$GT$17hea0bda2bc893bc0dE (0x4c2ebd0)",
+      "component": "storage",
+      "start": 79883216,
+      "end": 79883306,
+      "size": 90,
+      "target_body_sha256": "c0772b9af6e2d077206d4ddc1ba6198c8635c28f01324b25508a64f4043721a1",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7354,
+      "source_body_sha256": "a976c420e87fdde3e8330fa81ef5ae54b4d53624d9945906b366553fbde2f571",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        21,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-4ce0120",
+      "label": "Storage _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h588c3a57aade41f2E (0x4ce0120)",
+      "component": "storage",
+      "start": 80609568,
+      "end": 80611301,
+      "size": 1733,
+      "target_body_sha256": "dec081f5c12f9d169d07192e267b309944ed1b1cba7ddd2197c4419c8d225dc0",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 5365,
+      "source_body_sha256": "e95bc54d8d67b30ce48310bb01e1dde080de7e470e1db86dfc7f0d8409a86861",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        18,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-4e521d0",
+      "label": "Storage _ZN4core3ptr72drop_in_place$LT$hub_ownership..Owned$LT$hub_ownership..CoreHome$GT$$GT$17h38969fbde28beed2E (0x4e521d0)",
+      "component": "storage",
+      "start": 82125264,
+      "end": 82125309,
+      "size": 45,
+      "target_body_sha256": "2222d1e24c8fddc700ac949746779fdf83f79653dac1e7d9a784f862ae7c53b3",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 953,
+      "source_body_sha256": "e6019a37d06f3a04b512d4598fcf3bdb58e55dbd513db6c8909f80658ec260c8",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-4e523b0",
+      "label": "Storage _ZN4core3ptr99drop_in_place$LT$alloc..sync..ArcInner$LT$hub_ownership..Hub$LT$hub_ownership..CoreHome$GT$$GT$$GT$17h74f517440aade178E (0x4e523b0)",
+      "component": "storage",
+      "start": 82125744,
+      "end": 82125790,
+      "size": 46,
+      "target_body_sha256": "5c46a642a6e611c70d81f582e4518a662b79ac26f8746af2367a116a3f641a17",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 998,
+      "source_body_sha256": "cf55ffa2e73dcdde0058892a2276acbd513f0ae613a064fe3b3136f3e9ef6b48",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-4f2cdb0",
+      "label": "Storage _ZN4core3fmt5Write9write_fmt17hcd0070b8ebf1258bE (0x4f2cdb0)",
+      "component": "storage",
+      "start": 83021232,
+      "end": 83021251,
+      "size": 19,
+      "target_body_sha256": "489d92eea123ca30b2a39a3219013a79e77285c408650af4effdc011b8e92553",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7627,
+      "source_body_sha256": "a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        25,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-4f32a80",
+      "label": "Storage _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h95009bb976ad5338E (0x4f32a80)",
+      "component": "storage",
+      "start": 83044992,
+      "end": 83045013,
+      "size": 21,
+      "target_body_sha256": "275058cdc880a333c21ff066cb8514f640d1b2b32b779e7f78cc63339a2ae543",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 10903,
+      "source_body_sha256": "5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        34,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-i3910-resid-5165970",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..",
+      "component": "storage",
+      "start": 85350768,
+      "end": 85351138,
+      "size": 370,
+      "target_body_sha256": "f518dd95e9a9042d3eccdfbd6d1b59cb834662d0be3cf19e312e50191c69675f",
+      "source_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 402,
+      "source_body_sha256": "ab9ba02c665e6482395407f82b3981c4d91792b72a8dd0391975915dc0100bfc",
+      "relocations_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-524daa0",
+      "label": "Storage _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8c19aa349fcacbc7E (0x524daa0)",
+      "component": "storage",
+      "start": 86301344,
+      "end": 86301558,
+      "size": 214,
+      "target_body_sha256": "ba8b807717f980a035c25bdb515198bd9139369b3323c9ea3e0b0ed2f220efc3",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1044,
+      "source_body_sha256": "6e1746fa95bdb0cf85456ed6d7f2925e38e851a609d433982b85dd138d3741ba",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-524ea80",
+      "label": "Storage _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc58641e8aa40a3a9E (0x524ea80)",
+      "component": "storage",
+      "start": 86305408,
+      "end": 86305622,
+      "size": 214,
+      "target_body_sha256": "401df28a666ec5adcd3909b8c2896ea4508e9fff211d0a30cbe71f002973aad8",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2736,
+      "source_body_sha256": "6e1746fa95bdb0cf85456ed6d7f2925e38e851a609d433982b85dd138d3741ba",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        9,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-543e5b0",
+      "label": "Storage _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h4d418ee53012195eE (0x543e5b0)",
+      "component": "storage",
+      "start": 88335792,
+      "end": 88336243,
+      "size": 451,
+      "target_body_sha256": "7501e05acf6ef01099f4a6b141cecb51600c35b349411adc6709d72a161d6eef",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 3920,
+      "source_body_sha256": "24fbc42497f70582b645bd13402477add5c05f2a133381f8728c44a2c2cc9528",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        14,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-i3910-resid-56161a0",
+      "label": "core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8f31e94a640699c4E",
+      "component": "storage",
+      "start": 90268064,
+      "end": 90268073,
+      "size": 9,
+      "target_body_sha256": "56980810105a89bb1abf6919d2c84042672ee991ab973c9957072cc4ea93858a",
+      "source_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 393,
+      "source_body_sha256": "12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153",
+      "relocations_path": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json",
+      "relocations_pointer": [
+        "records",
+        6,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json"
+    },
+    {
+      "id": "node115-rust-core-storage-native-hub-563bed0",
+      "label": "Core database ArcInner unwind drop (0x563bed0)",
+      "component": "storage",
+      "start": 90422992,
+      "end": 90423343,
+      "size": 351,
+      "target_body_sha256": "74b7c8456c9500e325c574bd132478544fecfc91fc2a94818533ee75692f12c5",
+      "source_path": "research/work-items/RE-009-node115-native-hub-fold/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 10936,
+      "source_body_sha256": "bdadca0438deca4d4ea0029f1a96faadf7ae559105bf49b32f1399773a349f08",
+      "relocations_path": "research/work-items/RE-009-node115-native-hub-fold/records.json",
+      "relocations_pointer": [
+        "records",
+        21,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-native-hub-fold/records.json"
+    },
+    {
+      "id": "node115-fp-storage-route-57c58d0",
+      "label": "Storage db_hub.rs:51 shard router, 48-byte tree entries (0x57c58d0)",
+      "component": "storage",
+      "start": 92035280,
+      "end": 92036336,
+      "size": 1056,
+      "target_body_sha256": "d5c907f9db0ce573ffebc806b1ca5382104c7843290e53bf0073444cd79feef6",
+      "source_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2112,
+      "source_body_sha256": "b96d9258ac19a552037c65fea921b2146edd9338e662b53379f1507b549d6022",
+      "relocations_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json",
+      "relocations_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json"
+    },
+    {
+      "id": "node115-fp-storage-route-57c5cf0",
+      "label": "Storage db_hub.rs:51 shard router, 32-byte tree entries (0x57c5cf0)",
+      "component": "storage",
+      "start": 92036336,
+      "end": 92037392,
+      "size": 1056,
+      "target_body_sha256": "2f710dbf381fac5d72d4f53238a7337a72ae295c6850d1fd3711458300c45ef3",
+      "source_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "b96d9258ac19a552037c65fea921b2146edd9338e662b53379f1507b549d6022",
+      "relocations_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json",
+      "relocations_pointer": [
+        "records",
+        4,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json"
+    },
+    {
+      "id": "node115-fp-storage-route-57c6110",
+      "label": "Storage db_hub.rs:51 shard router, 48-byte tree entries (0x57c6110)",
+      "component": "storage",
+      "start": 92037392,
+      "end": 92038448,
+      "size": 1056,
+      "target_body_sha256": "821d02fc81cf2b12ac6e7ad6087dbff8ab1bba42565f17e9f052dcc4977d62cc",
+      "source_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 2112,
+      "source_body_sha256": "b96d9258ac19a552037c65fea921b2146edd9338e662b53379f1507b549d6022",
+      "relocations_path": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-storage-shard-router-byte-matches/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-router-57d79d0",
+      "label": "Storage _ZN4core3ptr37drop_in_place$LT$db_router..Table$GT$17h063f9d62245456b3E (0x57d79d0)",
+      "component": "storage",
+      "start": 92109264,
+      "end": 92109314,
+      "size": 50,
+      "target_body_sha256": "c6e44661324f5e6d457d55d5b269432b75d5b54a95b328d67d4b31b4c6eed787",
+      "source_path": "research/work-items/RE-009-node115-db-router-construction/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 6465,
+      "source_body_sha256": "09d7c153b7119040edcbf4e8ca0009856af5d9885f0ed3862a19f9a29c2121a7",
+      "relocations_path": "research/work-items/RE-009-node115-db-router-construction/records.json",
+      "relocations_pointer": [
+        "records",
+        8,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-router-construction/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-57e2c00",
+      "label": "BlockBasedOptions drop (0x57e2c00)",
+      "component": "storage",
+      "start": 92154880,
+      "end": 92154924,
+      "size": 44,
+      "target_body_sha256": "20b18a1a467e94bc32a05555a5d1d28188e44e997fd400f7f2b2c06759280cad",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 8727,
+      "source_body_sha256": "c80e2ed7800755e9779de9964e058e74a000e8da7de31052ebd42b879ab5e245",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        7,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-57e2fe0",
+      "label": "OptionsMustOutliveDB drop (0x57e2fe0)",
+      "component": "storage",
+      "start": 92155872,
+      "end": 92156033,
+      "size": 161,
+      "target_body_sha256": "f1b138e0be33aa5f93071588f45715493a8c2bd6db48cecc2cb20a091841969f",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 8566,
+      "source_body_sha256": "ce7cadaa5d721c431481783b52dac860f1e2b6cda151d18577aacfa8495e5fe8",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        6,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-59d27d0",
+      "label": "Storage _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h384dde74f07f3273E (0x59d27d0)",
+      "component": "storage",
+      "start": 94185424,
+      "end": 94185648,
+      "size": 224,
+      "target_body_sha256": "ea2151406997f518530aad6e97ed1a66e3afb666d64b8decd0cc74eb7284303d",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7098,
+      "source_body_sha256": "765866bbb4576388f173811a534ff56bd9064a7e2175104d484bd48789a00736",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        19,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-59dbff0",
+      "label": "Storage _RNvXst_NtNtCsgEmfK2I1SDS_4core3str7patternReNtB5_7Pattern15is_contained_in (0x59dbff0)",
+      "component": "storage",
+      "start": 94224368,
+      "end": 94226805,
+      "size": 2437,
+      "target_body_sha256": "fe09b6074795a39f9bbc86c2efefb8f46f67ab205f8e18b4217bf96d7f99b009",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7646,
+      "source_body_sha256": "094d44eae600fd265905561fdfa43da816488c247e3d831aa39fdb47ef3ea268",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        26,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-i3910-rocks-5a3e6f0",
+      "label": "rocksdb (0.21.0) _ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..",
+      "component": "storage",
+      "start": 94627568,
+      "end": 94627853,
+      "size": 285,
+      "target_body_sha256": "a54337ced6eba5ba95fe20f12682d774546b4e74f42893992546f38f879dc9a2",
+      "source_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 1235,
+      "source_body_sha256": "ac377b0f4c4cc6108445e1d9a4e774ea3fb6dfe2bb4877aa34cdf198ec400937",
+      "relocations_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json",
+      "relocations_pointer": [
+        "records",
+        6,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json"
+    },
+    {
+      "id": "node115-sysroot-storage-shard-5a4b8d0",
+      "label": "Storage _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h95009bb976ad5338E (0x5a4b8d0)",
+      "component": "storage",
+      "start": 94681296,
+      "end": 94681317,
+      "size": 21,
+      "target_body_sha256": "42902e7f9c236428e7bab4110659c2ba50c83da56d8189c5aad334aa4a10c48c",
+      "source_path": "research/work-items/RE-009-node115-db-shard-guards/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 7228,
+      "source_body_sha256": "5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2",
+      "relocations_path": "research/work-items/RE-009-node115-db-shard-guards/records.json",
+      "relocations_pointer": [
+        "records",
+        22,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-shard-guards/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-route-release-5b0b790",
+      "label": "RPC route optional file buffer release (0x5b0b790)",
+      "component": "storage",
+      "start": 95467408,
+      "end": 95467511,
+      "size": 103,
+      "target_body_sha256": "2c22ab9b82a2b836481d0069233856970805e03fb4d34ece7a2a50f0c92392eb",
+      "source_path": "research/work-items/RE-009-node115-route-writer-release/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 364,
+      "source_body_sha256": "58256653f5a067b82dad4f8525a0f45f55c114ac2a84f52052994b9f2d0b8ab0",
+      "relocations_path": "research/work-items/RE-009-node115-route-writer-release/records.json",
+      "relocations_pointer": [
+        "records",
+        4,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-route-writer-release/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-route-release-5b20840",
+      "label": "RPC route writer name release (0x5b20840)",
+      "component": "storage",
+      "start": 95553600,
+      "end": 95553679,
+      "size": 79,
+      "target_body_sha256": "09e312938c6b91447ce99d6b35e299c8ac0eeeb01cba9b5539d456250a850932",
+      "source_path": "research/work-items/RE-009-node115-route-writer-release/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 467,
+      "source_body_sha256": "31391076de9940ebe838a7ad97c13b1060d0c6a251fce83313e4395c8dfdb18c",
+      "relocations_path": "research/work-items/RE-009-node115-route-writer-release/records.json",
+      "relocations_pointer": [
+        "records",
+        5,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-route-writer-release/records.json"
+    },
+    {
+      "id": "node115-rust-core-storage-native-hub-5b21a70",
+      "label": "Core OptionsMustOutliveDB drop (0x5b21a70)",
+      "component": "storage",
+      "start": 95558256,
+      "end": 95558417,
+      "size": 161,
+      "target_body_sha256": "e5d59c4a1ac54ea83e066a772b164d85f0ec2ad3fa416ecbe5aef2421945241f",
+      "source_path": "research/work-items/RE-009-node115-native-hub-fold/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 11287,
+      "source_body_sha256": "ce7cadaa5d721c431481783b52dac860f1e2b6cda151d18577aacfa8495e5fe8",
+      "relocations_path": "research/work-items/RE-009-node115-native-hub-fold/records.json",
+      "relocations_pointer": [
+        "records",
+        22,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-native-hub-fold/records.json"
+    },
+    {
+      "id": "node115-fp-storage-rpc-tables-5b57a00",
+      "label": "Storage RPC table group constructor (0x5b57a00)",
+      "component": "storage",
+      "start": 95779328,
+      "end": 95779654,
+      "size": 326,
+      "target_body_sha256": "d656eae6b27d44023d820cb4534feca0093d3a88ca8c933ea352f5bbdc8dfbc6",
+      "source_path": "research/work-items/RE-009-node115-db-router-callers/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 0,
+      "source_body_sha256": "d03ee8b88ef7ab45e0aac597836c77e0eb6f4c947b9b257b069eb149c711f3a5",
+      "relocations_path": "research/work-items/RE-009-node115-db-router-callers/records.json",
+      "relocations_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-router-callers/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-hub-5b77f30",
+      "label": "Storage _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h959687b5e0691098E (0x5b77f30)",
+      "component": "storage",
+      "start": 95911728,
+      "end": 95911965,
+      "size": 237,
+      "target_body_sha256": "03e9c09e52c96c867dec9e33e87ec41569515b6c9542a86443dffcea445dea95",
+      "source_path": "research/work-items/RE-009-node115-db-hub-ownership/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 3443,
+      "source_body_sha256": "1d52eb09a5c6b999acbc509af0e7def1f2a396ba083fe5693e9ce4fc2f2b078c",
+      "relocations_path": "research/work-items/RE-009-node115-db-hub-ownership/records.json",
+      "relocations_pointer": [
+        "records",
+        12,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-db-hub-ownership/records.json"
+    },
+    {
+      "id": "node115-vendored-crates-storage-errors-5c3ee30",
+      "label": "MessagePack decoder error display (0x5c3ee30)",
+      "component": "storage",
+      "start": 96726576,
+      "end": 96727030,
+      "size": 454,
+      "target_body_sha256": "c2ec0b35d219bb61f94f881d2ab992bbeff2954bccae308360a8b1c412265a55",
+      "source_path": "research/work-items/RE-009-node115-stored-archive-errors/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 828,
+      "source_body_sha256": "59033939f9b631978ac28cd88a32691a44d556677d1c5e9382ab01567af8c1ff",
+      "relocations_path": "research/work-items/RE-009-node115-stored-archive-errors/records.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-stored-archive-errors/records.json"
+    },
+    {
+      "id": "node115-i3910-rocks-5c3f100",
+      "label": "rocksdb (0.21.0) _ZN4core3ptr260drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT",
+      "component": "storage",
+      "start": 96727296,
+      "end": 96727468,
+      "size": 172,
+      "target_body_sha256": "6e4613c6fc1616e7ba6610b403778d69d3cc7861d32eb6ec0608f43337ea9972",
+      "source_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/bodies.bin",
+      "source_encoding": "binary",
+      "source_offset": 1520,
+      "source_body_sha256": "7c09ea9259ea5fd8e418e208a4a56ca85fe0ca63caaff4e0e34d8b8da8e16bd0",
+      "relocations_path": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json",
+      "relocations_pointer": [
+        "records",
+        7,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-i3910-rocksdb-crate-census/census.json"
+    },
+    {
+      "id": "node115-rust-core-storage-family-5c40b70",
+      "label": "Column family pair cleanup (0x5c40b70)",
+      "component": "storage",
+      "start": 96734064,
+      "end": 96734200,
+      "size": 136,
+      "target_body_sha256": "b0edf90b93f515fef628e7178257bdc33848aece1a7692e263c275a87784b5e8",
+      "source_path": "research/work-items/RE-009-node115-open-family-cleanup/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 10894,
+      "source_body_sha256": "93a0c3299291f79d2214fdffc2aae28f32d5bc31dd1882ea056c59a2f82c33db",
+      "relocations_path": "research/work-items/RE-009-node115-open-family-cleanup/records.json",
+      "relocations_pointer": [
+        "records",
+        9,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-open-family-cleanup/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-5c41470",
+      "label": "Arc environment release (0x5c41470)",
+      "component": "storage",
+      "start": 96736368,
+      "end": 96736414,
+      "size": 46,
+      "target_body_sha256": "f4e06e87d42a5008fab04205d2d261d4f7eecce2f9fdd90d6097944bd4e68ae6",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 10066,
+      "source_body_sha256": "2721c4966980bf14ae92517c6246dffbb2a38ea6abd157b568943c49a87d93a4",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        14,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-sysroot-storage-native-5c414a0",
+      "label": "Arc cache release (0x5c414a0)",
+      "component": "storage",
+      "start": 96736416,
+      "end": 96736462,
+      "size": 46,
+      "target_body_sha256": "b4414cd16400bc82c42b0a7a772d4f8907310c365c4b41bdbcd1b0cb8cc9d557",
+      "source_path": "research/work-items/RE-009-node115-owned-native-open/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 10112,
+      "source_body_sha256": "2721c4966980bf14ae92517c6246dffbb2a38ea6abd157b568943c49a87d93a4",
+      "relocations_path": "research/work-items/RE-009-node115-owned-native-open/records.json",
+      "relocations_pointer": [
+        "records",
+        15,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-owned-native-open/records.json"
+    },
+    {
+      "id": "node115-vendored-crates-storage-restore-copy-5c67050",
+      "label": "shlex 1.3.0 quote copy argument (0x5c67050)",
+      "component": "storage",
+      "start": 96890960,
+      "end": 96892244,
+      "size": 1284,
+      "target_body_sha256": "041c53d45e4bb71d3db7e53a57cd8956610fef18895d8eae49644880269824cd",
+      "source_path": "research/work-items/RE-009-node115-restore-directory-copy/rebuilt.hex",
+      "source_encoding": "hex",
+      "source_offset": 1269,
+      "source_body_sha256": "f8ea5f7b16d1e1b05825a5aff8c09d6314dfde86e39f0b74a8026bba2b27c2f4",
+      "relocations_path": "research/work-items/RE-009-node115-restore-directory-copy/records.json",
+      "relocations_pointer": [
+        "records",
+        2,
+        "relocations"
+      ],
+      "upstream_evidence": "research/work-items/RE-009-node115-restore-directory-copy/records.json"
+    }
+  ]
+}

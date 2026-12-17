@@ -27,17 +27,12 @@ checked separately. The linked bytes are not claimed equal.
 crate is unchanged. It keeps validator totals in a separate map; the node drops
 the total with the validator's last delegator.
 
-## Open lead: copy order after the saturating time add
+## Copy order after the saturating time add
 
-The delegate function `0x4221f40` and the withdrawal queue insert `0x36cb770`
-are blocked by one detail. After the fallback to `NaiveDateTime::MAX` at
-`0x4679d0`, the node copies the 12-byte time with its first 8 bytes first.
-Our builds copy the last 4 bytes first.
-
-Of 194 code references to that constant, 53 show this order and none lies in a
-registered window. Seven show the other order; three of those are registered.
-Putting the helper in its own crate gives the node's pointer select, but not
-the order. The cause is unknown.
+After the fallback to `NaiveDateTime::MAX` at `0x4679d0`, the node copies the
+12-byte time with its first 8 bytes first. Batch 10 reproduces this order in
+the withdrawal queue insert `0x36cb770`, and explains it. Batch 11
+matches the delegate function `0x4221f40`, which was also blocked by it.
 
 ## Not claimed
 

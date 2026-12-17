@@ -26,7 +26,7 @@ from dispatch import ROOT, LocalData, Target, compare, mutations, operands, requ
 
 PROBE = HERE / "probe"
 COPIES = (0x26A4E10, 0x26A55A0, 0x422ED40, 0x422F030, 0x50DD6E0, 0x50DD9D0, 0x50DE010, 0x50DEB30, 0x50DEE20, 0x50DF110)
-CLAIMED = (0x422ED40, 0x50DD9D0, 0x50DE010, 0x50DEB30)
+CLAIMED = (0x26A55A0, 0x422ED40, 0x50DD9D0, 0x50DE010, 0x50DEB30)
 ALREADY_REGISTERED = {0x50DF4C0: "node115-upper-twin-50df4c0"}
 WRITER_TOKEN = "2fu11write_value17h"
 CLOSURE_TOKEN = "2fu11write_value28_$u7b$$u7b$closure$u7d$$u7d$17h"
@@ -147,6 +147,36 @@ def location_before(target, site):
     return None
 
 
+def any_location(target, site):
+    """Last rip-relative lea before a call site whose target reads as a core::panic::Location, with the register."""
+    for back in range(0x20, 0x60):
+        insns = list(MD.disasm(target.read(site - back, back), site - back))
+        if sum(i.size for i in insns) == back:
+            break
+    found = None
+    for i in insns:
+        if i.mnemonic == "lea" and "[rip" in i.op_str:
+            disp = int(i.op_str.split(" ")[-1].strip("]"), 16)
+            loc = i.address + i.size + (-disp if "- " in i.op_str else disp)
+            if loc in target.relative:
+                n, word = struct.unpack("<QQ", target.read(loc + 8, 16))
+                try:
+                    name = target.read(target.relative[loc], n).decode()
+                except (UnicodeDecodeError, ValueError):
+                    continue
+                if name.endswith(".rs"):
+                    found = dict(register=i.op_str.split(",")[0], location=hex(loc), file=name,
+                                 line=word & 0xFFFFFFFF, column=word >> 32)
+    return found
+
+
+def wrapper_sites(target, site):
+    """For a call site without a local Location: callers of the enclosing FDE and the Location they load."""
+    _, ents = elf_index.unwind_index(target.data)
+    start = max(e["start"] for e in ents if e["start"] <= site)
+    return dict(wrapper=hex(start), callers=[dict(site=hex(c), caller_location=any_location(target, c))
+                                             for c in call_sites(target, start)])
+
 def census(target, size, body, relocs):
     _, ents = elf_index.unwind_index(target.data)
     hits = []
@@ -229,6 +259,9 @@ def audit(out, write):
         rec["claimed_for_abci"] = start in CLAIMED
         rec["call_sites"] = [dict(site=hex(s), caller_location=location_before(target, s))
                              for s in call_sites(target, start)]
+        for site in rec["call_sites"]:
+            if site["caller_location"] is None:
+                site["wrapper"] = wrapper_sites(target, int(site["site"], 16))
         print("  serializers", [hex(x) for x in serializers], "call sites", rec["call_sites"])
         records.append(rec)
     require(len(pairs) == len(COPIES), "serializer pairs are per copy")

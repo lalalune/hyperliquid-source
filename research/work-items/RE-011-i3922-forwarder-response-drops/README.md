@@ -6,7 +6,7 @@ Refs #3922 (evm-rpc identity gate). New code is MIT.
 Result
 ------
 
-A clean-room rebuild matches 10 node #115 .eh_frame FDEs up to relocations: 2,107 B in total. All 10 are reached from the evm-rpc write-forwarder poll body FDE `0x17480e0..0x174bd5e`, which earlier evm-rpc packets already attributed.
+A clean-room rebuild matches 12 node #115 .eh_frame FDEs up to relocations: 2,353 B in total. All 12 are reached from the evm-rpc write-forwarder poll body FDE `0x17480e0..0x174bd5e`, which earlier evm-rpc packets already attributed.
 
 The build uses:
 
@@ -16,8 +16,8 @@ The build uses:
 
 Totals:
 
-- Raw-equal: 1,802 B.
-- In relocation slots: 320 B (80 slots).
+- Raw-equal: 1,990 B.
+- In relocation slots: 384 B (96 slots).
 - Non-relocation differences: 0.
 
 | window | B | raw-equal | function | direct callers |
@@ -32,6 +32,8 @@ Totals:
 | `0x174e5d0..0x174e61b` | 75 | 59 | `drop_in_place::<http::Extensions>`, a second identical copy | `0x174ec70` in `0x174ec20` |
 | `0x174e670..0x174e7ae` | 318 | 279 | `drop_in_place::<http::HeaderMap>` | `0x174f048` in `0x174f040`, plus `0x174de47` and `0x174dea5` |
 | `0x174def0..0x174df5c` | 108 | 80 | `drop_in_place::<h2::share::RecvStream>` | `0x174e0ec`, `0x174e291` in the Body drop |
+| `0x174eff0..0x174f032` | 66 | 46 | `drop_in_place::<http::Request<hyper::Body>>` | `0x174b609` in the forwarder |
+| `0x174de10..0x174dec4` | 180 | 142 | `drop_in_place::<http::request::Parts>` | `0x174eff7` in 0x174eff0, forwarder `0x1749616` and `0x174b962` |
 
 None of these extents were registered in research/byte-windows* before this packet line (checked against every shard). This is dependency-type drop glue instantiated in the evm-rpc codegen unit. It is credited to evm-rpc under the same convention as RE-011-i3922-evm-rpc-result-and-pair-drops-115, which registered `Result<Bytes, serde_json::Error>` drops.
 
@@ -68,18 +70,19 @@ Rebuild facts
 
 These come from offline.log and variants.py. The alternative pins live in harness/alt.
 
-- final: 10/10 windows qualified.
-- futures_0_3_34: the Body drop stays 694 B but is not qualified. A newer AtomicWaker take uses a swap instead of `lock and`. The other 9 still qualify.
+- final: 12/12 windows qualified.
+- futures_0_3_34: the Body drop stays 694 B but is not qualified. A newer AtomicWaker take uses a swap instead of `lock and`. The other 11 still qualify.
 - hyper_0_14_32: 0x174d300 grows to 230 B, because the newer ErrorImpl carries connect_info. So the hyper 0.14 in node #115 predates that field. 0.14.16 is a census lockfile pin, not a proven exact version.
 - bytes_1_12_2: HeaderMap becomes 315 B, and the Body drop is no longer qualified.
-- default_cgus, without `codegen-units = 256`: only 0x174fe20, 0x174f360 and 0x174def0 still qualify.
+- default_cgus, without `codegen-units = 256`: only 0x174fe20, 0x174f360, 0x174def0 and 0x174eff0 still qualify. The Parts drop becomes 176 B.
 - no_headermap_users: 0x174f040 grows to 396 B, because the HeaderMap drop is inlined.
 - no_extra_users: 0x174d300 grows to 556 B, and the outlined Response drop disappears.
 
 Inferences
 ----------
 
-- The forwarder codegen unit has several users of the Response and HeaderMap drops. That keeps them outlined. The harness imitates this with four small extra drop users. It does not claim to be the original source layout.
+- The forwarder codegen unit has several users of the Response and HeaderMap drops. That keeps them outlined. The harness imitates this with four small extra drop users in module md.
+- Module md2 holds the Request<Body> drop and one extra user each for the Parts and Uri drops. That keeps the Parts drop outlined, calling an outlined Uri drop. It does not claim to be the original source layout.
 - The forwarder sends with hyper 0.14 over http 0.2. The `http-0.2.12` panic paths in the binary are consistent with this.
 
 Unknowns
@@ -87,7 +90,8 @@ Unknowns
 
 - The exact hyper 0.14 patch version. What is known is that it is before connect_info, and that 0.14.16 reproduces.
 - The forwarder source that produces the Result.
-- Nearby helpers `0x174de10` and `0x174ec20`, which are not matched here.
+- The helper `0x174ec20`, an Arc plus Extensions pair, is not matched here.
+- The http::Uri drop `0x174dd00`, called by the Parts drop, was already registered as foundation window node115-w20-unattributed-a-174dd00. It is not claimed.
 
 Reproduce
 ---------
@@ -99,7 +103,7 @@ Reproduce
 - The first command is the self-test. It needs only the binary.
 - `--rebuild` and variants.py also need rustc 1.95.0 and the locked crates.
 
-verify.py takes each body from the codegen unit that defines drop_174d300. If that unit has no copy, all copies must be identical.
+verify.py takes each body from the codegen unit that defines the window anchor: drop_174d300, or drop_174eff0 for the Request and Parts windows. If that unit has no copy, all copies must be identical.
 
 The self-test checks the following for every window:
 
@@ -109,4 +113,4 @@ The self-test checks the following for every window:
 - the direct callers;
 - a flipped-byte negative and an unmasked negative, which must both be rejected.
 
-It also checks 3 caller-chain anchors.
+It also checks 2 caller-chain anchors.

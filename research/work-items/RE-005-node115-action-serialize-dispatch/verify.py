@@ -71,6 +71,9 @@ SPECS = [
         'symbol': ('..action..Action$GT$9serialize17h',),
         'source_kind': 'first-party clean-room rebuild',
         'boundary_basis': FIRST_PARTY_BASIS,
+        # Registered (07da3260d3) as an FDE twin of 0x36b3f80 with relocation destinations unverified; this
+        # packet binds all of them. verify.py also requires the twin's source body to equal this rebuild's.
+        'registered_as': 'node115-fde-comptwin-36b1600',
     },
     {
         'id': 'node115-fp-re005-validator-l1-stream-36ab7f0',
@@ -112,7 +115,7 @@ SPECS = [
         'boundary_basis': ('Exact node #115 .text FDE (no LSDA) matched by rustc 1.95.0 ThinLTO rebuild of unmodified '
                            'crates.io serde 1.0.229/rmp-serde 1.3.0/rmp 0.8.14 generic code in the RE-005 '
                            'entry-context build (5 codegen units, two deterministic builds), with verified callee, '
-                           'GOT and panic-location bindings'),
+                           'GOT and panic-location bindings; the 5-unit arrangement is not node #115 layout (README)'),
     },
 ]
 # FDEs this source also compiles but does not reproduce; kept as negative results.
@@ -143,6 +146,8 @@ PROFILE = [
     ('ReassessFeesAction::serialize', 0x46D72C0, UNMATCHED[0]['symbol']),
 ]
 ENTRY, ENTRY_CALLER, ENTRY_CALLEES = '0x41b1ac0', '0x471c040', ('0x41c6110', '0x41c6610')
+# ReassessFees 0x46d72c0: unmatched here, matched and registered by RE-005-i3912-tagged-arm-reassess-fees.
+REASSESS_WINDOW = 'node115-fp-i3912-tagged-arm-reassess-fees-46d72c0'
 # Name-order evidence around 0x41b1ac0 in node #115 (README). 0x41c5410 is serde's default Visitor::visit_u8.
 VISIT_U8, VISIT_U8_END, DE_ERROR_CUSTOM = 0x41C5410, 0x41C5489, 0x3046740
 INVALID_TYPE_FMT, INVALID_TYPE_TEMPLATE = 0x44F07A, b'\x0einvalid type: \xc0\x0b, expected \xc0\x00'
@@ -685,6 +690,38 @@ def is_visit_u8(node: Node, start: int) -> bool:
             and DE_ERROR_CUSTOM in node.frames and ('mov', 'byte ptr [rbx], 1') in ops and ops[-1] == ('ret', ''))
 
 
+def insn_multiset(body: bytes) -> dict:
+    """Instructions of a body with branch and call targets dropped (layout-independent)."""
+    from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+    out = {}
+    for i in Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, 0):
+        key = (i.mnemonic,) if i.mnemonic.startswith('j') or i.mnemonic == 'call' else (i.mnemonic, i.op_str)
+        out[key] = out.get(key, 0) + 1
+    return out
+
+
+def check_reassess_layout(reassess: dict, registry: dict) -> bytes:
+    """The 201 B ReassessFees body registered by RE-005-i3912-tagged-arm-reassess-fees against this packet's
+    198 B stand-in body: same calls, same instructions plus one duplicated `mov [rbx], rbp` tag store."""
+    w = registry[REASSESS_WINDOW]
+    theirs = (ROOT / w['source']['path']).read_bytes()[w['source']['offset']:][:w['end'] - w['start']]
+    require(sha(theirs) == w['source']['body_sha256'], f'{REASSESS_WINDOW} source body')
+    mine = bytes.fromhex(reassess['compiled_hex'])
+    calls = reassess['compiled_call_offsets']
+
+    def related(a: bytes, b: bytes) -> bool:
+        ma, mb = insn_multiset(a), insn_multiset(b)
+        extra = {k: mb.get(k, 0) - ma.get(k, 0) for k in set(ma) | set(mb)}
+        return (len(b) == len(a) + 3 and b[:76] == a[:76] and b[-18:] == a[-18:]
+                and all(b[k - 1] == 0xE8 for k in calls)
+                and {k: v for k, v in extra.items() if v} == {('mov', 'qword ptr [rbx], rbp'): 1})
+    require(related(mine, theirs), 'ReassessFees bodies differ by more than one duplicated tag store')
+    flipped = bytearray(theirs)
+    flipped[60] ^= 1  # inside the shared prefix
+    require(not related(mine, mine) and not related(mine, bytes(flipped)), 'ReassessFees layout control accepted')
+    return theirs
+
+
 def check_name_order(node: Node, doc: dict, registry: dict) -> tuple[list, list]:
     """Mangled names of the named windows from 0x41b1ac0 to the write_str pair, in address order."""
     require(node.frames[VISIT_U8]['end'] == VISIT_U8_END and is_visit_u8(node, VISIT_U8), '0x41c5410 is not visit_u8')
@@ -833,8 +870,9 @@ def registry_windows(doc: dict) -> dict:
                   'evidence': rec_rel, 'relocations': {'path': rec_rel, 'pointer': ['records', idx, 'relocations']}})
         windows.append(w)
     return {'schema_version': 1, 'work_item': WORK_ITEM, 'target': 'node115',
-            'note': ('Pending entries for research/byte-windows.json, not merged by this packet. '
-                     'already_registered lists records whose extent and digest the registry already holds.'),
+            'note': ('Entries this packet registers inline in research/byte-windows.json; verify.py requires the '
+                     'registry to hold each one unchanged. already_registered lists records whose extent and '
+                     'digest other packets had already registered.'),
             'evidence_sha256': {rel: sha((ROOT / rel).read_bytes()) for rel in (rec_rel, bin_rel)},
             'already_registered': registered, 'windows': windows}
 
@@ -1026,15 +1064,31 @@ def verify(build: Path | None) -> None:
     steps, gap = check_name_order(node, doc, registry)
     for other in (gap[-1], 0x41C5490):
         require(not is_visit_u8(node, other), f'{other:#x} accepted as visit_u8')
+    same_source = []
     for spec, rec in zip(SPECS, doc['records']):
         if 'registered_as' in spec:
             w = registry.get(spec['registered_as'], {})
             require((w.get('target'), w.get('start'), w.get('end'), w.get('target_body_sha256')) ==
                     ('node115', rec['start'], rec['end'], rec['target_body_sha256']),
                     f'{spec["registered_as"]} is not the registered window of {rec["id"]}')
+            if w.get('source', {}).get('body_sha256') == rec['source_body_sha256']:
+                same_source.append(spec['start'])
+    require(DISPATCH in same_source, 'the registered 0x36b1600 twin source differs from this rebuild')
+    # 0x46d72c0 is matched and registered by another packet; its window must be this record's target FDE.
+    reassess = next(u for u in doc['unmatched'] if u['start_va'] == hex(UNMATCHED[0]['start']))
+    w = registry.get(REASSESS_WINDOW, {})
+    require((w.get('target'), hex(w.get('start', 0)), hex(w.get('end', 0)), w.get('target_body_sha256')) ==
+            ('node115', reassess['start_va'], reassess['end_va'], reassess['target_body_sha256']),
+            f'{REASSESS_WINDOW} is not the registered window of {reassess["start_va"]}')
+    check_reassess_layout(reassess, registry)
     vector_controls = check_vectors(rows)
-    require(json.loads((PACKET / 'windows.json').read_text(encoding='utf-8')) == registry_windows(doc),
-            'windows.json differs from records.json')
+    pending = json.loads((PACKET / 'windows.json').read_text(encoding='utf-8'))
+    require(pending == registry_windows(doc), 'windows.json differs from records.json')
+    index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
+    for w in pending['windows']:  # registered by this packet, unchanged
+        require(registry.get(w['id']) == w, f'registry entry {w["id"]} differs from windows.json')
+        for rel in (w['evidence'], w['source']['path'], w['relocations']['path']):
+            require(index['evidence_sha256'].get(rel) == sha((ROOT / rel).read_bytes()), f'{rel} not pinned')
     sm = summary(doc['records'])
     require(sm == doc['summary'], 'summary')
     b = sm['bindings']
@@ -1051,8 +1105,12 @@ def verify(build: Path | None) -> None:
           f'1 arm-table swap' + ('; all four rebuilds reproduced' if build else ''))
     registered = [spec for spec in SPECS if 'registered_as' in spec]
     for spec in registered:
-        print(f'registry: {spec["start"]:#x} already registered as {spec["registered_as"]} (same extent and digest)')
-    print(f'windows.json: {len(SPECS) - len(registered)} pending rows')
+        print(f'registry: {spec["start"]:#x} already registered as {spec["registered_as"]} (same extent and digest'
+              + ('; its source body equals this rebuild' if spec['start'] in same_source else '') + ')')
+    print(f'registry: {len(pending["windows"])} windows of this packet registered unchanged '
+          f'({sum(w["end"] - w["start"] for w in pending["windows"])} B), evidence pinned; '
+          f'{reassess["start_va"]} registered as {REASSESS_WINDOW} (same extent and digest; its 201 B rebuild has '
+          f'this packet\'s 198 B instructions and call offsets plus one duplicated mov [rbx], rbp tag store)')
     for name, where in placement.items():
         print(f'{name} build placement: ' + '; '.join(f'{k} {",".join(v)}' for k, v in where.items()))
     for name, prof in doc['build_profiles'].items():

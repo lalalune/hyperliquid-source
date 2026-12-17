@@ -49,6 +49,17 @@ def main():
     print('%s: model %d B, target %d B; normalized insns model %d target %d; matching %d; diff lines %d'
           % (label, size, END - START, len(m), len(t), same, len(diff)))
     print('%s relocations: %s' % (label, ' '.join(re.sub(r'17h[0-9a-f]{16}E.*', '', c)[-40:] for c in calls)))
+    rel = subprocess.run(['objdump', '-dr', '-j', sec, o], capture_output=True, text=True).stdout.splitlines()
+    first = next(l.split()[1:] for l in rel if 'R_X86_64' in l)
+    setup = []
+    for l in m:
+        if l.startswith('call'):
+            break
+        if l.startswith(('push', 'sub rsp')):
+            continue
+        setup.append(l)
+    print('%s first call: %s %s' % (label, first[0], re.sub(r'17h[0-9a-f]{16}E.*', '', first[1])[-48:]))
+    print('%s argument setup before it: %s' % (label, ' | '.join(setup)))
     for l in diff:
         print('  ' + l)
     return 0

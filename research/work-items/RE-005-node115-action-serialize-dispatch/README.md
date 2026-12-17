@@ -17,7 +17,9 @@
   relocation bindings, call sites, the rebuilds' codegen-unit placements and
   build profiles, and noop vectors. **Inference** for the payload type shapes
   and for the reading of the `0x41b1ac0` and `0x46d72c0` build contexts, all
-  noted below. **Unresolved** for the 86 payload serializers and `0x46d72c0`.
+  noted below. **Unresolved** for the 86 payload serializers. `0x46d72c0` is
+  not reproduced here; `RE-005-i3912-tagged-arm-reassess-fees` matches and
+  registers it.
 - Scope included: the complete FDEs `0x36b1600..0x36b3f7d` (10,621 B),
   `0x36ab7f0..0x36ab90c` (284 B), `0x471c040..0x471c15b` (283 B, with its
   LSDA) and `0x41b1ac0..0x41b1b9b` (219 B), plus the 92-entry jump table at
@@ -59,9 +61,10 @@ the build and verification output, with the clone path removed.
 
 Coordinates are virtual addresses. `.text` file offset = VA - 0x1000.
 `.rodata` file offset = VA. All four bodies are complete `.eh_frame` FDEs.
-None was in `research/byte-windows.json` before this packet. Since then
-`RE-005-i3912-tagged-arm-l1stream` registered `0x36ab7f0` with the same
-extent and digest.
+None was in `research/byte-windows.json` when this packet was first
+written. Since then `RE-005-i3912-tagged-arm-l1stream` registered
+`0x36ab7f0` and the RE-001 FDE-twin census registered `0x36b1600`, each
+with the same extent and digest; this packet registers the other two.
 
 Selector at `0x36b1605`: `mov rax,[rsi]; sub rax,0x86; mov ecx,0x14;
 cmovae rcx,rax; lea rax,[rip-0x2f176c5]` (= `0x799f5c`), then
@@ -395,23 +398,44 @@ sharing per copy.
 
 - 4/4 FDEs are relocation-qualified: 11,407 B, with 9,483/9,483
   non-relocation bytes equal and 481/481 relocations bound.
-- `windows.json` holds pending `research/byte-windows.json` entries for one
-  first-party `action-wire` window (`0x36b1600`, 10,621 B) and two
-  `vendored-crates` `foundation` windows (`0x471c040`, 283 B; `0x41b1ac0`,
-  219 B). Appended to a scratch copy of the registry on `origin/main`
-  `88a9e0b58`, `byte_progress.load_coverage` accepted all three, and none
-  overlaps a registered window. `0x36ab7f0` is listed under
-  `already_registered`: `node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0`
-  holds the same extent and digest, which the verifier checks. This packet
-  does not edit the registry.
+- Registry: this packet registers two `vendored-crates` `foundation`
+  windows inline in `research/byte-windows.json`, `0x471c040` (283 B) and
+  `0x41b1ac0` (219 B), 502 B in all, and pins `records.json` and
+  `rebuilt.bin`. They were held back earlier because the unsharded registry
+  exceeded the relay's 8 MB file limit. `byte_progress.load_coverage`
+  accepts both on a scratch registry, and neither overlaps a registered
+  window. The verifier requires each registry entry to equal its
+  `windows.json` row and checks both pins. The other two FDEs were
+  registered meanwhile by other packets and are listed under
+  `already_registered`, with the same extent and target digest (checked):
+  - `0x36b1600` is `node115-fde-comptwin-36b1600` (07da3260d3), registered
+    as an FDE twin of `0x36b3f80` with its relocation destinations marked
+    unverified. Its source body equals this packet's compiled body, which
+    the verifier checks, and this packet binds all 462 of its relocations
+    to node #115 addresses.
+  - `0x36ab7f0` is `node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0`.
 - Raw linked identity is not claimed: relocation fields are masked and
   bound instead.
-- Not reproduced: `0x46d72c0` (201 B target, 198 B from the empty-struct
-  stand-in). The two bodies are the same up to the epilogue. Node #115
-  stores the result tag separately on the Ok and Err paths, and stores it
-  before the error payload. The rebuild merges the two tag stores into one.
-  `records.json` keeps this negative result. It also keeps the 222 B
-  16-CGU `0x41b1ac0`.
+- Not reproduced here: `0x46d72c0` (201 B target, 198 B from the
+  empty-struct stand-in). Node #115 stores the result tag separately on the
+  Ok and Err paths, and stores it before the error payload. The rebuild
+  merges the two tag stores into one. `records.json` keeps this negative
+  result. It also keeps the 222 B 16-CGU `0x41b1ac0`.
+- `RE-005-i3912-tagged-arm-reassess-fees` (8e9083383b) matches `0x46d72c0`
+  (201 B) with a different driver at 7 codegen units, using the same
+  payload type, `ReassessFeesAction {}`. Validation of that packet in this
+  clone: its `build.sh` with a fresh cargo target directory, `verify.py
+  --self-test --build-dir` and `controls.py` reproduce 201 B,
+  relocation-qualified (185/185 non-relocation bytes, 4 relocations). The
+  verifier compares that packet's registered 201 B rebuild with this
+  packet's 198 B body. Both have calls at offsets 55, 91, 133 and 153, the
+  same first 76 bytes and the same last 18 bytes. The 201 B body has
+  exactly the same instructions plus one more `mov qword ptr [rbx], rbp`:
+  the tag store is duplicated into the Ok path (`add rbp, 4; mov [rbx],
+  rbp; jmp`) and the Err path (`mov [rbx], rbp` before the two payload
+  stores). The verifier rejects this relation for the 198 B body against
+  itself and for a 201 B body with one flipped byte. Only block layout
+  separates the two bodies.
 - The 198 B stand-in body does occur in node #115. Outside its four call
   fields it equals `0x2917f90..0x2918056` and `0x53cd190..0x53cd256`, and no
   other FDE. Both are index-64 (`reassessFees`) payload serializers of other
@@ -423,13 +447,13 @@ sharing per copy.
   (`0x25e7670`, `0x25e7940`, `0x25e8750`; `0x57ce100`, `0x57ceba0`,
   `0x57cf860`). The verifier recomputes this list
   from the committed 198 B body, and a single flipped byte matches no FDE.
-  Inference: the empty-struct payload is right, and the 201 B form at
-  `0x46d72c0` comes from its build context, as with `0x41b1ac0`. These two
-  FDEs are not claimed here; they belong with the per-variant serializer
-  work. No diagnostic build gave 201 B. The entry-context source at 2-9,
-  12 and 16 codegen units gave 80, 177 or 198 B. With the payload moved to
-  its own module or into `action`, 8, 16 and 32 units gave 195, 198 or
-  341 B.
+  So node #115 itself holds both layouts of the same payload serializer:
+  198 B in two copies and 201 B at `0x46d72c0`. The empty-struct payload is
+  right, and the layout depends on the build context. The two 198 B FDEs
+  are not claimed here; they belong with the per-variant serializer work.
+  None of this packet's diagnostic builds gave 201 B: the entry-context
+  source at 1-16 and 32 codegen units gave 80, 177 or 198 B, or no separate
+  function (`cgu_sweep.tsv`).
 - For noop, every function on the path to the Keccak helper is
   byte-matched by some build: `0x36aa9a0 -> 0x36b1600 -> 0x471c040 ->
   {0x3d4f6d0, 0x41b1ac0 -> 0x41c6110, 0x41aba50}`. No single tested build
@@ -443,12 +467,15 @@ sharing per copy.
   `RE-005-i3912-tagged-arm-serializers`. `arms.tsv` names the variant behind
   every other callee.
 - Unknown: the remaining payload schemas; the `VoteGlobal` payload type beyond
-  its niche range; the `ReassessFees` payload beyond zero size; why three
-  serializer pairs share a body.
+  its niche range; why three serializer pairs share a body; how node #115
+  compiles `0x41b1ac0` without the reload while keeping it in a different
+  codegen unit from `write_str`.
 - No progress gate is requested. The action-wire identity gate stays false.
 
-Next question: which codegen-unit context makes `0x46d72c0` copy the
-error result whole (tag first) instead of building it in place, so that
-the two tag stores stay separate (201 B)? Comparing the IR of its
-`serialize_struct`/`serialize_field` inlining with the 198 B build should
-show where the store order is fixed.
+Next question: `0x41b1ac0` drops the compound-state reload only when
+`write_str` shares its codegen unit in every tested build. Node #115 keeps
+them apart. Does ThinLTO's import of `write_str::<Vec<u8>>` into
+`serialize_entry`'s module carry `captures(none)` under some other import
+or inlining arrangement? Check by diffing the post-import IR of the
+16-CGU and 5-CGU builds (`-Csave-temps` `.thin-lto-after-import.bc`) for
+that declaration.

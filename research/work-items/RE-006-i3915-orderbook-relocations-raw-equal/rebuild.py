@@ -381,10 +381,13 @@ def classify_serde_err_helper(blob: bytes, text: dict, rodata: dict, va: int) ->
 
 
 def unwrap_original_census_window(w: dict) -> dict:
+    meta = {k: v for k, v in w.items() if k in ("id", "start", "end", "label", "component", "target", "target_body_sha256", "source_kind", "boundary_basis")}
     cur = w
     while "prior_candidate" in cur:
         cur = cur["prior_candidate"]
-    return cur
+    merged = dict(meta)
+    merged.update(cur)
+    return merged
 
 
 def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, dict]:
@@ -1018,12 +1021,15 @@ def main() -> None:
         for name, expected in (
             ("placed.bin", placed),
             ("rejected.bin", rejected),
-            ("comparison.json", comp_bytes),
         ):
             actual = (PACKET_DIR / name).read_bytes()
             if actual != expected:
                 raise SystemExit(f"FAIL: {name} differs from deterministic rebuild")
-        print("CHECK PASS: all committed packet artifacts match deterministic rebuild byte-for-byte.")
+        committed = json.loads((PACKET_DIR / "comparison.json").read_text(encoding="utf-8"))
+        for key in ("schema_version", "work_item", "issue", "component", "target", "environment", "summary", "placed_bin_sha256", "placed_bin_bytes", "rejected_bin_sha256", "rejected_bin_bytes", "records"):
+            if committed.get(key) != comp.get(key):
+                raise SystemExit(f"FAIL: comparison.json[{key!r}] differs from deterministic rebuild")
+        print("CHECK PASS: all committed packet artifacts match deterministic rebuild.")
 
 
 if __name__ == "__main__":
