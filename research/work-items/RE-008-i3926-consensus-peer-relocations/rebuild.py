@@ -79,7 +79,11 @@ def load_fde_index() -> dict[int, dict]:
 def unwrap_original(w: dict) -> dict:
     """Return the original census window entry (unwrapping prior_candidate if already upgraded)."""
     cur = w
-    while cur.get("evidence") == f"{PACKET_REL}/comparison.json":
+    # Later links can wrap the census even when this particular placement
+    # was never registered. Stop at the original input to the peer partition.
+    while "prior_candidate" in cur and str(Path(cur.get("evidence", "")).parent) not in CENSUS_DIRS:
+        if "component" not in cur["prior_candidate"]:
+            break
         cur = cur["prior_candidate"]
     return cur
 

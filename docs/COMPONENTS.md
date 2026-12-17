@@ -50,7 +50,7 @@ TCP framing, LZ4, channels, rate limits and reconnects.
 Votes, rounds, quorum certificates, validator sets and timers.
 
 - Target: node115.
-- Implementation paths: `src/node115-weighted-fastfold`, `src/node115-tree-next`, `src/node115-rpc-flat-materializer`, `src/node115-stake-predicate`, `src/node115-adjacent-last`, `src/node115-indirect-triplet-insert`, `src/node115-execution-history-selection`, `src/node115-certificate-caller`, `src/node115-certificate-long-sort`, `src/node115-consensus-batch-floor`, `src/node115-consensus-timer-conversion`, `src/node115-execution-order`, `src/node115-execution-projection`, `src/node115-execution-publication`, `src/node115-nested-certificate-decision`, `src/node115-peer-address-admission`, `src/node115-validator-snapshot-publication`, `src/node115-vote-eligibility`, `src/node115-consensus`, `src/node115-stake-count-gate`.
+- Implementation paths: `src/node115-weighted-fastfold`, `src/node115-tree-next`, `src/node115-rpc-flat-materializer`, `src/node115-stake-predicate`, `src/node115-adjacent-last`, `src/node115-indirect-triplet-insert`, `src/node115-execution-history-selection`, `src/node115-certificate-caller`, `src/node115-certificate-long-sort`, `src/node115-consensus-batch-floor`, `src/node115-consensus-timer-conversion`, `src/node115-execution-order`, `src/node115-execution-projection`, `src/node115-execution-publication`, `src/node115-nested-certificate-decision`, `src/node115-peer-address-admission`, `src/node115-validator-snapshot-publication`, `src/node115-vote-eligibility`, `src/node115-consensus`, `src/node115-alt-chain-visitors`, `src/node115-stake-count-gate`.
 - Observed diagnostic paths: 17.
 - First task: Map signed wire types and quorum arithmetic; validate invalid signatures and timeout transitions.
 
@@ -170,7 +170,7 @@ Deposit/withdrawal requests and cross-chain signing.
 EVM state, database adapters, transaction execution and hashing.
 
 - Target: node115.
-- Implementation paths: `src/evm`, `src/node115-bole-reserve-reply`, `src/node115-bole-user-reply`, `src/node115-child-reserve-fold`, `src/node115-evm-precompile-outcome-names`, `src/node115-evm-tx-type-names`, `src/node115-read-precompile-result`, `src/node115-sstore-warm`, `src/node115-sstore-journaled`, `src/node115-storage-value-decode`, `src/node115-transient-rollback-branches`, `src/node115-evm-scaled-precompile-selector`, `src/node115-l1-block-number-precompile`.
+- Implementation paths: `src/evm`, `src/node115-alt-chain-fields`, `src/node115-alt-chain-visitors`, `src/node115-bole-reserve-reply`, `src/node115-bole-user-reply`, `src/node115-child-reserve-fold`, `src/node115-evm-precompile-outcome-names`, `src/node115-evm-tx-type-names`, `src/node115-read-precompile-result`, `src/node115-sstore-warm`, `src/node115-sstore-journaled`, `src/node115-storage-value-decode`, `src/node115-transient-rollback-branches`, `src/node115-evm-scaled-precompile-selector`, `src/node115-l1-block-number-precompile`.
 - Observed diagnostic paths: 4.
 - First task: Identify reth/revm private fork boundaries and state transition inputs.
 
@@ -180,7 +180,7 @@ EVM state, database adapters, transaction execution and hashing.
 Stake, validator membership and jailing.
 
 - Target: node115.
-- Implementation paths: `src/node115-staking-error-text`, `src/node115-validator-epoch-ring`, `src/node115-link-staking-state`, `src/node115-staking-projection`, `src/node115-staking-weight-comparison`, `src/node115-validator-unregister`, `src/node115-staking`, `src/node115-link-staking-logical-state`, `src/node115-staking-field-visitors`.
+- Implementation paths: `src/node115-staking-error-text`, `src/node115-validator-epoch-ring`, `src/node115-link-staking-state`, `src/node115-staking-projection`, `src/node115-staking-weight-comparison`, `src/node115-validator-unregister`, `src/node115-staking`, `src/node115-alt-chain-fields`, `src/node115-alt-chain-visitors`, `src/node115-link-staking-logical-state`, `src/node115-staking-field-visitors`.
 - Observed diagnostic paths: 2.
 - First task: Recover stake accounting and epoch transitions separately for #115.
 

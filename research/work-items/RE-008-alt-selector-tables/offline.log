@@ -1,0 +1,28 @@
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-first-party-byte-census/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (work/target-consensus-evm-alt/debug/deps/node115_first_party_byte_census-c8718c3d20c413c8)
+
+running 4 tests
+test tests::enum_visitors_accept_exact_variants_and_reject_unknown ... ok
+test tests::wave3_enums_fields_assets_and_expecting_work ... ok
+test tests::leaf_helpers_match_target_semantics ... ok
+test tests::wave2_dispatch_and_config_enum_visitors_accept_and_reject ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_first_party_byte_census
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -m unittest -v tests/test_alt_selector_tables_115.py
+test_exact_fdes_and_copy_order (tests.test_alt_selector_tables_115.SelectorTables.test_exact_fdes_and_copy_order) ... ok
+test_table_requires_order_and_exact_length (tests.test_alt_selector_tables_115.SelectorTables.test_table_requires_order_and_exact_length) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.367s
+
+OK
+RE-008-alt-selector-tables a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+{"bytes": 16031, "gain": 1206, "fields": 312, "components": {"evm": 6, "consensus": 8, "staking": 63}} all field and opcode mutations rejected

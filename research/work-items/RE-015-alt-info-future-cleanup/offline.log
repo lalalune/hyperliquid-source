@@ -1,0 +1,39 @@
+RE-015-alt-info-future-cleanup #115 offline Rust and ELF checks
+cargo +1.95.0 rustc --manifest-path research/work-items/RE-015-node115-stream-f-logic-wave3-byte-matches/harness/Cargo.toml -p mybin --bin mybin --release --offline --locked -- -C save-temps
+    Finished `release` profile [optimized] target(s) in 0.11s
+cargo +1.95.0 test --offline --locked --release --manifest-path research/work-items/RE-015-node115-stream-f-logic-wave3-byte-matches/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running unittests src/main.rs (work/target-alt-abci/release/deps/mybin-526bf86a3f1a8b75)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (work/target-alt-abci/release/deps/mylib-628f6ce919103810)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests mylib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-015-alt-info-future-cleanup/replay.py --object work/target-alt-abci/release/deps/mybin-*.mybin.*.o --write
+Wave 3 object agrees on all 12 symbols, bodies and relocation lists
+RE-015-alt-info-future-cleanup a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 12, 'bytes': 1754, 'gain': 36, 'calls': 48, 'drops': 10} shift and opcode controls passed
+python3 -m unittest -v tests/test_alt_info_future_cleanup_115.py tests/test_info_api_i3921_reference_placements_115.py
+test_complete_predictions (tests.test_alt_info_future_cleanup_115.InfoFutureCleanup.test_complete_predictions) ... ok
+test_dispatcher_store_controls (tests.test_alt_info_future_cleanup_115.InfoFutureCleanup.test_dispatcher_store_controls) ... ok
+test_unanimity_and_size (tests.test_alt_info_future_cleanup_115.InfoFutureCleanup.test_unanimity_and_size) ... ok
+test_independent_rederivation_and_negative_controls (tests.test_info_api_i3921_reference_placements_115.InfoApiI3921ReferencePlacements115Tests.test_independent_rederivation_and_negative_controls) ... ok
+test_manifest_and_digests (tests.test_info_api_i3921_reference_placements_115.InfoApiI3921ReferencePlacements115Tests.test_manifest_and_digests) ... ok
+test_staged_byte_progress_and_corruption_control (tests.test_info_api_i3921_reference_placements_115.InfoApiI3921ReferencePlacements115Tests.test_staged_byte_progress_and_corruption_control) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 13.420s
+
+OK
+RE-015-alt-info-future-cleanup a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 12, 'bytes': 1754, 'gain': 36, 'calls': 48, 'drops': 10} shift and opcode controls passed

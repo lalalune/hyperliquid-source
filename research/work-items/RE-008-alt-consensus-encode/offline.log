@@ -1,0 +1,77 @@
+python3 -B research/work-items/RE-008-alt-consensus-encode/replay.py --write
+RE-008-alt-consensus-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 29, 'bytes': 7540, 'gain': 622, 'fields': 166} shift, opcode and reversal controls passed
+python3 -B -m unittest -v tests/test_alt_consensus_encode_115.py
+test_complete_rebuild (tests.test_alt_consensus_encode_115.ConsensusEncode.test_complete_rebuild) ... ok
+test_identical_dispatchers_distinct_helpers (tests.test_alt_consensus_encode_115.ConsensusEncode.test_identical_dispatchers_distinct_helpers) ... ok
+test_missing_and_ambiguous_helpers (tests.test_alt_consensus_encode_115.ConsensusEncode.test_missing_and_ambiguous_helpers) ... ok
+test_qc_uses_distinct_tree_and_queue (tests.test_alt_consensus_encode_115.ConsensusEncode.test_qc_uses_distinct_tree_and_queue) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.140s
+
+OK
+RE-008-alt-consensus-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 29, 'bytes': 7540, 'gain': 622, 'fields': 166} shift, opcode and reversal controls passed
+python3 -B -m unittest -v tests/test_consensus_i3926_serialize_relocations_115.py
+test_deterministic_zero_peeking_rebuild_and_negative_controls (tests.test_consensus_i3926_serialize_relocations_115.ConsensusI3926SerializeRelocations115Tests.test_deterministic_zero_peeking_rebuild_and_negative_controls) ... ok
+test_manifest_integrity (tests.test_consensus_i3926_serialize_relocations_115.ConsensusI3926SerializeRelocations115Tests.test_manifest_integrity) ... ok
+test_staged_byte_progress_load_coverage_zero_overlaps (tests.test_consensus_i3926_serialize_relocations_115.ConsensusI3926SerializeRelocations115Tests.test_staged_byte_progress_load_coverage_zero_overlaps) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.634s
+
+OK
+python3 -B -m unittest -v tests/test_consensus_bincode_encode_byte_matches_115.py
+test_live_verify_self_test (tests.test_consensus_bincode_encode_byte_matches_115.TestConsensusBincodeEncodeByteMatches115.test_live_verify_self_test) ... ok
+test_manifest_and_summary (tests.test_consensus_bincode_encode_byte_matches_115.TestConsensusBincodeEncodeByteMatches115.test_manifest_and_summary) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.093s
+
+OK
+python3 -B -m unittest -v tests/test_first_party_wave8_consolidation_115.py
+test_negative_control_rejects_unmasked_mutation (tests.test_first_party_wave8_consolidation_115.FirstPartyWave8Consolidation115Tests.test_negative_control_rejects_unmasked_mutation) ... ok
+test_packet_verifies_and_manifest (tests.test_first_party_wave8_consolidation_115.FirstPartyWave8Consolidation115Tests.test_packet_verifies_and_manifest) ... ok
+test_registered_first_party_windows_and_zero_overlap (tests.test_first_party_wave8_consolidation_115.FirstPartyWave8Consolidation115Tests.test_registered_first_party_windows_and_zero_overlap) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 9.044s
+
+OK
+VERIFIED RE-001-node115-first-party-wave8-consolidation: 128 windows, 45,862 bytes across 12 components (1 raw-equal, 0 relaxed)
+python3 -B -m unittest -v tests/test_first_party_wave9_consolidation_115.py
+test_negative_control_rejects_unmasked_mutation (tests.test_first_party_wave9_consolidation_115.FirstPartyWave9Consolidation115Tests.test_negative_control_rejects_unmasked_mutation) ... ok
+test_packet_verifies_and_manifest (tests.test_first_party_wave9_consolidation_115.FirstPartyWave9Consolidation115Tests.test_packet_verifies_and_manifest) ... ok
+test_registered_first_party_windows_and_zero_overlap (tests.test_first_party_wave9_consolidation_115.FirstPartyWave9Consolidation115Tests.test_registered_first_party_windows_and_zero_overlap) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 8.894s
+
+OK
+VERIFIED RE-001-node115-first-party-wave9-consolidation: 94 windows, 46,579 bytes across 13 components (0 raw-equal, 0 relaxed)
+python3 -B -m unittest -v tests/test_consensus_bincode_decode_and_staking_byte_matches_115.py
+test_live_verify_self_test (tests.test_consensus_bincode_decode_and_staking_byte_matches_115.TestConsensusBincodeDecodeAndStakingByteMatches115.test_live_verify_self_test) ... ok
+test_manifest_and_summary (tests.test_consensus_bincode_decode_and_staking_byte_matches_115.TestConsensusBincodeDecodeAndStakingByteMatches115.test_manifest_and_summary) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.179s
+
+OK
+CARGO_TARGET_DIR=$PWD/work/target-consensus-evm-alt cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
