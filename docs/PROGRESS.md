@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 243,038 | 347 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,315 | 403 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 143,377 | 476 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 154,959 | 591 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 157,761 | 595 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,164 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 63,759 | 193 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
@@ -66,7 +66,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP listener frame poll (0x2b788e0) | transport | 5,454 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener write with inlined body (0x2b7a290) | transport | 4,755 | 3,027 | Unmatched; no aligned-byte comparison |
 | node115: Registry reduction of equal labels in 48-byte rows (0x231ab80) | rust-alloc | 498 | 491 | Unmatched; no aligned-byte comparison |
-| node115: per-asset notional fold: sum over ids base*10000+i of i64::try_from(px)*szi (cached or oracle.rs:433 row price, L1Map size, missing adds 0), None on overflow (extent mismatch: 675 B built vs 616 B) (0x37c1480) | risk | 616 | 675 | Unmatched; no aligned-byte comparison |
 | node115: per-user position event: user state lookup (IndexMap get wrapper 0x4716be0, LazyLock empty default), L1Map<u64,Pos> leverage/szi lookup with default-leverage fallback 0x420adb0, oracle.rs:433 row mark, push of a 0x41-byte record via 0x4483bb0 (extent mismatch: built size differs from 490 B) (0x4487db0) | risk | 490 | 553 | Unmatched; no aligned-byte comparison |
 | node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
 | node115: per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B) (0x24e5d00) | risk | 647 | 636 | Unmatched; no aligned-byte comparison |
@@ -77,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 40,151,845/83,719,936 bytes (47.95972%). Raw-equal positions: 39,153,885/83,719,936 (46.76770%). Whole ELF reproduced: no.
+Compared .text: 40,154,647/83,719,936 bytes (47.96306%). Raw-equal positions: 39,156,537/83,719,936 (46.77086%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 97,515 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 97,519 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -10933,6 +10932,9 @@ Of 135,313 node #115 unwind-index entries, 97,515 start at the address of a comp
 | [#115 unset rows, one per oracle kind, Vec::from_iter](../research/work-items/RE-007-node115-oracle-kind-rows/records.json) | `0x3db4e40..0x3db50ed` | first-party clean-room rebuild | 618/685 (90.22%) |
 | [core::ptr::drop_in_place::<IntoIter<RiskPair632>> (risk #3916, 0x59cf230)](../research/work-items/RE-007-i3916-risk-pair632-drops-wave5/comparison.json) | `0x59cf230..0x59cf33a` | first-party clean-room rebuild | 266/266 (100.00%) |
 | [core::ptr::drop_in_place::<RiskPair632> (risk #3916, 0x2775be0)](../research/work-items/RE-007-i3916-risk-pair632-drops-wave5/comparison.json) | `0x2775be0..0x2775c99` | first-party clean-room rebuild | 185/185 (100.00%) |
+| [open interest, mapped try_fold](../research/work-items/RE-007-node115-asset-notional-folds/records.json) | `0x37c0fd0..0x37c132d` | first-party clean-room rebuild | 832/861 (96.63%) |
+| [open interest, open_interest](../research/work-items/RE-007-node115-asset-notional-folds/records.json) | `0x44810d0..0x44811ce` | first-party clean-room rebuild | 231/254 (90.94%) |
+| [open interest, at_cap](../research/work-items/RE-007-node115-asset-notional-folds/records.json) | `0x44883f0..0x448881f` | first-party clean-room rebuild | 1,000/1,071 (93.37%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize/u64>::fmt (vtable 0x6403300)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607c70..0x1607e03` | first-party clean-room rebuild | 403/403 (100.00%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize>::fmt (vtable 0x6403160/0x64032c0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607e10..0x1607fb5` | first-party clean-room rebuild | 421/421 (100.00%) |
 | [bincode_fork CGU <&u64 as Debug>::fmt (vtable 0x64031e0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607fc0..0x1608165` | first-party clean-room rebuild | 421/421 (100.00%) |
@@ -95085,6 +95087,7 @@ Of 135,313 node #115 unwind-index entries, 97,515 start at the address of a comp
 | [masked twin of FDE 0x2c8b060 (0x5626bd0)](../research/work-items/RE-001-node115-upper-twins-5/comparison.json) | `0x5626bd0..0x5626c08` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2c8b060 | 50/56 (89.29%) |
 | [masked twin of FDE 0x24c8560 (0x57fb600)](../research/work-items/RE-001-node115-upper-twins-5/comparison.json) | `0x57fb600..0x57fb721` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x24c8560 | 289/289 (100.00%) |
 | [masked twin of FDE 0x4556ea0 (0x57fc670)](../research/work-items/RE-001-node115-upper-twins-5/comparison.json) | `0x57fc670..0x57fc932` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x4556ea0 | 691/706 (97.88%) |
+| [open interest, cached try_fold](../research/work-items/RE-007-node115-asset-notional-folds/records.json) | `0x37c1480..0x37c16e8` | first-party clean-room rebuild | 589/616 (95.62%) |
 | [serde-derived Serialize of the 4-key struct (QuestionSpec) into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4138f30 (0x3c03900)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c03900..0x3c03c0d` | first-party clean-room rebuild | 741/781 (94.88%) |
 | [serde-derived Serialize of Question into the buffering rmp_serde::Serializer<Vec<u8>> that rmp-serde MaybeUnknownLengthCompound keeps per element: fixmap/fixarray header byte from the flag at +0x1b, one-byte keys inlined as 0xa1 + letter, String fields through write_str 0x41c6610 (Vec<u8> writer), the +0x30 field through write_uint 0x3d51450, o through collect_seq 0x4151ca0 and so through 0x4138f30 (0x3c0c360)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c0c360..0x3c0c6ab` | first-party clean-room rebuild | 793/843 (94.07%) |
 | [consensus drop_in_place of a two-Arc struct (0x5a51340), second payload drop nounwind; caller FDE 0x5a7b2c0 references server.rs](../research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes/records.json) | `0x5a51340..0x5a513a1` | first-party clean-room rebuild | 85/97 (87.63%) |

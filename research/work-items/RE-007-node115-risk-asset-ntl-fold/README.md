@@ -1,5 +1,9 @@
 # RE-007: node 115 per-asset notional fold 0x37c1480 (extent mismatch, partial)
 
+**Superseded:** [RE-007-node115-asset-notional-folds](../RE-007-node115-asset-notional-folds/README.md)
+matches this function exactly. It also corrects one point below: when the size is missing, the
+target adds 0 without testing the price.
+
 Target: node 115 (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301),
 complete .eh_frame FDE 0x37c1480..0x37c16e8 (616 B), component risk.
 
