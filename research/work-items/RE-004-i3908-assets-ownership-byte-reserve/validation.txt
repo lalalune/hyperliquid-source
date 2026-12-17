@@ -1,0 +1,12 @@
+Base: 1adeb7f9141e8f00ffc700769619bc631a1c700f
+make doctor verify: PASS (9654 existing packet manifests, 70560 entries)
+make reproduce: PASS (hl-node-115 and hl-visor inventories)
+Root replay.py: PASS
+Packet-directory replay.py: PASS
+Two sequential rustc 1.95.0 object builds: identical
+Target/source extent: 123/119 bytes; 69 same-offset equal bytes; no identity credit
+Boundary mock outcomes: 220 PASS
+Instruction corruptions: 23 rejected
+Rust corruptions: minimum, overflow, store rejected
+No target execution or emulation; native execution limited to authored Rust
+Full suite/catalogue: coordinator responsibility, not run by this worker
