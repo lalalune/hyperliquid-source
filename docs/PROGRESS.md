@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**365 active Rust implementation areas · 365 top-level Cargo manifests · 8941 #115 research work items.**
+**365 active Rust implementation areas · 365 top-level Cargo manifests · 8942 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,481,576/83,719,936 | 66.27045% |
-| Target .text bytes raw-equal | 53,432,649/83,719,936 | 63.82309% |
-| Target .text bytes relocation-qualified | 55,273,132/83,719,936 | 66.02147% |
-| Whole-ELF bytes compared | 55,481,576/105,896,032 | 52.39250% |
-| Whole-ELF bytes raw-equal | 53,432,649/105,896,032 | 50.45765% |
+| Target .text bytes compared | 55,481,752/83,719,936 | 66.27066% |
+| Target .text bytes raw-equal | 53,432,813/83,719,936 | 63.82328% |
+| Target .text bytes relocation-qualified | 55,273,308/83,719,936 | 66.02168% |
+| Whole-ELF bytes compared | 55,481,752/105,896,032 | 52.39266% |
+| Whole-ELF bytes raw-equal | 53,432,813/105,896,032 | 50.45780% |
 | First-party .text bytes compared | 13,173,223/83,719,936 | 15.73487% |
-| Indexed unwind starts with a comparison window at the same address | 112,715/135,313 | 83.29946% |
+| Indexed unwind starts with a comparison window at the same address | 112,716/135,313 | 83.30020% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 365/365 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,826/8,941 | 98.71% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,827/8,942 | 98.71% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -79,7 +79,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,751,909/5,857,149 (98.20%) | 5,521/9,265 (59.59%) | 9,186/9,265 (99.15%) |
+| node115 | rust-alloc | 5,752,073/5,857,325 (98.20%) | 5,521/9,266 (59.58%) | 9,187/9,266 (99.15%) |
 | node115 | rust-core | 6,021,979/6,156,325 (97.82%) | 9,575/16,589 (57.72%) | 16,371/16,589 (98.69%) |
 | node115 | rust-std | 482,924/501,245 (96.34%) | 596/1,440 (41.39%) | 1,431/1,440 (99.38%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,481,576/83,719,936 bytes (66.27045%). Raw-equal positions: 53,432,649/83,719,936 (63.82309%). Whole ELF reproduced: no.
+Compared .text: 55,481,752/83,719,936 bytes (66.27066%). Raw-equal positions: 53,432,813/83,719,936 (63.82328%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 112,715 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 112,716 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -19732,6 +19732,7 @@ Of 135,313 node #115 unwind-index entries, 112,715 start at the address of a com
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17ha06c27258cc47be8E [layout-equivalent type parameters; original node types unknown; profile release]](../research/work-items/RE-002-node115-hashbrown-wave20-deque-link/linked-comparison.json) | `0x45603b0..0x4560440` | Rust 1.95.0 Wave 20 VecDeque methods | 144/144 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17ha06c27258cc47be8E [layout-equivalent type parameters; original node types unknown; profile release]](../research/work-items/RE-002-node115-hashbrown-wave20-deque-link/linked-comparison.json) | `0x4560e90..0x4560f20` | Rust 1.95.0 Wave 20 VecDeque methods | 144/144 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17heb8803a9d729a6e2E [layout-equivalent type parameters; original node types unknown; profile release]](../research/work-items/RE-002-node115-hashbrown-wave20-deque-link/linked-comparison.json) | `0x4560fc0..0x4561050` | Rust 1.95.0 Wave 20 VecDeque methods | 144/144 (100.00%) |
+| [BTreeMap<u64, 104-byte value> drop from exchange begin-block (0x247a840)](../research/work-items/RE-010-i3919-exchange-begin-block-map104/bindings.json) | `0x247a840..0x247a8f0` | Rust 1.95.0 alloc monomorphization | 164/176 (93.18%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17h0a535a4453e4eb36E [layout-equivalent type parameters; original node types unknown; profile release]](../research/work-items/RE-002-node115-wave20-clone-growth-link/linked-comparison.json) | `0x4561930..0x45619d4` | Rust clone and growth helpers | 164/164 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h9c4ddcb10e6c7df6E [layout-equivalent type parameters; original node types unknown; profile release]](../research/work-items/RE-002-node115-hashbrown-wave20-deque-link/linked-comparison.json) | `0x4562270..0x45623b7` | Rust 1.95.0 Wave 20 VecDeque methods | 327/327 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h06e25897c5712519E [layout-equivalent type parameters; original node types unknown; profile release]](../research/work-items/RE-002-node115-hashbrown-wave20-deque-link/linked-comparison.json) | `0x45623c0..0x456250e` | Rust 1.95.0 Wave 20 VecDeque methods | 334/334 (100.00%) |
