@@ -1,0 +1,210 @@
+
+running 2 tests
+test tests::all_tags_and_layouts ... ok
+test tests::numeric_and_empty_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+wrong-sign-extension control rejected
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "function_va": "0x158cc00",
+  "function_size": 258,
+  "table_va": "0x467ea0",
+  "table_size": 88,
+  "fde": [
+    [
+      22596608,
+      258
+    ]
+  ],
+  "code_sha256": "d9870f8c7b36887c892a0430ece14b33c7d49e93277c0d873e83319ceeb54165",
+  "table_sha256": "c513a74121e743ea96b88b6b38b281129715149363acbaf948fd962696b4f373",
+  "comparison": "exact linked bytes, no masks",
+  "two_builds_equal": true,
+  "byte_mutations_rejected": 346,
+  "extent_controls_rejected": 4,
+  "swapped_entries_rejected": true,
+  "wrong_sign_extension_rejected": true,
+  "entries": [
+    {
+      "tag": 0,
+      "variant": "Bool",
+      "entry_va": "0x467ea0",
+      "signed_offset": 17976816,
+      "destination": "0x158cc90",
+      "body_offset": 144
+    },
+    {
+      "tag": 1,
+      "variant": "U8",
+      "entry_va": "0x467ea4",
+      "signed_offset": 17976828,
+      "destination": "0x158cc9c",
+      "body_offset": 156
+    },
+    {
+      "tag": 2,
+      "variant": "U16",
+      "entry_va": "0x467ea8",
+      "signed_offset": 17976765,
+      "destination": "0x158cc5d",
+      "body_offset": 93
+    },
+    {
+      "tag": 3,
+      "variant": "U32",
+      "entry_va": "0x467eac",
+      "signed_offset": 17976791,
+      "destination": "0x158cc77",
+      "body_offset": 119
+    },
+    {
+      "tag": 4,
+      "variant": "U64",
+      "entry_va": "0x467eb0",
+      "signed_offset": 17976720,
+      "destination": "0x158cc30",
+      "body_offset": 48
+    },
+    {
+      "tag": 5,
+      "variant": "I8",
+      "entry_va": "0x467eb4",
+      "signed_offset": 17976841,
+      "destination": "0x158cca9",
+      "body_offset": 169
+    },
+    {
+      "tag": 6,
+      "variant": "I16",
+      "entry_va": "0x467eb8",
+      "signed_offset": 17976868,
+      "destination": "0x158ccc4",
+      "body_offset": 196
+    },
+    {
+      "tag": 7,
+      "variant": "I32",
+      "entry_va": "0x467ebc",
+      "signed_offset": 17976803,
+      "destination": "0x158cc83",
+      "body_offset": 131
+    },
+    {
+      "tag": 8,
+      "variant": "I64",
+      "entry_va": "0x467ec0",
+      "signed_offset": 17976897,
+      "destination": "0x158cce1",
+      "body_offset": 225
+    },
+    {
+      "tag": 9,
+      "variant": "F32",
+      "entry_va": "0x467ec4",
+      "signed_offset": 17976746,
+      "destination": "0x158cc4a",
+      "body_offset": 74
+    },
+    {
+      "tag": 10,
+      "variant": "F64",
+      "entry_va": "0x467ec8",
+      "signed_offset": 17976882,
+      "destination": "0x158ccd2",
+      "body_offset": 210
+    },
+    {
+      "tag": 11,
+      "variant": "Char",
+      "entry_va": "0x467ecc",
+      "signed_offset": 17976709,
+      "destination": "0x158cc25",
+      "body_offset": 37
+    },
+    {
+      "tag": 12,
+      "variant": "String",
+      "entry_va": "0x467ed0",
+      "signed_offset": 17976733,
+      "destination": "0x158cc3d",
+      "body_offset": 61
+    },
+    {
+      "tag": 13,
+      "variant": "Str",
+      "entry_va": "0x467ed4",
+      "signed_offset": 17976855,
+      "destination": "0x158ccb7",
+      "body_offset": 183
+    },
+    {
+      "tag": 14,
+      "variant": "ByteBuf",
+      "entry_va": "0x467ed8",
+      "signed_offset": 17976696,
+      "destination": "0x158cc18",
+      "body_offset": 24
+    },
+    {
+      "tag": 15,
+      "variant": "Bytes",
+      "entry_va": "0x467edc",
+      "signed_offset": 17976778,
+      "destination": "0x158cc6a",
+      "body_offset": 106
+    },
+    {
+      "tag": 16,
+      "variant": "None",
+      "entry_va": "0x467ee0",
+      "signed_offset": 17976691,
+      "destination": "0x158cc13",
+      "body_offset": 19
+    },
+    {
+      "tag": 17,
+      "variant": "Some",
+      "entry_va": "0x467ee4",
+      "signed_offset": 17976691,
+      "destination": "0x158cc13",
+      "body_offset": 19
+    },
+    {
+      "tag": 18,
+      "variant": "Unit",
+      "entry_va": "0x467ee8",
+      "signed_offset": 17976920,
+      "destination": "0x158ccf8",
+      "body_offset": 248
+    },
+    {
+      "tag": 19,
+      "variant": "Newtype",
+      "entry_va": "0x467eec",
+      "signed_offset": 17976925,
+      "destination": "0x158ccfd",
+      "body_offset": 253
+    },
+    {
+      "tag": 20,
+      "variant": "Seq",
+      "entry_va": "0x467ef0",
+      "signed_offset": 17976910,
+      "destination": "0x158ccee",
+      "body_offset": 238
+    },
+    {
+      "tag": 21,
+      "variant": "Map",
+      "entry_va": "0x467ef4",
+      "signed_offset": 17976915,
+      "destination": "0x158ccf3",
+      "body_offset": 243
+    }
+  ],
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "ld": "GNU ld (GNU Binutils for Ubuntu) 2.42"
+}

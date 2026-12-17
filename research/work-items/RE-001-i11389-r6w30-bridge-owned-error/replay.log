@@ -1,0 +1,208 @@
+
+running 2 tests
+test tests::literals_and_layout ... ok
+test tests::dynamic_owned_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "source_hex": "415741564154534883ec184989d64889fb41f6c601750e4889e74c89f2ff1525f10300eb3e49d1ee74254989f44c89f7ff15daf003004885c074514989c74889c74c89e64c89f2ff1593f00300eb0641bf010000004c8934244c897c24084c89742410488b44241048894318488b042448894308488b44240848894310c603064883c4185b415c415e415fc3bf010000004c89f6ff1526f00300",
+  "source_calls": [
+    {
+      "offset": 31,
+      "relocation": {
+        "type": 8,
+        "addend": 73088,
+        "symbol": ""
+      }
+    },
+    {
+      "offset": 50,
+      "relocation": {
+        "type": 6,
+        "addend": 0,
+        "symbol": "malloc"
+      }
+    },
+    {
+      "offset": 73,
+      "relocation": {
+        "type": 6,
+        "addend": 0,
+        "symbol": "memcpy"
+      }
+    },
+    {
+      "offset": 150,
+      "relocation": {
+        "type": 8,
+        "addend": 73030,
+        "symbol": ""
+      }
+    }
+  ],
+  "bridge_callers": [
+    {
+      "address": "0x264a960",
+      "length": 114,
+      "sha256": "5246a3452dd58ea36a4d1c1103f390196dbf6ce39478d2684db7f207442155df",
+      "call_offset": 100,
+      "destination": "0x18be120"
+    },
+    {
+      "address": "0x3809440",
+      "length": 114,
+      "sha256": "1b79a2a8735ebee195a26a6ae171bdb834f4e29fde1a205c461c602e61b28d60",
+      "call_offset": 100,
+      "destination": "0x3046740"
+    },
+    {
+      "address": "0x5891f90",
+      "length": 114,
+      "sha256": "db8a526b970f9f82407527a39e07187b5320071009dd6333fc2391ae4fe29b3c",
+      "call_offset": 100,
+      "destination": "0x4892290"
+    }
+  ],
+  "comparisons": [
+    {
+      "address": "0x18be120",
+      "length": 154,
+      "target_hex": "415741564154534883ec184989d64889fb41f6c601750e4889e74c89f2ff15a515c204eb3e49d1ee74254989f44c89f7ff152a13c2044885c074514989c74889c74c89e64c89f2ff159b13c204eb0641bf010000004c8934244c897c24084c89742410488b44241048894318488b042448894308488b44240848894310c603064883c4185b415c415e415fc3bf010000004c89f6ff15de12c204",
+      "raw_equal": 138,
+      "normalized_equal": 154,
+      "calls": [
+        {
+          "offset": 31,
+          "slot": "0x64df6e8",
+          "relocation": {
+            "type": 8,
+            "addend": 21095328,
+            "symbol": ""
+          }
+        },
+        {
+          "offset": 50,
+          "slot": "0x64df480",
+          "relocation": {
+            "type": 8,
+            "addend": 104159280,
+            "symbol": ""
+          }
+        },
+        {
+          "offset": 73,
+          "slot": "0x64df508",
+          "relocation": {
+            "type": 6,
+            "addend": 0,
+            "symbol": "memcpy"
+          }
+        },
+        {
+          "offset": 150,
+          "slot": "0x64df498",
+          "relocation": {
+            "type": 8,
+            "addend": 21095012,
+            "symbol": ""
+          }
+        }
+      ]
+    },
+    {
+      "address": "0x3046740",
+      "length": 154,
+      "target_hex": "415741564154534883ec184989d64889fb41f6c601750e4889e74c89f2ff15858f4903eb3e49d1ee74254989f44c89f7ff150a8d49034885c074514989c74889c74c89e64c89f2ff157b8d4903eb0641bf010000004c8934244c897c24084c89742410488b44241048894318488b042448894308488b44240848894310c603064883c4185b415c415e415fc3bf010000004c89f6ff15be8c4903",
+      "raw_equal": 138,
+      "normalized_equal": 154,
+      "calls": [
+        {
+          "offset": 31,
+          "slot": "0x64df6e8",
+          "relocation": {
+            "type": 8,
+            "addend": 21095328,
+            "symbol": ""
+          }
+        },
+        {
+          "offset": 50,
+          "slot": "0x64df480",
+          "relocation": {
+            "type": 8,
+            "addend": 104159280,
+            "symbol": ""
+          }
+        },
+        {
+          "offset": 73,
+          "slot": "0x64df508",
+          "relocation": {
+            "type": 6,
+            "addend": 0,
+            "symbol": "memcpy"
+          }
+        },
+        {
+          "offset": 150,
+          "slot": "0x64df498",
+          "relocation": {
+            "type": 8,
+            "addend": 21095012,
+            "symbol": ""
+          }
+        }
+      ]
+    },
+    {
+      "address": "0x4892290",
+      "length": 154,
+      "target_hex": "415741564154534883ec184989d64889fb41f6c601750e4889e74c89f2ff1535d4c401eb3e49d1ee74254989f44c89f7ff15bad1c4014885c074514989c74889c74c89e64c89f2ff152bd2c401eb0641bf010000004c8934244c897c24084c89742410488b44241048894318488b042448894308488b44240848894310c603064883c4185b415c415e415fc3bf010000004c89f6ff156ed1c401",
+      "raw_equal": 138,
+      "normalized_equal": 154,
+      "calls": [
+        {
+          "offset": 31,
+          "slot": "0x64df6e8",
+          "relocation": {
+            "type": 8,
+            "addend": 21095328,
+            "symbol": ""
+          }
+        },
+        {
+          "offset": 50,
+          "slot": "0x64df480",
+          "relocation": {
+            "type": 8,
+            "addend": 104159280,
+            "symbol": ""
+          }
+        },
+        {
+          "offset": 73,
+          "slot": "0x64df508",
+          "relocation": {
+            "type": 6,
+            "addend": 0,
+            "symbol": "memcpy"
+          }
+        },
+        {
+          "offset": 150,
+          "slot": "0x64df498",
+          "relocation": {
+            "type": 8,
+            "addend": 21095012,
+            "symbol": ""
+          }
+        }
+      ]
+    }
+  ],
+  "corruption_controls": 435,
+  "two_builds_equal": true
+}

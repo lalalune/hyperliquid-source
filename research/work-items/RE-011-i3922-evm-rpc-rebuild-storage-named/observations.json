@@ -1,0 +1,914 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "start_va": "0x1f4f020",
+    "end_va_exclusive": "0x1f4fd1e",
+    "file_offset": "0x1f4e020",
+    "size": "3326",
+    "fde_va": "0x10c66c8",
+    "fde_file_offset": "0x10c66c8",
+    "cie_va": "0x103d604",
+    "cie_file_offset": "0x103d604",
+    "cie_bytes": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+    "lsda_va": "0x1de9dc",
+    "unwind_index": "14168",
+    "index_file_offset": "0xbba50c",
+    "index_bytes": "e0053b01887c5200",
+    "fde_bytes": "50000000c89008005089e800fe0c000004038311ff410e10420e18420e20420e28420e30410e38470eb00483078c068d058e048f03860203730b0e38410e30420e28420e20420e18420e10410e08410eb0040000",
+    "body_sha256": "f7b34cb39d791ca0c628e02d3a73cdc0fae09da42508dba081714d0680abc0fa"
+  },
+  "windows": [
+    {
+      "name": "field_name_lengths",
+      "va": 32830530,
+      "offset": 32826434,
+      "hex": "488b4c242083fa014883f9050f84bc0000004883f90874464883f9070f85c4000000",
+      "instructions": [
+        [
+          32830530,
+          "mov",
+          "rcx, qword ptr [rsp + 0x20]"
+        ],
+        [
+          32830535,
+          "cmp",
+          "edx, 1"
+        ],
+        [
+          32830538,
+          "cmp",
+          "rcx, 5"
+        ],
+        [
+          32830542,
+          "je",
+          "0x1f4f510"
+        ],
+        [
+          32830548,
+          "cmp",
+          "rcx, 8"
+        ],
+        [
+          32830552,
+          "je",
+          "0x1f4f4a0"
+        ],
+        [
+          32830554,
+          "cmp",
+          "rcx, 7"
+        ],
+        [
+          32830558,
+          "jne",
+          "0x1f4f528"
+        ]
+      ]
+    },
+    {
+      "name": "field_name_address",
+      "va": 32830564,
+      "offset": 32826468,
+      "hex": "8b08ba6164647231d18b5003be7265737331f209ca0f84e0010000",
+      "instructions": [
+        [
+          32830564,
+          "mov",
+          "ecx, dword ptr [rax]"
+        ],
+        [
+          32830566,
+          "mov",
+          "edx, 0x72646461"
+        ],
+        [
+          32830571,
+          "xor",
+          "ecx, edx"
+        ],
+        [
+          32830573,
+          "mov",
+          "edx, dword ptr [rax + 3]"
+        ],
+        [
+          32830576,
+          "mov",
+          "esi, 0x73736572"
+        ],
+        [
+          32830581,
+          "xor",
+          "edx, esi"
+        ],
+        [
+          32830583,
+          "or",
+          "edx, ecx"
+        ],
+        [
+          32830585,
+          "je",
+          "0x1f4f65f"
+        ]
+      ]
+    },
+    {
+      "name": "field_name_block_camel",
+      "va": 32830591,
+      "offset": 32826495,
+      "hex": "8b08ba626c6f6331d18b4003ba636b496431d009c80f858e000000eb13",
+      "instructions": [
+        [
+          32830591,
+          "mov",
+          "ecx, dword ptr [rax]"
+        ],
+        [
+          32830593,
+          "mov",
+          "edx, 0x636f6c62"
+        ],
+        [
+          32830598,
+          "xor",
+          "ecx, edx"
+        ],
+        [
+          32830600,
+          "mov",
+          "eax, dword ptr [rax + 3]"
+        ],
+        [
+          32830603,
+          "mov",
+          "edx, 0x64496b63"
+        ],
+        [
+          32830608,
+          "xor",
+          "eax, edx"
+        ],
+        [
+          32830610,
+          "or",
+          "eax, ecx"
+        ],
+        [
+          32830612,
+          "jne",
+          "0x1f4f528"
+        ],
+        [
+          32830618,
+          "jmp",
+          "0x1f4f4af"
+        ]
+      ]
+    },
+    {
+      "name": "field_name_block_snake",
+      "va": 32830624,
+      "offset": 32826528,
+      "hex": "48b9626c6f636b5f69644839087579807c240e030f854d070000",
+      "instructions": [
+        [
+          32830624,
+          "movabs",
+          "rcx, 0x64695f6b636f6c62"
+        ],
+        [
+          32830634,
+          "cmp",
+          "qword ptr [rax], rcx"
+        ],
+        [
+          32830637,
+          "jne",
+          "0x1f4f528"
+        ],
+        [
+          32830639,
+          "cmp",
+          "byte ptr [rsp + 0xe], 3"
+        ],
+        [
+          32830644,
+          "jne",
+          "0x1f4fc07"
+        ]
+      ]
+    },
+    {
+      "name": "field_name_index",
+      "va": 32830736,
+      "offset": 32826640,
+      "hex": "8b08ba696e646531d10fb6400483f07809c80f84e4000000",
+      "instructions": [
+        [
+          32830736,
+          "mov",
+          "ecx, dword ptr [rax]"
+        ],
+        [
+          32830738,
+          "mov",
+          "edx, 0x65646e69"
+        ],
+        [
+          32830743,
+          "xor",
+          "ecx, edx"
+        ],
+        [
+          32830745,
+          "movzx",
+          "eax, byte ptr [rax + 4]"
+        ],
+        [
+          32830749,
+          "xor",
+          "eax, 0x78"
+        ],
+        [
+          32830752,
+          "or",
+          "eax, ecx"
+        ],
+        [
+          32830754,
+          "je",
+          "0x1f4f60c"
+        ]
+      ]
+    },
+    {
+      "name": "field_unknown_value",
+      "va": 32830832,
+      "offset": 32826736,
+      "hex": "4883fe3a0f854d0600004885c00f84e9060000488945284889efe8d15fe2ff4885c00f8438feffffe9c0010000",
+      "instructions": [
+        [
+          32830832,
+          "cmp",
+          "rsi, 0x3a"
+        ],
+        [
+          32830836,
+          "jne",
+          "0x1f4fbc7"
+        ],
+        [
+          32830842,
+          "test",
+          "rax, rax"
+        ],
+        [
+          32830845,
+          "je",
+          "0x1f4fc6c"
+        ],
+        [
+          32830851,
+          "mov",
+          "qword ptr [rbp + 0x28], rax"
+        ],
+        [
+          32830855,
+          "mov",
+          "rdi, rbp"
+        ],
+        [
+          32830858,
+          "call",
+          "0x1d75560"
+        ],
+        [
+          32830863,
+          "test",
+          "rax, rax"
+        ],
+        [
+          32830866,
+          "je",
+          "0x1f4f3d0"
+        ],
+        [
+          32830872,
+          "jmp",
+          "0x1f4f75d"
+        ]
+      ]
+    },
+    {
+      "name": "field_block_object_value",
+      "va": 32830896,
+      "offset": 32826800,
+      "hex": "488945284c89e74889eee8319735000fb64424103c030f843cfbffff8844240e",
+      "instructions": [
+        [
+          32830896,
+          "mov",
+          "qword ptr [rbp + 0x28], rax"
+        ],
+        [
+          32830900,
+          "mov",
+          "rdi, r12"
+        ],
+        [
+          32830903,
+          "mov",
+          "rsi, rbp"
+        ],
+        [
+          32830906,
+          "call",
+          "0x22a8cf0"
+        ],
+        [
+          32830911,
+          "movzx",
+          "eax, byte ptr [rsp + 0x10]"
+        ],
+        [
+          32830916,
+          "cmp",
+          "al, 3"
+        ],
+        [
+          32830918,
+          "je",
+          "0x1f4f108"
+        ],
+        [
+          32830924,
+          "mov",
+          "byte ptr [rsp + 0xe], al"
+        ]
+      ]
+    },
+    {
+      "name": "field_index_object_value",
+      "va": 32831177,
+      "offset": 32827081,
+      "hex": "488945284c89e74889eee8487671000fb64424108844240f3c020f841ffaffff",
+      "instructions": [
+        [
+          32831177,
+          "mov",
+          "qword ptr [rbp + 0x28], rax"
+        ],
+        [
+          32831181,
+          "mov",
+          "rdi, r12"
+        ],
+        [
+          32831184,
+          "mov",
+          "rsi, rbp"
+        ],
+        [
+          32831187,
+          "call",
+          "0x2666d20"
+        ],
+        [
+          32831192,
+          "movzx",
+          "eax, byte ptr [rsp + 0x10]"
+        ],
+        [
+          32831197,
+          "mov",
+          "byte ptr [rsp + 0xf], al"
+        ],
+        [
+          32831201,
+          "cmp",
+          "al, 2"
+        ],
+        [
+          32831203,
+          "je",
+          "0x1f4f108"
+        ]
+      ]
+    },
+    {
+      "name": "field_address_object_value",
+      "va": 32831294,
+      "offset": 32827198,
+      "hex": "488945284c89e74889eee8a3dba300807c2410010f8526fcffffe9abf9ffff",
+      "instructions": [
+        [
+          32831294,
+          "mov",
+          "qword ptr [rbp + 0x28], rax"
+        ],
+        [
+          32831298,
+          "mov",
+          "rdi, r12"
+        ],
+        [
+          32831301,
+          "mov",
+          "rsi, rbp"
+        ],
+        [
+          32831304,
+          "call",
+          "0x298d2f0"
+        ],
+        [
+          32831309,
+          "cmp",
+          "byte ptr [rsp + 0x10], 1"
+        ],
+        [
+          32831314,
+          "jne",
+          "0x1f4f37e"
+        ],
+        [
+          32831320,
+          "jmp",
+          "0x1f4f108"
+        ]
+      ]
+    },
+    {
+      "name": "field_duplicate_index",
+      "va": 32830988,
+      "offset": 32826892,
+      "hex": "807c240f020f8507060000",
+      "instructions": [
+        [
+          32830988,
+          "cmp",
+          "byte ptr [rsp + 0xf], 2"
+        ],
+        [
+          32830993,
+          "jne",
+          "0x1f4fc1e"
+        ]
+      ]
+    },
+    {
+      "name": "field_duplicate_address",
+      "va": 32831071,
+      "offset": 32826975,
+      "hex": "f6442470010f85cb050000",
+      "instructions": [
+        [
+          32831071,
+          "test",
+          "byte ptr [rsp + 0x70], 1"
+        ],
+        [
+          32831076,
+          "jne",
+          "0x1f4fc35"
+        ]
+      ]
+    },
+    {
+      "name": "field_missing_order",
+      "va": 32831347,
+      "offset": 32827251,
+      "hex": "f6442470010f84fb0100000fb66c240f4080fd020f841b020000807c240e037520c644240e02eb4f",
+      "instructions": [
+        [
+          32831347,
+          "test",
+          "byte ptr [rsp + 0x70], 1"
+        ],
+        [
+          32831352,
+          "je",
+          "0x1f4f979"
+        ],
+        [
+          32831358,
+          "movzx",
+          "ebp, byte ptr [rsp + 0xf]"
+        ],
+        [
+          32831363,
+          "cmp",
+          "bpl, 2"
+        ],
+        [
+          32831367,
+          "je",
+          "0x1f4f9a8"
+        ],
+        [
+          32831373,
+          "cmp",
+          "byte ptr [rsp + 0xe], 3"
+        ],
+        [
+          32831378,
+          "jne",
+          "0x1f4f7b4"
+        ],
+        [
+          32831380,
+          "mov",
+          "byte ptr [rsp + 0xe], 2"
+        ],
+        [
+          32831385,
+          "jmp",
+          "0x1f4f7ea"
+        ]
+      ]
+    },
+    {
+      "name": "field_missing_address",
+      "va": 32831865,
+      "offset": 32827769,
+      "hex": "488d05ff2e68fe488944244048c744244807000000eb2d",
+      "instructions": [
+        [
+          32831865,
+          "lea",
+          "rax, [rip - 0x197d101]"
+        ],
+        [
+          32831872,
+          "mov",
+          "qword ptr [rsp + 0x40], rax"
+        ],
+        [
+          32831877,
+          "mov",
+          "qword ptr [rsp + 0x48], 7"
+        ],
+        [
+          32831886,
+          "jmp",
+          "0x1f4f9bd"
+        ]
+      ]
+    },
+    {
+      "name": "field_missing_index",
+      "va": 32831912,
+      "offset": 32827816,
+      "hex": "488d05993568fe488944244048c744244805000000",
+      "instructions": [
+        [
+          32831912,
+          "lea",
+          "rax, [rip - 0x197ca67]"
+        ],
+        [
+          32831919,
+          "mov",
+          "qword ptr [rsp + 0x40], rax"
+        ],
+        [
+          32831924,
+          "mov",
+          "qword ptr [rsp + 0x48], 5"
+        ]
+      ]
+    },
+    {
+      "name": "field_duplicate_labels",
+      "va": 32832519,
+      "offset": 32828423,
+      "hex": "488d0572a050fe488944244048c744244808000000eb2c488d05233368fe488944244048c744244805000000eb15488d05432c68fe488944244048c744244807000000488d4424404889442410488d05f57f55004889442418488d3db3384efee96efdffff",
+      "instructions": [
+        [
+          32832519,
+          "lea",
+          "rax, [rip - 0x1af5f8e]"
+        ],
+        [
+          32832526,
+          "mov",
+          "qword ptr [rsp + 0x40], rax"
+        ],
+        [
+          32832531,
+          "mov",
+          "qword ptr [rsp + 0x48], 8"
+        ],
+        [
+          32832540,
+          "jmp",
+          "0x1f4fc4a"
+        ],
+        [
+          32832542,
+          "lea",
+          "rax, [rip - 0x197ccdd]"
+        ],
+        [
+          32832549,
+          "mov",
+          "qword ptr [rsp + 0x40], rax"
+        ],
+        [
+          32832554,
+          "mov",
+          "qword ptr [rsp + 0x48], 5"
+        ],
+        [
+          32832563,
+          "jmp",
+          "0x1f4fc4a"
+        ],
+        [
+          32832565,
+          "lea",
+          "rax, [rip - 0x197d3bd]"
+        ],
+        [
+          32832572,
+          "mov",
+          "qword ptr [rsp + 0x40], rax"
+        ],
+        [
+          32832577,
+          "mov",
+          "qword ptr [rsp + 0x48], 7"
+        ],
+        [
+          32832586,
+          "lea",
+          "rax, [rsp + 0x40]"
+        ],
+        [
+          32832591,
+          "mov",
+          "qword ptr [rsp + 0x10], rax"
+        ],
+        [
+          32832596,
+          "lea",
+          "rax, [rip + 0x557ff5]"
+        ],
+        [
+          32832603,
+          "mov",
+          "qword ptr [rsp + 0x18], rax"
+        ],
+        [
+          32832608,
+          "lea",
+          "rdi, [rip - 0x1b1c74d]"
+        ],
+        [
+          32832615,
+          "jmp",
+          "0x1f4f9da"
+        ]
+      ]
+    },
+    {
+      "name": "optional_block_null",
+      "va": 36343132,
+      "offset": 36339036,
+      "hex": "4183f96e75714883f8010f84d6000000488d78ff48897e284839cf0f839f0000000fb67c02ff488946284080ff750f85a70000004839c80f8383000000488d7801440fb6040248897e284180f86c0f85870000004839cf73670fb64c02014883c0024889462880f96c7570c603024889d84883c4305bc3",
+      "instructions": [
+        [
+          36343132,
+          "cmp",
+          "r9d, 0x6e"
+        ],
+        [
+          36343136,
+          "jne",
+          "0x22a8dd3"
+        ],
+        [
+          36343138,
+          "cmp",
+          "rax, 1"
+        ],
+        [
+          36343142,
+          "je",
+          "0x22a8e42"
+        ],
+        [
+          36343148,
+          "lea",
+          "rdi, [rax - 1]"
+        ],
+        [
+          36343152,
+          "mov",
+          "qword ptr [rsi + 0x28], rdi"
+        ],
+        [
+          36343156,
+          "cmp",
+          "rdi, rcx"
+        ],
+        [
+          36343159,
+          "jae",
+          "0x22a8e1c"
+        ],
+        [
+          36343165,
+          "movzx",
+          "edi, byte ptr [rdx + rax - 1]"
+        ],
+        [
+          36343170,
+          "mov",
+          "qword ptr [rsi + 0x28], rax"
+        ],
+        [
+          36343174,
+          "cmp",
+          "dil, 0x75"
+        ],
+        [
+          36343178,
+          "jne",
+          "0x22a8e37"
+        ],
+        [
+          36343184,
+          "cmp",
+          "rax, rcx"
+        ],
+        [
+          36343187,
+          "jae",
+          "0x22a8e1c"
+        ],
+        [
+          36343193,
+          "lea",
+          "rdi, [rax + 1]"
+        ],
+        [
+          36343197,
+          "movzx",
+          "r8d, byte ptr [rdx + rax]"
+        ],
+        [
+          36343202,
+          "mov",
+          "qword ptr [rsi + 0x28], rdi"
+        ],
+        [
+          36343206,
+          "cmp",
+          "r8b, 0x6c"
+        ],
+        [
+          36343210,
+          "jne",
+          "0x22a8e37"
+        ],
+        [
+          36343216,
+          "cmp",
+          "rdi, rcx"
+        ],
+        [
+          36343219,
+          "jae",
+          "0x22a8e1c"
+        ],
+        [
+          36343221,
+          "movzx",
+          "ecx, byte ptr [rdx + rax + 1]"
+        ],
+        [
+          36343226,
+          "add",
+          "rax, 2"
+        ],
+        [
+          36343230,
+          "mov",
+          "qword ptr [rsi + 0x28], rax"
+        ],
+        [
+          36343234,
+          "cmp",
+          "cl, 0x6c"
+        ],
+        [
+          36343237,
+          "jne",
+          "0x22a8e37"
+        ],
+        [
+          36343239,
+          "mov",
+          "byte ptr [rbx], 2"
+        ],
+        [
+          36343242,
+          "mov",
+          "rax, rbx"
+        ],
+        [
+          36343245,
+          "add",
+          "rsp, 0x30"
+        ],
+        [
+          36343249,
+          "pop",
+          "rbx"
+        ],
+        [
+          36343250,
+          "ret",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "object_shape",
+      "va": 47192301,
+      "offset": 47188205,
+      "hex": "48b901000000000000804939cf0f84fd0000004885c00f84f4000000488b8c248800000080397b0f85f1000000",
+      "instructions": [
+        [
+          47192301,
+          "movabs",
+          "rcx, 0x8000000000000001"
+        ],
+        [
+          47192311,
+          "cmp",
+          "r15, rcx"
+        ],
+        [
+          47192314,
+          "je",
+          "0x2d019fd"
+        ],
+        [
+          47192320,
+          "test",
+          "rax, rax"
+        ],
+        [
+          47192323,
+          "je",
+          "0x2d019fd"
+        ],
+        [
+          47192329,
+          "mov",
+          "rcx, qword ptr [rsp + 0x88]"
+        ],
+        [
+          47192337,
+          "cmp",
+          "byte ptr [rcx], 0x7b"
+        ],
+        [
+          47192340,
+          "jne",
+          "0x2d01a0b"
+        ]
+      ]
+    },
+    {
+      "name": "object_call",
+      "va": 47192402,
+      "offset": 47188306,
+      "hex": "e8c93807ff",
+      "instructions": [
+        [
+          47192402,
+          "call",
+          "0x1d75220"
+        ]
+      ]
+    },
+    {
+      "name": "visitor_call",
+      "va": 30888553,
+      "offset": 30884457,
+      "hex": "e8b29d1d00",
+      "instructions": [
+        [
+          30888553,
+          "call",
+          "0x1f4f020"
+        ]
+      ]
+    }
+  ]
+}
