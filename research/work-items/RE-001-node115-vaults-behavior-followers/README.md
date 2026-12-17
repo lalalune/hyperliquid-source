@@ -16,6 +16,7 @@
 | --- | --- | ---: | ---: | ---: |
 | `Vault::follower_equity_projection` | `0x44ab020..0x44ab49b` | 574 | 263/276 (95.3%; 100% reachable) | 13 |
 | `Vault::follower_state_summary` (`max_distributable`) | `0x44ac610..0x44acdb8` | 460 | 393/423 (92.9%; 100% reachable) | 16 |
+| `Vault::relationship_equity_helper` (`lockup_until`) | `0x44acdc0..0x44ad02c` | 327 | 153/154 (99.4%; 100% non-NOP) | 13 |
 
 ### `follower_equity_projection` (`0x44ab020..0x44ab49b`)
 
@@ -99,11 +100,44 @@
     `0x45578e0`, `0x5c43c60`, `0x421e9d0`, its `rust_decimal` callees, and `0x42320d0`/`0x44e0810` execute
     as real target machine code.
 
+### `relationship_equity_helper` / `lockup_until` (`0x44acdc0..0x44ad02c`)
+
+- **Observations (binary-grounded):**
+  - Takes `(sret: rdi, vault: rsi, user: rdx)` and writes a 12-byte packed `chrono::NaiveDateTime`
+    `(date_raw: i32, secs: u32, frac: u32)` to `[rdi..rdi+12]`, returning `rdi` in `rax`.
+  - Discriminates the follower map at `vault + 0x50` (`BTreeMap` via `memcmp` `0x64dfb50` when
+    `[vault + 0x50] == i64::MIN`, else real `VecDeque::binary_search_by` `0x45578e0` with ring-buffer
+    wraparound at `0x44acec1..0x44aced0`).
+  - When `user` is absent, writes Unix epoch `1970-01-01 00:00:00.000000000` (`date_raw = 0x00f6401a`,
+    `secs = 0`, `frac = 0`, `0x44acee3..0x44acef3`) without calling `duration_from_secs` (`0x64e0f70`).
+  - When `user` is present, reads the 12-byte start timestamp at `FollowerState + 0x24` (`0x44acf02..0x44acf0d`)
+    and `lockup_secs: f64` at `vault + 0x78` (`0x44acf12`), calls `duration_from_secs` (`0x64e0f70` ->
+    `0x15ed960`) returning `(secs: u64, nanos: u32)` in `(rax, edx)`.
+  - Computes 128-bit `total_nanos = secs * 1_000_000_000 + nanos` and clamps it to `i64::MAX` (`0x44acf34..0x44acf4b`,
+    covering both the 64-bit `cmovae` and high-word `rdx != 0` `cmovne`), splits back into `(clamped_secs, clamped_nanos)`,
+    calls real `NaiveTime::overflowing_add_signed` (`0x162a9a0` via `0x64e0f78`), divides overflow seconds by `86400`,
+    and calls real `NaiveDate::add_days` (`0x16290d0` via `0x64e0aa0`).
+  - When `NaiveDate::add_days` returns `0` (calendar overflow past `262142-12-31`), copies `NaiveDateTime::MAX`
+    from `.rodata` `0x4679d0` (`0x7fffd6de, 86399, 999999999`, `0x44acffb..0x44ad009`).
+  - Coverage: 153/154 instructions executed (99.4%; 100.0% of all non-NOP instructions — the sole unexecuted
+    instruction is the 1-byte `nop` padding at `0x44ace7f`).
+  - Controls: 13 single-byte patches covering map-kind discriminant, B-tree key offset and value stride,
+    VecDeque wraparound and value offset, Unix epoch constant, `lockup_start` offset `+0x24`, `lockup_secs`
+    offset `+0x78`, both `i64::MAX` nanosecond saturation `cmov`s, `10^9` multiplier byte, `add_days == 0`
+    branch, and `NaiveDateTime::MAX` `.rodata` displacement; all 13 bite.
+- **Inferences:**
+  - The Dec-11 inventory labels `0x44acdc0` `Vault::relationship_equity_helper`; `RE-007-node115-vaults-identity-batch-1`
+    establishes its semantics as follower `lockup_until`. Struct and helper names are inferred.
+- **Limits:**
+  - `0x64dfb50` (`memcmp`) and `0x64e0f70` (`duration_from_secs`, `0x15ed960`) are hooked; `0x45578e0`
+    (`VecDeque::binary_search_by`), `0x162a9a0` (`NaiveTime::overflowing_add_signed`), and `0x16290d0`
+    (`NaiveDate::add_days`) execute as real target machine code.
+
 ## Reproduce
 
 ```sh
 python3 research/work-items/RE-001-node115-vaults-behavior-followers/verify.py
 python3 -m unittest -v tests/test_vaults_behavior_followers_115.py
-cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test follower_equity_projection_115 --test follower_state_summary_115
+cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test follower_equity_projection_115 --test follower_state_summary_115 --test relationship_equity_helper_115
 (cd research/work-items/RE-001-node115-vaults-behavior-followers && sha256sum -c MANIFEST.sha256)
 ```
