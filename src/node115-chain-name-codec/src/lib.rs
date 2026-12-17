@@ -245,7 +245,7 @@ pub fn read_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
 
 /// Read a quoted chain name or a single-entry object with a null payload.
 /// This entry point assumes unrestricted depth. Invalid offsets, invalid
-/// UTF-8 names and non-null payload types are outside the model.
+/// UTF-8 names and typed payload diagnostics are outside the model.
 pub fn read_chain_value(input: &[u8], offset: usize) -> Option<JsonChainKey> {
     read_chain_value_with_depth(input, offset, None)
 }
@@ -302,12 +302,16 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonCh
             return Some(key);
         }
         cursor = skip(input, key.cursor);
-        match input.get(cursor) {
+        let literal: &[u8] = match input.get(cursor) {
             None => return syntax(cursor, 5, true),
-            Some(b'n') => cursor += 1,
-            _ => return None,
-        }
-        for expected in b"ull" {
+            Some(b'n') => b"null",
+            Some(b't') => b"true",
+            Some(b'f') => b"false",
+            Some(b'"' | b'[' | b'{' | b'-' | b'0'..=b'9') => return None,
+            _ => return syntax(cursor, 10, true),
+        };
+        cursor += 1;
+        for expected in &literal[1..] {
             let Some(actual) = input.get(cursor) else {
                 return syntax(cursor, 5, false);
             };
@@ -315,6 +319,9 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonCh
             if actual != expected {
                 return syntax(cursor, 9, false);
             }
+        }
+        if literal != b"null" {
+            return None;
         }
         cursor = skip(input, cursor);
         return match input.get(cursor) {

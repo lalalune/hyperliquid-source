@@ -163,3 +163,23 @@ fn depth_check_precedes_object_entry_only() {
         Ok(ChainName::Local)
     );
 }
+
+#[test]
+fn invalid_payload_peeks_but_boolean_prefixes_commit() {
+    use node115_chain_name_codec::{read_chain_value, JsonKeyError};
+    for (tail, cursor, code, line, column) in [
+        ("\n?", 10, 10, 2, 1),
+        ("}", 9, 10, 1, 10),
+        ("fals", 13, 5, 1, 13),
+        ("tr\n", 12, 9, 2, 0),
+        ("fa}", 12, 9, 1, 12),
+    ] {
+        let input = format!("{{\"Local\":{tail}");
+        let value = read_chain_value(input.as_bytes(), 0).unwrap();
+        assert_eq!(value.cursor, cursor);
+        assert_eq!(
+            value.result,
+            Err(JsonKeyError::Syntax { code, line, column })
+        );
+    }
+}
