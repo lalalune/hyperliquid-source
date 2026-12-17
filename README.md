@@ -1,6 +1,6 @@
 # Hyperliquid Source
 
-**Estimated overall project progress ≈ 16%** · [How we estimated it](#how-we-estimate-progress) · [Module review](research/work-items/RE-001-node115-progress-review-2026-12-13/README.md) · [Hourly swarm audit (2026-12-17)](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md)
+**Estimated overall project progress ≈ 17%** · [How we estimated it](#how-we-estimate-progress) · [Module review](research/work-items/RE-001-node115-progress-review-2026-12-13/README.md) · [Hourly swarm audit (2026-12-17)](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md)
 
 We’re reconstructing Linux x86-64 node #115 in open-source Rust. The goal is
 a node built from source that can sync, validate and serve chain state in Docker.
@@ -139,12 +139,12 @@ Byte figures include open-source dependency windows; see the generated tables be
 <!-- END SWARM TRACKER -->
 
 <!-- BEGIN SWARM HOURLY AUDIT -->
-### Hourly swarm progress audit (2026-12-17 07:12 UTC)
+### Hourly swarm progress audit (2026-12-17 08:12 UTC)
 
-- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`df19ff3c5`](https://github.com/lalalune/hyperliquid-source/commit/df19ff3c57831118f883d815c647f353d838a050) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-17/history.tsv)
-- **Overall completion:** **16/102 (15.69%, ≈16%)** honest reviewed milestones (15 build + 1 mapping independently verified; 0/9 delivery, 0/1 whole-ELF) · **69/92 (75.00%)** gate registry (`identity` open on all 23/23 components; **0/23 complete**).
-- **Target `.text` coverage:** **34,569,350/83,719,936 B (41.29166%, +4,366,884 B)** compared · **33,907,912 B (40.50160%, +4,171,279 B)** raw-equal · **3,890,572 B (4.64713%, +2,032,963 B)** first-party (3,079/9,304 raw-equal windows; 14 extent mismatches) · **87,584/135,313 (64.72697%)** unwind starts.
-- **Velocity & fleet:** **338** commits on `main` in the last hour (2,639 since baseline `c3d6659cd`) · **23** open issues · **2** open PRs (7 merged in last hour) · **32/32** active CLI workers across 16×32GB Boat xlarge boxes.
+- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`7f423a20b`](https://github.com/lalalune/hyperliquid-source/commit/7f423a20b90fc3a0a7623a3c80f9b8a83fa6932d) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-17/history.tsv)
+- **Overall completion:** **17/102 (16.67%, ≈17%)** honest reviewed milestones (16 build + 1 mapping independently verified; 0/9 delivery, 0/1 whole-ELF) · **69/92 (75.00%)** gate registry (`identity` open on all 23/23 components; **0/23 complete**).
+- **Target `.text` coverage:** **36,828,240/83,719,936 B (43.98981%, +6,625,774 B)** compared · **36,041,744 B (43.05037%, +6,305,111 B)** raw-equal · **5,211,095 B (6.22444%, +3,353,486 B)** first-party (3,255/11,400 raw-equal windows; 13 extent mismatches) · **91,577/135,313 (67.67790%)** unwind starts.
+- **Velocity & fleet:** **316** commits on `main` in the last hour (2,960 since baseline `c3d6659cd`) · **23** open issues · **2** open PRs (5 merged in last hour) · **32/32** active CLI workers across 16×32GB Boat xlarge boxes.
 <!-- END SWARM HOURLY AUDIT -->
 
 <!-- BEGIN GENERATED PROGRESS -->
@@ -152,7 +152,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**343 active Rust implementation areas · 343 top-level Cargo manifests · 7532 #115 research work items.**
+**343 active Rust implementation areas · 343 top-level Cargo manifests · 7533 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -175,7 +175,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 91,577/135,313 | 67.67790% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 343/343 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 7,415/7,532 | 98.45% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 7,416/7,533 | 98.45% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
