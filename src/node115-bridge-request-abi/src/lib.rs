@@ -7,6 +7,37 @@ pub const REQUEST_LABEL: &[u8; 17] = b"requestWithdrawal";
 pub const ENCODED_LEN: usize = 224;
 pub const DYNAMIC_OFFSET: u32 = 160;
 
+/// First excluded unsigned word in the #115 caller at ELF VA 0x44d7210.
+pub const WITHDRAWAL_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+
+/// Initialized fields of the early return. No native padding is exposed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WithdrawalRejection {
+    pub tag: u16,
+    pub scalar0: u64,
+}
+
+/// Project a copied, initialized 128-byte caller snapshot (R8) onto the
+/// tag-5 ABI path. Bytes 16..88 are unrelated to this encoding. This is
+/// an internal memory layout, not a network parser or authorization check.
+pub fn encode_withdrawal_from_caller(
+    input: &[u8; 128],
+) -> Result<[u8; ENCODED_LEN], WithdrawalRejection> {
+    let scalar0 = u64::from_le_bytes(input[..8].try_into().unwrap());
+    if scalar0 >= WITHDRAWAL_LIMIT {
+        return Err(WithdrawalRejection {
+            tag: 0x154,
+            scalar0,
+        });
+    }
+    Ok(encode_request_withdrawal(
+        input[88..108].try_into().unwrap(),
+        input[108..128].try_into().unwrap(),
+        scalar0,
+        u64::from_le_bytes(input[8..16].try_into().unwrap()),
+    ))
+}
+
 /// Encode the observed five-token request shape as seven 32-byte ABI words.
 ///
 /// The 20-byte and 64-bit input widths match the selected native token
