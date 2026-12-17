@@ -1,0 +1,230 @@
+{
+  "implementation_sha256": "3d3cf60a21cf95765abe1e50b41e189771ae591ae8d0319eb5bb069ae39630db",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 94720544,
+  "end": 94720798,
+  "body_sha256": "1d1a3a15cb38f6dcf91938f4ea316aa8ea803cf9b52346b6ea82463dea8856ae",
+  "fde": {
+    "fde": 20612472,
+    "cie": 17028612,
+    "start": 94720544,
+    "end": 94720798,
+    "lsda": 4093432
+  },
+  "lsda": [
+    [
+      94720618,
+      94720623,
+      94720727,
+      0
+    ],
+    [
+      94720623,
+      94720741,
+      0,
+      0
+    ],
+    [
+      94720741,
+      94720756,
+      94720792,
+      1
+    ],
+    [
+      94720756,
+      94720798,
+      0,
+      0
+    ]
+  ],
+  "lsda_hex": "ff9b1901144a05b701004f760000c5010ff80101d4012a00007f0000",
+  "caller": {
+    "fde": {
+      "fde": 20588128,
+      "cie": 17028612,
+      "start": 94614880,
+      "end": 94615193,
+      "lsda": 4081596
+    },
+    "site": 94615094,
+    "bytes": "e8e59b0100"
+  },
+  "got": {
+    "0x64df4a0": "0x635de30",
+    "0x64df4c0": "0x1680cab"
+  },
+  "callees": {
+    "0x5b1e430": {
+      "role": "B",
+      "fde": {
+        "fde": 20675412,
+        "cie": 17028612,
+        "start": 95544368,
+        "end": 95544665,
+        "lsda": 4141204
+      },
+      "body_sha256": "473047bc9d7004925ea0b455357a9ef225f31331e9a02585ac57b178ddb4e2ca"
+    },
+    "0x5b1f0d0": {
+      "role": "E",
+      "fde": {
+        "fde": 16584524,
+        "cie": 13266648,
+        "start": 95547600,
+        "end": 95547660,
+        "lsda": null
+      },
+      "body_sha256": "f157e376cabacdf554aa8b393d8841cdd65215e9208671af49d1b4f94866a04e"
+    },
+    "0x635de30": {
+      "role": "F",
+      "fde": {
+        "fde": 16964040,
+        "cie": 13266648,
+        "start": 104193584,
+        "end": 104193749,
+        "lsda": null
+      },
+      "body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+    }
+  },
+  "decoded_instructions": 76,
+  "covered_executable_instructions": 74,
+  "conditional_edges": 14,
+  "checks": [
+    {
+      "opt_level": "0",
+      "cases": 13734,
+      "trace_sha256": "004d339e19fc7cbf46dace4f81fd80ead9dcb17e7ae98a6fdb19124cf630b703"
+    },
+    {
+      "opt_level": "3",
+      "cases": 13734,
+      "trace_sha256": "004d339e19fc7cbf46dace4f81fd80ead9dcb17e7ae98a6fdb19124cf630b703"
+    }
+  ],
+  "mutations": [
+    {
+      "site": "0x5a55231",
+      "original": "0f8891000000",
+      "mutant": "0f8991000000",
+      "witness": [
+        1,
+        17179869184,
+        0,
+        0
+      ]
+    },
+    {
+      "site": "0x5a55237",
+      "original": "49be0000000000000080",
+      "mutant": "49be0100000000000080",
+      "witness": [
+        0,
+        17179869184,
+        0,
+        0,
+        9223372036854775808
+      ]
+    },
+    {
+      "site": "0x5a55287",
+      "original": "74d7",
+      "mutant": "75d7",
+      "witness": [
+        0,
+        17179869184,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "site": "0x5a55260",
+      "original": "4c8dbf28010000",
+      "mutant": "4c8dbf29010000",
+      "witness": [
+        0,
+        17179869184,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "site": "0x5a55290",
+      "original": "48c1e605",
+      "mutant": "48c1e604",
+      "witness": [
+        0,
+        17179869184,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "site": "0x5a552a8",
+      "original": "4969f428010000",
+      "mutant": "4969f429010000",
+      "witness": [
+        1,
+        17179869184,
+        0,
+        0
+      ]
+    },
+    {
+      "site": "0x5a552fe",
+      "original": "4969f428010000",
+      "mutant": "4969f429010000",
+      "witness": [
+        1,
+        17179869184,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "site": "0x5a552e5",
+      "original": "498daf28010000",
+      "mutant": "498daf29010000",
+      "witness": [
+        0,
+        17179869184,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "lsda": "remove Branch unwind landing",
+      "witness": [
+        1,
+        17179869184,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "lsda": "remove Entry double-unwind termination",
+      "witness": [
+        0,
+        17179869184,
+        0,
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "capstone": "5.0.7"
+  }
+}
