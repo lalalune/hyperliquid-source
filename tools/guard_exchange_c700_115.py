@@ -45,6 +45,13 @@ def _flag(value):
     return _exact(value, "flag") & 0xFF
 
 
+def _is_null_pointer(value):
+    """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
+    opaque non-integer tokens stay live."""
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def gated_object(state):
     """Gated TLS-object getter 0x6078650.
 
@@ -53,7 +60,7 @@ def gated_object(state):
     writes nothing else.
     """
     obj = state["object"]
-    if obj is None:
+    if _is_null_pointer(obj):
         return None
     if _flag(obj["flag"]) == 0:
         return None

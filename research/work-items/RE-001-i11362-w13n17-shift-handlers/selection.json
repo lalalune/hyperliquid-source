@@ -1,0 +1,49 @@
+{
+  "snapshot": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "selected_handler_records": [],
+  "neighbor_anchor_records": [
+    {
+      "id": "node115-revm-dup-50b4810",
+      "label": "revm-interpreter _ZN16revm_interpreter12instructions5stack3dup17h72526eed533e1e66E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 84625424,
+      "end": 84625482,
+      "target_body_sha256": "c079b011204fddd1457f130af933a8e169e55333420ed11bd582229db86162c3",
+      "source": {
+        "path": "research/work-items/RE-002-node115-revm-dup-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 464,
+        "length": 58,
+        "body_sha256": "c079b011204fddd1457f130af933a8e169e55333420ed11bd582229db86162c3"
+      },
+      "evidence": "research/work-items/RE-002-node115-revm-dup-link/linked-comparison.json",
+      "source_kind": "Rust revm-interpreter DUP1 to DUP4",
+      "relocations": null,
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Compiled stack operations agree directly at dispatch targets identified by neighboring slots."
+    },
+    {
+      "id": "node115-revm-dup-50b49d0",
+      "label": "revm-interpreter _ZN16revm_interpreter12instructions5stack3dup17h44300c6b3d4aec53E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 84625872,
+      "end": 84625930,
+      "target_body_sha256": "b4397d5b09239add74b760338497bd4a84d0703975daf03592d823afd15271f4",
+      "source": {
+        "path": "research/work-items/RE-002-node115-revm-dup-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 580,
+        "length": 58,
+        "body_sha256": "b4397d5b09239add74b760338497bd4a84d0703975daf03592d823afd15271f4"
+      },
+      "evidence": "research/work-items/RE-002-node115-revm-dup-link/linked-comparison.json",
+      "source_kind": "Rust revm-interpreter DUP1 to DUP4",
+      "relocations": null,
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Compiled stack operations agree directly at dispatch targets identified by neighboring slots."
+    }
+  ],
+  "note": "Focused registry lookup at supplied snapshot; no registry-wide digest or coverage claim."
+}

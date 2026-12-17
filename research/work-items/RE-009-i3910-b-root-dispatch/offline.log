@@ -1,0 +1,48 @@
+research/work-items/RE-009-i3910-b-root-dispatch
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+13.3.0
+Python 3.12.3
+pyelftools 0.33
+bash research/work-items/RE-009-i3910-b-root-dispatch/rebuild.sh work/storage-b/rebuilt
+7936bcb559f737c16f70e444d84a051ce0b987deb69395b261c46b24d4e18ce5  work/storage-b/rebuilt/release/storage-parallel
+0x57c3b30 127/137 raw, 125 outside linker fields registered
+0x5b37320 686/715 raw, 679 outside linker fields uncredited, panic paths differ
+bash research/work-items/RE-009-i3910-b-root-dispatch/rebuild.sh work/storage-b/rebuilt-2
+7936bcb559f737c16f70e444d84a051ce0b987deb69395b261c46b24d4e18ce5  work/storage-b/rebuilt-2/release/storage-parallel
+0x57c3b30 127/137 raw, 125 outside linker fields registered
+0x5b37320 686/715 raw, 679 outside linker fields uncredited, panic paths differ
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/checkpoint-hash/Cargo.toml --target-dir work/storage-b/hashtests
+test dispatch::tests::first_failure_stops_a_serial_worker_after_construction ... ok
+test dispatch::tests::initialized_slot_skips_constructor_and_keeps_ordinal ... ok
+15 passed, 0 failed
+python3 -B -m unittest discover -s tests -p test_storage_b_root_dispatch_115.py -v
+test_different_call_target (test_storage_b_root_dispatch_115.RootDispatch.test_different_call_target) ... ok
+test_flip_each_byte (test_storage_b_root_dispatch_115.RootDispatch.test_flip_each_byte) ... ok
+test_only_callback_credited (test_storage_b_root_dispatch_115.RootDispatch.test_only_callback_credited) ... ok
+test_panic_locations_and_negative_path_result (test_storage_b_root_dispatch_115.RootDispatch.test_panic_locations_and_negative_path_result) ... ok
+test_registry_replaced_by_worker_accessor (test_storage_b_root_dispatch_115.RootDispatch.test_registry_replaced_by_worker_accessor) ... ok
+test_swapping_constructor_and_visit_fails (test_storage_b_root_dispatch_115.RootDispatch.test_swapping_constructor_and_visit_fails) ... ok
+
+----------------------------------------------------------------------
+
+OK
+0x57c3b30 127/137 raw, 125 outside linker fields registered
+0x5b37320 686/715 raw, 679 outside linker fields uncredited, panic paths differ
+0x57c3b30 127/137 raw, 125 outside linker fields registered
+0x57c3b30 127/137 raw, 125 outside linker fields registered
+0x57c3b30 127/137 raw, 125 outside linker fields registered
+0x57c3b30 127/137 raw, 125 outside linker fields registered
+python3 tools/byte_window_overlaps.py
+exit 0
+python3 -B research/work-items/RE-009-i3910-b-hub-owners/census.py (after make fde-index)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+upper registrations 195 extent mismatches []
+upper disjoint candidates 60 42220
+without exact interval 6 14603
+0x4468e30..0x44699c0 2960
+0x4e51090..0x4e511bc 300
+0x54423c0..0x54435c4 4612
+0x57c6530..0x57c70b4 2948
+0x59ffa30..0x5a007bb 3467
+0x5b269c0..0x5b26afc 316

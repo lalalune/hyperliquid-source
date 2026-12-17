@@ -1,0 +1,69 @@
+python3 -B research/work-items/RE-011-i3922-estimate-cancellation/verify.py --rebuild
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+eth_estimateGas 0x29eadd0 LSDA 40 {'poll': 47211248, 'lea': 47212548, 'table': 105141704, 'size': 2208, 'align': 16, 'drop': 43953616, 'handler': 44180928}
+input and map witnesses 0x29ebee0 288 0x29e9670 224
+variant 351 ada53b75e320bdcdfef2824aa2b5246e9ebb02d01aeeb95f0191856efd267b17
+source variant rejected differences [159, 170, 201, 202, 225, 229, 230, 231, 232, 233, 234, 235]
+short rejected extent mismatch
+opcode rejected differences [0]
+missing rejected missing callee
+crossed rejected wrong callee
+default cold threshold 361 ce3b4f4c62dc8e86d951db39e7a626ace3a7640af7ffd0824355574aef010d70
+RE-011-i3922-estimate-cancellation a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) {'bytes': 351, 'raw_equal_bytes': 329, 'relocation_bytes': 28, 'non_relocation_bytes': 323, 'equal_non_relocation_bytes': 323, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+python3 -B research/work-items/RE-011-i3922-net-version/dispatch.py
+RE-011-i3922-net-version a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+swapped drop rejected closure release slot
+swapped once rejected crossed callback
+added 37 FDEs 7880 bytes
+union 126 FDEs 96127 bytes
+dependency 60 FDEs 12547 bytes
+first-party 29 FDEs 21826 bytes
+absent 37 FDEs 61754 bytes
+absent 0x232dff0 0x29ea680 0x2b215d0 0x2b29f80 0x2cff780 0x2cffd50 0x2d00290 0x2d009f0 0x2d01520 0x2d018b0 0x2d04540 0x2d058b0 0x2d062f0 0x2d06f90 0x2d07e10 0x2d087e0 0x2d0ab90 0x2d0bee0 0x2d0e8b0 0x2d0e980 0x2dd50d0 0x2dd5170 0x2dd5210 0x2dd5760 0x2dd5800 0x2dd5c60 0x2dd5df0 0x2dd60f0 0x2dd6190 0x2dd64a0 0x2dd6540 0x2dd6d00 0x2df6590 0x2df65a0 0x2e375a0 0x2e38640 0x2e3cb60
+cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 19 tests
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 10 tests
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

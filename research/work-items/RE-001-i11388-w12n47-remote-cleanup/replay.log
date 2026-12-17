@@ -1,0 +1,21 @@
+running 1 test
+test tests::target_grounded_boundaries_and_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{
+  "function": "0x2e7bfc0",
+  "extent": 52,
+  "raw_equal_bytes": 44,
+  "normalized_equal_bytes": 44,
+  "target_helper": "0x635de30",
+  "controls_rejected": [
+    "zero_capacity_branch",
+    "address_scale",
+    "text_capacity_offset",
+    "helper_displacement",
+    "compiler_scale",
+    "truncated_body",
+    "extended_body"
+  ],
+  "two_objects_equal": true
+}

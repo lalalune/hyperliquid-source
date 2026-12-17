@@ -1,0 +1,13 @@
+make doctor verify: PASS; work/w22/doctor-verify.log (10800 existing manifests).
+make reproduce: PASS; both retained inventories reproduced; work/w22/reproduce.log.
+Replay --capture: PASS; three tests in each debug/release profile, 2016 cases per profile, six compiled mutants.
+Initial exploratory one-codegen-unit candidate: 1110 bytes; selected 16-unit candidate: 1106 bytes.
+Exploratory ThinLTO probe: 1099 bytes with artificial panic collector; rejected as comparison configuration, not retained or executed.
+First candidate replay and two isolated-root replays: PASS, before adapter inlining.
+Final candidate: forwarding adapters inlined; root size unchanged, direct ring-search leaf bindings checked.
+Final candidate replay: PASS, retained records identical.
+Final candidate isolated-root replays: PASS at work/w22/final-isolated-a and work/w22/final-isolated-longer-b; each contains only this packet and a hardlink to authenticated artifact #115.
+Final make doctor verify: PASS; work/w22/final-doctor-verify.log.
+Final git diff --check: PASS.
+Full suite/catalogue delegated to coordinator per assignment; not run here.
+No target execution, network, shared source edits, generated changes or gate changes.

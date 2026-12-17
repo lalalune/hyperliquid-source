@@ -48,3 +48,10 @@ OK
 $ cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-action-serialize/Cargo.toml
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in Xs
+
+$ 2026-12-17 owner correction (bridge-lead, issue 3917): rebuild.py window() now takes the component from TYPE_OWNER;
+  EthEventId serializers 0x291fe30 0x44d3580 (this packet) and 0x5afc290 0x5afc6b0 (wave1 rows) are bridge.
+$ python3 -m unittest tests.test_alt_action_serializers_115
+Ran 9 tests in 7.197s
+
+OK

@@ -1,0 +1,56 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 22047232,
+   "end": 22047274,
+   "symbol": "_ZN14fee_trial_days4days5later17hbe5b6e32821f6411E",
+   "source_offset": 0,
+   "source_body_sha256": "4f09d3c4be471d2e10cdc258b08f1c97a9b47ee4860e89134e01079a5bccb22f",
+   "target_body_sha256": "dcc425a6c25d52affd14e584783742751e003bb45c799012e004e093eb4f1b24",
+   "unproven": 0,
+   "relocations": [
+    {
+     "offset": 7,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64e0aa0",
+     "operand": "call",
+     "rebuilt": "_ZN6chrono5naive4date9NaiveDate8add_days17h9cc7a62492f94914E",
+     "proof": "got-callee-body-equal"
+    },
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 2,
+     "addend": 10164,
+     "destination": "0x465a73",
+     "operand": "lea",
+     "rebuilt": "bytes",
+     "proof": "data-equal:34"
+    },
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 2,
+     "addend": 604,
+     "destination": "0x63fc130",
+     "operand": "lea",
+     "rebuilt": "chrono/src/naive/date/mod.rs:1909:38",
+     "proof": "location-equal"
+    },
+    {
+     "offset": 38,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df770",
+     "operand": "call",
+     "rebuilt": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "proof": "got-callee-body-equal"
+    }
+   ]
+  }
+ ]
+}

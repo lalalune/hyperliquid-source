@@ -15,6 +15,8 @@
 
 #[path = "storage_slot_text.rs"]
 pub mod storage_slot_text;
+#[path = "storage_named.rs"]
+mod storage_named;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
@@ -501,6 +503,10 @@ impl EvmRpcServer {
 
         let result = if matches!(method, Ok("eth_feeHistory")) {
             self.handle_fee_history(supplied)
+        } else if matches!(method, Ok("eth_getStorageAt"))
+            && matches!(supplied, Some(JsonVal::Object(_)))
+        {
+            self.handle_storage_named(supplied.unwrap())
         } else {
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
@@ -820,6 +826,24 @@ impl EvmRpcServer {
             "eth_getLogs" => self.handle_eth_get_logs(params),
             _ => Err(RpcError::new(JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)),
         }
+    }
+
+    /// Object-form admission from #115 0x1f4f442..0x1f4f79b.
+    fn handle_storage_named(&self, params: &JsonVal) -> Result<String, RpcError> {
+        let JsonVal::Object(fields) = params else {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        };
+        let (address, index, block) = storage_named::storage_named_fields(fields)
+            .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+        let address = parse_address_param(Some(address))?;
+        let slot = parse_slot_param(Some(index))?;
+        // 0x22a8dc7 returns None (tag 2) for null; presence is retained above
+        // until duplicate checking finishes, like the native tag-3 sentinel.
+        if let Some(block) = block.filter(|value| !matches!(value, JsonVal::Null)) {
+            let _ = self.backend.resolve_block_param(block)?;
+        }
+        let value = self.backend.state.storage_peek(&address, &slot);
+        Ok(json_quote(&encode_0x_bytes(&value)))
     }
 
     fn handle_fee_history(&self, params: Option<&JsonVal>) -> Result<String, RpcError> {
@@ -1414,12 +1438,43 @@ fn parse_hash32_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
         .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))
 }
 
+// #115 Content U64 (tag 4) succeeds in the numeric arm at 0x21cfe6e.
+// The fixed arm also accepts exactly 32 integer bytes through 0x26935b0.
+// JSON decimals/exponents (including -0) produce floating content and fail both.
 fn parse_slot_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
-    let Some(s) = val.and_then(JsonVal::as_str) else {
-        return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-    };
-    storage_slot_text::decode_storage_slot_text(s)
-        .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS))
+    let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+    match val {
+        Some(JsonVal::Str(text)) => storage_slot_text::decode_storage_slot_text(text)
+            .map_err(|_| invalid()),
+        Some(JsonVal::Number(text)) => {
+            let number = storage_slot_unsigned(text).ok_or_else(invalid)?;
+            let mut slot = [0; 32];
+            slot[24..].copy_from_slice(&number.to_be_bytes());
+            Ok(slot)
+        }
+        Some(JsonVal::Array(items)) if items.len() == 32 => {
+            let mut slot = [0; 32];
+            for (byte, item) in slot.iter_mut().zip(items) {
+                let JsonVal::Number(text) = item else { return Err(invalid()); };
+                *byte = storage_slot_unsigned(text)
+                    .and_then(|value| u8::try_from(value).ok())
+                    .ok_or_else(invalid)?;
+            }
+            Ok(slot)
+        }
+        _ => Err(invalid()),
+    }
+}
+
+// Preserve JSON number classification despite JsonVal retaining number text.
+// Strings deliberately use the separate, wider U256 grammar above.
+fn storage_slot_unsigned(text: &str) -> Option<u64> {
+    if text.is_empty() || (text.len() > 1 && text.starts_with('0'))
+        || !text.bytes().all(|byte| byte.is_ascii_digit())
+    {
+        return None;
+    }
+    text.parse().ok()
 }
 
 /// Zero-dependency strict RFC-8259 JSON parser (depth-limited to 64 to prevent stack abuse).

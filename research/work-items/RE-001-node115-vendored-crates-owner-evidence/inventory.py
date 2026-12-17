@@ -30,7 +30,8 @@ base = sys.modules[_SPEC.name] = importlib.util.module_from_spec(_SPEC)  # the w
 _SPEC.loader.exec_module(base)
 ownership = base.ownership
 COLUMNS = ("start_va", "end_va", "rule", "side", "kind", "crates", "shape")
-RULES = ("fp-location", "map-reader", "shape", "location-set", "crate", "neighbour")
+RULES = ("fp-location", "map-reader", "shape", "location-set", "crate", "each-crate", "neighbour")
+GENERIC = {"serde_json", "rmp-serde", "serde_core", "serde", "std"}  # instantiated over first-party types
 
 
 def first_party(fact):
@@ -64,10 +65,13 @@ class Evidence:
         self.side = {w["start"]: "dependency" if w.get("dependency") else "first-party" for w in windows}
         self.by_shape, self.by_lines = collections.defaultdict(list), collections.defaultdict(list)
         self.by_crate = collections.defaultdict(collections.Counter)
+        self.per_crate = collections.defaultdict(collections.Counter)
         for start in self.side:
             self.by_shape[self.found[start]["loose"]].append(start)
             self.by_lines[self.lines[start]].append(start)
             self.by_crate[crates(self.found[start])][self.side[start]] += 1
+            for name in set(crates(self.found[start]).split()):
+                self.per_crate[name][self.side[start]] += 1
 
     def tables(self):
         """Functions within 64 bytes of each other in a gap-free run of relocated function pointers."""
@@ -104,6 +108,17 @@ class Evidence:
             votes[self.side.get(start)] -= 1
             total = votes["dependency"] + votes["first-party"]
             return "dependency" if total >= 10 and votes["dependency"] >= 0.98 * total else None
+        if name == "each-crate":
+            names = set(crates(fact).split())
+            if fact["kind"] != "library-location" or not names or names & GENERIC:
+                return None
+            for crate in names:
+                votes = collections.Counter(self.per_crate[crate])
+                votes[self.side.get(start)] -= 1
+                total = votes["dependency"] + votes["first-party"]
+                if total < 10 or votes["dependency"] < 0.98 * total:
+                    return None
+            return "dependency"
         for how in ("table", "taken"):
             sides = {self.side[x] for h, x in self.beside[start] if h == how and x in self.side and x != start}
             if sides == {"dependency"}:
@@ -140,6 +155,9 @@ def write(workers):
     for start, truth in proof.side.items():
         name, side = proof.decide(start)
         holdout[name][f"{truth} called {side}"] += 1
+    alone = collections.Counter(f"{truth} called {proof.rule('each-crate', s)}" for s, truth in proof.side.items()
+                                if proof.rule("each-crate", s))
+    wrong = sorted(hex(s) for s, truth in proof.side.items() if truth == "first-party" and proof.rule("each-crate", s))
     table = []
     for start, end in rows:
         fact = proof.found[start]
@@ -152,7 +170,8 @@ def write(workers):
                "bytes": sum(e - s for s, e in rows), "kinds": tally(table, lambda r: r["kind"]),
                "rule_and_side": tally(table, lambda r: r["rule"] + " / " + r["side"]),
                "registry_snapshot": {"whole_function_windows": len(proof.side),
-                                     "holdout": {k: dict(sorted(v.items())) for k, v in holdout.items()}}}
+                                     "holdout": {k: dict(sorted(v.items())) for k, v in holdout.items()},
+                                     "each_crate_alone": {"counts": dict(sorted(alone.items())), "wrong": wrong}}}
     (PACKET / "records.json").write_text(json.dumps(records, indent=1) + chr(10))
 
 

@@ -14,40 +14,49 @@ dependency or first-party code, and what the function itself references. The rul
 
 | Side | Functions | Bytes |
 | --- | ---: | ---: |
-| dependency | 3,225 | 3,746,698 |
-| first-party | 756 | 729,978 |
-| undecided | 3,104 | 4,195,212 |
+| dependency | 3,540 | 4,214,479 |
+| first-party | 843 | 890,911 |
+| undecided | 2,702 | 3,566,498 |
 
 | Rule | Dependency | Bytes | First-party | Bytes |
 | --- | ---: | ---: | ---: | ---: |
-| `registered`: a window with this extent is registered | 670 | 576,046 | 303 | 119,489 |
-| `fp-location`: a panic Location in first-party source | | | 86 | 234,904 |
-| `map-reader`: loads the base map visitor text | | | 3 | 1,984 |
-| `shape`: same masked instructions as registered windows of one side | 264 | 174,925 | 108 | 65,924 |
-| `location-set`: same Location records as registered windows of one side | 1,912 | 2,438,717 | 256 | 307,677 |
-| `crate`: only Locations of crates whose registered windows are 98 % dependency | 175 | 428,226 | | |
-| `neighbour`: pointer-table neighbours or address takers are all dependency | 204 | 128,784 | | |
+| `registered`: a window with this extent is registered | 1,568 | 1,714,151 | 389 | 280,598 |
+| `fp-location`: a panic Location in first-party source |  |  | 86 | 234,904 |
+| `map-reader`: loads the base map visitor text |  |  | 3 | 1,984 |
+| `shape`: same masked instructions as registered windows of one side | 247 | 148,062 | 109 | 65,058 |
+| `location-set`: same Location records as registered windows of one side | 1,309 | 1,670,334 | 256 | 308,367 |
+| `crate`: only Locations of crates whose registered windows are 98 % dependency | 213 | 459,533 |  |  |
+| `each-crate`: Locations of several crates, each of them 98 % dependency in at least 10 registered windows (serde, serde_json, rmp-serde, serde_core and std excluded) | 84 | 129,582 |  |  |
+| `neighbour`: pointer-table neighbours or address takers are all dependency | 119 | 92,817 |  |  |
 
-So 756 functions (730 kB) in this allocation are first-party code or first-party generics, and between 3,225 and
-6,329 are dependency code. The undecided part is mostly `open` functions with no Location or text (2,082, 1.25 MB),
-derived decoders that load a named type text (221, 1.27 MB), and `serde_json`, `rmp-serde` and `serde_core` functions
-whose Location sets occur in registered windows of both sides or in none (607, 1.27 MB).
+So 843 functions (891 kB) in this allocation are first-party code or first-party generics, and between 3,540 and
+6,242 are dependency code. The undecided part is mostly `open` functions with no Location or text (1,846, 1.14 MB),
+derived decoders that load a named type text (153, 919 kB), and `serde_json`, `rmp-serde` and `serde_core` functions
+whose Location sets occur in registered windows of both sides or in none (592, 1.22 MB).
+
+Snapshot of 2026-12-17 (second run): the parts registered 898 more of these functions since the first run, so the
+`registered` rows grew and the other rules decide fewer. `each-crate` was added in this run and decides 84 functions
+(129,582 bytes), for example `alloy-trie` with `keccak-asm` and `nybbles`, `h2` with `indexmap`, and `hyper-fork` with `tokio`.
 
 ## How far to trust the sides
 
-Each rule was applied to every registered whole-function window of node #115 (115,801 at the snapshot) while that
+Each rule was applied to every registered whole-function window of node #115 (118,378 at the snapshot) while that
 window was left out. Bodies with the same exact shape do not vote for each other.
 
 | Rule | Right: dependency | Wrong: first-party called dependency | Right: first-party | Wrong: dependency called first-party |
 | --- | ---: | ---: | ---: | ---: |
-| `fp-location` | | | 1,249 | 22 |
-| `map-reader` | | | 1,368 | 0 |
-| `shape` | 44,080 | 335 | 3,544 | 216 |
-| `location-set` | 6,577 | 36 | 430 | 31 |
-| `crate` | 1,064 | 4 | | |
-| `neighbour` | 7,671 | 92 | | |
+| `fp-location` |  |  | 1,271 | 22 |
+| `map-reader` |  |  | 1,523 |  |
+| `shape` | 44,667 | 347 | 3,624 | 256 |
+| `location-set` | 6,785 | 37 | 472 | 34 |
+| `crate` | 1,346 | 8 |  |  |
+| `each-crate` | 90 |  |  |  |
+| `neighbour` | 7,781 | 102 |  |  |
 
-A dependency verdict is right 98.8 to 99.6 % of the time, a first-party verdict 93 to 100 %. The registered windows are
+A dependency verdict is right 98.7 to 100 % of the time, a first-party verdict 93 to 100 %. `each-crate` is checked
+in rule order above, so only on the 90 windows that earlier rules leave open. Applied alone to all registered
+windows it is right for 2,934 and wrong for 4: first-party functions that inline Tokio, rayon or itoa code
+(0x3713300, 0x4784e20, 0x4770c90, 0x4494840). The registered windows are
 not a random sample of the binary, so the rates here may differ. Callers and callees were tested too and left out:
 a unanimous dependency caller set is right for 94 % of windows and a unanimous callee set for 90 %.
 
@@ -65,10 +74,11 @@ python3 -m unittest tests.test_vendored_crates_owner_evidence_115
 
 Needs Capstone 5.0.7. The default run rechecks every extent, kind, crate list and shape against the target, and six
 corrupted rows must be rejected ([offline.log](offline.log)). The sides come from the registry and are a snapshot;
-`--write` refreshes them and the hold-out counts in [records.json](records.json).
+`--write` refreshes them and the hold-out counts in [records.json](records.json); [write.log](write.log) is the
+last refresh and the check of `each-crate` applied alone.
 
 ## Next
 
-A dependency count for this lane can be recorded only once the 3,104 undecided functions are resolved. The named-type
+A dependency count for this lane can be recorded only once the 2,702 undecided functions are resolved. The named-type
 decoders need the rule that decides whether a derived visitor inlined into a library function is library or
 first-party code; the registry holds both labellings today (about 1,300 windows of that kind on each side).

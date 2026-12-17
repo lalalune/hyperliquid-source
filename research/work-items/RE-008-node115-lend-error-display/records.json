@@ -1,0 +1,318 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "-q"
+ ],
+ "records": [
+  {
+   "name": "<BorrowLendError as Display>::fmt: 12 borrow/lend error messages, Minimum amount supplied is ${} with 1.0",
+   "component": "action-wire",
+   "dependency": null,
+   "start": 68979376,
+   "end": 68979738,
+   "source_symbol": "_ZN60_$LT$lend..BorrowLendError$u20$as$u20$core..fmt..Display$GT$3fmt",
+   "codegen_units": 16,
+   "source_offset": 0,
+   "source_body_sha256": "a43408c18b1b61a64cbb50b4bd3d2a4bfabd6761ed87750372b0934cba9c33ae",
+   "target_body_sha256": "5387af2cbd5c652b2fd4b8a5b5a89636c5b53494ea8674bb75f4d073b9c8911f",
+   "comparison": {
+    "bytes": 362,
+    "raw_equal_bytes": 302,
+    "relocation_bytes": 60,
+    "non_relocation_bytes": 302,
+    "equal_non_relocation_bytes": 302,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     6,
+     7,
+     8,
+     9,
+     33,
+     34,
+     35,
+     36,
+     58,
+     59,
+     60,
+     61,
+     83,
+     84,
+     85,
+     86,
+     108,
+     109,
+     110,
+     111,
+     133,
+     134,
+     135,
+     136,
+     158,
+     159,
+     160,
+     161,
+     198,
+     199,
+     200,
+     201,
+     217,
+     218,
+     219,
+     220,
+     228,
+     229,
+     230,
+     231,
+     251,
+     252,
+     253,
+     254,
+     276,
+     277,
+     278,
+     279,
+     301,
+     302,
+     303,
+     304,
+     326,
+     327,
+     328,
+     329,
+     351,
+     352,
+     353,
+     354
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+6 jump table, first 12 entries equal",
+    "+33 string 'Invalid token'",
+    "+58 string 'Invalid index'",
+    "+83 string 'Utilization limit reached for asset'",
+    "+108 string 'Too many operations'",
+    "+133 string 'Insufficient balance'",
+    "+158 string 'Exceeded cap for asset'",
+    "+198 slot 0x44e5c20 body equal to _ZN49_$LT$units..Usd$u20$as$u20$core..fmt..Display$GT$3fmt",
+    "+217 fmt template 'Minimum amount supplied is ${}'",
+    "+228 slot 0x1680500 body equal to _RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+    "+251 string 'Insufficient collateral for operation'",
+    "+276 string 'Only supplying is enabled'",
+    "+301 string 'Only borrowable tokens can be supplied'",
+    "+326 string 'Operation not allowed'",
+    "+351 string 'Insufficient spot balance for operation'"
+   ],
+   "relocations": [
+    {
+     "offset": 6,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 33,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 58,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 83,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 133,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 158,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 217,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 228,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 251,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 301,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 326,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 351,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "name": "<&FastCancelError as Display>::fmt: Order not eligible for fast cancel. / Order was never placed, already canceled, or filled.",
+   "component": "action-wire",
+   "dependency": null,
+   "start": 68970800,
+   "end": 68970858,
+   "source_symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt",
+   "codegen_units": 16,
+   "source_offset": 362,
+   "source_body_sha256": "c9d9fdcbdb9c66e8b9cdbb4c3969225363b557f55fc76e43c31c4b9a4ec7bebf",
+   "target_body_sha256": "2673478272db511b0942ca57f52ff97753a2c740cdd8700d4ae6effb9086eeb8",
+   "comparison": {
+    "bytes": 58,
+    "raw_equal_bytes": 50,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 50,
+    "equal_non_relocation_bytes": 50,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     22,
+     23,
+     24,
+     25,
+     47,
+     48,
+     49,
+     50
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+22 string 'Order not eligible for fast cancel.'",
+    "+47 string 'Order was never placed, already canceled, or filled.'"
+   ],
+   "relocations": [
+    {
+     "offset": 22,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 47,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    }
+   ]
+  },
+  {
+   "name": "<&LendActionError as Display>::fmt: Internal error (tag 12), else the BorrowLendError Display",
+   "component": "action-wire",
+   "dependency": null,
+   "start": 68970720,
+   "end": 68970759,
+   "source_symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt",
+   "codegen_units": 16,
+   "source_offset": 420,
+   "source_body_sha256": "75ef5674abd2fa579e985c3a5bdcf1acec6d037e409f6fe323dd5598e8816510",
+   "target_body_sha256": "0f60b7b0623e72bcd35e04348695cece16ed40db206ffeb6e855454aeff3a3e2",
+   "comparison": {
+    "bytes": 39,
+    "raw_equal_bytes": 31,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 31,
+    "equal_non_relocation_bytes": 31,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     22,
+     23,
+     24,
+     25,
+     35,
+     36,
+     37,
+     38
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+22 string 'Internal error'",
+    "+35 slot 0x41c8ab0 body equal to _ZN60_$LT$lend..BorrowLendError$u20$as$u20$core..fmt..Display$GT$3fmt"
+   ],
+   "relocations": [
+    {
+     "offset": 22,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 35,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ],
+ "harness_sha256": {
+  "harness/Cargo.lock": "536e210c22c78f441368236e37daf15b3b5c579a115e8b6b525a715cb42393d3",
+  "harness/Cargo.toml": "d5566135ed3ebbe0747d754c807b1706567472aae205d33fda62dc6e78fc7464",
+  "harness/app/Cargo.toml": "098feac80deae390a37f4e9b9a460a11f2df889f00697aedd6001c7ebffeb436",
+  "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+  "harness/app/src/main.rs": "6056acd862977c323b043a506c687279672bd24dec71cc2ccfcb0ebac1dbd126",
+  "harness/lend/Cargo.toml": "9af04ffe72cc2d39380b9e7d2d3df0d8a1e8c9f5498af11589c7ebdc3f20daa4",
+  "harness/lend/src/lib.rs": "260d8da5797bf429767ce5a04577b58b3f18e5b4bc8d1e867500645340aaf4cf",
+  "harness/units/Cargo.toml": "b8d032cd254a41920e853a720bc5d38e726b406a0b4d5521dd2c6bf06c42c287",
+  "harness/units/src/lib.rs": "ff4e494a51f1c6af6c252ad9e01545d141cf3cd3ed2a8b133433547a463c754b"
+ }
+}

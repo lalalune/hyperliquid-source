@@ -1,0 +1,14 @@
+
+research/work-items/RE-001-i11363-w12n31-deposit-prune-vtables/probe.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN59_$LT$visitor..DepositPrune$u20$as$u20$visitor..Expected$GT$9expecting17h932a39b363e7c3c7E:
+
+0000000000000000 <_ZN59_$LT$visitor..DepositPrune$u20$as$u20$visitor..Expected$GT$9expecting17h932a39b363e7c3c7E>:
+   0:	48 8b 3e             	mov    (%rsi),%rdi
+   3:	48 8b 46 08          	mov    0x8(%rsi),%rax
+   7:	48 8b 40 18          	mov    0x18(%rax),%rax
+   b:	48 8d 35 00 00 00 00 	lea    0x0(%rip),%rsi        # 12 <_ZN59_$LT$visitor..DepositPrune$u20$as$u20$visitor..Expected$GT$9expecting17h932a39b363e7c3c7E+0x12>
+			e: R_X86_64_PC32	.rodata..Lanon.e88ce1c3c85b8684d30fd73554143eda.1-0x4
+  12:	ba 44 00 00 00       	mov    $0x44,%edx
+  17:	ff e0                	jmp    *%rax

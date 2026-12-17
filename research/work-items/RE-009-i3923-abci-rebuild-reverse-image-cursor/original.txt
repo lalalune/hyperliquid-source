@@ -1,0 +1,24 @@
+0514dc21 488b4740 mov rax, qword ptr [rdi + 0x40]
+0514dc2a 48ffc8 dec rax
+0514dc2d 48894740 mov qword ptr [rdi + 0x40], rax
+0514dc31 837f2001 cmp dword ptr [rdi + 0x20], 1
+0514dc3b 488b4728 mov rax, qword ptr [rdi + 0x28]
+0514dc3f 4c8b4738 mov r8, qword ptr [rdi + 0x38]
+0514dc48 488b7730 mov rsi, qword ptr [rdi + 0x30]
+0514dc61 488b4730 mov rax, qword ptr [rdi + 0x30]
+0514dc80 0fb7b0c2010000 movzx esi, word ptr [rax + 0x1c2]
+0514dc87 488b84f0c8010000 mov rax, qword ptr [rax + rsi*8 + 0x1c8]
+0514dd36 48c7472001000000 mov qword ptr [rdi + 0x20], 1
+0514dd60 488b8860010000 mov rcx, qword ptr [rax + 0x160]
+0514dd70 48ffc6 inc rsi
+0514dd73 440fb780c0010000 movzx r8d, word ptr [rax + 0x1c0]
+0514dd83 498d50ff lea rdx, [r8 - 1]
+0514dd96 4e8b8cc1c0010000 mov r9, qword ptr [rcx + r8*8 + 0x1c0]
+0514de7a 450fb791c2010000 movzx r10d, word ptr [r9 + 0x1c2]
+0514de82 488d04d1 lea rax, [rcx + rdx*8]
+0514de86 480568010000 add rax, 0x168
+0514de8c 48c1e205 shl rdx, 5
+0514de90 4801ca add rdx, rcx
+0514de93 4c894f28 mov qword ptr [rdi + 0x28], r9
+0514de97 48c7473000000000 mov qword ptr [rdi + 0x30], 0
+0514de9f 4c895738 mov qword ptr [rdi + 0x38], r10

@@ -1,0 +1,10 @@
+$ census.py --register
+skipped {"claimed by another task": 5, "fewer than 24 literal bytes": 25, "harness function without a settled reference": 3, "not generic and a reference names something else": 3, "owner of the harness function unknown": 3, "short concrete function with an open reference": 3}
+verified {"bytes": 2840, "bytes rust-alloc": 240, "bytes rust-core": 1880, "bytes vendored-crates": 720, "distinct bodies": 11, "raw_equal_bytes": 2537, "references equal": 66, "references open": 17, "references same function": 5, "replaced": 3, "windows": 21, "windows rust-alloc": 1, "windows rust-core": 16, "windows vendored-crates": 4}
+registered 18 new windows, replaced 3
+$ python3 -m unittest tests/test_harness_rematch_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.086s
+
+OK

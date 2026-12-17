@@ -1,0 +1,34 @@
+Traceback (most recent call last):
+  File "/home/user/jobs/2/tools/x86_115.py", line 632, in bytes_at
+    offset = self.image.offset(addr)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/tools/x86_115.py", line 81, in offset
+    raise EvidenceError("address outside file-backed sections: %#x" % va)
+x86_115.EvidenceError: address outside file-backed sections: 0x111111109e5d124e
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/jobs/2/research/work-items/RE-001-i11360-w13n7-fixed-record-decode/replay.py", line 111, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11360-w13n7-fixed-record-decode/replay.py", line 94, in main
+    mutant,_=target(img,case,{addr:byte})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11360-w13n7-fixed-record-decode/replay.py", line 23, in target
+    m.run(0x5968840,{X.RDI:OUT,X.RSI:DEC})
+  File "/home/user/jobs/2/tools/x86_115.py", line 792, in run
+    pc = self.step(row)
+         ^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/tools/x86_115.py", line 817, in step
+    result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
+                          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/tools/x86_115.py", line 686, in get
+    return self.memory.read(self.address(operand), width)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/tools/x86_115.py", line 611, in read
+    return int.from_bytes(self.bytes_at(addr, count), "little")
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/tools/x86_115.py", line 634, in bytes_at
+    raise Halt("read outside every mapping: %#x" % addr)
+x86_115.Halt: read outside every mapping: 0x111111109e5d124e

@@ -1,0 +1,98 @@
+{
+  "cfg_corruption_controls": 14,
+  "source_mutation_mismatches": {
+    "baseline": 0,
+    "precision9": 170,
+    "keep_negative_zero": 1048,
+    "drop_final_zero": 3920
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_start": "0x44a61d0",
+  "target_end": "0x44a6312",
+  "source_length": 322,
+  "target_length": 322,
+  "source_sha256": "c6cb3a987b24c77d77a53f6f0714df05d0eaa86ca3a614cec593de3985bf7dbe",
+  "linked_sha256": "2039c65ee3e8261080b943d077e02da6815aeff2c73c0467dc910768fcf5707b",
+  "target_body_sha256": "5755053649d020f6910130a3c8545f3ea7be8487550b0344e144816e504a75d0",
+  "raw_equal": false,
+  "normalization_masks": [],
+  "aligned_equal_bytes": 204,
+  "relocations": [
+    {
+      "offset": 29,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt",
+      "role": "f64 Display GOT",
+      "destination": 105777784,
+      "target_rela_addend": 23627584
+    },
+    {
+      "offset": 41,
+      "kind": 2,
+      "addend": -4,
+      "symbol": ".Lanon.5ef4fed55e6cce68a52e179c813c937b.1",
+      "role": "precision 10 template",
+      "destination": 4561048,
+      "target_rela_addend": null
+    },
+    {
+      "offset": 57,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+      "role": "alloc fmt format_inner GOT",
+      "destination": 105772776,
+      "target_rela_addend": 21095328
+    },
+    {
+      "offset": 170,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_rjem_malloc",
+      "role": "jemalloc malloc GOT",
+      "destination": 105772160,
+      "target_rela_addend": 104159280
+    },
+    {
+      "offset": 224,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_rjem_sdallocx",
+      "role": "jemalloc sdallocx GOT",
+      "destination": 105772192,
+      "target_rela_addend": 104193584
+    },
+    {
+      "offset": 284,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+      "role": "allocation error GOT",
+      "destination": 105772184,
+      "target_rela_addend": 21095012
+    },
+    {
+      "offset": 310,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_rjem_sdallocx",
+      "role": "jemalloc sdallocx GOT",
+      "destination": 105772192,
+      "target_rela_addend": 104193584
+    },
+    {
+      "offset": 318,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume",
+      "role": "Unwind Resume PLT",
+      "destination": 104794704,
+      "target_rela_addend": null
+    }
+  ],
+  "identity_controls": 0,
+  "decimal_cases": 4250,
+  "decimal_output_sha256": "db74376afff1f0c7057e69330951c0144e4ac3cf6641ebe61ff4ac07b1d54753",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

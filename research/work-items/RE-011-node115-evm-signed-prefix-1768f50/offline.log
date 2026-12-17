@@ -1,0 +1,268 @@
+research/work-items/RE-011-node115-evm-signed-prefix-1768f50
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-011-node115-evm-signed-list-1768fe0/Cargo.toml --target-dir work/list/target
+   Compiling evm_tx_wire v0.0.0 (research/work-items/RE-011-node115-evm-tx-wire-176b400)
+   Compiling evm_signed_list v0.0.0 (research/work-items/RE-011-node115-evm-signed-list-1768fe0)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests lib.rs (work/list/target/debug/deps/evm_signed_list-83065796fe6ccc08)
+
+running 3 tests
+test tests::list_strides_and_cache_words ... ok
+test tests::capacity_rounding_and_order ... ok
+test tests::unwind_drops_completed_prefix_and_remaining_input_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests main.rs (work/list/target/debug/deps/evm_signed_list-36e58e8d75333dea)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests evm_signed_list
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-011-node115-evm-signed-prefix-1768f50/verify.py --rebuild
+RE-011-node115-evm-signed-prefix-1768f50 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+cargo +1.95.0 rustc --release --offline --locked --bin evm_signed_list -- -Csave-temps
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling evm_tx_wire v0.0.0 (<temporary workspace>/RE-011-node115-evm-signed-list-1768fe0/RE-011-node115-evm-tx-wire-176b400)
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling evm_signed_list v0.0.0 (<temporary workspace>/RE-011-node115-evm-signed-list-1768fe0)
+    Finished `release` profile [optimized] target(s) in 39.61s
+   Compiling evm_signed_list v0.0.0 (<temporary workspace>/RE-011-node115-evm-signed-list-1768fe0)
+    Finished `release` profile [optimized] target(s) in 3.61s
+two builds agree
+   Compiling evm_signed_list v0.0.0 (<temporary workspace>/RE-011-node115-evm-signed-list-1768fe0)
+    Finished `release` profile [optimized] target(s) in 3.84s
+wide signature rejected: different body
+   Compiling evm_signed_list v0.0.0 (<temporary workspace>/RE-011-node115-evm-signed-list-1768fe0)
+    Finished `release` profile [optimized] target(s) in 4.04s
+reverse iteration rejected: no in-place guard
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows": {
+    "prefix": {
+      "start": 24547152,
+      "end": 24547287,
+      "symbol": "_ZN4core3ptr94drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDrop$LT$evm_signed_list..SignedWire$GT$$GT$17h53043fdaf59900abE.llvm.1757053326365810482",
+      "source_sha256": "9fa953ef753550ac78226a80bc0d05daec6798233047e3ce2347aa9d19d2903f",
+      "target_sha256": "e146f5a3cf0da31ea8777627d6a6fc45e6127185f8daff1846d77beadd9a9225",
+      "raw_equal": 119,
+      "raw_diff_offsets": [
+        65,
+        66,
+        67,
+        68,
+        112,
+        113,
+        114,
+        115,
+        125,
+        126,
+        127,
+        128,
+        131,
+        132,
+        133,
+        134
+      ],
+      "non_relocation_equal": 119,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 4,
+          "object_symbol": "_ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482",
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "width": 4,
+          "kind": 4,
+          "object_symbol": "_ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482",
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 4,
+          "object_symbol": "_Unwind_Resume",
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 9,
+          "object_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4
+        }
+      ]
+    }
+  },
+  "element_control": {
+    "start": 24546512,
+    "end": 24547149,
+    "symbol": "_ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482",
+    "source_sha256": "15df457e313d3aea16befecee4900b7f48e7eebcb82b0ac3c903174122f1f0af",
+    "target_sha256": "1b68ee66ce099a11c7f2f8f8dfda071d658627bbd90dfef28a6b55bad11c6c53",
+    "raw_equal": 605,
+    "raw_diff_offsets": [
+      30,
+      31,
+      32,
+      33,
+      97,
+      98,
+      99,
+      100,
+      184,
+      185,
+      186,
+      187,
+      253,
+      254,
+      255,
+      256,
+      338,
+      339,
+      340,
+      341,
+      464,
+      465,
+      466,
+      467,
+      541,
+      542,
+      543,
+      544,
+      595,
+      596,
+      597,
+      598
+    ],
+    "non_relocation_equal": 605,
+    "non_relocation_diffs": 0,
+    "relocations": [
+      {
+        "offset": 30,
+        "width": 4,
+        "kind": 2,
+        "object_symbol": ".rodata._ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482",
+        "addend": -4
+      },
+      {
+        "offset": 97,
+        "width": 4,
+        "kind": 9,
+        "object_symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 184,
+        "width": 4,
+        "kind": 9,
+        "object_symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 253,
+        "width": 4,
+        "kind": 9,
+        "object_symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 338,
+        "width": 4,
+        "kind": 9,
+        "object_symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 464,
+        "width": 4,
+        "kind": 9,
+        "object_symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 541,
+        "width": 4,
+        "kind": 9,
+        "object_symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 595,
+        "width": 4,
+        "kind": 9,
+        "object_symbol": "_rjem_sdallocx",
+        "addend": -4
+      }
+    ]
+  },
+  "destinations": {
+    "_ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482": 24546512,
+    "_Unwind_Resume": 104794704,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": 105772224,
+    ".rodata._ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482": 4723552,
+    "_rjem_sdallocx": 105772192
+  },
+  "relative_slots": {
+    "105772224": 23596203,
+    "105772192": 104193584
+  },
+  "jumps": [
+    {
+      "offset": 0,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".text._ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482",
+      "addend": 43
+    },
+    {
+      "offset": 4,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".text._ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482",
+      "addend": 316
+    },
+    {
+      "offset": 8,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".text._ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482",
+      "addend": 79
+    },
+    {
+      "offset": 12,
+      "width": 4,
+      "kind": 2,
+      "object_symbol": ".text._ZN4core3ptr48drop_in_place$LT$evm_signed_list..SignedWire$GT$17hdde6f4a8222c47aaE.llvm.1757053326365810482",
+      "addend": 170
+    }
+  ],
+  "table_hex": "9b792e01a87a2e01b7792e010e7a2e01",
+  "caller": 24547825
+}
+stride rejected: non-relocation difference
+element call rejected: unknown destination
+unwind call rejected: unknown destination
+element opcode rejected: non-relocation difference
+element table rejected: jump entry

@@ -1,0 +1,170 @@
+{
+  "reference_commit": "28db14324bba70fec04fd2692ad2adbec7958044",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "helpers": {
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/foundation_lsda_call_site.py": "017bf3d520cb97554a20b2255414a6f86afef67317d15d05af9d66be803ee4fd"
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "component_record": {
+    "id": "transport",
+    "name": "Network transport",
+    "patterns": [
+      "net_utils/*"
+    ],
+    "depends_on": [
+      "foundation",
+      "serialization"
+    ],
+    "scope": "TCP framing, LZ4, channels, rate limits and reconnects",
+    "first_task": "Map frame lengths, compression boundaries and error handling without network traffic.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-lz4-decode",
+      "src/node115-ipv6-groups",
+      "src/node115-lz4-literal-encoder",
+      "src/node115-lz4-dictionary-kernel",
+      "src/node115-tcp-compression-plan",
+      "src/node115-lz4-match-extension",
+      "src/node115-lz4-match-sequence",
+      "src/node115-tcp-stream-frame-lz4",
+      "src/node115-frame-stream",
+      "src/node115-h2-framing",
+      "src/node115-http-header-writer",
+      "src/node115-listener-prefix",
+      "src/node115-owned-frame-send",
+      "src/node115-owned-tcp-receive",
+      "src/node115-packed-word-step",
+      "src/node115-tcp-bincode-error",
+      "src/node115-tcp-frame-plan",
+      "src/node115-write-progress",
+      "src/net-utils"
+    ]
+  },
+  "focused_registry_records": [
+    {
+      "registry": "research/byte-windows/fde-twins-foundation.json",
+      "record": {
+        "id": "node115-fde-twin-4ece720",
+        "label": "foundation anyhow From TryFromIntError (0x14cc9f0) [FDE twin of 0x14cc9f0; relocation destinations unverified]",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 82634528,
+        "end": 82634559,
+        "target_body_sha256": "eaf54bd96f9057ad6da4f4eafffe284cc0928f2f55c380f64b79d1edfcddf0be",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-modified-time/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 422,
+          "body_sha256": "5a4c75aae15025019d307e0980df4b2623d3fe018812a91172dbcc3f8ff20bb1"
+        },
+        "source_kind": "published-crate rebuild (reused for an FDE twin)",
+        "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+        "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+          "pointer": [
+            "records",
+            1228,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "registry": "research/byte-windows/fp-transport.json",
+      "record": {
+        "id": "node115-fp-tcp-client-5ab2680",
+        "label": "TcpClient connect poll (0x5ab2680)",
+        "component": "transport",
+        "target": "node115",
+        "start": 95102592,
+        "end": 95104601,
+        "target_body_sha256": "5f642b875e6f983d6bd55615e454cf73bf3fd14a10014d56b8bcb3002106f742",
+        "source": {
+          "path": "research/work-items/RE-012-node115-connect-poll/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "232768be2cec20fa11a7129aac2e69752e66e61b5ea5702333655bbfdb563905",
+          "length": 2066
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+        "evidence": "research/work-items/RE-012-node115-connect-poll/records.json",
+        "comparison_mode": "extent-mismatch"
+      }
+    },
+    {
+      "registry": "research/byte-windows/fp-transport.json",
+      "record": {
+        "id": "node115-fp-tcp-client-5ab2e60",
+        "label": "TcpClient write poll (0x5ab2e60)",
+        "component": "transport",
+        "target": "node115",
+        "start": 95104608,
+        "end": 95107661,
+        "target_body_sha256": "fe2f33611b4eae18a0e1d42f649af2c51803da6e22d2726c7f80f6dd0832333e",
+        "source": {
+          "path": "research/work-items/RE-012-node115-chunk-write/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1418,
+          "body_sha256": "45a025e38f2ebd47725e0a4cdb1143db6887cd0e6d09044f4671c21791c41882",
+          "length": 2968
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+        "evidence": "research/work-items/RE-012-node115-chunk-write/records.json",
+        "comparison_mode": "extent-mismatch"
+      }
+    },
+    {
+      "registry": "research/byte-windows/fp-transport.json",
+      "record": {
+        "id": "node115-fp-chunk-write-5ab5be0",
+        "label": "TCP write body poll (0x5ab5be0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 95116256,
+        "end": 95120604,
+        "target_body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186",
+        "source": {
+          "path": "research/work-items/RE-012-node115-tcp-write-polls/write-body.placed.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 4348,
+          "body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186"
+        },
+        "source_kind": "first-party clean-room rebuild (relocations placed)",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 111 relocation fields placed (1 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (43 rows)",
+        "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
+        "relocations": null,
+        "prior_candidate": {
+          "id": "node115-fp-chunk-write-5ab5be0",
+          "label": "TCP write body poll (0x5ab5be0)",
+          "component": "transport",
+          "target": "node115",
+          "start": 95116256,
+          "end": 95120604,
+          "target_body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186",
+          "source": {
+            "path": "research/work-items/RE-012-node115-chunk-write/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 4386,
+            "body_sha256": "15b810822f64094a5c2e5e67bd18dd688b154d1cbc980600612166b3cd7548c7",
+            "length": 3819
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP write or cancellation call path",
+          "evidence": "research/work-items/RE-012-node115-chunk-write/records.json",
+          "comparison_mode": "extent-mismatch"
+        }
+      }
+    }
+  ]
+}

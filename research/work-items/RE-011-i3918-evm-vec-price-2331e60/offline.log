@@ -1,0 +1,33 @@
++ cd research/work-items/RE-011-i3918-evm-vec-price-2331e60
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ python3 --version
+Python 3.12.3
++ python3 -c 'import elftools; print(elftools.__version__)'
+0.33
++ CARGO_TARGET_DIR=../../../work/b3918/cargo
++ cargo +1.95.0 test --offline --locked
+   Compiling evm-tx-vec-price-115 v0.1.0 (/workspace/agent-2/research/work-items/RE-011-i3918-evm-vec-price-2331e60)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests tx.rs (../../../work/b3918/cargo/debug/deps/tx-cda19f011bb224df)
+
+running 3 tests
+test tests::noncanonical_tag_with_zero_low_byte ... ok
+test tests::legacy_absent_and_present ... ok
+test tests::price_and_access_list ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Legacy 0x2331e60 1153 bytes, raw equal 1077 relocations 22 non-reloc diffs 0
+Eip2930 0x2332ac0 993 bytes, raw equal 922 relocations 21 non-reloc diffs 0
+distinct destinations 14
+rejected as u64 != 0 non-relocation difference
+rejected [0xc1] non-relocation difference
+rejected "Gas" key literal
+rejected header(s, 7)? non-relocation difference
+rebuild matches records and unmodified object bodies
++ sha256sum bodies.bin records.json
+076dfa011787789caaee87e6524dd4f7c6d032e19022a76d8978356bb3b3f121  bodies.bin
+1d9daabaf43a877ae798539bcd65f98ffa9db03bc2692054c6c432ebee185f54  records.json

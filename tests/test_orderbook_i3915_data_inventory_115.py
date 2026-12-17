@@ -23,6 +23,11 @@ class OrderbookDataInventory115(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(done.stdout, (PACKET / "offline.log").read_text().split("\n", 1)[1])
 
+    def test_slots_replay(self):
+        done = subprocess.run([sys.executable, str(PACKET / "slots.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(done.stdout, (PACKET / "slots.log").read_text().split("\n", 1)[1])
+
     def test_vtable_controls(self):
         base, words, starts = 0x1000, [0, 24, 8, 0] + [0] * 8, {0x500, 0x600}
         good = {base: 0x500, base + 24: 0x600}

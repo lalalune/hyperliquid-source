@@ -1,0 +1,994 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "closure_lower_bound": 583,
+ "summary": {
+  "dependency": [
+   57,
+   43625
+  ],
+  "other": [
+   3,
+   3596
+  ],
+  "registry": [
+   7,
+   8426
+  ],
+  "registry-location": [
+   1,
+   971
+  ],
+  "undecided": [
+   1,
+   2468
+  ]
+ },
+ "total_function_windows_bounds": [
+  590,
+  592
+ ],
+ "rows": [
+  {
+   "start": 25580912,
+   "end": 25583142,
+   "cls": "registry",
+   "owner": null,
+   "why": "MainOrHip3 reader; RE-001 owners: proved own-type MainOrHip3 (reviewed); only caller codec 0x1c31270",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 35609904,
+   "end": 35610071,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    68319152,
+    86436160
+   ]
+  },
+  {
+   "start": 35613760,
+   "end": 35614050,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    68318064,
+    86442336
+   ]
+  },
+  {
+   "start": 36002368,
+   "end": 36003652,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of rmp-serde",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    36008592
+   ]
+  },
+  {
+   "start": 36120432,
+   "end": 36121612,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of rmp-serde",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    87005744
+   ]
+  },
+  {
+   "start": 36132272,
+   "end": 36133424,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of rmp-serde",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 36390336,
+   "end": 36392216,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 36395408,
+   "end": 36397157,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 36947056,
+   "end": 36947493,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    95867968
+   ]
+  },
+  {
+   "start": 36988560,
+   "end": 36989065,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    37131776
+   ]
+  },
+  {
+   "start": 37131776,
+   "end": 37132281,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    36988560
+   ]
+  },
+  {
+   "start": 37183120,
+   "end": 37184231,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 37219216,
+   "end": 37220585,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 37737600,
+   "end": 37739345,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of alloc, core",
+   "locations": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 38952976,
+   "end": 38954677,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    83921824,
+    84266672
+   ]
+  },
+  {
+   "start": 41228880,
+   "end": 41229381,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    69236560,
+    81210000
+   ]
+  },
+  {
+   "start": 44598864,
+   "end": 44599835,
+   "cls": "registry-location",
+   "owner": null,
+   "why": "first-party Locations assets, dex-registry",
+   "locations": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+    "l1/src/dex_registry/clearinghouses.rs",
+    "l1/src/qtys/impl_ntl.rs",
+    "l1/src/qtys/impl_wei.rs",
+    "l1/src/qtys/mod.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 45641616,
+   "end": 45641758,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 45888272,
+   "end": 45888289,
+   "cls": "registry",
+   "owner": null,
+   "why": "serde newtype shim naming registry type Hip3Deployer",
+   "locations": [],
+   "type_string": "Hip3Deployer",
+   "names": [],
+   "copies": [
+    37540528,
+    45871280,
+    47282032,
+    57273968,
+    71957792,
+    72507920,
+    72512352,
+    88727616,
+    92049872,
+    93188928,
+    94415424
+   ]
+  },
+  {
+   "start": 45892768,
+   "end": 45893478,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    21744608
+   ]
+  },
+  {
+   "start": 47106464,
+   "end": 47106660,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    90681168
+   ]
+  },
+  {
+   "start": 47376768,
+   "end": 47377550,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    47377552
+   ]
+  },
+  {
+   "start": 47377552,
+   "end": 47378334,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    47376768
+   ]
+  },
+  {
+   "start": 48099904,
+   "end": 48100035,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    36701328,
+    37932800
+   ]
+  },
+  {
+   "start": 49008320,
+   "end": 49008794,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    49061856
+   ]
+  },
+  {
+   "start": 49198944,
+   "end": 49200717,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of alloc",
+   "locations": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 49204544,
+   "end": 49205557,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 49368272,
+   "end": 49369516,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of alloc",
+   "locations": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 50252064,
+   "end": 50254261,
+   "cls": "registry",
+   "owner": null,
+   "why": "MainOrHip3 reader; RE-001 owners: proved own-type MainOrHip3 (reviewed); only caller any_inner 0x33900c0",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 59558464,
+   "end": 59558941,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    37643152
+   ]
+  },
+  {
+   "start": 59691136,
+   "end": 59691214,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 62698320,
+   "end": 62698823,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 62699200,
+   "end": 62699526,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 63212352,
+   "end": 63214098,
+   "cls": "registry",
+   "owner": null,
+   "why": "deploy checks: field name deployer; messages on deployer trading fee share, existing perp asset name, szDecimals (one, token full name, could be spot deploy); callers are the 3 registry request-forward windows",
+   "locations": [],
+   "type_string": null,
+   "names": [
+    "deployer"
+   ],
+   "copies": []
+  },
+  {
+   "start": 63858464,
+   "end": 63859251,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 64136880,
+   "end": 64137002,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 64598208,
+   "end": 64598650,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 66158064,
+   "end": 66158361,
+   "cls": "other",
+   "owner": "foundation",
+   "why": "first-party Locations of foundation",
+   "locations": [
+    "base/src/l1_map/entry.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 66166544,
+   "end": 66166685,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 68318064,
+   "end": 68318354,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    35613760,
+    86442336
+   ]
+  },
+  {
+   "start": 68319152,
+   "end": 68319319,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    35609904,
+    86436160
+   ]
+  },
+  {
+   "start": 68789872,
+   "end": 68790934,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of rmp-serde",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 68797888,
+   "end": 68799045,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of rmp-serde",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 69217408,
+   "end": 69218300,
+   "cls": "other",
+   "owner": "assets",
+   "why": "first-party Locations of assets, foundation",
+   "locations": [
+    "base/src/l1_map/entry.rs",
+    "l1/src/perp_meta.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 69236560,
+   "end": 69237061,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    41228880,
+    81210000
+   ]
+  },
+  {
+   "start": 70293520,
+   "end": 70293787,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 71793920,
+   "end": 71796327,
+   "cls": "other",
+   "owner": "assets",
+   "why": "first-party Locations of assets",
+   "locations": [
+    "l1/src/perp_meta.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 71957792,
+   "end": 71957809,
+   "cls": "registry",
+   "owner": null,
+   "why": "serde newtype shim naming registry type Hip3Deployer",
+   "locations": [],
+   "type_string": "Hip3Deployer",
+   "names": [],
+   "copies": [
+    37540528,
+    45871280,
+    45888272,
+    47282032,
+    57273968,
+    72507920,
+    72512352,
+    88727616,
+    92049872,
+    93188928,
+    94415424
+   ]
+  },
+  {
+   "start": 72011824,
+   "end": 72014292,
+   "cls": "undecided",
+   "owner": null,
+   "why": "only std once.rs Location; callers are the parked tag-52 vault lookup group; RE-001 owners lists vaults inventory",
+   "locations": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 72081568,
+   "end": 72082028,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 75733168,
+   "end": 75735370,
+   "cls": "registry",
+   "owner": null,
+   "why": "MainOrHip3 reader; RE-001 owners: proved own-type MainOrHip3 (reviewed); only caller codec 0x4ae7bd0",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 81210000,
+   "end": 81210501,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    41228880,
+    69236560
+   ]
+  },
+  {
+   "start": 81884544,
+   "end": 81884864,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-core",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 82124304,
+   "end": 82124469,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    40584624,
+    46798368,
+    90425312,
+    95571904
+   ]
+  },
+  {
+   "start": 83921824,
+   "end": 83923525,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    38952976,
+    84266672
+   ]
+  },
+  {
+   "start": 86436160,
+   "end": 86436327,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    35609904,
+    68319152
+   ]
+  },
+  {
+   "start": 86442336,
+   "end": 86442626,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    35613760,
+    68318064
+   ]
+  },
+  {
+   "start": 86459008,
+   "end": 86460659,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of rmp-serde",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    86898944
+   ]
+  },
+  {
+   "start": 86711552,
+   "end": 86712873,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of rmp-serde",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": []
+  },
+  {
+   "start": 86898944,
+   "end": 86900595,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of rmp-serde",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/encode.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    86459008
+   ]
+  },
+  {
+   "start": 88727616,
+   "end": 88727633,
+   "cls": "registry",
+   "owner": null,
+   "why": "serde newtype shim naming registry type Hip3Deployer",
+   "locations": [],
+   "type_string": "Hip3Deployer",
+   "names": [],
+   "copies": [
+    37540528,
+    45871280,
+    45888272,
+    47282032,
+    57273968,
+    71957792,
+    72507920,
+    72512352,
+    92049872,
+    93188928,
+    94415424
+   ]
+  },
+  {
+   "start": 90681168,
+   "end": 90681364,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of serde-json",
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    47106464
+   ]
+  },
+  {
+   "start": 93431808,
+   "end": 93433119,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of core",
+   "locations": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    93433120
+   ]
+  },
+  {
+   "start": 93433120,
+   "end": 93434431,
+   "cls": "dependency",
+   "owner": null,
+   "why": "library Locations of core",
+   "locations": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs"
+   ],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    93431808
+   ]
+  },
+  {
+   "start": 94440880,
+   "end": 94441630,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    94441632,
+    94442384,
+    94443136
+   ]
+  },
+  {
+   "start": 94441632,
+   "end": 94442382,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    94440880,
+    94442384,
+    94443136
+   ]
+  },
+  {
+   "start": 94442384,
+   "end": 94443134,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    94440880,
+    94441632,
+    94443136
+   ]
+  },
+  {
+   "start": 94443136,
+   "end": 94443886,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    94440880,
+    94441632,
+    94442384
+   ]
+  },
+  {
+   "start": 95867968,
+   "end": 95868405,
+   "cls": "dependency",
+   "owner": null,
+   "why": "no Location, no registry name: generic instance",
+   "locations": [],
+   "type_string": null,
+   "names": [],
+   "copies": [
+    36947056
+   ]
+  }
+ ]
+}

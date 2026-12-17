@@ -1,0 +1,79 @@
+
+work/w45-settle/final.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.settle_field:
+
+0000000000000000 <settle_field>:
+   0:	48 83 c2 f9          	add    $0xfffffffffffffff9,%rdx
+   4:	48 83 fa 0b          	cmp    $0xb,%rdx
+   8:	0f 87 be 00 00 00    	ja     cc <settle_field+0xcc>
+   e:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 15 <settle_field+0x15>
+			11: R_X86_64_PC32	.rodata.settle_field-0x4
+  15:	48 63 0c 90          	movslq (%rax,%rdx,4),%rcx
+  19:	48 01 c1             	add    %rax,%rcx
+  1c:	ff e1                	jmp    *%rcx
+  1e:	b8 6f 75 74 63       	mov    $0x6374756f,%eax
+  23:	33 06                	xor    (%rsi),%eax
+  25:	b9 63 6f 6d 65       	mov    $0x656d6f63,%ecx
+  2a:	33 4e 03             	xor    0x3(%rsi),%ecx
+  2d:	09 c1                	or     %eax,%ecx
+  2f:	0f 84 a0 00 00 00    	je     d5 <settle_field+0xd5>
+  35:	b8 64 65 74 61       	mov    $0x61746564,%eax
+  3a:	33 06                	xor    (%rsi),%eax
+  3c:	b9 61 69 6c 73       	mov    $0x736c6961,%ecx
+  41:	33 4e 03             	xor    0x3(%rsi),%ecx
+  44:	09 c1                	or     %eax,%ecx
+  46:	0f 85 80 00 00 00    	jne    cc <settle_field+0xcc>
+  4c:	b0 02                	mov    $0x2,%al
+  4e:	88 47 01             	mov    %al,0x1(%rdi)
+  51:	c6 07 09             	movb   $0x9,(%rdi)
+  54:	c3                   	ret
+  55:	48 b8 73 65 74 74 6c 	movabs $0x7246656c74746573,%rax
+  5c:	65 46 72
+  5f:	48 33 06             	xor    (%rsi),%rax
+  62:	48 b9 46 72 61 63 74 	movabs $0x6e6f697463617246,%rcx
+  69:	69 6f 6e
+  6c:	48 33 4e 06          	xor    0x6(%rsi),%rcx
+  70:	48 09 c1             	or     %rax,%rcx
+  73:	75 57                	jne    cc <settle_field+0xcc>
+  75:	b0 01                	mov    $0x1,%al
+  77:	88 47 01             	mov    %al,0x1(%rdi)
+  7a:	c6 07 09             	movb   $0x9,(%rdi)
+  7d:	c3                   	ret
+  7e:	48 b8 73 69 64 65 4e 	movabs $0x656d614e65646973,%rax
+  85:	61 6d 65
+  88:	48 33 06             	xor    (%rsi),%rax
+  8b:	0f b6 4e 08          	movzbl 0x8(%rsi),%ecx
+  8f:	48 83 f1 73          	xor    $0x73,%rcx
+  93:	48 09 c1             	or     %rax,%rcx
+  96:	75 34                	jne    cc <settle_field+0xcc>
+  98:	b0 04                	mov    $0x4,%al
+  9a:	88 47 01             	mov    %al,0x1(%rdi)
+  9d:	c6 07 09             	movb   $0x9,(%rdi)
+  a0:	c3                   	ret
+  a1:	f3 0f 6f 06          	movdqu (%rsi),%xmm0
+  a5:	0f b7 46 10          	movzwl 0x10(%rsi),%eax
+  a9:	66 0f 6e c8          	movd   %eax,%xmm1
+  ad:	66 0f 74 05 00 00 00 	pcmpeqb 0x0(%rip),%xmm0        # b5 <settle_field+0xb5>
+  b4:	00
+			b1: R_X86_64_PC32	.LCPI0_0-0x4
+  b5:	66 0f 74 0d 00 00 00 	pcmpeqb 0x0(%rip),%xmm1        # bd <settle_field+0xbd>
+  bc:	00
+			b9: R_X86_64_PC32	.LCPI0_1-0x4
+  bd:	66 0f db c8          	pand   %xmm0,%xmm1
+  c1:	66 0f d7 c1          	pmovmskb %xmm1,%eax
+  c5:	3d ff ff 00 00       	cmp    $0xffff,%eax
+  ca:	74 12                	je     de <settle_field+0xde>
+  cc:	b0 05                	mov    $0x5,%al
+  ce:	88 47 01             	mov    %al,0x1(%rdi)
+  d1:	c6 07 09             	movb   $0x9,(%rdi)
+  d4:	c3                   	ret
+  d5:	31 c0                	xor    %eax,%eax
+  d7:	88 47 01             	mov    %al,0x1(%rdi)
+  da:	c6 07 09             	movb   $0x9,(%rdi)
+  dd:	c3                   	ret
+  de:	b0 03                	mov    $0x3,%al
+  e0:	88 47 01             	mov    %al,0x1(%rdi)
+  e3:	c6 07 09             	movb   $0x9,(%rdi)
+  e6:	c3                   	ret

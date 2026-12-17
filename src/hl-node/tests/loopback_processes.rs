@@ -2,7 +2,7 @@
 //! Synchronize separate `hl-node` processes over loopback.
 
 use std::fs;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -19,7 +19,8 @@ use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::engine::{NodeBlock, NodeEngine, format_hex_20};
 use hl_node::http_server::{http_get, http_post};
 use net_utils::{
-    AbciStreamGreeting, FramedTcpStream, GossipRpcRequest, GossipRpcResponse, GreetingHash,
+    AbciStreamGreeting, ClientBlocksError, FramedTcpStream, GossipRpcRequest, GossipRpcResponse,
+    GreetingHash,
 };
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
@@ -238,6 +239,57 @@ fn send_blocks(stream: TcpStream, blocks: &[NodeBlock]) {
     let _ = stream.send_bincode(GossipRpcResponse::ClientBlocks(Ok(rows)));
 }
 
+fn rpc_from(source: u8, server: u8) -> TcpStream {
+    use socket2::{Domain, Socket, Type};
+    let socket = Socket::new(Domain::IPV4, Type::STREAM, None).unwrap();
+    socket
+        .bind(&SocketAddr::from((ip(source), 0)).into())
+        .unwrap();
+    socket
+        .connect(&SocketAddr::from((ip(server), 4002)).into())
+        .unwrap();
+    let stream: TcpStream = socket.into();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    stream
+}
+
+#[test]
+fn gossip_permits_are_held_during_decode_and_unknown_sources_cannot_read_blocks() {
+    let dir = Dir::new("admit");
+    dir.fill(ChainName::Testnet, 3, 1);
+    let _server = Node::start(&dir, Some(31), &[]);
+    let first = rpc_from(32, 31);
+    let second = rpc_from(32, 31);
+    // The ordinary pool allows two requests from this address. A third
+    // is refused before it sends any bytes, not after the read timeout.
+    let mut third = rpc_from(32, 31);
+    match third.read(&mut [0]) {
+        Ok(0) => {}
+        Err(err) if err.kind() == ErrorKind::ConnectionReset => {}
+        other => panic!("third connection was not refused: {other:?}"),
+    }
+    let mut client = framed(rpc_from(33, 31));
+    client
+        .send_bincode(GossipRpcRequest::ClientBlocks {
+            start_height: 1,
+            end_height: 1,
+        })
+        .unwrap();
+    let reply: GossipRpcResponse = client.recv_limited_bincode(4096).unwrap();
+    assert!(matches!(
+        reply,
+        GossipRpcResponse::ClientBlocks(Err(ClientBlocksError::PeerOnlyRequest))
+    ));
+    for stream in [first, second] {
+        let mut client = framed(stream);
+        client.send_bincode(GossipRpcRequest::Status).unwrap();
+        let reply: GossipRpcResponse = client.recv_limited_bincode(4096).unwrap();
+        assert!(matches!(reply, GossipRpcResponse::GossipStatus(Some(_))));
+    }
+}
+
 #[test]
 fn hostile_replies_leave_the_state_unchanged() {
     let dir = Dir::new("hostile");
@@ -256,9 +308,9 @@ fn hostile_replies_leave_the_state_unchanged() {
         });
     });
     let node = Node::start(&dir, Some(20), &[21, 22, 23, 24, 25, 26]);
-    // Silent clients must not stop the node from answering others.
-    let _silent: Vec<_> =
-        (0..4).map(|_| TcpStream::connect((ip(20), 4002)).unwrap()).collect();
+    // Four silent clients fill two separate per-address pools. The
+    // independent reader below still uses the exact 127.0.0.1 exception.
+    let _silent = [27, 27, 28, 28].map(|source| rpc_from(source, 20));
     for (peer, text) in [
         (21, "refused: blocks give state root"),
         (22, "unavailable: "),

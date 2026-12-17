@@ -1,0 +1,10 @@
+Assigned checkout /home/user/jobs/6; coordinator snapshot in focused-records.json.
+make doctor > work/w36/doctor.log 2>&1 : PASS (exit 0)
+make verify > work/w36/verify.log 2>&1 : PASS (exit 0)
+python3 -B research/work-items/RE-008-i3928-staking-rebuild-epoch-dual-edge/replay.py : PASS
+Two independent sequential library builds agree; four Rust tests pass; two compiled source mutations fail assertions as required.
+Isolated relocated root work/w36/epoch-dual-edge-relocated: same no-argument replay PASS; results.json and original.tsv identical.
+sha256sum -c research/work-items/RE-008-i3928-staking-rebuild-epoch-dual-edge/MANIFEST.sha256 : PASS
+git diff --check : PASS
+Full suite/catalogue: coordinator-owned, not rerun here.
+make reproduce: not applicable (no inventory/literal interpretation change).

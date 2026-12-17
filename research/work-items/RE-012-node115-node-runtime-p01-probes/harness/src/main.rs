@@ -1,0 +1,6 @@
+#[global_allocator]
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+fn main() {
+    std::hint::black_box(probes::g94::clone_s as fn(&probes::g94::S) -> probes::g94::S);
+}

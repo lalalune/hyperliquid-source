@@ -1,12 +1,12 @@
 $ python3 research/work-items/RE-001-i3914-l1-shared-residual-ownership/verify.py --write
-Checked 153 functions, 241 anchors.
+Checked 153 functions, 248 anchors.
   abci: 1 functions, 2239 bytes
   abci/own-location: 1 functions, 2239 bytes
   assets: 12 functions, 11549 bytes
   assets/named-string: 6 functions, 5600 bytes
   assets/own-location: 6 functions, 5949 bytes
-  dependency: 26 functions, 24674 bytes
-  dependency/library-callees: 1 functions, 392 bytes
+  dependency: 28 functions, 25605 bytes
+  dependency/library-callees: 3 functions, 1323 bytes
   dependency/library-location: 21 functions, 23319 bytes
   dependency/library-strings: 1 functions, 915 bytes
   dependency/library-thunk: 3 functions, 48 bytes
@@ -31,11 +31,11 @@ Checked 153 functions, 241 anchors.
   risk/own-location: 1 functions, 1276 bytes
   staking: 4 functions, 1871 bytes
   staking/field-names: 4 functions, 1871 bytes
-  unresolved: 48 functions, 84990 bytes
+  unresolved: 46 functions, 84059 bytes
   unresolved/caller-only: 1 functions, 572 bytes
   unresolved/field-names: 5 functions, 3545 bytes
   unresolved/inlined-location: 8 functions, 51060 bytes
-  unresolved/none: 34 functions, 29813 bytes
+  unresolved/none: 32 functions, 28882 bytes
   hold-out, Locations used <= 2: 54 same file, 4 other
   hold-out, Locations used <= 5: 75 same file, 6 other
   hold-out, Locations used <= 12: 101 same file, 10 other
@@ -49,6 +49,6 @@ test_controls_are_rejected (tests.test_l1_shared_residual_ownership_115.L1Shared
 test_every_anchor_holds (tests.test_l1_shared_residual_ownership_115.L1SharedResidualOwnership115.test_every_anchor_holds) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 1.960s
+Ran 3 tests in 1.397s
 
 OK

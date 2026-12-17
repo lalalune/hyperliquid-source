@@ -1,0 +1,19 @@
+Target: Linux x86-64 hl-node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 2e068446739e6ef1ffb577b2d4774b5cbfa41ed2
+make doctor verify: exit 0. analysis_ready=true; exact_rebuild_ready=false (whole-node evidence still missing).
+make verify: exit 0; 10801 manifests, 79037 entries verified at that checkpoint.
+make reproduce: exit 0; retained inventories reproduced.
+python3 research/work-items/RE-001-i3914-l1-shared-rebuild-uint-triple/portability.py: exit 0.
+short: isolated full replay PASS
+longer-independent-path: isolated full replay PASS
+Each isolated build used fresh output, offline locked Cargo, at most 2 jobs.
+Each replay: 4 Rust tests in each debug/release profile; 8 static evidence corruption controls; 4 compiling semantic mutants rejected.
+Complete adapter: source=324, target=324, 280/280 non-relocation bytes equal; 11 genuine relocation operands (44 bytes).
+Raw equality false; helper bodies/callee identity not closed; no registered coverage or gate update.
+Source machine bytes and relocation offset/type/addend/name identities reproduced at both paths. Only local Rust symbol hash suffixes differed; full raw values retained in portability-results.json.
+Earlier 317-byte System allocator mismatch and 324-byte array-initializer mismatch retained.
+Two initial isolation failures (executable permissions, local symbol suffix metadata) retained in portability-negative.txt; corrected and rerun, no controls disabled.
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; rustc 1.95.0 (59807616e), LLVM 22.1.2; cargo 1.95.0.
+No captured target execution or emulation. Full repository tests/catalogue remain coordinator-owned.
+Final no-argument replay and MANIFEST.sha256 check: PASS.
+Initial staged diff check rejected one trailing space on the ret disassembly line; output formatting corrected, staged diff check rerun before commit.

@@ -23,15 +23,15 @@ spec = importlib.util.spec_from_file_location('l1map_ops_rebuild', HERE.parent/'
 ops = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ops)
 rows = ops.rows
-scan = ops.functions
-CRATE = '18btree_owned_values'
+# The library, and the probe binary that names functions whose types all come from the standard library.
+CRATE = re.compile(r'(?:18btree_owned_values|24btree_owned_values_probe)')
 FAMILY = re.compile(r'(?<!\d)(?:16(?=insert_recursing)|9(?=bulk_push))(insert_recursing|bulk_push)')
 # `limit70` lowers one LLVM ThinLTO threshold (the default is 100). It is not a setting known from the node.
 BUILDS = {'default': '', 'limit70': ' -Cllvm-args=-import-instr-limit=70'}
 
 
 def portable(symbol):
-    return re.sub(r'\.llvm\.\d+', '', re.sub(rf'Cs[0-9A-Za-z]+_(?={CRATE})', '', symbol))
+    return re.sub(r'\.llvm\.\d+', '', re.sub(r'Cs[0-9A-Za-z]+_(?=(?:18btree_owned_values|24btree_owned_values_probe))', '', symbol))
 
 
 def compile_probe(directory):
@@ -41,10 +41,37 @@ def compile_probe(directory):
         subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--locked', '--bins'], cwd=HERE, env=env, check=True)
 
 
+def scan(directory):
+    """Every compiled function of this crate in one build, with every distinct body kept.
+
+    The shared scan of the ops packet drops a name that has two different bodies in two codegen units. Here the second
+    and later bodies are kept under `name#2`, `name#3`, ordered by length and then by bytes.
+    """
+    bodies, objects = {}, []
+    for source in sorted((HERE/'src/bin').glob('*.rs')):
+        for path in sorted((Path(directory)/'release/deps').glob(source.stem+'-*.o')):
+            if path.read_bytes()[:4] != b'\x7fELF':
+                continue
+            obj = rows.insert.Object(path)
+            obj.others = objects
+            objects.append(obj)
+            for name, kind, section, value, size in obj.symbols:
+                if kind != 2 or not section or size < rows.MINIMUM or not CRATE.search(name) or not FAMILY.search(name):
+                    continue
+                code = obj.content(section)[value:value+size]
+                links = [(a-value, k, x, n) for a, k, x, n in obj.relocations(section) if value <= a < value+size]
+                table = next((i for i, n in enumerate(obj.names) if n == '.gcc_except_table.'+name), None)
+                bodies.setdefault(portable(name), {}).setdefault(code, (code, links, obj.content(table) if table else b'', obj))
+    found = {}
+    for name, entries in bodies.items():
+        for i, code in enumerate(sorted(entries, key=lambda c: (len(c), c))):
+            found[name+(f'#{i+1}' if i else '')] = entries[code]
+    return found
+
+
 def functions(directory):
     """The two tree functions for this crate's types, from both builds."""
-    return {f'{build}/{name}': entry for build in BUILDS for name, entry in scan(Path(directory)/build).items()
-            if CRATE in name and FAMILY.search(name)}
+    return {f'{build}/{name}': entry for build in BUILDS for name, entry in scan(Path(directory)/build).items()}
 
 
 def kind(symbol):

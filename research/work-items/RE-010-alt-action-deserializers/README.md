@@ -9,22 +9,22 @@ original ELF virtual addresses. The captured node was only read, never executed.
 The node reads its `Action` enum from JSON and MessagePack. The enum is tagged by `type`, so serde
 buffers the input and decodes each payload from the buffer. Votes also occur in the state without such a tag
 and are then read directly. One independent Rust description of the
-payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,254 whole
-`.text` functions (8,791,808 bytes) outside their relocation fields.
+payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,438 whole
+`.text` functions (9,151,646 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Deserialize` of a type written here | 3,111 | 1,051,177 |
-| serde generic that refers to the name of one of these types | 997 | 3,794,752 |
-| other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 5,146 | 3,945,879 |
+| `Deserialize` of a type written here | 3,218 | 1,122,835 |
+| serde generic that refers to the name of one of these types | 1,042 | 4,050,144 |
+| other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 5,178 | 3,978,667 |
 
-Raw equality is 8,118,917 of 8,791,808 bytes. Other packets already hold many of these functions. This packet
-registers the 987 that no other packet holds, 1,171,099 bytes. Of these, 475 windows (273,593 B) are
+Raw equality is 8,454,563 of 9,151,646 bytes. Other packets already hold many of these functions. This packet
+registers the 1,022 that no other packet holds, 1,273,135 bytes. Of these, 500 windows (301,306 B) are
 `Deserialize` bodies of types written here. The others are library code with `dependency: vendored-crates`:
-324 (771,924 B) name an Action type or are called by such a decoder, and 188 (125,582 B) have no
+345 (837,412 B) name an Action type or are called by such a decoder, and 177 (134,417 B) have no
 established caller and are registered neutrally under foundation.
 
-9,254 records rest on 1,939 compiled bodies. Equal bodies at several addresses are separate target functions;
+9,438 records rest on 1,997 compiled bodies. Equal bodies at several addresses are separate target functions;
 windows that reuse a body say so in `source_kind`.
 
 ## What counts as a match
@@ -43,7 +43,7 @@ outside relocations and then checks what each operand refers to:
 - A decoder of this crate needs such a name, literals of two or more characters, a jump table, or an accepted
   caller that calls it at that place. A library generic without them needs 128 or more bytes of code.
 
-29,060 operands are checked this way. The other 154,979 are only recorded: calls, panic locations and vtables.
+30,843 operands are checked this way. The other 159,697 are only recorded: calls, panic locations and vtables.
 
 ### Copies that call other functions
 
@@ -51,8 +51,8 @@ One compiled body may stand for several target functions only if they call the s
 [audit](../RE-005-node115-reuse-callee-audit/README.md)). `other_callees()` compares each copy with the lowest copy of the
 same compiled function, call by call, with the audit's own comparison. It also covers library records and calls
 through the GOT, which the audit's table does not. A callee must have the same address, the same body, or the same body outside
-displacements. 1,955 of the 9,254 records fail (268 decoders of this crate, 86,979 B; 1,687 library generics,
-2,624,511 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
+displacements. 1,983 of the 9,438 records fail (278 decoders of this crate, 98,886 B; 1,705 library generics,
+2,685,845 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
 only in displacements are not followed further.
 
 ### Correction of the first record
@@ -78,6 +78,51 @@ matched, so the operand of each call gave the target's decoder for the same payl
 Only variants with more than one field or with named fields have such a string. Variants with one plain value keep
 their wire letters, and what they mean is unknown.
 
+### Wrapper names read from the target (2026-12-17)
+
+The source named two wrappers of input text and collections after a guess (`Text`, and `UnvalidatedCollection` at every
+level). Bodies of the same size differed from the target in one byte: the length of the name that they pass to
+`deserialize_newtype_struct`. The literal at that operand gives the name:
+
+| Place | Was | Target | Example |
+| --- | --- | --- | --- |
+| `SetUsdcEvmContract` `i` | `UnvalidatedCollection` | `UnvalidatedMap` | 0x28775e0 |
+| `OutcomeDeployOperation::SetSubDeployers` | `UnvalidatedCollection` | `UnvalidatedVec` | 0x2884a70 |
+| `ValidatorL1VoteAction` `D` | `Text` | `Unvalidated` | 0x28890e0 |
+| `RetracementWire` `Pct`, `Px` | `Text` | `UnvalidatedString`, `Unvalidated` | 0x2885df0 |
+| untagged id of a modified order | `OrderId` | `OidOrCloid` | 0x269f230 |
+| `VoteGlobalVaultModification` `s` | `Side` | `VaultSpotMode` | 0x22a79f0 |
+
+`UnvalidatedString` replaces `Text` everywhere else, and `UnvalidatedSet` is the name of wrapped sets. For fields whose
+reader does not match yet, or that are read from a buffer (which drops the name), this is an inference. The record grew
+by 90 functions (192,618 B). In the registry, 32 windows (70,920 B) are new, and one library window (0x17bf280) is withdrawn
+because no build finds it any more.
+
+### Wrapper levels, maps and byte buffers (2026-12-17, second step)
+
+Names that buffered readers drop are still in other code of the target: the MessagePack readers and the
+writers pass them as literals. A scan of `.text` for such literals gives `UnvalidatedKeyword`,
+`UnvalidatedKeywordToHint` and `UnvalidatedKeywordToValue` (0x2907a40, 0x2907e40). The target's visitors of the keyword maps
+of outcome templates (0x21d4830, 0x21d4680) unwrap two newtype levels below the field, so these maps are
+`UnvalidatedKeywordToHint(UnvalidatedMap<UnvalidatedKeyword, HintKind>)` and the like. Other changes, each from the code:
+
+- `Hip3DeployAction`: the seven per-asset settings (`SetMarginTableIds` to `SetDeployerFees`) pass `UnvalidatedMap` in the
+  target's visitor (0x286e6e0), not `UnvalidatedVec` of pairs.
+- `SpotDeployAction::RegisterToken` reads `Unvalidated` around `TokenSpec` (0x286fa30).
+- `EvmBytes` is 32 bytes in the target: `EvmRawTxAction` and `SendToEvmWithDataAction` copy four words out of the reader's result, and
+  dropping the value calls the fifth word of a vtable (0x20934c0). That is `bytes::Bytes`. The reader here is the one of
+  alloy-primitives 1.7.3 over bytes 1.11.1, both vendored in this repository (MIT or Apache-2.0).
+
+With these, the decoder of `Action` at 0x2bd6140 (9,014 B) and both `Hip3DeployAction` visitors match. The record grows by 94
+functions (167,220 B). Against the registry when both steps landed, they add 48 windows (112,364 B) and withdraw 13 (10,328 B), 0x17bf280 among them. 14 windows of the previous record
+(11,437 B: visitors and drop glue of outcome arguments, and four content readers) are not found by this build and are withdrawn.
+Their types did not change, so this is a difference in what LLVM inlines, not a contradiction. Most other new matches
+are copies that call other functions than their first copy, and rule h holds them back.
+
+Unknown: the other six copies of the `Action` decoder (0x36baef0 and others) call the `UserOutcomeAction` and `SpotDeployAction`
+struct readers that this build inlines, and 0x2bd34f0 and 0x36bf4f0 (11 KB each) differ more. Extra codegen-unit limits
+(1, 2, 6, 8, 10, 12, 20, 32) find 7 more functions (3,421 B) and are not added.
+
 ## Other findings
 
 - Payload structs of `Action` reject unknown keys, as do `SetBole`, `SetGossipPriority`, `SetUsdcEvmContract`,
@@ -99,7 +144,7 @@ their wire letters, and what they mean is unknown.
 
 - A match fixes the order and kind of fields as far as the code depends on them. Names of newtypes, of types without an
   expectation string, and error texts of hand-written conversions are mine.
-- `OrderId` and `ValidatorSignature` are invented names; the target has no such strings.
+- `ValidatorSignature` is an invented name; the target has no such string.
 - The struct readers of 42 types match in no copy yet, so their shape here is not confirmed (key readers of most match):
   `BoleAction`, `CreateVaultAction`, `DeployerSendToEvmForFrozenUserAction`, `EvmRawTxAction`, `ForceIncreaseEpochAction`,
   `ModifyAction`, `NetChildVaultPositionsAction`, `OrderAction`, `ReserveRequestWeightAction`, `SendToEvmWithDataAction`,

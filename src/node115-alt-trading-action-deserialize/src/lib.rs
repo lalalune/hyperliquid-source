@@ -141,7 +141,7 @@ pub enum Action {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::types::{L1Map, OrderId, OrderTypeWire};
+    use crate::types::{L1Map, OidOrCloid, OrderTypeWire};
     use crate::vote_global::{SetBole, VoteGlobalAction};
 
     fn read(text: &str) -> Result<Action, String> {
@@ -180,7 +180,7 @@ mod tests {
             panic!()
         };
         let wire = &action.modifies.0[0];
-        assert!(matches!(wire.oid, OrderId::Oid(_)));
+        assert!(matches!(wire.oid, OidOrCloid::Oid(_)));
         assert_eq!((wire.order.limit_px, wire.order.sz), (250_000_000, 1));
         assert!(matches!(wire.order.order_type, OrderTypeWire::Limit { .. }));
         let Ok(Action::BatchModify(action)) =
@@ -188,7 +188,7 @@ mod tests {
         else {
             panic!()
         };
-        assert!(matches!(&action.modifies.0[0].oid, OrderId::Cloid(id) if id.0 .0 == [0xab; 16]));
+        assert!(matches!(&action.modifies.0[0].oid, OidOrCloid::Cloid(id) if id.0 .0 == [0xab; 16]));
         assert!(error(&order("5", "0.000000001")).contains("too many decimals"));
     }
 

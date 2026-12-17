@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+Python dependency: pyelftools 0.33; Capstone 5.0.7
+
+make doctor verify > work/w28-maximal-dispatch-doctor-verify.log 2>&1
+make doctor verify: PASS
+make reproduce: PASS
+
+make reproduce > work/w28-maximal-dispatch-reproduce.log 2>&1
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Repository root: python3 research/work-items/RE-004-i3913-fees-rebuild-maximal-dispatch/replay.py
+PASS: full target digest; seven FDE/CIE pairs; three dynamic relocations; caller xref; duplicate rustc builds; 8 TLS partitions; complete CFG coverage 46/45 instructions; 24 corruption controls; target/compiler extents 168/166; archived output and manifest checks
+
+Isolated root /home/user/jobs/5/work/w28-isolated-a; NODE115_ELF=/home/user/jobs/5/artifacts/node/115/hl-node
+PASS: full target digest; seven FDE/CIE pairs; three dynamic relocations; caller xref; duplicate rustc builds; 8 TLS partitions; complete CFG coverage 46/45 instructions; 24 corruption controls; target/compiler extents 168/166; archived output and manifest checks
+
+Isolated root /home/user/jobs/5/work/w28-isolated-b/deeper; NODE115_ELF=/home/user/jobs/5/artifacts/node/115/hl-node
+PASS: full target digest; seven FDE/CIE pairs; three dynamic relocations; caller xref; duplicate rustc builds; 8 TLS partitions; complete CFG coverage 46/45 instructions; 24 corruption controls; target/compiler extents 168/166; archived output and manifest checks
+
+git diff --check: PASS
+
+Initial staged diff check rejected trailing spaces on two ret disassembly lines. Listing formatter corrected; replay, manifest and final staged diff checks rerun.

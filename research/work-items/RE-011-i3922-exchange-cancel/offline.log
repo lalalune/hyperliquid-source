@@ -1,0 +1,22 @@
+$ CARGO_BUILD_JOBS=4 python3 -B research/work-items/RE-011-i3922-exchange-cancel/verify.py --rebuild
+RE-011-i3922-exchange-cancel a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+iterator _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd4b5f747bb85982dE.llvm.5643799320038523673 958 B node length +0x16a
+iterator _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h5e3566af5271a625E.llvm.5643799320038523673 958 B node length +0x1c2
+rejected no iteration (773 B)
+rejected inline loops in async body (922 B)
+rejected opcode
+rejected truncated extent
+rejected swapped iterator types
+PASS 0x174f420..0x174f7a8 904 B raw=823 non-reloc diffs=0 edges=21 destinations=10 LSDA rows=10
+$ CARGO_BUILD_JOBS=4 python3 -B research/work-items/RE-011-i3922-exchange-cancel/verify.py --rebuild
+RE-011-i3922-exchange-cancel a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+iterator _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd4b5f747bb85982dE.llvm.5643799320038523673 958 B node length +0x16a
+iterator _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h5e3566af5271a625E.llvm.5643799320038523673 958 B node length +0x1c2
+rejected no iteration (773 B)
+rejected inline loops in async body (922 B)
+rejected opcode
+rejected truncated extent
+rejected swapped iterator types
+PASS 0x174f420..0x174f7a8 904 B raw=823 non-reloc diffs=0 edges=21 destinations=10 LSDA rows=10

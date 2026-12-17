@@ -863,6 +863,10 @@ impl NodeEngine {
         self.ledgers.agents.named(owner)
     }
 
+    pub(crate) fn leading_vaults(&self, leader: &[u8; 20]) -> Vec<crate::user_vaults::LeadingVault<'_>> {
+        self.ledgers.vaults.leading(leader)
+    }
+
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
         self.ledgers.settings.names.get(user).map(String::as_str)
     }
@@ -2151,3 +2155,6 @@ impl ConsensusHook for StrictConsensusHook {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod leading_vaults_tests;

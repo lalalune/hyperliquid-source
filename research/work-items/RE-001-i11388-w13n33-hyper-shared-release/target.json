@@ -1,0 +1,64 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 48800384,
+  "end": 48800491,
+  "spans": [
+    {
+      "label": "body",
+      "va": 48800384,
+      "hex": "41565350488b1f48837b30007409488d7b38e8690900004883fbff741ef048ff4b087517bea00000004889df31d24883c4085b415eff25e55165034883c4085b415ec34989c64883fbff7417f048ff4b087510bea00000004889df31d2ff15bd5165034c89f7e865675603"
+    },
+    {
+      "label": "lsda",
+      "va": 2675788,
+      "hex": "ffff01081205430017540000"
+    },
+    {
+      "label": "caller_call_1",
+      "va": 24406762,
+      "hex": "ff159092d904"
+    },
+    {
+      "label": "caller_call_2",
+      "va": 24406861,
+      "hex": "ff152d92d904"
+    },
+    {
+      "label": "caller_source_lea",
+      "va": 24406090,
+      "hex": "488d3dd784cc04"
+    },
+    {
+      "label": "location",
+      "va": 104918312,
+      "hex": "00000000000000002d000000000000002e02000055000000"
+    },
+    {
+      "label": "helper_fde",
+      "va": 18579988,
+      "hex": "3800000014ac17006420cd016b0000000427520dff420e10410e18410e2083038e026e0e18410e10420e08460e20440e18410e10420e08410e200000"
+    },
+    {
+      "label": "caller_fde",
+      "va": 17295020,
+      "hex": "50000000ac1004003c716c00ef2800000413dd11ff410e10420e18420e20420e28420e30410e38470ec00b83078c068d058e048f03860203e2200e38410e30420e28420e20420e18420e10410e08410ec00b0000"
+    },
+    {
+      "label": "fork_path",
+      "va": 4492240,
+      "hex": "7a5f666f726b732f68797065722d666f726b2f7372632f636c69656e742f636f6e6e6563742f687474702e7273"
+    },
+    {
+      "label": "cie",
+      "va": 17028612,
+      "hex": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000"
+    }
+  ],
+  "relocations": {
+    "0x64dfd80": 48800384,
+    "0x64df4a0": 104193584,
+    "0x640ed28": 4492240
+  },
+  "base_commit": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "registry_selection": "No overlapping window in root registry or any shard at base commit. No shared source is modified."
+}

@@ -1,0 +1,73 @@
+
+work/w45-short/dispatch.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.short_field:
+
+0000000000000000 <short_field>:
+   0:	48 83 fa 01          	cmp    $0x1,%rdx
+   4:	74 21                	je     27 <short_field+0x27>
+   6:	83 fa 02             	cmp    $0x2,%edx
+   9:	75 4f                	jne    5a <short_field+0x5a>
+   b:	0f b6 06             	movzbl (%rsi),%eax
+   e:	83 f8 6c             	cmp    $0x6c,%eax
+  11:	74 38                	je     4b <short_field+0x4b>
+  13:	83 f8 6e             	cmp    $0x6e,%eax
+  16:	75 42                	jne    5a <short_field+0x5a>
+  18:	b0 05                	mov    $0x5,%al
+  1a:	80 7e 01 6f          	cmpb   $0x6f,0x1(%rsi)
+  1e:	75 3a                	jne    5a <short_field+0x5a>
+  20:	88 47 01             	mov    %al,0x1(%rdi)
+  23:	c6 07 09             	movb   $0x9,(%rdi)
+  26:	c3                   	ret
+  27:	0f b6 06             	movzbl (%rsi),%eax
+  2a:	83 c0 bd             	add    $0xffffffbd,%eax
+  2d:	83 f8 31             	cmp    $0x31,%eax
+  30:	77 28                	ja     5a <short_field+0x5a>
+  32:	48 8d 0d 00 00 00 00 	lea    0x0(%rip),%rcx        # 39 <short_field+0x39>
+			35: R_X86_64_PC32	.rodata.short_field-0x4
+  39:	48 63 04 81          	movslq (%rcx,%rax,4),%rax
+  3d:	48 01 c8             	add    %rcx,%rax
+  40:	ff e0                	jmp    *%rax
+  42:	b0 02                	mov    $0x2,%al
+  44:	88 47 01             	mov    %al,0x1(%rdi)
+  47:	c6 07 09             	movb   $0x9,(%rdi)
+  4a:	c3                   	ret
+  4b:	80 7e 01 6e          	cmpb   $0x6e,0x1(%rsi)
+  4f:	75 09                	jne    5a <short_field+0x5a>
+  51:	31 c0                	xor    %eax,%eax
+  53:	88 47 01             	mov    %al,0x1(%rdi)
+  56:	c6 07 09             	movb   $0x9,(%rdi)
+  59:	c3                   	ret
+  5a:	b0 0a                	mov    $0xa,%al
+  5c:	88 47 01             	mov    %al,0x1(%rdi)
+  5f:	c6 07 09             	movb   $0x9,(%rdi)
+  62:	c3                   	ret
+  63:	b0 07                	mov    $0x7,%al
+  65:	88 47 01             	mov    %al,0x1(%rdi)
+  68:	c6 07 09             	movb   $0x9,(%rdi)
+  6b:	c3                   	ret
+  6c:	b0 03                	mov    $0x3,%al
+  6e:	88 47 01             	mov    %al,0x1(%rdi)
+  71:	c6 07 09             	movb   $0x9,(%rdi)
+  74:	c3                   	ret
+  75:	b0 09                	mov    $0x9,%al
+  77:	88 47 01             	mov    %al,0x1(%rdi)
+  7a:	c6 07 09             	movb   $0x9,(%rdi)
+  7d:	c3                   	ret
+  7e:	b0 04                	mov    $0x4,%al
+  80:	88 47 01             	mov    %al,0x1(%rdi)
+  83:	c6 07 09             	movb   $0x9,(%rdi)
+  86:	c3                   	ret
+  87:	b0 01                	mov    $0x1,%al
+  89:	88 47 01             	mov    %al,0x1(%rdi)
+  8c:	c6 07 09             	movb   $0x9,(%rdi)
+  8f:	c3                   	ret
+  90:	b0 08                	mov    $0x8,%al
+  92:	88 47 01             	mov    %al,0x1(%rdi)
+  95:	c6 07 09             	movb   $0x9,(%rdi)
+  98:	c3                   	ret
+  99:	b0 06                	mov    $0x6,%al
+  9b:	88 47 01             	mov    %al,0x1(%rdi)
+  9e:	c6 07 09             	movb   $0x9,(%rdi)
+  a1:	c3                   	ret

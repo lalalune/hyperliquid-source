@@ -1,0 +1,14 @@
+Initial candidate: 536 bytes vs target 493. 40,367 normal/single-unwind cases and seven abort traces per opt level passed, but do not observe post-second-panic stores. Rejected Stream::drop body:
+impl Drop for Stream {
+    fn drop(&mut self) {
+        unsafe {
+            let _clear = Clear(self.0.add(0x17c));
+            stream(self.0.add(0xd8));
+        }
+    }
+}
+
+Reason: Clear guard also clears +0x17c while stream unwinds during an existing unwind; target terminates before that store. Final candidate separates ordinary finish from unwind Drop. No byte/identity credit for either.
+
+Original first-run receipt:
+{"comparison": {"mode": "extent-mismatch", "target_length": 493, "source_length": 536, "normalization_masks": [], "identity_credit": 0}, "checks": [{"opt": "0", "cases": 40367, "trace_sha256": "2f9e9512b716b64f1f132a42151868e716b9e224c39368651b288b7f8d8af823", "double_unwind_abort_traces": ["AT", "BFX", "BX", "DT", "HX", "SFX", "SX"]}, {"opt": "3", "cases": 40367, "trace_sha256": "2f9e9512b716b64f1f132a42151868e716b9e224c39368651b288b7f8d8af823", "double_unwind_abort_traces": ["AT", "BFX", "BX", "DT", "HX", "SFX", "SX"]}], "source_controls": ["outer", "buffer", "clear", "body", "reference", "order"], "target_controls": 9, "coverage": {"instructions": 110, "total": 110, "conditional_edges": 28}}

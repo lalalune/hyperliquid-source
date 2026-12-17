@@ -1,0 +1,18 @@
+python3 research/work-items/RE-015-i3921-info-api-service-drop-115/verify.py --rebuild --self-test
+RE-015-i3921-info-api-service-drop-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuild identical rustc 1.95.0 (59807616e 2026-04-14)
+rejected wrong extent
+rejected moved relocation
+rejected swapped auction and combined
+rejected merged symbols
+rejected wrong destination
+rejected state 3 redirected
+rejected wrong layout
+rejected lost landing pad
+rejected changed state offset
+0x29ebca0..0x29ebd83 {'bytes': 227, 'raw_equal_bytes': 185, 'relocation_bytes': 44, 'non_relocation_bytes': 183, 'equal_non_relocation_bytes': 183, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [17, 18, 19, 20, 49, 50, 51, 52, 62, 63, 64, 65, 75, 76, 77, 78, 88, 89, 90, 91, 113, 114, 115, 116, 128, 129, 153, 154, 155, 156, 184, 185, 186, 187, 208, 209, 210, 211, 223, 224, 225, 226], 'non_relocation_difference_offsets': []}
+destinations ['0x600a70', '0x29e1c90', '0x29e9c80', '0x29ea1e0', '0x29e9e00', '0x29e1c90', '0x29eed70', '0x29e1c90', '0x29e9b80', '0x63f0a50', '0x63f0a50']
+PASS 56 states, 4 LSDA rows, 496-byte future, 0 non-relocation differences
+python3 -m pytest -q tests/test_info_api_service_drop_115.py
+.                                                                        [100%]
+1 passed in 1.48s

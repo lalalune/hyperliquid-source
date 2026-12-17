@@ -1,0 +1,97 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "files": {
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "research/work-items/RE-010-i3917-bridge-rebuild-dynamic-word-tail/implementation.rs": "d251a70f00a564884740701ffb3f04d5cbc86c8f0774168b4f7c252dd4ddb9b2"
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "catalogue_records": [
+    {
+      "id": "node115-vendor-169de60",
+      "label": "ethabi 18.0.0: _ZN6ethabi7encoder16pad_bytes_append17h9f1591d65f85ee2cE",
+      "component": "foundation",
+      "target": "node115",
+      "start": 23715424,
+      "end": 23715703,
+      "target_body_sha256": "183bcbb575c638d3101dad812ea73b34591f579a27eefb710659484e7b31c175",
+      "source": {
+        "path": "research/work-items/RE-002-node115-vendor-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 18376,
+        "body_sha256": "905d9bc0e893dff0a33254133a7274e120ccdc591615a6eb4102f565f6fc2605"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Unique complete node115 FDE; complete function section of a rustc 1.95.0 crates.io rebuild; only masked hit",
+      "evidence": "research/work-items/RE-002-node115-vendor-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-vendor-census/census.json",
+        "pointer": [
+          "records",
+          61,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-vendor-169e5a0",
+      "label": "ethabi 18.0.0: _ZN6ethabi7encoder7Mediate11head_append17h3de96b247f977a1dE",
+      "component": "foundation",
+      "target": "node115",
+      "start": 23717280,
+      "end": 23717449,
+      "target_body_sha256": "ba7129adf669b7ab83e3606f2fa326eeccdc0ec318fb53ce5f5ea1ff07aa076f",
+      "source": {
+        "path": "research/work-items/RE-002-node115-vendor-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 18655,
+        "body_sha256": "4805908c4a0f8e7f941e4020ed341545459054a6eb3ae1b1b5e4da84c7fd86e9"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Unique complete node115 FDE; complete function section of a rustc 1.95.0 crates.io rebuild; only masked hit",
+      "evidence": "research/work-items/RE-002-node115-vendor-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-vendor-census/census.json",
+        "pointer": [
+          "records",
+          62,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-ovf-vendor-169e1d0",
+      "label": "ethabi 18.0.0 (overflow-checks): _ZN6ethabi7encoder23encode_head_tail_append17h36d5905574e89f5bE",
+      "component": "foundation",
+      "target": "node115",
+      "start": 23716304,
+      "end": 23716674,
+      "target_body_sha256": "635aec4280187d5946c35732d6b09ca9cd1dfe10da55648f599cbf4025d0fb22",
+      "source": {
+        "path": "research/work-items/RE-002-node115-vendor-overflow-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 57908,
+        "body_sha256": "b20bc799258a69f91f82fc3a63505b1f68b4aba502a0ec7c65b955ca5472e745"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Unique complete node115 FDE; complete function section of a rustc 1.95.0 -C overflow-checks=yes crates.io rebuild; only masked hit",
+      "evidence": "research/work-items/RE-002-node115-vendor-overflow-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-vendor-overflow-census/census.json",
+        "pointer": [
+          "records",
+          92,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    }
+  ]
+}
