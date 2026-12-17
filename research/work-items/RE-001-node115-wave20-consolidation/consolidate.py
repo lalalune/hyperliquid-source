@@ -240,11 +240,45 @@ def foundation_references(merged, evidence):
     assert seen == 6
 
 
+def asset_references(merged, evidence):
+    """Keep the three #3908 unwind calls when replaying Wave 20."""
+    prefix = 'research/work-items/RE-004-i3908-assets-relocations/'
+    report, source = prefix + 'comparison.json', prefix + 'placed.bin'
+    data, placed = (ROOT / report).read_bytes(), (ROOT / source).read_bytes()
+    assert sha(data) == '91c96f79648db8f4320df29054eb1c7045b4493e6538299ac84d7dbd0278061b'
+    assert sha(placed) == '705d3a6792306740469913a40eaddfb6358a3c96c759a68ad973fb0dad3611f4'
+    evidence.update({report: sha(data), source: sha(placed)})
+    doc = json.loads(data)
+    assert doc['target']['sha256'] == TARGET_SHA256
+    by_id = {w['id']: w for w in merged}
+    seen = set()
+    for i, r in enumerate(doc['records']):
+        if not r['id'].startswith(W20_PREFIX):
+            continue
+        w = by_id[r['id']]
+        assert w['component'] == 'assets' and 'dependency' not in w
+        assert all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))
+        assert w['source']['body_sha256'] == r['prior_source_body_sha256']
+        off, n = r['source_offset'], w['end'] - w['start']
+        body = placed[off:off+n]
+        assert n == 270 and sha(body) == r['source_body_sha256']
+        call, = r['placed_relocations']
+        assert (call['offset'], call['kind'], call['addend'], call['destination_va']) == (266, 4, -4, 0x63f0a50)
+        assert w['end'] + int.from_bytes(body[266:], 'little', signed=True) == call['destination_va']
+        check_retained(body, [dict(offset=266, width=4)], w['source']['body_sha256'])
+        w.update(source=dict(path=source, encoding='binary', offset=off, length=n, body_sha256=sha(body)),
+                 evidence=report, prior_candidate=w.copy(),
+                 relocations=dict(path=report, pointer=['records', i, 'relocations']))
+        seen.add(r['start'])
+    assert seen == {0x2c579f0, 0x55ccf60, 0x55cd070}
+
+
 def apply_placements(merged, evidence):
     peers, reports = serde_references(merged, evidence)
     originals = {w['id']: dict(w) for w in merged if w['id'] in peers}
     apply_linked(merged, evidence)
     foundation_references(merged, evidence)
+    asset_references(merged, evidence)
     archives = {}
     for i, w in enumerate(merged):
         uid = w['id']
