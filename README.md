@@ -73,7 +73,7 @@ masking linked addresses. Another 18.9 MB is not yet assigned to a module or a m
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **69%** | 339 of 390 | 332 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 231 of 264 | 207 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **65%** | 563 of 690 | 808 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **64%** | 5,251 of 7,048 | 8,141 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **64%** | 5,265 of 7,048 | 8,141 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **64%** | 1,972 of 2,326 | 1,145 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **63%** | 506 of 632 | 786 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **62%** | 179 of 228 | 144 KB |
@@ -83,7 +83,7 @@ masking linked addresses. Another 18.9 MB is not yet assigned to a module or a m
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **43%** | 74 of 98 | 188 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **37%** | 647 of 775 | 545 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **36%** | 424 of 575 | 488 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **33%** | 691 of 888 | 958 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **33%** | 687 of 888 | 958 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **25%** | 497 of 853 | 1,811 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **17%** | 635 of 949 | 1,188 KB |
 
