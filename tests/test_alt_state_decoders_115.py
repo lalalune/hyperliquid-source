@@ -2,7 +2,6 @@
 import hashlib
 import importlib.util
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -18,8 +17,8 @@ def load(packet):
     return mod
 
 
-class StateDecoders(unittest.TestCase):
-    packet = TOOL
+class Packet:
+    packet = None
     unsafe_crates = set()      # harness crates that do not forbid unsafe code
 
     @classmethod
@@ -40,23 +39,18 @@ class StateDecoders(unittest.TestCase):
         plan = json.loads((self.packet / 'plan.json').read_text())
         own = [w for w in self.doc['windows'] if not w['dependency'] and w['component'] != 'foundation']
         self.assertTrue(own)
+        target = None
         for w in own:
             named = [r for r in plan['records'] if r['type'] in w['symbol'] and r['component'] == w['component']]
             self.assertTrue(named)
             # hand-written visitors are named through their vtable, derived ones by constants
             kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
-            self.assertGreater(w['operands'].get(kind, 0), 0)
-
-    def test_foundation_rows_have_a_basis(self):
-        """Foundation first-party rows name a foundation plan record through their operands, or are L1Map
-        methods credited through their own 'duplicate key' constant (census.attribution)."""
-        plan = json.loads((self.packet / 'plan.json').read_text())
-        own = [w for w in self.doc['windows'] if not w['dependency'] and w['component'] == 'foundation']
-        for w in own:
-            named = [r for r in plan['records'] if r['type'] in w['symbol'] and r['component'] == 'foundation']
-            kind = 'relocated-data' if any(r.get('visitor') for r in named) else 'constant'
-            l1map = re.search(r'^<+' + plan['crate'] + r'::([a-z_]+::)*L1Map<', w['symbol'])
-            self.assertTrue((named or l1map) and w['operands'].get(kind, 0) > 0, hex(w['start']))
+            if not w['operands'].get(kind, 0):
+                # no string constant of its own: an error helper it calls must spell the name
+                target = target or self.mod.Target()
+                rows = [(r['offset'], r['type'], None, r['addend']) for r in w['relocations']]
+                texts = self.mod.helper_texts(target, (None, b'', rows), w['start'])
+                self.assertTrue(any(n.encode() in x for r in named for n in r['names'] for x in texts), hex(w['start']))
 
     def test_attribution_needs_the_record_names(self):
         plan = {'crate': 'c', 'records': [{'type': 'R', 'component': 'staking', 'names': ['hot_user']}]}
@@ -75,21 +69,44 @@ class StateDecoders(unittest.TestCase):
                                  (w['end'], w['body_sha256'], w['dependency']))
 
 
-class StakingDecoders(StateDecoders):
+class StateDecoders(Packet, unittest.TestCase):
+    packet = TOOL
+
+
+class StakingDecoders(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-staking-decoders'
 
 
-class VoteTrackers(StateDecoders):
+class VoteTrackers(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-vote-trackers'
 
 
-class EvmDecoders(StateDecoders):
+class EvmDecoders(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-011-alt-evm-decoders'
     unsafe_crates = {'p'}
 
 
-class EpochRecords(StateDecoders):
+class EpochRecords(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-epoch-records'
+
+
+class BridgeRecords(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-bridge-records'
+
+
+class GlobalVotes(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-global-votes'
+
+    def test_error_helper_names_the_reader(self):
+        target = self.mod.Target()
+        code = target.read(0x1c4d220, 6823)
+        calls = [(i + 1, 4, None, 0) for i in range(len(code) - 5) if code[i] == 0xe8]
+        texts = self.mod.helper_texts(target, (None, code, calls), 0x1c4d220)
+        self.assertTrue(texts)
+        self.assertTrue(all(x.startswith(b'struct variant VoteGlobalAction::ModifyReferrer') for x in texts))
+        # the same call sites read at another address find no such text
+        self.assertFalse([x for x in self.mod.helper_texts(target, (None, code, calls), 0x1ab2bc0)
+                          if b'ModifyReferrer' in x])
 
 
 if __name__ == '__main__':

@@ -52,19 +52,38 @@ class DbHubLookupEvidenceTests(unittest.TestCase):
             )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-
 class CaseTableIntegrityTests(unittest.TestCase):
     """verify_cases alone, without the materialized binary."""
 
     def _text(self):
-        rows = ["case\theight\tquery\tresult\tvalue_index"]
-        rows += [f"empty\t1\t{query}\tmissing\t"
-                 for query in range(subject.EXPECTED_CASES)]
-        return rows
+        return subject.CASES.read_text(encoding="ascii").splitlines()
+
+    def test_frozen_queries_in_any_order(self):
+        header, *rows = self._text()
+        self.assertEqual(subject.verify_cases("\n".join([header, *reversed(rows)])), 1284)
+
+    def test_matching_results_cannot_replace_distinct_inputs(self):
+        text = subject.CASES.read_text(encoding="ascii")
+        for case, height, query, replacement, error in [
+            ("empty", 1, 255, "00", "duplicate case row"),
+            ("empty", 1, 255, "511", "expected byte query"),
+            ("height_zero_hit", 0, 7, "263", "wrong probe query"),
+            ("height_zero_miss", 0, 8, "10", "wrong probe query"),
+            ("high_bits_low_zero", 1, 256, "0", "wrong probe query"),
+            ("high_bits_low_ff", 1, 511, "255", "wrong probe query"),
+        ]:
+            with self.subTest(case=case, replacement=replacement):
+                prefix = f"{case}\t{height}\t"
+                mutant = text.replace(f"{prefix}{query}\t", f"{prefix}{replacement}\t")
+                self.assertNotEqual(text, mutant)
+                with self.assertRaisesRegex(ValueError, error):
+                    subject.verify_cases(mutant)
+
+    def test_one_family_cannot_stand_in_for_all_five(self):
+        rows = [self._text()[0]]
+        rows.extend(f"empty\t1\t{q}\tmissing\t" for q in range(subject.EXPECTED_CASES))
+        with self.assertRaisesRegex(ValueError, "expected byte query"):
+            subject.verify_cases("\n".join(rows))
 
     def test_duplicate_row_cannot_replace_a_distinct_case(self):
         rows = self._text()
@@ -84,3 +103,7 @@ class CaseTableIntegrityTests(unittest.TestCase):
         rows[1] += "\tEXTRA"
         with self.assertRaisesRegex(ValueError, "malformed case row"):
             subject.verify_cases("\n".join(rows) + "\n")
+
+
+if __name__ == "__main__":
+    unittest.main()
