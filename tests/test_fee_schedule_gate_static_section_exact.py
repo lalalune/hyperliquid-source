@@ -77,7 +77,11 @@ class FeeScheduleGateSectionExactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject._exact_relocations(
                 DATA, [sec(), sec('.rel.dyn', 9, 2, 0x403000, 0x2800, 24)])
-        secs = [sec(), sec('.rela.debug_info', 4, 0, 0x403000, 0x2800, 24)]
+        with self.assertRaises(ValueError):
+            subject._exact_relocations(
+                DATA, [sec(), sec('.relr.dyn', 19, 2, 0x403000, 0x2800, 8)])
+        secs = [sec(), sec('.rela.debug_info', 4, 0, 0x403000, 0x2800, 24),
+                sec('.relr.debug', 19, 0, 0x404000, 0x2900, 8)]
         self.assertEqual(subject._exact_relocations(DATA, secs),
                          {0x500000: (8, 0x401000)})
     def test_text_missing_duplicate_wrong_refused(self):

@@ -110,12 +110,15 @@ def _exact_relocations(data, secs=None):
         for field in ('type', 'flags', 'address', 'offset', 'size'):
             if type(sec.get(field)) is not int:
                 raise ValueError(f"section {field} is not an exact int")
-    # An alloc SHT_REL section carries runtime slot bindings
-    # this RELA census would silently miss, so a duplicated
-    # slot could hide there. Non-alloc debug relocation
-    # sections (.rel.debug_*) bind no runtime slots: ignore.
-    if any(sec['type'] == 9 and sec['flags'] & 0x2 for sec in secs):
-        raise ValueError('unexpected SHT_REL section')
+    # An alloc SHT_REL or SHT_RELR section carries runtime
+    # slot bindings this RELA census would silently miss
+    # (RELR packed words are RELATIVE relocations the loader
+    # applies), so a duplicated slot could hide there.
+    # Non-alloc debug relocation sections bind no runtime
+    # slots: ignore.
+    if any(sec['type'] in (9, 19) and sec['flags'] & 0x2
+           for sec in secs):
+        raise ValueError('unexpected SHT_REL/SHT_RELR section')
     sec = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
     if sec['size'] % 24:
         raise ValueError(
@@ -150,22 +153,6 @@ def _exact_relocations(data, secs=None):
             seen.add(address)
     return out
 
-
-def _alloc_rela_entries(data, secs=None):
-    """Every alloc SHT_RELA entry, .rela.dyn and others alike.
-
-    A matching binding at a different slot in e.g. .rela.plt
-    must count toward a uniqueness census, not stay invisible
-    because only the .rela.dyn dict was returned.
-    """
-    secs = sections(data) if secs is None else secs
-    _exact_relocations(data, secs)  # validation + duplicate slots
-    entries = []
-    for sec in secs:
-        if sec['type'] == 4 and sec['flags'] & 0x2:
-            entries.extend(struct.iter_unpack(
-                '<QQq', data[sec['offset']:sec['offset'] + sec['size']]))
-    return entries
 
 
 def _mapped_section(data, secs, va, n):
