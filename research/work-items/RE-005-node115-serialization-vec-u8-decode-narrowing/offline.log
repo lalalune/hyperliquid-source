@@ -125,4 +125,18 @@ codegen-units=1: rebuilt 249 B / 77 insns vs target 295 B / 92 insns; 9 diff hun
     -mov    QWORD PTR [rbx+0x18],r14
     -mov    BYTE PTR [rbx],0x12
     -jmp X
+second copy 0x5824b60 (249 B / 77 insns) vs codegen-units=16 rebuild (293 B): 13 diff hunks, 52 changed lines
+second copy 0x5824b60 (249 B / 77 insns) vs codegen-units=1 rebuild (249 B): 2 diff hunks, 10 changed lines
+    @@ -43,5 +43 @@
+    -jns X
+    -xor    r13d,r13d
+    -mov    rdi,r13
+    -mov    rsi,r15
+    -call   QWORD PTR [rip+G]
+    +js X
+    @@ -77,0 +74,4 @@
+    +xor    r13d,r13d
+    +mov    rdi,r13
+    +mov    rsi,r15
+    +call   QWORD PTR [rip+G]
 REBUILD OK: matches records.json

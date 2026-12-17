@@ -13,6 +13,9 @@ class VecU8DecodeNarrowing115(unittest.TestCase):
         runs = {r['codegen_units']: r for r in rec['runs']}
         self.assertEqual((runs[16]['hunks'], runs[16]['changed_lines'], runs[16]['rebuilt_bytes']), (3, 23, 293))
         self.assertEqual((runs[1]['hunks'], runs[1]['changed_lines']), (9, 85))
+        second = {r['codegen_units']: r for r in rec['second_copy']['runs']}
+        self.assertEqual((rec['second_copy']['va'], rec['second_copy']['bytes']), ('0x5824b60', 249))
+        self.assertEqual((second[1]['hunks'], second[1]['changed_lines'], second[1]['rebuilt_bytes']), (2, 10, 249))
 
     def test_log_matches_records(self):
         log = (PACKET / 'offline.log').read_text()
