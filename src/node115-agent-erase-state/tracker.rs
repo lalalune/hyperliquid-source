@@ -36,14 +36,14 @@ fn schedule(tracker: &mut Tracker, owner: Address, displaced: Address, now: Mome
         BTreeSet::from([(displaced, words(now.after_six_seconds()))]);
 }
 
-fn words(moment: Moment) -> Words {
+pub(super) fn words(moment: Moment) -> Words {
     let (day, second, nanos) = moment.parts();
     let packed = NonZeroI32::new(node115_date_from_ce_days(day) as i32)
         .expect("Moment always carries a representable date");
     (packed, second, nanos)
 }
 
-fn blocked(tracker: &Tracker, owner: Address) -> bool {
+pub(super) fn blocked(tracker: &Tracker, owner: Address) -> bool {
     tracker
         .agents
         .linked
@@ -141,13 +141,31 @@ pub fn apply_approval(
     now: Moment,
     allowance: Allowance,
 ) -> (u16, Option<u64>) {
+    if let Err(status) = check_deadline(&next, now) {
+        return (status, None);
+    }
+    write_approved(tracker, owner, name, next, now, allowance)
+}
+
+pub(super) fn check_deadline(next: &MainAgent, now: Moment) -> Result<(), u16> {
     if let Some(deadline) = next.valid_until {
         let (day, second, nanos) = now.parts();
         let upper = Moment::new(day + 180, second, nanos % 1_000_000_000).unwrap_or(Moment::MAX);
         if !(words(now.after_six_seconds())..=words(upper)).contains(&deadline) {
-            return (0x58, None);
+            return Err(0x58);
         }
     }
+    Ok(())
+}
+
+pub(super) fn write_approved(
+    tracker: &mut Tracker,
+    owner: Address,
+    name: Option<alloc::string::String>,
+    next: MainAgent,
+    now: Moment,
+    allowance: Allowance,
+) -> (u16, Option<u64>) {
     let Some(name) = name else {
         return (write_primary(tracker, owner, next, now), None);
     };
