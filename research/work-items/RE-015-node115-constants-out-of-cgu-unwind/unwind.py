@@ -28,6 +28,7 @@ BUILDS = [
     ("table-data-identity", WI / "RE-015-node115-constants-table-data-identity/harness", WI / "RE-015-node115-constants-table-data-identity/harness/target", ["app"], None),
     ("cross-cgu-codec-placements", WI / "RE-015-i3909-cross-cgu-codec-placements/harness", HERE / "build/codec/target", ["constants_cross_cgu_codecs", "chain_ser"], EMIT_RELOCS),
     ("aws-name-visit-enum", WI / "RE-015-node115-aws-name-visit-enum/harness", HERE / "build/visit/target", ["constants_cross_cgu_codecs", "chain_ser"], EMIT_RELOCS),
+    ("scratch-name-pair", HERE / "harness", HERE / "harness/target", ["app"], None),
     ("replica-bucket-lookup", WI / "RE-015-node115-replica-bucket-lookup/harness", HERE / "build/replica/target", ["app"], EMIT_RELOCS),
 ]
 APP = BUILDS[0][2] / "release" / "app"
@@ -139,6 +140,15 @@ def check_committed():
     return rec, eq, eq_nops, lsda_eq
 
 
+def overlap_with_codec_unwind(rec=None):
+    """Windows of this packet whose unwind RE-015-node115-constants-codec-unwind already compared (linked-unwind.json)."""
+    rec = rec or json.loads((HERE / "records.json").read_text())
+    prior = json.loads((ROOT / "research/work-items/RE-015-node115-constants-codec-unwind/linked-unwind.json").read_text())
+    prev = set(x["start"] for x in prior["records"])
+    mine = sorted(set(int(p["node_va"], 16) for p in rec["pairs"]))
+    return [hex(m) for m in mine if m in prev], [hex(m) for m in mine if m not in prev]
+
+
 def main():
     if "--build" in sys.argv:
         build()
@@ -147,6 +157,8 @@ def main():
         print(r["node_va"], r["our_va"], r["size"], "body raw-equal", r["body_raw_equal"], "pc_range", r["pc_range_equal"],
               "aug", r["aug_len"], "cfa_equal", r["cfa_equal"], "cie", r["node_cie"], "lsda", r["lsda"], r["window"])
     print(json.dumps(rec["summary"], sort_keys=True))
+    old, new = overlap_with_codec_unwind(rec)
+    print("already compared by RE-015-node115-constants-codec-unwind:", len(old), "new here:", len(new), new)
     if "--write" in sys.argv:
         (HERE / "records.json").write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")
         (HERE / "ours-cfa.bin").write_bytes(blob)

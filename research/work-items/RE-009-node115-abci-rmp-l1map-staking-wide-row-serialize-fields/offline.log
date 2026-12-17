@@ -54,3 +54,89 @@ exit 0
 $ python3 research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/register.py
 ok 1833
 exit 0
+
+== 2026-12-17T13:58:04Z, tree d99813c935: add the four third Exchange-writer copies (caller chains to abci 0x422ed40; collect_seq copies bound by row-specific callees) ==
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/record.py --out /tmp/wrw2 --write
+    Finished `release` profile [optimized] target(s) in 34.82s
+    Finished `release` profile [optimized] target(s) in 26.96s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5675e90 rmp_l1map_validator_to_state_serialize_field_5675e90 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h3b7294b0a33e1bc2E 298 {'bytes': 298, 'raw_equal_bytes': 287, 'relocation_bytes': 12, 'non_relocation_bytes': 286, 'equal_non_relocation_bytes': 286, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.5a5ba18ff0e7e468014fb07e6c4a8a67.172.llvm.12947230424028770131 0x929516
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 282 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hf1bdb2e1c8dcc177E 0x52d60f0
+  call sites [('0x5675622', ['node115-fp-i3923-abci-w10-56751e0'])]
+  census 298 ['0x2ce83c0', '0x3d35ef0', '0x5675e90']
+  caller chain [(['0x5675e90'], '0x5675622', ['node115-fp-i3923-abci-w10-56751e0'])]
+  collect_seq 0x52d60f0 2320 B, str literals []
+0x56733f0 rmp_l1map_user_states_serialize_field_56733f0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd1c04df11cefa117E 298 {'bytes': 298, 'raw_equal_bytes': 287, 'relocation_bytes': 12, 'non_relocation_bytes': 286, 'equal_non_relocation_bytes': 286, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.5a5ba18ff0e7e468014fb07e6c4a8a67.159.llvm.12947230424028770131 0x9290e5
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 282 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h073fcf97d04c19a8E 0x52a2760
+  call sites [('0x567558a', ['node115-fp-i3923-abci-w10-56751e0'])]
+  census 298 ['0x2ce8bb0', '0x3d2eab0', '0x56733f0']
+  caller chain [(['0x56733f0'], '0x567558a', ['node115-fp-i3923-abci-w10-56751e0'])]
+  collect_seq 0x52a2760 2320 B, str literals []
+0x56739b0 rmp_l1map_retired_signers_serialize_field_56739b0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h10efd8b3e4f902c6E 286 {'bytes': 286, 'raw_equal_bytes': 275, 'relocation_bytes': 12, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.5a5ba18ff0e7e468014fb07e6c4a8a67.146.llvm.12947230424028770131 0x92944f
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 270 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h2a4412f8273ecd2cE 0x52e9950
+  call sites [('0x56754df', ['node115-fp-i3923-abci-w10-56751e0'])]
+  census 286 ['0x2ce9cc0', '0x3d32c00', '0x56739b0']
+  caller chain [(['0x56739b0'], '0x56754df', ['node115-fp-i3923-abci-w10-56751e0'])]
+  collect_seq 0x52e9950 2320 B, str literals []
+0x5676c30 rmp_l1map_proposals_serialize_field_5676c30 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd215f0ea04f1eff2E 298 {'bytes': 298, 'raw_equal_bytes': 287, 'relocation_bytes': 12, 'non_relocation_bytes': 286, 'equal_non_relocation_bytes': 286, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.5a5ba18ff0e7e468014fb07e6c4a8a67.120.llvm.12947230424028770131 0x9293f1
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 282 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h36da920bf1c668faE 0x52a1d50
+  call sites [('0x5675413', ['node115-fp-i3923-abci-w10-56751e0'])]
+  census 298 ['0x2ce9e40', '0x3d30a90', '0x5676c30']
+  caller chain [(['0x5676c30'], '0x5675413', ['node115-fp-i3923-abci-w10-56751e0'])]
+  collect_seq 0x52a1d50 1722 B, str literals []
+0x3d35ef0 rmp_l1map_validator_to_state_serialize_field_3d35ef0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h3b7294b0a33e1bc2E 298 {'bytes': 298, 'raw_equal_bytes': 288, 'relocation_bytes': 12, 'non_relocation_bytes': 286, 'equal_non_relocation_bytes': 286, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.5a5ba18ff0e7e468014fb07e6c4a8a67.172.llvm.12947230424028770131 0x7ba13f
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x41c6110
+  link 282 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hf1bdb2e1c8dcc177E 0x418c940
+  call sites [('0x3d312d3', [])]
+  census 298 ['0x2ce83c0', '0x3d35ef0', '0x5675e90']
+  caller chain [(['0x3d35ef0', '0x3d30d90', '0x3c13960'], '0x422ee82', ['node115-fp-abci-state-writer-422ed40'])]
+  collect_seq 0x418c940 2120 B, str literals []
+  copy of 0x5675e90 row-specific callees bound to 0x52d60f0 [('0x37cab00', '0x513b820', 548), ('0x3c397b0', '0x56135e0', 559), ('0x3c39cf0', '0x5612fb0', 789)]
+0x3d2eab0 rmp_l1map_user_states_serialize_field_3d2eab0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd1c04df11cefa117E 298 {'bytes': 298, 'raw_equal_bytes': 288, 'relocation_bytes': 12, 'non_relocation_bytes': 286, 'equal_non_relocation_bytes': 286, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.5a5ba18ff0e7e468014fb07e6c4a8a67.159.llvm.12947230424028770131 0x7b9caf
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x41c6110
+  link 282 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h073fcf97d04c19a8E 0x418fb70
+  call sites [('0x3d3122c', [])]
+  census 298 ['0x2ce8bb0', '0x3d2eab0', '0x56733f0']
+  caller chain [(['0x3d2eab0', '0x3d30d90', '0x3c13960'], '0x422ee82', ['node115-fp-abci-state-writer-422ed40'])]
+  collect_seq 0x418fb70 2120 B, str literals []
+  copy of 0x56733f0 row-specific callees bound to 0x52a2760 [('0x37c3960', '0x5133d90', 538), ('0x3c38a80', '0x5612660', 513), ('0x3c38c90', '0x5612500', 346)]
+0x3d32c00 rmp_l1map_retired_signers_serialize_field_3d32c00 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h10efd8b3e4f902c6E 286 {'bytes': 286, 'raw_equal_bytes': 276, 'relocation_bytes': 12, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.5a5ba18ff0e7e468014fb07e6c4a8a67.146.llvm.12947230424028770131 0x7ba078
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x41c6110
+  link 270 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h2a4412f8273ecd2cE 0x412c6c0
+  call sites [('0x3d31172', [])]
+  census 286 ['0x2ce9cc0', '0x3d32c00', '0x56739b0']
+  caller chain [(['0x3d32c00', '0x3d30d90', '0x3c13960'], '0x422ee82', ['node115-fp-abci-state-writer-422ed40'])]
+  collect_seq 0x412c6c0 2120 B, str literals []
+  copy of 0x56739b0 row-specific callees bound to 0x52e9950 [('0x37c3db0', '0x51356d0', 552)]
+0x3d30a90 rmp_l1map_proposals_serialize_field_3d30a90 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd215f0ea04f1eff2E 298 {'bytes': 298, 'raw_equal_bytes': 288, 'relocation_bytes': 12, 'non_relocation_bytes': 286, 'equal_non_relocation_bytes': 286, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.5a5ba18ff0e7e468014fb07e6c4a8a67.120.llvm.12947230424028770131 0x7ba01a
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x41c6110
+  link 282 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h36da920bf1c668faE 0x417d5a0
+  call sites [('0x3d31094', [])]
+  census 298 ['0x2ce9e40', '0x3d30a90', '0x5676c30']
+  caller chain [(['0x3d30a90', '0x3d30d90', '0x3c13960'], '0x422ee82', ['node115-fp-abci-state-writer-422ed40'])]
+  collect_seq 0x417d5a0 1468 B, str literals []
+  copy of 0x5676c30 row-specific callees bound to 0x52a1d50 [('0x37c2cc0', '0x513a960', 554)]
+    Finished `release` profile [optimized] target(s) in 32.21s
+    Finished `release` profile [optimized] target(s) in 39.93s
+ helper sizes [291, 300, 315] relocation_qualified {'0x5675e90': False, '0x56733f0': False, '0x56739b0': False, '0x5676c30': False, '0x3d35ef0': False, '0x3d2eab0': False, '0x3d32c00': False, '0x3d30a90': False}
+control validator_to_state rows L1Map<VsKey, [u64; 2]> (40-byte rows) helper sizes [271, 280, 286, 289, 298] relocation_qualified {'0x5675e90': False}
+control proposals rows L1Map<PrKey, [u64; 16]> (152-byte rows) helper sizes [271, 280, 286, 295, 298] relocation_qualified {'0x5676c30': False}
+bodies.bin 23d98f9132bb6bc2075838f1475655eabb4b846629a9835f2b714f4b0d2deb5b
+compiled.json cec1f491779a1713832449dcdbd4477ec99c6010e746922fd18ff8462b1a1e78
+exit 0
+
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-staking-wide-row-serialize-fields/register.py
+ok 1837
+exit 0

@@ -5,8 +5,9 @@ user_states 0x56733f0 (298 B, 48-byte rows), retired_signers 0x56739b0 (286 B, 5
 calls its own rmp collect_seq. The probe is the validator_to_staged_rewards packet workspace plus, per key, a newtype key
 over Address and two six-field structs whose last field is L1Map<Key, [u64; N]> with the native stride. The row types
 are inferences that only fix the stride; the collect_seq bodies are not compared. Each probe helper is selected by
-relocation qualification against its native body (the key length and stride differ between units). Nothing executes the
-node binary.
+relocation qualification against its native body (the key length and stride differ between units). The four
+third Exchange-writer copies (0x3d35ef0, 0x3d2eab0, 0x3d32c00, 0x3d30a90) reuse their canonical probe body; each needs
+an abci caller chain and a row_binding of its collect_seq copy. Nothing executes the node binary.
 """
 import argparse
 import capstone
@@ -41,10 +42,57 @@ TOKEN = "SerializeStruct$GT$15serialize_field17h"
 UNITS = (("rmp_l1map_validator_to_state_serialize_field_5675e90", 0x5675E90, TOKEN, "validator_to_state", 48),
          ("rmp_l1map_user_states_serialize_field_56733f0", 0x56733F0, TOKEN, "user_states", 48),
          ("rmp_l1map_retired_signers_serialize_field_56739b0", 0x56739B0, TOKEN, "retired_signers", 56),
-         ("rmp_l1map_proposals_serialize_field_5676c30", 0x5676C30, TOKEN, "proposals", 160))
+         ("rmp_l1map_proposals_serialize_field_5676c30", 0x5676C30, TOKEN, "proposals", 160),
+         ("rmp_l1map_validator_to_state_serialize_field_3d35ef0", 0x3D35EF0, TOKEN, "validator_to_state", 48),
+         ("rmp_l1map_user_states_serialize_field_3d2eab0", 0x3D2EAB0, TOKEN, "user_states", 48),
+         ("rmp_l1map_retired_signers_serialize_field_3d32c00", 0x3D32C00, TOKEN, "retired_signers", 56),
+         ("rmp_l1map_proposals_serialize_field_3d30a90", 0x3D30A90, TOKEN, "proposals", 160))
+CANON = dict([("validator_to_state", 0x5675E90), ("user_states", 0x56733F0), ("retired_signers", 0x56739B0), ("proposals", 0x5676C30)])
+
+
+def _shape(target, addr, cache=dict()):
+    import re
+    if addr not in cache:
+        md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+        out = []
+        for i in md.disasm(target.body(addr), addr):
+            op = i.op_str
+            if (i.mnemonic.startswith("j") or i.mnemonic == "call") and op.startswith("0x"):
+                op = "T"
+            out.append(i.mnemonic + " " + re.sub(r"rip [+-] 0x[0-9a-f]+", "rip+D", op))
+        cache[addr] = out
+    return cache[addr]
+
+
+def _callees(target, addr):
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    body = target.body(addr)
+    return sorted(set(int(i.op_str, 16) for i in md.disasm(body, addr) if i.mnemonic in ("call", "jmp")
+                      and i.op_str.startswith("0x") and not addr <= int(i.op_str, 16) < addr + len(body)
+                      and int(i.op_str, 16) in target.fdes))
+
+
+def _fields_for(found, target, start):
+    native = target.body(start)
+    (f,) = [f for f in found if len(f[1]) == len(native) and compare(f[1], native, [r for r, _ in f[2]])["relocation_qualified"]]
+    return f[2]
+
+
+def row_binding(target, copy_seq, key, canon_seqs):
+    """Copy collect_seq callees whose only shape-equal partner is a callee of the own canonical collect_seq and of no
+    other canonical collect_seq of this packet (row-specific, discriminating)."""
+    own = _callees(target, canon_seqs[key])
+    others = set(x for k, s in canon_seqs.items() if k != key for x in _callees(target, s))
+    rows = []
+    for a in _callees(target, copy_seq):
+        hit = [b for b in own if _shape(target, a) == _shape(target, b)]
+        other_hit = [b for b in others if _shape(target, a) == _shape(target, b)]
+        if len(hit) == 1 and hit[0] not in others and not other_hit:
+            rows.append((hex(a), hex(hit[0]), len(target.body(a))))
+    return rows
 COPIES = None
 CALLEES = dict([("3str9write_str17h", "rmp str writer"), ("11collect_seq17h", "rmp collect_seq over the L1Map pair iterator")])
-KEYS = tuple(u[3].encode() for u in UNITS)
+KEYS = tuple(sorted(set(u[3].encode() for u in UNITS)))
 CONTROLS = dict([
     ("Serialize passes the bare two-variant iterator to collect_seq, without the IterWrap newtype",
      ([("s.collect_seq(IterWrap(self.iter()))", "s.collect_seq(self.iter())")], [u[1] for u in UNITS])),
@@ -164,12 +212,20 @@ def audit(out, write):
         require(len(seq) == 1, "collect_seq %x" % start)
         rowlits = row_literals(target, seq[0])
         print("  collect_seq", hex(seq[0]), len(target.body(seq[0])), "B, str literals", rowlits)
+        extra = dict()
+        if start != CANON[key]:
+            canon_seqs = dict((k, [int(x["destination"], 16) for x in bind(target, s, target.body(s), _fields_for(found, target, s), k)
+                                   if x.get("callee", "").startswith("rmp collect_seq")][0]) for k, s in CANON.items())
+            rb = row_binding(target, seq[0], key, canon_seqs)
+            print("  copy of", hex(CANON[key]), "row-specific callees bound to", hex(canon_seqs[key]), rb)
+            require(rb, "row binding %x" % start)
+            extra = dict(copy_of=hex(CANON[key]), canonical_collect_seq=hex(canon_seqs[key]), row_binding=rb)
         records.append(dict(role=role, symbol=name, start=start, end=start + len(native),
                             target_body_sha256=sha(native), source_offset=len(blob), source_length=len(body),
                             source_body_sha256=sha(body), relocations=relocs, comparison=comparison, links=links,
                             call_sites=sites, caller_windows=inside, caller_chain=owners,
                             collect_seq=hex(seq[0]), collect_seq_bytes=len(target.body(seq[0])), row_literals=rowlits,
-                            key=key, row_stride=stride))
+                            key=key, row_stride=stride, **extra))
         blob += body
     result = dict(target_sha256=sha(target.data), records=records, census=cens,
                   controls=controls(out, target))

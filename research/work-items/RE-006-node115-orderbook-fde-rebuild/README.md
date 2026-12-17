@@ -16,12 +16,13 @@
   matched perp cursors `0x2c68a80` / `0x55e9f00` / `0x55e9dd0` (direct `call rel32` scan of `.text`
   for destinations equal to the windows of this packet, `offline.log`); and the 499-B pair price
   context `0x3c059f0`, an uncovered caller of the matched `pair_values` `0x46deb90`
-  (`callers.py`).
+  (`callers.py`); and the 990-B three-list sweep `0x366ce20`, the caller of the matched sweep step
+  `0x3d987f0`.
   Excluded: everything else; no gate is requested.
 
 ## Result
 
-**28 windows / 16,698 B, all complete FDEs, 0 non-relocation differences, 15,329 / 16,698 B raw-equal.**
+**29 windows / 17,688 B, all complete FDEs, 0 non-relocation differences, 16,277 / 17,688 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -54,9 +55,10 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x55739e0` | 454 | same macro, ExM through cursor `0x55e9f00` (own body, not a twin) | callees `0x55e9f00`, `0x58e0280`, `0x593a7a0`; same bound `+0x7d0` |
 | `0x5573810` | 454 | same macro, ExL through cursor `0x55e9dd0` (own body) | callees `0x55e9dd0`, `0x58e0fa0`, `0x593b2f0`; bound at ExL `+0x1340` |
 | `0x3c059f0` | 499 | `lib_pie.rs`: `pairctx::ob_pair_ctx_t3c059f0` (extension FDE): IndexMap `get` of a pair key (map at owner `+0x90`, single-entry fast path, hasher `0x47172c0`, probe `0x3ed2280`), both asset indices resolved through one `unwrap` helper over 0x158-byte records, each record must hold exactly one id (`Vec` at `+0x50`), one id must be the excluded asset, then `pair_values` and `Result<(NonZeroU64, NonZeroU64), ConvErr>` (errors 4, 0, 0x1e or the conversion code). Built from its own body (474 / 499 B raw-equal) | direct calls `0x47172c0`, `0x3ed2280`, `0x46deb90`; GOT `option::unwrap_failed` `0x64df830`, `panic_bounds_check` `0x64df620` |
+| `0x366ce20` | 990 | `lib_jem.rs`: `sweep::ob_sweep_all_t366ce20` (extension FDE): three `Vec<(usize, u64)>` lists at `+0` / `+0x18` / `+0x30` filtered in place with `retain` by the sweep step, phase flag 0, 1, 2 (one stack byte), output `Vec<String>` at `+0x50`, tag byte at `+0x48` copied once; the sweep environment is built once per list. Built from its own body (948 / 990 B raw-equal) | direct calls `0x3d987f0` (six: two `retain` phases per list); GOT `memmove` `0x64df568` in the three back-shift cleanup pads |
 
-Denominators: 28 / 186 candidate FDEs (180 + 6 extension); 16,698 / 752,420 candidate bytes (2.22%).
-At `origin/main @ 3bf43de249` plus this change, 98 of the 186 (693,981 B) have no window (`uncovered.py`,
+Denominators: 29 / 187 candidate FDEs (180 + 7 extension); 17,688 / 753,410 candidate bytes (2.35%).
+At `origin/main @ 160c787018` plus this change, 98 of the 187 (693,981 B) have no window (`uncovered.py`,
 `offline.log`).
 Earlier figures: before this packet
 27 of the 180 were registered. At `origin/main @ b8cd80bb81`, counting every registry shard plus this
@@ -284,8 +286,16 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 28 / 28 registered windows are relocation-qualified; 5 unmatched attempts are recorded in
+- 29 / 29 registered windows are relocation-qualified; 5 unmatched attempts are recorded in
   `windows.json` for this revision (below).
+- `0x366ce20` (`sweep::ob_sweep_all`). Observed: the environment of the matched sweep step
+  (`&(sx, books)`, `&flag`, `&mut out`, `&tag`) is stored once before each list loop; the flag is
+  one stack byte set to 0, 1 and 2; each list loop is the two-phase `Vec::retain` (first phase
+  until the first removal, then the shifting phase), with a back-shift guard whose cleanup pad
+  calls GOT `memmove` and writes the list length (`+0x10` / `+0x28` / `+0x40`). Spelling that
+  reproduces it: an inline per-list helper taking the flag by value and capturing `&mut env`
+  in the `retain` closure; building the environment inside the closure gives a different
+  function (183 B, 262 changed lines; `sweepall_variants.json`, `offline.log`).
 - `0x3c059f0` (`pairctx`). Observed: arguments `(sret, owner, key, skip, books, table)`; `sret`
   is returned in `rax` (exported). The single-entry map path compares the key with entry `+0x98`;
   the general path hashes `(owner+0xc8, owner+0xd0, key)` and probes with `&key`, then bounds-checks
