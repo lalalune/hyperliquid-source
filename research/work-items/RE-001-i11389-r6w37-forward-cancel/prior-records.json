@@ -1,0 +1,61 @@
+{
+  "origin": "research/byte-windows/exact-copies-differing-callees.json",
+  "records": [
+    {
+      "id": "node115-dcopy-16ba380",
+      "label": "same compiled body as node115-i3922-request-2dd6bd0 (0x2dd6bd0), but 2 of 14 callee/data referents differ: +0x21 0x2df5e00->0x16b85b0, +0x92 0x64e6eb8->0x64e21a0. Concrete type not established",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 23831424,
+      "end": 23831720,
+      "target_body_sha256": "a1ac727b21e6ba2f9b0f0bfd95d9df4013fa4435449f6144eb3f4146466fd0be",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-rpc-identity-batch-6/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 296,
+        "body_sha256": "21484bb5923e23a322c6ef86aafcde39f43b4e8e4ea78d3d114a602c6ee0403e"
+      },
+      "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+      "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "pointer": [
+          "records",
+          417,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-dcopy-16b3d20",
+      "label": "same compiled body as node115-i3922-register-2d03200 (0x2d03200), but 2 of 7 callee/data referents differ: +0x70 0x6450a28->0x6409150, +0x99 0x2dd6bd0->0x16ba380. Concrete type not established",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 23805216,
+      "end": 23805387,
+      "target_body_sha256": "99c1f3845f1568d12f3f155640f64d26c4bf09526abfab92d13d19ada28caf51",
+      "source": {
+        "body_sha256": "767ce14a8cc8aa1c6e825a241923ad2ef37f4c7237876046f6595a70f180cb4a",
+        "encoding": "binary",
+        "length": 171,
+        "offset": 1922,
+        "path": "research/work-items/RE-011-node115-evm-rpc-identity-batch-4/bodies.bin"
+      },
+      "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+      "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "pointer": [
+          "records",
+          612,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

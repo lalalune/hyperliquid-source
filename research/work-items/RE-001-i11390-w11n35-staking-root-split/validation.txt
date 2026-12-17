@@ -1,0 +1,16 @@
+Assigned repository /home/user/jobs/6, worker 35; controller used only ./run.
+Initial checkout clean at 815679fbeb6b61a7af272a600ddbff3851498e1b.
+Switched as instructed to codex/next-eleven-35 from coordinator/w11: d448906aa.
+No fetch, pull, target execution, emulation, services or external messages.
+
+Initial make doctor verify: PASS, exit 0.
+Static analysis ready; exact rebuild not ready; Ghidra absent.
+make reproduce: PASS, exit 0 (reproduce.log).
+python3 research/work-items/RE-001-i11390-w11n35-staking-root-split/replay.py --record:
+PASS, exit 0 (offline.log). Two builds of each complete candidate agree.
+No-argument replay from repository root: PASS, exit 0 (replay-check.log).
+7,956 split cases, 1,485,564 input rows; three compiled semantic mutations
+rejected with test exit101. Full-extent corruption and boundary controls pass.
+Both root candidates are extent mismatches. No root identity is claimed.
+rustfmt +1.95.0 --edition 2021 --check probe.rs tests.rs (packet paths): PASS.
+Exploratory mismatches and two early replay assertions are in exploration.txt.

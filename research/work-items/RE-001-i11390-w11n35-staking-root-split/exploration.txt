@@ -1,0 +1,34 @@
+Exploratory compiler results preceding the retained replay candidates.
+All used rustc 1.95.0, opt-level 3 unless stated, PIC, an independently authored
+12-byte repr(C) Key(i32,u32,u32) with derived ordering and a 24-byte value.
+No candidate in this exploration matched the 2407-byte target root extent.
+These are discarded-probe measurements, not additional identity claims.
+
+Isolated split, cdylib ThinLTO, CGU 2/4/16: root 3175 bytes.
+CGU1: no separate root split symbol (inlined into wrapper).
+Isolated split, CGU2, LLVM inline-threshold 0/25/50: 2764 bytes.
+Isolated split, CGU2, threshold75: 3035 bytes; threshold100/150: 3175.
+Inline(always) on allocator methods did not change these extents.
+Using malloc instead of mallocx did not change these extents.
+Overflow checks enabled: CGU2/16 root3175; CGU1 no separate root symbol.
+
+Adding remove / pop_first / pop_last context:
+Any nonempty subset of these operations, CGU2 ThinLTO: root1684.
+Changing Vec<[u8;32]> to [u64;3]: same 3175 isolated / 1684 shared extents.
+Opt-level2: same 3175 isolated / 1684 shared extents.
+Shared context, plain rlib opt3 overflow-checks=yes relocation-model=pie:
+CGU2/4/16 root1716; CGU1 no separate root symbol.
+Shared context ThinLTO CGU3/5/6/8/12/32: root1684.
+Shared context ThinLTO CGU2, LLVM inline-threshold:
+250/300/400 ->1684; 410 ->2879; 425/440 ->3680;
+455/470/485/500/750/1000 ->4304.
+The 2879-byte case inlines merge but leaves both bulk-steal helpers external,
+which is the opposite of the outstanding target inlining requirement.
+
+The retained replay fixes the source/compiler identity and rebuilds two complete
+candidates twice. It also preserves actual helper relocations and body hashes;
+these exploratory extent-only results are not substituted for that evidence.
+Two development replay attempts rejected debug-section relocations accidentally
+selected by overlapping numeric offsets. The packet-local replay now restricts
+relocations to allocated sections (or dynamic relocation tables). No repository
+tooling was changed. Initial failure was an assertion, not a successful comparison.
