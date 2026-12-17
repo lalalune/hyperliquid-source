@@ -555,3 +555,46 @@ CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-reloca
 CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
 $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
 PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+
+$ git rev-parse --short HEAD (base)
+b8cd80bb81
+$ add topord module (0x22eea60 / 0x22eef90) to lib_jem.rs, KEEP gains topord::ob_top_orders_a / _b; jem shim externs renamed to _rjem_malloc / _rjem_mallocx / _rjem_sdallocx; census.py gains TWINS = 0x22eef90 -> 0x22eea60 with twin_check
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 4 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ twin control: census.twin_check on the committed 0x22eea60 body and relocations (the checks of tests/test_orderbook_fde_rebuild_115.py test_twin_check_controls, run inline)
+twin_check(0x22eef90, 0x22eea60): None
+twin_check(0x50bcc80, 0x22eea60): twin target bytes are not relocation-qualified against the canonical body
+relocated fields: 15 kinds: [2, 4, 9]
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 22 windows / 14535 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ overlaps.py (all node115 windows in research/byte-windows.json and shards)
+(no output)
+NEGATIVE RESULTS while fitting 0x22eea60 (scratch builds of lib_jem.rs variants, census comparator; built size, non-relocation differing bytes / changed normalized lines vs target 1316 B):
+  single module copy, derive(Clone) types, btree next as external declaration, plain malloc shim: 1283 B / 928 bytes / 201 lines (no store of the advanced ring pointer, user bytes copied after malloc)
+  + getter private behind a pair caller (no sret in rax): 1301 B / 831 / 135
+  same with -Z inline-mir=no (RUSTC_BOOTSTRAP scratch only): 1502 B / 1212 / 428
+  iterator kept alive to the end of the function (let mut it), tail-expression form: 1301 B / 831 / 135 (store kept, user copy still late)
+  manual #[inline] / #[inline(always)] BookOrder::clone, User without Copy, Book with a Cell field: 1301 B / 831 / 135 each
+  + prefixed allocator names (_rjem_*): iterator alive to the end 1331 B / 867 / 141; let-statement iterator 1319 B / 850 / 37
+  Linked field orders: (w18, legs, user) 1319 B / 37 lines; (legs, w18, user) 1308 B / 204; (w18, user, legs) and (user, w18, legs) 1317 B / 30 (kept)
+  btree next as local generic inline(never) fn (captures(none) inferred, ring store removed): 1290 B / 918 / 171
+  two copies from a macro_rules! body: Terms clone outlined, 589 B; with Terms::clone #[inline(always)]: 1353 B / 798; generic over a phantom owner from the macro: 1290 B / 50 bytes (three unwrap panics merged, one Location per expansion)
+  generic helper + two named instantiation wrappers: 0x22eea60 1316 B / 0 (kept); the B instance is folded by MergeFunctions -> twin registration
+$ after rebase onto 2d5bec9ad9 (ordnew near miss by another worker): census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 4 unmatched attempts
+$ near misses with the prefixed allocator names (unchanged): census.py --diff 0x2360700 / 0x2415580 / 0x469f430 / 0x46a6370 | head -1
+0x2360700 target 307 B, built 315 B, 45 changed lines
+0x2415580 target 635 B, built 623 B, 63 changed lines
+0x469f430 target 991 B, built 975 B, 248 changed lines
+0x46a6370 target 1260 B, built 1290 B, 337 changed lines
+$ census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py (register.py now leaves unchanged shards alone; research/byte-windows/fp-dex-registry.json does not round-trip)
+register: 22 windows / 14535 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ overlaps.py
+(no output)

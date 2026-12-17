@@ -11,9 +11,16 @@ use core::hint::black_box;
 pub mod jemalloc_shim {
     use core::alloc::{GlobalAlloc, Layout};
 
+    // The symbols carry the tikv-jemalloc-sys prefix. LLVM models a plain malloc declaration as
+    // the C allocator, which cannot touch caller memory, and then sinks field copies across it;
+    // the prefixed symbols are opaque, so copies are made before the call as in node 115
+    // (observed in 0x22eea60, which reads the order user bytes before its first malloc).
     unsafe extern "C" {
+        #[link_name = "_rjem_malloc"]
         fn malloc(size: usize) -> *mut u8;
+        #[link_name = "_rjem_mallocx"]
         fn mallocx(size: usize, flags: i32) -> *mut u8;
+        #[link_name = "_rjem_sdallocx"]
         fn sdallocx(ptr: *mut u8, size: usize, flags: i32);
     }
 
@@ -1039,6 +1046,121 @@ pub mod vwap {
     }
 }
 
+/// Copy of the first order resting on the opposite side of one book (l1/src/book/book/mod.rs
+/// 1148-1149), twin FDEs 0x22eea60 / 0x22eef90 and their callers 0x22f5f50 / 0x22f5ff0. The order
+/// types follow RE-006-node115-orderbook-ws-thinlto (harness/book/src/order.rs), which matched the
+/// same source in another unit (0x50bcc80 / 0x50bd240); the phantom owner parameter stands for the
+/// two instantiations (own clone instances, so each copy inlines its clone as in the target).
+pub mod topord {
+    use core::num::NonZeroI64;
+    use crate::SmallMap;
+    use core::marker::PhantomData;
+    /// Markers of the two instantiations (two book owners in the target; names not recovered).
+    #[derive(Clone)]
+    pub struct A;
+    #[derive(Clone)]
+    pub struct B;
+
+    #[derive(Clone)]
+    pub struct Linked<M> { pub w18: u64, pub user: [u8; 20], pub legs: Vec<[u64; 4]>, pub m: PhantomData<M> }
+    #[derive(Clone)]
+    pub struct Links<M> { pub children: Vec<u64>, pub w10: Option<u64>, pub w20: Option<u64>, pub m: PhantomData<M> }
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    #[repr(u8)]
+    pub enum Side { A = 0, B = 1 }
+    #[repr(C)]
+    pub struct Terms<M> {
+        pub w00: Option<u64>, pub links: Links<M>, pub w48: Option<u64>, pub linked: Option<Linked<M>>,
+        pub limit_px: i64, pub b98: u64, pub reduce_only: bool, pub cloid: Option<[u8; 16]>, pub side: Side,
+    }
+    impl<M: Clone> Clone for Terms<M> {
+        #[inline]
+        fn clone(&self) -> Self {
+            Terms {
+                b98: self.b98.clone(), w00: self.w00.clone(), reduce_only: self.reduce_only.clone(),
+                links: self.links.clone(), cloid: self.cloid.clone(), w48: self.w48.clone(),
+                linked: self.linked.clone(), side: self.side.clone(), limit_px: self.limit_px.clone(),
+            }
+        }
+    }
+    #[derive(Clone, Copy)]
+    pub struct User(pub [u8; 20]);
+    #[derive(Clone)]
+    pub struct BookOrder<M> {
+        pub prev: Option<usize>, pub next: Option<usize>, pub bec: bool, pub sz: u64, pub wc8: u64,
+        pub priority: Option<u32>, pub user: User, pub bed: bool, pub terms: Terms<M>, pub oid: u64,
+    }
+    const _: [(); 0x110] = [(); std::mem::size_of::<BookOrder<A>>()];
+    pub enum Entry<T> { Occupied(T), Vacant(usize) }
+    pub struct Slab<T> { pub entries: Vec<Entry<T>>, pub free: [u64; 2] }
+    impl<T> Slab<T> {
+        pub fn get(&self, i: usize) -> Option<&T> {
+            match self.entries.get(i) { Some(Entry::Occupied(t)) => Some(t), _ => None }
+        }
+    }
+    #[repr(C)]
+    pub struct Level<M> { pub head: Option<usize>, _p: [u64; 14], m: PhantomData<M> }
+    pub struct Sides<M>([SmallMap<NonZeroI64, Level<M>>; 2]);
+    impl<M> Sides<M> {
+        #[inline]
+        pub fn get(&self, side: Side) -> &SmallMap<NonZeroI64, Level<M>> {
+            match side { Side::A => &self.0[0], Side::B => &self.0[1] }
+        }
+    }
+    #[repr(C)]
+    pub struct Book<M> { _p0: [u64; 16], pub slab: Slab<BookOrder<M>>, pub sides: Sides<M>, _p1: [u64; 7] }
+    const _: [(); 0x120] = [(); std::mem::size_of::<Book<A>>()];
+    const _: [(); 0xa8] = [(); std::mem::offset_of!(Book<A>, sides)];
+    #[inline]
+    pub fn flip(s: Side) -> Side { match s { Side::A => Side::B, Side::B => Side::A } }
+
+    pub struct Iter<'a, K, V>(Inner<'a, K, V>);
+    enum Inner<'a, K, V> {
+        Ring(std::collections::vec_deque::Iter<'a, (K, V)>),
+        Tree(std::collections::btree_map::Iter<'a, K, V>),
+    }
+    fn iter<K, V>(m: &SmallMap<K, V>) -> Iter<'_, K, V> {
+        Iter(match m { SmallMap::Large(t) => Inner::Tree(t.iter()), SmallMap::Small(r) => Inner::Ring(r.iter()) })
+    }
+    impl<'a, M> Iterator for Iter<'a, NonZeroI64, Level<M>> {
+        type Item = (&'a NonZeroI64, &'a Level<M>);
+        fn next(&mut self) -> Option<Self::Item> {
+            match &mut self.0 { Inner::Tree(t) => large_next(t), Inner::Ring(r) => r.next().map(|(k, v)| (k, v)) }
+        }
+    }
+
+    /// Placeholder for the out-of-line btree_map::Iter::next (0x2389af0 / 0x2389d90 twin
+    /// callees); black_box keeps the iterator escaping, as for a callee in another codegen unit.
+    #[inline(never)]
+    pub fn large_next<'a, M>(it: &mut std::collections::btree_map::Iter<'a, NonZeroI64, Level<M>>) -> Option<(&'a NonZeroI64, &'a Level<M>)> {
+        core::hint::black_box(it).next()
+    }
+    pub struct Pair<T>(pub [T; 2]);
+    /// The first order of both sides.
+    #[inline(always)]
+    fn top_orders<M: Clone>(book: &Book<M>, first: fn(&Book<M>, Side) -> BookOrder<M>) -> Pair<BookOrder<M>> {
+        let a = first(book, Side::A);
+        let b = first(book, Side::B);
+        Pair([a, b])
+    }
+    /// Copy of the first order resting on the opposite side (book/mod.rs 1148-1149).
+    #[inline(always)]
+    fn first_opposite<M: Clone>(book: &Book<M>, side: Side) -> BookOrder<M> {
+        let (_, level) = iter(book.sides.get(flip(side))).next().unwrap();
+        book.slab.get(level.head.unwrap()).unwrap().clone()
+    }
+    // The two instantiations (twin FDEs 0x22eea60 / 0x22eef90 with equal callees and Locations), named
+    // after their target FDEs; MergeFunctions folds the identical B instance into the A one.
+    #[inline(never)]
+    fn ob_first_opposite_t22eea60(book: &Book<A>, side: Side) -> BookOrder<A> { first_opposite(book, side) }
+    #[inline(never)]
+    fn ob_first_opposite_t22eef90(book: &Book<B>, side: Side) -> BookOrder<B> { first_opposite(book, side) }
+    #[inline(never)]
+    pub fn ob_top_orders_a(book: &Book<A>) -> Pair<BookOrder<A>> { top_orders(book, ob_first_opposite_t22eea60) }
+    #[inline(never)]
+    pub fn ob_top_orders_b(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, ob_first_opposite_t22eef90) }
+}
+
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
     fn(&ExM, usize, &[u8; 20], bool) -> Result<(), L1Err>,
@@ -1054,6 +1176,8 @@ pub static KEEP: (
     fn(&mut ordnew::Out, ordnew::Args),
     fn(&bbo::Env, bool, &bbo::X),
     fn(&vwap::Bk, &vwap::Req, &SmallMap<core::num::NonZeroI64, vwap::Level>) -> Option<core::num::NonZeroU64>,
+    fn(&topord::Book<topord::A>) -> topord::Pair<topord::BookOrder<topord::A>>,
+    fn(&topord::Book<topord::B>) -> topord::Pair<topord::BookOrder<topord::B>>,
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
     ExM::ob_cancel_user_books_t55c7e10,
@@ -1069,4 +1193,6 @@ pub static KEEP: (
     ordnew::ob_ordnew_t2415580,
     bbo::drive,
     vwap::ob_vwap_t46a6370,
+    topord::ob_top_orders_a,
+    topord::ob_top_orders_b,
 );
