@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 226,736 | 671 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 170,795 | 178 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 171,536 | 179 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 113,964 | 515 |
@@ -61,7 +61,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Consensus signing write_set (0x542d2c0) | consensus | 721 | 703 | Unmatched; no aligned-byte comparison |
 | node115: Action dispatch direct router at 0x2bdbaa0 | action-dispatch | 4,293 | 4,173 | Unmatched; no aligned-byte comparison |
 | node115: Action dispatch timed router at 0x55f99b0 | action-dispatch | 4,297 | 4,177 | Unmatched; no aligned-byte comparison |
-| node115: action-dispatch two-hop override resolver | action-dispatch | 741 | 728 | Unmatched; no aligned-byte comparison |
 | node115: action-dispatch token and pair freeze check | action-dispatch | 1,019 | 953 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing tree_size (0x5200190) | consensus | 761 | 743 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing set_size (0x542d860) | consensus | 676 | 658 | Unmatched; no aligned-byte comparison |
@@ -91,9 +90,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,228,612/83,719,936 bytes (36.10683%). Raw-equal positions: 29,765,443/83,719,936 (35.55359%). Whole ELF reproduced: no.
+Compared .text: 30,229,353/83,719,936 bytes (36.10771%). Raw-equal positions: 29,766,172/83,719,936 (35.55446%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,906 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,907 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -63065,6 +63064,7 @@ Of 135,313 node #115 unwind-index entries, 78,906 start at the address of a comp
 | [ABCI hash writer bridge (0x548d8c0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548d8c0..0x548dac3` | first-party clean-room rebuild | 438/515 (85.05%) |
 | [ABCI hash writer bridge (0x548dad0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548dad0..0x548dcd3` | first-party clean-room rebuild | 439/515 (85.24%) |
 | [action-dispatch VecDeque keyed binary search](../research/work-items/RE-010-node115-dispatch-admission/records.json) | `0x24cd450..0x24cd62d` | published-crate rebuild | 457/477 (95.81%) |
+| [action-dispatch two-hop override resolver](../research/work-items/RE-010-node115-override-layout/records.json) | `0x2a8ab70..0x2a8ae55` | first-party rebuild | 729/741 (98.38%) |
 | [action-dispatch typed reduction flag](../research/work-items/RE-010-node115-dispatch-switches/multisig-layout/records.json) | `0x36c30f0..0x36c3175` | first-party clean-room rebuild | 133/133 (100.00%) |
 | [indexmap (2.7.1) _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h1a508dcad4338edfE](../research/work-items/RE-002-node115-indexmap-wave21-erase-link/linked-comparison.json) | `0x3ed25b0..0x3ed26d2` | Rust IndexMap erases and entries | 290/290 (100.00%) |
 | [action-dispatch RandomState / DefaultHasher address hash](../research/work-items/RE-002-node115-indexmap-hash-calls-link/linked-comparison.json) | `0x4717440..0x47175ab` | Rust IndexMap hash calls | 363/363 (100.00%) |
