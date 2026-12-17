@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 29,345 | 98 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 114,396 | 306 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,362 | 125 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 260,736 | 1,007 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 279,746 | 1,029 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 410,904 | 1,018 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 58,069 | 291 |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,176,571/83,719,936 bytes (38.43358%). Raw-equal positions: 31,584,161/83,719,936 (37.72597%). Whole ELF reproduced: no.
+Compared .text: 32,195,581/83,719,936 bytes (38.45629%). Raw-equal positions: 31,603,007/83,719,936 (37.74848%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,151 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,173 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1088,6 +1088,28 @@ Of 135,313 node #115 unwind-index entries, 83,151 start at the address of a comp
 | [Root map visitor, keys then values then length (0x4da2aa0)](../research/work-items/RE-002-node115-elf-root-maps/records.json) | `0x4da2aa0..0x4da2e57` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
 | [Root map visitor, keys then values then length (0x4da2e60)](../research/work-items/RE-002-node115-elf-root-maps/records.json) | `0x4da2e60..0x4da3217` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
 | [Root map visitor, keys then values then length (0x4da35e0)](../research/work-items/RE-002-node115-elf-root-maps/records.json) | `0x4da35e0..0x4da3997` | Independent Rust 1.95.0 layout model | 889/951 (93.48%) |
+| [Root child-list helper (0x14bbf10)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x14bbf10..0x14bc0da` | Independent Rust 1.95.0 layout model | 458/458 (100.00%) |
+| [Root child-list helper (0x262f860)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x262f860..0x262fd80` | Independent Rust 1.95.0 layout model | 1,312/1,312 (100.00%) |
+| [Root child-list helper (0x262fd80)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x262fd80..0x262feb7` | Independent Rust 1.95.0 layout model | 311/311 (100.00%) |
+| [Root child-list helper (0x262fec0)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x262fec0..0x263012d` | Independent Rust 1.95.0 layout model | 621/621 (100.00%) |
+| [Root child-list helper (0x2630130)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x2630130..0x26304b4` | Independent Rust 1.95.0 layout model | 900/900 (100.00%) |
+| [Root child-list helper (0x26304c0)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x26304c0..0x263068a` | Independent Rust 1.95.0 layout model | 458/458 (100.00%) |
+| [Root child-list helper (0x2630690)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x2630690..0x2630b08` | Independent Rust 1.95.0 layout model | 1,144/1,144 (100.00%) |
+| [Root child-list helper (0x2630b10)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x2630b10..0x2630f00` | Independent Rust 1.95.0 layout model | 1,008/1,008 (100.00%) |
+| [Root child-list helper (0x41ad070)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x41ad070..0x41ad3bf` | Independent Rust 1.95.0 layout model | 828/847 (97.76%) |
+| [Root child-list helper (0x41ad3c0)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x41ad3c0..0x41ad994` | Independent Rust 1.95.0 layout model | 1,461/1,492 (97.92%) |
+| [Root child-list helper (0x41ad9a0)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x41ad9a0..0x41adc68` | Independent Rust 1.95.0 layout model | 696/712 (97.75%) |
+| [Root child-list helper (0x41adc70)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x41adc70..0x41ade81` | Independent Rust 1.95.0 layout model | 516/529 (97.54%) |
+| [Root child-list helper (0x41ade90)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x41ade90..0x41ae279` | Independent Rust 1.95.0 layout model | 979/1,001 (97.80%) |
+| [Root child-list helper (0x41ae280)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x41ae280..0x41ae3db` | Independent Rust 1.95.0 layout model | 337/347 (97.12%) |
+| [Root child-list helper (0x41ae3e0)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x41ae3e0..0x41ae84f` | Independent Rust 1.95.0 layout model | 1,110/1,135 (97.80%) |
+| [Root child-list helper (0x41ae850)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x41ae850..0x41aed5c` | Independent Rust 1.95.0 layout model | 1,264/1,292 (97.83%) |
+| [Root child-list helper (0x4e1ab10)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x4e1ab10..0x4e1ae94` | Independent Rust 1.95.0 layout model | 900/900 (100.00%) |
+| [Root child-list helper (0x4e1aea0)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x4e1aea0..0x4e1b10d` | Independent Rust 1.95.0 layout model | 621/621 (100.00%) |
+| [Root child-list helper (0x4e1b110)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x4e1b110..0x4e1b630` | Independent Rust 1.95.0 layout model | 1,312/1,312 (100.00%) |
+| [Root child-list helper (0x4e1b630)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x4e1b630..0x4e1ba20` | Independent Rust 1.95.0 layout model | 1,008/1,008 (100.00%) |
+| [Root child-list helper (0x4e1ba20)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x4e1ba20..0x4e1be98` | Independent Rust 1.95.0 layout model | 1,144/1,144 (100.00%) |
+| [Root child-list helper (0x4e1bea0)](../research/work-items/RE-002-node115-elf-root-groups/records.json) | `0x4e1bea0..0x4e1c06a` | Independent Rust 1.95.0 layout model | 458/458 (100.00%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,310/4,334 (99.45%) |
