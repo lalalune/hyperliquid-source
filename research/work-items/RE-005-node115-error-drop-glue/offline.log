@@ -63,3 +63,12 @@ rustc rustc 1.95.0 (59807616e 2026-04-14)
   LSDA at 0x2bc894: 3 call sites equal; whole LSDA 20 bytes raw-equal (ffff010d007900007905ad01007e640000000000)
 bodies.bin equals the rebuilt bodies (1068 bytes)
 exit status 0
+
+== overlap check with the committed scanner (action-wire audit follow-up, 2026-12-17) ==
+The overlaps.py cited above was a box-local copy of the scanner and was never committed. The committed scanner is
+tools/byte_window_overlaps.py (reads research/byte-windows.json and every shard; empty output = no overlap).
+Windows of this packet in the registry now: 14. Lines below are filtered to them with grep -F -e <id> per id.
+$ python3 tools/byte_window_overlaps.py 002afbd8e4   (commit that added this packet) | grep -F <packet window ids>
+(no overlapping line for this packet)
+$ python3 tools/byte_window_overlaps.py   (registry at 83751fdaf3) | grep -F <packet window ids>
+(no overlapping line for this packet)

@@ -88,7 +88,8 @@ class ActionSerializers(unittest.TestCase):
         shard = json.loads(packet.SHARD.read_text())['windows']
         mine = [w for w in shard if w['source']['path'].startswith(packet.REL + '/')]
         called = packet.action_called(self.image, self.records)
-        want = {r['start']: packet.window(i, r, self.image, called) for i, r in enumerate(self.records)}
+        again = packet.reused(self.records)
+        want = {r['start']: packet.window(i, r, self.image, called, again) for i, r in enumerate(self.records)}
         self.assertGreater(len(mine), 0)
         for window in mine:
             self.assertEqual(window, want[window['start']])

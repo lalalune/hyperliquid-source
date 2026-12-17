@@ -1,0 +1,26 @@
+6aab5d76a17fdc39c60c52d4732350a8430a121b
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+running 1 test
+expiry_drops_elapsed_history_without_releasing_the_signer --- FAILED
+
+failures:
+
+---- expiry_drops_elapsed_history_without_releasing_the_signer stdout ----
+
+thread 'expiry_drops_elapsed_history_without_releasing_the_signer' (30034) panicked at tests/manual_unjail.rs:134:9:
+assertion `left == right` failed
+  left: JailingState { active_validators: {}, disabled_validators: {}, exempt_validators: {}, jailed_validators: {[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]}, jailed_until: {}, last_manual_unjail: {[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]: JailingTime { major: 0, seconds: 43200, nanos: 5 }}, jail_votes: {} }
+ right: JailingState { active_validators: {}, disabled_validators: {}, exempt_validators: {}, jailed_validators: {[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]}, jailed_until: {}, last_manual_unjail: {}, jail_votes: {} }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    expiry_drops_elapsed_history_without_releasing_the_signer
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test manual_unjail`
+exit=101

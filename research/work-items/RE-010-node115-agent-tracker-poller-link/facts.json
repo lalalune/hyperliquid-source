@@ -164,6 +164,9 @@
   "hops": {
    "loader fresh arm": {
     "branches": 23,
+    "byte_reads": {},
+    "contradicted": [],
+    "derived": {},
     "function": "0x2cc1120",
     "indexed": [
      [
@@ -212,6 +215,7 @@
    },
    "parent ready": {
     "branches": 2,
+    "byte_reads": {},
     "checked_box": "at:rsp+0xa20",
     "child": [
      [
@@ -223,6 +227,8 @@
       }
      ]
     ],
+    "contradicted": [],
+    "derived": {},
     "drops": [
      [
       "0x2cbc4e1",
@@ -239,6 +245,14 @@
      "all": true,
      "word_380": "at:rsp+0xa20"
     },
+    "self bytes at the end": {
+     "0x112a": 1,
+     "0x112d": 0,
+     "0x112e": 0,
+     "0x112f": 0,
+     "0x21": 1,
+     "0x23": 0
+    },
     "start": "0x2cbc4a2",
     "stop": "0x2cbdb13",
     "watch": {
@@ -246,7 +260,19 @@
     }
    },
    "poller": {
-    "branches": 3,
+    "branches": 5,
+    "byte_reads": {
+     "0x2cb77de": [
+      "*in:rbx+0x1749",
+      1
+     ]
+    },
+    "contradicted": [],
+    "derived": {
+     "0x2cb77e8": "fall",
+     "0x2cb77ed": "fall",
+     "0x2cb77f1": "taken"
+    },
     "function": "0x2cb6500",
     "indexed": [],
     "indexed_stores": [],
@@ -566,6 +592,33 @@
      "mov",
      "qword ptr [rax], 2"
     ]
+   ],
+   "rbx at the walk start": {
+    "defs": [
+     [
+      "0x2cbbc21",
+      "mov",
+      "rbx, rsi"
+     ]
+    ],
+    "entry": false
+   },
+   "ready state store": [
+    [
+     "0x2cbc563",
+     "mov",
+     "al, 1"
+    ],
+    [
+     "0x2cbc565",
+     "jmp",
+     "0x2cbdb10"
+    ],
+    [
+     "0x2cbdb10",
+     "mov",
+     "byte ptr [rbx + 0x21], al"
+    ]
    ]
   },
   "pollers": {
@@ -733,7 +786,8 @@
   },
   {
    "broken": [
-    "poller"
+    "poller",
+    "poller state"
    ],
    "bytes": "f6->de",
    "va": "0x2cb776b",
@@ -762,6 +816,31 @@
    "bytes": "04->01",
    "va": "0x2ca5a1f",
    "what": "child drop compares state 1 instead of 4"
+  },
+  {
+   "broken": [
+    "poller state",
+    "parent census"
+   ],
+   "bytes": "01->04",
+   "va": "0x2cbc564",
+   "what": "parent Ready path stores state 4 instead of 1"
+  },
+  {
+   "broken": [
+    "poller state"
+   ],
+   "bytes": "49->4a",
+   "va": "0x2cb77e1",
+   "what": "poller state read rbx+0x1749 -> rbx+0x174a"
+  },
+  {
+   "broken": [
+    "poller state"
+   ],
+   "bytes": "04->01",
+   "va": "0x2cb77e7",
+   "what": "poller compares the state with 1 instead of 4"
   }
  ],
  "slots": {

@@ -1,0 +1,20 @@
+$ date -u
+Thu Dec 17 10:26:38 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-usd-class-transfer/build.sh work/i3912/arms-usd-class-transfer-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.22s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/arms-usd-class-transfer-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-usd-class-transfer/verify.py --generate work/i3912/arms-usd-class-transfer-build --self-test
+SystemUsdClassTransferAction::serialize 0x44cccf0: rebuilt 527 B vs target 527 B, relocation_qualified=True
+Action::serialize 0x36b1600 calls it at ['0x36b3751']; bound literals ['ntl', 'toPerp']
+generated 1 record (527 B)
+PASS: SystemUsdClassTransferAction::serialize 0x44cccf0 relocation-qualified (527 B, 479/479 non-reloc B, 12 relocations, literals ['ntl', 'toPerp']); 479/479 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-usd-class-transfer/controls.py
+control ntl-bare-u64: SystemUsdClassTransferAction::serialize 0x44cccf0: rebuilt 530 B vs target 527 B, relocation_qualified=False

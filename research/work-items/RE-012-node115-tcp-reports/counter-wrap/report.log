@@ -1,0 +1,48 @@
+RE-005 #3911 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b8cd80bb81f82a8a8ddd4bb9a23e6ea929b11457
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+0da74674a2c85c3764246fe0d10e6ef520e3df6ab660990136dad7d71e073f10  work/wrap/report-base/src/net-utils/src/tcp/asynchronous.rs
+487e612bc47ad2a5dd0e3f5eae0c3d2dc49f77d4ae9f811666cd2517a9666e9c  work/wrap/report-base/src/net-utils/src/tcp/asynchronous/logs.rs
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  work/wrap/report-base/src/net-utils/Cargo.lock
+error: couldn't read `src/tcp/admission/../../../../../research/work-items/RE-012-node115-server-is-node-ip/vectors.tsv`: No such file or directory (os error 2)
+error: couldn't read `src/tcp/admission/../../../../../research/work-items/RE-012-node115-external-tx-admission/vectors.tsv`: No such file or directory (os error 2)
+error: couldn't read `src/tcp/admission/../../../../../research/work-items/RE-012-node115-external-tx-admission/teardown.tsv`: No such file or directory (os error 2)
+error: could not compile `net-utils` (lib test) due to 3 previous errors
+     Running unittests src/lib.rs (work/wrap/target/debug/deps/net_utils-40ea40de36c68353)
+
+running 1 test
+In cumulative=baseline=2 delta=0 rate=0
+Out cumulative=baseline=9223372036854775811 delta=5 rate=0.000002499992461272733
+[[["Out","127.0.0.1",3911],2.499992461272733e-6],[["In","127.0.0.1",3911],0.0]]
+In cumulative=baseline=7 delta=5 rate=0.0000024999964312550946
+Out cumulative=baseline=9223372036854775811 delta=0 rate=0
+[[["In","127.0.0.1",3911],2.4999964312550946e-6],[["Out","127.0.0.1",3911],0.0]]
+In cumulative=baseline=12 delta=5 rate=inf
+Out cumulative=baseline=2 delta=0 rate=NaN
+[[["In","127.0.0.1",3911],null],[["Out","127.0.0.1",3911],null]]
+In cumulative=baseline=12 delta=0 rate=0
+Out cumulative=baseline=7 delta=5 rate=0.0000024999996362500528
+[[["Out","127.0.0.1",3911],2.4999996362500528e-6],[["In","127.0.0.1",3911],0.0]]
+test tcp::asynchronous::logs::wrap_to_report ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (work/wrap/target/release/deps/net_utils-d6a2754562e2d01f)
+
+running 1 test
+In cumulative=baseline=2 delta=0 rate=0
+Out cumulative=baseline=9223372036854775811 delta=5 rate=0.0000024999981837513196
+[[["Out","127.0.0.1",3911],2.4999981837513196e-6],[["In","127.0.0.1",3911],0.0]]
+In cumulative=baseline=7 delta=5 rate=0.0000024999999375000013
+Out cumulative=baseline=9223372036854775811 delta=0 rate=0
+[[["In","127.0.0.1",3911],2.4999999375000013e-6],[["Out","127.0.0.1",3911],0.0]]
+In cumulative=baseline=12 delta=5 rate=inf
+Out cumulative=baseline=2 delta=0 rate=NaN
+[[["In","127.0.0.1",3911],null],[["Out","127.0.0.1",3911],null]]
+In cumulative=baseline=12 delta=0 rate=0
+Out cumulative=baseline=7 delta=5 rate=0.0000024999998625000073
+[[["Out","127.0.0.1",3911],2.4999998625000073e-6],[["In","127.0.0.1",3911],0.0]]
+test tcp::asynchronous::logs::wrap_to_report ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.00s

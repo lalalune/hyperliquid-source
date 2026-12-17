@@ -1,0 +1,67 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=0000000001(74ec20|74d4d0|7512c0|6b4720|6b3c40|6bc1a0)"
+003c6bf8 0000000000000044 000304d0 FDE cie=0039672c pc=00000000016b3c40..00000000016b3d1d
+003c6cc0 0000000000000038 00030598 FDE cie=0039672c pc=00000000016b4720..00000000016b4826
+003c8704 0000000000000038 00031fdc FDE cie=0039672c pc=00000000016bc1a0..00000000016bc204
+003d7d38 000000000000002c 00041610 FDE cie=0039672c pc=000000000174d4d0..000000000174d519
+003d8404 0000000000000038 00041cdc FDE cie=0039672c pc=000000000174ec20..000000000174ec9e
+003d89ac 0000000000000030 00042284 FDE cie=0039672c pc=00000000017512c0..000000000175137e
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x174d4d0 --stop-address=0x174d513 artifacts/node/115/hl-node | grep -E "174ec20" | cut -c1-60
+ 174d4f7:	jmp    174ec20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 174d506:	call   174ec20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+$ objdump -d -M intel --start-address=0x17512d6 --stop-address=0x175137e artifacts/node/115/hl-node | grep -E "call|lea +rdx|mov +ecx" | cut -c1-80
+ 17512d6:	ff 15 4c 01 d9 04    	call   QWORD PTR [rip+0x4d9014c]        # 64e142
+ 17512ee:	e8 2d 34 f6 ff       	call   16b4720 <_ZNKSt5ctypeIcE8do_widenEc@@Base
+ 17512f3:	48 8d 15 ed f3 d2 fe 	lea    rdx,[rip+0xfffffffffed2f3ed]        # 480
+ 17512fd:	b9 16 00 00 00       	mov    ecx,0x16
+ 1751305:	e8 36 29 f6 ff       	call   16b3c40 <_ZNKSt5ctypeIcE8do_widenEc@@Base
+ 1751321:	ff 15 79 e1 d8 04    	call   QWORD PTR [rip+0x4d8e179]        # 64df4a
+ 175134c:	ff 15 4e 0e d9 04    	call   QWORD PTR [rip+0x4d90e4e]        # 64e21a
+ 175136b:	e8 60 c1 ff ff       	call   174d4d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base
+ 1751373:	e8 d8 f6 c9 04       	call   63f0a50 <_Unwind_Resume@plt>
+ 1751378:	ff 15 42 e1 d8 04    	call   QWORD PTR [rip+0x4d8e142]        # 64df4c
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x174ec20 --stop-address=0x174ec9e artifacts/node/115/hl-node | grep -E "call|jmp|mov +esi" | cut -c1-80
+ 174ec33:	call   QWORD PTR [rip+0x4d93657]        # 64e2290 <__register_atfork@p
+ 174ec45:	call   16d4db0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4673680>
+ 174ec4a:	mov    esi,0x20
+ 174ec5b:	jmp    QWORD PTR [rip+0x4d9083f]        # 64df4a0 <__register_atfork@p
+ 174ec70:	call   174e5d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x45f9e60>
+ 174ec78:	call   63f0a50 <_Unwind_Resume@plt>
+ 174ec7d:	call   QWORD PTR [rip+0x4d9083d]        # 64df4c0 <__register_atfork@p
+ 174ec86:	mov    esi,0x20
+ 174ec90:	call   QWORD PTR [rip+0x4d9080a]        # 64df4a0 <__register_atfork@p
+ 174ec99:	call   63f0a50 <_Unwind_Resume@plt>
+$ python3 -c "import struct,sys; b=open(sys.argv[1],chr(114)+chr(98)).read(); W=set(int(x,16) for x in sys.argv[2:]); [print(hex(o), info & 0xffffffff, hex(a)) for o,info,a in (struct.unpack_from(chr(60)+chr(81)*2+chr(113), b, 0x6be8+i) for i in range(0, 0x163cc8, 24)) if o in W]" artifacts/node/115/hl-node 0x64e1428 0x64e21a0 0x64e2290
+0x64e1428 8 0x15a02d0
+0x64e21a0 8 0x16bc1a0
+0x64e2290 8 0x2f1da00
+$ python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import byte_progress as bp; W=set(int(x,16) for x in sys.argv[2:]); [print(hex(w[chr(115)+chr(116)+chr(97)+chr(114)+chr(116)]), w[chr(105)+chr(100)], w[chr(99)+chr(111)+chr(109)+chr(112)+chr(111)+chr(110)+chr(101)+chr(110)+chr(116)]) for w in bp.load_registry(chr(46))[chr(119)+chr(105)+chr(110)+chr(100)+chr(111)+chr(119)+chr(115)] if w[chr(115)+chr(116)+chr(97)+chr(114)+chr(116)] in W]" tools 0x174ec20 0x174d4d0 0x17512c0 0x16b4720 0x16b3c40 0x16bc1a0 0x2f1da00 0x16d4db0 0x174e5d0 0x15a02d0
+0x174e5d0 node115-fp-i3922-forwarder-drop-174e5d0 evm-rpc
+0x2f1da00 node115-w3-thinlto-rust-alloc-2f1da00 foundation
+0x16d4db0 node115-unmined-w19-16d4db0 foundation
+0x174d4d0 node115-fde-twin-174d4d0 foundation
+0x16b3c40 node115-i3929-hse2-16b3c40 foundation
+0x16bc1a0 node115-i3929-hse2-16bc1a0 foundation
+0x174ec20 node115-i3929-hse2-174ec20 foundation
+$ python3 -c "import sys; b=open(sys.argv[1],chr(114)+chr(98)).read(); print(b[0x4806e7:0x4806e7+22])" artifacts/node/115/hl-node
+b'eth_sendRawTransaction'
+$ grep -aoE "z_vendor/jsonrpsee-core/src/server/rpc_module.rs" artifacts/node/115/hl-node | sort | uniq -c
+      1 z_vendor/jsonrpsee-core/src/server/rpc_module.rs
+$ grep -A1 -E "^name = .(jsonrpsee-core|http).$" research/work-items/RE-011-i3922-jsonrpsee-methods-drop/harness/Cargo.lock
+name = "http"
+version = "1.6.0"
+--
+name = "jsonrpsee-core"
+version = "0.26.1"
+$ python3 research/work-items/RE-011-i3922-jsonrpsee-methods-drop/verify.py --rebuild
+PASS (REBUILD): 1 window bodies rebuilt byte-identical to bodies.bin with identical relocations
+window 0x174ec20..0x174ec9e  126 B raw_equal   94 relocs 8 callers 2  drop_in_place::<jsonrpsee_core::server::Methods>
+0x17512c0 registers eth_sendRawTransaction (22 B at 0x4806e7); chain 1/1
+PASS (SELF-TEST): 1/1 windows relocation-qualified, 126 B, raw_equal 94, relocation bytes 32; per-window flipped-byte and unmasked negative controls rejected
+$ python3 research/work-items/RE-011-i3922-jsonrpsee-methods-drop/variants.py
+variant final                 0x174ec20:126B=ok
+unmatched 0x17512c0:189B!=190B evm-rpc eth_sendRawTransaction module builder
+unmatched 0x16b4720:272B!=262B RpcModule::<Ctx>::new
+unmatched 0x16b3c40:220B!=221B RpcModule::<Ctx>::register_method
+unmatched 0x174d4d0:72B!=73B drop_in_place::<RpcModule<Ctx>> (already registered as node115-fde-twin-174d4d0)

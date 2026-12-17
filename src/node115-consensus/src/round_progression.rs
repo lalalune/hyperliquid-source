@@ -274,6 +274,22 @@ pub trait ProposerProvider {
     fn proposer_for_round(&self, round: u64) -> Option<Address>;
 }
 
+/// Bind the schedule to the full QC retained at state+0x720 for one advance.
+/// At 0x2e1999a, 0x2e199c3 and 0x2e19e79 the history query comes from
+/// state+0x760 even as the requested schedule slot changes. Rebind on replacement.
+pub struct RoundProposers<'a> {
+    pub history: &'a crate::proposer::ProposerScheduleHistory,
+    pub highest_qc: &'a Certificate,
+}
+
+impl ProposerProvider for RoundProposers<'_> {
+    fn proposer_for_round(&self, round: u64) -> Option<Address> {
+        self.history
+            .select_for_rounds(round, self.highest_qc.f40)
+            .ok()
+    }
+}
+
 /// Provider boundary for `0x2e112f0`'s stake-set lookup + stake sums + quorum check.
 pub trait TimeoutQuorumChecker {
     type Error: Clone + Eq + core::fmt::Debug;
@@ -808,6 +824,51 @@ mod tests {
         let mut a = [0u8; 20];
         a[19] = b;
         a
+    }
+
+    #[test]
+    fn highest_qc_history_selects_round_leader() {
+        use crate::{
+            HotStuffVoteState, ProposerScheduleHistory, nested_certificate::sigmap::SigMap,
+        };
+
+        let history = ProposerScheduleHistory {
+            jailed_snapshots: vec![(0, vec![])],
+            stake_snapshots: vec![
+                (0, vec![(addr(1), 1), (addr(2), 1)]),
+                (1800, vec![(addr(3), 1)]),
+            ],
+            ..Default::default()
+        };
+        // Below 2000, snapshot 0 alternates 1 and 2. Slot 2002 selects 1,
+        // whereas slot 1999 would select 2. At 2000 the query reaches 1800.
+        for (f40, leader) in [(1999, 1), (2000, 3)] {
+            let qc = Certificate {
+                sigs: SigMap::tree([]),
+                pair: [0; 2],
+                f30: 2001,
+                f38: 2000,
+                f40,
+                hash: [0; 32],
+            };
+            for local in 1..=3 {
+                let mut votes = HotStuffVoteState::default();
+                let mut state = RoundState::<Certificate>::new(addr(local), 2001);
+                let proposers = RoundProposers {
+                    history: &history,
+                    highest_qc: &qc,
+                };
+                let out = votes.process_certificate(&mut state, &proposers, qc.clone());
+                assert!(out.updated_highest_qc && out.advance.advanced);
+                assert_eq!(state.round, 2002);
+                assert_eq!(
+                    out.advance.leader_timer_reset,
+                    local == leader,
+                    "{f40}/{local}"
+                );
+                assert_eq!(state.leader_timer_enabled, local == leader);
+            }
+        }
     }
 
     #[test]

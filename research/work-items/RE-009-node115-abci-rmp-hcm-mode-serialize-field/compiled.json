@@ -1,0 +1,216 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "rmp_hcm_mode_serialize_field_56764b0",
+      "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h7e7c22ef06bab2bbE",
+      "start": 90662064,
+      "end": 90662276,
+      "target_body_sha256": "da7a876f488b91543837fb81e69ef6a2ed791c8044e2ebfaae08167632086968",
+      "source_offset": 0,
+      "source_length": 212,
+      "source_body_sha256": "66485054faf739de296aea24c4eb5d9414c726342e7b36327811beceda5bc004",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 212,
+        "raw_equal_bytes": 184,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 180,
+        "equal_non_relocation_bytes": 180,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          24,
+          25,
+          26,
+          27,
+          37,
+          38,
+          39,
+          74,
+          75,
+          76,
+          77,
+          87,
+          88,
+          89,
+          116,
+          117,
+          118,
+          119,
+          129,
+          130,
+          131,
+          187,
+          188,
+          189,
+          190,
+          200,
+          201,
+          202
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 24,
+          "kind": 2,
+          "instruction": "0x56764c5",
+          "source_symbol": "anon.a6e0596c57120c01611474b91d9945ee.52.llvm.14329233526479529582",
+          "effective_va": "0x929391",
+          "destination": "0x929391",
+          "rodata": "hcm"
+        },
+        {
+          "offset": 37,
+          "kind": 4,
+          "instruction": "0x56764d4",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        },
+        {
+          "offset": 74,
+          "kind": 2,
+          "instruction": "0x56764f7",
+          "source_symbol": "anon.a6e0596c57120c01611474b91d9945ee.85.llvm.14329233526479529582",
+          "effective_va": "0x929076",
+          "destination": "0x929076",
+          "rodata": "reduceOnly"
+        },
+        {
+          "offset": 87,
+          "kind": 4,
+          "instruction": "0x5676506",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        },
+        {
+          "offset": 116,
+          "kind": 2,
+          "instruction": "0x5676521",
+          "source_symbol": "anon.a6e0596c57120c01611474b91d9945ee.84.llvm.14329233526479529582",
+          "effective_va": "0x459bf8",
+          "destination": "0x459bf8",
+          "rodata": "disabled"
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "instruction": "0x5676530",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        },
+        {
+          "offset": 187,
+          "kind": 2,
+          "instruction": "0x5676568",
+          "source_symbol": "anon.a6e0596c57120c01611474b91d9945ee.86.llvm.14329233526479529582",
+          "effective_va": "0x928f78",
+          "destination": "0x928f78",
+          "rodata": "enabled"
+        },
+        {
+          "offset": 200,
+          "kind": 4,
+          "instruction": "0x5676577",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        }
+      ],
+      "call_sites": [
+        "0x5480cf0",
+        "0x5481ca0"
+      ],
+      "caller_windows": [
+        [
+          "node115-fp-i3923-abci-large-w5-5480950"
+        ],
+        [
+          "node115-fp-i3923-abci-large-w5-5481900"
+        ]
+      ]
+    }
+  ],
+  "census": {
+    "rmp_hcm_mode_serialize_field_56764b0": [
+      "0x56764b0"
+    ]
+  },
+  "controls": [
+    {
+      "control": "last field of struct Mv0 renamed hcm_mode, mixed key lengths at the out-of-line sites",
+      "body_bytes": [
+        207
+      ],
+      "relocation_qualified": false
+    },
+    {
+      "control": "fourth variant Paused added to HcmMode",
+      "body_bytes": [
+        266
+      ],
+      "relocation_qualified": false
+    }
+  ]
+}

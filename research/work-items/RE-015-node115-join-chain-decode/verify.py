@@ -10,7 +10,9 @@ result with the local chain byte (cmp at 0x5646ba8). This script re-derives, fro
      their own copies 0x4bacee0 -> 0x49da420 -> (0x4827e70) -> 0x49abeb0 -> 0x478c610 and no member
      of the 0x422e410 family. The only other caller of 0x478c610, 0x48d0280, decodes GossipConfigInner
      (field-name strings) and is outside the closures of 0x4d99190, the join helper 0x56467d0 and the
-     builder 0x3c13610, while the same walk reaches it from its callers' callers.
+     builder 0x3c13610, while the same walk reaches it from its callers' callers: it is not the source
+     of the peer byte. The compare's local operand r15b is a GossipConfigInner.chain byte (derived by
+     the RE-012 packets; their rows and the census up to the constructor 0x2af45f0 are checked here).
   2. Copy chain (CFG with jump tables, value-set constants, path-split must-taint): the byte that
      0x478c610 returns (named and positional arms) reaches Locus +0xb9a in 0x49abeb0; Locus +0xb9a
      (seq arm) and the map visitor's result +0xb9a reach Exchange +0xb9a in 0x49da420; Exchange
@@ -884,13 +886,37 @@ GOSSIP_FIELDS = [(0x48d1169, 'root_node_ips'), (0x48d154a, 'try_new_peers'), (0x
                  (0x48d206b, 'reserved_peer_ips'), (0x48d2113, 'n_gossip_peers'), (0x48d2017, 'split_client_blocks')]
 GOSSIP_CALLERS = {0x48d0280: ['call 0x50dbf7b in 0x50dbcb0'],
                   0x50dbcb0: ['call 0x57d263d in 0x57d25e0', 'call 0x57d304d in 0x57d2f80']}
+# Round-3 review finding 1. GossipConfigInner.chain is the other operand of the join compare: the local
+# expected byte r15b. RE-012-node115-startup-join-input-sources derives that the constructor 0x2af45f0 clones
+# the record whose +0x42 the poll 0x2ad7140 carries to F+0x959; RE-012-node115-startup-join-chain-compare
+# derives that 0x56467e9 is the only r15 definition reaching 0x5646ba8. Only the rows are checked here.
+LOCAL_CHAIN_ROWS = [
+    (0x2ad8679, 'mov byte ptr [rbx + 0x959], cl'),         # poll stores the local chain byte at F+0x959
+    (0x2ad9ec1, 'movzx ecx, byte ptr [rbx + 0x959]'),      # and loads it for the join call
+    (0x2ad9fcc, 'call qword ptr [rip + 0x3a0d3b6]'),       # slot 0x64e7388 -> join helper 0x56467d0
+    (0x56467e9, 'mov r15d, ecx'),                          # the helper keeps it in r15
+    (0x5646ba8, 'cmp byte ptr [rax + 0xb9a], r15b'),       # against the built state's +0xb9a
+    (0x56450c3, 'call 0x57d25e0'),                         # 0x5644fd0 runs the startup config loader
+    (0x5645c56, 'cmp bpl, byte ptr [rsp + 0x172]'),        # and compares two chain bytes (RE-012 decoder packet)
+]
+# Census of the path between the decoder's callers and that constructor (call edges only)
+GOSSIP_UPSTREAM = {
+    0x57d25e0: ['call 0x56450c3 in 0x5644fd0', 'call 0x57d2392 in 0x57d2200'],
+    0x57d2f80: ['call 0x5a62925 in 0x5a628d0', 'call 0x5a84ae9 in 0x5a82670'],
+    0x5644fd0: ['relative slot 0x64e74d0'],
+    0x64e74d0: ['call via slot 0x2af46b4 in 0x2af45f0', 'call via slot 0x2cbbda8 in 0x2cbbbe0',
+                'call via slot 0x5644c70 in 0x5644c40'],
+}
 
 
 def gossip_config_chain(view, thread_reach):
     """The other 0x478c610 caller 0x48d0280 decodes GossipConfigInner: its `chain` field has a named arm
     (duplicate check, call 0x48d06a0) and a positional arm (call 0x48d18f4). 0x48d0280 is entered only from
     0x50dbcb0, and neither is in the closures of the joined thread 0x4d99190, the join helper 0x56467d0 or
-    the builder 0x3c13610 (direct and RELATIVE-slot calls)."""
+    the builder 0x3c13610 (direct and RELATIVE-slot calls): 0x48d0280 does not run there, so it is not the
+    source of the peer byte [rax + 0xb9a]. The local operand r15b of that compare is a GossipConfigInner.chain
+    byte (RE-012 packets; LOCAL_CHAIN_ROWS are checked here), and the census links the decoder's caller
+    0x57d25e0 to 0x5644fd0 and that function's slot to the constructor 0x2af45f0."""
     _s, _e, rows, index = view.insns(0x48d0280)
     names = {}
     for at, name in GOSSIP_FIELDS:
@@ -909,8 +935,10 @@ def gossip_config_chain(view, thread_reach):
     need(type_name == b'struct GossipConfigInner', f'type string {type_name}')
     rows_ = [[hex(va), t, expect_insn(view, va, t)] for va, t in (
         (0x48d068d, 'cmp byte ptr [rsp + 0x40], 4'), (0x48d06a0, 'call 0x478c610'), (0x48d18f4, 'call 0x478c610'))]
-    refs = census(view, set(GOSSIP_CALLERS))
-    for t, want in GOSSIP_CALLERS.items():
+    local = [[hex(va), t, expect_insn(view, va, t)] for va, t in LOCAL_CHAIN_ROWS]
+    need(view.rel.get(0x64e7388) == 0x56467d0 and view.rel.get(0x64e74d0) == 0x5644fd0, 'join and loader slots')
+    refs = census(view, set(GOSSIP_CALLERS) | set(GOSSIP_UPSTREAM))
+    for t, want in list(GOSSIP_CALLERS.items()) + list(GOSSIP_UPSTREAM.items()):
         need(refs[t] == sorted(want), f'census {t:#x}: {refs[t]}')
     closures, positive = {}, {}
     for root in (0x4d99190, 0x56467d0, 0x3c13610):
@@ -924,8 +952,9 @@ def gossip_config_chain(view, thread_reach):
         need(0x48d0280 in reach and 0x478c610 in reach, f'closure of {root:#x} misses 0x48d0280')
         positive[hex(root)] = len(reach)
     return {'field_names': names, 'type_string_after_fields': type_name.decode(), 'chain_rows': rows_,
-            'callers': {hex(t): refs[t] for t in sorted(refs)}, 'closure_sizes_without_them': closures,
-            'closure_sizes_reaching_0x48d0280': positive}
+            'callers': {hex(t): refs[t] for t in sorted(GOSSIP_CALLERS)}, 'closure_sizes_without_them': closures,
+            'closure_sizes_reaching_0x48d0280': positive, 'local_operand_rows': local,
+            'upstream_callers': {hex(t): refs[t] for t in sorted(GOSSIP_UPSTREAM)}}
 
 
 def expect_insn(view, va, text):

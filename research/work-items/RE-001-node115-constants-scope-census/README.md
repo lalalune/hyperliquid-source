@@ -66,3 +66,7 @@ Conclusion: constants is not decidable for identity yet. Items 1, 3 and 4 block 
     bash research/work-items/RE-001-node115-constants-scope-census/run.sh > offline.log
 
 Requires numpy and capstone (5.0.x). Verify mode reads `registry-subset.json` (the 102 windows these scripts use, copied from the live registry at `--write` time), so later registry growth does not turn the tests red. To refresh: `census.py --write`, then `scope.py --write`.
+
+## Rule (h) follow-up (2026-12-17)
+
+The pinned `registry-subset.json` holds two constants FDE component twins that are no longer registered: `node115-fde-comptwin-159d5e0` and `node115-fde-comptwin-24202c0` (25 B each). Their `.rodata` load at +14 reaches 0x45a0c0 and 0x5ed2ac, where the canonical window reaches 0x459e48 and 0x482104. RE-001-node115-foundation-fde-twins retired them under AGENTS rule (h) (`rule-h-component-before.json` there). The numbers above are a snapshot of the pinned subset, so they still count these two windows as registered. A rerun on a newer registry would count their extents as unregistered.

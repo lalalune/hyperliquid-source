@@ -223,3 +223,106 @@ fn rotation_and_unregister_use_the_tail_but_release_only_on_a_newer_resolved_key
     assert_eq!(state.jailed_until[&[12; 20]], NOW);
     state.change_profile(NOW, [2; 20], profile).unwrap();
 }
+
+#[test]
+fn reward_snapshot_uses_the_pre_capture_row_and_its_own_cap() {
+    let state = profiles();
+    let live = DelegationState {
+        active_stakes: [([3; 20], stake(99))].into(),
+        ..Default::default()
+    };
+    let row = |limit| StakeRow {
+        limit,
+        active: [
+            ([1; 20], stake(8)),
+            (
+                [2; 20],
+                ActiveValidatorStake {
+                    epoch_min_stake: 3,
+                    current_stake: 200,
+                },
+            ),
+        ]
+        .into(),
+    };
+    for tree in [false, true] {
+        let pairs = [(10, row(None)), (1810, row(Some(1))), (1812, row(Some(0)))];
+        let mut history = StakeHistory {
+            anchor: 10,
+            rows: if tree {
+                HistoryRows::Tree(pairs.into())
+            } else {
+                HistoryRows::Ring(pairs.into())
+            },
+        };
+        let select = |history: &StakeHistory<StakeRow>, clock| {
+            StakingView {
+                history,
+                clock,
+                delegations: &live,
+                live_limit: Some(0),
+            }
+            .reward_snapshot(&state)
+        };
+
+        let before = select(&history, 2009).unwrap();
+        assert_eq!(before.round, 10);
+        assert_eq!(before.active_signers, [[11; 20], [12; 20]].into());
+        for clock in [2010, 2011] {
+            let at = select(&history, clock).unwrap();
+            assert_eq!(at.round, 1810);
+            assert_eq!(at.active_signers, [[11; 20]].into());
+            assert_eq!(at.current_total, Some(300));
+            assert_eq!(at.minimum_stakes, [([1; 20], 8), ([2; 20], 3)].into());
+        }
+        let capped = select(&history, 2012).unwrap();
+        assert_eq!(capped.round, 1812);
+        assert!(capped.active_signers.is_empty());
+        assert_eq!(capped.current_total, Some(300));
+
+        // Capture evicts the eligible predecessor. A later read cannot
+        // stand in for staging, even though live stake is available.
+        history.capture(2012, None, &live, 1);
+        assert!(select(&history, 2012).is_none());
+        assert_eq!(
+            select(&history, 2212).unwrap().active_signers,
+            [[13; 20]].into()
+        );
+    }
+}
+
+#[test]
+fn reward_snapshot_distinguishes_missing_empty_and_overflow() {
+    let state = profiles();
+    let mut live = DelegationState::default();
+    let mut history = StakeHistory {
+        anchor: 0,
+        rows: HistoryRows::Ring(Default::default()),
+    };
+    history.capture(1801, None, &live, 2);
+    live.active_stakes.insert([1; 20], stake(4));
+    live.active_stakes.insert(
+        [2; 20],
+        ActiveValidatorStake {
+            epoch_min_stake: 0,
+            current_stake: u64::MAX,
+        },
+    );
+    history.capture(1802, None, &live, 2);
+    let select = |clock| {
+        StakingView {
+            history: &history,
+            clock,
+            delegations: &live,
+            live_limit: None,
+        }
+        .reward_snapshot(&state)
+    };
+    assert!(select(2000).is_none());
+    let empty = select(2001).unwrap();
+    assert_eq!(empty.current_total, Some(0));
+    assert!(empty.minimum_stakes.is_empty());
+    let overflow = select(2002).unwrap();
+    assert_eq!(overflow.current_total, None);
+    assert_eq!(overflow.active_signers, [[11; 20], [12; 20]].into());
+}

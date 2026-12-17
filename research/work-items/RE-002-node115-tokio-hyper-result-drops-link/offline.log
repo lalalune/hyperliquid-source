@@ -1,0 +1,15 @@
+RE-002 node #115 Tokio and Hyper ThinLTO result drops
+GNU readelf (GNU Binutils) 2.47
+First and second pinned input extractions
+8dd8d669b8f04be702faefb79f615c5ea0292883d968a1d299b78a2ebdde05c5 linked-code.bin
+2b0ac91120c2055ee1c03dee29b66cb37cd660139e28f6bea4031b0546f960a8 linked-comparison.json
+8dd8d669b8f04be702faefb79f615c5ea0292883d968a1d299b78a2ebdde05c5 linked-code.bin
+2b0ac91120c2055ee1c03dee29b66cb37cd660139e28f6bea4031b0546f960a8 linked-comparison.json
+Independent checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-thinlto-2e6e040 0x2e6e040 0x2e6e110 raw 182 prior 206 exact 208 different 0 fffdd1d2b6722b35bbb2dd18f6ce8132d61bbbff803533fd7ae7ccb270929904
+node115-thinlto-2e6e280 0x2e6e280 0x2e6e351 raw 181 prior 201 exact 209 different 0 e1493baf780c0d5429af902cd907da5e9bbcdc10a3b1a722b664e199fc993cfc
+node115-w2-thinlto-2e87c80 0x2e87c80 0x2e87de7 raw 327 prior 355 exact 359 different 0 996312cfa99f350098b764fabe76ee75480704e6d3ab03359dcde7b486fe7016
+node115-thinlto-2e89790 0x2e89790 0x2e89886 raw 212 prior 236 exact 246 different 0 8f9d1ee3e6f6e8d0dc1d00bc7d52af1cc4917cb366ffff60a8429fafc5452ee0
+Fields 32 prior 24 shifted 32 alternatives 82 220
+Single-bit failures 1022

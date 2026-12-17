@@ -17,8 +17,10 @@ whole prior corpus.
   `RE-015-node115-locus-chain-field-and-gate` and reuses the corpus and harness of
   `RE-015-node115-chain-decode-emulation` (pinned by SHA-256 in `verify.py`). Related packets:
   `RE-012-node115-startup-join-input-sources` (the thread and closure `0x4d99190`, and the expected
-  byte F+0x959 as the local chain), `RE-012-node115-startup-join-selection-exits` (the builder input
-  `[packet+0x18]` and the `0x5646ba8` compare), `RE-016-state-materialize-3c2e860-115`,
+  byte F+0x959 as the local chain), `RE-012-node115-startup-join-chain-compare` (`r15b`, the local
+  operand of the `0x5646ba8` compare), `RE-012-node115-gossip-config-decoder` (the `0x5645c56` chain
+  check), `RE-012-node115-startup-join-selection-exits` (the builder input `[packet+0x18]` and the
+  `0x5646ba8` compare), `RE-016-state-materialize-3c2e860-115`,
   `RE-008-locus-msc-fields-115` (`chn` is Locus field 5 at +0xb9a), `RE-009-abci-state-read-115` and
   `RE-001-node115-decoder-type-names` (names of the decoder copies).
 - Target release and full SHA-256: Linux x86-64 node #115,
@@ -231,10 +233,36 @@ A run takes about three minutes. It needs `capstone` and `numpy`.
      `0x48d18f4`.
    - **Callers.** `0x48d0280` is entered only from `0x50dbf7b` in `0x50dbcb0`. `0x50dbcb0` is entered
      only from `0x57d263d` in `0x57d25e0` and `0x57d304d` in `0x57d2f80`.
-   - **Outside the join path.** Neither `0x48d0280` nor `0x50dbcb0` is in the closure of `0x4d99190`
-     (29,954 functions), the join helper `0x56467d0` (4,946) or the builder `0x3c13610` (3,924).
+   - **Not run by the join's calls.** Neither `0x48d0280` nor `0x50dbcb0` is in the closure of
+     `0x4d99190` (29,954 functions), the join helper `0x56467d0` (4,946) or the builder `0x3c13610`
+     (3,924). This is a call-graph result. `0x48d0280` does not run inside the joined thread, the join
+     helper or the builder, so its decode does not produce the peer byte `[rax+0xb9a]`. It does not
+     show that the decoded value stays away from the compare: values also travel through memory.
    - **Positive control.** The same walk from `0x57d25e0` (905 functions) and from `0x57d2f80`
      (1,233) reaches `0x48d0280` and `0x478c610`.
+   - **The compare's other operand is a `GossipConfigInner.chain` byte.** Two RE-012 packets derive
+     this. `verify.py` checks only their instruction rows (`local_operand_rows`).
+     - `RE-012-node115-startup-join-input-sources`: the constructor `0x2af45f0` clones the
+       `GossipConfigInner` record. Its byte `+0x42` is `chain` (named by the `Debug` formatter
+       `0x5656a20`). The poll `0x2ad7140` carries that byte to `F+0x959`
+       (`0x2ad8679 mov byte ptr [rbx + 0x959], cl`).
+     - `RE-012-node115-startup-join-chain-compare`: `0x2ad9ec1 movzx ecx, byte ptr [rbx + 0x959]`
+       feeds the slot call at `0x2ad9fcc` (slot `0x64e7388` → `0x56467d0`). There,
+       `0x56467e9 mov r15d, ecx` is the only `r15` definition that reaches
+       `0x5646ba8 cmp byte ptr [rax + 0xb9a], r15b`.
+
+     So the configuration's `chain` byte is the local operand `r15b`. The peer's Locus `chn`
+     (observations 2–8) is the other operand.
+   - **A second chain check.** `RE-012-node115-gossip-config-decoder` reports that `0x5645c56`
+     (`cmp bpl, byte ptr [rsp + 0x172]`, in `0x5644fd0`) compares the requested chain byte with the
+     loaded one. `0x5644fd0` calls the startup loader `0x57d25e0` at `0x56450c3`. Both rows are
+     checked.
+   - **Census between the decoder and the constructor** (`upstream_callers`, call edges only):
+     - `0x57d25e0` ← `0x56450c3` in `0x5644fd0`, `0x57d2392` in `0x57d2200`;
+     - `0x57d2f80` ← `0x5a62925` in `0x5a628d0`, `0x5a84ae9` in `0x5a82670`;
+     - `0x5644fd0` ← RELATIVE slot `0x64e74d0` only. That slot is called from `0x2af46b4` in the
+       constructor `0x2af45f0`, from `0x2cbbda8` in `0x2cbbbe0` and from `0x5644c70` in
+       `0x5644c40`.
 
 ## Inferences
 
@@ -249,8 +277,11 @@ A run takes about three minutes. It needs `capstone` and `numpy`.
 - The `0x2f35c20` copy is not on this path. All of its callers sit below `0x422e410`, which the
   joined thread never reaches and `0x56467d0` does not reference.
 - The node's gossip configuration has its own `chain` field (`GossipConfigInner`), decoded by the
-  same copy `0x478c610`. It is a separate input. Within direct and RELATIVE-slot calls, it cannot
-  reach the byte that `0x5646ba8` compares.
+  same copy `0x478c610` in `0x48d0280`. That decode does not produce the peer byte `[rax+0xb9a]`,
+  because it does not run in the join's call closures. The configuration's `chain` byte is the
+  compare's local operand `r15b` instead (RE-012 packets). By the census edges, the constructor
+  `0x2af45f0` reaches the loader `0x5644fd0`, which reaches `0x48d0280`. The values are not traced
+  through those functions, so it is not shown here that the cloned record is the decoded one.
 - On the whole corpus, `0x478c610` and `0x2f35c20` give the same result tag, chain tag, consumed
   count and error payload. `decode_chain_msgpack` therefore models the decoder on the join path as
   well.
@@ -309,10 +340,12 @@ in a separate process with another seed reproduces `records.json` exactly.
 - **Map visitor `0x4827e70`.** The verifier does not trace its internal flow: its Locus at
   `rsp+0xbf8` from `0x48284dc` to its result +0xb9a. The Exchange map-arm result starts from that
   function's output.
-- **Other unexamined parts.** Which encoding (map or array) peers send. Where the decoded
-  `GossipConfigInner` and its `chain` byte go after `0x50dbcb0`, and whether they feed another chain
-  check (observation 9 shows only that they cannot reach the join compare through direct or
-  RELATIVE-slot calls).
+- **Other unexamined parts.**
+  - Which encoding (map or array) peers send.
+  - The value path of the decoded `GossipConfigInner` from `0x48d0280` through `0x50dbcb0`,
+    `0x57d25e0`/`0x57d2f80` and `0x5644fd0` to the record that `0x2af45f0` clones (and so to
+    `F+0x959`). Observation 9 gives call edges only. The `0x5645c56` check and the join compare's
+    local operand are taken from the RE-012 packets.
 - **Shared builder.** `0x3c13610` also runs from `0x3c13520` (after a `0x422e410` read), `0x2adce40`
   and `0x2cc1120`. Whether those file-based paths feed another chain check is not examined.
 - **Path cap.** The 48-state cap can only lose taint; it cannot invent taint.

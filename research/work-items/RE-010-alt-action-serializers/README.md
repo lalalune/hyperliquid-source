@@ -17,7 +17,7 @@ types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 2
 | generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 1,684 | 637,451 |
 
 Raw equality is 999,036 of 1,094,818 bytes. Other packets already hold some of these
-functions. This packet registers the 1,500 that no other packet holds, 711,971 bytes. It had
+functions. This packet registers the 1,513 that no other packet holds, 716,612 bytes (after the 2026-12-17 audit follow-ups below; 708 of them neutrally as vendored serde/rmp-serde generics). It had
 also registered five copies of impl-serde's `serialize_uint` (1,650 bytes) as payload code;
 they belong to that dependency (see `hex.rs` below).
 
@@ -35,6 +35,12 @@ the recorded source and harness matched 2,093. Three changes followed:
 The other 42 (24,917 bytes) are no longer counted. They are MessagePack bodies, mostly of payloads, that this
 source compiles with another block layout. The old source still matches them, but no single source here
 matches both sets. Registered windows went from 1,500 to 1,505 and registered bytes down by 2,835.
+
+### Reconciliation of the correction counts (audit follow-up, 2026-12-17)
+
+- The correction narrative above does not add up: 2,093 + 320 + 28 = 2,441, but the record holds 2,502 functions. The narrative does not explain 61 records, and the build logs from that time were not kept. The authoritative count is the stored record, which two clean builds reproduce (see `offline.log`).
+- The statements "42 (24,917 bytes) are no longer counted" and "1,500 to 1,505" do not match the registry diff of 9375c263ec: 36 windows (23,462 B) removed and 41 (20,627 B) added. Use the registry, not that sentence, for those changes. After the audit follow-ups this packet registers 1,513 windows (716,612 B).
+- serde_json version. The harness locks crates.io serde_json 1.0.140. The library crate lock and its `[patch]` use the vendored 1.0.154, which neighbouring windows attribute to the target, so the crate `cargo test` runs 1.0.154. `serde_json_154_check.py` builds the harness with 1.0.154: 2,500 of the 2,502 records come out with identical bodies and no new record appears. Two `Cancel::serialize` copies (0x3c24bf0 and 0x51a4090, 462 B each, caller basis) are no longer reached through their rmp-serde `serialize_newtype_struct` callers. The bodies therefore cannot tell the two versions apart. The target is believed to use 1.0.154 (from the vendored tree and neighbouring windows). The harness keeps 1.0.140 only because the stored record was made with it. The versions are not unified, because switching would drop those two records. Raw output is in `offline.log`.
 
 ## What counts as a match
 
@@ -57,6 +63,12 @@ because nothing identifies them.
 ### Attribution of library generics (audit follow-up, 2026-12-17)
 
 The audit of 2026-12-17 found that windows on the `code` basis (a serde/rmp-serde generic of 128 B or more, accepted by its code alone) were all labelled as Action payload code under action-wire, although nothing tied them to an Action caller. `rebuild.py` now computes `action_called()`: the records reached from first-party (`node115_alt_trading`) records through PLT32 calls whose operand lands on the record and whose source symbol equals the record symbol, followed transitively. Every library-generic window now carries `dependency: vendored-crates` and its matched symbol in the label. Generics reached this way keep component action-wire (label "Serializer generic instantiated for an Action payload (symbol)"). The rest are registered neutrally under foundation (label "serde/rmp-serde generic instance, caller not established (symbol)"), so the owning component can claim them. Result of the rerun (raw output in `offline.log`): 708 windows (263,220 B) moved to the neutral label, 165 (68,239 B) keep an established Action caller, first-party `Serialize for ...` windows are unchanged. The rerun also registered 13 records (4,641 B) that RE-001 upper-twin windows had covered until fe03a5a501 retired those twins; their bodies and operand checks are the stored ones. Still open from the same audit: the one-to-one assignment of compiled bodies to target copies (2,502 records on 586 distinct bodies), and a raw log of two `--build` runs.
+
+### Reuse of compiled bodies and the clean-build log (audit follow-up, 2026-12-17)
+
+`search()` maps one compiled function to every target FDE whose bytes and checked operands equal it, so one body can back several windows. `reused()` now marks every record whose compiled body an earlier record (by address) already uses, and those windows carry the source kind suffix "(reused for an additional target copy of the same compiled body)". Of the 1,513 registered windows (716,612 B), 1,077 (490,685 B) are such reuses. The registered windows rest on 441 distinct compiled bodies; all 2,502 records rest on 586. Reuse is not proof that the target has that many separate instances in the source; it is equal code at several addresses.
+
+`build()` now passes `--target x86_64-unknown-linux-gnu` and reads objects from that target directory, so the bodies no longer depend on the host default. The harness crates must be in the Cargo cache (`cargo +1.95.0 fetch --locked --manifest-path harness/Cargo.toml`). A first clean build reproduced `bodies.bin` byte for byte but recorded other symbol names for 336 records, because the choice among equal compiled functions followed object file order. `build()` now orders functions by short symbol, body and full symbol, which makes the choice independent of crate hashes. `comparison.json` was rewritten from such a build (only symbol names changed; bodies, starts, bases and totals are the same), and a second clean build into a new directory gave the same record. Both raw runs are in `offline.log`.
 
 ## What the code shows about the source
 
@@ -120,7 +132,7 @@ No optimization setting other than the build below is needed.
 
 ## Build
 
-rustc 1.95.0, `opt-level=3`, overflow checks, ThinLTO, `codegen-units=16`.
+rustc 1.95.0 on an x86_64-unknown-linux-gnu target (pinned with `--target`), `opt-level=3`, overflow checks, ThinLTO, `codegen-units=16`.
 
 ```sh
 P=research/work-items/RE-010-alt-action-serializers

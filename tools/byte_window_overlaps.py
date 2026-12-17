@@ -20,10 +20,26 @@ def files():
     else:
         import glob; out = sorted(glob.glob('research/byte-windows/*.json'))
     return ['research/byte-windows.json'] + [p for p in out if p.endswith('.json')]
+# An unreadable registry must not read as "no overlaps": a mistyped
+# revision (or a missing index) previously produced empty output and
+# exit 0, the documented clean result.
+if rev:
+    r = subprocess.run(['git', 'rev-parse', '--verify', '--quiet', rev + '^{tree}'],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f'byte_window_overlaps: unknown revision {rev}', file=sys.stderr)
+        sys.exit(2)
+if read('research/byte-windows.json') is None:
+    where = f'at {rev}' if rev else 'in the worktree'
+    print(f'byte_window_overlaps: research/byte-windows.json not readable {where}',
+          file=sys.stderr)
+    sys.exit(2)
 ws = []
 for p in files():
     t = read(p)
-    if not t: continue
+    if not t:
+        print(f'byte_window_overlaps: {p} listed but not readable', file=sys.stderr)
+        sys.exit(2)
     d = json.loads(t)
     for x in (d.get('windows', []) if isinstance(d, dict) else []):
         if x.get('target') == 'node115': ws.append((x['start'], x['end'], x['id'], p))

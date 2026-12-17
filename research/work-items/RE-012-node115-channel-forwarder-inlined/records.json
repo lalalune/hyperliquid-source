@@ -1,0 +1,1278 @@
+{
+ "schema_version": 1,
+ "issue": 3927,
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "summary": {
+  "windows": 4,
+  "bytes": 3367,
+  "first_party_bytes": 1770,
+  "compared_code_bytes": 2966,
+  "operands": 88,
+  "thread_local_fields": 7,
+  "jump_table_entries": 13
+ },
+ "records": [
+  {
+   "function": "worker",
+   "start": 94834752,
+   "end": 94836522,
+   "bytes": 1770,
+   "component": "node-runtime",
+   "dependency": null,
+   "source_offset": 0,
+   "raw_equal_bytes": 1567,
+   "compared_code_bytes": 1529,
+   "source_body_sha256": "5371696dd5ef0eccb81775a65dee092d860f63d525cf3d7d40bece8353466b5f",
+   "target_body_sha256": "45944fd48c4be9274b0e6670e76a1727305dd05c6fd37a5309880b91357b2e62",
+   "relocations": [
+    {
+     "offset": 32,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 67,
+     "kind": 2,
+     "width": 4,
+     "addend": 16
+    },
+    {
+     "offset": 111,
+     "kind": 2,
+     "width": 4,
+     "addend": 32
+    },
+    {
+     "offset": 148,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 154,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 161,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 180,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 189,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 195,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 204,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 210,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 219,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 283,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 340,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 357,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 369,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 457,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 612,
+     "kind": 22,
+     "width": 4,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 657,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 666,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 753,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 782,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 803,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1006,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1072,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1125,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1145,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1190,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1208,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1228,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1392,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1412,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1433,
+     "kind": 22,
+     "width": 4,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 1455,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1464,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1471,
+     "kind": 22,
+     "width": 4,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 1494,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1509,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1515,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1571,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1580,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1600,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1608,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1633,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1641,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1658,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1689,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1709,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1733,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1742,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1754,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1760,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1766,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "function": "push",
+   "start": 92386480,
+   "end": 92386989,
+   "bytes": 509,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_offset": 1770,
+   "raw_equal_bytes": 488,
+   "compared_code_bytes": 481,
+   "source_body_sha256": "f37c9d47c7e7a77ae66c0482d4f5d8f1f2467dce0a8bc8061d725cd7c93acf02",
+   "target_body_sha256": "ad858420bd0d1295448396209c512d36d4a1f2d1bf39934be5a786b21e0dc790",
+   "relocations": [
+    {
+     "offset": 157,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 449,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 458,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 464,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 491,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 505,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "function": "receive poll X",
+   "start": 47046320,
+   "end": 47046864,
+   "bytes": 544,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_offset": 2279,
+   "raw_equal_bytes": 479,
+   "compared_code_bytes": 478,
+   "source_body_sha256": "68b4aaa4607c6a1eb9baf58e27c777cd7385efac9eb8983a3d4c1010fd6aead1",
+   "target_body_sha256": "ad2f9961064e660640b98f90bf9d8bb730c336db9dedf87a0f6773c734aa971f",
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 22,
+     "width": 4,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 73,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 88,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "kind": 22,
+     "width": 4,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 429,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 475,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 481,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 512,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 526,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 534,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 540,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "function": "receive poll Pair",
+   "start": 47058752,
+   "end": 47059296,
+   "bytes": 544,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_offset": 2823,
+   "raw_equal_bytes": 478,
+   "compared_code_bytes": 478,
+   "source_body_sha256": "09666ec52a0b42f04b53dcd0cf36b546574700ec3de4521c37539a7d7e687dd7",
+   "target_body_sha256": "2388d4ce5c84214755dfadd482de850c2a007c503f59dd0a4f3deeeac90de9f2",
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 22,
+     "width": 4,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 73,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 88,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "kind": 22,
+     "width": 4,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 429,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 475,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 481,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 512,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 526,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 534,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 540,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ],
+ "operands": [
+  {
+   "function": "worker",
+   "offset": 32,
+   "symbol": "jump tables of worker",
+   "destination": "0x93970c"
+  },
+  {
+   "function": "worker",
+   "offset": 67,
+   "symbol": "jump tables of worker",
+   "destination": "0x93970c"
+  },
+  {
+   "function": "worker",
+   "offset": 111,
+   "symbol": "jump tables of worker",
+   "destination": "0x93970c"
+  },
+  {
+   "function": "worker",
+   "offset": 148,
+   "symbol": "data",
+   "location": "node/src/channel.rs",
+   "compiled": [
+    9,
+    43
+   ],
+   "target": [
+    16,
+    9
+   ],
+   "destination": "0x64b8c60"
+  },
+  {
+   "function": "worker",
+   "offset": 154,
+   "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed",
+   "destination": "0x1681e60"
+  },
+  {
+   "function": "worker",
+   "offset": 161,
+   "symbol": "data",
+   "location": "node/src/channel.rs",
+   "compiled": [
+    9,
+    43
+   ],
+   "target": [
+    16,
+    9
+   ],
+   "destination": "0x64b8c60"
+  },
+  {
+   "function": "worker",
+   "offset": 167,
+   "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+   "destination": "0x1681e80"
+  },
+  {
+   "function": "worker",
+   "offset": 174,
+   "symbol": "data",
+   "location": "net_utils/src/channel.rs",
+   "compiled": [
+    54,
+    47
+   ],
+   "target": [
+    97,
+    47
+   ],
+   "destination": "0x64bb1e8"
+  },
+  {
+   "function": "worker",
+   "offset": 180,
+   "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+   "destination": "0x1681e80"
+  },
+  {
+   "function": "worker",
+   "offset": 189,
+   "symbol": "data",
+   "location": "net_utils/src/channel.rs",
+   "compiled": [
+    54,
+    47
+   ],
+   "target": [
+    97,
+    47
+   ],
+   "destination": "0x64bb1e8"
+  },
+  {
+   "function": "worker",
+   "offset": 195,
+   "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed",
+   "destination": "0x1681e60"
+  },
+  {
+   "function": "worker",
+   "offset": 204,
+   "symbol": "data",
+   "location": "tokio/src/sync/mpsc/unbounded.rs",
+   "compiled": [
+    167,
+    47
+   ],
+   "target": [
+    167,
+    47
+   ],
+   "destination": "0x64b9528"
+  },
+  {
+   "function": "worker",
+   "offset": 210,
+   "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+   "destination": "0x1681e80"
+  },
+  {
+   "function": "worker",
+   "offset": 219,
+   "symbol": "data",
+   "location": "tokio/src/sync/mpsc/unbounded.rs",
+   "compiled": [
+    167,
+    47
+   ],
+   "target": [
+    167,
+    47
+   ],
+   "destination": "0x64b9528"
+  },
+  {
+   "function": "worker",
+   "offset": 225,
+   "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed",
+   "destination": "0x1681e60"
+  },
+  {
+   "function": "worker",
+   "offset": 261,
+   "symbol": "_ZN4core3ptr69drop_in_place$LT$base..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+   "destination": "0x5a52790"
+  },
+  {
+   "function": "worker",
+   "offset": 283,
+   "symbol": "_ZN4base13sleep_seconds28_$u7b$$u7b$closure$u7d$$u7d$",
+   "destination": "0x5a2f550"
+  },
+  {
+   "function": "worker",
+   "offset": 340,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "destination": "0x5ce8da0"
+  },
+  {
+   "function": "worker",
+   "offset": 357,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "destination": "0x5ce86d0"
+  },
+  {
+   "function": "worker",
+   "offset": 369,
+   "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$",
+   "destination": "0x5a52490"
+  },
+  {
+   "function": "worker",
+   "offset": 457,
+   "symbol": "push",
+   "destination": "0x581b4b0"
+  },
+  {
+   "function": "worker",
+   "offset": 657,
+   "symbol": "context destructor 1 of worker",
+   "destination": "0x4e39140"
+  },
+  {
+   "function": "worker",
+   "offset": 666,
+   "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+   "destination": "0x5ca0d20"
+  },
+  {
+   "function": "worker",
+   "offset": 753,
+   "symbol": "_ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop",
+   "destination": "0x5819b20"
+  },
+  {
+   "function": "worker",
+   "offset": 782,
+   "symbol": "_ZN5tokio4sync4task12atomic_waker11AtomicWaker15register_by_ref",
+   "destination": "0x5ce91b0"
+  },
+  {
+   "function": "worker",
+   "offset": 803,
+   "symbol": "_ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop",
+   "destination": "0x5819b20"
+  },
+  {
+   "function": "worker",
+   "offset": 1006,
+   "symbol": "_ZN6chrono6offset3utc3Utc3now",
+   "destination": "0x1629690"
+  },
+  {
+   "function": "worker",
+   "offset": 1072,
+   "symbol": "_ZN6chrono5naive8datetime13NaiveDateTime21signed_duration_since",
+   "destination": "0x162a290"
+  },
+  {
+   "function": "worker",
+   "offset": 1125,
+   "symbol": "data",
+   "literal": "\u0000\u0000\u0000\u0000e\u00cd\u00cdA",
+   "destination": "0x458d50"
+  },
+  {
+   "function": "worker",
+   "offset": 1145,
+   "symbol": "data",
+   "literal": "\u0000\u0000\u0000\u0000\u0000\u0000\u00f0\u007f",
+   "destination": "0x459010"
+  },
+  {
+   "function": "worker",
+   "offset": 1190,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "destination": "0x5a8e7c0"
+  },
+  {
+   "function": "worker",
+   "offset": 1208,
+   "symbol": "_ZN4core3ptr163drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$$LP$chrono..naive..datetime..NaiveDateTime$C$alloc..sync..Arc$LT$node..users..X$GT$$RP$$GT$$GT$",
+   "destination": "0x5a406d0"
+  },
+  {
+   "function": "worker",
+   "offset": 1228,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "destination": "0x5a8c0f0"
+  },
+  {
+   "function": "worker",
+   "offset": 1236,
+   "symbol": "_ZN4core3ptr93drop_in_place$LT$net_utils..channel..Sender$LT$alloc..sync..Arc$LT$node..users..X$GT$$GT$$GT$",
+   "destination": "0x5a55620"
+  },
+  {
+   "function": "worker",
+   "offset": 1392,
+   "symbol": "_ZN4core3ptr163drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$$LP$chrono..naive..datetime..NaiveDateTime$C$alloc..sync..Arc$LT$node..users..X$GT$$RP$$GT$$GT$",
+   "destination": "0x5a406d0"
+  },
+  {
+   "function": "worker",
+   "offset": 1412,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "destination": "0x5a8c0f0"
+  },
+  {
+   "function": "worker",
+   "offset": 1455,
+   "symbol": "context destructor 2 of worker",
+   "destination": "0x5cdf410"
+  },
+  {
+   "function": "worker",
+   "offset": 1464,
+   "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+   "destination": "0x5ca0d20"
+  },
+  {
+   "function": "worker",
+   "offset": 1494,
+   "symbol": "_RNvNtCsjrHSEGnQ3l9_3std7process5abort",
+   "destination": "0x5c9b050"
+  },
+  {
+   "function": "worker",
+   "offset": 1509,
+   "symbol": "data",
+   "location": "tokio/src/task/coop/mod.rs",
+   "compiled": [
+    397,
+    13
+   ],
+   "target": [
+    397,
+    13
+   ],
+   "destination": "0x64c6648"
+  },
+  {
+   "function": "worker",
+   "offset": 1515,
+   "symbol": "_ZN5tokio7runtime7context5defer",
+   "destination": "0x5cf3b90"
+  },
+  {
+   "function": "worker",
+   "offset": 1571,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "destination": "0x5a8c0f0"
+  },
+  {
+   "function": "worker",
+   "offset": 1580,
+   "symbol": "_ZN4core3ptr93drop_in_place$LT$net_utils..channel..Sender$LT$alloc..sync..Arc$LT$node..users..X$GT$$GT$$GT$",
+   "destination": "0x5a55620"
+  },
+  {
+   "function": "worker",
+   "offset": 1600,
+   "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$",
+   "destination": "0x5a52490"
+  },
+  {
+   "function": "worker",
+   "offset": 1608,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "destination": "0x1680cab"
+  },
+  {
+   "function": "worker",
+   "offset": 1633,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "destination": "0x5a8c0f0"
+  },
+  {
+   "function": "worker",
+   "offset": 1641,
+   "symbol": "_ZN4core3ptr93drop_in_place$LT$net_utils..channel..Sender$LT$alloc..sync..Arc$LT$node..users..X$GT$$GT$$GT$",
+   "destination": "0x5a55620"
+  },
+  {
+   "function": "worker",
+   "offset": 1658,
+   "symbol": "_Unwind_Resume",
+   "destination": "0x63f0a50"
+  },
+  {
+   "function": "worker",
+   "offset": 1689,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "destination": "0x5a8e7c0"
+  },
+  {
+   "function": "worker",
+   "offset": 1709,
+   "symbol": "_ZN77_$LT$tokio..task..coop..RestoreOnPending$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+   "destination": "0x5cf2ff0"
+  },
+  {
+   "function": "worker",
+   "offset": 1733,
+   "symbol": "_ZN4core3ptr144drop_in_place$LT$net_utils..channel..Receiver$LT$$LP$chrono..naive..datetime..NaiveDateTime$C$alloc..sync..Arc$LT$node..users..X$GT$$RP$$GT$$GT$",
+   "destination": "0x5a3bd30"
+  },
+  {
+   "function": "worker",
+   "offset": 1742,
+   "symbol": "_ZN4core3ptr93drop_in_place$LT$net_utils..channel..Sender$LT$alloc..sync..Arc$LT$node..users..X$GT$$GT$$GT$",
+   "destination": "0x5a55620"
+  },
+  {
+   "function": "worker",
+   "offset": 1754,
+   "symbol": "_Unwind_Resume",
+   "destination": "0x63f0a50"
+  },
+  {
+   "function": "worker",
+   "offset": 1760,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "destination": "0x1680cab"
+  },
+  {
+   "function": "worker",
+   "offset": 1766,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "destination": "0x1680cab"
+  },
+  {
+   "function": "push",
+   "offset": 157,
+   "symbol": "_rjem_malloc",
+   "destination": "0x6355830"
+  },
+  {
+   "function": "push",
+   "offset": 449,
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+   "destination": "0x141e251"
+  },
+  {
+   "function": "push",
+   "offset": 458,
+   "symbol": "data",
+   "location": "tokio/src/sync/mpsc/block.rs",
+   "compiled": [
+    361,
+    36
+   ],
+   "target": [
+    361,
+    36
+   ],
+   "destination": "0x64b68e0"
+  },
+  {
+   "function": "push",
+   "offset": 464,
+   "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+   "destination": "0x1681da0"
+  },
+  {
+   "function": "push",
+   "offset": 491,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "destination": "0x5a8e7c0"
+  },
+  {
+   "function": "push",
+   "offset": 499,
+   "symbol": "_Unwind_Resume",
+   "destination": "0x63f0a50"
+  },
+  {
+   "function": "push",
+   "offset": 505,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "destination": "0x1680cab"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 73,
+   "symbol": "context destructor 1 of pair/workers",
+   "destination": "0x26a05f0"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 88,
+   "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+   "destination": "0x5ca0d20"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 183,
+   "symbol": "pop X",
+   "destination": "0x2ccf070"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 237,
+   "symbol": "_ZN5tokio4sync4task12atomic_waker11AtomicWaker15register_by_ref",
+   "destination": "0x5ce91b0"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 257,
+   "symbol": "pop X",
+   "destination": "0x2ccf070"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 429,
+   "symbol": "context destructor 2 of pair/workers",
+   "destination": "0x5cdf410"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 440,
+   "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+   "destination": "0x5ca0d20"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 475,
+   "symbol": "data",
+   "location": "tokio/src/task/coop/mod.rs",
+   "compiled": [
+    397,
+    13
+   ],
+   "target": [
+    397,
+    13
+   ],
+   "destination": "0x64c6648"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 481,
+   "symbol": "_ZN5tokio7runtime7context5defer",
+   "destination": "0x5cf3b90"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 512,
+   "symbol": "_RNvNtCsjrHSEGnQ3l9_3std7process5abort",
+   "destination": "0x5c9b050"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 526,
+   "symbol": "_ZN77_$LT$tokio..task..coop..RestoreOnPending$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+   "destination": "0x5cf2ff0"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 534,
+   "symbol": "_Unwind_Resume",
+   "destination": "0x63f0a50"
+  },
+  {
+   "function": "receive poll X",
+   "offset": 540,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "destination": "0x1680cab"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 73,
+   "symbol": "context destructor 1 of pair/workers",
+   "destination": "0x26a05f0"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 88,
+   "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+   "destination": "0x5ca0d20"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 183,
+   "symbol": "pop Pair",
+   "destination": "0x2cce430"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 237,
+   "symbol": "_ZN5tokio4sync4task12atomic_waker11AtomicWaker15register_by_ref",
+   "destination": "0x5ce91b0"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 257,
+   "symbol": "pop Pair",
+   "destination": "0x2cce430"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 429,
+   "symbol": "context destructor 2 of pair/workers",
+   "destination": "0x5cdf410"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 440,
+   "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+   "destination": "0x5ca0d20"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 475,
+   "symbol": "data",
+   "location": "tokio/src/task/coop/mod.rs",
+   "compiled": [
+    397,
+    13
+   ],
+   "target": [
+    397,
+    13
+   ],
+   "destination": "0x64c6648"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 481,
+   "symbol": "_ZN5tokio7runtime7context5defer",
+   "destination": "0x5cf3b90"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 512,
+   "symbol": "_RNvNtCsjrHSEGnQ3l9_3std7process5abort",
+   "destination": "0x5c9b050"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 526,
+   "symbol": "_ZN77_$LT$tokio..task..coop..RestoreOnPending$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+   "destination": "0x5cf2ff0"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 534,
+   "symbol": "_Unwind_Resume",
+   "destination": "0x63f0a50"
+  },
+  {
+   "function": "receive poll Pair",
+   "offset": 540,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "destination": "0x1680cab"
+  }
+ ]
+}
