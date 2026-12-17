@@ -1,0 +1,216 @@
+{
+ "packet": "research/work-items/RE-001-i3925-vaults-subaccount-abi-encode",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-i3925-vaults-subaccount-abi-encode-44e8140",
+   "start": 72253760,
+   "end": 72254149,
+   "start_va": "0x44e8140",
+   "size": 389,
+   "symbol": "_ZN76_$LT$$LP$A$C$B$C$C$C$D$RP$$u20$as$u20$ethers_core..abi..codec..AbiEncode$GT$6encode17hd6134d5ae211ed7dE",
+   "body_offset": 0,
+   "body_sha256": "3d3857065b0bc57e3e7594d5a21a84f0dcf8262fa655308eb7a31397a1706576",
+   "source_offset": 0,
+   "source_body_sha256": "3d3857065b0bc57e3e7594d5a21a84f0dcf8262fa655308eb7a31397a1706576",
+   "target_body_sha256": "68207ea4bf2d51df1542a8e5dd2b84b51a986e5310c485b334c73bcdaf0c8c54",
+   "relocations": [
+    {
+     "offset": 26,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 204,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN6ethabi7encoder6encode17h800f5dfc99d31cebE",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 238,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr48drop_in_place$LT$ethabi..token..token..Token$GT$17hec8e8a600ddb64d7E.llvm.10854696693469897770",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 259,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 292,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 305,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$ethabi..token..token..Token$GT$$GT$17hf4e39f1422c2542bE",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 313,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 333,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr48drop_in_place$LT$ethabi..token..token..Token$GT$17hec8e8a600ddb64d7E.llvm.10854696693469897770",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 354,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 377,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 385,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "rodata_bytes": null
+    }
+   ],
+   "target_relocation_destinations": [
+    "0x64df480",
+    "0x64e0140",
+    "0x3d8fae0",
+    "0x64df4a0",
+    "0x64df490",
+    "0x44e3500",
+    "0x64df4c0",
+    "0x3d8fae0",
+    "0x64df4c0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "destination_table": [
+    {
+     "offset": 26,
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "got_value": "0x6355830",
+     "registered": "node115-native-w3-tls-0315 (foundation/native-libraries)"
+    },
+    {
+     "offset": 204,
+     "symbol": "_ZN6ethabi7encoder6encode17h800f5dfc99d31cebE",
+     "destination": "0x64e0140",
+     "got_value": "0x169e350",
+     "registered": "node115-action-wire-domain-169e350 (action-wire/vendored-crates)"
+    },
+    {
+     "offset": 238,
+     "symbol": "_ZN4core3ptr48drop_in_place$LT$ethabi..token..token..Token$GT$17hec8e8a600ddb64d7E.llvm.10854696693469897770",
+     "destination": "0x3d8fae0",
+     "registered": "node115-action-wire-struct-3d8fae0 (action-wire/rust-core)"
+    },
+    {
+     "offset": 259,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "got_value": "0x635de30",
+     "registered": "node115-native-w3-tls-0320 (foundation/native-libraries)"
+    },
+    {
+     "offset": 292,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "destination": "0x64df490",
+     "got_value": "0x141e251",
+     "registered": "node115-reserve-failure-141e251 (foundation/rust-alloc)"
+    },
+    {
+     "offset": 305,
+     "symbol": ".text._ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$ethabi..token..token..Token$GT$$GT$17hf4e39f1422c2542bE",
+     "destination": "0x44e3500",
+     "registered": "node115-w20-unattributed-b-44e3500 (foundation/rust-core)"
+    },
+    {
+     "offset": 313,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "got_value": "0x1680cab",
+     "registered": "node115-std-1680cab (foundation/rust-core)"
+    },
+    {
+     "offset": 333,
+     "symbol": "_ZN4core3ptr48drop_in_place$LT$ethabi..token..token..Token$GT$17hec8e8a600ddb64d7E.llvm.10854696693469897770",
+     "destination": "0x3d8fae0",
+     "registered": "node115-action-wire-struct-3d8fae0 (action-wire/rust-core)"
+    },
+    {
+     "offset": 354,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "got_value": "0x1680cab",
+     "registered": "node115-std-1680cab (foundation/rust-core)"
+    },
+    {
+     "offset": 377,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "got_value": "0x635de30",
+     "registered": "node115-native-w3-tls-0320 (foundation/native-libraries)"
+    },
+    {
+     "offset": 385,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "registered": null
+    }
+   ],
+   "comparison": {
+    "bytes": 389,
+    "raw_equal_bytes": 345,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 345,
+    "equal_non_relocation_bytes": 345,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "non_relocation_difference_offsets": []
+   },
+   "negative_controls": {
+    "bit_flips_rejected": 345,
+    "bit_flip_sites": 345,
+    "reloc_shifts_rejected": 11,
+    "truncation_rejected": 1
+   },
+   "masked_occurrences_in_text": [
+    "0x44e8140"
+   ]
+  }
+ ]
+}
