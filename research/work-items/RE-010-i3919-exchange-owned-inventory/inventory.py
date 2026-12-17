@@ -174,11 +174,20 @@ def build():
             state = "owned-reviewed-window"
         else:
             continue
+        specific = set()
+        if state.startswith("open-location") and all(copies[x] > CODE_COPIES for x in mine):
+            for x in {where[y] for y in data[start] if y in where}:
+                owner = component_of(x[0], patterns)
+                if owner and owner != "exchange" and copies[x] <= CODE_COPIES:
+                    specific.add(owner + " " + x[0].split("/src/")[-1] + ":" + str(x[1]))
+            if specific:
+                state = "other-location-specific"
         if state.startswith("owned"):
             owned.add(start)
         rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, state,
                      registered or ("dependency " + tagged if tagged else "uncompared"),
-                     " ".join(sorted(parts.get("exchange", ()))), " ".join(others)])
+                     " ".join(sorted(parts.get("exchange", ()))), " ".join(others),
+                     "; ".join(sorted(specific))])
     candidates = []
     for start in sorted(code):
         if start in windows or start in pointed or start in owned:
@@ -189,7 +198,8 @@ def build():
                                " ".join(hex(c) for c in sorted(incoming[start])[:4]), " ".join(kinds)])
     shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
-    return rows, candidates, partial, len(code), len(where), shared
+    callers = {r[0]: sorted(incoming[int(r[0], 16)]) for r in rows if r[3].startswith(("open", "other"))}
+    return rows, candidates, partial, len(code), len(where), shared, callers
 
 
 def render(header, rows):
@@ -204,7 +214,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="compare committed Location rows; write nothing")
     args = parser.parse_args()
-    rows, candidates, partial, functions, located, shared = build()
+    rows, candidates, partial, functions, located, shared, callers = build()
     print("functions", functions, "Locations", located, "not decoded to the end", partial)
     print("exchange lines in more than", CODE_COPIES, "functions", shared)
     total = collections.Counter()
@@ -217,6 +227,8 @@ def main():
         print(*key, total[key])
     print("owned here, registered elsewhere", [(r[0], r[4], r[5]) for r in rows if r[3].startswith("owned")
                                                   and r[4] not in ("exchange", "uncompared")])
+    for start, found in callers.items():
+        print("callers of open", start, " ".join(hex(c) for c in found))
     print("candidates called only by owned functions", len(candidates), "bytes", sum(c[2] for c in candidates))
     print(" ", collections.Counter(c[4] or "no Location" for c in candidates).most_common(8))
     prior = list(csv.DictReader((HERE.parent / "RE-010-node115-exchange-mapped-inventory/inventory.tsv").open(), delimiter="\t"))
@@ -225,7 +237,7 @@ def main():
         found = collections.Counter(state.get(r["start_va"], "no exchange evidence") for r in prior if r["sources"] == source)
         print("earlier inventory, only", source, sorted(found.items()))
     tables = {"inventory.tsv": render(["start", "end", "bytes", "state", "registry", "exchange_locations",
-                                         "other_components"], rows),
+                                         "other_components", "other_specific_locations"], rows),
               "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners"], candidates)}
     if args.check:
         old = {r["start"]: r for r in csv.DictReader((HERE / "inventory.tsv").open(), delimiter="\t")}
