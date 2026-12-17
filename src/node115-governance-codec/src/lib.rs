@@ -1,5 +1,7 @@
 //! Node #115 governance enum MessagePack codecs, from the RE-005 codec packet.
 
+pub mod proposal;
+
 pub const TARGET_SHA256: &str = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -162,6 +164,59 @@ mod tests {
                 digit(pair[0]) * 16 + digit(pair[1])
             })
             .collect()
+    }
+
+    #[test]
+    fn proposal_record_matches_target_and_nested_error_prefixes() {
+        let log = include_str!(
+            "../../../research/work-items/RE-005-node115-action-named-wire/proposal-record/target.log"
+        );
+        let mut counts = [0; 3];
+        for row in log.lines() {
+            let fields: Vec<_> = row.split_whitespace().collect();
+            let (fault, hex) = match fields[0] {
+                "wire" => (0, fields[5]),
+                "fault" if fields[5] == "0x226cf70" => (1, fields[6]),
+                "fault" if fields[5] == "0x2d57390" => (2, fields[6]),
+                _ => continue,
+            };
+            let title = "T".repeat(fields[3].parse().unwrap());
+            let proposal = proposal::Proposal {
+                title: &title,
+                description: "xyz",
+                proposer: std::array::from_fn(|i| i as u8),
+                quorum: fields[4].parse().unwrap(),
+                category: ProposalCategory::from_tag(fields[2].parse().unwrap()).unwrap(),
+            };
+            for spare in [0, 2000] {
+                let mut out = Vec::with_capacity(3 + spare);
+                out.extend_from_slice(b"abc");
+                let result = proposal.append(
+                    &mut out,
+                    fields[1] == "1",
+                    |buf| {
+                        if fault == 1 {
+                            return Err(1);
+                        }
+                        buf.push(0xc0);
+                        Ok(())
+                    },
+                    |buf| {
+                        assert_ne!(fault, 1);
+                        if fault == 2 {
+                            return Err(2);
+                        }
+                        buf.push(0x90);
+                        Ok(())
+                    },
+                );
+                assert_eq!(result, if fault == 0 { Ok(()) } else { Err(fault) });
+                assert_eq!(&out[..3], b"abc");
+                assert_eq!(&out[3..], decode_hex(hex));
+                counts[fault] += 1;
+            }
+        }
+        assert_eq!(counts, [80, 80, 80]);
     }
 
     #[test]
