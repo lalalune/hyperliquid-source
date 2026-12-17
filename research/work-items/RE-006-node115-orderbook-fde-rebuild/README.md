@@ -11,12 +11,15 @@
   `l1/src/books.rs` panic `Location`, plus 4 audited business FDEs) that had no window in
   `research/byte-windows.json`. Scope extension (`extension_fdes` in `candidates.json`): the two
   151-B callers `0x22f5f50` / `0x22f5ff0`, whose only direct calls besides GOT `memcpy` and the
-  cleanup drop `0x2312360` are candidate FDEs of this packet (`0x22eea60` / `0x22eef90`).
+  cleanup drop `0x2312360` are candidate FDEs of this packet (`0x22eea60` / `0x22eef90`); and the
+  three 454-B perp cancel ops `0x2c31910` / `0x55739e0` / `0x5573810`, uncovered callers of the
+  matched perp cursors `0x2c68a80` / `0x55e9f00` / `0x55e9dd0` (direct `call rel32` scan of `.text`
+  for destinations equal to the windows of this packet, `offline.log`).
   Excluded: everything else; no gate is requested.
 
 ## Result
 
-**23 windows / 14,686 B, all complete FDEs, 0 non-relocation differences, 13,535 / 14,686 B raw-equal.**
+**26 windows / 16,048 B, all complete FDEs, 0 non-relocation differences, 14,723 / 16,048 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -44,9 +47,12 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x22eea60` | 1316 | `lib_jem.rs`: `topord::first_opposite` (owner A): best level of `flip(side)` (`SmallMap` first entry, out-of-line btree `next`), `level.head.unwrap()`, slab slot `unwrap()`, then `BookOrder::clone` (two `Vec` copies, `Option<Linked>`) | `book/mod.rs` `1148:79`, `1149:54`, `1149:64` unwraps; callee `0x2389af0`; GOT `malloc` / `memcpy` / `handle_error` |
 | `0x22eef90` | 1316 | same generic code, owner B instance: twin window reusing the `0x22eea60` body (census `TWINS`, all 15 relocated fields decode to the same destinations) | same callees, GOT slots and Locations |
 | `0x22f5f50` | 151 | `lib_jem.rs`: `topord::ob_top_orders_t22f5f50` (extension FDE): `Pair([first_opposite(book, A), first_opposite(book, B)])` for owner A, built from its own compiled body (132 / 151 B raw-equal) | direct calls to `0x22eea60` (side 0, side 1), GOT `memcpy` `0x64df508` x3 (0x110, 0x110, 0x220), cleanup drop `0x2312360` |
+| `0x2c31910` | 454 | `lib_pie.rs`: `perp_cancel::m_2c31910` (extension FDE, ExM): out-of-line perp cursor `0x2c68a80`, book callee `(book, b, a, cursor ex, &mut pending, reason)` returning a 3-state byte, marker event push (0x2b8-byte element), flush `(pending, asset / 10_000, cursor ex)`; a code other than 2 checks the dex index against the length at ExM `+0x7d0` (`UnknownPdi` unwrap) and returns error `0xc9` with `(code, wire id)`. Built from its own body (396 / 454 B raw-equal) | direct calls `0x2c68a80`, `0x23cdb30`, `0x2419810`, `0x44e0810` (L1Err drop); GOT `grow_one` `0x64e5a28`, `memcpy`, `unwrap_failed` `0x64df6a0`, `panic_in_cleanup` |
+| `0x55739e0` | 454 | same macro, ExM through cursor `0x55e9f00` (own body, not a twin) | callees `0x55e9f00`, `0x58e0280`, `0x593a7a0`; same bound `+0x7d0` |
+| `0x5573810` | 454 | same macro, ExL through cursor `0x55e9dd0` (own body) | callees `0x55e9dd0`, `0x58e0fa0`, `0x593b2f0`; bound at ExL `+0x1340` |
 
-Denominators: 23 / 182 candidate FDEs (180 + 2 extension); 14,686 / 750,559 candidate bytes (1.96%).
-At `origin/main @ 93e7caac37` plus this change, 110 of the 182 (710,304 B) have no window (`uncovered.py`,
+Denominators: 26 / 185 candidate FDEs (180 + 5 extension); 16,048 / 751,921 candidate bytes (2.13%).
+At `origin/main @ 199fd771c5` plus this change, 102 of the 185 (698,899 B) have no window (`uncovered.py`,
 `offline.log`), the extension caller `0x22f5ff0` among them.
 Earlier figures: before this packet
 27 of the 180 were registered. At `origin/main @ b8cd80bb81`, counting every registry shard plus this
@@ -272,6 +278,26 @@ by its `_t<address>` suffix.
 
 - 22 / 22 registered windows are relocation-qualified; 6 unmatched attempts are recorded in
   `windows.json` for this revision (below).
+- `0x2c31910` / `0x55739e0` / `0x5573810` (`perp_cancel`). Observed: the perp sibling of the spot op
+  `0x2c31ae0` (registered by `RE-006-node115-orderbook-ws-thinlto`, confirmed here as `_dup_`).
+  Arguments `(sret, ex, asset, a, b, reason)`; the perp cursor is an out-of-line call whose result
+  slot is reused for the marker event; the book callee and the flush both receive the exchange
+  reference held by the cursor; the error path compares `asset / 10_000` with a length at ExM
+  `+0x7d0` / ExL `+0x1340` (the eager `UnknownPdi` value is dropped through `0x44e0810` on success),
+  then maps the asset to a wire id: the asset below 10,000, `u32::MAX` from 99,900,000, otherwise
+  `asset + 100_000` (32-bit add on an out-of-line block); the result tag (`0x1a2` Ok / `0xc9`) is
+  stored once. Inferred: the dex-indexed vector is per-dex metadata (only its length is read).
+  Devices (not recovered source): (1) the bound check and wire id are a plain `pub fn` in another
+  module (`perp_wire::checked_wire_id`), so it is a call before the ThinLTO link and inlined after,
+  like the `asset_of` call of the spot op. Inlining it in the match arm splits the Ok/Err tag store
+  and selects the id with `cmov` (477 B, 97 changed lines). (2) `core::hint::cold_path()` on the
+  `asset + 100_000` arm reproduces the target block placement: 450 B, 18 changed lines without it.
+  (3) `dex == 0` gives the target compare `cmp 0x270f; ja` (`asset < 10_000`: 4 changed lines).
+  Also measured: flush with the outer `ex` 444 B / 54 lines; cursor pattern with `pending` first
+  454 B / 4 lines; `let dex` before the flush 454 B / 6 lines (`perpcancel_variants.json`,
+  `offline.log`). Shared changes: `exchange!` gains the dex-indexed vector field;
+  `perp_cursor!` takes the pending event type separately (`SpotEv2b8`, new in `stubs.rs` with its
+  own `grow_one` instance). All 23 earlier windows rebuild unchanged.
 - `0x22eea60` / `0x22eef90` (`topord`). Observed: both FDEs pick the side map at `book + 0xa8 + 0x20 * (side ^ 1)`,
   take its first entry (ring path inline, tree path through `0x2389af0`), unwrap the level head
   (byte tag) and the slab slot (index below `book + 0x90`, slot word 0 != 2), and copy the 0x110-byte
