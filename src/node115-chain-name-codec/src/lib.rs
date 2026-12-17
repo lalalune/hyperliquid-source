@@ -145,3 +145,38 @@ impl From<&str> for TaggedChain {
         }
     }
 }
+
+/// JSON string visitor result before the enclosing decoder supplies a position.
+#[repr(u8)]
+#[derive(Debug, Eq, PartialEq)]
+pub enum JsonChain {
+    Name(ChainName) = 0,
+    Error(alloc::boxed::Box<JsonChainError>) = 1,
+}
+
+/// Observed message case only. No other JSON error codes are modeled.
+#[repr(C)]
+#[derive(Debug, Eq, PartialEq)]
+pub struct JsonChainError {
+    pub code: usize,
+    pub message: alloc::boxed::Box<str>,
+    pub line: usize,
+    pub column: usize,
+}
+
+impl From<&str> for JsonChain {
+    fn from(input: &str) -> Self {
+        match ChainName::try_from(input) {
+            Ok(name) => Self::Name(name),
+            // The expected-name list always ends in a backtick. Even if
+            // input contains a location, the whole message cannot end in
+            // the decimal column required by the JSON error constructor.
+            Err(error) => Self::Error(alloc::boxed::Box::new(JsonChainError {
+                code: 0,
+                message: alloc::string::ToString::to_string(&error).into_boxed_str(),
+                line: 0,
+                column: 0,
+            })),
+        }
+    }
+}
