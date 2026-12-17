@@ -211,7 +211,7 @@ impl<'a> DecoderInput<'a> {
                         Self::Rmp {
                             byte_20: 1,
                             argument: 0,
-                            span_10: [0xd0..=0xd3 | 0xe0..=0xff, ..],
+                            span_10: [0xc0 | 0xc2 | 0xc3 | 0xd0..=0xd3 | 0xe0..=0xff, ..],
                             ..
                         }
                     ) {
@@ -219,17 +219,19 @@ impl<'a> DecoderInput<'a> {
                         let CheckpointPrefix::Scalar(key) = self.read_prefix()? else {
                             unreachable!()
                         };
-                        let value = match key {
-                            I8(n) => i64::from(n),
-                            I16(n) => i64::from(n),
-                            I32(n) => i64::from(n),
-                            I64(n) => n,
+                        let invalid = |kind: std::fmt::Arguments<'_>| {
+                            format!("invalid type: {kind}, expected field identifier")
+                        };
+                        let message = match key {
+                            Null => invalid(format_args!("unit value")),
+                            Bool(b) => invalid(format_args!("boolean `{b}`")),
+                            I8(n) => invalid(format_args!("integer `{n}`")),
+                            I16(n) => invalid(format_args!("integer `{n}`")),
+                            I32(n) => invalid(format_args!("integer `{n}`")),
+                            I64(n) => invalid(format_args!("integer `{n}`")),
                             _ => unreachable!(),
                         };
-                        return Err(DecoderError::owned_rmp(
-                            format!("invalid type: integer `{value}`, expected field identifier"),
-                            store,
-                        ));
+                        return Err(DecoderError::owned_rmp(message, store));
                     }
                     // Container keys require the caller's diagnostic store.
                     // Both visitors reject before reading any children.
