@@ -775,10 +775,10 @@ mod tests {
             log_index: 50,
             tx_hash: [51; 32],
         };
-        let vote = |power| ValidatorStake { hot_address: [52; 20], cold_address: [53; 20], power };
+        let vote = |power| ValidatorStake { key: [52; 32], hot_address: [52; 20], cold_address: [53; 20], power };
         let one = ValidatorSetSnapshot { epoch: 0, validators: vec![vote(1)] };
         let mut two = one.clone();
-        two.validators.push(ValidatorStake { hot_address: [54; 20], ..vote(1) });
+        two.validators.push(ValidatorStake { key: [54; 32], hot_address: [54; 20], ..vote(1) });
         let at = BridgeTime::new(-55, 56, 57);
         let pay = |usd| DepositVotePayload { user: [58; 20], usd };
         let members = BTreeSet::from([[55; 20]]);
@@ -808,10 +808,10 @@ mod tests {
         }
         b.vote_withdrawal_finalized([52; 20], &action(3, 67), at, &one).unwrap();
         b.sign_withdrawal([52; 20], [58; 20], [62; 20], 12, 2, [64; 65], &one, signer).unwrap();
-        let next = ValidatorSetSnapshot { epoch: 64, ..two.clone() };
-        b.sign_validator_set_update([52; 20], &next, &next, [65; 65], &two, signer).unwrap();
-        b.vote_validator_set_finalized([52; 20], &next, &next, &two).unwrap();
-        (b.last_pruned_deposit_block_number, b.current_validator_epoch, b.oaw) = (58, 63, 66);
+        let next = ValidatorSetSnapshot { epoch: 64, ..two.clone() }.update().unwrap();
+        b.sign_validator_set_update([52; 20], &next, [65; 65], &two, Some(&next), signer).unwrap();
+        b.vote_validator_set_finalized([52; 20], &next, &two, Some(&next)).unwrap();
+        (b.last_pruned_deposit_block_number, b.oaw) = (58, 66);
         b
     }
 
