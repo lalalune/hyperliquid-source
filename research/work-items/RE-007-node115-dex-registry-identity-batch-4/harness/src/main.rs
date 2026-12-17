@@ -263,7 +263,7 @@ mod differential {
         (Hip3Limits { total_oi_cap2: n(0), oi_sz_cap_per_perp: n(1), max_transfer_ntl2: n(2), max_under_initial_margin_transfer_ntl2: n(3),
                       daily_px_range: px, max_n_users_with_positions: Cap(n(5)) },
          ours::Hip3Limits { total_oi_cap2: n(0), oi_sz_cap_per_perp: n(1), max_transfer_ntl2: n(2), max_under_initial_margin_transfer_ntl2: n(3),
-                            daily_px_range: px.get(), max_n_users_with_positions: n(5) })
+                            daily_px_range: px, max_n_users_with_positions: n(5) })
     }
 
     #[test]

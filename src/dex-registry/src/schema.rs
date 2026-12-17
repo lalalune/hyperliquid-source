@@ -7,6 +7,8 @@
 //! - `src/node115-hip3-disabled-record` (`0x2bc06a0`)
 //! - `src/node115-hip3-disabled-state-codec`
 
+use std::num::NonZeroU64;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use node115_hip3_disabled_record::{
@@ -76,7 +78,8 @@ pub struct Hip3Limits {
     pub oi_sz_cap_per_perp: u64,
     pub max_transfer_ntl2: u64,
     pub max_under_initial_margin_transfer_ntl2: u64,
-    pub daily_px_range: u64,
+    /// The #115 JSON decoder rejects zero (`0x1e3e440`, "a nonzero u64").
+    pub daily_px_range: NonZeroU64,
     pub max_n_users_with_positions: u64,
 }
 
@@ -104,7 +107,7 @@ impl Hip3Limits {
         if map {
             msgpack::write_str(out, b"daily_px_range");
         }
-        msgpack::write_u64(out, self.daily_px_range);
+        msgpack::write_u64(out, self.daily_px_range.get());
         if map {
             msgpack::write_str(out, b"max_n_users_with_positions");
         }
