@@ -216,17 +216,32 @@ No compiled function is compared with the target and no byte window is claimed.
 ## Results and limitations
 
 `verify.py` checks 86 anchors, 4 strings, 25 vectors, the call sets and caller
-sets above, and the Rust binding. It rejects 18 of 18 controls:
+sets above, and the Rust binding. It rejects 18 of 18 controls, each by the
+problem it targets:
 
-- one flipped byte per claim group;
-- a planted direct validator call in `0x3896d80`;
-- a planted validator-slot call in `0x2da0cd0`;
-- the dedup branch inverted under emulation;
-- the duplicate-ID branch inverted under emulation;
-- the resolver bound moved from 50 to 51 under emulation (`0x3c4315f`);
-- a changed vector;
-- a changed threshold;
-- a changed loaded ID-50 row.
+- one flipped byte per claim group: the anchor at the flipped VA;
+- a planted direct validator call in `0x3896d80`: "validator reached other
+  than through its one slot";
+- a planted validator-slot call in `0x2da0cd0`: "a loader FDE calls the
+  validator";
+- the dedup branch inverted, under emulation of the conversion only: its
+  vectors differ;
+- the duplicate-ID branch inverted, under emulation of the ID-map builder
+  only: distinct ID sets come back as duplicates;
+- the resolver bound moved from 50 to 51 (`0x3c4315f`), under emulation of
+  the resolver part only: its query results differ;
+- a changed vector: the Rust block differs;
+- a changed threshold: the Rust binding and the constants check;
+- a changed loaded ID-50 row: the Rust block and the ID-50 result check.
+
+Review finding 3 (on `2502d0975`): the image controls used to fail the target
+digest as well, so they stayed rejected even with every claim check removed,
+and the duplicate-ID control was decided by a halt in the resolver harness.
+The image controls now run with the target identity pinned and must hit their
+own problem; with `problems_in` reduced to the digest check, all 12 go
+unrejected (and so does the threshold control, which also needs the constants
+check). `emulate.run` takes the parts to run, and each emulation control
+compares only its own part; a halt counts as not rejected.
 
 The crate passes its unit and integration tests. With the model's bound moved
 to `id < 51`, both resolver tests fail. No acceptance gate changes.
